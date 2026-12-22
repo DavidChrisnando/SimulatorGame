@@ -212,6 +212,7 @@ game.normal = Kerjakan Biasa
 game.quick = Selesaikan Cepat
 
 # Small markers above the doors. Keep these very short.
+marker.room = {0}: {1}
 marker.building = ...
 marker.ready = OK
 marker.taken = Zz

@@ -68,9 +68,11 @@ namespace HotelJuragan.EditorTools
 
             Object[] signs = new[] { "Business sign text", "Toilet sign text" }.Select(builder.Find).Where(item => item != null)
                 .Select(item => (Object)item.transform).ToArray();
+            GameObject goalStrip = builder.Find("Goal strip");
             foreach (DoorMarker marker in Object.FindObjectsByType<DoorMarker>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 builder.Connect(marker, "signs", signs);
+                if (goalStrip != null) builder.Connect(marker, "goalStrip", goalStrip.transform);
             }
             builder.Report();
 
@@ -529,6 +531,9 @@ namespace HotelJuragan.EditorTools
             b.Box(name + " door", front, new Vector3(0f, 0f, -1.9f), new Vector3(1f, 2.1f, 0.06f), wood);
             b.Box(name + " roof", front, new Vector3(0f, 2.5f, -0.3f), new Vector3(3.96f, 0.15f, 4.6f), roof);
 
+            // Fills the slit between the front walls of Kamar 3 and Kamar 1.
+            if (number == 3) b.Box(name + " corner post", front, new Vector3(2f, 0f, -1.9f), new Vector3(0.1f, 2.5f, 0.08f), wall);
+
             b.Box(name + " bed", finished, new Vector3(-0.9f, 0.05f, 0.7f), new Vector3(1.5f, 0.35f, 2.1f), wood);
             GameObject oldMattress = b.Box(name + " old mattress", finished, new Vector3(-0.9f, 0.4f, 0.7f), new Vector3(1.4f, 0.12f, 2f), sheet, false);
             b.Box(name + " pillow", finished, new Vector3(-0.9f, 0.52f, 1.45f), new Vector3(0.8f, 0.12f, 0.4f), sheet, false);
@@ -562,7 +567,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "ac", new Object[] { acInside, acOutside });
             b.Connect(view, "mess", ObjectOf(mess));
             b.Connect(view, "sleepingGuest", ObjectOf(sleeper));
-            var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f));
+            var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f), width: 1.7f);
             b.SetNumber(marker, "roomNumber", number);
 
             var spot = SceneBuilder.Need<RoomSpot>(ObjectOf(b.Group(name + " spot", room, new Vector3(0f, 0f, -3.5f))));

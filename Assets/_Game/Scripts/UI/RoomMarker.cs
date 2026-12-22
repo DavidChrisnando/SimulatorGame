@@ -41,17 +41,20 @@ namespace HotelJuragan.UI
             }
             switch (state)
             {
-                case RoomState.Building: Show("marker.building", building); break;
-                case RoomState.Ready when game.IsFanBroken(room): Show(BrokenSign(room), request); break;
-                case RoomState.Ready: Show("marker.ready", ready); break;
-                case RoomState.Dirty when game.IsCleanerCleaning && game.Cleaner.RoomNumber == roomNumber: Show("marker.cleaning", taken); break;
-                case RoomState.Dirty: Show("marker.dirty", dirty); break;
+                case RoomState.Building: ShowRoom("marker.building", building); break;
+                case RoomState.Ready when game.IsFanBroken(room): ShowRoom(BrokenSign(room), request); break;
+                case RoomState.Ready: ShowRoom("marker.ready", ready); break;
+                case RoomState.Dirty when game.IsCleanerCleaning && game.Cleaner.RoomNumber == roomNumber: ShowRoom("marker.cleaning", taken); break;
+                case RoomState.Dirty: ShowRoom("marker.dirty", dirty); break;
                 default:
-                    if (game.IsWaitingForTowel(game.GuestIn(room))) Show("marker.towel", request);
-                    else if (game.IsFanBroken(room)) Show(BrokenSign(room), request);
-                    else Show("marker.taken", taken);
+                    if (game.IsWaitingForTowel(game.GuestIn(room))) ShowRoom("marker.towel", request);
+                    else if (game.IsFanBroken(room)) ShowRoom(BrokenSign(room), request);
+                    else ShowRoom("marker.taken", taken);
                     break;
             }
         }
+
+        // With the number it is clear which room is meant, also when the marker had to move away from its door.
+        private void ShowRoom(string id, Color colour) => Show("marker.room", colour, roomNumber, director.Texts.Get(id));
     }
 }

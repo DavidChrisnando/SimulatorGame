@@ -24,6 +24,10 @@ namespace HotelJuragan.UI
         [Tooltip("Words on buildings. A marker moves out of their way.")]
         [SerializeField] private RectTransform[] signs = new RectTransform[0];
 
+        [Tooltip("The goal on the screen. A marker moves below it or to its right.")]
+        [SerializeField] private RectTransform goalStrip;
+
+        private readonly Vector3[] corners = new Vector3[4];
         private Camera view;
         private Vector2 halfSize;
         private Vector3 usualPosition;
@@ -53,16 +57,40 @@ namespace HotelJuragan.UI
             transform.rotation = eye.rotation;
 
             Vector3 onScreen = view.WorldToViewportPoint(usualPosition);
-            float move = onScreen.z > 0f ? HeightFor(onScreen) - onScreen.y : 0f;
-            Vector3 moved = usualPosition + eye.up * (move * MetresOnScreen(onScreen.z));
+            Vector2 move = onScreen.z > 0f ? PlaceFor(onScreen) - (Vector2)onScreen : Vector2.zero;
+            Vector3 moved = usualPosition + (eye.up * move.y + eye.right * (move.x * view.aspect)) * MetresOnScreen(onScreen.z);
             // Closer and smaller by the same amount looks the same size on the screen.
-            float scale = move != 0f ? Closer : 1f;
+            float scale = move != Vector2.zero ? Closer : 1f;
             transform.position = eye.position + (moved - eye.position) * scale;
             transform.localScale = Vector3.one * scale;
         }
 
+        /// <summary>
+        /// Where the middle of the marker goes, as parts of the screen's width and height.
+        /// The goal is drawn over everything, so a marker behind it takes the shortest way out.
+        /// </summary>
+        private Vector2 PlaceFor(Vector3 onScreen)
+        {
+            var place = new Vector2(onScreen.x, HeightFor(onScreen));
+            if (goalStrip == null || !goalStrip.gameObject.activeInHierarchy || onScreen.x < 0f) return place;
+            goalStrip.GetWorldCorners(corners); // In pixels: the first is the lower left one, the third the upper right one.
+            Vector2 low = view.ScreenToViewportPoint(corners[0]);
+            Vector2 high = view.ScreenToViewportPoint(corners[2]);
+            Vector2 half = OnScreen(halfSize, onScreen.z);
+            if (place.x - half.x >= high.x || place.x + half.x <= low.x || place.y - half.y >= high.y || place.y + half.y <= low.y) return place;
+
+            // To the right the hotel's name may be in the way, which can move the marker up or down once more.
+            var right = new Vector3(high.x + half.x, onScreen.y, onScreen.z);
+            right.y = HeightFor(right);
+            var below = new Vector3(onScreen.x, low.y - half.y, onScreen.z);
+            below.y = HeightFor(below, true);
+            return Distance(right) < Distance(below) ? right : below;
+
+            float Distance(Vector3 other) => new Vector2((other.x - onScreen.x) * view.aspect, other.y - onScreen.y).magnitude;
+        }
+
         /// <summary>Where the middle of the marker goes: 0 is the bottom of the screen and 1 is the top.</summary>
-        private float HeightFor(Vector3 onScreen)
+        private float HeightFor(Vector3 onScreen, bool onlyDown = false)
         {
             Vector2 half = OnScreen(halfSize, onScreen.z);
             float highest = Mathf.Lerp(HighestAtLeft, HighestOnScreen, Mathf.InverseLerp(LeftEnds, MiddleStarts, onScreen.x - half.x));
@@ -75,7 +103,7 @@ namespace HotelJuragan.UI
                 Vector2 distance = half + OnScreen(HalfSizeOf(item), sign.z);
                 if (Mathf.Abs(onScreen.x - sign.x) >= distance.x || Mathf.Abs(height - sign.y) >= distance.y) continue;
                 float above = sign.y + distance.y;
-                height = above + half.y <= highest ? above : sign.y - distance.y;
+                height = !onlyDown && above + half.y <= highest ? above : sign.y - distance.y;
             }
             return height;
         }

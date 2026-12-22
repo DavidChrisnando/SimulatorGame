@@ -435,6 +435,34 @@ namespace HotelJuragan.Tests
             yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
             yield return WalkTo(new Vector3(-4f, 0f, 9.9f));
             yield return WalkTo(new Vector3(-8f, 0f, 9.7f));
+
+            // From every side, the sign of the room stays out from under the goal.
+            var turning = UnityEngine.Object.FindFirstObjectByType<FollowCamera>();
+            var goal = (RectTransform)GameObject.Find("Goal strip").transform;
+            var sign = (RectTransform)GameObject.Find("Kamar 3 marker canvas").transform;
+            foreach (Vector3 place in new[] { new Vector3(-4f, 0f, 9.9f), new Vector3(-2.5f, 0f, 7f), new Vector3(0f, 0f, 3f), Vector3.zero })
+            {
+                yield return WalkTo(place);
+                owner.TouchMove = Vector2.zero;
+                yield return new WaitForSeconds(0.5f);
+                for (int i = 0; i < 24; i++)
+                {
+                    turning.Rotate(15f);
+                    yield return new WaitForSeconds(0.1f);
+                    Assert.IsFalse(OnScreen(goal, null).Overlaps(OnScreen(sign, Camera.main)), $"The goal covers the sign from {place}, turned {turning.Turn}.");
+                }
+            }
+        }
+
+        /// <summary>The part of the screen that something covers, in pixels, a little smaller because of rounding.</summary>
+        private static Rect OnScreen(RectTransform item, Camera view)
+        {
+            var corners = new Vector3[4];
+            item.GetWorldCorners(corners);
+            Vector3 low = view == null ? corners[0] : view.WorldToScreenPoint(corners[0]);
+            Vector3 high = view == null ? corners[2] : view.WorldToScreenPoint(corners[2]);
+            bool isVisible = view == null || low.z > 0f && (low.x + high.x) * 0.5f > 0f;
+            return isVisible ? Rect.MinMaxRect(low.x + 2f, low.y + 2f, high.x - 2f, high.y - 2f) : Rect.zero;
         }
 
         private static IEnumerator BuildStage(HotelDirector director, Room room)

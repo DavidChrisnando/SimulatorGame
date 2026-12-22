@@ -505,12 +505,12 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>The coloured sign above a door. The marker chooses its colour and words.</summary>
-        public static T DoorSign<T>(SceneBuilder b, HotelDirector director, Transform building, string id, Vector3 position, float height = 0.75f) where T : DoorMarker
+        public static T DoorSign<T>(SceneBuilder b, HotelDirector director, Transform building, string id, Vector3 position, float height = 0.75f, float width = 1.3f) where T : DoorMarker
         {
             // The holder keeps the position, because Unity controls the values of a canvas itself.
             Transform holder = b.Group(id, building, position);
-            GameObject canvas = b.Ensure(id + " canvas", holder, () => CreateWorldCanvas(new Vector2(1.3f, height)),
-                item => ((RectTransform)item.transform).sizeDelta = new Vector2(1.3f, height) * 100f);
+            GameObject canvas = b.Ensure(id + " canvas", holder, () => CreateWorldCanvas(new Vector2(width, height)),
+                item => ((RectTransform)item.transform).sizeDelta = new Vector2(width, height) * 100f);
             GameObject back = Stretch(b, id + " colour", Of(canvas), () => CreateImage(Color.white, false));
             GameObject words = Stretch(b, id + " words", Of(back), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "", 60, Color.white));
 

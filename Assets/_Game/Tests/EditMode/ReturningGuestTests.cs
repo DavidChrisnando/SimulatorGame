@@ -23,7 +23,7 @@ namespace HotelJuragan.Tests
         {
             const long now = 39 * GameClock.MinutesPerDay + 12 * 60;
             var save = new SaveData { minute = now, balance = 1000000, ownsPlot = true, isOpen = true, hadPayingGuest = true, plannedDay = 40 };
-            for (int i = 0; i < 2; i++) save.rooms.Add(new RoomSave { state = i < rooms ? RoomState.Ready : RoomState.NotBuilt });
+            for (int i = 0; i < Math.Max(2, rooms); i++) save.rooms.Add(new RoomSave { state = i < rooms ? RoomState.Ready : RoomState.NotBuilt });
             for (int i = 1; i <= 2; i++) save.stays.Add(StayOf(i, 100 + i, 1, now - 8 * GameClock.MinutesPerDay)); // Unhappy guests.
             Stay last = StayOf(3, 42, stars, now - daysAgo * GameClock.MinutesPerDay);
             last.hadBetterMattress = true;
@@ -99,6 +99,21 @@ namespace HotelJuragan.Tests
             stay = StayIn(game.Rooms[1], true);
             Assert.AreEqual(3, stay.stars);
             Assert.AreEqual(65000, stay.Total);
+        }
+
+        [Test]
+        public void TheMotherIsAlsoHappyInKamarThree()
+        {
+            SomeoneComes(rooms: 3, change: save => save.rooms[0].state = RoomState.Dirty);
+            Assert.IsFalse(game.IsMothersRoomMissing, "Kamar 3 is near the toilet too.");
+            Stay stay = StayIn(game.Rooms[2]);
+            Assert.AreEqual(4, stay.stars);
+            Assert.AreEqual(Praise.NearToilet, stay.praise);
+            Assert.AreEqual(75000, stay.Total);
+
+            SomeoneComes(rooms: 3, change: save => save.rooms[0].state = save.rooms[2].state = RoomState.Dirty);
+            Assert.IsTrue(game.IsMothersRoomMissing);
+            Assert.AreEqual(2, StayIn(game.Rooms[1]).stars);
         }
 
         [Test]

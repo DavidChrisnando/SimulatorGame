@@ -114,6 +114,25 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void KamarThreeCanBeFurnishedLikeTheOthers()
+        {
+            values.AcCost = 600000;
+            values.AcPriceExtra = 30000;
+            MeetEverything();
+            game.AskForStar();
+            Room third = game.Rooms[2];
+            Assert.IsFalse(game.BuyMattress(third), "It isn't built yet.");
+            Build(third);
+            long before = game.RoomPrice(third);
+            long money = game.Wallet.Balance;
+            Assert.IsTrue(game.BuyMattress(third) && game.BuyFan(third) && game.BuyAc(third));
+            Assert.AreEqual(money - values.MattressCost - values.FanCost - 600000, game.Wallet.Balance);
+            Assert.Greater(game.RoomPrice(third), before);
+            game = new HotelGame(values, () => 0.5, game.ToSave());
+            Assert.IsTrue(game.Rooms[2].HasBetterMattress && game.Rooms[2].HasAc);
+        }
+
+        [Test]
         public void ASaveWithTwoRoomsGetsAnEmptyPlaceForTheThird()
         {
             MeetEverything();
