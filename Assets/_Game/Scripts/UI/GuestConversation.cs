@@ -62,20 +62,20 @@ namespace HotelJuragan.UI
         private string Memory(Guest guest)
         {
             Stay last = guest.LastStay;
-            string id = guest.BringsMother ? "return.mother"
+            string id = guest.BringsMother ? game.Rooms[2].IsBuilt ? "return.mother_two" : "return.mother"
                 : last.withMother ? "return.after_mother"
                 : last.Towel == TowelState.OnTime ? "return.towel"
                 : last.servedBreakfast ? "return.breakfast" : "return.mattress";
             return Words(id, last.roomNumber);
         }
 
-        /// <summary>The mother needs Kamar 1, and it isn't free. Each answer costs something else: time, money or a star.</summary>
+        /// <summary>The mother needs a room near the toilet, and none is free. Each answer costs something else: time, money or a star.</summary>
         private void ChooseWithoutMothersRoom()
         {
             var choices = new List<Choice>();
-            Room near = game.Rooms[Room.NearToilet - 1];
+            Room near = game.Rooms.FirstOrDefault(room => Room.IsNearToilet(room.Number) && room.State == RoomState.Dirty);
             Room other = game.GuestAtTable.Room ?? game.Rooms.FirstOrDefault(room => room.State == RoomState.Ready);
-            if (near.State == RoomState.Dirty) choices.Add(new Choice(Words("return.clean_first", near.Number), null));
+            if (near != null) choices.Add(new Choice(Words("return.clean_first", near.Number), null));
             if (other != null)
             {
                 choices.Add(new Choice(Words("return.discount", other.Number, Rupiah.Format(game.DiscountAmount)), () => TakeOther(true)));

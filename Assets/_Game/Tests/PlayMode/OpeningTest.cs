@@ -385,6 +385,58 @@ namespace HotelJuragan.Tests
             Assert.IsNull(GameObject.Find("Kamar 2 bare walls"), "The finished room replaces the bare walls.");
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheFirstStarOpensTheLandAndKamarThreeCanBeReached()
+        {
+            yield return Load();
+            var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
+            game.AddTestMoney(9000000);
+            game.BuyPlot();
+            for (int i = 0; i < 4; i++)
+            {
+                if (i == 1) game.OpenBusiness();
+                Room next = game.Rooms[i == 0 ? 0 : 1];
+                game.StartBuilding(next);
+                game.FinishBuilding(next);
+            }
+            game.AddTestStays(12);
+            foreach (Room room in game.Rooms.Take(2))
+            {
+                game.BuyMattress(room);
+                game.BuyFan(room);
+            }
+            game.BuyBreakfastDisplay();
+            game.BuyCanopy();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Fence west"));
+            Assert.IsNull(GameObject.Find("Side land open"));
+            Assert.IsNull(GameObject.Find("Kamar 3 site"));
+
+            Assert.IsTrue(game.AskForStar());
+            yield return null;
+            Assert.IsNull(GameObject.Find("Fence west"), "The old fence goes.");
+            Assert.IsNotNull(GameObject.Find("Side land open"));
+            Assert.IsNotNull(GameObject.Find("Kamar 3 site"));
+
+            Room third = game.Rooms[2];
+            for (int stage = 1; stage <= 3; stage++) yield return BuildStage(director, third);
+            Assert.IsTrue(third.IsBuilt);
+            yield return null;
+            Vector3 door = GameObject.Find("Point door 3").transform.position;
+            var path = new UnityEngine.AI.NavMeshPath();
+            foreach (string from in new[] { "Point door 1", "Point Sari room 2" })
+            {
+                UnityEngine.AI.NavMesh.CalculatePath(GameObject.Find(from).transform.position, door, UnityEngine.AI.NavMesh.AllAreas, path);
+                Assert.AreEqual(UnityEngine.AI.NavMeshPathStatus.PathComplete, path.status, "Guests and Sari can walk to Kamar 3.");
+            }
+
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
+            yield return WalkTo(new Vector3(-4f, 0f, 9.9f));
+            yield return WalkTo(new Vector3(-8f, 0f, 9.7f));
+        }
+
         private static IEnumerator BuildStage(HotelDirector director, Room room)
         {
             director.Build(room);
@@ -969,7 +1021,7 @@ namespace HotelJuragan.Tests
             yield return null;
             StringAssert.DoesNotContain("★", WordsOf("Business sign text words").text);
 
-            foreach (Room room in game.Rooms)
+            foreach (Room room in game.Rooms.Take(2))
             {
                 Assert.IsTrue(game.BuyMattress(room));
                 Assert.IsTrue(game.BuyFan(room));

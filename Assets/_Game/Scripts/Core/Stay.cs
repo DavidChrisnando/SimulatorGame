@@ -43,7 +43,7 @@ namespace HotelJuragan.Core
         public bool withMother;
 
         /// <summary>The mother slept far from the toilet, and the player gave no discount for it.</summary>
-        public bool IgnoredMother => withMother && roomNumber != Room.NearToilet && priceChange >= 0;
+        public bool IgnoredMother => withMother && !Room.IsNearToilet(roomNumber) && priceChange >= 0;
 
         /// <summary>The guest asked for a fan before paying.</summary>
         public bool wantedFan;

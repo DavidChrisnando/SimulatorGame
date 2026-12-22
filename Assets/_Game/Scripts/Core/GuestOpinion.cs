@@ -31,7 +31,7 @@ namespace HotelJuragan.Core
             if (slowService) stars -= 1;
             if (stay.hadOldSheets) stars -= 1;
             if (stay.toiletProblem != ToiletProblem.None) stars -= 1;
-            bool nearToilet = stay.withMother && stay.roomNumber == Room.NearToilet;
+            bool nearToilet = stay.withMother && Room.IsNearToilet(stay.roomNumber);
             if (nearToilet) stars += 1;
             if (stay.IgnoredMother) stars -= 1;
             bool coolRoom = stay.wantedFan && stay.hadFan && !stay.fanFailed;

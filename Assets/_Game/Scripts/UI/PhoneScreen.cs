@@ -564,7 +564,7 @@ namespace HotelJuragan.UI
                 string id = advice.Investment == Investment.Mattress ? "invest.mattress"
                     : advice.Investment == Investment.Breakfast ? "invest.breakfast"
                     : advice.Investment == Investment.Canopy ? "invest.canopy" : "invest.room";
-                string name = advice.IsOwned ? texts.Get(id + ".owned") : texts.Get(id, Rupiah.Format(advice.Cost));
+                string name = advice.IsOwned ? texts.Get(id + ".owned", advice.RoomNumber) : texts.Get(id, Rupiah.Format(advice.Cost), advice.RoomNumber);
                 rows.Add(new Row
                 {
                     Words = name + "\n" + texts.Get(id + ".why", Rupiah.Format(advice.GainEach), advice.Count),

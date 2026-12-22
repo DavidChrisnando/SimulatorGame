@@ -73,7 +73,7 @@ In metres. X runs along the street, Z goes north. The camera looks north.
 | Street | X -20 to 20, Z -2.5 to 2.5, with a gapura and an invisible wall at each end |
 | Plot | X -7 to 7, Z 4 to 15 |
 | Kamar 1, Kamar 2 | X -6 to -2, and X -2 to 2. Z 11 to 15 |
-| Space for a third room | X 2 to 6, left empty |
+| Kamar 3, after the first star | X -10 to -6, Z 11 to 15. The terrace took the space east of Kamar 2 |
 | Reception table | (4.5, 6.5). The guest stands south of it |
 | Sign and gate | (0, 4) |
 | Warung | X -16 to -10, Z 4 to 8. Scenery only |

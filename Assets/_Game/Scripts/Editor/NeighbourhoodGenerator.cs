@@ -47,6 +47,7 @@ namespace HotelJuragan.EditorTools
             BuildPlot(builder, director);
             HideWhenBlocking front1 = BuildRoom(builder, director, 1, -4f);
             HideWhenBlocking front2 = BuildRoom(builder, director, 2, 0f);
+            HideWhenBlocking front3 = BuildRoom(builder, director, 3, -8f);
             BuildNeighbours(builder, director);
             BuildGoalArrow(builder, director);
             BuildEdges(builder);
@@ -60,6 +61,10 @@ namespace HotelJuragan.EditorTools
             var row = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace", null, new Vector3(-2f, 0f, 9.75f))));
             builder.Connect(row, "owner", owner);
             builder.Connect(row, "fronts", front1, front2);
+            // Kamar 3 opens on its own, because it is far from Kamar 2.
+            var westRow = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace west", null, new Vector3(-9f, 0f, 9.75f))));
+            builder.Connect(westRow, "owner", owner);
+            builder.Connect(westRow, "fronts", front3);
 
             Object[] signs = new[] { "Business sign text", "Toilet sign text" }.Select(builder.Find).Where(item => item != null)
                 .Select(item => (Object)item.transform).ToArray();
@@ -192,7 +197,8 @@ namespace HotelJuragan.EditorTools
             // The 3 metre opening in the front is the gate.
             b.Box("Fence front west", plot, new Vector3(-4.25f, 0f, 4f), new Vector3(5.5f, 0.9f, 0.12f), fence);
             b.Box("Fence front east", plot, new Vector3(4.25f, 0f, 4f), new Vector3(5.5f, 0.9f, 0.12f), fence);
-            b.Box("Fence west", plot, new Vector3(-7f, 0f, 9.5f), new Vector3(0.12f, 0.9f, 11f), fence);
+            GameObject westFence = b.Box("Fence west", plot, new Vector3(-7f, 0f, 9.5f), new Vector3(0.12f, 0.9f, 11f), fence);
+            BuildSideLand(b, plot, director, westFence, fence);
             b.Box("Fence east", plot, new Vector3(7f, 0f, 9.5f), new Vector3(0.12f, 0.9f, 11f), fence);
             b.Box("Fence back", plot, new Vector3(0f, 0f, 15f), new Vector3(14f, 0.9f, 0.12f), fence);
 
@@ -283,6 +289,22 @@ namespace HotelJuragan.EditorTools
             b.Connect(looks, "looks", ObjectOf(frame), ObjectOf(lamps));
 
             b.Retire("Hotel star"); // It stands before the name now, where the street can see it too.
+        }
+
+        /// <summary>The land for Kamar 3, west of Kamar 1 and behind the warung. The toilet stands south-east of it.</summary>
+        private static void BuildSideLand(SceneBuilder b, Transform plot, HotelDirector director, GameObject oldFence, Material fence)
+        {
+            Transform place = b.Group("Side land", plot);
+            Transform open = b.Group("Side land open", place);
+            b.Box("Side land soil", open, new Vector3(-8.6f, 0f, 11.95f), new Vector3(3.2f, 0.02f, 6.1f), Colour("Soil", 0.6f, 0.48f, 0.34f), false);
+            b.Box("Side fence south east", open, new Vector3(-7f, 0f, 6.45f), new Vector3(0.12f, 0.9f, 4.9f), fence);
+            b.Box("Side fence front", open, new Vector3(-8.6f, 0f, 8.9f), new Vector3(3.2f, 0.9f, 0.12f), fence);
+            b.Box("Side fence west", open, new Vector3(-10.2f, 0f, 11.95f), new Vector3(0.12f, 0.9f, 6.1f), fence);
+            b.Box("Side fence back", open, new Vector3(-8.6f, 0f, 15f), new Vector3(3.2f, 0.9f, 0.12f), fence);
+            var land = SceneBuilder.Need<SideLand>(ObjectOf(place));
+            b.Connect(land, "director", director);
+            b.Connect(land, "closed", oldFence);
+            b.Connect(land, "open", ObjectOf(open));
         }
 
         /// <summary>Ten pots of jasmine in front of the fence. The game shows one for each milestone of the land.</summary>
@@ -660,6 +682,7 @@ namespace HotelJuragan.EditorTools
             Transform table = b.Group("Point table", points, new Vector3(4.5f, 0f, 5.5f));
             Transform door1 = b.Group("Point door 1", points, new Vector3(-4f, 0f, 10.4f));
             Transform door2 = b.Group("Point door 2", points, new Vector3(0f, 0f, 10.4f));
+            Transform door3 = b.Group("Point door 3", points, new Vector3(-8f, 0f, 10.4f));
 
             GameObject guest = b.Ensure("Guest", null, CreateGuest, item => SceneBuilder.Place(item, new Vector3(19f, 0f, 0f)));
             Person(b, guest != null ? guest.transform : null, "Guest", Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f));
@@ -675,7 +698,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(director, "guestTemplate", actor);
             b.Connect(director, "arrivalPoint", arrival);
             b.Connect(director, "tablePoint", table);
-            b.Connect(director, "doorPoints", door1, door2);
+            b.Connect(director, "doorPoints", door1, door2, door3);
         }
 
         /// <summary>Sari and her corner with a broom and a bucket, against the east fence. She looks like a guest until she gets her own model.</summary>
@@ -696,6 +719,7 @@ namespace HotelJuragan.EditorTools
             Transform waiting = b.Group("Point Sari waiting", points, new Vector3(6f, 0f, 8f), 200f);
             Transform room1 = b.Group("Point Sari room 1", points, new Vector3(-3.1f, 0f, 10.4f));
             Transform room2 = b.Group("Point Sari room 2", points, new Vector3(0.9f, 0f, 10.4f));
+            Transform room3 = b.Group("Point Sari room 3", points, new Vector3(-7.1f, 0f, 10.4f));
 
             GameObject sari = b.Ensure("Sari", null, CreateGuest, item => SceneBuilder.Place(item, new Vector3(-9f, 0f, 1f)));
             Person(b, sari != null ? sari.transform : null, "Sari", Colour("Sari shirt", 0.2f, 0.62f, 0.62f), Colour("Sari headscarf", 0.93f, 0.55f, 0.6f));
@@ -705,7 +729,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "body", SceneBuilder.Need<GuestActor>(sari));
             b.Connect(view, "home", home);
             b.Connect(view, "waitingPlace", waiting);
-            b.Connect(view, "roomPlaces", room1, room2);
+            b.Connect(view, "roomPlaces", room1, room2, room3);
         }
 
         private static GameObject CreateGuest()

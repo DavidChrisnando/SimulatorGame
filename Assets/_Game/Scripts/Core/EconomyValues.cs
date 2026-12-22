@@ -8,6 +8,7 @@ namespace HotelJuragan.Core
         public long FirstRoomCost;
         /// <summary>Kamar 2 is built and paid for in steps, so the player sees it grow while saving.</summary>
         public long[] SecondRoomStages;
+        public long[] ThirdRoomStages;
         public long MattressCost;
         public long RoomPrice;
         public long RoomPriceWithMattress;

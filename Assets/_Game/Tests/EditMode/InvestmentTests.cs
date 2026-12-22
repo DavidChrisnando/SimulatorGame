@@ -70,7 +70,7 @@ namespace HotelJuragan.Tests
             {
                 Assert.IsTrue(game.BuyBreakfastDisplay());
             }
-            else if (choice == Investment.SecondRoom)
+            else if (choice == Investment.NextRoom)
             {
                 while (!game.Rooms[1].IsBuilt)
                 {
@@ -108,7 +108,7 @@ namespace HotelJuragan.Tests
             Compare(out _);
             Assert.Greater(ExtraPerWeek(Investment.Mattress), 0);
             Assert.Greater(ExtraPerWeek(Investment.Breakfast), 0);
-            Assert.Greater(ExtraPerWeek(Investment.SecondRoom), 0);
+            Assert.Greater(ExtraPerWeek(Investment.NextRoom), 0);
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace HotelJuragan.Tests
         {
             values.VisitorsOnWeekday = values.VisitorsAtWeekend = 3;
             string result = Compare(out Investment best);
-            Assert.AreEqual(Investment.SecondRoom, best, result);
+            Assert.AreEqual(Investment.NextRoom, best, result);
         }
 
         [Test]
@@ -407,7 +407,7 @@ namespace HotelJuragan.Tests
             InvestmentAdvice mattress = advice.Single(item => item.Investment == Investment.Mattress);
             Assert.AreEqual(25000, mattress.GainEach);
             Assert.AreEqual(game.Stays.Count, mattress.Count);
-            InvestmentAdvice room = advice.Single(item => item.Investment == Investment.SecondRoom);
+            InvestmentAdvice room = advice.Single(item => item.Investment == Investment.NextRoom);
             Assert.AreEqual(72500, room.GainEach, "Rp75.000 minus soap for the room and the laundry.");
             Assert.AreEqual(game.Missed.Count, room.Count);
             InvestmentAdvice breakfast = advice.Single(item => item.Investment == Investment.Breakfast);

@@ -35,13 +35,13 @@ Most of the brief fits on top of what works. Only one thing really changes: **wo
 In the brief's own order:
 1. Step 1: a sound when a job is finished, and one tap for the toilet too.
 2. Step 2: **being worked on now.** AC and its fault. The fan's fault tests the same rules. Moving a guest to another room when something breaks is also missing.
-3. Step 3: "Otomatis" and "Prioritaskan" for Sari are written, but not yet run in Unity. The rush with five rooms has to wait, because only two rooms can be built so far.
+3. Step 3: "Otomatis" and "Prioritaskan" for Sari work. The rush with five rooms has to wait, because three is the most that can be built so far.
 4. Step 4: "Siapkan" and "Sajikan" with nasi goreng, es teh and a tip for quick service, building upstairs, and the star checklist.
 5. Without a step: laundry, bookings by phone for later nights, minor and major repairs, fixed places for furniture, the electricity bill, guest problems such as noise, savings interest.
 
 Bookings for later nights, payment at check-out and building upstairs are large changes, so they need a talk with David first. Guests pay on arrival now, and the brief charges at check-out.
 
-**The star checklist from step 4 is built** as the goal after Kamar 2, see "The first star" in ECONOMY.md.
+**The star checklist from step 4 is built** as the goal after Kamar 2, see "The first star" in ECONOMY.md. Kamar 3 follows it.
 
 ## What the pictures ask for
 Dark green panels, a coral action button, badges with icons above the doors, floor buttons, white cards with green progress bars, and icons next to words. That is art direction, so it is for David and the partner: T-25 and T-26 in TASKS.md. The pictures themselves stay out of the repository.

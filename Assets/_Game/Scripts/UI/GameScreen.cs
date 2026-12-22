@@ -212,12 +212,13 @@ namespace HotelJuragan.UI
                     ? texts.Get("goal.save_mattress", price)
                     : texts.Get("goal.first_choice", price, Rupiah.Format(game.BreakfastDisplayCost));
             }
-            if (room2.State == RoomState.NotBuilt)
+            Room next = game.Rooms.FirstOrDefault(game.IsForSale);
+            if (next != null)
             {
-                string stage = texts.Get("stage." + (room2.StagesPaid + 1));
-                return game.CanBuild(room2)
-                    ? texts.Get("goal.build_room2", stage)
-                    : texts.Get("goal.save_room2", Rupiah.Format(game.BuildCost(room2)), stage);
+                string stage = texts.Get("stage." + (next.StagesPaid + 1));
+                return game.CanBuild(next)
+                    ? texts.Get("goal.build_room", stage, next.Number)
+                    : texts.Get("goal.save_room", Rupiah.Format(game.BuildCost(next)), stage, next.Number);
             }
             if (!game.IsStarAvailable) return texts.Get("goal.keep_going");
             StarGoal missing = game.StarGoals().Find(goal => !goal.IsReached);
@@ -321,6 +322,7 @@ namespace HotelJuragan.UI
             GameTexts texts = director.Texts;
             string name = game.HotelName == "" ? texts.Get("sign.business") : game.HotelName;
             waitingWords.AddImportant(texts.Get("star.earned", name, stars, Rupiah.Format(game.StarPriceExtra)));
+            PakRtSays(texts.Get("star.land"));
         }
 
         /// <summary>Several things can happen together, so each line waits for the one before.</summary>

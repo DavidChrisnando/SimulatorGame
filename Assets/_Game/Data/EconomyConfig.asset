@@ -19,6 +19,10 @@ MonoBehaviour:
   - 300000
   - 350000
   - 350000
+  thirdRoomStages:
+  - 500000
+  - 600000
+  - 700000
   mattressCost: 350000
   roomPrice: 75000
   roomPriceWithMattress: 100000

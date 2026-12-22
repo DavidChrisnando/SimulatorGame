@@ -35,7 +35,7 @@ namespace HotelJuragan.Tests
         {
             Build(game.Rooms[1]);
             game.AddTestStays(12); // With 4 stars each.
-            foreach (Room room in game.Rooms)
+            foreach (Room room in game.Rooms.Take(2))
             {
                 Assert.IsTrue(game.BuyMattress(room));
                 Assert.IsTrue(game.BuyFan(room));
@@ -92,6 +92,38 @@ namespace HotelJuragan.Tests
             Assert.IsNull(save.FindProblem());
             game = new HotelGame(values, () => 0.5, save);
             Assert.AreEqual(1, game.Stars);
+        }
+
+        [Test]
+        public void TheStarOpensTheLandForRoomThree()
+        {
+            Room third = game.Rooms[2];
+            MeetEverything();
+            Assert.IsFalse(game.IsForSale(third));
+            game.AskForStar();
+            Assert.AreEqual(1800000, game.BuildCostLeft(third));
+            Assert.AreEqual(3, game.CompareInvestments().Single(item => item.Investment == Investment.NextRoom).RoomNumber);
+            Assert.IsTrue(game.StartBuilding(third));
+            game = new HotelGame(values, () => 0.5, game.ToSave());
+            third = game.Rooms[2];
+            Assert.AreEqual(1, third.StagesPaid, "A paid step survives loading.");
+            Build(third);
+            Assert.AreEqual(3, game.Rooms.Count(room => room.IsBuilt));
+            Assert.IsTrue(game.PutRoomFirst(3));
+            Assert.AreEqual(1, game.Stars);
+        }
+
+        [Test]
+        public void ASaveWithTwoRoomsGetsAnEmptyPlaceForTheThird()
+        {
+            MeetEverything();
+            SaveData save = game.ToSave();
+            save.rooms.RemoveAt(2);
+            game = new HotelGame(values, () => 0.5, save);
+            Assert.AreEqual(3, game.Rooms.Count);
+            Assert.AreEqual(RoomState.NotBuilt, game.Rooms[2].State);
+            Assert.IsTrue(game.AskForStar());
+            Assert.IsTrue(game.CanBuild(game.Rooms[2]));
         }
 
         [Test]

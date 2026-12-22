@@ -83,7 +83,7 @@ namespace HotelJuragan.Tests
                     game.AnswerBargain((BargainAnswer)luck.Next(2));
                     break;
                 case 4:
-                    game.AssignRoom(game.Rooms[luck.Next(2)]);
+                    game.AssignRoom(game.Rooms[luck.Next(3)]);
                     break;
                 case 5:
                     game.CollectPayment();
@@ -96,19 +96,21 @@ namespace HotelJuragan.Tests
                     break;
                 case 8:
                     if (luck.Next(4) > 0) break; // Mostly with one tap, below.
-                    if (luck.Next(2) == 0) game.TidySheet(game.Rooms[luck.Next(2)]);
-                    game.CleanRoom(game.Rooms[luck.Next(2)]);
+                    if (luck.Next(2) == 0) game.TidySheet(game.Rooms[luck.Next(3)]);
+                    game.CleanRoom(game.Rooms[luck.Next(3)]);
                     break;
                 case 9:
-                    game.BringTowel(game.Rooms[luck.Next(2)]);
+                    game.BringTowel(game.Rooms[luck.Next(3)]);
                     if (luck.Next(10) == 0) game.FixToilet();
                     break;
                 case 10:
-                    if (luck.Next(5) == 0) game.BuyMattress(game.Rooms[luck.Next(2)]);
+                    if (luck.Next(5) == 0) game.BuyMattress(game.Rooms[luck.Next(3)]);
                     else game.BuyBreakfastDisplay();
                     break;
                 case 11:
-                    if (!game.FinishBuilding(game.Rooms[1])) game.StartBuilding(game.Rooms[1]);
+                    Room site = game.Rooms[1 + luck.Next(2)];
+                    if (!game.FinishBuilding(site)) game.StartBuilding(site);
+                    game.AskForStar();
                     break;
                 case 12:
                     if (luck.Next(4) == 0) game.OrderSupplies((StockItem)luck.Next(5), luck.Next(2));
@@ -124,23 +126,23 @@ namespace HotelJuragan.Tests
                     break;
                 case 16:
                 case 17:
-                    game.StartCleaning(game.Rooms[luck.Next(2)]);
+                    game.StartCleaning(game.Rooms[luck.Next(3)]);
                     break;
                 case 18:
-                    game.StartRepair(game.Rooms[luck.Next(2)]);
+                    game.StartRepair(game.Rooms[luck.Next(3)]);
                     break;
                 case 19:
-                    if (luck.Next(3) == 0) game.CallTechnician(game.Rooms[luck.Next(2)]);
+                    if (luck.Next(3) == 0) game.CallTechnician(game.Rooms[luck.Next(3)]);
                     break;
                 case 20:
                     if (luck.Next(2) == 0) game.PauseOwnerWork();
-                    else game.BuyFan(game.Rooms[luck.Next(2)]);
+                    else game.BuyFan(game.Rooms[luck.Next(3)]);
                     break;
                 case 23:
-                    game.BuyAc(game.Rooms[luck.Next(2)]);
+                    game.BuyAc(game.Rooms[luck.Next(3)]);
                     break;
                 case 22:
-                    game.PutRoomFirst(luck.Next(4));
+                    game.PutRoomFirst(luck.Next(5));
                     break;
                 case 21:
                     game.StartCooking();

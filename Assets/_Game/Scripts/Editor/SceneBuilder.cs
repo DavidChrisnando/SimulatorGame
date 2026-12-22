@@ -149,7 +149,10 @@ namespace HotelJuragan.EditorTools
             return component != null ? component : Undo.AddComponent<T>(target);
         }
 
-        /// <summary>Fills an empty reference in the Inspector. A reference that is already set stays as it is.</summary>
+        /// <summary>
+        /// Fills an empty reference in the Inspector. A reference that is already set stays as it is.
+        /// A list that got longer, for example because of a new room, only gets the new ones at the end.
+        /// </summary>
         public void Connect(Component owner, string field, params Object[] values)
         {
             if (owner == null) return;
@@ -164,9 +167,10 @@ namespace HotelJuragan.EditorTools
 
             if (property.isArray)
             {
-                if (property.arraySize > 0) return;
+                int filled = property.arraySize;
+                if (filled >= values.Length) return;
                 property.arraySize = values.Length;
-                for (int i = 0; i < values.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+                for (int i = filled; i < values.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
             }
             else
             {

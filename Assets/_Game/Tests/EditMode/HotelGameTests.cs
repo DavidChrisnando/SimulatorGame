@@ -29,6 +29,7 @@ namespace HotelJuragan.Tests
                 PlotPrice = 50000000,
                 FirstRoomCost = 850000,
                 SecondRoomStages = new long[] { 300000, 350000, 350000 },
+                ThirdRoomStages = new long[] { 500000, 600000, 700000 },
                 MattressCost = 350000,
                 RoomPrice = 75000,
                 RoomPriceWithMattress = 100000,
@@ -171,7 +172,7 @@ namespace HotelJuragan.Tests
             Guest second = GuestPaysFor(Room2);
             Assert.IsTrue(game.GuestReachesRoom(first));
             Assert.IsTrue(game.GuestReachesRoom(second));
-            Assert.IsTrue(game.Rooms.All(room => room.State == RoomState.Occupied));
+            Assert.IsTrue(Room1.State == RoomState.Occupied && Room2.State == RoomState.Occupied);
             Assert.IsNull(game.GuestArrives());
         }
 
@@ -267,7 +268,7 @@ namespace HotelJuragan.Tests
                 Assert.AreEqual(stage < 3 ? RoomState.NotBuilt : RoomState.Ready, Room2.State);
                 if (stage == 3) break;
                 Assert.AreEqual(stage, Room2.StagesPaid);
-                Assert.AreEqual(stage == 1 ? 700000 : 350000, game.SecondRoomCostLeft);
+                Assert.AreEqual(stage == 1 ? 700000 : 350000, game.BuildCostLeft(game.Rooms[1]));
                 SaveAndLoad(); // Between two steps.
                 Assert.AreEqual(stage, Room2.StagesPaid);
             }

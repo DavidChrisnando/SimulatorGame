@@ -147,7 +147,16 @@ The goal after Kamar 2, from the star checklist in David's brief. Numbers by Cla
 - **Reward:** a star before the name on the sign, and Rp10.000 more for every night (`starPriceExtra`). It stays, also when the rating drops later.
 - **Simulated,** 30 games with an attentive player: 5 to 6 days after Kamar 2, on about day 19 or 20, or day 13 or 14 with every ad. The rating never held that player up, so it only matters for someone who neglects the guests.
 - **Why this one:** the purchases, reviews and the sign already exist, so it gives them a purpose without new systems. Building upstairs is the bigger step after it, but that is a large change to discuss with David first.
+- **It also opens the land for Kamar 3,** see below.
 - **Left out:** the staff part of the brief's checklist. Sari costs a fast player money without bringing guests, so nobody should be forced to hire her. A missing requirement says where to buy it but doesn't open it.
+
+## Kamar 3
+The goal after the first star, on the empty land west of Kamar 1. Numbers by Claude.
+- **Price:** three steps of Rp500.000, Rp600.000 and Rp700.000 (`thirdRoomStages`), together Rp1.800.000 against Rp1.000.000 for Kamar 2. The land itself is part of the star.
+- **Simulated,** 30 games with an attentive player: finished about 6 days after the star, around day 26, or day 18 with every ad. A mattress and a fan follow a day later.
+- **Worth it:** between day 40 and 60 the money grew by about Rp374.000 a day with Kamar 3 and Rp259.000 without, so the room with its mattress and fan pays itself back in about three weeks.
+- It is also near the toilet, so a guest's mother likes it as much as Kamar 1. Sari needs 4 game minutes longer to walk there.
+- **The star checklist still asks for two rooms,** because Kamar 3 only comes with that star.
 
 ## Weekly tax
 David wrote "maybe add tax at later game", so it is small and easy to turn off: set `taxPercent` in EconomyConfig to 0. Claude's proposal:

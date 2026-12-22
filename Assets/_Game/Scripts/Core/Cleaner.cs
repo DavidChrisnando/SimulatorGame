@@ -16,6 +16,7 @@ namespace HotelJuragan.Core
         private const int WalkFromGate = 16;
         private const int WalkFromCorner = 11;
         private const int WalkBetweenRooms = 5;
+        private const int ExtraToRoom3 = 4; // It is the furthest from her corner and the gate.
 
         /// <summary>True while the player wants her to come every day.</summary>
         public bool IsHired { get; internal set; }
@@ -61,7 +62,12 @@ namespace HotelJuragan.Core
         }
 
         /// <summary>How long she walks to another room that needs her now, also if she still has to leave the one she is in.</summary>
-        internal long WalkMinutes(long now)
+        internal long WalkMinutes(long now, int toRoom)
+        {
+            return WalkToTheOthers(now) + (toRoom == 3 ? ExtraToRoom3 : 0);
+        }
+
+        private long WalkToTheOthers(long now)
         {
             long dayStart = now - GameClock.MinuteOfDayOf(now) + StartsWork;
             bool leftJustNow = RoomNumber > 0 || leftRoomAt >= dayStart && now - leftRoomAt < WalkBetweenRooms;
@@ -72,7 +78,7 @@ namespace HotelJuragan.Core
 
         internal void StartRoom(int roomNumber, long now)
         {
-            ArrivesAt = now + WalkMinutes(now);
+            ArrivesAt = now + WalkMinutes(now, roomNumber);
             RoomNumber = roomNumber;
         }
 

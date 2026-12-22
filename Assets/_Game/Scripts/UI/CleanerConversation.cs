@@ -56,16 +56,21 @@ namespace HotelJuragan.UI
             panel.Show(Words("sari.name"), Words("sari.status", Rupiah.Format(Game.CleanerWage)), choices.ToArray());
         }
 
-        /// <summary>Which dirty room comes first. The panel has three buttons, so a third room needs another way to choose.</summary>
+        /// <summary>Which dirty room comes first. The panel has three buttons, so with three rooms two of them are on a second page.</summary>
         private void ShowOrder()
         {
             int first = Game.Cleaner.FirstRoom;
             var choices = new List<Choice> { new Choice(Words("sari.order_auto"), () => PutFirst(0)) };
-            foreach (Room room in Game.Rooms.Where(room => room.IsBuilt))
+            List<Choice> rooms = Game.Rooms.Where(room => room.IsBuilt)
+                .Select(room => new Choice(Words("sari.order_room", room.Number), () => PutFirst(room.Number))).ToList();
+            string words = Words(first == 0 ? "sari.order_now_auto" : "sari.order_now_room", first);
+            if (rooms.Count <= 2) choices.AddRange(rooms);
+            else
             {
-                choices.Add(new Choice(Words("sari.order_room", room.Number), () => PutFirst(room.Number)));
+                choices.Add(rooms[0]);
+                choices.Add(new Choice(Words("sari.order_more"), () => panel.Show(Words("sari.name"), words, rooms[1], rooms[2], new Choice(Words("sari.order_back"), ShowOrder))));
             }
-            panel.Show(Words("sari.name"), Words(first == 0 ? "sari.order_now_auto" : "sari.order_now_room", first), choices.ToArray());
+            panel.Show(Words("sari.name"), words, choices.ToArray());
         }
 
         private void PutFirst(int roomNumber)

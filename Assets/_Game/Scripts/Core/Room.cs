@@ -5,8 +5,8 @@ namespace HotelJuragan.Core
 
     public sealed class Room
     {
-        /// <summary>Kamar 1 is next to the shared toilet.</summary>
-        public const int NearToilet = 1;
+        /// <summary>The shared toilet stands between Kamar 1 and Kamar 3. Kamar 2 is further away.</summary>
+        public static bool IsNearToilet(int roomNumber) => roomNumber != 2;
 
         public int Number { get; }
         public RoomState State { get; internal set; } = RoomState.NotBuilt;

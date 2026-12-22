@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    public enum Investment { Mattress, Breakfast, SecondRoom, Canopy }
+    public enum Investment { Mattress, Breakfast, NextRoom, Canopy }
 
     /// <summary>
     /// What one investment would have earned with the guests of the last seven days.
@@ -14,6 +14,8 @@ namespace HotelJuragan.Core
         public const int Days = 7;
 
         public Investment Investment { get; private set; }
+        /// <summary>Which room NextRoom is about. 0 for the others.</summary>
+        public int RoomNumber { get; private set; }
         public long Cost { get; private set; }
         public bool IsOwned { get; private set; }
 
@@ -30,6 +32,7 @@ namespace HotelJuragan.Core
             long since = game.Clock.Minute - Days * GameClock.MinutesPerDay;
             int firstDay = game.Clock.Day - Days + 1;
             Room room1 = game.Rooms[0];
+            Room nextRoom = game.Rooms[game.HasSideLand ? 2 : 1];
             // An extra guest also needs soap: one for the room, and a part of the one for the laundry. This uses the first supplier, who is the dearest.
             long suppliesPerStay = game.UsesStock ? values.Suppliers[0].soapPrice + values.Suppliers[0].soapPrice / game.MachineSize : 0;
             return new List<InvestmentAdvice>
@@ -60,10 +63,11 @@ namespace HotelJuragan.Core
                 },
                 new InvestmentAdvice
                 {
-                    Investment = Investment.SecondRoom,
-                    Cost = game.SecondRoomCostLeft,
-                    IsOwned = game.Rooms[1].IsBuilt,
-                    GainEach = values.RoomPrice - suppliesPerStay,
+                    Investment = Investment.NextRoom,
+                    RoomNumber = nextRoom.Number,
+                    Cost = game.BuildCostLeft(nextRoom),
+                    IsOwned = nextRoom.IsBuilt,
+                    GainEach = values.RoomPrice + game.Stars * values.StarPriceExtra - suppliesPerStay,
                     Count = game.Missed.Count(missed => missed.reason == MissedReason.Full && missed.minute > since)
                 }
             };

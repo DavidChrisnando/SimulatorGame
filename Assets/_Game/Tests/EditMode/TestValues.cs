@@ -25,6 +25,7 @@ namespace HotelJuragan.Tests
                 PlotPrice = 50000000,
                 FirstRoomCost = 850000,
                 SecondRoomStages = new long[] { 300000, 350000, 350000 },
+                ThirdRoomStages = new long[] { 500000, 600000, 700000 },
                 MattressCost = 350000,
                 RoomPrice = 75000,
                 RoomPriceWithMattress = 100000,

@@ -15,7 +15,7 @@ namespace HotelJuragan.Core
 
         private int knownLevel;
 
-        private const int RoomCount = 2;
+        private const int RoomCount = 3;
 
         // Guests arrive between these times, and leave in the morning.
         private const int FirstArrival = 8 * 60;
@@ -532,14 +532,19 @@ namespace HotelJuragan.Core
             return Done();
         }
 
-        /// <summary>Kamar 1 is built in one step, and Kamar 2 in several.</summary>
-        public int StageCount(Room room) => room.Number == 1 ? 1 : values.SecondRoomStages.Length;
+        // Kamar 1 is built in one step, and the others in several.
+        private long[] StageCosts(Room room)
+        {
+            return room.Number == 1 ? new[] { values.FirstRoomCost } : room.Number == 2 ? values.SecondRoomStages : values.ThirdRoomStages;
+        }
+
+        public int StageCount(Room room) => StageCosts(room).Length;
 
         /// <summary>The price of the next step.</summary>
-        public long BuildCost(Room room) => room.Number == 1 ? values.FirstRoomCost : values.SecondRoomStages[Math.Min(room.StagesPaid, StageCount(room) - 1)];
+        public long BuildCost(Room room) => StageCosts(room)[Math.Min(room.StagesPaid, StageCount(room) - 1)];
 
-        /// <summary>What Kamar 2 still costs until guests can use it.</summary>
-        public long SecondRoomCostLeft => values.SecondRoomStages.Skip(rooms[1].StagesPaid).Sum();
+        /// <summary>What a room still costs until guests can use it.</summary>
+        public long BuildCostLeft(Room room) => StageCosts(room).Skip(room.StagesPaid).Sum();
 
         private RoomState StateAfterBuilding(Room room) => room.StagesPaid >= StageCount(room) ? RoomState.Ready : RoomState.NotBuilt;
 
@@ -547,7 +552,8 @@ namespace HotelJuragan.Core
         public bool IsForSale(Room room)
         {
             // Kamar 2 waits until the business is open, so the player can't run out of money before that.
-            return room.State == RoomState.NotBuilt && (room.Number == 1 ? OwnsPlot : IsOpen);
+            // Kamar 3 needs the land beside the hotel, which opens with the first star.
+            return room.State == RoomState.NotBuilt && (room.Number == 1 ? OwnsPlot : room.Number == 2 ? IsOpen : HasSideLand);
         }
 
         public bool CanBuild(Room room) => IsForSale(room) && Wallet.Balance >= BuildCost(room);
@@ -1323,7 +1329,7 @@ namespace HotelJuragan.Core
             }
         }
 
-        private bool CanCleanerFinish(Room room) => Clock.MinuteOfDay + Cleaner.WalkMinutes(Clock.Minute) + CleanerMinutesLeft(room ?? rooms[0]) < Cleaner.EndsWork;
+        private bool CanCleanerFinish(Room room) => Clock.MinuteOfDay + Cleaner.WalkMinutes(Clock.Minute, (room ?? rooms[0]).Number) + CleanerMinutesLeft(room ?? rooms[0]) < Cleaner.EndsWork;
 
         /// <summary>The first day she would come if the player hired her now.</summary>
         public int CleanerStartDay => Clock.MinuteOfDay < Cleaner.StartsWork || Cleaner.PaidDay == Clock.Day ? Clock.Day : Clock.Day + 1;
@@ -1452,7 +1458,7 @@ namespace HotelJuragan.Core
             if (happy.Count == 0 || random() >= values.ReturnChance) return null;
 
             Stay last = happy[(int)(random() * happy.Count)];
-            bool isTimeForMother = rooms.All(room => room.IsBuilt) && !last.withMother
+            bool isTimeForMother = rooms[1].IsBuilt && !last.withMother
                 && !stays.Any(stay => stay.withMother && Clock.Day - GameClock.DayOf(stay.paidAt) < values.DaysBetweenMothers);
             return new Guest(false) { Number = last.guestNumber, LastStay = last, BringsMother = isTimeForMother };
         }
@@ -1468,10 +1474,10 @@ namespace HotelJuragan.Core
             return Done();
         }
 
-        /// <summary>True if the guest at the table brings their mother while the room next to the toilet isn't free.</summary>
+        /// <summary>True if the guest at the table brings their mother while no room near the toilet is free.</summary>
         public bool IsMothersRoomMissing =>
             GuestAtTable != null && GuestAtTable.BringsMother
-            && rooms[Room.NearToilet - 1].State != RoomState.Ready && GuestAtTable.Room != rooms[Room.NearToilet - 1];
+            && !rooms.Any(room => (room.State == RoomState.Ready || room == GuestAtTable.Room) && Room.IsNearToilet(room.Number));
 
         /// <summary>True if the guest at the table asks for a fan, and no free room has one that works.</summary>
         public bool IsFanMissing =>
@@ -1554,7 +1560,7 @@ namespace HotelJuragan.Core
         // A discount for something that is missing only counts in a room where it is missing.
         private long PriceChangeFor(Guest guest, Room room)
         {
-            bool nothingMissing = (guest.BringsMother && room.Number == Room.NearToilet) || (guest.WantsFan && HasWorkingFan(room));
+            bool nothingMissing = (guest.BringsMother && Room.IsNearToilet(room.Number)) || (guest.WantsFan && HasWorkingFan(room));
             return nothingMissing ? 0 : guest.PriceChange;
         }
 

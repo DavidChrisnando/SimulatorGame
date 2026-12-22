@@ -22,10 +22,11 @@ namespace HotelJuragan.Core
         }
     }
 
-    // The part of the rules about hotel stars: the goal after Kamar 2. A star needs a good hotel, and money alone can't buy it.
+    // The part of the rules about hotel stars: the goal after Kamar 2, which opens the land for Kamar 3. A star needs a good hotel, and money alone can't buy it.
     public sealed partial class HotelGame
     {
         private const int LastStar = 1; // More stars need more rooms than this version has.
+        private const int RoomsForStar = 2;
         private const double RatingForStar = 4.0;
 
         /// <summary>Gives the number of stars the hotel has now.</summary>
@@ -34,18 +35,21 @@ namespace HotelJuragan.Core
         /// <summary>Once earned, a star stays, also when the rating goes down later.</summary>
         public int Stars { get; private set; }
 
+        /// <summary>The empty land west of the hotel belongs to it from the first star.</summary>
+        public bool HasSideLand => Stars > 0;
+
         public long StarPriceExtra => values.StarPriceExtra;
 
         /// <summary>True from Kamar 2 until the last star of this version.</summary>
-        public bool IsStarAvailable => IsOpen && Stars < LastStar && rooms.All(room => room.IsBuilt);
+        public bool IsStarAvailable => IsOpen && Stars < LastStar && rooms[RoomsForStar - 1].IsBuilt;
 
         /// <summary>What the next star needs. It only looks at how the hotel is now, so nothing extra is saved.</summary>
         public List<StarGoal> StarGoals()
         {
             return new List<StarGoal>
             {
-                new StarGoal(StarNeed.Mattresses, rooms.Count(room => room.HasBetterMattress), rooms.Count),
-                new StarGoal(StarNeed.Cooling, rooms.Count(room => room.HasFan), rooms.Count),
+                new StarGoal(StarNeed.Mattresses, rooms.Take(RoomsForStar).Count(room => room.HasBetterMattress), RoomsForStar),
+                new StarGoal(StarNeed.Cooling, rooms.Take(RoomsForStar).Count(room => room.HasFan), RoomsForStar),
                 new StarGoal(StarNeed.Facilities, (HasBreakfastDisplay ? 1 : 0) + (HasCanopy ? 1 : 0), 2),
                 // Without enough reviews a rating says little.
                 new StarGoal(StarNeed.Rating, ReviewCount < values.ReviewsBeforeRatingCounts ? 0 : Rating, RatingForStar)

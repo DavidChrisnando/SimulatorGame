@@ -13,6 +13,8 @@ namespace HotelJuragan.Gameplay
         public long firstRoomCost = 850000;
         [Tooltip("Foundation, walls, then roof and furniture. Each step needs a name in Texts.txt and a look in the scene.")]
         public long[] secondRoomStages = { 300000, 350000, 350000 };
+        [Tooltip("The steps of Kamar 3, which is offered after the first star.")]
+        public long[] thirdRoomStages = { 500000, 600000, 700000 };
         public long mattressCost = 350000;
         public long roomPrice = 75000;
         public long roomPriceWithMattress = 100000;
@@ -207,6 +209,7 @@ namespace HotelJuragan.Gameplay
                 PlotPrice = plotPrice,
                 FirstRoomCost = firstRoomCost,
                 SecondRoomStages = secondRoomStages,
+                ThirdRoomStages = thirdRoomStages,
                 MattressCost = mattressCost,
                 RoomPrice = roomPrice,
                 RoomPriceWithMattress = roomPriceWithMattress,

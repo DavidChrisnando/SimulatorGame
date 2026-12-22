@@ -22,6 +22,20 @@ namespace HotelJuragan.EditorTools
         [MenuItem(Folder + "Add 12 finished stays")]
         private static void AddStays() => Game.AddTestStays(12);
 
+        [MenuItem(Folder + "Buy everything for the first star")]
+        private static void BuyForStar()
+        {
+            Game.AddTestMoney(3000000);
+            foreach (Room room in Game.Rooms)
+            {
+                Game.BuyMattress(room);
+                Game.BuyFan(room);
+            }
+            Game.BuyBreakfastDisplay();
+            Game.BuyCanopy();
+        }
+
+        [MenuItem(Folder + "Buy everything for the first star", true)]
         [MenuItem(Folder + "Add Rp1.000.000", true)]
         [MenuItem(Folder + "Add 12 finished stays", true)]
         [MenuItem(Folder + "Pass 1 hour", true)]

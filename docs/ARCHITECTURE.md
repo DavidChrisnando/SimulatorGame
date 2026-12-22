@@ -74,7 +74,9 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Sari the cleaner | `Core/Cleaner.cs` and "Sari, the cleaner" in `HotelGame`; `Gameplay/CleanerSpot.cs` is her corner, `CleanerView.cs` her body and `UI/CleanerConversation.cs` the talk |
 | Work that takes time | `Core/Job.cs` is one piece of work, "Work that takes time" in `HotelGame` holds the rules. A new kind of work needs a `JobKind`, a row in the `jobs` table of `Data/EconomyConfig` and its own ending, like `FinishCleaning` |
 | Skills and experience | `Core/Skills.cs`; the page is `AddSkills` in `UI/PhoneScreen.cs` |
-| Which room Sari cleans first | `NextRoomForCleaner` and `PutRoomFirst` in `HotelGame`, chosen in `UI/CleanerConversation.cs`. That panel has three buttons, so a third room needs another way to choose |
+| Which room Sari cleans first | `NextRoomForCleaner` and `PutRoomFirst` in `HotelGame`, chosen in `UI/CleanerConversation.cs`. That panel has three buttons, so with three rooms two of them are on a second page |
+| The land for Kamar 3 | `Gameplay/SideLand.cs` changes the fences, `BuildSideLand` in the generator makes them. The rule is `HasSideLand` in `Core/HotelGame.Stars.cs` |
+| Another room | `RoomCount` and `StageCosts` in `HotelGame`, `BuildRoom` in the generator with a door point and a place for Sari. With a fourth room the choice for a guest needs more than three buttons |
 | Sari's walk | `WalkMinutes` in `Core/Cleaner.cs`. The rules count it on the game clock, and her body only follows |
 | Cooking breakfast | "Breakfast" in `HotelGame`, and `Gameplay/BreakfastSpot.cs`. Its job has room number 0 |
 | Fans, ACs, guests who ask for a fan, and the technician | `Core/Fans.cs` and "Fans" in `HotelGame`; the choice at the door is `UI/FanConversation.cs`. An AC takes the place of the fan (`Room.HasAc`) and uses the same fault with a longer repair |
