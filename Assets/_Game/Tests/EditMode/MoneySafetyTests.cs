@@ -154,7 +154,8 @@ namespace HotelJuragan.Tests
             bool isRich = seed % 4 != 0; // A poor player never gets a fan, but has to manage without money.
             if (isRich) game.AddTestMoney(2000000);
 
-            while (game.Clock.Day < 30)
+            int lastDay = isRich ? 30 : 60; // A poor and careless player has few guests, so that game runs longer.
+            while (game.Clock.Day < lastDay)
             {
                 PressSomething();
                 if (luck.Next(3) == 0) game.PassTime(luck.Next(30));
@@ -166,11 +167,11 @@ namespace HotelJuragan.Tests
             if (isRich) Assert.Greater(faults, 0);
             Assert.Greater(game.XpOf(Worker.Sari, Skill.Cleaning), 0);
             Assert.Greater(game.XpOf(Worker.Owner, Skill.Cleaning), 0);
-            Assert.Greater(game.Stays.Count, isRich ? 3 : 1); // A poor and careless player has very few guests.
+            Assert.Greater(game.Stays.Count, 3);
             Assert.IsTrue(game.Stays.Any(stay => stay.tip > 0));
             Assert.Less(Total(TransactionKind.Wage), 0);
             Assert.IsTrue(game.Stock.Orders.Any(order => order.HasArrived));
-            CollectionAssert.AreEqual(Enumerable.Range(1, 29), endedDays, "Every day ends exactly once.");
+            CollectionAssert.AreEqual(Enumerable.Range(1, lastDay - 1), endedDays, "Every day ends exactly once.");
         }
 
         /// <summary>Nobody gets stuck, however carelessly the hotel is run.</summary>
