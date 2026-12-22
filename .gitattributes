@@ -1,0 +1,95 @@
+# Line endings, merge behaviour and Git LFS for this project.
+
+# Macros
+# lfs:        large binary, stored in Git LFS.
+# unity-yaml: Unity text asset. text=auto protects the few that Unity writes as binary.
+#             -merge makes Git stop with a conflict when two people changed the same file,
+#             instead of combining the text itself and possibly breaking a scene.
+[attr]lfs        filter=lfs diff=lfs merge=lfs -text
+[attr]unity-yaml text=auto eol=lf -merge linguist-language=yaml
+
+* text=auto
+
+# Code and text
+*.cs            text eol=lf diff=csharp
+*.shader        text eol=lf
+*.hlsl          text eol=lf
+*.cginc         text eol=lf
+*.compute       text eol=lf
+*.uss           text eol=lf
+*.uxml          text eol=lf
+*.json          text eol=lf
+*.md            text eol=lf
+*.asmdef        text eol=lf
+*.asmref        text eol=lf
+*.inputactions  text eol=lf
+*.shadergraph   text eol=lf -merge
+*.shadersubgraph text eol=lf -merge
+*.meta          text eol=lf
+
+# Unity text assets
+*.unity               unity-yaml
+*.prefab              unity-yaml
+*.asset               unity-yaml
+*.mat                 unity-yaml
+*.anim                unity-yaml
+*.controller          unity-yaml
+*.overrideController  unity-yaml
+*.mask                unity-yaml
+*.playable            unity-yaml
+*.lighting            unity-yaml
+*.mixer               unity-yaml
+*.physicMaterial      unity-yaml
+*.physicsMaterial     unity-yaml
+*.preset              unity-yaml
+*.renderTexture       unity-yaml
+*.scenetemplate       unity-yaml
+*.shadervariants      unity-yaml
+*.spriteatlas         unity-yaml
+*.spriteatlasv2       unity-yaml
+*.terrainlayer        unity-yaml
+*.fontsettings        unity-yaml
+*.guiskin             unity-yaml
+
+# Baked data that Unity always writes as binary
+LightingData.asset    lfs
+NavMesh.asset         lfs
+NavMesh-*.asset       lfs
+
+# 3D models
+*.[fF][bB][xX]        lfs
+*.[oO][bB][jJ]        lfs
+*.[bB][lL][eE][nN][dD] lfs
+*.[gG][lL][bB]        lfs
+
+# Images
+*.[pP][nN][gG]        lfs
+*.[jJ][pP][gG]        lfs
+*.[jJ][pP][eE][gG]    lfs
+*.[tT][gG][aA]        lfs
+*.[pP][sS][dD]        lfs
+*.[tT][iI][fF]        lfs
+*.[tT][iI][fF][fF]    lfs
+*.[wW][eE][bB][pP]    lfs
+*.[gG][iI][fF]        lfs
+*.[eE][xX][rR]        lfs
+*.[hH][dD][rR]        lfs
+
+# Audio and video
+*.[wW][aA][vV]        lfs
+*.[mM][pP]3           lfs
+*.[oO][gG][gG]        lfs
+*.[aA][iI][fF][fF]    lfs
+*.[mM][pP]4           lfs
+*.[mM][oO][vV]        lfs
+
+# Fonts, native libraries and archives
+*.[tT][tT][fF]        lfs
+*.[oO][tT][fF]        lfs
+*.dll                 lfs
+*.so                  lfs
+*.a                   lfs
+*.aar                 lfs
+*.jar                 lfs
+*.zip                 lfs
+*.pdf                 lfs
