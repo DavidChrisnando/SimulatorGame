@@ -48,6 +48,11 @@ namespace HotelJuragan.Core
             DoneAt = now + values.MachineMinutes;
         }
 
+        internal void Hurry(long now)
+        {
+            if (IsRunning) DoneAt = Math.Min(DoneAt, now);
+        }
+
         /// <summary>Returns the clean sheets once the machine is done, or 0.</summary>
         internal int TakeOut(long now)
         {

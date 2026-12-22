@@ -117,6 +117,20 @@ Claude's proposals after David's feedback of 23 December. From the second guest 
 - **The player can't get stuck:** without a clean sheet or soap the room can still be cleaned, but it takes 1.5 times as long and the next review loses a star.
 - Later: sheets that wear out, prices that change and a supplier who gets cheaper with trust. Not built.
 
+## Rewarded ads
+**Only simulated.** There is no ad service, account or internet use, and nothing is earned. `UI/AdScreen.cs` shows a page marked "IKLAN SIMULASI" for 5 seconds. Real ads need David's yes.
+
+| Offer | Reward | Limit |
+|---|---|---|
+| In the wrap-up of the day | 50% of that day's profit, at most Rp100.000 | Once a day, only after a day with profit |
+| In "Belanja" on the phone, while something is on the way | Every delivery and the laundry are finished now | 3 times a day |
+
+- Closing the ad early gives nothing. The game never needs an ad, and never shows one without a tap.
+- The bonus isn't counted as profit, so it can't grow from day to day.
+- Left out: speeding up cleaning. It takes 8 seconds, less than most ads.
+- `offersAds` in EconomyConfig turns all offers off, for example to compare the pace.
+- For David: 50% makes a player who watches every ad about 1.5 times as fast until the limit. Is that the difference you want?
+
 ## Bank account
 Opens at level 3, in the phone. Claude's proposal, not tested by David yet.
 - One tap moves Rp100.000 in or out. The bank takes at most Rp2.000.000.

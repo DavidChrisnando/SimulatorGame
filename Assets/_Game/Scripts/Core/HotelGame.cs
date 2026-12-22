@@ -199,6 +199,8 @@ namespace HotelJuragan.Core
             Stock.Save(save);
             Laundry.Save(save);
             save.hasBigStorage = HasBigStorage;
+            save.adSpeedUpDay = adSpeedUpDay;
+            save.adSpeedUps = adSpeedUps;
             save.hasToilet = true;
             Toilet.Save(save);
             Fans.Save(save);
@@ -242,6 +244,8 @@ namespace HotelJuragan.Core
             Stock.Restore(save);
             Laundry.Restore(save);
             HasBigStorage = save.hasBigStorage;
+            adSpeedUpDay = save.adSpeedUpDay;
+            adSpeedUps = save.adSpeedUps;
             Toilet.Restore(save);
             Fans.Restore(save);
             Cleaner.Restore(save);
@@ -367,11 +371,7 @@ namespace HotelJuragan.Core
             if (Clock.MinuteOfDay == NewsTime) TellAboutEvent();
             if (Clock.MinuteOfDay == BreakfastEnds) SellBreakfast();
             if (Clock.MinuteOfDay == DrinksEnd) SellDrinks();
-            foreach (SupplyOrder order in Stock.Receive(Clock.Minute))
-            {
-                SuppliesArrived?.Invoke(order);
-                Done();
-            }
+            ReceiveSupplies();
             EmptyTheMachine();
             LetCleanerWork();
             if (stays.Count < GuestsBeforeDemand) PlanNextGuest();

@@ -25,6 +25,9 @@ namespace HotelJuragan.UI
         [SerializeField] private Text guests;
         [SerializeField] private Text extra;
         [SerializeField] private Button closeButton;
+        [Tooltip("Offers more money for watching an ad.")]
+        [SerializeField] private Button adButton;
+        [SerializeField] private AdScreen ads;
 
         private bool continueSkipping;
 
@@ -34,6 +37,7 @@ namespace HotelJuragan.UI
         {
             overlay.SetActive(false);
             closeButton.onClick.AddListener(Close);
+            adButton.onClick.AddListener(() => ads.Show(TakeBonus));
         }
 
         private void Start()
@@ -72,7 +76,24 @@ namespace HotelJuragan.UI
             extra.text = bought != "" && sari != "" ? bought + "\n" + sari : bought + sari;
 
             closeButton.GetComponentInChildren<Text>(true).text = texts.Get("recap.close");
+            OfferBonus();
             SetOpen(true);
+        }
+
+        private void OfferBonus()
+        {
+            long bonus = director.Game.AdBonus;
+            adButton.gameObject.SetActive(bonus > 0);
+            adButton.interactable = true;
+            adButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("ad.bonus", Rupiah.Format(bonus));
+        }
+
+        private void TakeBonus()
+        {
+            long bonus = director.Game.AdBonus;
+            if (!director.Game.ClaimAdBonus()) return;
+            adButton.interactable = false;
+            adButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("ad.bonus_taken", Rupiah.Format(bonus));
         }
 
         public void Close()

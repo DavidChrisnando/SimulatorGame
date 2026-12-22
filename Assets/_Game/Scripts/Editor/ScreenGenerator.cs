@@ -18,6 +18,8 @@ namespace HotelJuragan.EditorTools
         private static readonly Color PhoneRow = new Color(0.22f, 0.28f, 0.32f);
         private static readonly Color PhoneCase = new Color(0.04f, 0.05f, 0.06f);
         private static readonly Color PhoneWallpaper = new Color(0.1f, 0.33f, 0.36f);
+        private static readonly Color AdColour = new Color(0.75f, 0.45f, 0.05f);
+        private static readonly Color AdBack = new Color(0.16f, 0.1f, 0.25f);
         private static readonly Color Clear = new Color(1f, 1f, 1f, 0.18f);
         private static readonly Color Red = new Color(0.55f, 0.2f, 0.2f);
         private static readonly Color Green = new Color(0.2f, 0.6f, 0.3f);
@@ -79,11 +81,21 @@ namespace HotelJuragan.EditorTools
 
             Button pause = MakeButton(b, "Pause button", Of(safe), TopRight, new Vector2(-20f, -20f), new Vector2(120f, ButtonHeight), Dark);
 
+            var ads = SceneBuilder.Need<AdScreen>(canvas);
             BuildPhone(b, SceneBuilder.Need<PhoneScreen>(canvas), Of(safe), director, owner);
 
             BuildTidySheet(b, SceneBuilder.Need<TidySheetScreen>(canvas), Of(safe), director, owner);
             BuildBreakfastOrders(b, SceneBuilder.Need<BreakfastOrderScreen>(canvas), Of(safe), director, owner);
             BuildRecap(b, SceneBuilder.Need<DayRecap>(canvas), Of(safe), director, owner);
+
+            // Created after everything that can offer an ad, so it covers all of it.
+            GameObject adOverlay = Stretch(b, "Ad screen", screen, () => CreateImage(AdBack));
+            b.Connect(ads, "director", director);
+            b.Connect(ads, "owner", owner);
+            b.Connect(ads, "overlay", adOverlay);
+            b.Connect(ads, "title", Label(b, "Ad title", Of(adOverlay), Centre, new Vector2(0f, 230f), new Vector2(1500f, 100f), 72, TextAnchor.MiddleCenter));
+            b.Connect(ads, "body", Label(b, "Ad body", Of(adOverlay), Centre, new Vector2(0f, 40f), new Vector2(1500f, 200f), WordSize, TextAnchor.MiddleCenter));
+            b.Connect(ads, "closeButton", MakeButton(b, "Ad close button", Of(adOverlay), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Grey));
 
             // Created last, so it covers everything else.
             GameObject title = Stretch(b, "Title screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
@@ -222,7 +234,9 @@ namespace HotelJuragan.EditorTools
             b.Connect(recap, "costValues", Label(b, "Recap cost values", inside, TopLeft, new Vector2(1040f, -256f), new Vector2(260f, 250f), WordSize, TextAnchor.UpperRight));
             b.Connect(recap, "guests", Label(b, "Recap guests", inside, Top, new Vector2(0f, -526f), new Vector2(1280f, 52f), WordSize, TextAnchor.MiddleCenter));
             b.Connect(recap, "extra", Label(b, "Recap extra", inside, Top, new Vector2(0f, -584f), new Vector2(1280f, 100f), WordSize, TextAnchor.UpperCenter));
-            b.Connect(recap, "closeButton", MakeButton(b, "Recap close", inside, Bottom, new Vector2(0f, 30f), new Vector2(500f, 130f), Green));
+            b.Connect(recap, "closeButton", MakeButton(b, "Recap close", inside, Bottom, new Vector2(290f, 30f), new Vector2(500f, 130f), Green));
+            b.Connect(recap, "adButton", MakeButton(b, "Recap ad button", inside, Bottom, new Vector2(-290f, 30f), new Vector2(500f, 130f), AdColour));
+            b.Connect(recap, "ads", recap.GetComponent<AdScreen>());
         }
 
         /// <summary>The owner's phone: a panel on the right with a title, five rows that also hold the receipt, and buttons below.</summary>
@@ -270,6 +284,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(phone, "newerButton", newer);
             b.Connect(phone, "olderButton", older);
             b.Connect(phone, "appIcon", appPicture != null ? appPicture.GetComponent<AppIcon>() : null);
+            b.Connect(phone, "ads", phone.GetComponent<AdScreen>());
             b.Connect(phone, "nameScreen", phone.GetComponent<HotelNameScreen>());
             b.Retire("Phone level"); // The level is an app now.
 

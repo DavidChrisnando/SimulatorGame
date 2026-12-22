@@ -59,6 +59,10 @@ MonoBehaviour:
   savingsStep: 100000
   mostSavings: 2000000
   interestPercent: 1
+  offersAds: 1
+  adBonusPercent: 50
+  highestAdBonus: 100000
+  adSpeedUpsPerDay: 3
   staysBeforeStock: 2
   startingStock: 4
   smallStorage: 15

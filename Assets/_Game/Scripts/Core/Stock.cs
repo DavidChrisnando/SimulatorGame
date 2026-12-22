@@ -151,6 +151,11 @@ namespace HotelJuragan.Core
             });
         }
 
+        internal void HurryOrders(long now)
+        {
+            foreach (SupplyOrder order in orders.Where(order => !order.HasArrived)) order.dueAt = Math.Min(order.dueAt, now);
+        }
+
         /// <summary>Puts everything that is due in the stock, and returns those orders.</summary>
         internal List<SupplyOrder> Receive(long now)
         {

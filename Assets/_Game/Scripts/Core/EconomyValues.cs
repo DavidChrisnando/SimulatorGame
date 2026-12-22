@@ -93,6 +93,12 @@ namespace HotelJuragan.Core
         public long SavingsStep;
         public long MostSavings;
         public int InterestPercent;
+
+        // Rewarded ads
+        public bool OffersAds;
+        public int AdBonusPercent;
+        public long HighestAdBonus;
+        public int AdSpeedUpsPerDay;
         public SupplierValues[] Suppliers;
 
         // Sari, who may clean the rooms from level 4.

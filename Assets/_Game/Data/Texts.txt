@@ -470,6 +470,7 @@ history.supplies = Belanja stok
 history.storage = Gudang besar
 history.bank_deposit = Simpan di bank
 history.bank_withdrawal = Ambil dari bank
+history.ad_bonus = Bonus iklan
 history.bank_interest = Bunga bank
 history.wage = Upah Sari
 history.test = Uang uji coba
@@ -530,6 +531,15 @@ recap.sari = Sari menyelesaikan {0} kamar
 recap.sari_left = Sari menyelesaikan {0} kamar, {1} menunggu stok
 recap.sari_absent = Sari libur, uangnya kurang
 recap.close = Lanjut
+ad.title = IKLAN SIMULASI
+ad.body = Ini cuma contoh, belum ada iklan sungguhan.\nHadiahnya siap dalam {0} detik
+ad.done = Terima kasih sudah menonton!
+ad.stop = Tutup tanpa hadiah
+ad.take = Ambil hadiah
+ad.watch = Tonton iklan
+ad.bonus = Tonton iklan\n+{0}
+ad.bonus_taken = Bonus masuk\n+{0}
+ad.speed_up = Pesanan dan cucian selesai sekarang\nSisa {0} kali hari ini
 
 # Title and pause screen
 title.name = HOTEL JURAGAN

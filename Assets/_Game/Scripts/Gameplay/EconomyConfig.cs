@@ -82,6 +82,15 @@ namespace HotelJuragan.Gameplay
         [Tooltip("For each whole day in the bank, in percent.")]
         [Min(0)] public int interestPercent = 1;
 
+        [Header("Rewarded ads (only simulated for now)")]
+        [Tooltip("Off hides every offer to watch an ad.")]
+        public bool offersAds = true;
+        [Tooltip("Extra money after a day with profit, in percent of that profit.")]
+        [Min(0)] public int adBonusPercent = 50;
+        [Min(0)] public long highestAdBonus = 100000;
+        [Tooltip("How often a day an ad can finish the deliveries and the laundry.")]
+        [Min(0)] public int adSpeedUpsPerDay = 3;
+
         [Header("Storage, suppliers and laundry")]
         [Tooltip("Cleaning needs nothing until this many guests have paid.")]
         [Min(0)] public int staysBeforeStock = 2;
@@ -234,6 +243,10 @@ namespace HotelJuragan.Gameplay
                 SavingsStep = savingsStep,
                 MostSavings = mostSavings,
                 InterestPercent = interestPercent,
+                OffersAds = offersAds,
+                AdBonusPercent = adBonusPercent,
+                HighestAdBonus = highestAdBonus,
+                AdSpeedUpsPerDay = adSpeedUpsPerDay,
                 Suppliers = suppliers,
                 ReviewsInRating = reviewsInRating,
                 ReviewsBeforeRatingCounts = reviewsBeforeRatingCounts,

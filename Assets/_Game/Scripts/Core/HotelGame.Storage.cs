@@ -66,6 +66,15 @@ namespace HotelJuragan.Core
             return Done();
         }
 
+        private void ReceiveSupplies()
+        {
+            foreach (SupplyOrder order in Stock.Receive(Clock.Minute))
+            {
+                SuppliesArrived?.Invoke(order);
+                Done();
+            }
+        }
+
         // The laundry
 
         private Job WashingJob => jobs.Find(job => job.kind == JobKind.Laundry);

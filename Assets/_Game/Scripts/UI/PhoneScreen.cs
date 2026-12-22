@@ -32,6 +32,7 @@ namespace HotelJuragan.UI
         [Tooltip("The HP button on the main screen. Just after a payment it offers the receipt.")]
         [SerializeField] private Button phoneButton;
         [SerializeField] private HotelNameScreen nameScreen;
+        [SerializeField] private AdScreen ads;
 
         [Header("The first screen")]
         [SerializeField] private GameObject homePanel;
@@ -148,6 +149,7 @@ namespace HotelJuragan.UI
             phoneButton.gameObject.SetActive(owner.ControlsEnabled && game.IsOpen);
             phoneButtonWords.text = texts.Get(offersReceipt ? "phone.see_receipt" : "phone.button");
 
+            if (ads.IsOpen) return;
             if (IsOpen) FollowWork();
             if (IsOpen && backKey.WasPressedThisFrame()) Back();
             else if (IsOpen && phoneKey.WasPressedThisFrame()) Close();
@@ -386,8 +388,24 @@ namespace HotelJuragan.UI
             {
                 offers.Add(Offer(offers.Count, texts.Get("storage.bigger", game.BigStorageSpace, 2 * game.MachineSize), game.StorageCost, game.CanBuyStorage, () => game.BuyStorage()));
             }
+            if (game.CanSpeedUp)
+            {
+                offers.Insert(0, new Row
+                {
+                    Words = texts.Get("ad.speed_up", game.AdSpeedUpsLeft),
+                    Value = texts.Get("ad.watch"),
+                    Tapped = () => ads.Show(SpeedUp)
+                });
+            }
             rowCount = offers.Count;
             rows.AddRange(offers.Skip(firstRow).Take(rowButtons.Length));
+        }
+
+        private void SpeedUp()
+        {
+            game.SpeedUp();
+            chosenOrder = -1;
+            ShowRows(PhonePage.Stock, 0);
         }
 
         private Row SupplyOffer(StockItem item, int supplier, int position)
@@ -520,6 +538,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.Storage: return "history.storage";
                 case TransactionKind.BankDeposit: return "history.bank_deposit";
                 case TransactionKind.BankWithdrawal: return "history.bank_withdrawal";
+                case TransactionKind.AdBonus: return "history.ad_bonus";
                 case TransactionKind.BankInterest: return "history.bank_interest";
                 case TransactionKind.Fan: return "history.fan";
                 case TransactionKind.Ac: return "history.ac";

@@ -68,6 +68,10 @@ namespace HotelJuragan.Core
         public int loadsWashed;
         public bool hasBigStorage;
 
+        // Missing in saves from before the ads.
+        public int adSpeedUpDay;
+        public int adSpeedUps;
+
         // Missing in saves from before Sari. Then nobody is hired.
         public bool cleanerHired;
         public int cleanerPaidDay;

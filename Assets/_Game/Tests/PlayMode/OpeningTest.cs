@@ -855,6 +855,35 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator OnlyAWatchedAdBringsTheDelivery()
+        {
+            yield return Load();
+            game.AddTestMoney(1000000);
+            game.BuyPlot();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            game.AddTestStays(8);
+            Assert.IsTrue(game.OrderSupplies(StockItem.Soap, 0));
+            int before = game.Stock.AmountOf(StockItem.Soap);
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            var ads = UnityEngine.Object.FindFirstObjectByType<AdScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Stock);
+            phone.Tap(0);
+            Assert.IsTrue(ads.IsOpen);
+            ads.Close();
+            Assert.AreEqual(before, game.Stock.AmountOf(StockItem.Soap), "Closing early gives nothing.");
+            phone.Tap(0);
+            yield return new WaitForSecondsRealtime(5.5f);
+            Assert.AreEqual(before, game.Stock.AmountOf(StockItem.Soap));
+            ads.Close();
+            Assert.AreEqual(before + 2, game.Stock.AmountOf(StockItem.Soap));
+            phone.Close();
+            Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
         public IEnumerator TheBankAppMovesMoney()
         {
             yield return Load();

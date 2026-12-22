@@ -37,8 +37,11 @@ namespace HotelJuragan.Core
         /// <summary>What the day itself earned. Buying something for the hotel doesn't make it a bad day.</summary>
         public long Profit => Income - FoodCost - SupplyCost - WageCost - RepairCost;
 
+        /// <summary>The thanks for watching an ad about the day before. It isn't earned by the hotel, so it isn't profit.</summary>
+        public long AdBonus { get; }
+
         /// <summary>How much the balance changed. Moving money to or from the bank doesn't count.</summary>
-        public long MoneyChange => Profit - Purchases;
+        public long MoneyChange => Profit + AdBonus - Purchases;
 
         public int GuestsPaid { get; }
         public int GuestsMissed { get; }
@@ -74,6 +77,9 @@ namespace HotelJuragan.Core
                     case TransactionKind.BankInterest:
                         Income += item.amount;
                         Interest += item.amount;
+                        break;
+                    case TransactionKind.AdBonus:
+                        AdBonus += item.amount;
                         break;
                     case TransactionKind.BreakfastFood:
                     case TransactionKind.DrinkCost:
