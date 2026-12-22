@@ -9,7 +9,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. The hotel's name can be typed on the keyboard. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** this guide describes the newest version. f51713f is the last one that passed every check in Unity, but it still has the instalments and the longer conversations, and none of the storage, wrap-up, new phone, bank or ads. SESSION_HANDOFF.md says what has been checked since.
+**Version:** this guide describes the newest version. 43574a9 is the last one checked in Unity. It lacks the two newest small games and some polish. SESSION_HANDOFF.md says what has been checked since.
 
 ## The three-minute route
 1. Choose a name for the hotel or type your own. Follow the arrow to Pak RT, press **Bicara**, then **Beli Tanah**.
@@ -25,6 +25,7 @@ In a simulation, the first purchase comes on day 1, the mattress on day 4, the t
 
 ## Watch for
 - **The storage and laundry:** is washing after each guest a nice routine or a chore? Are the numbers on the shelf and in the phone clear? Is 30 game minutes for the machine right?
+- **The small games:** Seprai Rapi, Pesanan Sarapan, Pilah Cucian at the washing machine and Sambung Kabel at a broken fan. They are optional. Which would you play again, and which feel like work?
 - **Suppliers:** Bu Sri is quick, the wholesaler is cheaper but comes the next morning. Do you ever choose, or always take the same one?
 - **The wrap-up of the day:** does it make you want to play one more day? It opens every midnight, also while you skip. Too often?
 - **The phone:** is it clear what each picture opens? Does it feel right that an open app turns the phone sideways?
