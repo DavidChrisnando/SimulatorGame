@@ -9,17 +9,17 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. The hotel's name can be typed on the keyboard. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** this guide describes the newest version. 539ed98 is the last one fully checked in Unity. SESSION_HANDOFF.md says what has changed since.
+**Version:** this guide describes the newest version. 8b66879 is the last one checked in Unity. SESSION_HANDOFF.md says what has changed since.
 
 ## The three-minute route
 1. Choose a name for the hotel or type your own. Follow the arrow to Pak RT, press **Bicara**, then **Beli Tanah**.
 2. Follow it to Kamar 1 and press **Bangun**. The button asks "Ketuk lagi" before it spends money. The room is ready after about 4 seconds.
 3. Press **Buka Usaha** at the sign by the gate. Then press **Lewati >>** to make the time run fast.
-4. When a guest waits at the table, press **Layani** and choose Kamar 1. They pay at once. Press Lewati again until they check out.
+4. When a guest waits at the table, press **Layani** and choose Kamar 1. They pay at once. Lewati disappears for a moment and returns when the guest is in the room. Press it again until they check out.
 5. At the door of Kamar 1, press **Bersihkan** once and stay near it for 8 seconds. Next time, try **Seprai Rapi** there, the small bed-making game that finishes the room at once.
 6. Open the phone (HP). **Saran** compares the first purchases, and **Keahlian** shows what cleaning taught you.
-7. After the second guest, Bu Sri explains the storage between the two doors. Clean the room, follow the arrow to the washing machine and press **Cuci**.
-8. At midnight the wrap-up of the day opens. Try **Tonton iklan** there. It is a pretend ad.
+7. After the second guest, Bu Sri explains the storage between the two doors. Clean the room, walk to the washing machine between the doors and press **Cuci**.
+8. This can also come before step 7. At midnight the wrap-up of the day opens. Try **Tonton iklan** there. It is a pretend ad.
 
 In a simulation, the first purchase comes on day 1, the mattress on day 4, the terrace on day 7 and Kamar 2 on day 13 to 15. A day takes about a minute with Lewati. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
 
@@ -50,7 +50,7 @@ Play the route above, then answer these:
 - **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
 - **The yellow arrow at the edge of the screen:** it points to a waiting guest, or to your first goals, when they are out of view. Does it help, or is it in the way?
 - **The joystick:** from the table, it covers part of the sign with your hotel's name. Does that bother you (T-24)?
-- **The OK sign of Kamar 2:** walk from the street through the gate. The sign jumps from below the hotel's name to above it. Does that look odd?
+- **The sign "2: OK" of Kamar 2:** walk from the street through the gate. It jumps from below the hotel's name to above it. Does that look odd?
 - **Guests who come back:** do you notice that they remember you? Is the mother who needs Kamar 1 an interesting choice?
 - **Words:** is any Indonesian sentence stiff, unclear or cut off?
 
