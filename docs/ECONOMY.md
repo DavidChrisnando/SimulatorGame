@@ -182,7 +182,7 @@ Simulated over 28 days from day 20, 12 games for each case. "Kept" is what is le
 | 1 | Rp94.000 | Rp80.000 | 1 |
 | 2 | Rp153.000 | Rp138.000 | 2 |
 
-She loses no guests, so she costs only her wage: 15% of the money with one room and 10% with two. In return the player doesn't walk to the rooms, and Lewati runs on after a check-out. If one cleaning takes about 8 seconds of play, which is a guess, she makes no difference per minute of play with one room and about 20% more with two. So she should feel unnecessary at first and useful with Kamar 2.
+She loses no guests, so she costs only her wage: 15% of the money with one room and 10% with two. In return the player doesn't walk to the rooms, and Lewati runs on after a check-out. One cleaning with the walk from the table and back takes 7.4 to 7.7 seconds, measured in Unity. So by calculation she makes no difference per minute of play with one room and about 20% more with two. So she should feel unnecessary at first and useful with Kamar 2.
 
 **Simulated pace** with the 0.2 rules: 30 games of 30 days, with an attentive player who always gives the discount. Days are the middle value.
 | Order of buying | Breakfast | Mattress | Kamar 2 |

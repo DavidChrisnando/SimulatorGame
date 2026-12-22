@@ -22,7 +22,7 @@ Verified by Claude on 22 December 2026:
 Live collaboration is not working yet. Scene Fusion ran for about 2 minutes alone on David's Mac, but only with a temporary workaround (B-01 in BUGS.md).
 
 ## Playable features
-Tested in Unity on David's Mac, with automatic tests and by playing. All of it is in 7f45fd0, on pull request 1. Nothing has run on a phone yet.
+Tested in Unity on David's Mac, with automatic tests and by playing. All of it is on pull request 1. Nothing has run on a phone yet.
 | Feature | First tested at |
 |---|---|
 | Buying the plot with instalments, building Kamar 1, guests, bargaining, payment, cleaning, a better mattress, Kamar 2, saving and the title screen | b2159ba |
@@ -33,4 +33,5 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | Business levels 1 to 3 | 846dab6 |
 | Terrace canopy, celebrations, three kinds of streets, Kamar 2 in three paid steps, an arrow and hints for a new player | bfee30b |
 | Shared toilet, and a rating that changes visitors and prices | d502d25 |
+| Level 4 and Sari the cleaner. Small fixes after this test have not run yet | 0a72b7d, scene f7b0e27 |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |
