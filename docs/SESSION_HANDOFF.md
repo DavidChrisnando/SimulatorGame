@@ -12,7 +12,7 @@ A second session runs until 1:00 PM on 23 December, Melbourne time. No merges, p
 - **539ed98 is the stable version to return to.** In Unity on David's Mac all 213 Edit Mode and 54 Play Mode tests pass, and so do the hand checks. It has the first star and Kamar 3.
 - **After 12:15 PM only fixes.** No new features before David has played.
 - **David gave new feedback at 2:44 AM.** FEEDBACK_23_DEC.md has the list, the choices and the state of each part. It comes before the rest of the brief.
-- **Written, not run in Unity yet:** signs above the doors show the room's number and stay out from under the goal. The slit between Kamar 3 and Kamar 1 is filled. It needs Build Neighbourhood.
+- **Written, not run in Unity yet:** Kamar 3's sign goes below the goal when Kamar 1's sign is beside it. The room numbers on the signs work (18f1ca6).
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
 - **Limits of the arrow's test:** 20:9, the panels and a new game facing south were checked with its old shape, and the camera was turned in 12 steps. In one direction it overlaps the OK sign of a room but stays readable.
 - **Pace,** measured in Unity on 92a9e1b in the busy street, always using Lewati and no ads: mattress after 3.5 minutes, terrace after 6.2, the money for the last step of Kamar 2 after about 12.8. A slower player in a quiet street finished Kamar 2 after 19.1 (7e17925). David's target was 30. The price stays until David has played. Details in ECONOMY.md.

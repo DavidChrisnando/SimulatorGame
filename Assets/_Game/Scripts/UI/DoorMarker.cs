@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using HotelJuragan.Gameplay;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,7 +29,10 @@ namespace HotelJuragan.UI
         [Tooltip("The goal on the screen. A marker moves below it or to its right.")]
         [SerializeField] private RectTransform goalStrip;
 
+        private static readonly List<DoorMarker> All = new List<DoorMarker>();
+
         private readonly Vector3[] corners = new Vector3[4];
+        private Rect shownAt; // As parts of the screen.
         private Camera view;
         private Vector2 halfSize;
         private Vector3 usualPosition;
@@ -50,6 +55,10 @@ namespace HotelJuragan.UI
             if (director != null && director.Game != null) director.Game.Changed -= Refresh;
         }
 
+        private void OnEnable() => All.Add(this);
+
+        private void OnDisable() => All.Remove(this);
+
         private void LateUpdate()
         {
             // Always turned to the camera, so it can be read from every side.
@@ -57,7 +66,10 @@ namespace HotelJuragan.UI
             transform.rotation = eye.rotation;
 
             Vector3 onScreen = view.WorldToViewportPoint(usualPosition);
-            Vector2 move = onScreen.z > 0f ? PlaceFor(onScreen) - (Vector2)onScreen : Vector2.zero;
+            bool isInFront = onScreen.z > 0f;
+            Vector2 place = isInFront ? PlaceFor(onScreen) : (Vector2)onScreen;
+            shownAt = isInFront ? Around(place, OnScreen(halfSize, onScreen.z)) : Rect.zero;
+            Vector2 move = place - (Vector2)onScreen;
             Vector3 moved = usualPosition + (eye.up * move.y + eye.right * (move.x * view.aspect)) * MetresOnScreen(onScreen.z);
             // Closer and smaller by the same amount looks the same size on the screen.
             float scale = move != Vector2.zero ? Closer : 1f;
@@ -68,6 +80,7 @@ namespace HotelJuragan.UI
         /// <summary>
         /// Where the middle of the marker goes, as parts of the screen's width and height.
         /// The goal is drawn over everything, so a marker behind it takes the shortest way out.
+        /// It only goes to the right if no other marker is there.
         /// </summary>
         private Vector2 PlaceFor(Vector3 onScreen)
         {
@@ -84,10 +97,14 @@ namespace HotelJuragan.UI
             right.y = HeightFor(right);
             var below = new Vector3(onScreen.x, low.y - half.y, onScreen.z);
             below.y = HeightFor(below, true);
-            return Distance(right) < Distance(below) ? right : below;
+            return Distance(right) < Distance(below) && !IsBehindAnother(Around(right, half)) ? right : below;
 
             float Distance(Vector3 other) => new Vector2((other.x - onScreen.x) * view.aspect, other.y - onScreen.y).magnitude;
         }
+
+        private bool IsBehindAnother(Rect place) => All.Any(other => other != this && other.canvas.activeSelf && other.shownAt.Overlaps(place));
+
+        private static Rect Around(Vector2 middle, Vector2 half) => new Rect(middle - half, half * 2f);
 
         /// <summary>Where the middle of the marker goes: 0 is the bottom of the screen and 1 is the top.</summary>
         private float HeightFor(Vector3 onScreen, bool onlyDown = false)

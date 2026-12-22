@@ -452,6 +452,15 @@ namespace HotelJuragan.Tests
                     Assert.IsFalse(OnScreen(goal, null).Overlaps(OnScreen(sign, Camera.main)), $"The goal covers the sign from {place}, turned {turning.Turn}.");
                 }
             }
+
+            // Where a new player starts, looking at the hotel, every room can be told apart. Most telling at 16:9.
+            turning.FaceNorth();
+            yield return new WaitForSeconds(0.5f);
+            foreach (int number in new[] { 1, 2 })
+            {
+                var other = (RectTransform)GameObject.Find($"Kamar {number} marker canvas").transform;
+                Assert.IsFalse(OnScreen(other, Camera.main).Overlaps(OnScreen(sign, Camera.main)), $"The signs of Kamar {number} and Kamar 3 overlap.");
+            }
         }
 
         /// <summary>The part of the screen that something covers, in pixels, a little smaller because of rounding.</summary>
