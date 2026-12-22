@@ -7,27 +7,30 @@ Severity: `Blocker`, `Major`, `Minor`. When a bug is fixed, move it to "Fixed" w
 ### B-01 Scene Fusion throws errors as soon as a session starts
 **Severity:** Blocker for live collaboration. Other work can continue.
 
-**Setup:** Scene Fusion 2.0.5 on Unity 6000.7.1f1, on David's MacBook Pro M1
+**Setup:** Scene Fusion 2.0.5 on David's MacBook Pro M1, on both Unity 6000.7.1f1 and 6000.3.31f1
 
 **Steps:** Open the project and start a Scene Fusion session. It fails before anyone else joins.
 
 **Result:**
-- The Console repeats `Exception: Cannot write over unreleased segment (Offset: 0, Count: 7)`, from `KS.SF.Reactor.ksStreamBuffer` by way of `sfService.Update`.
-- Synced Game Objects stays at zero.
-- David's session showed one user while his partner's showed two.
-- The Scene view was very hard to navigate, some objects had extremely large coordinates, and the scene looked empty.
+- First error: `SocketException: The socket is not connected`, from `UdpClient.BeginSend` in `ksBaseRoom.PostUpdate`.
+- Then `write offset: 2, count: 0`, and often `Cannot write over unreleased segment` without end, or `Disconnected: RESET`.
+- Nothing syncs. On 6.7, the two laptops also showed different user counts and the Scene view was hard to navigate.
 
 **Confirmed:**
-- After restarting Unity without a session, the objects are visible and there are no errors or warnings.
-- In David's logs, the first error is `SocketException: The socket is not connected`, when Scene Fusion sends data over UDP. "Unreleased segment" follows from it and then repeats, so nothing syncs.
-- Scene Fusion's [install page](https://www.kinematicsoup.com/scene-fusion/install/) lists Unity 2022.3 and 6.0 to 6.5, not 6.7.
-- On 6.7, Scene Fusion also fills the Console with "Unable to find field s_Current". That affects its idle detection only.
+- The Unity version is not the cause: 3 connections in 2 sessions failed the same way on 6000.3.31f1.
+- Scene Fusion uses TCP and UDP. TCP to the session server (139.99.122.108:21312) opened, but UDP to the same port was refused, also from a plain Python script. WARP and VPNs were off.
+- The plugin doesn't recover from the failed UDP send. The "unreleased segment" errors follow from that.
+- With `EnableUDPClientFrames` turned off in memory, so that everything uses TCP, a solo session on 6000.3.31f1 ran about 2 minutes with 0 errors and 3 synced objects.
 
-**Possible causes, not proven:** UDP blocked by David's network, VPN or firewall, or a problem specific to Unity 6.7. The extreme coordinates are unexplained.
+**Not proven:** who refuses UDP. The timing suggests the server's end, but only one server and one network were checked. The extremely large object coordinates seen on 6.7 are unexplained.
 
-**Next check:** T-02 in TASKS.md, on Unity 6000.3.31f1 and the usual network. If the socket error returns, repeat it once on a phone hotspot.
+**Workaround:** `Assets/Editor/SceneFusionWorkaround/SceneFusionUdpWorkaround.cs`, on branch `scene-fusion-setup`, turns `EnableUDPClientFrames` off for each connection. On David's Mac it worked after an Editor restart, with 3 objects synced and 0 errors. Both laptops need it.
 
-**Until then:** don't start Scene Fusion sessions in the 6.7 project. Failing sessions write hundreds of MB of logs.
+**Limits seen:** a cube created while Scene Fusion was reconnecting was lost, and an empty session closes within about 20 seconds.
+
+**Next check:** two people (T-04), including mouse navigation during a session. A report to KinematicSoup is drafted for David to review.
+
+**Until then:** don't start sessions without the workaround. Failing sessions write hundreds of MB of logs.
 
 ## Fixed
 None yet.
