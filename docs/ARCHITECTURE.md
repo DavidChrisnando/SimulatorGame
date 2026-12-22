@@ -66,6 +66,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |
 | The phone (HP) | `UI/PhoneScreen.cs` |
+| The arrow at the edge of the screen | `UI/EdgeArrow.cs`, with its sums in `UI/ScreenEdge.cs`. A new button on the screen belongs in its `keepClear` list |
 | What a saved game contains | `Core/SaveData.cs` |
 | Things that take time, such as building | `Gameplay/HotelDirector.cs` |
 | What the owner can do at a place | A script based on `Gameplay/ActionSpot.cs`, such as `RoomSpot` or `PakRtSpot` |

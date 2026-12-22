@@ -33,6 +33,9 @@ namespace HotelJuragan.Gameplay
             }
         }
 
+        /// <summary>Like Target, but a guest at the table counts for experienced players too. The arrow at the edge of the screen uses it.</summary>
+        public Transform Place => Target != null ? Target : director.Game.GuestAtTable != null ? reception : null;
+
         private void Update()
         {
             Transform target = Target;

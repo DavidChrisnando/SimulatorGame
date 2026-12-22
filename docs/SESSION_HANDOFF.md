@@ -2,7 +2,7 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 22 December 2026, 10:25 PM Melbourne, by Claude
+**Updated:** 22 December 2026, 10:28 PM Melbourne, by Claude
 
 ## Autonomous session
 David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Melbourne time. Don't restart the count. At the deadline, stop new work and write one report. No merges, purchases, Unity changes or publishing.
@@ -12,6 +12,7 @@ David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Me
 - **c99556a is the stable version to return to.** In Unity on David's Mac all 153 automatic tests pass, and so do the hand checks. It has everything up to level 4, Sari the cleaner, and guests who come back and remember their last stay.
 - **Not seen in it:** how often guests really come back (the tests forced every guest to return; the setting is 35%), the touch hint at 20:9, Pak RT's hints for the other two streets in their newest form, and how the OK sign's jump at the gate feels in motion.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders and refilling paper work that way too. Delivering a towel by touch wasn't tried. With the keyboard, answers in a conversation still need the mouse.
+- **Newest, not run in Unity yet:** an arrow at the edge of the screen (T-23). If it doesn't work well, go back to c99556a.
 - **Measured pace,** two games, always using Lewati: Kamar 2 was finished after 17.7 minutes (day 17) and about 22.5 (day 21). Details in ECONOMY.md. No price changes before David has played.
 - **Cash or wallet payment is left out on purpose.** With free instant transfers and one number, "Bisa dipakai", it only adds a tap. It becomes a real choice when a wallet has a cost or a benefit, such as a fee, a delay or guests who only pay by QR. The direction document unlocks it at level 3, together with a bank account and deposits.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
@@ -27,4 +28,4 @@ A real phone, an Android build, performance.
 
 ## Next actions
 1. David playtests (T-17). PLAYTEST.md has the route, what to watch for and the open questions.
-2. The feedback decides what comes next. T-23 and T-24 are small ideas that wait for it.
+2. The feedback decides what comes next. T-24 is a small idea that waits for it.

@@ -697,7 +697,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(followCamera, "target", ownerBody);
 
             SceneBuilder.Need<OwnerInteractor>(owner);
-            ScreenGenerator.Build(b, director, ownerScript, followCamera, b.Group("Money popup spot", null, new Vector3(4.5f, 1.8f, 6.5f)));
+            ScreenGenerator.Build(b, director, ownerScript, followCamera, b.Group("Money popup spot", null, new Vector3(4.5f, 1.8f, 6.5f)),
+                SceneBuilder.Need<GoalArrow>(b.Find("Goal arrow")));
             return ownerBody;
         }
 

@@ -1,3 +1,4 @@
+using System.Linq;
 using HotelJuragan.Gameplay;
 using HotelJuragan.UI;
 using UnityEditor;
@@ -31,7 +32,7 @@ namespace HotelJuragan.EditorTools
         private const int WordSize = 40;
         private const float ButtonHeight = 120f;
 
-        public static void Build(SceneBuilder b, HotelDirector director, OwnerController owner, FollowCamera followCamera, Transform table)
+        public static void Build(SceneBuilder b, HotelDirector director, OwnerController owner, FollowCamera followCamera, Transform table, GoalArrow goalArrow)
         {
             GameObject canvas = b.Ensure("Screen", null, CreateCanvas, item => { });
             Transform screen = Of(canvas);
@@ -120,6 +121,19 @@ namespace HotelJuragan.EditorTools
             b.Connect(moneyPopup, "words", popup != null ? popup.GetComponent<Text>() : null);
             b.Connect(moneyPopup, "table", table);
             b.Connect(moneyPopup, "view", followCamera != null ? followCamera.GetComponent<Camera>() : null);
+
+            GameObject pointer = Rect(b, "Edge arrow", Of(safe), Centre, Vector2.zero, new Vector2(80f, 80f), CreateArrow);
+            var edgeArrow = SceneBuilder.Need<EdgeArrow>(canvas);
+            b.Connect(edgeArrow, "director", director);
+            b.Connect(edgeArrow, "owner", owner);
+            b.Connect(edgeArrow, "goal", goalArrow);
+            b.Connect(edgeArrow, "view", followCamera != null ? followCamera.GetComponent<Camera>() : null);
+            b.Connect(edgeArrow, "arrow", Of(pointer));
+            b.Connect(edgeArrow, "keepClear", new[]
+            {
+                "Money strip", "Goal strip", "Room count strip", "Pause button", "North button", "Skip button", "Joystick", "Speech strip",
+                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button"
+            }.Select(b.Find).Where(item => item != null).Select(item => (Object)item.transform).ToArray());
 
             var titleScreen = SceneBuilder.Need<TitleScreen>(canvas);
             b.Connect(titleScreen, "director", director);
@@ -296,6 +310,15 @@ namespace HotelJuragan.EditorTools
             b.Connect(screen, "places", places);
             b.Connect(screen, "normalButton", MakeButton(b, id + " normal button", Of(panel), Bottom, new Vector2(-260f, 25f), new Vector2(480f, ButtonHeight), Grey));
             b.Connect(screen, "quickButton", MakeButton(b, id + " quick button", Of(panel), Bottom, new Vector2(260f, 25f), new Vector2(480f, ButtonHeight), Green));
+        }
+
+        private static GameObject CreateArrow()
+        {
+            var holder = new GameObject("", typeof(RectTransform));
+            var shape = holder.AddComponent<ArrowShape>();
+            shape.color = new Color(1f, 0.8f, 0.15f);
+            shape.raycastTarget = false;
+            return holder;
         }
 
         private static GameObject CreateSheet()
