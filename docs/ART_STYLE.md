@@ -30,8 +30,48 @@ Avoid photorealism, heavy particles, transparent layers and many real-time light
 ## Making models
 - 1 Unity unit = 1 metre. A door is about 2 m high.
 - Put the pivot at the base centre. For doors, put it at the hinge.
-- Export FBX from Blender into `Assets/_Game/Art`. Keep `.blend` files in `ArtSource/` at the repository root, because Unity needs Blender installed to import them.
 - Name files `Category_Item_Variant`, such as `Furniture_Bed_Old`.
+- Keep `.blend` files in `ArtSource/`, never in `Assets`, because Unity needs Blender installed to import them. Export an FBX to `Assets/_Game/Art/<Category>/`.
+
+## Blender to Unity
+Checked on 22 December 2026 with a test shape in Blender 5.3: the exported file had the right size and a scale of 1. Not yet tested in Unity. T-16 does that.
+
+**Before export:** set scene units to Metric with Unit Scale 1. Select the model, then **Object > Apply > All Transforms**.
+
+**In Blender,** choose **File > Export > FBX** and set:
+| Setting | Value |
+|---|---|
+| Selected Objects | On |
+| Object Types | Mesh, and Armature if the model has bones |
+| Scale | 1.00 |
+| Apply Scalings | FBX Units Scale |
+| Forward / Up | -Z Forward / Y Up |
+| Apply Unit, Use Space Transform | On |
+| Apply Transform (experimental) | Off |
+| Apply Modifiers | On |
+| Smoothing | Face |
+| Add Leaf Bones | Off |
+| Baked Animation | Off, unless the model has animation |
+
+The same export for Claude or Blender's Scripting tab:
+```python
+bpy.ops.export_scene.fbx(
+    filepath="FULL/PATH/Character_Guest_01.fbx",
+    use_selection=True, object_types={'MESH', 'ARMATURE'},
+    global_scale=1.0, apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS',
+    axis_forward='-Z', axis_up='Y', use_space_transform=True, bake_space_transform=False,
+    use_mesh_modifiers=True, mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False)
+```
+
+**In Unity,** click the FBX and open the **Model** tab in the Inspector. Set Scale Factor 1, Convert Units on, **Bake Axis Conversion on**, Import Cameras off and Import Lights off. Click **Apply**.
+
+**Checks**
+- Size is right next to a 1 m cube.
+- In the Inspector, Rotation is 0, 0, 0 and Scale is 1, 1, 1.
+- It stands on the floor and faces along the blue arrow. If it faces the other way, note it in the pull request instead of rotating it by hand.
+- No parts are missing or see-through, and colours look right.
+- Triangle count is within budget.
+- The Console shows no errors.
 
 ## Still to decide
-Colour palette, character proportions, logo and interface style. David's partner leads these.
+Colour palette (T-11), interface style (T-15), character proportions (T-16) and logo. David's partner leads these.

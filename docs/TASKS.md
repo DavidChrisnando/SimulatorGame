@@ -1,37 +1,55 @@
 # Tasks
 
-Status: `Open`, `Doing`, `Blocked`, `Review`, `Done`. Move finished work to PROGRESS.md once it is verified, and remove its row here.
+Status: `Open`, `Doing`, `Blocked`, `Review`, `Done`. Move finished work to PROGRESS.md once it is verified, and remove its row here. Within each table, do the tasks from top to bottom.
 
-## Phase 0
+## Who decides what
+| | David | Partner |
+|---|---|---|
+| **Direction** | Priorities and final decisions | Art style and humour |
+| **Game** | Gameplay rules, guest behaviour, progression, economy, monetisation | Playtesting |
+| **Characters** | Approves the cast list | Designs them, and models them in Blender with Claude |
+| **Hotel** | Which rooms and upgrades exist | Colours, furniture and decoration |
+| **Interface** | What information is shown | Layout, icons and wording |
+| **Dialogue** | Which events trigger it | All Bahasa Indonesia text |
+| **Technical** | Unity code, builds and GitHub, with Claude | Exporting finished models for Unity |
+| **Business** | Store account and business setup | Screenshots, videos and social content |
+
+**Claude Code** does implementation, Editor tools, tests, debugging and documentation. **Codex** does reviews, second opinions and separate coding tasks.
+
+## Partner
+Instructions for T-11 to T-16 are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
+
+| ID | Task | Status | Waiting on |
+|---|---|---|---|
+| T-03 | Install Unity 6000.3.31f1, clone the repository and open HotelMain without errors (SETUP.md, steps 1 and 2) | Open | T-06 |
+| T-11 | Colour palette and mood board for the rundown penginapan | Open | |
+| T-12 | First dialogue for the receptionist and the first guest | Open | |
+| T-15 | Phone screen sketches for money, booking and cleaning | Open | T-11 for colours |
+| T-16 | One simple low-poly guest in Blender, tested in Unity before any more are made | Open | T-11 for colours |
+
+T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
+
+## David
+| ID | Task | Status | Waiting on |
+|---|---|---|---|
+| T-06 | Invite the partner to the GitHub repository | Open | Partner's GitHub username |
+| T-10 | Review starting cash, room price and first upgrade in ECONOMY.md. The prototype uses them unless changed | Review | |
+| T-05 | Review these documents | Review | |
+| T-17 | Playtest the prototype and note what is confusing or boring | Blocked | T-13 running in Unity |
+| T-18 | Choose the first three guest types, together with the partner | Open | |
+
+## Claude and technical work
 | ID | Task | Owner | Status | Waiting on |
 |---|---|---|---|---|
-| T-01 | Create a clean project in Unity 6000.3.31f1 on David's Mac, verify the Claude connection there and save a checkpoint | Claude | Doing | |
-| T-02 | Test Scene Fusion alone in the new project (B-01) | David, Claude | Blocked | T-01 |
-| T-03 | Install Unity 6000.3.31f1 on the partner's laptop | Partner | Open | |
+| T-02 | Make the Scene Fusion workaround permanent (B-01) | Claude | Doing | |
 | T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
-| T-05 | Review these documents | David | Review | |
-| T-06 | Invite the partner to the GitHub repository | David | Open | Partner's GitHub username |
-| T-07 | Add the new Unity project to the repository ("Add the Unity project" in SETUP.md) | Claude, David | Blocked | T-01 |
-| T-14 | Open a fresh clone on both laptops without errors | David, partner | Blocked | T-03, T-06, T-07 |
-| T-08 | Verify C# scripting, compiling and error reading through Claude Code | Claude | Blocked | T-01 |
-| T-09 | Free disk space on the Mac, add Android Build Support, and run an empty test build on a phone | Claude, David | Blocked | T-01 |
-
-## Phase 1, next
-| ID | Task | Owner | Status | Waiting on |
-|---|---|---|---|---|
-| T-10 | Check the proposed starting cash and first upgrade in ECONOMY.md. The prototype uses them unless changed | David | Review | |
-| T-11 | Collect reference photos and choose a colour palette | Partner | Open | |
-| T-12 | Write first dialogue: greeting, booking, rejection, checkout, review | Partner | Open | |
-| T-13 | Build the prototype. Split into smaller tasks when Phase 0 ends | Claude | Blocked | T-07, T-08 |
+| T-13 | Build the playable prototype. Code is being written on a branch and has not run in Unity | Claude | Doing | |
+| T-08 | Verify C# scripting, compiling and error reading through Claude Code | Claude | Open | T-13 code |
+| T-09 | Free disk space on the Mac, add Android Build Support, and run an empty test build on a phone | Claude, David | Open | |
 
 ## Open decisions
 | Decision | Who | Notes |
 |---|---|---|
-| Live collaboration tool | David | Scene Fusion if it proves reliable. Otherwise Git with one scene owner at a time |
+| Live collaboration tool | David | Scene Fusion if it proves reliable with two people. Otherwise Git with one scene owner at a time |
+| Phone held sideways or upright | David | Proposed: sideways, because the player walks with a joystick |
 | Final title | David | Current title is provisional |
-
-## Usual responsibilities
-- **David:** direction, approvals, economy, guest behaviour, balancing, monetisation, AI coordination
-- **Partner:** hotel interior and exterior, characters, Indonesian dialogue, creative direction, interface feedback, playtesting, marketing content
-- **Claude Code:** implementation, Editor tools, tests, debugging, documentation
-- **Codex:** review, second opinion on bugs, testing, separate coding tasks
