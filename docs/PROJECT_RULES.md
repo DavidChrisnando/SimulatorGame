@@ -26,6 +26,7 @@ Never touch other projects on either laptop, including InfiniteObjectLab.
 ## Git
 - `main` must always open in Unity without Console errors.
 - Do each task on its own short branch: `david/<task>`, `partner/<task>`, `claude/<task>` or `codex/<task>`.
+- Finished branches go into `main` through a pull request that David approves.
 - Pull before you start. Commit small, working steps, and always commit before a large change or a Scene Fusion session.
 - If Git reports a conflict in a scene or prefab, stop and follow "Scene conflicts" in SETUP.md.
 - Never commit passwords, API keys or signing keys.
@@ -46,7 +47,7 @@ Use these only once TASKS.md shows that live collaboration has been verified.
 ## Keeping these documents useful
 - Each fact lives in one file. Link to it instead of copying it.
 - Start of session: read SESSION_HANDOFF.md and your row in TASKS.md.
-- End of session: update TASKS.md and SESSION_HANDOFF.md. Update PROGRESS.md, CHANGELOG.md and BUGS.md only if something changed.
+- End of session: update your rows in TASKS.md. David's side also updates SESSION_HANDOFF.md. Update PROGRESS.md, CHANGELOG.md and BUGS.md only if something changed.
 
 ## End-of-session report to David
 Phase, completed tasks, features verified working, files changed, tests and results, bugs, blockers, next priorities, tasks for David, tasks for his partner, remaining effort and spending. Report finished milestones, never invented percentages.

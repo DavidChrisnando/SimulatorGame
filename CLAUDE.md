@@ -1,27 +1,51 @@
 # CLAUDE.md
 
-Hotel Juragan: a first-person Indonesian hotel management game in Unity, Android first. The team is two Unity beginners, David and his partner.
+Hotel Juragan: a first-person Indonesian hotel management game in Unity, Android first. The team is two Unity beginners, David and his partner. Each of them works with their own Claude from this repository.
 
 @docs/PROJECT_RULES.md
 @docs/SESSION_HANDOFF.md
 
+## Start of every session
+Do this when the person says hello, asks "what's next?" or names a task. They shouldn't need to paste a prompt.
+
+1. **Know who you're helping.** Look in `CLAUDE.local.md`, then at what they said. If neither tells you, ask: "Are you David or David's partner?" Don't guess from the computer or Git name. Save the answer in `CLAUDE.local.md` as one line, such as `I am helping David's partner.`, and tell them. Git ignores that file, so it stays on this laptop.
+2. **Protect their work.** Run `git status`. If there are uncommitted changes, say what they are and commit them on their own branch, making one first if they are on `main`. Never discard or overwrite them. If you can't tell whose changes they are, ask.
+3. **Get the latest version.** Note the current commit, then run `git fetch origin`. On `main`, run `git pull --ff-only`. On a task branch, run `git merge origin/main`. If there is a conflict, run `git merge --abort` and explain it simply.
+4. **Read again after updating,** because the copies loaded at the start may be old: this file, docs/PROJECT_RULES.md, docs/SESSION_HANDOFF.md and docs/TASKS.md. For the partner, also read her task in docs/PARTNER_TASKS.md.
+5. **Say in a few sentences** what changed since last time and which task is next. An unfinished task on their current branch comes first. Otherwise it's the first one in their table that isn't finished or blocked.
+6. **Start that task,** one step at a time. Wait for them where they must choose or do something.
+
+## Helping David
+His tasks are under "David" in docs/TASKS.md. Code tasks are under "Claude and technical work".
+
+## Helping David's partner
+Her tasks are under "Partner" in docs/TASKS.md, with full instructions in docs/PARTNER_TASKS.md.
+- She owns art, characters, interface design and all Indonesian text. She chooses, and you suggest and do the technical work.
+- She is new to Unity and Git. Run the Git commands for her and explain them simply.
+- Use a branch of her own, `partner/<task>`. Ask her before every push, and never push to `main`.
+- Work only in the folders listed in PARTNER_TASKS.md, plus her rows in docs/TASKS.md. Never edit scripts, `HotelMain`, `Packages` or `ProjectSettings`.
+- Don't start Scene Fusion until TASKS.md shows T-04 as Open and David says it is ready.
+- At the end, commit, offer to push, and write a short summary she can send to David: what is finished, what isn't, and anything he must decide.
+
 ## Which document to open
 | Need | File |
 |---|---|
-| Who does what next | docs/TASKS.md |
+| Who does what next, and who decides what | docs/TASKS.md |
+| Instructions for the partner's tasks | docs/PARTNER_TASKS.md |
+| What to build now | docs/V0_1_SPEC.md |
 | What the game should do | docs/GAME_DESIGN.md |
 | Prices, costs, balancing | docs/ECONOMY.md |
 | Code structure and technical choices | docs/ARCHITECTURE.md |
-| Look and performance budgets for art | docs/ART_STYLE.md |
+| Look, model limits, Blender to Unity export | docs/ART_STYLE.md |
 | Laptop setup and Git commands | docs/SETUP.md |
 | Known problems | docs/BUGS.md |
 | Phases and what ends each one | docs/ROADMAP.md |
 
-Open only what the task needs. David is on Claude Pro, so usage is limited.
+Open only what the task needs, because usage is limited.
 
 ## Claude Code specifics
-- Use Unity's official plugin and Pipeline package to control the Editor. SETUP.md has the commands and TASKS.md has their status.
+- Use Unity's official plugin and Pipeline package to control the Editor. SETUP.md has the commands.
 - Before the first Editor operation of a session, confirm the right project is connected. If it isn't, say so and work on files only.
 - After changing C#, let Unity compile and read the Console before saying the change works.
 - Run one Unity Editor at a time. David's Mac has 8 GB of memory.
-- When usage is running low, stop building and update docs/SESSION_HANDOFF.md first.
+- When usage is running low, stop building and save the current state first: David's Claude in docs/SESSION_HANDOFF.md, the partner's Claude in a commit message on her branch.

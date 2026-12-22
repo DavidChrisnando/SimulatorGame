@@ -15,9 +15,10 @@ Reported by David on 22 December 2026:
 
 Verified by Claude on 22 December 2026:
 - Claude Code controls Unity on David's Mac. In the 6.7 project it created, renamed, moved, scaled and removed a test cube.
-- The private GitHub repository `SimulatorGame` exists and holds the project documents and Git settings.
+- Unity 6000.3.31f1 is installed on David's Mac, with a clean project that opens and responds to Claude.
+- The private GitHub repository `SimulatorGame` holds that project, these documents and the Git settings.
 
-Both developers have tried live collaboration, but it did not work reliably (B-01 in BUGS.md).
+Live collaboration is not working yet. Scene Fusion ran for about 2 minutes alone on David's Mac, but only with a temporary workaround (B-01 in BUGS.md).
 
 ## Playable features
 None yet.
