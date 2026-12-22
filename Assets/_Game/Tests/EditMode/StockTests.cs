@@ -81,6 +81,31 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void LevelsCountWhatAlreadyHappened()
+        {
+            var reached = new System.Collections.Generic.List<int>();
+            game.LevelReached += reached.Add;
+            Assert.AreEqual(1, game.Level);
+            ServeGuests(2);
+            Assert.AreEqual(1, game.Level);
+            ServeOneGuest();
+            Assert.AreEqual(2, game.Level);
+            ServeGuests(6);
+            Assert.AreEqual(2, game.Level, "Nobody got a towel yet.");
+            CollectionAssert.AreEqual(new[] { 2 }, reached);
+
+            // An older save has no level in it, only the stays.
+            SaveData save = game.ToSave();
+            save.stays[0].towelAskedAt = save.stays[0].towelGivenAt = save.stays[0].leftAt;
+            game = new HotelGame(TestValues.LikeTheGame(), () => 0.99, save);
+            game.LevelReached += reached.Add;
+            Assert.AreEqual(3, game.Level);
+            ServeOneGuest();
+            Assert.AreEqual(3, game.Level);
+            CollectionAssert.AreEqual(new[] { 2 }, reached, "Reaching it was not news any more.");
+        }
+
+        [Test]
         public void TheFirstStaysNeedNoStock()
         {
             ServeGuests(3);

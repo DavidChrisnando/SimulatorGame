@@ -198,6 +198,21 @@ phone.stock_row = Stok kamar\nSeprai dan sabun
 phone.missed_row = Tamu terlewat\n{0} hari terakhir
 phone.investments_row = Mau beli apa dulu?\nBandingkan kasur, sarapan, dan Kamar 2
 
+# Business levels. The names and rewards are numbered by level.
+phone.level = Level usaha
+level.name.1 = Kamar Pertama
+level.name.2 = Mulai Dikenal
+level.name.3 = Punya Langganan
+level.reward.2 = bingkai emas di papan nama
+level.reward.3 = lampu hias di papan nama
+level.now = Level {0}: {1}
+level.next = Berikutnya, Level {0}\n{1}
+level.goal.stays = Tamu selesai menginap
+level.goal.requests = Handuk diantar
+level.reward = Hadiah\n{0}
+level.reached = Naik ke Level {0}: {1}! Hadiahnya {2}.
+level.all_done = Semua level sudah tercapai.\nLevel berikutnya menyusul
+
 # Sheets and soap. The first tap on an offer chooses it, the second one pays.
 stock.item.1 = seprai bersih
 stock.item.2 = sabun

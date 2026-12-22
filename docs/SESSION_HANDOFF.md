@@ -13,7 +13,8 @@ David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Me
 - **Version 0.1.1 is tested at 69ea072:** 50 automatic tests and a play-through on the Mac pass, starting from an old save, with a clean Console. It has the clock, transactions and receipts, towel, tip, review, midnight summary and phone. Text fits at 1920x1080 and 2400x1080.
 - **Version 0.2 part 1 is tested at a27c5ff:** 65 automatic tests and the play-through pass: breakfast display, missed guests, comparing the first investments, and night light.
 - **ccdaf9d passes all 86 automatic tests in Unity:** safer saving, sheets and soap with two suppliers, and jasmine pots for land progress. Play so far passes: an old save, no double breakfast sale, deliveries, text. Not played yet: cleaning without stock, several pots, Pak RT's text. The scene is 987e695.
-- a464066 adds Seprai Rapi, an optional mini-game at the door of a dirty room. The commit that updates this file makes every purchase at a room or the display need a second press, "Ketuk lagi". 70 rule tests pass outside Unity. Not run in Unity yet.
+- a464066 adds Seprai Rapi, an optional mini-game at the door of a dirty room. 5e4ba7c makes every purchase at a room or the display need a second press, "Ketuk lagi". 70 rule tests pass outside Unity. Not run in Unity yet.
+- The commit after 5e4ba7c adds business levels 1 to 3, with the next target on the phone and a visible change on the sign. 71 rule tests pass outside Unity. Not run in Unity yet.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
 - The partner's colours and dialogue are on pull requests 2 and 3, waiting for the updates in PARTNER_TASKS.md.
 

@@ -15,7 +15,7 @@ namespace HotelJuragan.UI
     /// </summary>
     public sealed class PhoneScreen : MonoBehaviour
     {
-        private enum Page { Home, History, Reviews, Missed, Investments, Stock, Receipt }
+        private enum Page { Home, History, Reviews, Missed, Investments, Stock, Level, Receipt }
 
         private sealed class Row
         {
@@ -43,6 +43,8 @@ namespace HotelJuragan.UI
         [SerializeField] private Button backButton;
         [SerializeField] private Button newerButton;
         [SerializeField] private Button olderButton;
+        [Tooltip("The business level and its next target, at the bottom of the first page.")]
+        [SerializeField] private Button levelButton;
 
         private readonly List<Row> rows = new List<Row>();
         private HotelGame game;
@@ -96,6 +98,9 @@ namespace HotelJuragan.UI
                 words.resizeTextForBestFit = true; // Long reviews get smaller letters.
                 words.resizeTextMaxSize = words.fontSize;
             }
+            levelButton.onClick.AddListener(OpenLevel);
+            WordsOn(levelButton).resizeTextForBestFit = true;
+            WordsOn(levelButton).resizeTextMaxSize = WordsOn(levelButton).fontSize;
             WordsOn(closeButton).text = texts.Get("phone.close");
             WordsOn(backButton).text = texts.Get("phone.back");
             WordsOn(newerButton).text = texts.Get("phone.newer");
@@ -174,9 +179,12 @@ namespace HotelJuragan.UI
             else if (page == Page.Missed) AddMissed();
             else if (page == Page.Investments) AddInvestments();
             else if (page == Page.Stock) AddStock();
+            else if (page == Page.Level) AddLevel();
             else AddHome();
 
             title.text = texts.Get(TitleOf(page));
+            levelButton.gameObject.SetActive(page == Page.Home);
+            if (page == Page.Home) WordsOn(levelButton).text = LevelInShort();
             receiptWords.text = rows.Count == 0 ? texts.Get("phone.empty") : "";
             receiptValues.text = "";
             for (int i = 0; i < rowButtons.Length; i++)
@@ -200,6 +208,7 @@ namespace HotelJuragan.UI
                 case Page.Reviews: return "phone.reviews";
                 case Page.Missed: return "phone.missed";
                 case Page.Stock: return "phone.stock";
+                case Page.Level: return "phone.level";
                 case Page.Investments: return "phone.investments";
                 default: return "phone.title";
             }
@@ -235,6 +244,34 @@ namespace HotelJuragan.UI
                 Value = texts.Get("stock.amounts", game.Stock.AmountOf(StockItem.Sheet), game.Stock.AmountOf(StockItem.Soap)),
                 Tapped = OpenStock
             });
+        }
+
+        private string LevelInShort()
+        {
+            string now = texts.Get("level.now", game.Level, texts.Get("level.name." + game.Level));
+            if (game.Level >= LevelGoal.LastLevel) return now;
+            return now + "\n" + string.Join(", ", game.GoalsFor(game.Level + 1).Select(goal => NameOf(goal) + " " + CountOf(goal)));
+        }
+
+        private string NameOf(LevelGoal goal) => texts.Get(goal.Kind == GoalKind.Stays ? "level.goal.stays" : "level.goal.requests");
+
+        private static string CountOf(LevelGoal goal) => Math.Min(goal.Done, goal.Needed) + "/" + goal.Needed;
+
+        /// <summary>Opens the page with the next level, what it needs and what it brings.</summary>
+        public void OpenLevel() => ShowRows(Page.Level, 0);
+
+        private void AddLevel()
+        {
+            int next = game.Level + 1;
+            rows.Add(new Row { Words = texts.Get("level.now", game.Level, texts.Get("level.name." + game.Level)) });
+            if (next > LevelGoal.LastLevel)
+            {
+                rows.Add(new Row { Words = texts.Get("level.all_done") });
+                return;
+            }
+            rows.Add(new Row { Words = texts.Get("level.next", next, texts.Get("level.name." + next)) });
+            foreach (LevelGoal goal in game.GoalsFor(next)) rows.Add(new Row { Words = NameOf(goal), Value = CountOf(goal) });
+            rows.Add(new Row { Words = texts.Get("level.reward", texts.Get("level.reward." + next)) });
         }
 
         private void OpenStock()
@@ -367,6 +404,7 @@ namespace HotelJuragan.UI
         {
             pageBeforeReceipt = page;
             page = Page.Receipt;
+            levelButton.gameObject.SetActive(false);
             title.text = texts.Get("receipt.title", stay.ReceiptNumber);
             foreach (Button button in rowButtons) button.gameObject.SetActive(false);
             newerButton.gameObject.SetActive(false);

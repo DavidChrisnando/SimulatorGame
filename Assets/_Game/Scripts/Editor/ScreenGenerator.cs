@@ -199,6 +199,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(phone, "backButton", back);
             b.Connect(phone, "newerButton", newer);
             b.Connect(phone, "olderButton", older);
+            b.Connect(phone, "levelButton", MakeButton(b, "Phone level", inside, BottomRight, new Vector2(-20f, 20f), new Vector2(560f, 110f), Green));
         }
 
         /// <summary>The "Seprai rapi" mini-game: a bed from above, a sheet with two loose corners, and the places they belong.</summary>

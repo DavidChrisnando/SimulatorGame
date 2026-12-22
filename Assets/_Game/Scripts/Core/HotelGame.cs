@@ -12,6 +12,8 @@ namespace HotelJuragan.Core
     {
         private const int SheetsToLearn = 3;
 
+        private int knownLevel;
+
         private const int RoomCount = 2;
 
         // Guests arrive between these times, and leave in the morning.
@@ -97,6 +99,9 @@ namespace HotelJuragan.Core
         /// <summary>The instalments passed a milestone, or the land is paid off. Gives the total of all instalments.</summary>
         public event Action<long> LandMilestoneReached;
 
+        /// <summary>The business reached level 2 or higher. Gives the new level.</summary>
+        public event Action<int> LevelReached;
+
         /// <summary>A guest in a room asks for a towel.</summary>
         public event Action<Guest> TowelRequested;
 
@@ -129,6 +134,7 @@ namespace HotelJuragan.Core
             Stock = new Stock(values);
             demandSeed = save != null && save.demandSeed > 0 ? save.demandSeed : 1 + (int)(random() * 1000000);
             if (save != null) Restore(save);
+            knownLevel = Level;
         }
 
         // Saving
@@ -478,6 +484,22 @@ namespace HotelJuragan.Core
             return Done();
         }
 
+        // Levels
+
+        /// <summary>0 before opening, then 1 to LevelGoal.LastLevel. It never goes down, and is separate from the reviews.</summary>
+        public int Level
+        {
+            get
+            {
+                if (!IsOpen) return 0;
+                int level = 1;
+                while (level < LevelGoal.LastLevel && GoalsFor(level + 1).All(goal => goal.IsReached)) level++;
+                return level;
+            }
+        }
+
+        public List<LevelGoal> GoalsFor(int level) => LevelGoal.For(level, stays);
+
         // Reviews
 
         public int ReviewCount => stays.Count(stay => stay.stars > 0);
@@ -726,6 +748,12 @@ namespace HotelJuragan.Core
         private bool Done()
         {
             Changed?.Invoke();
+            int level = Level;
+            if (level > knownLevel)
+            {
+                knownLevel = level;
+                if (level > 1) LevelReached?.Invoke(level);
+            }
             return true;
         }
     }

@@ -112,6 +112,13 @@ A stay costs Rp8.000 or Rp5.200 in supplies. **The player can't get stuck:** wit
 ## Version 0.2: pace and land progress
 **Land milestones:** each Rp150.000 paid in instalments, Pak RT brings a pot of jasmine for the front fence, up to 10 pots. It changes no prices.
 
+**Business levels** count what already happened, never go down and lock nothing. The review score doesn't affect them.
+| Level | Needs | Visible reward |
+|---|---|---|
+| 1 Kamar Pertama | Open the business | The business sign |
+| 2 Mulai Dikenal | 3 finished stays | Gold frame on the sign |
+| 3 Punya Langganan | 8 finished stays and 1 towel brought | Lamps on the sign |
+
 **Simulated pace** with the 0.2 rules: 30 games of 30 days, with an attentive player who always gives the discount. Days are the middle value.
 | Order of buying | Breakfast | Mattress | Kamar 2 |
 |---|---|---|---|

@@ -300,6 +300,34 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(owner.ControlsEnabled);
         }
 
+        [UnityTest]
+        [Timeout(180000)]
+        public IEnumerator ThreeStaysReachLevelTwo()
+        {
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenLevel();
+            phone.Back();
+            Assert.IsTrue(phone.IsOpen, "Back from the level page shows the first page.");
+            phone.Close();
+
+            Time.timeScale = 4f;
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.IsNull(GameObject.Find("Level 2 look"));
+                yield return HostUntilDirty();
+                game.CleanRoom(game.Rooms[0]);
+            }
+            Assert.AreEqual(2, game.Level);
+            Assert.IsNotNull(GameObject.Find("Level 2 look"));
+            Assert.IsNull(GameObject.Find("Level 3 look"));
+        }
+
         /// <summary>Gives the next guest Kamar 1 and waits until they have left it.</summary>
         private IEnumerator HostUntilDirty()
         {

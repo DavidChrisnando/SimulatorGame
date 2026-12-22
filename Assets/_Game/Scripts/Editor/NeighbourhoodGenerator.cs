@@ -224,6 +224,7 @@ namespace HotelJuragan.EditorTools
             b.Box("Business sign west post", sign, new Vector3(-1.65f, 0f, 0f), new Vector3(0.14f, 2.4f, 0.14f), fence);
             b.Box("Business sign east post", sign, new Vector3(1.65f, 0f, 0f), new Vector3(0.14f, 2.4f, 0.14f), fence);
             b.Box("Business sign board", sign, new Vector3(0f, 2.4f, 0f), new Vector3(3.6f, 0.8f, 0.08f), Colour("Accent", 0.15f, 0.55f, 0.65f));
+            BuildLevelLooks(b, sign, director);
             Transform signFace = b.Group("Business sign face", sign, new Vector3(0f, 2.8f, -0.06f));
             ScreenGenerator.SignText(b, "Business sign text", signFace, new Vector2(3.5f, 0.75f), Words("sign.business"), 0.5f, Color.white);
 
@@ -238,6 +239,27 @@ namespace HotelJuragan.EditorTools
 
             Transform gate = b.Group("Gate spot", null, new Vector3(0f, 0f, 4f));
             b.Connect(SceneBuilder.Need<BusinessSignSpot>(ObjectOf(gate)), "director", director);
+        }
+
+        /// <summary>What the sign gets at each business level: a gold frame at level 2, and a row of lamps at level 3.</summary>
+        private static void BuildLevelLooks(SceneBuilder b, Transform sign, HotelDirector director)
+        {
+            Material gold = Colour("Gold", 0.85f, 0.65f, 0.2f);
+            Transform frame = b.Group("Level 2 look", sign, Vector3.zero);
+            b.Box("Sign frame top", frame, new Vector3(0f, 3.2f, 0f), new Vector3(3.8f, 0.1f, 0.14f), gold, false);
+            b.Box("Sign frame bottom", frame, new Vector3(0f, 2.3f, 0f), new Vector3(3.8f, 0.1f, 0.14f), gold, false);
+            b.Box("Sign frame west", frame, new Vector3(-1.85f, 2.4f, 0f), new Vector3(0.1f, 0.8f, 0.14f), gold, false);
+            b.Box("Sign frame east", frame, new Vector3(1.85f, 2.4f, 0f), new Vector3(0.1f, 0.8f, 0.14f), gold, false);
+
+            Transform lamps = b.Group("Level 3 look", sign, Vector3.zero);
+            for (int i = 0; i < 7; i++)
+            {
+                b.Shape("Sign lamp " + (i + 1), lamps, PrimitiveType.Sphere, new Vector3(-1.5f + 0.5f * i, 3.4f, 0f), Vector3.one * 0.22f,
+                    Colour("Lamp", 1f, 0.9f, 0.55f), false);
+            }
+            var looks = SceneBuilder.Need<LevelLooks>(ObjectOf(sign));
+            b.Connect(looks, "director", director);
+            b.Connect(looks, "looks", ObjectOf(frame), ObjectOf(lamps));
         }
 
         /// <summary>Ten pots of jasmine in front of the fence. The game shows one for each milestone of the land.</summary>

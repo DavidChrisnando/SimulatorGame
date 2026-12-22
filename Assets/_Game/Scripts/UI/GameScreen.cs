@@ -73,6 +73,7 @@ namespace HotelJuragan.UI
             game.BreakfastSold += ShowBreakfast;
             game.SuppliesArrived += ShowDelivery;
             game.LandMilestoneReached += ShowMilestone;
+            game.LevelReached += ShowLevel;
             speechText.text = "";
             Refresh();
         }
@@ -86,6 +87,7 @@ namespace HotelJuragan.UI
                 game.BreakfastSold -= ShowBreakfast;
                 game.SuppliesArrived -= ShowDelivery;
                 game.LandMilestoneReached -= ShowMilestone;
+                game.LevelReached -= ShowLevel;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
@@ -169,6 +171,12 @@ namespace HotelJuragan.UI
         {
             GameTexts texts = director.Texts;
             ShowWords(texts.Get("pakrt.name") + ": \"" + (game.LandDebt == 0 ? texts.Get("debt.done") : texts.Get("debt.milestone", Rupiah.Format(paid))) + "\"");
+        }
+
+        private void ShowLevel(int level)
+        {
+            GameTexts texts = director.Texts;
+            ShowWords(texts.Get("level.reached", level, texts.Get("level.name." + level), texts.Get("level.reward." + level)));
         }
 
         /// <summary>Several things can happen together, so each line waits for the one before.</summary>
