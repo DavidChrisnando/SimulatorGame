@@ -29,6 +29,8 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 | T-19 | The first guest in Blender | Blocked | T-16 |
 | T-20 | Icons for the breakfast mini-game: 4 foods and 4 drinks | Open | T-11 for colours, and the prototype in `main` |
 | T-21 | Sari the cleaner, a character in Blender, and a check of her words | Blocked | T-16 |
+| T-25 | Interface style from David's pictures: dark green panels, a coral action button, white cards with green progress bars, icons next to words. Decide with David first, because it changes T-11 | Open | T-11 |
+| T-26 | Icons for the badges above the doors: dirty, being cleaned, towel, hot, broken. Later also floor buttons | Open | T-25 |
 
 T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 
@@ -46,7 +48,8 @@ T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 | T-02 | Scene Fusion workaround (B-01). Written and tested alone, on branch `scene-fusion-setup`. Not on `main` yet | Claude | Review | |
 | T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
 | T-13 | Version 0.1 and the first part of 0.2, on pull request 1. Everything up to 8e0c3de is tested in Unity | Claude | Review | David's playtest (T-17) |
-| T-23 | An arrow at the edge of the screen while a waiting guest or a new player's goal is out of view | Claude | Done | |
+| T-27 | The brief of 22 December, first part: cleaning as a job with a time, and skills (BRIEF_AUDIT.md). Written, not yet run in Unity | Claude | Doing | |
+| T-28 | The brief's next part: a fan, a guest who asks for one, one fault to repair | Claude | Open | T-27 |
 | T-24 | The joystick covers part of the PENGINAPAN sign, seen from the table. Move or shrink one of them | Claude | Open | David's playtest (T-17) |
 | T-09 | Free disk space on the Mac, add Android Build Support, and run an empty test build on a phone | Claude, David | Open | |
 
