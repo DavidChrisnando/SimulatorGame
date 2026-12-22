@@ -34,6 +34,21 @@ namespace HotelJuragan.Core
             return values.Length == 0 ? text : string.Format(text, values);
         }
 
+        /// <summary>How many lines there are with this id and a number behind it: id.1, id.2 and so on.</summary>
+        public int CountLines(string id)
+        {
+            int count = 0;
+            while (Has($"{id}.{count + 1}")) count++;
+            return count;
+        }
+
+        /// <summary>The same number always gives the same name.</summary>
+        public string GuestName(int guestNumber)
+        {
+            int count = CountLines("guest.name");
+            return count == 0 ? "[guest.name]" : Get("guest.name." + (guestNumber % count + 1));
+        }
+
         /// <summary>A moment on the game clock, such as "Sabtu, Hari 6 · 16.20".</summary>
         public string DayAndTime(long minute)
         {

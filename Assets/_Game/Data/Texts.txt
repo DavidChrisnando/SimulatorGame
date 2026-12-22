@@ -87,8 +87,21 @@ marker.ready = OK
 marker.taken = Zz
 marker.dirty = !
 
+# Guests get one of these names. Add as many as you like: guest.name.13 and so on.
+guest.name.1 = Bu Ratih
+guest.name.2 = Pak Darto
+guest.name.3 = Mbak Sari
+guest.name.4 = Mas Bagus
+guest.name.5 = Bu Endang
+guest.name.6 = Mas Yoga
+guest.name.7 = Mbak Wulan
+guest.name.8 = Pak Slamet
+guest.name.9 = Mas Dimas
+guest.name.10 = Bu Yanti
+guest.name.11 = Mbak Putri
+guest.name.12 = Pak Agus
+
 # Guests who only ask a question. Every answer is fine, and they pay the normal price.
-guest.name = Tamu
 question.1 = Permisi, masih ada kamar buat semalam?
 question.1.a = Ada, silakan!
 question.1.b = Ada. Kebetulan tinggal yang terbaik.
@@ -104,7 +117,7 @@ question.3.c = Tenang, saya jamin.
 question.reply = Oke deh, saya ambil.
 
 # Guests who bargain
-bargain.1 = Mas, kalau cuma tidur empat jam bisa setengah harga nggak?
+bargain.1 = Permisi, kalau cuma tidur empat jam bisa setengah harga nggak?
 bargain.discount = Boleh, tapi check-out tepat waktu ya. (-{0})
 bargain.keep = Maaf, harga kamar tetap dihitung semalam.
 bargain.joke = Kalau tidur dua jam, mau seperempat harga juga?

@@ -47,7 +47,7 @@ namespace HotelJuragan.Gameplay
         public event Action ServeGuestRequested;
 
         /// <summary>A guest says something while walking. The screen shows the words.</summary>
-        public event Action<string> GuestSpoke;
+        public event Action<Guest, string> GuestSpoke;
 
         private void Awake()
         {
@@ -151,7 +151,7 @@ namespace HotelJuragan.Gameplay
 
             if (guest.State == GuestState.WalkingToRoom)
             {
-                Say("say.thanks");
+                Say(guest, "say.thanks");
                 yield return actor.WalkTo(doorPoints[guest.Room.Number - 1]);
 
                 // Going through the door is not shown. RoomView shows the guest in bed instead.
@@ -161,7 +161,7 @@ namespace HotelJuragan.Gameplay
             }
             else
             {
-                Say("say.no_deal");
+                Say(guest, "say.no_deal");
                 yield return Leave(guest, actor);
             }
         }
@@ -171,7 +171,7 @@ namespace HotelJuragan.Gameplay
             // The game clock ends the stay.
             yield return new WaitUntil(() => guest.State != GuestState.Staying);
             actor.Appear(doorPoints[guest.Room.Number - 1]);
-            Say("say.goodbye");
+            Say(guest, "say.goodbye");
             yield return Leave(guest, actor);
         }
 
@@ -182,7 +182,7 @@ namespace HotelJuragan.Gameplay
             Game.GuestIsGone(guest);
         }
 
-        private void Say(string id) => GuestSpoke?.Invoke(Texts.Get(id));
+        private void Say(Guest guest, string id) => GuestSpoke?.Invoke(guest, Texts.Get(id));
 
         /// <summary>Reuses the body of a guest who has left, or makes one more.</summary>
         private GuestActor TakeActor()

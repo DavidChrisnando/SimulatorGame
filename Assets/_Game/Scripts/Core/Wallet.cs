@@ -1,53 +1,86 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    public readonly struct WalletEntry
-    {
-        public readonly long Amount;
-        public readonly string Reason;
+    // Saved games store these as numbers, so add new kinds only at the end.
+    public enum TransactionKind { OpeningBalance, DownPayment, Instalment, BuildRoom, Mattress, RoomPayment, Tip }
 
-        public WalletEntry(long amount, string reason)
-        {
-            Amount = amount;
-            Reason = reason;
-        }
+    /// <summary>One change of the player's money. Nothing changes it after it is recorded.</summary>
+    [Serializable]
+    public sealed class Transaction
+    {
+        /// <summary>Counts up from 1 and is never used twice.</summary>
+        public int id;
+        public long minute;
+        /// <summary>Above zero for money coming in, below zero for money going out.</summary>
+        public long amount;
+        public TransactionKind kind;
+        /// <summary>0 when it isn't about one room.</summary>
+        public int roomNumber;
+        /// <summary>The stay this belongs to, or 0.</summary>
+        public int stayNumber;
     }
 
-    /// <summary>The player's money. Every change is recorded with a reason.</summary>
+    /// <summary>The player's money. The list of transactions is the only truth: the balance is their sum.</summary>
     public sealed class Wallet
     {
-        private readonly List<WalletEntry> entries = new List<WalletEntry>();
+        private readonly List<Transaction> transactions = new List<Transaction>();
+        private readonly GameClock clock;
 
         public long Balance { get; private set; }
-        public IReadOnlyList<WalletEntry> Entries => entries;
+        public IReadOnlyList<Transaction> Transactions => transactions;
 
-        public Wallet(long startingCash, string reason = "Starting cash")
+        public Wallet(long openingBalance, GameClock clock)
         {
-            if (startingCash < 0) throw new ArgumentOutOfRangeException(nameof(startingCash));
-            Record(startingCash, reason);
+            if (openingBalance < 0) throw new ArgumentOutOfRangeException(nameof(openingBalance));
+            this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            Record(openingBalance, TransactionKind.OpeningBalance, 0, 0);
         }
 
-        public void Earn(long amount, string reason)
+        /// <summary>Continues with the transactions of a saved game.</summary>
+        public Wallet(IEnumerable<Transaction> saved, GameClock clock)
         {
-            if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
-            Record(amount, reason);
+            this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            transactions.AddRange(saved);
+            Balance = transactions.Sum(item => item.amount);
         }
 
-        /// <summary>Returns false and changes nothing when there isn't enough money.</summary>
-        public bool TrySpend(long amount, string reason)
+        /// <summary>
+        /// Returns false and changes nothing when this stay has already paid for the same thing,
+        /// so pressing twice or loading a saved game can never charge a guest again.
+        /// </summary>
+        public bool TryEarn(long amount, TransactionKind kind, int roomNumber, int stayNumber)
         {
             if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
-            if (amount > Balance) return false;
-            Record(-amount, reason);
+            if (stayNumber <= 0) throw new ArgumentOutOfRangeException(nameof(stayNumber));
+            if (transactions.Any(item => item.stayNumber == stayNumber && item.kind == kind)) return false;
+            Record(amount, kind, roomNumber, stayNumber);
             return true;
         }
 
-        private void Record(long amount, string reason)
+        /// <summary>Returns false and changes nothing when there isn't enough money.</summary>
+        public bool TrySpend(long amount, TransactionKind kind, int roomNumber = 0, int stayNumber = 0)
+        {
+            if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            if (amount > Balance) return false;
+            Record(-amount, kind, roomNumber, stayNumber);
+            return true;
+        }
+
+        private void Record(long amount, TransactionKind kind, int roomNumber, int stayNumber)
         {
             Balance += amount;
-            entries.Add(new WalletEntry(amount, reason));
+            transactions.Add(new Transaction
+            {
+                id = transactions.Count == 0 ? 1 : transactions[transactions.Count - 1].id + 1,
+                minute = clock.Minute,
+                amount = amount,
+                kind = kind,
+                roomNumber = roomNumber,
+                stayNumber = stayNumber
+            });
         }
     }
 }

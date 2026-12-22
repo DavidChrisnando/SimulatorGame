@@ -20,7 +20,10 @@ namespace HotelJuragan.Core
         public bool isOpen;
         public bool hadPayingGuest;
         public List<RoomSave> rooms = new List<RoomSave>();
-        public List<GuestSave> guests = new List<GuestSave>();
+
+        // Empty in saves from before receipts. Then only the balance is known.
+        public List<Transaction> transactions = new List<Transaction>();
+        public List<Stay> stays = new List<Stay>();
     }
 
     [Serializable]
@@ -28,15 +31,5 @@ namespace HotelJuragan.Core
     {
         public RoomState state;
         public bool hasBetterMattress;
-    }
-
-    /// <summary>A guest who has paid. Others are not saved.</summary>
-    [Serializable]
-    public sealed class GuestSave
-    {
-        public int roomNumber;
-        public long arrivedAt;
-        public long paidAt;
-        public long checkOutAt;
     }
 }

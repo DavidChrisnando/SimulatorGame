@@ -38,15 +38,13 @@ namespace HotelJuragan.UI
         /// <summary>Picks one of the numbered lines in Texts.txt, however many there are.</summary>
         private string RandomLine(string id)
         {
-            int count = 0;
-            while (director.Texts.Has($"{id}.{count + 1}")) count++;
-            return $"{id}.{Random.Range(1, count + 1)}";
+            return $"{id}.{Random.Range(1, director.Texts.CountLines(id) + 1)}";
         }
 
         private void ShowQuestion()
         {
             string id = RandomLine("question");
-            panel.Show(Words("guest.name"), Words(id),
+            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), Words(id),
                 new Choice(Words(id + ".a"), AnswerQuestion),
                 new Choice(Words(id + ".b"), AnswerQuestion),
                 new Choice(Words(id + ".c"), AnswerQuestion));
@@ -60,7 +58,7 @@ namespace HotelJuragan.UI
         private void ShowBargain()
         {
             string discount = Rupiah.Format(game.DiscountAmount);
-            panel.Show(Words("guest.name"), Words(RandomLine("bargain")),
+            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), Words(RandomLine("bargain")),
                 new Choice(Words("bargain.discount", discount), () => AnswerBargain(BargainAnswer.GiveDiscount, "bargain.reply_discount")),
                 new Choice(Words("bargain.keep"), () => AnswerBargain(BargainAnswer.KeepPrice, "bargain.reply_keep")),
                 new Choice(Words("bargain.joke"), () => AnswerBargain(BargainAnswer.Joke, "bargain.reply_joke")));

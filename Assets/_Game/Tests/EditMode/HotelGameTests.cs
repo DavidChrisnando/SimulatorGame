@@ -290,8 +290,8 @@ namespace HotelJuragan.Tests
             game.PassTime(10);
             Guest first = GuestPaysFor(Room1);
             Assert.AreEqual(GameClock.StartMinute + 10, first.ArrivedAt);
-            Assert.AreEqual(first.ArrivedAt, first.PaidAt);
-            Assert.AreEqual(first.PaidAt + 50, first.CheckOutAt);
+            Assert.AreEqual(first.ArrivedAt, first.Stay.paidAt);
+            Assert.AreEqual(first.Stay.paidAt + 50, first.Stay.checkOutAt);
             game.GuestReachesRoom(first);
             game.PassTime(49);
             Assert.AreEqual(GuestState.Staying, first.State);
@@ -302,8 +302,8 @@ namespace HotelJuragan.Tests
             game.CleanRoom(Room1);
 
             Guest second = GuestPaysFor(Room1);
-            Assert.AreEqual(2, GameClock.DayOf(second.CheckOutAt));
-            Assert.That(GameClock.MinuteOfDayOf(second.CheckOutAt), Is.InRange(7 * 60, 10 * 60));
+            Assert.AreEqual(2, GameClock.DayOf(second.Stay.checkOutAt));
+            Assert.That(GameClock.MinuteOfDayOf(second.Stay.checkOutAt), Is.InRange(7 * 60, 10 * 60));
         }
 
         [Test]
@@ -317,7 +317,7 @@ namespace HotelJuragan.Tests
             game.GuestReachesRoom(guest);
             Assert.IsTrue(game.StartSkipping());
             game.PassTime(100000);
-            Assert.AreEqual(guest.CheckOutAt, game.Clock.Minute);
+            Assert.AreEqual(guest.Stay.checkOutAt, game.Clock.Minute);
             Assert.IsFalse(game.IsSkipping);
             Assert.AreEqual(RoomState.Dirty, Room1.State);
             game.GuestIsGone(guest);
@@ -342,7 +342,7 @@ namespace HotelJuragan.Tests
             SaveAndLoad();
             Assert.AreEqual(minute, game.Clock.Minute);
             Assert.AreEqual(guest.ArrivedAt, game.Guests.Single().ArrivedAt);
-            Assert.AreEqual(guest.CheckOutAt, game.Guests.Single().CheckOutAt);
+            Assert.AreEqual(guest.Stay.checkOutAt, game.Guests.Single().Stay.checkOutAt);
         }
 
         [Test]
@@ -359,6 +359,14 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void EveryGuestHasAName()
+        {
+            var texts = new GameTexts("guest.name.1 = Bu Ratih\nguest.name.2 = Pak Darto");
+            Assert.AreEqual("Bu Ratih", texts.GuestName(0));
+            Assert.AreEqual("Pak Darto", texts.GuestName(7));
+        }
+
+        [Test]
         public void TheClockIsWrittenTheIndonesianWay()
         {
             var texts = new GameTexts("clock = {0}, Hari {1} \u00b7 {2}\nday.6 = Sabtu\nday.1 = Senin");
@@ -367,14 +375,63 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
-        public void WalletEntriesAddUpToTheBalance()
+        public void TransactionsAddUpToTheBalanceAndHaveUniqueIds()
         {
-            var wallet = new Wallet(1000);
-            wallet.Earn(500, "Test");
-            Assert.IsFalse(wallet.TrySpend(2000, "Test"));
-            Assert.IsTrue(wallet.TrySpend(300, "Test"));
-            Assert.AreEqual(1200, wallet.Balance);
-            Assert.AreEqual(wallet.Balance, wallet.Entries.Sum(entry => entry.Amount));
+            Open();
+            while (!game.CanBuyMattress(Room1)) ServeAndClean(Room1);
+            game.BuyMattress(Room1);
+            SaveAndLoad();
+            GuestPaysFor(Room1);
+            var all = game.Wallet.Transactions;
+            Assert.AreEqual(game.Wallet.Balance, all.Sum(item => item.amount));
+            Assert.AreEqual(all.Count, all.Select(item => item.id).Distinct().Count());
+            Assert.AreEqual(values.StartingCash, all[0].amount);
+            Assert.AreEqual(-values.MattressCost, all.Single(item => item.kind == TransactionKind.Mattress).amount);
+        }
+
+        [Test]
+        public void AStayIsPaidOnlyOnce()
+        {
+            var wallet = new Wallet(1000, new GameClock(0));
+            Assert.IsTrue(wallet.TryEarn(500, TransactionKind.RoomPayment, 1, 1));
+            Assert.IsFalse(wallet.TryEarn(500, TransactionKind.RoomPayment, 1, 1), "The same stay again.");
+            Assert.IsTrue(wallet.TryEarn(500, TransactionKind.RoomPayment, 1, 2));
+            Assert.IsFalse(wallet.TrySpend(9000, TransactionKind.Mattress));
+            wallet = new Wallet(wallet.Transactions.ToList(), new GameClock(0));
+            Assert.AreEqual(2000, wallet.Balance);
+            Assert.IsFalse(wallet.TryEarn(500, TransactionKind.RoomPayment, 1, 2), "The same stay after loading.");
+        }
+
+        [Test]
+        public void AReceiptKeepsWhatReallyHappened()
+        {
+            Open();
+            ServeAndClean(Room1);
+            nextRandom = 0;
+            Guest guest = GuestComesToTable();
+            nextRandom = 0.99;
+            game.AnswerBargain(BargainAnswer.GiveDiscount);
+            game.AssignRoom(Room1);
+            game.CollectPayment();
+            game.GuestReachesRoom(guest);
+            long paidAt = game.Clock.Minute;
+            game.PassTime(60);
+            SaveAndLoad();
+            Assert.IsFalse(game.Stays[1].HasLeft);
+
+            game.PassTime(2 * GameClock.MinutesPerDay);
+            Assert.IsTrue(game.CleanRoom(Room1));
+            while (!game.CanBuyMattress(Room1)) ServeAndClean(Room1);
+            game.BuyMattress(Room1);
+            Stay stay = game.Stays[1];
+            Assert.AreEqual("HJ-00002", stay.ReceiptNumber);
+            Assert.AreEqual(75000, stay.roomPrice, "A later price doesn't change an old receipt.");
+            Assert.AreEqual(-10000, stay.priceChange);
+            Assert.AreEqual(65000, stay.Total);
+            Assert.AreEqual(paidAt, stay.paidAt);
+            Assert.AreEqual(stay.checkOutAt, stay.leftAt);
+            Assert.AreEqual(65000, game.Wallet.Transactions.Single(item =>
+                item.stayNumber == 2 && item.kind == TransactionKind.RoomPayment).amount);
         }
 
         [TestCase(0, "Rp0")]

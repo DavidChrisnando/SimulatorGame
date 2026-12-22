@@ -110,9 +110,9 @@ namespace HotelJuragan.UI
             return texts.Get("goal.keep_going");
         }
 
-        private void ShowSpeech(string words)
+        private void ShowSpeech(Guest guest, string words)
         {
-            speechText.text = director.Texts.Get("guest.name") + ": \"" + words + "\"";
+            speechText.text = director.Texts.GuestName(guest.Number) + ": \"" + words + "\"";
             hideSpeechAt = Time.time + SpeechSeconds;
         }
 

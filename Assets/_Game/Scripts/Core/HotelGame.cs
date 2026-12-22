@@ -22,6 +22,7 @@ namespace HotelJuragan.Core
         private readonly Func<double> random;
         private readonly List<Room> rooms = new List<Room>();
         private readonly List<Guest> guests = new List<Guest>();
+        private readonly List<Stay> stays = new List<Stay>();
 
         private double partOfMinute;
         private long guestDueAt = -1;
@@ -40,6 +41,9 @@ namespace HotelJuragan.Core
 
         public IReadOnlyList<Room> Rooms => rooms;
         public IReadOnlyList<Guest> Guests => guests;
+
+        /// <summary>Every paid stay, the oldest first.</summary>
+        public IReadOnlyList<Stay> Stays => stays;
         public long PlotPrice => values.PlotPrice;
         public long DownPayment => values.DownPayment;
         public int InstalmentPercent => values.InstalmentPercent;
@@ -62,8 +66,10 @@ namespace HotelJuragan.Core
             this.values = values ?? throw new ArgumentNullException(nameof(values));
             this.random = random ?? throw new ArgumentNullException(nameof(random));
             for (int number = 1; number <= RoomCount; number++) rooms.Add(new Room(number));
-            Wallet = save == null ? new Wallet(values.StartingCash) : new Wallet(save.balance, "Saved game");
             Clock = new GameClock(save == null ? GameClock.StartMinute : save.minute);
+            if (save == null) Wallet = new Wallet(values.StartingCash, Clock);
+            else if (save.transactions.Count == 0) Wallet = new Wallet(save.balance, Clock);
+            else Wallet = new Wallet(save.transactions, Clock);
             if (save != null) Restore(save);
         }
 
@@ -88,16 +94,8 @@ namespace HotelJuragan.Core
             {
                 save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress });
             }
-            foreach (Guest guest in guests.Where(guest => guest.HasPaid))
-            {
-                save.guests.Add(new GuestSave
-                {
-                    roomNumber = guest.Room.Number,
-                    arrivedAt = guest.ArrivedAt,
-                    paidAt = guest.PaidAt,
-                    checkOutAt = guest.CheckOutAt
-                });
-            }
+            save.transactions.AddRange(Wallet.Transactions);
+            save.stays.AddRange(stays.Select(stay => stay.Copy()));
             return save;
         }
 
@@ -114,6 +112,7 @@ namespace HotelJuragan.Core
             LandDebt = save.landDebt;
             IsOpen = save.isOpen;
             HadPayingGuest = save.hadPayingGuest;
+            stays.AddRange(save.stays.Select(stay => stay.Copy()));
             for (int i = 0; i < rooms.Count && i < save.rooms.Count; i++)
             {
                 rooms[i].State = save.rooms[i].state;
@@ -124,17 +123,29 @@ namespace HotelJuragan.Core
 
         private Guest RestoreGuest(Room room, SaveData save)
         {
-            // Saves from before the clock have no times, so that guest leaves soon.
-            GuestSave saved = save.guests.Find(item => item.roomNumber == room.Number)
-                ?? new GuestSave { arrivedAt = save.minute, paidAt = save.minute, checkOutAt = save.minute + values.FirstStayMinutes };
+            Stay stay = stays.Find(item => item.roomNumber == room.Number && !item.HasLeft);
+            if (stay == null)
+            {
+                // Saves from before receipts don't say who is in the room. That guest leaves soon.
+                stay = new Stay
+                {
+                    number = NextStayNumber,
+                    roomNumber = room.Number,
+                    arrivedAt = save.minute,
+                    paidAt = save.minute,
+                    checkOutAt = save.minute + values.FirstStayMinutes,
+                    roomPrice = RoomPrice(room)
+                };
+                stays.Add(stay);
+            }
             return new Guest(false)
             {
                 State = GuestState.Staying,
                 HasAgreed = true,
                 Room = room,
-                ArrivedAt = saved.arrivedAt,
-                PaidAt = saved.paidAt,
-                CheckOutAt = saved.checkOutAt
+                ArrivedAt = stay.arrivedAt,
+                Number = stay.guestNumber,
+                Stay = stay
             };
         }
 
@@ -181,7 +192,7 @@ namespace HotelJuragan.Core
             Clock.AddMinute();
             foreach (Guest guest in guests.ToList())
             {
-                if (guest.State != GuestState.Staying || Clock.Minute < guest.CheckOutAt) continue;
+                if (guest.State != GuestState.Staying || Clock.Minute < guest.Stay.checkOutAt) continue;
                 IsSkipping = false;
                 GuestFinishesStay(guest);
             }
@@ -210,7 +221,7 @@ namespace HotelJuragan.Core
         /// <summary>Pays the down payment. The rest of the price becomes the land debt.</summary>
         public bool BuyPlot()
         {
-            if (OwnsPlot || !Wallet.TrySpend(values.DownPayment, "Down payment for the plot")) return false;
+            if (OwnsPlot || !Wallet.TrySpend(values.DownPayment, TransactionKind.DownPayment)) return false;
             OwnsPlot = true;
             LandDebt = values.PlotPrice - values.DownPayment;
             return Done();
@@ -229,7 +240,7 @@ namespace HotelJuragan.Core
 
         public bool StartBuilding(Room room)
         {
-            if (!IsForSale(room) || !Wallet.TrySpend(BuildCost(room), "Build room " + room.Number)) return false;
+            if (!IsForSale(room) || !Wallet.TrySpend(BuildCost(room), TransactionKind.BuildRoom, room.Number)) return false;
             room.State = RoomState.Building;
             return Done();
         }
@@ -262,7 +273,7 @@ namespace HotelJuragan.Core
 
         public bool BuyMattress(Room room)
         {
-            if (!IsMattressForSale(room) || !Wallet.TrySpend(values.MattressCost, "Mattress room " + room.Number)) return false;
+            if (!IsMattressForSale(room) || !Wallet.TrySpend(values.MattressCost, TransactionKind.Mattress, room.Number)) return false;
             room.HasBetterMattress = true;
             return Done();
         }
@@ -287,7 +298,11 @@ namespace HotelJuragan.Core
         {
             if (!CanGuestArrive) return null;
             // The first guest is always easy.
-            var guest = new Guest(HadPayingGuest && random() < values.BargainChance) { ArrivedAt = Clock.Minute };
+            var guest = new Guest(HadPayingGuest && random() < values.BargainChance)
+            {
+                ArrivedAt = Clock.Minute,
+                Number = (int)(random() * 1000)
+            };
             guestDueAt = -1;
             guests.Add(guest);
             Done();
@@ -342,6 +357,8 @@ namespace HotelJuragan.Core
             return Done();
         }
 
+        private int NextStayNumber => stays.Count == 0 ? 1 : stays[stays.Count - 1].number + 1;
+
         /// <summary>What the guest at the table will pay.</summary>
         public long AmountDue(Guest guest) => RoomPrice(guest.Room) + guest.PriceChange;
 
@@ -351,15 +368,27 @@ namespace HotelJuragan.Core
             if (guest == null || guest.Room == null) return false;
 
             long amount = AmountDue(guest);
+            int number = NextStayNumber;
+            if (!Wallet.TryEarn(amount, TransactionKind.RoomPayment, guest.Room.Number, number)) return false;
+            guest.Stay = new Stay
+            {
+                number = number,
+                roomNumber = guest.Room.Number,
+                guestNumber = guest.Number,
+                arrivedAt = guest.ArrivedAt,
+                paidAt = Clock.Minute,
+                checkOutAt = ChooseCheckOut(!HadPayingGuest),
+                roomPrice = RoomPrice(guest.Room),
+                priceChange = guest.PriceChange
+            };
+            stays.Add(guest.Stay);
+
             long instalment = Math.Min(LandDebt, amount * values.InstalmentPercent / 100);
-            Wallet.Earn(amount, "Guest in room " + guest.Room.Number);
             if (instalment > 0)
             {
-                Wallet.TrySpend(instalment, "Land instalment");
+                Wallet.TrySpend(instalment, TransactionKind.Instalment, 0, number);
                 LandDebt -= instalment;
             }
-            guest.PaidAt = Clock.Minute;
-            guest.CheckOutAt = ChooseCheckOut(!HadPayingGuest);
             HadPayingGuest = true;
             guest.State = GuestState.WalkingToRoom;
             GuestPaid?.Invoke(amount, instalment);
@@ -377,6 +406,7 @@ namespace HotelJuragan.Core
         {
             if (guest.State != GuestState.Staying) return false;
             guest.Room.State = RoomState.Dirty;
+            guest.Stay.leftAt = Clock.Minute;
             return Move(guest, GuestState.Staying, GuestState.Leaving);
         }
 
