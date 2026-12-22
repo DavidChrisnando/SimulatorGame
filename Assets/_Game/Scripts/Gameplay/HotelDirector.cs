@@ -59,6 +59,7 @@ namespace HotelJuragan.Gameplay
             Game = new HotelGame(economy.ToValues(), new System.Random().NextDouble, save);
             Game.Changed += () => needsSaving = true;
             Game.GuestPaid += LogPace;
+            Game.TowelRequested += guest => Say(guest, "say.towel");
             Texts = new GameTexts(texts.text);
         }
 

@@ -32,6 +32,11 @@ namespace HotelJuragan.Tests
                 JokeBonus = 5000,
                 MinutesBeforeGuestArrives = 8,
                 FirstStayMinutes = 50,
+                TowelChance = 0, // Tests about towels change these.
+                MinutesToBringTowel = 60,
+                TipChance = 0,
+                ExtraTipChanceForFastTowel = 0,
+                HighestTip = 25000,
                 BargainChance = 0.33,
                 KeepPriceStayChance = 0.85,
                 JokeStayChance = 0.75
@@ -317,6 +322,9 @@ namespace HotelJuragan.Tests
             game.GuestReachesRoom(guest);
             Assert.IsTrue(game.StartSkipping());
             game.PassTime(100000);
+            Assert.AreEqual(GameClock.StartOfDay(2), game.Clock.Minute, "The day's summary comes first.");
+            Assert.IsTrue(game.StartSkipping());
+            game.PassTime(100000);
             Assert.AreEqual(guest.Stay.checkOutAt, game.Clock.Minute);
             Assert.IsFalse(game.IsSkipping);
             Assert.AreEqual(RoomState.Dirty, Room1.State);
@@ -356,6 +364,129 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(110000, game.Wallet.Balance);
             game.PassTime(50);
             Assert.AreEqual(RoomState.Dirty, Room1.State);
+        }
+
+        /// <summary>Serves the first guest, then brings the second one to the room. The second asks for a towel.</summary>
+        private Guest GuestWhoAsksForATowel()
+        {
+            values.TowelChance = 1;
+            Open();
+            ServeAndClean(Room1);
+            Guest guest = GuestPaysFor(Room1);
+            game.GuestReachesRoom(guest);
+            Assert.IsFalse(game.IsWaitingForTowel(guest));
+            Assert.IsFalse(game.BringTowel(Room1), "Nobody asked yet.");
+            game.StartSkipping();
+            game.PassTime(100000);
+            Assert.IsTrue(game.IsWaitingForTowel(guest), "Skipping stops when a guest asks.");
+            Assert.IsFalse(game.CanSkip);
+            return guest;
+        }
+
+        private static void AssertReview(Stay stay, int stars, Praise praise, Complaint complaint)
+        {
+            Assert.AreEqual(stars, stay.stars);
+            Assert.AreEqual(praise, stay.praise);
+            Assert.AreEqual(complaint, stay.complaint);
+        }
+
+        [Test]
+        public void AFastTowelGivesABetterReviewAndMaybeATip()
+        {
+            values.ExtraTipChanceForFastTowel = 1;
+            Guest guest = GuestWhoAsksForATowel();
+            SaveAndLoad();
+            guest = game.Guests.Single();
+            Assert.IsTrue(game.IsWaitingForTowel(guest), "The request is still there after loading.");
+            Assert.IsTrue(game.BringTowel(Room1));
+            Assert.IsFalse(game.BringTowel(Room1));
+
+            long before = game.Wallet.Balance;
+            nextRandom = 0;
+            game.PassTime(2 * GameClock.MinutesPerDay);
+            AssertReview(guest.Stay, 4, Praise.FastTowel, Complaint.ThinMattress);
+            Assert.AreEqual(2500, guest.Stay.tip, "3% of Rp75.000, rounded to Rp500.");
+            Assert.AreEqual(before + 2500, game.Wallet.Balance);
+            Assert.AreEqual(3.5, game.Rating, 0.001);
+            Assert.AreEqual(2, game.ReviewCount);
+
+            SaveAndLoad();
+            Assert.AreEqual(before + 2500, game.Wallet.Balance);
+            Assert.AreEqual(4, game.Stays[1].stars);
+        }
+
+        [Test]
+        public void ALateTowelCostsAStar()
+        {
+            Guest guest = GuestWhoAsksForATowel();
+            game.PassTime(61);
+            Assert.IsTrue(game.CanSkip, "It is too late, so the player may skip.");
+            Assert.IsTrue(game.BringTowel(Room1));
+            game.PassTime(2 * GameClock.MinutesPerDay);
+            AssertReview(guest.Stay, 2, Praise.Clean, Complaint.LateTowel);
+        }
+
+        [Test]
+        public void AForgottenTowelCostsTwoStarsAndTheTip()
+        {
+            values.TipChance = 1;
+            Guest guest = GuestWhoAsksForATowel();
+            game.PassTime(2 * GameClock.MinutesPerDay);
+            AssertReview(guest.Stay, 1, Praise.Clean, Complaint.NoTowel);
+            Assert.AreEqual(0, guest.Stay.tip);
+        }
+
+        [Test]
+        public void SlowServiceCostsAStar()
+        {
+            Open();
+            Guest guest = GuestComesToTable();
+            game.PassTime(76);
+            game.AnswerQuestion();
+            game.AssignRoom(Room1);
+            game.CollectPayment();
+            GuestStaysAndLeaves(guest);
+            AssertReview(guest.Stay, 2, Praise.Clean, Complaint.SlowService);
+        }
+
+        [Test]
+        public void TheBetterMattressGivesABetterReview()
+        {
+            Open();
+            while (!game.CanBuyMattress(Room1)) ServeAndClean(Room1);
+            game.BuyMattress(Room1);
+            Guest guest = GuestPaysFor(Room1);
+            GuestStaysAndLeaves(guest);
+            AssertReview(guest.Stay, 4, Praise.SoftMattress, Complaint.None);
+        }
+
+        [Test]
+        public void TheDaySummaryAddsUpAndComesOnce()
+        {
+            var summaries = new System.Collections.Generic.List<DaySummary>();
+            game.DayEnded += (summary, wasSkipping) => summaries.Add(summary);
+            Open();
+            ServeAndClean(Room1);
+            game.PassTime(GameClock.MinutesPerDay);
+            DaySummary day = summaries.Single();
+            Assert.AreEqual(1, day.Day);
+            Assert.AreEqual(75000, day.Income);
+            Assert.AreEqual(15000, day.Instalments);
+            Assert.AreEqual(5850000, day.Purchases);
+            Assert.AreEqual(1, day.GuestsPaid);
+            Assert.AreEqual(game.Wallet.Balance - values.StartingCash, day.MoneyChange);
+
+            SaveAndLoad();
+            Assert.AreEqual(75000, game.SummaryOf(1).Income);
+            Assert.AreEqual(0, game.SummaryOf(2).Income);
+        }
+
+        [TestCase(4.25, "4,3")]
+        [TestCase(5, "5,0")]
+        [TestCase(3.96, "4,0")]
+        public void RatingsUseAComma(double rating, string expected)
+        {
+            Assert.AreEqual(expected, GameTexts.OneDecimal(rating));
         }
 
         [Test]

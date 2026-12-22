@@ -71,7 +71,7 @@ namespace HotelJuragan.UI
         private void SetOpen(bool open)
         {
             panel.SetActive(open);
-            owner.ControlsEnabled = !open;
+            owner.SetBlocked(this, open);
         }
     }
 }

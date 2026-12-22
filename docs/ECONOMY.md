@@ -66,6 +66,19 @@ Provisional proposals from Claude, except the Rp75.000 room price, which David s
 
 Buying the mattress first takes about 2 minutes longer but leaves the player earning more. If a guest really takes 90 seconds, Kamar 2 comes at about minute 27 to 31, around David's 30-minute target. If it feels slow in Unity, lower the price of Kamar 2 first.
 
+## Version 0.1.1 values
+Claude's proposals, based on David's document of 22 December 2026.
+
+| Value | Amount |
+|---|---|
+| Towel request | 6 in 10 guests, never the first. 30 to 150 minutes after paying and before 22.00. On time within 60 game minutes |
+| Tip | 5% chance, 15% after a towel on time, none after a forgotten towel. 3 to 8% of the room payment, rounded to Rp500, at most Rp25.000 |
+| Review | Starts at 3 stars, or 4 with the better mattress. Towel on time +1, late -1, never -2. More than 75 minutes from arriving to paying -1 |
+
+Reviews don't change the number of guests yet.
+
+The pace above was simulated before overnight stays. With Lewati a night takes about 16 real seconds, but it needs measuring again in Unity.
+
 ## Still to decide
 | Value | Needed by |
 |---|---|

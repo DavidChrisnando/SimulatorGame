@@ -18,6 +18,13 @@ namespace HotelJuragan.Core
         private const int FirstCheckOut = 7 * 60;
         private const int LastCheckOut = 10 * 60;
 
+        // Guests ask for a towel this many minutes after paying, and never at night.
+        private const int EarliestTowel = 30;
+        private const int LatestTowel = 150;
+        private const int LastTowelRequest = 22 * 60;
+
+        private const int ReviewsInRating = 20;
+
         private readonly EconomyValues values;
         private readonly Func<double> random;
         private readonly List<Room> rooms = new List<Room>();
@@ -58,6 +65,15 @@ namespace HotelJuragan.Core
 
         /// <summary>A guest paid: the full amount, and the part of it that went to the land debt.</summary>
         public event Action<long, long> GuestPaid;
+
+        /// <summary>A guest in a room asks for a towel.</summary>
+        public event Action<Guest> TowelRequested;
+
+        /// <summary>A guest left a tip.</summary>
+        public event Action<Stay> TipGiven;
+
+        /// <summary>It is midnight. Gives the day that ended, and true if the player was skipping the waiting.</summary>
+        public event Action<DaySummary, bool> DayEnded;
 
         /// <param name="save">A saved game to continue, or null for a new game.</param>
         /// <param name="random">Returns a number from 0 up to 1. Tests pass their own to get a known result.</param>
@@ -134,7 +150,8 @@ namespace HotelJuragan.Core
                     arrivedAt = save.minute,
                     paidAt = save.minute,
                     checkOutAt = save.minute + values.FirstStayMinutes,
-                    roomPrice = RoomPrice(room)
+                    roomPrice = RoomPrice(room),
+                    hadBetterMattress = room.HasBetterMattress
                 };
                 stays.Add(stay);
             }
@@ -159,6 +176,7 @@ namespace HotelJuragan.Core
             IsOpen
             && !rooms.Any(room => room.State == RoomState.Building)
             && guests.All(guest => guest.State == GuestState.Staying || guest.State == GuestState.Leaving)
+            && !guests.Any(guest => IsWaitingForTowel(guest) && Clock.Minute <= guest.Stay.towelDueAt)
             && (guests.Any(guest => guest.State == GuestState.Staying) || rooms.Any(room => room.State == RoomState.Ready));
 
         public bool StartSkipping()
@@ -190,17 +208,37 @@ namespace HotelJuragan.Core
         private void PassOneMinute()
         {
             Clock.AddMinute();
-            foreach (Guest guest in guests.ToList())
+            foreach (Guest guest in guests.Where(guest => guest.State == GuestState.Staying).ToList())
             {
-                if (guest.State != GuestState.Staying || Clock.Minute < guest.Stay.checkOutAt) continue;
-                IsSkipping = false;
-                GuestFinishesStay(guest);
+                if (Clock.Minute >= guest.Stay.checkOutAt)
+                {
+                    IsSkipping = false;
+                    GuestFinishesStay(guest);
+                }
+                else if (guest.Stay.towelAskedAt == Clock.Minute)
+                {
+                    IsSkipping = false;
+                    TowelRequested?.Invoke(guest);
+                    Done();
+                }
+                else if (IsWaitingForTowel(guest) && guest.Stay.towelDueAt + 1 == Clock.Minute)
+                {
+                    Done(); // Too late now, so the screen changes.
+                }
             }
 
             if (!CanGuestArrive) guestDueAt = -1;
             else if (guestDueAt < 0) guestDueAt = Clock.Minute + values.MinutesBeforeGuestArrives;
             if (IsGuestDue) IsSkipping = false;
+
+            if (Clock.MinuteOfDay != 0) return;
+            bool wasSkipping = IsSkipping;
+            IsSkipping = false;
+            DayEnded?.Invoke(SummaryOf(Clock.Day - 1), wasSkipping);
+            Done();
         }
+
+        public DaySummary SummaryOf(int day) => new DaySummary(day, Wallet.Transactions, stays);
 
         /// <summary>True when it is time for the next guest to appear on the street.</summary>
         public bool IsGuestDue =>
@@ -212,6 +250,13 @@ namespace HotelJuragan.Core
         {
             if (isFirstGuest) return Clock.Minute + values.FirstStayMinutes;
             return GameClock.StartOfDay(Clock.Day + 1) + FirstCheckOut + (long)(random() * (LastCheckOut - FirstCheckOut));
+        }
+
+        /// <summary>Only for testing in the Editor.</summary>
+        public void AddTestMoney(long amount)
+        {
+            Wallet.AddTestMoney(amount);
+            Done();
         }
 
         // Land and rooms
@@ -259,6 +304,40 @@ namespace HotelJuragan.Core
             if (!CanOpenBusiness) return false;
             IsOpen = true;
             return Done();
+        }
+
+        // Service during a stay
+
+        /// <summary>The guest staying in this room, or null.</summary>
+        public Guest GuestIn(Room room) => guests.FirstOrDefault(guest => guest.State == GuestState.Staying && guest.Room == room);
+
+        /// <summary>True from the moment the guest asks until they get a towel or leave.</summary>
+        public bool IsWaitingForTowel(Guest guest)
+        {
+            return guest != null && guest.State == GuestState.Staying
+                && guest.Stay.Towel == TowelState.Waiting && Clock.Minute >= guest.Stay.towelAskedAt;
+        }
+
+        public bool BringTowel(Room room)
+        {
+            Guest guest = GuestIn(room);
+            if (!IsWaitingForTowel(guest)) return false;
+            guest.Stay.towelGivenAt = Clock.Minute;
+            return Done();
+        }
+
+        // Reviews
+
+        public int ReviewCount => stays.Count(stay => stay.stars > 0);
+
+        /// <summary>The average of the last 20 reviews, or 0 without any.</summary>
+        public double Rating
+        {
+            get
+            {
+                var latest = stays.Where(stay => stay.stars > 0).Reverse().Take(ReviewsInRating).ToList();
+                return latest.Count == 0 ? 0 : latest.Average(stay => stay.stars);
+            }
         }
 
         public long RoomPrice(Room room) => room.HasBetterMattress ? values.RoomPriceWithMattress : values.RoomPrice;
@@ -379,8 +458,10 @@ namespace HotelJuragan.Core
                 paidAt = Clock.Minute,
                 checkOutAt = ChooseCheckOut(!HadPayingGuest),
                 roomPrice = RoomPrice(guest.Room),
-                priceChange = guest.PriceChange
+                priceChange = guest.PriceChange,
+                hadBetterMattress = guest.Room.HasBetterMattress
             };
+            if (HadPayingGuest) PlanTowelRequest(guest.Stay);
             stays.Add(guest.Stay);
 
             long instalment = Math.Min(LandDebt, amount * values.InstalmentPercent / 100);
@@ -395,6 +476,15 @@ namespace HotelJuragan.Core
             return Done();
         }
 
+        private void PlanTowelRequest(Stay stay)
+        {
+            if (random() >= values.TowelChance) return;
+            long askAt = Clock.Minute + EarliestTowel + (long)(random() * (LatestTowel - EarliestTowel));
+            if (askAt >= GameClock.StartOfDay(Clock.Day) + LastTowelRequest) return;
+            stay.towelAskedAt = askAt;
+            stay.towelDueAt = askAt + values.MinutesToBringTowel;
+        }
+
         public bool GuestReachesRoom(Guest guest)
         {
             if (guest.State != GuestState.WalkingToRoom) return false;
@@ -406,8 +496,16 @@ namespace HotelJuragan.Core
         {
             if (guest.State != GuestState.Staying) return false;
             guest.Room.State = RoomState.Dirty;
-            guest.Stay.leftAt = Clock.Minute;
-            return Move(guest, GuestState.Staying, GuestState.Leaving);
+            Stay stay = guest.Stay;
+            stay.leftAt = Clock.Minute;
+            GuestOpinion.Decide(stay, values, random);
+            Move(guest, GuestState.Staying, GuestState.Leaving);
+            if (stay.tip > 0 && Wallet.TryEarn(stay.tip, TransactionKind.Tip, stay.roomNumber, stay.number))
+            {
+                TipGiven?.Invoke(stay);
+                Done();
+            }
+            return true;
         }
 
         public bool GuestIsGone(Guest guest)

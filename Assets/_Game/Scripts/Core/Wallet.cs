@@ -5,7 +5,7 @@ using System.Linq;
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new kinds only at the end.
-    public enum TransactionKind { OpeningBalance, DownPayment, Instalment, BuildRoom, Mattress, RoomPayment, Tip }
+    public enum TransactionKind { OpeningBalance, DownPayment, Instalment, BuildRoom, Mattress, RoomPayment, Tip, TestMoney }
 
     /// <summary>One change of the player's money. Nothing changes it after it is recorded.</summary>
     [Serializable]
@@ -68,6 +68,9 @@ namespace HotelJuragan.Core
             Record(-amount, kind, roomNumber, stayNumber);
             return true;
         }
+
+        /// <summary>Only for testing in the Editor. It never counts as income.</summary>
+        public void AddTestMoney(long amount) => Record(amount, TransactionKind.TestMoney, 0, 0);
 
         private void Record(long amount, TransactionKind kind, int roomNumber, int stayNumber)
         {

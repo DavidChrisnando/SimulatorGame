@@ -13,6 +13,7 @@ namespace HotelJuragan.UI
     {
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerInteractor interactor;
+        [SerializeField] private OwnerController owner;
         [SerializeField] private FollowCamera followCamera;
         [SerializeField] private ChoicePanel choicePanel;
 
@@ -20,6 +21,7 @@ namespace HotelJuragan.UI
         [SerializeField] private Text moneyText;
         [SerializeField] private Text goalText;
         [SerializeField] private Text roomCountText;
+        [SerializeField] private Text ratingText;
         [SerializeField] private Text speechText;
         [SerializeField] private Text clockText;
         [Tooltip("Makes the time run fast until something needs the player.")]
@@ -78,6 +80,9 @@ namespace HotelJuragan.UI
             int built = game.Rooms.Count(room => room.IsBuilt);
             int inUse = game.Rooms.Count(room => room.State == RoomState.Reserved || room.State == RoomState.Occupied);
             roomCountText.text = built == 0 ? "" : director.Texts.Get("room.count", inUse, built);
+            ratingText.text = !game.IsOpen ? ""
+                : game.ReviewCount == 0 ? director.Texts.Get("rating.new")
+                : director.Texts.Get("rating", GameTexts.OneDecimal(game.Rating));
         }
 
         // The most urgent thing comes first.
@@ -91,6 +96,13 @@ namespace HotelJuragan.UI
             if (room1.State == RoomState.Building) return texts.Get("goal.building");
             if (!game.IsOpen) return texts.Get("goal.open");
             if (game.GuestAtTable != null) return texts.Get("goal.serve");
+
+            Guest waiting = game.Guests.FirstOrDefault(game.IsWaitingForTowel);
+            if (waiting != null)
+            {
+                return texts.Get(game.Clock.Minute <= waiting.Stay.towelDueAt ? "goal.towel" : "goal.towel_late",
+                    waiting.Room.Number, GameClock.FormatTime(waiting.Stay.towelDueAt));
+            }
             if (!game.HadPayingGuest) return texts.Get("goal.wait_guest");
 
             Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
@@ -120,18 +132,18 @@ namespace HotelJuragan.UI
         {
             // The Device version of Application also answers for the phone in Unity's Device Simulator.
             bool usesTouch = alwaysShowTouchControls || UnityEngine.Device.Application.isMobilePlatform;
-            touchControls.SetActive(usesTouch && !choicePanel.IsOpen);
+            touchControls.SetActive(usesTouch && owner.ControlsEnabled);
             northButton.gameObject.SetActive(followCamera.Turn != 0f);
             ShowClock();
             holdRing.fillAmount = interactor.HoldProgress;
             if (speechText.text != "" && Time.time > hideSpeechAt) speechText.text = "";
             speechText.enabled = !choicePanel.IsOpen; // They use the same part of the screen.
-            ShowSpot(choicePanel.IsOpen ? null : interactor.Current, usesTouch);
+            ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);
         }
 
         private void ShowClock()
         {
-            skipButton.gameObject.SetActive(game.CanSkip && !game.IsSkipping && !choicePanel.IsOpen);
+            skipButton.gameObject.SetActive(game.CanSkip && !game.IsSkipping && owner.ControlsEnabled);
             if (shownMinute == game.Clock.Minute) return;
             shownMinute = game.Clock.Minute;
             clockText.text = director.Texts.DayAndTime(shownMinute);

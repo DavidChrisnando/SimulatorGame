@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>Shows a guest's payment rising from the reception table, then the part that goes to the land.</summary>
+    /// <summary>Shows a guest's payment or tip rising from the reception table, then the part that goes to the land.</summary>
     public sealed class MoneyPopup : MonoBehaviour
     {
         private const float Seconds = 3f;
@@ -23,15 +23,25 @@ namespace HotelJuragan.UI
 
         private void Start()
         {
-            director.Game.GuestPaid += Show;
+            director.Game.GuestPaid += ShowPayment;
+            director.Game.TipGiven += ShowTip;
         }
 
         private void OnDestroy()
         {
-            if (director != null && director.Game != null) director.Game.GuestPaid -= Show;
+            if (director == null || director.Game == null) return;
+            director.Game.GuestPaid -= ShowPayment;
+            director.Game.TipGiven -= ShowTip;
         }
 
-        private void Show(long amount, long landInstalment)
+        private void ShowTip(Stay stay)
+        {
+            payment = director.Texts.Get("money.tip", Rupiah.Format(stay.tip));
+            instalment = "";
+            startedAt = Time.time;
+        }
+
+        private void ShowPayment(long amount, long landInstalment)
         {
             payment = "+" + Rupiah.Format(amount);
             instalment = landInstalment > 0 ? "\n" + director.Texts.Get("money.instalment", Rupiah.Format(landInstalment)) : "";

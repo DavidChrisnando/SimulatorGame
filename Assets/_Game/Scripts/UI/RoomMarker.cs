@@ -19,12 +19,15 @@ namespace HotelJuragan.UI
         [SerializeField] private Color ready = new Color(0.18f, 0.6f, 0.28f);
         [SerializeField] private Color taken = new Color(0.15f, 0.4f, 0.8f);
         [SerializeField] private Color dirty = new Color(0.9f, 0.45f, 0.05f);
+        [SerializeField] private Color request = new Color(0.8f, 0.2f, 0.35f);
 
         private Transform view;
 
         private void Start()
         {
             view = Camera.main.transform;
+            words.resizeTextForBestFit = true; // Longer words get smaller letters.
+            words.resizeTextMaxSize = words.fontSize;
             director.Game.Changed += Refresh;
             Refresh();
         }
@@ -39,14 +42,19 @@ namespace HotelJuragan.UI
 
         private void Refresh()
         {
-            RoomState state = director.Game.Rooms[roomNumber - 1].State;
+            HotelGame game = director.Game;
+            Room room = game.Rooms[roomNumber - 1];
+            RoomState state = room.State;
             canvas.SetActive(state != RoomState.NotBuilt);
             switch (state)
             {
                 case RoomState.Building: Show("marker.building", building); break;
                 case RoomState.Ready: Show("marker.ready", ready); break;
                 case RoomState.Dirty: Show("marker.dirty", dirty); break;
-                default: Show("marker.taken", taken); break;
+                default:
+                    if (game.IsWaitingForTowel(game.GuestIn(room))) Show("marker.towel", request);
+                    else Show("marker.taken", taken);
+                    break;
             }
         }
 
