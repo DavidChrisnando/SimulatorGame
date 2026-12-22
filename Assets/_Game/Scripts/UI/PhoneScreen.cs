@@ -277,6 +277,8 @@ namespace HotelJuragan.UI
             rows.Add(new Row { Words = texts.Get("level.now", game.Level, texts.Get("level.name." + game.Level)) });
             if (next > LevelGoal.LastLevel)
             {
+                // What the player has achieved so far, because there is no next goal to show.
+                foreach (LevelGoal goal in game.GoalsFor(game.Level)) rows.Add(new Row { Words = NameOf(goal), Value = goal.Done.ToString() });
                 rows.Add(new Row { Words = texts.Get("level.all_done") });
                 return;
             }

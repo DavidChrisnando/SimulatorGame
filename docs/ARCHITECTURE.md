@@ -56,7 +56,8 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | The jasmine pots for land progress | `Gameplay/LandGarden.cs` |
 | The terrace canopy, its bench and drinks | `Gameplay/CanopySpot.cs`; the rules are in `HotelGame` |
 | Kinds of streets, visitors, buyers and celebrations | `Core/Demand.cs` |
-| Business levels and what they need | `Core/LevelGoal.cs`; their look is `Gameplay/LevelLooks.cs` |
+| Business levels and what they need | `Core/LevelGoal.cs`; their look is `Gameplay/LevelLooks.cs`, and `NightLamps.cs` lights the lamps |
+| Arrow to the next place for a new player | `Gameplay/GoalArrow.cs`; the hints at the bottom are `Hint()` in `UI/GameScreen.cs` |
 | The Seprai Rapi mini-game | `UI/TidySheetScreen.cs`, `UI/SheetCorner.cs`, `UI/SheetShape.cs`; its result is `HotelGame.TidySheet` |
 | Sheets, soap, suppliers and deliveries | `Core/Stock.cs` |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |

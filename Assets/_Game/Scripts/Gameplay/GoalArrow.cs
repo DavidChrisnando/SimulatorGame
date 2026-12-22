@@ -1,0 +1,45 @@
+using HotelJuragan.Core;
+using UnityEngine;
+
+namespace HotelJuragan.Gameplay
+{
+    /// <summary>
+    /// Floats above the place where a new player has to go next. It stops after the first guest, because the player
+    /// knows every place by then.
+    /// </summary>
+    public sealed class GoalArrow : MonoBehaviour
+    {
+        private const float Height = 2.6f;
+        private const float BounceHeight = 0.2f;
+        private const float BounceSpeed = 4f;
+
+        [SerializeField] private HotelDirector director;
+        [SerializeField] private GameObject arrow;
+        [SerializeField] private Transform pakRt;
+        [SerializeField] private Transform firstRoom;
+        [SerializeField] private Transform gate;
+        [SerializeField] private Transform reception;
+
+        /// <summary>Where the player should go now, or null.</summary>
+        public Transform Target
+        {
+            get
+            {
+                HotelGame game = director.Game;
+                if (!game.OwnsPlot) return pakRt;
+                if (game.Rooms[0].State == RoomState.NotBuilt) return firstRoom;
+                if (!game.IsOpen) return game.Rooms[0].State == RoomState.Ready ? gate : null;
+                return !game.HadPayingGuest && game.GuestAtTable != null ? reception : null;
+            }
+        }
+
+        private void Update()
+        {
+            Transform target = Target;
+            arrow.SetActive(target != null);
+            if (target == null) return;
+            float bounce = Mathf.Abs(Mathf.Sin(Time.time * BounceSpeed)) * BounceHeight;
+            arrow.transform.position = target.position + Vector3.up * (Height + bounce);
+        }
+    }
+}

@@ -9,6 +9,11 @@ goal.building = Tunggu tukang menyelesaikan kamar
 goal.open = Buka usahamu di papan nama dekat gerbang
 goal.wait_guest = Tunggu tamu datang
 
+# Help in the first minutes, at the bottom of the screen
+hint.walk_touch = Geser lingkaran di kiri bawah buat jalan
+hint.walk_keys = Pakai tombol W A S D atau panah buat jalan
+hint.skip = Nggak mau nunggu? Ketuk Lewati >>
+
 # Action button
 action.talk = Bicara
 action.build = Bangun
@@ -164,7 +169,6 @@ say.not_clean = Kamarnya belum siap? Saya cari yang lain, deh.
 say.goodbye = Makasih! Lumayan, badan jadi segar lagi.
 say.no_deal = Nggak jadi deh, saya cari tempat lain.
 
-# Breakfast display, west of the gate. {1} is what the player keeps from each portion.
 # The terrace with a roof and a bench. {1} is the profit for each drink.
 canopy.name = Teras Tunggu
 canopy.offer = Harga: {0}. Untung {1} tiap minuman\nTamu mau menunggu kamar dibersihkan
@@ -187,6 +191,7 @@ event.soon = {0} ini ada {1}. Bakal banyak tamu, siap-siap ya!
 event.today = Hari ini {0}! Pasti ramai yang cari kamar dan minum.
 event.note = {1}, Hari {2}: {0}\nLebih banyak tamu dan pembeli minuman
 
+# Breakfast display, west of the gate. {1} is what the player keeps from each portion.
 breakfast.name = Etalase Sarapan
 breakfast.offer = Titipan Bu Sri. Harga etalase: {0}\nUntung {1} tiap porsi laku
 breakfast.offer_short = Harga etalase: {0} (kurang {2})\nUntung {1} tiap porsi laku
@@ -264,7 +269,7 @@ invest.breakfast.why = {0} x {1} orang cari sarapan
 invest.canopy = Teras tunggu: {0}
 invest.canopy.why = {0} x {1} warga yang mau minum
 invest.room = Kamar 2 sampai jadi: {0}
-invest.room.why = {0} x {1} tamu yang tidak kebagian
+invest.room.why = {0} x {1} tamu yang nggak kebagian
 invest.owned = sudah punya
 invest.note = Tambahan uang kalau kamu sudah\npunya ini selama {0} hari terakhir
 

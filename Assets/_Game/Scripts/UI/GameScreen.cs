@@ -54,6 +54,8 @@ namespace HotelJuragan.UI
         private HotelGame game;
         private float speechStartedAt;
         private long shownMinute = -1;
+        private Vector3 startedAt;
+        private bool hasWalked;
 
         private void Awake()
         {
@@ -63,6 +65,7 @@ namespace HotelJuragan.UI
         private void Start()
         {
             game = director.Game;
+            startedAt = owner.transform.position;
             game.Changed += Refresh;
             northButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.north");
             northButton.onClick.AddListener(followCamera.FaceNorth);
@@ -215,14 +218,25 @@ namespace HotelJuragan.UI
             float shownFor = Time.time - speechStartedAt;
             bool finished = shownFor > SpeechSeconds || (waitingWords.Count > 0 && shownFor > SpeechSecondsInLine);
             if (speechText.text != "" && !finished) return;
-            speechText.text = waitingWords.Count > 0 ? waitingWords.Dequeue() : "";
+            speechText.text = waitingWords.Count > 0 ? waitingWords.Dequeue() : Hint();
             speechStartedAt = Time.time;
         }
 
+        /// <summary>Help for a new player, shown while there is nothing else to say. Empty once they know how it works.</summary>
+        private string Hint()
+        {
+            hasWalked |= Vector3.Distance(owner.transform.position, startedAt) > 1f;
+            if (!game.OwnsPlot && !hasWalked) return director.Texts.Get(UsesTouch ? "hint.walk_touch" : "hint.walk_keys");
+            if (!game.HadPayingGuest && game.CanSkip && !game.IsSkipping) return director.Texts.Get("hint.skip");
+            return "";
+        }
+
+        // The Device version of Application also answers for the phone in Unity's Device Simulator.
+        private bool UsesTouch => alwaysShowTouchControls || UnityEngine.Device.Application.isMobilePlatform;
+
         private void Update()
         {
-            // The Device version of Application also answers for the phone in Unity's Device Simulator.
-            bool usesTouch = alwaysShowTouchControls || UnityEngine.Device.Application.isMobilePlatform;
+            bool usesTouch = UsesTouch;
             touchControls.SetActive(usesTouch && owner.ControlsEnabled);
             northButton.gameObject.SetActive(followCamera.Turn != 0f);
             ShowClock();

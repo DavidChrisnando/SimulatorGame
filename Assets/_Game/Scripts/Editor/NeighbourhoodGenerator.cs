@@ -47,6 +47,7 @@ namespace HotelJuragan.EditorTools
             HideWhenBlocking front1 = BuildRoom(builder, director, 1, -4f);
             HideWhenBlocking front2 = BuildRoom(builder, director, 2, 0f);
             BuildNeighbours(builder, director);
+            BuildGoalArrow(builder, director);
             BuildEdges(builder);
             Transform owner = BuildOwnerAndCamera(builder, director);
             BuildGuests(builder, director, owner);
@@ -253,11 +254,15 @@ namespace HotelJuragan.EditorTools
             b.Box("Sign frame east", frame, new Vector3(1.85f, 2.4f, 0f), new Vector3(0.1f, 0.8f, 0.14f), gold, false);
 
             Transform lamps = b.Group("Level 3 look", sign, Vector3.zero);
+            Material lamp = Colour("Lamp", 1f, 0.9f, 0.55f);
             for (int i = 0; i < 7; i++)
             {
-                b.Shape("Sign lamp " + (i + 1), lamps, PrimitiveType.Sphere, new Vector3(-1.5f + 0.5f * i, 3.4f, 0f), Vector3.one * 0.22f,
-                    Colour("Lamp", 1f, 0.9f, 0.55f), false);
+                b.Shape("Sign lamp " + (i + 1), lamps, PrimitiveType.Sphere, new Vector3(-1.5f + 0.5f * i, 3.4f, 0f), Vector3.one * 0.22f, lamp, false);
             }
+            var nightLamps = SceneBuilder.Need<NightLamps>(ObjectOf(lamps));
+            b.Connect(nightLamps, "director", director);
+            b.Connect(nightLamps, "off", lamp);
+            b.Connect(nightLamps, "lit", Colour("Lamp lit", 1f, 0.85f, 0.45f, "Unlit"));
             var looks = SceneBuilder.Need<LevelLooks>(ObjectOf(sign));
             b.Connect(looks, "director", director);
             b.Connect(looks, "looks", ObjectOf(frame), ObjectOf(lamps));
@@ -516,6 +521,32 @@ namespace HotelJuragan.EditorTools
             }
         }
 
+        /// <summary>An arrow made of two boxes. It has no colliders, and it is bright at night too.</summary>
+        private static void BuildGoalArrow(SceneBuilder b, HotelDirector director)
+        {
+            Transform holder = b.Group("Goal arrow");
+            Transform arrow = b.Group("Goal arrow shape", holder);
+            Material bright = Colour("Goal arrow", 1f, 0.8f, 0.15f, "Unlit");
+            b.Shape("Goal arrow stem", arrow, PrimitiveType.Cube, new Vector3(0f, 0.45f, 0f), new Vector3(0.2f, 0.5f, 0.12f), bright, false);
+            b.Shape("Goal arrow head", arrow, PrimitiveType.Cube, Vector3.zero, new Vector3(0.42f, 0.42f, 0.12f), bright, false, new Vector3(0f, 0f, 45f));
+
+            var goal = SceneBuilder.Need<GoalArrow>(ObjectOf(holder));
+            b.Connect(goal, "director", director);
+            b.Connect(goal, "arrow", ObjectOf(arrow));
+            b.Connect(goal, "pakRt", TransformOf("Pak RT"));
+            b.Connect(goal, "firstRoom", TransformOf("Kamar 1 spot"));
+            // Higher than the others, so the arrow stays above the business sign.
+            b.Connect(goal, "gate", b.Group("Point gate arrow", null, new Vector3(0f, 1.4f, 4f)));
+            b.Connect(goal, "reception", TransformOf("Reception spot"));
+        }
+
+        /// <summary>An object made earlier in this run, or null if it isn't there or is switched off.</summary>
+        private static Transform TransformOf(string id)
+        {
+            GameObject found = GameObject.Find(id);
+            return found != null ? found.transform : null;
+        }
+
         private static void BuildGuests(SceneBuilder b, HotelDirector director, Transform owner)
         {
             // Places guests walk to. Each one faces the way a guest should turn on arrival.
@@ -643,14 +674,14 @@ namespace HotelJuragan.EditorTools
 
         // Existing materials and data are only loaded, so colours and prices changed by hand stay.
 
-        private static Material Colour(string name, float r, float g, float b)
+        private static Material Colour(string name, float r, float g, float b, string shader = "Simple Lit")
         {
             string path = $"{MaterialFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null) return material;
 
             EnsureFolder(MaterialFolder);
-            material = new Material(Shader.Find("Universal Render Pipeline/Simple Lit"));
+            material = new Material(Shader.Find("Universal Render Pipeline/" + shader));
             material.SetColor("_BaseColor", new Color(r, g, b));
             AssetDatabase.CreateAsset(material, path);
             return material;

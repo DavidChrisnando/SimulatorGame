@@ -38,6 +38,8 @@ namespace HotelJuragan.Tests
         public IEnumerator BuyThePlotBuildTheRoomAndOpen()
         {
             yield return Load();
+            var arrow = UnityEngine.Object.FindFirstObjectByType<GoalArrow>();
+            Assert.AreEqual("Pak RT", arrow.Target.name);
 
             yield return WalkTo(new Vector3(1.5f, 0f, 2f));
             yield return Press();
@@ -49,11 +51,13 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.OwnsPlot);
             Assert.IsFalse(panel.IsOpen);
             Assert.IsTrue(owner.ControlsEnabled);
+            Assert.AreEqual("Kamar 1 spot", arrow.Target.name);
 
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
             yield return Buy();
             Assert.AreEqual(RoomState.Building, game.Rooms[0].State);
+            Assert.IsNull(arrow.Target, "There is nowhere to go while the workers are busy.");
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             Assert.IsNotNull(GameObject.Find("Kamar 1 finished"));
             Assert.IsNull(GameObject.Find("Plot rubbish"));
@@ -66,6 +70,39 @@ namespace HotelJuragan.Tests
             yield return Press();
             Assert.IsTrue(game.IsOpen);
             Assert.AreEqual(50000, game.Wallet.Balance);
+            Assert.IsNull(arrow.Target, "The first guest hasn't arrived yet.");
+        }
+
+        [UnityTest]
+        public IEnumerator KamarTwoGrowsWithEveryStage()
+        {
+            yield return Load();
+            var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
+            game.BuyPlot();
+            director.Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "Kamar 1 to be finished");
+            game.OpenBusiness();
+            game.Wallet.AddTestMoney(1000000);
+
+            Room room = game.Rooms[1];
+            Assert.IsNull(GameObject.Find("Kamar 2 foundation"));
+            yield return BuildStage(director, room);
+            Assert.IsNotNull(GameObject.Find("Kamar 2 foundation"));
+            Assert.IsNull(GameObject.Find("Kamar 2 bare walls"));
+            yield return BuildStage(director, room);
+            Assert.IsNotNull(GameObject.Find("Kamar 2 bare walls"));
+            Assert.IsFalse(room.IsBuilt);
+            yield return BuildStage(director, room);
+            Assert.IsTrue(room.IsBuilt);
+            Assert.IsNotNull(GameObject.Find("Kamar 2 finished"));
+            Assert.IsNull(GameObject.Find("Kamar 2 bare walls"), "The finished room replaces the bare walls.");
+        }
+
+        private static IEnumerator BuildStage(HotelDirector director, Room room)
+        {
+            director.Build(room);
+            Assert.AreEqual(RoomState.Building, room.State);
+            yield return WaitFor(() => room.State != RoomState.Building, 8f, "the workers to finish");
         }
 
         [UnityTest]
