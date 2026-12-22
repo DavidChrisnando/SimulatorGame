@@ -74,6 +74,64 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheLewatiHintOnlyShowsWithItsButton()
+        {
+            yield return Load();
+            Text words = WordsOf("Guest speech");
+            string hint = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts.Get("hint.skip");
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+
+            yield return WaitFor(() =>
+            {
+                Assert.AreNotEqual(hint, words.text, "The first guest is on the way, so there is nothing to skip.");
+                return game.GuestAtTable != null;
+            }, 40f, "the guest to reach the table");
+            game.AnswerQuestion();
+            game.AssignRoom(game.Rooms[0]);
+            game.CollectPayment();
+            yield return WaitFor(() => words.text == hint, 40f, "the hint during the first stay");
+            Assert.IsNotNull(GameObject.Find("Skip button"), "The hint needs its button.");
+
+            game.StartSkipping();
+            yield return null;
+            yield return null;
+            Assert.AreNotEqual(hint, words.text, "The hint goes as soon as the time runs fast.");
+        }
+
+        [UnityTest]
+        public IEnumerator HintsAndStreetLinesFit()
+        {
+            yield return Load();
+            GameTexts texts = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts;
+            Text speech = WordsOf("Guest speech");
+            foreach (string id in new[] { "hint.walk_touch", "hint.walk_keys", "hint.skip" })
+            {
+                speech.text = texts.Get(id);
+                Assert.LessOrEqual(speech.preferredWidth, speech.rectTransform.rect.width, id + " should fit on one line.");
+            }
+
+            // Three lines are a little taller than the text box. There are 25 more units before the title and the buttons.
+            const float spare = 20f;
+            panel.Show("", "");
+            Text body = WordsOf("Choice body");
+            string debt = texts.Get("debt.status", "Rp50.000.000", "Rp50.000.000", 10, "Rp5.000.000");
+            for (int street = 0; street <= 3; street++)
+            {
+                string line = texts.Get("street." + street);
+                speech.text = texts.Get("pakrt.name") + ": \"" + line + "\"";
+                Assert.LessOrEqual(speech.preferredHeight, speech.rectTransform.rect.height, "Street line " + street + " at the bottom");
+                body.text = debt + "\n" + line;
+                Assert.LessOrEqual(body.preferredHeight, body.rectTransform.rect.height + spare, "Street line " + street + " in Pak RT's panel");
+            }
+        }
+
+        private static Text WordsOf(string name) => GameObject.Find(name).GetComponent<Text>();
+
+        [UnityTest]
         public IEnumerator KamarTwoGrowsWithEveryStage()
         {
             yield return Load();

@@ -56,6 +56,8 @@ namespace HotelJuragan.UI
         private long shownMinute = -1;
         private Vector3 startedAt;
         private bool hasWalked;
+        private bool hasSkipped;
+        private bool showsHint;
 
         private void Awake()
         {
@@ -215,10 +217,18 @@ namespace HotelJuragan.UI
 
         private void ShowNextWords()
         {
+            string hint = Hint();
+            if (showsHint && (hint == "" || waitingWords.Count > 0))
+            {
+                // A hint only helps while it is true, and what people say matters more.
+                speechText.text = "";
+                showsHint = false;
+            }
             float shownFor = Time.time - speechStartedAt;
             bool finished = shownFor > SpeechSeconds || (waitingWords.Count > 0 && shownFor > SpeechSecondsInLine);
             if (speechText.text != "" && !finished) return;
-            speechText.text = waitingWords.Count > 0 ? waitingWords.Dequeue() : Hint();
+            showsHint = waitingWords.Count == 0 && hint != "";
+            speechText.text = waitingWords.Count > 0 ? waitingWords.Dequeue() : hint;
             speechStartedAt = Time.time;
         }
 
@@ -227,7 +237,9 @@ namespace HotelJuragan.UI
         {
             hasWalked |= Vector3.Distance(owner.transform.position, startedAt) > 1f;
             if (!game.OwnsPlot && !hasWalked) return director.Texts.Get(UsesTouch ? "hint.walk_touch" : "hint.walk_keys");
-            if (!game.HadPayingGuest && game.CanSkip && !game.IsSkipping) return director.Texts.Get("hint.skip");
+            // During the first guest's stay, when the wait is long. Before that, Pak RT is still talking.
+            hasSkipped |= game.IsSkipping;
+            if (!hasSkipped && game.Stays.Count == 1 && skipButton.gameObject.activeSelf) return director.Texts.Get("hint.skip");
             return "";
         }
 

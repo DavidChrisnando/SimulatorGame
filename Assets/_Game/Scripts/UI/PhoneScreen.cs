@@ -348,10 +348,10 @@ namespace HotelJuragan.UI
                 string id = advice.Investment == Investment.Mattress ? "invest.mattress"
                     : advice.Investment == Investment.Breakfast ? "invest.breakfast"
                     : advice.Investment == Investment.Canopy ? "invest.canopy" : "invest.room";
-                string cost = advice.IsOwned ? texts.Get("invest.owned") : Rupiah.Format(advice.Cost);
+                string name = advice.IsOwned ? texts.Get(id + ".owned") : texts.Get(id, Rupiah.Format(advice.Cost));
                 rows.Add(new Row
                 {
-                    Words = texts.Get(id, cost) + "\n" + texts.Get(id + ".why", Rupiah.Format(advice.GainEach), advice.Count),
+                    Words = name + "\n" + texts.Get(id + ".why", Rupiah.Format(advice.GainEach), advice.Count),
                     Value = "+" + Rupiah.Format(advice.Gain)
                 });
             }

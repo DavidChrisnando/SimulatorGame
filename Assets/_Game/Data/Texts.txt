@@ -171,9 +171,9 @@ say.no_deal = Nggak jadi deh, saya cari tempat lain.
 
 # The terrace with a roof and a bench. {1} is the profit for each drink.
 canopy.name = Teras Tunggu
-canopy.offer = Harga: {0}. Untung {1} tiap minuman\nTamu mau menunggu kamar dibersihkan
-canopy.offer_short = Harga: {0} (kurang {2})\nUntung {1} tiap minuman laku
-canopy.owned = Warga menunggu travel jam 15.00\nUntung {0} tiap minuman laku
+canopy.offer = Harga: {0}. Untung {1}/gelas\nTamu mau menunggu kamar dibersihkan
+canopy.offer_short = Harga: {0} (kurang {2})\nUntung {1} tiap gelas laku
+canopy.owned = Warga menunggu travel jam 15.00\nUntung {0} tiap gelas laku
 canopy.sold = Minuman di teras laku {0}. Untung {1}
 canopy.waiting = Tamu: "Saya tunggu di teras sampai kamarnya bersih, ya."
 
@@ -189,7 +189,7 @@ event.name.2 = lomba kampung
 event.name.3 = pasar malam
 event.soon = {0} ini ada {1}. Bakal banyak tamu, siap-siap ya!
 event.today = Hari ini {0}! Pasti ramai yang cari kamar dan minum.
-event.note = {1}, Hari {2}: {0}\nLebih banyak tamu dan pembeli minuman
+event.note = {1}, Hari {2}: {0}\nLebih ramai tamu dan pembeli
 
 # Breakfast display, west of the gate. {1} is what the player keeps from each portion.
 breakfast.name = Etalase Sarapan
@@ -263,14 +263,17 @@ missed.reason.3 = Soal harga
 
 # Comparing what to buy first. {0} is the price or the gain for each, {1} is how many there were.
 invest.mattress = Kasur empuk: {0}
+invest.mattress.owned = Kasur empuk: sudah punya
 invest.mattress.why = {0} x {1} malam di Kamar 1
 invest.breakfast = Etalase sarapan: {0}
+invest.breakfast.owned = Etalase sarapan: sudah punya
 invest.breakfast.why = {0} x {1} orang cari sarapan
 invest.canopy = Teras tunggu: {0}
+invest.canopy.owned = Teras tunggu: sudah punya
 invest.canopy.why = {0} x {1} warga yang mau minum
 invest.room = Kamar 2 sampai jadi: {0}
+invest.room.owned = Kamar 2: sudah jadi
 invest.room.why = {0} x {1} tamu yang nggak kebagian
-invest.owned = sudah punya
 invest.note = Tambahan uang kalau kamu sudah\npunya ini selama {0} hari terakhir
 
 # Every kind of money in the history. {0} is the room number.
