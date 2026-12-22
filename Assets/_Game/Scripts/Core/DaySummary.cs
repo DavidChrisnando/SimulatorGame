@@ -31,6 +31,7 @@ namespace HotelJuragan.Core
                 switch (item.kind)
                 {
                     case TransactionKind.OpeningBalance:
+                    case TransactionKind.TestMoney:
                         break;
                     case TransactionKind.RoomPayment:
                         Income += item.amount;

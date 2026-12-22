@@ -135,3 +135,18 @@ A person plays this on David's Mac without touching the Inspector:
 Then the same on an Android phone, when builds work (T-09).
 
 **Not in 0.1:** due dates for the land, ratings, day and night, running costs, staff, supplies, laundry, repairs, decoration, Mode Kelola, free building, a working warung.
+
+## Version 0.1.1: one stay that feels complete
+From David's document of 22 December 2026. Where it differs from the text above, this section wins.
+
+- **Clock.** The top left shows `Senin, Hari 1 · 08.00`. It starts at Buka Usaha. 1 real second is 2 game minutes. It stands still during conversations, the phone and pause.
+- **Lewati.** Runs the time fast, and stops at a check-out, a new guest, a towel request or midnight.
+- **Stays.** The first guest rests for 50 game minutes. Later guests stay until 07.00 to 10.00 the next morning. New guests arrive from 08.00 to 21.00.
+- **Receipts.** Every stay gets a number such as HJ-00042. A receipt never changes afterwards, and a stay can't be charged twice.
+- **Towel.** Some guests ask for one. The player brings it to the door. After the deadline it counts as late.
+- **Review.** Exactly one per stay, from what really happened: the mattress, the towel and how long the guest waited to pay. The top right shows the average of the last 20.
+- **Tip.** Rare, decided once at check-out and saved.
+- **Midnight.** A short summary: change in money, income, instalments and purchases.
+- **Phone (HP).** Only the history of money with receipts, and the reviews.
+
+Accepted when a second guest stays overnight, asks for a towel, checks out and leaves a review, midnight shows the right sums, and closing the game at any point changes nothing.

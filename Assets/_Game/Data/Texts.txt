@@ -179,6 +179,7 @@ history.build = Bangun Kamar {0}
 history.mattress = Kasur Kamar {0}
 history.room = Kamar {0}
 history.tip = Tip
+history.test = Uang uji coba
 history.other = Lain-lain
 
 # Receipt

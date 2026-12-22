@@ -2,24 +2,26 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 22 December 2026, by Claude
+**Updated:** 22 December 2026, 4:50 PM Melbourne, by Claude
+
+## Autonomous session
+David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Melbourne time. Don't restart the count. At the deadline, stop new work and write one report. No merges, purchases, Unity changes or publishing.
 
 ## Where things stand
-- On 22 December David set a new direction: third person, starting with one plot and one room. It replaces the first-person rundown hotel.
-- Version 0.1 is being built from V0_1_SPEC.md (T-13). The first-person prototype is on pull request 1 and supplies the money, guest and generator code.
-- The game project uses Unity 6000.3.31f1, and Claude's connection to it on David's Mac works.
-- The Scene Fusion workaround works for one person and is on its own branch. It is untested with two people, so don't start sessions yet.
-- The partner's first colours and dialogue are on pull requests 2 and 3. Both need the small updates in PARTNER_TASKS.md before merging.
+- Version 0.1 (T-13) is complete on branch `claude/project-thread-fg436x`, pull request 1, unmerged. At b2159ba all 29 automatic tests passed in Unity on David's Mac.
+- Version 0.1.1 is written on the same branch: clock, transactions and receipts, towel, tip, review, midnight summary, phone. It compiles outside Unity and 41 rule tests pass there. **It has not run in Unity yet.** The scene must be built again first.
+- The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
+- The partner's colours and dialogue are on pull requests 2 and 3, waiting for the updates in PARTNER_TASKS.md.
 
-## Unfinished work
-T-02, T-11, T-12 and T-13, each on its own branch. ARCHITECTURE.md still describes the first-person plan and is updated together with T-13.
+## Not tested
+A real phone, an Android build, performance, pinch zoom.
 
 ## Risks
 - David's Mac had about 11 GB of free disk space at last check. Android Build Support needs at least 7 GB.
-- The new direction is much bigger than 0.1. Build only what V0_1_SPEC.md lists.
+- The save file keeps every transaction and gets slower to write after very many guests. Not measured.
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. Get version 0.1 running on David's Mac, then David playtests it (T-13, T-17).
-2. The partner updates T-11 and T-12, then starts T-15.
-3. Test Scene Fusion with two people (T-04).
+1. Run version 0.1.1 in Unity and fix what fails.
+2. Then one version 0.2 feature: choosing between the mattress, breakfast and the second room.
+3. David playtests (T-17).

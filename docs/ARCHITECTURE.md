@@ -10,7 +10,7 @@ This is the plan. Version 0.1 is being built in steps, tracked in pull request 1
 | Input | Unity Input System for keyboard and mouse. The on-screen joystick feeds the same OwnerController, and FollowCamera handles zoom and rotation | Written |
 | Interface | Unity UI (uGUI). Version 0.1 uses its basic Text, which needs no font setup. TextMeshPro comes with the Phase 2 interface | Written |
 | Guest movement | Unity NavMesh, built each time the game starts, so moved furniture never needs a manual bake | Written |
-| Save files | Versioned JSON on the device | Planned for Phase 2 |
+| Save files | Versioned JSON on the device, with one backup. New fields are optional, so older saves keep loading | Written |
 | Online services | None | Planned |
 
 Once the project is in the repository, `ProjectSettings/ProjectVersion.txt` is the record of the version in use.
@@ -49,10 +49,17 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 |---|---|
 | Rules for the plot, rooms, guests and bargaining | `Core/HotelGame.cs`, with `Room.cs` and `Guest.cs` for their states |
 | Money and its record of changes | `Core/Wallet.cs` |
+| The day and time | `Core/GameClock.cs`. `HotelGame.PassTime` decides what happens at each minute |
+| What a stay cost, and its receipt | `Core/Stay.cs` |
+| Reviews and tips | `Core/GuestOpinion.cs` |
+| The phone (HP) | `UI/PhoneScreen.cs` |
+| What a saved game contains | `Core/SaveData.cs` |
 | Things that take time, such as building | `Gameplay/HotelDirector.cs` |
 | What the owner can do at a place | A script based on `Gameplay/ActionSpot.cs`, such as `RoomSpot` or `PakRtSpot` |
 | Prices, chances and waiting times | `Data/EconomyConfig` in the Inspector |
 | Any words the player reads | `Data/Texts.txt` |
+
+**Time and money:** there is one clock, and everything that happens is recorded as a minute on it. The list of transactions is the only truth about money: the balance is their sum, and a stay can't pay for the same thing twice. The clock stands still while a screen blocks the owner (`OwnerController.SetBlocked`).
 
 The scene and the screen listen to `HotelGame.Changed` and redraw themselves, so a rule never needs to know what is on the screen.
 
@@ -66,6 +73,8 @@ Editor tools build walls, rooms and furniture so nobody places them one by one.
 
 ## The game scene
 **Hotel Juragan > Build Neighbourhood** in Unity's menu bar creates or updates `Assets/_Game/Scenes/Neighbourhood.unity`, following the layout in V0_1_SPEC.md. It never opens or changes HotelMain.
+
+**Trying things out quickly:** in Play mode, **Hotel Juragan > Test** adds money or passes time. The Lewati button does the same for a player, but stops when something happens.
 
 Walking, camera angle and zoom are in `Data/WalkAndCameraConfig`. You can change them while the game is playing, and the new values stay. Add `HideWhenBlocking` to anything tall that may cover the owner.
 

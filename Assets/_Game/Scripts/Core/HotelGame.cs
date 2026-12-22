@@ -252,6 +252,13 @@ namespace HotelJuragan.Core
             return GameClock.StartOfDay(Clock.Day + 1) + FirstCheckOut + (long)(random() * (LastCheckOut - FirstCheckOut));
         }
 
+        /// <summary>Only for testing in the Editor.</summary>
+        public void AddTestMoney(long amount)
+        {
+            Wallet.AddTestMoney(amount);
+            Done();
+        }
+
         // Land and rooms
 
         public bool CanBuyPlot => !OwnsPlot && Wallet.Balance >= values.DownPayment;

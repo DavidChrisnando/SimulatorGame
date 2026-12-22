@@ -233,6 +233,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.Mattress: return "history.mattress";
                 case TransactionKind.RoomPayment: return "history.room";
                 case TransactionKind.Tip: return "history.tip";
+                case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";
             }
         }
