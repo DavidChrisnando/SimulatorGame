@@ -1,0 +1,214 @@
+using System;
+using System.Collections.Generic;
+using HotelJuragan.Gameplay;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace HotelJuragan.EditorTools
+{
+    /// <summary>
+    /// Creates and updates generated objects by ID, following the generator rules in
+    /// docs/ARCHITECTURE.md. Objects that were changed, unmarked or deleted by hand are left alone.
+    /// </summary>
+    public sealed class SceneBuilder
+    {
+        private readonly GeneratedRoot root;
+        private readonly Dictionary<string, Generated> existing = new Dictionary<string, Generated>();
+        private readonly List<string> created = new List<string>();
+        private readonly List<string> updated = new List<string>();
+        private readonly List<string> keptByHand = new List<string>();
+        private readonly List<string> skipped = new List<string>();
+        private readonly List<string> missing = new List<string>();
+
+        public SceneBuilder(GeneratedRoot root)
+        {
+            this.root = root;
+            Undo.RegisterFullObjectHierarchyUndo(root.gameObject, "Build hotel");
+            foreach (Generated marker in root.GetComponentsInChildren<Generated>(true))
+            {
+                if (existing.ContainsKey(marker.Id))
+                {
+                    // Copying a generated object by hand also copies its marker.
+                    Debug.LogWarning($"Two objects share the generated ID '{marker.Id}'. Remove the Generated component from your copy.", marker);
+                    continue;
+                }
+                existing.Add(marker.Id, marker);
+            }
+        }
+
+        /// <summary>
+        /// Finds or creates one object. Returns null if someone deleted or unmarked it by hand.
+        /// </summary>
+        /// <param name="create">Makes a new object. Settings made here are never changed again.</param>
+        /// <param name="place">Sets position, size and material. Runs again unless they were changed by hand.</param>
+        public GameObject Ensure(string id, Transform parent, Func<GameObject> create, Action<GameObject> place)
+        {
+            if (existing.TryGetValue(id, out Generated marker))
+            {
+                UpdateExisting(marker, place);
+                return marker.gameObject;
+            }
+            if (root.WasCreated(id))
+            {
+                skipped.Add(id);
+                return null;
+            }
+
+            GameObject made = create();
+            made.name = id;
+            made.transform.SetParent(parent != null ? parent : root.transform, false);
+            place(made);
+            marker = made.AddComponent<Generated>();
+            marker.Record(id, FingerprintOf(made));
+            Undo.RegisterCreatedObjectUndo(made, "Build hotel");
+
+            existing.Add(id, marker);
+            root.Remember(id);
+            created.Add(id);
+            return made;
+        }
+
+        private void UpdateExisting(Generated marker, Action<GameObject> place)
+        {
+            string before = FingerprintOf(marker.gameObject);
+            if (before != marker.Fingerprint)
+            {
+                keptByHand.Add(marker.Id);
+                return;
+            }
+            place(marker.gameObject);
+            string after = FingerprintOf(marker.gameObject);
+            if (after == before) return;
+            marker.Record(marker.Id, after);
+            updated.Add(marker.Id);
+        }
+
+        /// <summary>An empty object that groups others or marks a position.</summary>
+        public Transform Group(string id, Transform parent = null, Vector3 position = default, float turn = 0f)
+        {
+            GameObject made = Ensure(id, parent, () => new GameObject(), item => Place(item, position, turn));
+            return made != null ? made.transform : null;
+        }
+
+        /// <summary>A basic shape. Without "solid" it has no collider, so nothing bumps into it.</summary>
+        public GameObject Shape(string id, Transform parent, PrimitiveType type, Vector3 position, Vector3 size,
+            Material material, bool solid = true, Vector3 rotation = default)
+        {
+            return Ensure(id, parent,
+                () =>
+                {
+                    GameObject shape = GameObject.CreatePrimitive(type);
+                    if (!solid) Object.DestroyImmediate(shape.GetComponent<Collider>());
+                    return shape;
+                },
+                item =>
+                {
+                    item.transform.localPosition = position;
+                    item.transform.localRotation = Quaternion.Euler(rotation);
+                    item.transform.localScale = size;
+                    item.GetComponent<Renderer>().sharedMaterial = material;
+                });
+        }
+
+        /// <summary>A box whose position is the middle of its bottom, which is easier to place on a floor.</summary>
+        public GameObject Box(string id, Transform parent, Vector3 bottomCentre, Vector3 size, Material material, bool solid = true)
+        {
+            return Shape(id, parent, PrimitiveType.Cube, bottomCentre + Vector3.up * (size.y * 0.5f), size, material, solid);
+        }
+
+        public static void Place(GameObject item, Vector3 position, float turn = 0f)
+        {
+            item.transform.localPosition = position;
+            item.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
+        }
+
+        /// <summary>Adds the component if it is not there yet. Returns null for an object that was skipped.</summary>
+        public static T Need<T>(GameObject target) where T : Component
+        {
+            if (target == null) return null;
+            T component = target.GetComponent<T>();
+            return component != null ? component : Undo.AddComponent<T>(target);
+        }
+
+        /// <summary>Fills an empty reference in the Inspector. A reference that is already set stays as it is.</summary>
+        public void Connect(Component owner, string field, params Object[] values)
+        {
+            if (owner == null) return;
+            var serialized = new SerializedObject(owner);
+            SerializedProperty property = serialized.FindProperty(field);
+            string label = $"{owner.GetType().Name}.{field}";
+            if (property == null)
+            {
+                missing.Add(label + " (no such field)");
+                return;
+            }
+
+            if (property.isArray)
+            {
+                if (property.arraySize > 0) return;
+                property.arraySize = values.Length;
+                for (int i = 0; i < values.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
+            else
+            {
+                if (property.objectReferenceValue != null) return;
+                property.objectReferenceValue = values[0];
+                if (property.objectReferenceValue == null) missing.Add(label);
+            }
+            serialized.ApplyModifiedProperties();
+        }
+
+        /// <summary>Writes what happened to the Console. Returns false if something the game needs is missing.</summary>
+        public bool Report()
+        {
+            Debug.Log($"Hotel built. Created {created.Count}, updated {updated.Count}, " +
+                      $"kept your changes on {keptByHand.Count}, skipped {skipped.Count} deleted or unmarked." +
+                      Lines("Created", created) + Lines("Updated", updated) +
+                      Lines("Kept your changes", keptByHand) + Lines("Skipped", skipped));
+            if (missing.Count == 0) return true;
+            Debug.LogError("The hotel is missing connections, so the game may not work:" + Lines("Missing", missing));
+            return false;
+        }
+
+        private static string Lines(string title, List<string> ids)
+        {
+            return ids.Count == 0 ? "" : $"\n{title}: {string.Join(", ", ids)}";
+        }
+
+        /// <summary>A short text describing position, size and material, used to notice changes made by hand.</summary>
+        private static string FingerprintOf(GameObject item)
+        {
+            // Unity itself controls the size of a canvas, so its values mean nothing here.
+            if (item.GetComponent<Canvas>() != null) return "canvas";
+
+            string text;
+            if (item.transform is RectTransform rect)
+            {
+                text = Numbers(rect.anchorMin.x, rect.anchorMin.y, rect.anchorMax.x, rect.anchorMax.y,
+                    rect.pivot.x, rect.pivot.y, rect.anchoredPosition.x, rect.anchoredPosition.y,
+                    rect.sizeDelta.x, rect.sizeDelta.y);
+            }
+            else
+            {
+                Vector3 position = item.transform.localPosition;
+                Quaternion rotation = item.transform.localRotation;
+                Vector3 scale = item.transform.localScale;
+                text = Numbers(position.x, position.y, position.z, rotation.x, rotation.y, rotation.z, rotation.w,
+                    scale.x, scale.y, scale.z);
+            }
+
+            var renderer = item.GetComponent<Renderer>();
+            if (renderer != null) text += AssetDatabase.GetAssetPath(renderer.sharedMaterial);
+            return text;
+        }
+
+        private static string Numbers(params float[] values)
+        {
+            string text = "";
+            // Whole thousandths, so tiny rounding differences and "-0" never look like a change.
+            foreach (float value in values) text += Mathf.RoundToInt(value * 1000f) + " ";
+            return text;
+        }
+    }
+}

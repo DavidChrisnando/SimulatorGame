@@ -22,7 +22,7 @@ Status: `Open`, `Doing`, `Blocked`, `Review`, `Done`. Move finished work to PROG
 | T-10 | Check the proposed starting cash and first upgrade in ECONOMY.md. The prototype uses them unless changed | David | Review | |
 | T-11 | Collect reference photos and choose a colour palette | Partner | Open | |
 | T-12 | Write first dialogue: greeting, booking, rejection, checkout, review | Partner | Open | |
-| T-13 | Build the prototype. Split into smaller tasks when Phase 0 ends | Claude | Blocked | T-07, T-08 |
+| T-13 | Build the prototype. The code is written on `claude/project-thread-fg436x`. Next: compile it in Unity, build the hotel, run the tests, then play it | Claude | Doing | The Editor on David's Mac |
 
 ## Open decisions
 | Decision | Who | Notes |
