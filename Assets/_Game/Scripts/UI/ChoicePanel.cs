@@ -40,6 +40,8 @@ namespace HotelJuragan.UI
                 int index = i; // Each button needs its own copy of the number.
                 buttons[i].onClick.AddListener(() => Choose(index));
             }
+            body.resizeTextForBestFit = true; // Three lines get smaller letters, instead of losing the last line.
+            body.resizeTextMaxSize = body.fontSize;
             SetOpen(false);
         }
 
