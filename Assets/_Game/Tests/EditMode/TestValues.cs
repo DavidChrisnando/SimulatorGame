@@ -4,7 +4,7 @@ namespace HotelJuragan.Tests
 {
     internal static class TestValues
     {
-        /// <summary>The same numbers as Data/EconomyConfig, but nobody bargains, asks for a towel or tips.</summary>
+        /// <summary>The same numbers as Data/EconomyConfig, but nobody bargains, asks for a towel or tips, and nothing goes wrong with the toilet.</summary>
         public static EconomyValues LikeTheGame()
         {
             return new EconomyValues
@@ -47,9 +47,12 @@ namespace HotelJuragan.Tests
                 EventDrinkers = 12,
                 StaysBeforeStock = 4,
                 StartingStock = 4,
+                StaysBeforeToilet = 6,
+                StartingPaper = 2,
+                MinutesToFixToilet = 120,
                 Suppliers = new[]
                 {
-                    new SupplierValues { sheetPrice = 6000, soapPrice = 2000, orderSize = 2, deliveryMinutes = 60 },
+                    new SupplierValues { sheetPrice = 6000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, deliveryMinutes = 60 },
                     new SupplierValues { sheetPrice = 4000, soapPrice = 1200, orderSize = 10, deliveryMinutes = 0 }
                 }
             };

@@ -139,8 +139,13 @@ namespace HotelJuragan.UI
             }
             if (!game.HadPayingGuest) return texts.Get("goal.wait_guest");
 
+            ToiletProblem problem = game.Toilet.Problem;
+            string toiletGoal = problem == ToiletProblem.Dirty ? "goal.toilet_dirty" : "goal.no_paper";
+            if (problem != ToiletProblem.None && !game.IsToiletLate) return texts.Get(toiletGoal, GameClock.FormatTime(game.Toilet.DueAt));
+
             Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
             if (dirty != null) return texts.Get("goal.clean", dirty.Number);
+            if (problem != ToiletProblem.None) return texts.Get(toiletGoal + "_late");
             if (game.IsStockLow) return texts.Get("goal.stock");
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
             {

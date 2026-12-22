@@ -42,6 +42,13 @@ namespace HotelJuragan.Core
         public int soaps;
         public List<SupplyOrder> orders = new List<SupplyOrder>();
 
+        // Missing in saves from before the toilet.
+        public bool hasToilet;
+        public int papers;
+        public ToiletProblem toiletProblem;
+        public long toiletStartedAt;
+        public long toiletNextAt;
+
         /// <summary>
         /// Says what is wrong with this save, or null if it can be played. A damaged file can still look like
         /// a save, for example with no rooms or no money, and playing it would lose the hotel.
@@ -51,7 +58,8 @@ namespace HotelJuragan.Core
             if (version != CurrentVersion) return "it has version " + version;
             if (rooms == null || rooms.Count == 0) return "it has no rooms";
             if (rooms.Any(room => !Enum.IsDefined(typeof(RoomState), room.state))) return "a room has an unknown state";
-            if (minute < 0 || balance < 0 || landDebt < 0 || sheets < 0 || soaps < 0 || tidySheets < 0) return "a number is below zero";
+            if (!Enum.IsDefined(typeof(ToiletProblem), toiletProblem)) return "the toilet has an unknown problem";
+            if (minute < 0 || balance < 0 || landDebt < 0 || sheets < 0 || soaps < 0 || papers < 0 || tidySheets < 0) return "a number is below zero";
             if (transactions.Count > 0 && transactions.Sum(item => item.amount) != balance) return "the transactions don't add up to the balance";
             if (transactions.Select(item => item.id).Distinct().Count() != transactions.Count) return "a transaction is in it twice";
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";

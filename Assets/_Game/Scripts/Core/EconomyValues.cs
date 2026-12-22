@@ -68,5 +68,12 @@ namespace HotelJuragan.Core
         public int StaysBeforeStock;
         public int StartingStock;
         public SupplierValues[] Suppliers;
+
+        // The shared toilet. 0 for the most days means that nothing ever goes wrong.
+        public int StaysBeforeToilet;
+        public int StartingPaper;
+        public double FewestDaysBetweenToiletProblems;
+        public double MostDaysBetweenToiletProblems;
+        public int MinutesToFixToilet;
     }
 }

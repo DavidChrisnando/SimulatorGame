@@ -268,21 +268,21 @@ namespace HotelJuragan.EditorTools
             return SceneBuilder.Need<Button>(made);
         }
 
-        /// <summary>The coloured sign above a door. RoomMarker chooses its colour and words.</summary>
-        public static void DoorMarker(SceneBuilder b, HotelDirector director, Transform room, string id, int number, Vector3 position)
+        /// <summary>The coloured sign above a door. The marker chooses its colour and words.</summary>
+        public static T DoorSign<T>(SceneBuilder b, HotelDirector director, Transform building, string id, Vector3 position) where T : DoorMarker
         {
             // The holder keeps the position, because Unity controls the values of a canvas itself.
-            Transform holder = b.Group(id, room, position);
+            Transform holder = b.Group(id, building, position);
             GameObject canvas = b.Ensure(id + " canvas", holder, () => CreateWorldCanvas(new Vector2(1.3f, 0.75f)), item => { });
             GameObject back = Stretch(b, id + " colour", Of(canvas), () => CreateImage(Color.white, false));
             GameObject words = Stretch(b, id + " words", Of(back), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "", 60, Color.white));
 
-            var marker = SceneBuilder.Need<RoomMarker>(holder != null ? holder.gameObject : null);
+            var marker = SceneBuilder.Need<T>(holder != null ? holder.gameObject : null);
             b.Connect(marker, "director", director);
-            b.SetNumber(marker, "roomNumber", number);
             b.Connect(marker, "canvas", canvas);
             b.Connect(marker, "background", back != null ? back.GetComponent<Image>() : null);
             b.Connect(marker, "words", words != null ? words.GetComponent<Text>() : null);
+            return marker;
         }
 
         private static GameObject CreateWorldCanvas(Vector2 metres)

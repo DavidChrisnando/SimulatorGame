@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
+using HotelJuragan.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -220,6 +221,7 @@ namespace HotelJuragan.EditorTools
 
             BuildBreakfast(b, plot, director);
             BuildCanopy(b, plot, director);
+            BuildToilet(b, plot, director);
 
             Transform sign = b.Group("Business sign", plot, new Vector3(0f, 0f, 4f));
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(sign));
@@ -324,6 +326,24 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "site", ObjectOf(site));
             b.Connect(spot, "neighbours", ObjectOf(neighbours));
             b.Connect(spot, "waitingGuest", ObjectOf(waiting));
+        }
+
+        /// <summary>A small building west of the path, with its door to the street. The inside is never shown.</summary>
+        private static void BuildToilet(SceneBuilder b, Transform plot, HotelDirector director)
+        {
+            Transform place = b.Group("Toilet place", plot, new Vector3(-6.1f, 0f, 8.3f));
+            Transform building = b.Group("Toilet", place);
+            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(building));
+            b.Box("Toilet walls", building, Vector3.zero, new Vector3(1.5f, 2.1f, 1.5f), Colour("Wall", 0.72f, 0.82f, 0.76f));
+            b.Box("Toilet roof", building, new Vector3(0f, 2.1f, -0.1f), new Vector3(1.7f, 0.12f, 1.9f), Colour("Roof", 0.62f, 0.29f, 0.2f));
+            b.Box("Toilet door", building, new Vector3(0f, 0f, -0.77f), new Vector3(0.75f, 1.65f, 0.06f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
+            Transform face = b.Group("Toilet sign face", building, new Vector3(0f, 1.87f, -0.78f));
+            ScreenGenerator.SignText(b, "Toilet sign text", face, new Vector2(1.3f, 0.35f), Words("sign.toilet"), 0.28f, DarkInk);
+            ScreenGenerator.DoorSign<ToiletMarker>(b, director, place, "Toilet marker", new Vector3(0f, 2.9f, -0.8f));
+
+            var spot = SceneBuilder.Need<ToiletSpot>(ObjectOf(b.Group("Toilet spot", place, new Vector3(0f, 0f, -1.3f))));
+            b.Connect(spot, "director", director);
+            b.Connect(spot, "building", ObjectOf(building));
         }
 
         /// <summary>What a room looks like between its steps: a foundation, then bare brick walls on top of it.</summary>
@@ -456,7 +476,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "newMattress", newMattress);
             b.Connect(view, "mess", ObjectOf(mess));
             b.Connect(view, "sleepingGuest", ObjectOf(sleeper));
-            ScreenGenerator.DoorMarker(b, director, room, name + " marker", number, new Vector3(0f, 3.4f, -2.2f));
+            var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f));
+            b.SetNumber(marker, "roomNumber", number);
 
             var spot = SceneBuilder.Need<RoomSpot>(ObjectOf(b.Group(name + " spot", room, new Vector3(0f, 0f, -3.5f))));
             b.Connect(spot, "director", director);

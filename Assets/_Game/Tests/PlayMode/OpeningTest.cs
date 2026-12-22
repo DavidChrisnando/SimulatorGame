@@ -74,6 +74,45 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheToiletIsFixedAtItsDoor()
+        {
+            yield return Load();
+            Assert.IsNull(GameObject.Find("Toilet"), "The toilet comes with Kamar 1.");
+            var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
+            game.BuyPlot();
+            director.Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            Assert.IsNotNull(GameObject.Find("Toilet"));
+            Assert.IsNull(GameObject.Find("Toilet marker canvas"), "There is no sign while everything is fine.");
+            game.OpenBusiness();
+
+            // Problems need many days, so the saved game gets one.
+            yield return null;
+            SaveData save = game.ToSave();
+            save.toiletProblem = ToiletProblem.NoPaper;
+            save.toiletStartedAt = save.minute;
+            // Everything of the old scene is switched off first, so it can't write over this save.
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().enabled = false;
+            SaveFile.Write(save);
+            yield return TestScene.LoadAgain();
+            FindParts();
+            UnityEngine.Object.FindFirstObjectByType<TitleScreen>().PressUpper();
+            yield return null;
+
+            Assert.AreEqual(ToiletProblem.NoPaper, game.Toilet.Problem);
+            Assert.IsNotNull(GameObject.Find("Toilet marker canvas"));
+            int papers = game.Stock.AmountOf(StockItem.Paper);
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
+            yield return WalkTo(new Vector3(-6.1f, 0f, 6.9f));
+            interactor.PressButton();
+            yield return WaitFor(() => game.Toilet.Problem == ToiletProblem.None, 5f, "the toilet to be fixed");
+            interactor.ReleaseButton();
+            Assert.AreEqual(papers - 1, game.Stock.AmountOf(StockItem.Paper));
+            Assert.IsNull(GameObject.Find("Toilet marker canvas"));
+        }
+
+        [UnityTest]
         [Timeout(120000)]
         public IEnumerator TheLewatiHintOnlyShowsWithItsButton()
         {

@@ -2,7 +2,7 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 22 December 2026, 6:29 PM Melbourne, by Claude
+**Updated:** 22 December 2026, 6:44 PM Melbourne, by Claude
 
 ## Autonomous session
 David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Melbourne time. Don't restart the count. At the deadline, stop new work and write one report. No merges, purchases, Unity changes or publishing.
@@ -17,7 +17,8 @@ David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Me
 - **846dab6 is tested in Unity:** business levels 1 to 3, lighter saving and phone history, a milder evening light, and an empty breakfast table after 09.00. All 92 automatic tests and the hand checks pass. The scene is ba82d00.
 - **Measured pace on ccdaf9d,** always using Lewati: breakfast 2.5 minutes, mattress 7.3, Kamar 2 at 19 (day 17). About 62 seconds per game day. Days 8 to 15 had too little to decide.
 - **bfee30b is tested in Unity:** the finished sheet covers the whole bed, a terrace canopy, celebrations, three kinds of streets, Kamar 2 in three paid steps, an arrow and hints for a new player, sign lamps that glow at night. All 100 automatic tests and the hand checks pass, except that the Lewati hint showed without its button. The scene is 8bfb4a5.
-- Fixed after that, not run in Unity yet: the Lewati hint shows only with its button, during the first guest's stay. Some shorter words. Two new tests.
+- 277db38, not run in Unity yet: the Lewati hint shows only with its button, during the first guest's stay. Some shorter words. Two new tests.
+- Newest commit, not run in Unity yet: the shared toilet, which runs out of paper or gets dirty (ECONOMY.md). 85 rule tests pass outside Unity.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
 - The partner's colours and dialogue are on pull requests 2 and 3, waiting for the updates in PARTNER_TASKS.md.
 

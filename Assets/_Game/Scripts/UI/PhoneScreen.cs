@@ -11,7 +11,7 @@ namespace HotelJuragan.UI
 {
     /// <summary>
     /// The owner's phone (HP): today's numbers, the history of all money with receipts, reviews, missed guests,
-    /// a comparison of what to buy first, and ordering sheets and soap. Ordering is the only thing here that costs money. The clock stands still while it is open.
+    /// a comparison of what to buy first, and ordering sheets, soap and paper. Ordering is the only thing here that costs money. The clock stands still while it is open.
     /// </summary>
     public sealed class PhoneScreen : MonoBehaviour
     {
@@ -144,7 +144,6 @@ namespace HotelJuragan.UI
         {
             panel.SetActive(true);
             owner.SetBlocked(this, true);
-            clockText.text = texts.DayAndTime(game.Clock.Minute);
             ShowHome();
         }
 
@@ -186,7 +185,8 @@ namespace HotelJuragan.UI
             else if (page == Page.Level) AddLevel();
             else AddHome();
 
-            title.text = texts.Get(TitleOf(page));
+            title.text = page == Page.Stock ? texts.Get("stock.title", OnTheWay()) : texts.Get(TitleOf(page));
+            clockText.text = page == Page.Stock ? StockInShort() : texts.DayAndTime(game.Clock.Minute);
             levelButton.gameObject.SetActive(page == Page.Home);
             if (page == Page.Home) WordsOn(levelButton).text = LevelInShort();
             receiptWords.text = rows.Count == 0 ? texts.Get("phone.empty") : "";
@@ -218,7 +218,6 @@ namespace HotelJuragan.UI
                 case Page.History: return "phone.history";
                 case Page.Reviews: return "phone.reviews";
                 case Page.Missed: return "phone.missed";
-                case Page.Stock: return "phone.stock";
                 case Page.Level: return "phone.level";
                 case Page.Investments: return "phone.investments";
                 default: return "phone.title";
@@ -287,6 +286,12 @@ namespace HotelJuragan.UI
             rows.Add(new Row { Words = texts.Get("level.reward", texts.Get("level.reward." + next)) });
         }
 
+        // The offers fill all rows of the stock page, so the amounts are above them.
+        private int OnTheWay() => game.Stock.OnTheWay(StockItem.Sheet) + game.Stock.OnTheWay(StockItem.Soap) + game.Stock.OnTheWay(StockItem.Paper);
+
+        private string StockInShort() => texts.Get("stock.now",
+            game.Stock.AmountOf(StockItem.Sheet), game.Stock.AmountOf(StockItem.Soap), game.Stock.AmountOf(StockItem.Paper));
+
         private void OpenStock()
         {
             chosenOrder = -1;
@@ -297,13 +302,11 @@ namespace HotelJuragan.UI
         private void AddStock()
         {
             Stock stock = game.Stock;
-            string amounts = texts.Get("stock.amounts", stock.AmountOf(StockItem.Sheet), stock.AmountOf(StockItem.Soap));
-            int onTheWay = stock.OnTheWay(StockItem.Sheet) + stock.OnTheWay(StockItem.Soap);
-            rows.Add(new Row { Words = texts.Get("stock.now", onTheWay), Value = amounts });
-            foreach (StockItem item in new[] { StockItem.Sheet, StockItem.Soap })
+            foreach (StockItem item in new[] { StockItem.Sheet, StockItem.Soap, StockItem.Paper })
             {
                 for (int i = 0; i < stock.Suppliers.Count; i++)
                 {
+                    if (!stock.Suppliers[i].Sells(item)) continue;
                     int supplier = i; // Each row needs its own copy of the number.
                     int position = rows.Count;
                     long cost = stock.Suppliers[supplier].OrderCost(item);

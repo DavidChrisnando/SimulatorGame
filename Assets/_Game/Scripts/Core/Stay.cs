@@ -28,6 +28,8 @@ namespace HotelJuragan.Core
         public long priceChange;
         public bool hadBetterMattress;
         public bool hadOldSheets;
+        /// <summary>The toilet problem this guest had to live with for too long.</summary>
+        public ToiletProblem toiletProblem;
 
         // The towel request. Minutes on the game clock, or 0 when it doesn't happen.
         public long towelAskedAt;

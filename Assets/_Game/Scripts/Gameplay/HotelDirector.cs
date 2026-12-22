@@ -62,6 +62,7 @@ namespace HotelJuragan.Gameplay
             needsSaving = StartedFresh;
             Game.GuestPaid += LogPace;
             Game.TowelRequested += guest => Say(guest, "say.towel");
+            Game.ToiletNeedsCare += guest => Say(guest, Game.Toilet.Problem == ToiletProblem.Dirty ? "say.toilet_dirty" : "say.no_paper");
             Texts = new GameTexts(texts.text);
         }
 

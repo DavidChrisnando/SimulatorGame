@@ -57,6 +57,7 @@ namespace HotelJuragan.Core
         public Wallet Wallet { get; }
         public GameClock Clock { get; }
         public Stock Stock { get; }
+        public Toilet Toilet { get; }
         public bool OwnsPlot { get; private set; }
         public bool IsOpen { get; private set; }
 
@@ -115,6 +116,9 @@ namespace HotelJuragan.Core
         /// <summary>A guest in a room asks for a towel.</summary>
         public event Action<Guest> TowelRequested;
 
+        /// <summary>Something is wrong with the toilet. Gives the guest who says so.</summary>
+        public event Action<Guest> ToiletNeedsCare;
+
         /// <summary>A guest left a tip.</summary>
         public event Action<Stay> TipGiven;
 
@@ -154,6 +158,7 @@ namespace HotelJuragan.Core
             else if (save.transactions.Count == 0) Wallet = new Wallet(save.balance, Clock);
             else Wallet = new Wallet(save.transactions, Clock);
             Stock = new Stock(values);
+            Toilet = new Toilet(values, random);
             demandSeed = save != null && save.demandSeed > 0 ? save.demandSeed : 1 + (int)(random() * 1000000);
             Street = save != null ? save.street : values.StreetsDiffer ? (Street)(1 + demandSeed % 3) : Street.Ordinary;
             if (save != null) Restore(save);
@@ -182,6 +187,8 @@ namespace HotelJuragan.Core
                 save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid });
             }
             Stock.Save(save);
+            save.hasToilet = true;
+            Toilet.Save(save);
             save.hasBreakfastDisplay = HasBreakfastDisplay;
             save.tidySheets = TidySheets;
             save.hasCanopy = HasCanopy;
@@ -214,6 +221,7 @@ namespace HotelJuragan.Core
             HadPayingGuest = save.hadPayingGuest;
             stays.AddRange(save.stays.Select(stay => stay.Copy()));
             Stock.Restore(save);
+            Toilet.Restore(save);
             HasBreakfastDisplay = save.hasBreakfastDisplay;
             TidySheets = save.tidySheets;
             HasCanopy = save.hasCanopy;
@@ -322,6 +330,7 @@ namespace HotelJuragan.Core
                 }
             }
 
+            CheckToilet();
             if (Clock.MinuteOfDay == NewsTime) TellAboutEvent();
             if (Clock.MinuteOfDay == BreakfastEnds) SellBreakfast();
             if (Clock.MinuteOfDay == DrinksEnd) SellDrinks();
@@ -616,6 +625,36 @@ namespace HotelJuragan.Core
             return Done();
         }
 
+        // The toilet
+
+        /// <summary>True when guests have started to mind the problem with the toilet.</summary>
+        public bool IsToiletLate => Toilet.IsLate(Clock.Minute);
+
+        private void CheckToilet()
+        {
+            var staying = guests.Where(guest => guest.State == GuestState.Staying).ToList();
+            if (Toilet.Check(Clock.Minute, stays.Count, staying.Count > 0))
+            {
+                IsSkipping = false;
+                ToiletNeedsCare?.Invoke(staying[0]);
+                Done();
+            }
+            if (!IsToiletLate) return;
+            // Each guest minds one problem at most, however long it lasts.
+            var annoyed = staying.Where(guest => guest.Stay.toiletProblem == ToiletProblem.None).ToList();
+            foreach (Guest guest in annoyed) guest.Stay.toiletProblem = Toilet.Problem;
+            if (annoyed.Count > 0) Done();
+        }
+
+        /// <summary>Cleans the toilet or puts in new paper. Without paper in stock this still works, so it never costs money the player doesn't have.</summary>
+        public bool FixToilet()
+        {
+            if (Toilet.Problem == ToiletProblem.None) return false;
+            if (Toilet.Problem == ToiletProblem.NoPaper) Stock.UsePaper();
+            Toilet.Fix(Clock.Minute);
+            return Done();
+        }
+
         // Levels
 
         /// <summary>0 before opening, then 1 to LevelGoal.LastLevel. It never goes down, and is separate from the reviews.</summary>
@@ -688,7 +727,7 @@ namespace HotelJuragan.Core
             return CleanRoom(room);
         }
 
-        // Sheets and soap
+        // Sheets, soap and paper
 
         /// <summary>False during the first stays, when cleaning needs nothing.</summary>
         public bool UsesStock => stays.Count >= values.StaysBeforeStock;
@@ -700,7 +739,7 @@ namespace HotelJuragan.Core
         public bool CanOrder(StockItem item, int supplier)
         {
             return UsesStock && supplier >= 0 && supplier < Stock.Suppliers.Count
-                && Wallet.Balance >= Stock.Suppliers[supplier].OrderCost(item);
+                && Stock.Suppliers[supplier].Sells(item) && Wallet.Balance >= Stock.Suppliers[supplier].OrderCost(item);
         }
 
         /// <summary>Pays for one order now. It arrives later.</summary>

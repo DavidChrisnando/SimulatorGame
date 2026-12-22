@@ -109,6 +109,23 @@ Claude's proposals. Each cleaning uses one clean sheet and one soap, starting af
 
 A stay costs Rp8.000 or Rp5.200 in supplies. **The player can't get stuck:** without stock the room can still be cleaned, but it takes 6 seconds instead of 3 and the next review loses a star. The weekly comparison above was measured without this cost.
 
+Bu Sri also sells toilet paper: 2 rolls for Rp8.000.
+
+## Version 0.2: the shared toilet
+Every hotel has one, free with Kamar 1. Sometimes the paper runs out or it gets dirty. The player holds the button at its door for 1 to 5 seconds. Without paper in stock they borrow some from the warung, which costs only time.
+
+Nothing goes wrong before 6 paid stays. Then a problem comes 3 to 6 days after the last repair, only between 08.00 and 20.00 and only while a guest is staying. After 2 game hours it costs each guest who is there one star, once.
+
+Simulated over 30 days, 60 games per row, on the three streets of new games:
+| Days between problems | Problems in 30 days | First one | Rating if always fixed | Rating if never fixed | Income lost if never fixed |
+|---|---|---|---|---|---|
+| 1 to 3 | 11 | Day 7 | 4.3 | 3.3 | 4% |
+| 2 to 4 | 7.5 | Day 8 | 4.3 | 3.3 | 4% |
+| **3 to 6 (chosen)** | 5 | Day 10 | 4.2 | 3.3 | 3% |
+| 4 to 8 | 4 | Day 11 | 4.3 | 3.3 | 3% |
+
+An attentive player already does about 3.4 jobs a day: serving, cleaning and towels. The toilet adds about one job every 6 days, or 5% more work. More often would mostly be a chore. The weak point is that a low rating hardly lowers income yet, so ignoring the toilet costs pride more than money.
+
 ## Version 0.2: pace and land progress
 **Land milestones:** each Rp150.000 paid in instalments, Pak RT brings a pot of jasmine for the front fence, up to 10 pots. It changes no prices.
 

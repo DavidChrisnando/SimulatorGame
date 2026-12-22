@@ -77,12 +77,22 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Cleaning needs nothing until this many guests have paid.")]
         [Min(0)] public int staysBeforeStock = 4;
         [Min(0)] public int startingStock = 4;
-        [Tooltip("In the same order as supplier.1, supplier.2 in Texts.txt. Delivery Minutes 0 means the next morning at 10.00.")]
+        [Tooltip("In the same order as supplier.1, supplier.2 in Texts.txt. A price of 0 means they don't sell it. Delivery Minutes 0 means the next morning at 10.00.")]
         public SupplierValues[] suppliers =
         {
-            new SupplierValues { sheetPrice = 6000, soapPrice = 2000, orderSize = 2, deliveryMinutes = 60 },
+            new SupplierValues { sheetPrice = 6000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, deliveryMinutes = 60 },
             new SupplierValues { sheetPrice = 4000, soapPrice = 1200, orderSize = 10, deliveryMinutes = 0 }
         };
+
+        [Header("Shared toilet")]
+        [Tooltip("Nothing goes wrong until this many guests have paid.")]
+        [Min(0)] public int staysBeforeToilet = 6;
+        [Min(0)] public int startingPaper = 2;
+        [Tooltip("Counted from the last repair. Never less than one day.")]
+        [Min(1)] public float fewestDaysBetweenToiletProblems = 3f;
+        [Min(1)] public float mostDaysBetweenToiletProblems = 6f;
+        [Tooltip("Guests only mind a problem that lasts longer than this, in game minutes.")]
+        [Min(0)] public int minutesToFixToilet = 120;
 
         [Header("Time, in real seconds")]
         [Min(0)] public float buildSeconds = 4f;
@@ -143,6 +153,11 @@ namespace HotelJuragan.Gameplay
                 StaysBeforeStock = staysBeforeStock,
                 StartingStock = startingStock,
                 Suppliers = suppliers,
+                StaysBeforeToilet = staysBeforeToilet,
+                StartingPaper = startingPaper,
+                FewestDaysBetweenToiletProblems = fewestDaysBetweenToiletProblems,
+                MostDaysBetweenToiletProblems = mostDaysBetweenToiletProblems,
+                MinutesToFixToilet = minutesToFixToilet,
                 BargainChance = bargainChance,
                 KeepPriceStayChance = keepPriceStayChance,
                 JokeStayChance = jokeStayChance
