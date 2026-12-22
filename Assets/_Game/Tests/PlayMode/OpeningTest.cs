@@ -357,14 +357,33 @@ namespace HotelJuragan.Tests
             Time.timeScale = 1f;
 
             yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
-            interactor.PressButton();
+            yield return Press();
+            Assert.IsTrue(game.IsOwnerWorking, "One tap is enough.");
+            yield return new WaitForSeconds(2f);
+            Assert.IsTrue(game.IsOwnerWorking);
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            Assert.IsFalse(game.IsOwnerWorking, "Walking away stops the work.");
+            double done = game.CleaningProgress(game.Rooms[0]);
+            Assert.That(done, Is.InRange(0.2, 0.6));
             yield return new WaitForSeconds(1f);
-            interactor.ReleaseButton();
+            Assert.AreEqual(done, game.CleaningProgress(game.Rooms[0]));
+            Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State);
+
+            yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
+            yield return Press();
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            Assert.IsFalse(owner.ControlsEnabled);
+            GameObject.Find("Phone back").GetComponent<Button>().onClick.Invoke(); // On the first page this opens the skills.
+            StringAssert.Contains("0/30", WordsOf("Phone row 1 words").text);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 9f, "the room to be cleaned while the phone is open");
             yield return null;
-            Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State, "Letting go early should not clean the room.");
-            interactor.PressButton();
-            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 5f, "the room to be cleaned");
-            interactor.ReleaseButton();
+            yield return null;
+            Assert.IsTrue(phone.IsOpen);
+            StringAssert.Contains("10/30", WordsOf("Phone row 1 words").text);
+            phone.Close();
+            Assert.IsTrue(owner.ControlsEnabled);
+            Assert.AreEqual(10, game.XpOf(Worker.Owner, Skill.Cleaning));
 
             Assert.AreEqual(110000 + game.Stays[0].tip, game.Wallet.Balance);
             yield return WaitFor(() => game.GuestAtTable != null, 40f, "a second guest");
@@ -540,7 +559,7 @@ namespace HotelJuragan.Tests
             sheet.Open();
             sheet.WorkNormally();
             Assert.IsTrue(owner.ControlsEnabled);
-            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 5f, "the room to be cleaned normally");
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 10f, "the room to be cleaned normally");
             Assert.AreEqual(0, game.TidySheets);
 
             Time.timeScale = 4f;

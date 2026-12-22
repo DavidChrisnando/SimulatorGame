@@ -15,7 +15,7 @@ namespace HotelJuragan.UI
     /// </summary>
     public sealed class PhoneScreen : MonoBehaviour
     {
-        private enum Page { Home, History, Reviews, Missed, Investments, Stock, Level, Receipt }
+        private enum Page { Home, History, Reviews, Missed, Investments, Stock, Level, Receipt, Skills }
 
         private sealed class Row
         {
@@ -58,6 +58,8 @@ namespace HotelJuragan.UI
         private Page pageBeforeReceipt;
         private int firstRow;
         private int chosenOrder = -1;
+        private Worker shownWorker;
+        private int shownSeconds = -1;
         private float offerReceiptUntil;
 
         public bool IsOpen => panel.activeSelf;
@@ -90,7 +92,7 @@ namespace HotelJuragan.UI
 
             phoneButton.onClick.AddListener(PressPhoneButton);
             closeButton.onClick.AddListener(Close);
-            backButton.onClick.AddListener(Back);
+            backButton.onClick.AddListener(PressLowerLeft);
             newerButton.onClick.AddListener(() => Turn(-rowButtons.Length));
             olderButton.onClick.AddListener(() => Turn(rowButtons.Length));
             for (int i = 0; i < rowButtons.Length; i++)
@@ -106,7 +108,6 @@ namespace HotelJuragan.UI
             WordsOn(levelButton).resizeTextForBestFit = true;
             WordsOn(levelButton).resizeTextMaxSize = WordsOn(levelButton).fontSize;
             WordsOn(closeButton).text = texts.Get("phone.close");
-            WordsOn(backButton).text = texts.Get("phone.back");
             WordsOn(newerButton).text = texts.Get("phone.newer");
             WordsOn(olderButton).text = texts.Get("phone.older");
         }
@@ -126,9 +127,35 @@ namespace HotelJuragan.UI
             phoneButton.gameObject.SetActive(owner.ControlsEnabled && game.IsOpen);
             phoneButtonWords.text = texts.Get(offersReceipt ? "phone.see_receipt" : "phone.button");
 
+            if (IsOpen) FollowWork();
             if (IsOpen && backKey.WasPressedThisFrame()) Back();
             else if (IsOpen && phoneKey.WasPressedThisFrame()) Close();
             else if (phoneButton.gameObject.activeSelf && phoneKey.WasPressedThisFrame()) PressPhoneButton();
+        }
+
+        /// <summary>The owner's work goes on while the phone is open, so the phone counts down with it.</summary>
+        private void FollowWork()
+        {
+            int seconds = game.IsOwnerWorking ? Mathf.CeilToInt((float)game.CleaningSecondsLeft(game.OwnerRoom) - 0.001f) : -1;
+            if (seconds == shownSeconds) return;
+            bool hasEnded = seconds < 0;
+            shownSeconds = seconds;
+            if (!hasEnded) clockText.text = texts.Get("phone.working", game.OwnerRoom.Number, seconds);
+            else if (page != Page.Receipt) ShowRows(page, firstRow); // The clock went on, so some numbers may be old.
+            else clockText.text = texts.DayAndTime(game.Clock.Minute);
+        }
+
+        /// <summary>On the first page there is nothing to go back to, so this button opens the skills there.</summary>
+        private void PressLowerLeft()
+        {
+            if (page == Page.Home) OpenSkills();
+            else Back();
+        }
+
+        public void OpenSkills()
+        {
+            shownWorker = Worker.Owner;
+            ShowRows(Page.Skills, 0);
         }
 
         private void OfferReceipt(long amount, long instalment) => offerReceiptUntil = Time.time + ReceiptOfferSeconds;
@@ -143,7 +170,7 @@ namespace HotelJuragan.UI
         public void Open()
         {
             panel.SetActive(true);
-            owner.SetBlocked(this, true);
+            owner.SetBlocked(this, true, true);
             ShowHome();
         }
 
@@ -183,12 +210,16 @@ namespace HotelJuragan.UI
             else if (page == Page.Investments) AddInvestments();
             else if (page == Page.Stock) AddStock();
             else if (page == Page.Level) AddLevel();
+            else if (page == Page.Skills) AddSkills();
             else AddHome();
 
             title.text = page == Page.Stock ? texts.Get("stock.title", OnTheWay()) : texts.Get(TitleOf(page));
             clockText.text = page == Page.Stock ? StockInShort()
                 : page == Page.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
+                : page == Page.Skills ? texts.Get("worker." + ((int)shownWorker + 1))
                 : texts.DayAndTime(game.Clock.Minute);
+            shownSeconds = -1; // The next frame shows the work again, if there is any.
+            WordsOn(backButton).text = texts.Get(page == Page.Home ? "phone.skills" : "phone.back");
             levelButton.gameObject.SetActive(page == Page.Home);
             if (page == Page.Home) WordsOn(levelButton).text = LevelInShort();
             receiptWords.text = rows.Count == 0 ? texts.Get("phone.empty") : "";
@@ -221,6 +252,7 @@ namespace HotelJuragan.UI
                 case Page.Reviews: return "phone.reviews";
                 case Page.Missed: return "phone.missed";
                 case Page.Level: return "phone.level";
+                case Page.Skills: return "phone.skills";
                 case Page.Investments: return "phone.investments";
                 default: return "phone.title";
             }
@@ -288,6 +320,39 @@ namespace HotelJuragan.UI
             rows.Add(new Row { Words = texts.Get("level.next", next, texts.Get("level.name." + next)) });
             foreach (LevelGoal goal in game.GoalsFor(next)) rows.Add(new Row { Words = NameOf(goal), Value = CountOf(goal) });
             rows.Add(new Row { Words = texts.Get("level.reward", texts.Get("level.reward." + next)) });
+        }
+
+        private void AddSkills()
+        {
+            foreach (Skill skill in Enum.GetValues(typeof(Skill)))
+            {
+                string name = texts.Get("skill." + ((int)skill + 1));
+                int level = game.SkillLevel(shownWorker, skill);
+                bool isUsed = skill == Skill.Cleaning; // The others wait for their jobs.
+                rows.Add(new Row
+                {
+                    Words = texts.Get("skill.row", name, level) + "\n" + (isUsed ? CleaningInShort(level) : texts.Get("skill.not_used")),
+                    Value = isUsed ? texts.Get("skill.seconds", game.SecondsAtLevel(JobKind.CleanRoom, level)) : ""
+                });
+            }
+            if (game.Level < LevelGoal.CleanerLevel) return;
+            Worker other = shownWorker == Worker.Owner ? Worker.Sari : Worker.Owner;
+            rows.Add(new Row
+            {
+                Words = texts.Get("skill.see", texts.Get("worker." + ((int)other + 1))),
+                Tapped = () =>
+                {
+                    shownWorker = other;
+                    ShowRows(Page.Skills, 0);
+                }
+            });
+        }
+
+        private string CleaningInShort(int level)
+        {
+            if (level >= game.LastSkillLevel) return texts.Get("skill.highest");
+            return texts.Get("skill.progress", game.XpOf(shownWorker, Skill.Cleaning), game.XpForLevel(level + 1),
+                game.SecondsAtLevel(JobKind.CleanRoom, level + 1));
         }
 
         // The offers fill all rows of the stock page, so the amounts are above them.
