@@ -3,6 +3,8 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-22: The first plot now costs Rp50.000.000, bought with a down payment and instalments. Kamar 2 is cheaper to keep the pace. Not built yet.
+- 2026-12-22: New direction from David: third person, starting with one plot and one room. Added the version 0.1 specification and a new starting economy.
 - 2026-12-22: Split responsibilities between David and his partner, and added instructions for the partner's first tasks.
 - 2026-12-22: Added the clean Unity 6000.3.31f1 project to the repository.
 - 2026-12-22: Created the private GitHub repository with the project documents and Git settings.

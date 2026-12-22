@@ -2,7 +2,7 @@
 
 Lists only what has been completed and verified. For what comes next, see TASKS.md.
 
-**Current phase:** 0, infrastructure
+**Current stage:** setup, and building version 0.1
 
 ## Completed
 Reported by David on 22 December 2026:

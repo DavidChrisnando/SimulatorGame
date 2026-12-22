@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Hotel Juragan: a first-person Indonesian hotel management game in Unity, Android first. The team is two Unity beginners, David and his partner. Each of them works with their own Claude from this repository.
+Hotel Juragan: a third-person Indonesian hotel management game in Unity, Android first. The team is two Unity beginners, David and his partner. Each of them works with their own Claude from this repository.
 
 @docs/PROJECT_RULES.md
 @docs/SESSION_HANDOFF.md
@@ -32,7 +32,9 @@ Her tasks are under "Partner" in docs/TASKS.md, with full instructions in docs/P
 |---|---|
 | Who does what next, and who decides what | docs/TASKS.md |
 | Instructions for the partner's tasks | docs/PARTNER_TASKS.md |
-| What the game should do | docs/GAME_DESIGN.md |
+| What to build now | docs/V0_1_SPEC.md |
+| What the game is, and what comes later | docs/GAME_DESIGN.md |
+| David's full direction, in his own words (long, open only if needed) | docs/DIRECTION.md |
 | Prices, costs, balancing | docs/ECONOMY.md |
 | Code structure and technical choices | docs/ARCHITECTURE.md |
 | Look, model limits, Blender to Unity export | docs/ART_STYLE.md |
