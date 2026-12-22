@@ -128,7 +128,7 @@ A stay costs Rp8.000 or Rp5.200 in supplies. **The player can't get stuck:** wit
 
 After 30 days about Rp750.000 of the Rp45.000.000 debt is paid, so at this size of hotel the land takes years of game time. Bigger rooms pay it off faster.
 
-**Proposal, not applied:** Kamar 2 for Rp700.000 instead of Rp1.000.000 brings it to day 14. More guests don't help, because one room is already full most nights. The setting is Second Room Cost in Data/EconomyConfig.
+**Measured in Unity,** always using Lewati: breakfast after 2.5 minutes, mattress after 7.3 and Kamar 2 after 19, at about 62 seconds per game day. So Kamar 2 stays at Rp1.000.000.
 
 ## Still to decide
 | Value | Needed by |

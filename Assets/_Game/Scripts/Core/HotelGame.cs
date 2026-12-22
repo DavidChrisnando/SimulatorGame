@@ -81,6 +81,10 @@ namespace HotelJuragan.Core
         public IReadOnlyList<Morning> Mornings => mornings;
         public bool HasBreakfastDisplay { get; private set; }
 
+        /// <summary>From midnight until the morning's sale. After that the display is empty.</summary>
+        public bool IsBreakfastOut => HasBreakfastDisplay && Clock.MinuteOfDay < BreakfastEnds;
+
+
         public long PlotPrice => values.PlotPrice;
         public long DownPayment => values.DownPayment;
         public int InstalmentPercent => values.InstalmentPercent;

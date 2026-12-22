@@ -241,6 +241,7 @@ namespace HotelJuragan.Tests
                 game.StartSkipping();
                 return game.Mornings.Any(morning => morning.day == 2);
             }, 200f, "the next morning");
+            Assert.IsNull(GameObject.Find("Breakfast portion 1"), "The food is sold.");
             int sold = game.Mornings.Last().buyers;
             Assert.Greater(sold, 0);
             Assert.AreEqual(sold * 15000, game.Wallet.Transactions.Last(item => item.kind == TransactionKind.BreakfastSales).amount);

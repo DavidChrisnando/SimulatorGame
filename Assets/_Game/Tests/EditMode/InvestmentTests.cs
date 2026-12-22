@@ -161,7 +161,12 @@ namespace HotelJuragan.Tests
             PlayUntilDay(game, 2);
             Assert.IsTrue(game.BuyBreakfastDisplay());
             Assert.IsFalse(game.BuyBreakfastDisplay());
-            while (game.Clock.MinuteOfDay < 9 * 60) PlayMinute(game);
+            while (game.Clock.MinuteOfDay < 9 * 60)
+            {
+                Assert.IsTrue(game.IsBreakfastOut);
+                PlayMinute(game);
+            }
+            Assert.IsFalse(game.IsBreakfastOut);
 
             game = new HotelGame(values, new Random(1).NextDouble, game.ToSave());
             Assert.IsTrue(game.HasBreakfastDisplay);

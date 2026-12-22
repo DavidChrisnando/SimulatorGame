@@ -39,7 +39,7 @@ namespace HotelJuragan.Gameplay
             new Moment(6.5f, 0.9f, new Color(1f, 0.78f, 0.55f), new Color(0.52f, 0.49f, 0.52f)),
             new Moment(9f, 1.2f, Color.white, DayShadow),
             new Moment(16f, 1.2f, Color.white, DayShadow),
-            new Moment(18f, 0.9f, new Color(1f, 0.62f, 0.4f), new Color(0.54f, 0.46f, 0.49f)),
+            new Moment(18f, 0.9f, new Color(1f, 0.81f, 0.7f), new Color(0.545f, 0.505f, 0.535f)),
             new Moment(19.5f, 0.45f, NightSun, NightShadow),
             new Moment(24f, 0.45f, NightSun, NightShadow)
         };

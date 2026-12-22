@@ -300,17 +300,19 @@ namespace HotelJuragan.EditorTools
             b.Box("Breakfast shelf", display, new Vector3(0f, 1.2f, 0.1f), new Vector3(1.8f, 0.04f, 0.5f), Colour("Metal", 0.55f, 0.57f, 0.6f), false);
             b.Box("Breakfast shelf west leg", display, new Vector3(-0.88f, 0.85f, 0.1f), new Vector3(0.05f, 0.35f, 0.5f), wood, false);
             b.Box("Breakfast shelf east leg", display, new Vector3(0.88f, 0.85f, 0.1f), new Vector3(0.05f, 0.35f, 0.5f), wood, false);
-            for (int i = 0; i < 8; i++)
+            var portions = new Object[8];
+            for (int i = 0; i < portions.Length; i++)
             {
                 // Nasi kuning in paper: four on the table and four on the shelf.
                 bool upper = i >= 4;
                 var position = new Vector3(-0.66f + i % 4 * 0.44f, upper ? 1.3f : 0.93f, upper ? 0.1f : -0.18f);
-                b.Shape("Breakfast portion " + (i + 1), display, PrimitiveType.Sphere, position, new Vector3(0.3f, 0.2f, 0.26f), food, false);
+                portions[i] = b.Shape("Breakfast portion " + (i + 1), display, PrimitiveType.Sphere, position, new Vector3(0.3f, 0.2f, 0.26f), food, false);
             }
 
             var spot = SceneBuilder.Need<BreakfastSpot>(ObjectOf(b.Group("Breakfast spot", place, new Vector3(0f, 0f, 1f))));
             b.Connect(spot, "director", director);
             b.Connect(spot, "display", ObjectOf(display));
+            b.Connect(spot, "portions", portions);
             b.Connect(spot, "site", ObjectOf(site));
         }
 

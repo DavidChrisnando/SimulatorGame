@@ -10,6 +10,9 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The marked piece of ground, shown while the display is for sale.")]
         [SerializeField] private GameObject site;
 
+        [Tooltip("The food, which is gone after the morning's sale.")]
+        [SerializeField] private GameObject[] portions;
+
         private HotelGame Game => director.Game;
 
         private void Start()
@@ -27,6 +30,7 @@ namespace HotelJuragan.Gameplay
         {
             display.SetActive(Game.HasBreakfastDisplay);
             site.SetActive(Game.IsBreakfastForSale);
+            foreach (GameObject portion in portions) portion.SetActive(Game.IsBreakfastOut);
         }
 
         public override string ActionLabel => Game.IsBreakfastForSale ? director.Texts.Get("action.breakfast") : "";
