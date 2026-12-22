@@ -8,6 +8,8 @@ namespace HotelJuragan.Gameplay
     {
         private static readonly List<ActionSpot> Active = new List<ActionSpot>();
 
+        private const float ClearlyCloser = 0.5f; // In metres.
+
         [SerializeField] protected HotelDirector director;
         [Tooltip("The owner must be this close, in metres.")]
         [SerializeField] private float reach = 1.8f;
@@ -48,15 +50,19 @@ namespace HotelJuragan.Gameplay
 
         public bool IsInReachOf(Vector3 position) => Vector3.Distance(position, transform.position) <= reach;
 
-        /// <summary>The closest spot within reach that has something to show, or null. An urgent one comes first.</summary>
-        public static ActionSpot Closest(Vector3 position)
+        /// <summary>
+        /// The closest spot within reach that has something to show, or null. An urgent one comes first.
+        /// The current one stays until another is clearly closer, so the button doesn't jump while the owner walks past.
+        /// </summary>
+        public static ActionSpot Closest(Vector3 position, ActionSpot current)
         {
             ActionSpot best = null;
             float bestDistance = float.MaxValue;
             foreach (ActionSpot spot in Active)
             {
-                float distance = Vector3.Distance(position, spot.transform.position);
                 if (!spot.IsInReachOf(position)) continue;
+                float distance = Vector3.Distance(position, spot.transform.position);
+                if (spot == current) distance -= ClearlyCloser;
                 if (spot.ActionLabel == "" && spot.InfoTitle == "") continue;
                 bool isBetter = best == null || (spot.IsUrgent == best.IsUrgent ? distance < bestDistance : spot.IsUrgent);
                 if (!isBetter) continue;

@@ -19,6 +19,21 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void LongAndImportantLinesStayLonger()
+        {
+            var line = new SpeechLine();
+            line.Add("Cucian beres");
+            line.Next();
+            Assert.AreEqual(2.5, line.SecondsToRead);
+            line.AddImportant("Naik ke Level 2");
+            line.Next();
+            Assert.AreEqual(5, line.SecondsToRead);
+            line.AddImportant(string.Join(" ", new string[20]));
+            line.Next();
+            Assert.AreEqual(7, line.SecondsToRead, 0.001);
+        }
+
+        [Test]
         public void ThingsThatHappenOftenOnlyFillASilence()
         {
             var line = new SpeechLine();

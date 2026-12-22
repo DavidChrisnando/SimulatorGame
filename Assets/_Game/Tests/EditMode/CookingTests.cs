@@ -89,6 +89,19 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void ItIsOnlyOfferedWhileItCanStillBeFinished()
+        {
+            PassUntil(2, 8, 44); // 8 seconds are 16 game minutes, so this would end at 09.00.
+            Assert.IsFalse(game.StartCooking());
+            PassUntil(3, 8, 43);
+            Assert.IsTrue(game.StartCooking());
+            Wait(7);
+            Assert.IsTrue(game.CanCookBreakfast, "It stays possible while the owner is busy with it.");
+            Wait(1.1);
+            Assert.IsTrue(game.IsBreakfastCooked);
+        }
+
+        [Test]
         public void WithoutIngredientsThePlayerIsToldAndCanOrder()
         {
             Assert.IsTrue(game.CanOrder(StockItem.Food, 1), "The first order fits next to the ingredients that came with the display.");
