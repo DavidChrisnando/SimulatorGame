@@ -1,5 +1,12 @@
 {
   "dependencies": {
+    "com.kinematicsoup.scenefusion2": {
+      "version": "https://github.com/KinematicSoup/Releases.git?path=/SceneFusion/2.0.5",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "18ad61619b9a30ab02ba786d15784713f6acd683"
+    },
     "com.unity.ai.navigation": {
       "version": "2.0.17",
       "depth": 0,
