@@ -58,7 +58,7 @@ namespace HotelJuragan.UI
         private void ShowBargain()
         {
             string discount = Rupiah.Format(game.DiscountAmount);
-            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), Words(RandomLine("bargain")),
+            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), game.GuestAtTable.MindsRating ? Words("rating.bargain", GameTexts.OneDecimal(game.Rating)) : Words(RandomLine("bargain")),
                 new Choice(Words("bargain.discount", discount), () => AnswerBargain(BargainAnswer.GiveDiscount, "bargain.reply_discount")),
                 new Choice(Words("bargain.keep"), () => AnswerBargain(BargainAnswer.KeepPrice, "bargain.reply_keep")),
                 new Choice(Words("bargain.joke"), () => AnswerBargain(BargainAnswer.Joke, "bargain.reply_joke")));

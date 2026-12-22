@@ -12,6 +12,9 @@ namespace HotelJuragan.Core
         /// <summary>True if this guest asks for a lower price.</summary>
         public bool Bargains { get; }
 
+        /// <summary>True if this guest read the poor reviews. Then the guest bargains, and wants a bigger discount.</summary>
+        public bool MindsRating { get; }
+
         /// <summary>True once the player has answered and the guest wants to stay.</summary>
         public bool HasAgreed { get; internal set; }
 
@@ -32,9 +35,10 @@ namespace HotelJuragan.Core
 
         internal bool HasPaid => State == GuestState.WalkingToRoom || State == GuestState.Staying;
 
-        internal Guest(bool bargains)
+        internal Guest(bool bargains, bool mindsRating = false)
         {
-            Bargains = bargains;
+            Bargains = bargains || mindsRating;
+            MindsRating = mindsRating;
         }
     }
 }

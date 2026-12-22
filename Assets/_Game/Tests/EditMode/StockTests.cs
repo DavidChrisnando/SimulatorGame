@@ -27,7 +27,9 @@ namespace HotelJuragan.Tests
         {
             Guest guest = game.GuestArrives();
             game.GuestReachesTable(guest);
-            game.AnswerQuestion();
+            // Guests bargain when the rating is poor.
+            if (guest.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
+            else game.AnswerQuestion();
             game.AssignRoom(Room1);
             Assert.IsTrue(game.CollectPayment());
             game.GuestReachesRoom(guest);

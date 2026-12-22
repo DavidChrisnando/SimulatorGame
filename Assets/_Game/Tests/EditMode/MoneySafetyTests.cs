@@ -23,6 +23,8 @@ namespace HotelJuragan.Tests
             values.JokeStayChance = 0.75;
             values.TowelChance = 0.6;
             values.TipChance = 0.5; // More often than in the game, to test tips well.
+            values.FewestDaysBetweenToiletProblems = 1;
+            values.MostDaysBetweenToiletProblems = 3;
             endedDays = new List<int>();
         }
 
@@ -65,6 +67,7 @@ namespace HotelJuragan.Tests
                     break;
                 case 9:
                     game.BringTowel(game.Rooms[luck.Next(2)]);
+                    if (luck.Next(10) == 0) game.FixToilet();
                     break;
                 case 10:
                     if (luck.Next(5) == 0) game.BuyMattress(game.Rooms[luck.Next(2)]);
@@ -74,7 +77,7 @@ namespace HotelJuragan.Tests
                     if (game.StartBuilding(game.Rooms[1])) game.FinishBuilding(game.Rooms[1]);
                     break;
                 case 12:
-                    if (luck.Next(4) == 0) game.OrderSupplies((StockItem)luck.Next(2), luck.Next(2));
+                    if (luck.Next(4) == 0) game.OrderSupplies((StockItem)luck.Next(3), luck.Next(2));
                     break;
                 default:
                     game.StartSkipping();
@@ -103,7 +106,7 @@ namespace HotelJuragan.Tests
                 if (luck.Next(40) == 0) Reload();
                 CheckMoney();
             }
-            Assert.Greater(game.Stays.Count, 10);
+            Assert.Greater(game.Stays.Count, 5);
             Assert.IsTrue(game.Stays.Any(stay => stay.tip > 0));
             Assert.IsTrue(game.Stock.Orders.Any(order => order.HasArrived));
             CollectionAssert.AreEqual(Enumerable.Range(1, 29), endedDays, "Every day ends exactly once.");

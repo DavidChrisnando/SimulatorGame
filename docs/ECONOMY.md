@@ -82,7 +82,7 @@ Claude's proposals. The costs of the display and a portion come from David's doc
 
 | Value | Amount |
 |---|---|
-| Guests looking for a room | 1 on weekdays, 2 at weekends, and a 40% chance of one more. After 3 reviews, one more with a rating of 3.5 and another one with 4. They come between 10.00 and 20.00 |
+| Guests looking for a room | 1 on weekdays, 2 at weekends, and a 40% chance of one more. The rating changes this (see "what the rating does"). They come between 10.00 and 20.00 |
 | The first 2 guests | Come 8 minutes after a room is ready, so the start stays quick |
 | Breakfast display | Rp180.000. Sells for Rp15.000 and pays Bu Sri Rp9.000, only for what is sold. At most 10 portions a day |
 | Breakfast buyers | 1 to 4 neighbours, 2 more at weekends, plus everyone who slept here |
@@ -124,7 +124,31 @@ Simulated over 30 days, 60 games per row, on the three streets of new games:
 | **3 to 6 (chosen)** | 5 | Day 10 | 4.2 | 3.3 | 3% |
 | 4 to 8 | 4 | Day 11 | 4.3 | 3.3 | 3% |
 
-An attentive player already does about 3.4 jobs a day: serving, cleaning and towels. The toilet adds about one job every 6 days, or 5% more work. More often would mostly be a chore. The weak point is that a low rating hardly lowers income yet, so ignoring the toilet costs pride more than money.
+An attentive player already does about 3.4 jobs a day: serving, cleaning and towels. The toilet adds about one job every 6 days, or 5% more work. More often would mostly be a chore. The income figures are from before the rating changed income more (next section). With it, never fixing the toilet but doing everything else well costs 4% in 30 days and 8% in 60.
+
+## Version 0.2: what the rating does
+The rating is the average of the last 10 reviews. Until there are 5 reviews it changes nothing.
+
+| Rating | Effect |
+|---|---|
+| Below 3 | Only 1 visitor a day, plus celebrations. Every guest asks for Rp20.000 off instead of a third of them asking for Rp10.000. Without it, 30% leave |
+| 3 to 3.4 | The usual visitors |
+| 3.5 to 3.9 | One more visitor a day |
+| 4 or more | Two more visitors a day |
+
+The game says it once when the rating passes a limit, the reviews page always shows it, and a guest who bargains because of it says why.
+
+Simulated, 90 games per row, on the three streets of new games. The player always gives the discount:
+| Service | Rating | Income in 30 days | In 60 days |
+|---|---|---|---|
+| Good | 4.1 | Rp3.55 million | Rp8.61 million |
+| Everything except the toilet | 3.2 | 4% less | 8% less |
+| Never brings towels | 2.6 | 22% less | 27% less |
+| No towels, toilet, sheets or soap | 1.4 | 18% less | 24% less |
+
+The last row saves the cost of supplies, so it earns a little more than the one above it.
+
+**Always repairable:** someone comes every day, and with the discount they always stay. After 20 days of neglect, good service brings the rating back to 3 in 7 days (at worst 8) and to 3.5 in 9. Even without a mattress, plain clean service gives 3 stars and ends the penalty. An average over 20 reviews needed 11 and 14 days, which felt too slow.
 
 ## Version 0.2: pace and land progress
 **Land milestones:** each Rp150.000 paid in instalments, Pak RT brings a pot of jasmine for the front fence, up to 10 pots. It changes no prices.

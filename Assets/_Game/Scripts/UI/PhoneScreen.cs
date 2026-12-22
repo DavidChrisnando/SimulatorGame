@@ -186,7 +186,9 @@ namespace HotelJuragan.UI
             else AddHome();
 
             title.text = page == Page.Stock ? texts.Get("stock.title", OnTheWay()) : texts.Get(TitleOf(page));
-            clockText.text = page == Page.Stock ? StockInShort() : texts.DayAndTime(game.Clock.Minute);
+            clockText.text = page == Page.Stock ? StockInShort()
+                : page == Page.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
+                : texts.DayAndTime(game.Clock.Minute);
             levelButton.gameObject.SetActive(page == Page.Home);
             if (page == Page.Home) WordsOn(levelButton).text = LevelInShort();
             receiptWords.text = rows.Count == 0 ? texts.Get("phone.empty") : "";

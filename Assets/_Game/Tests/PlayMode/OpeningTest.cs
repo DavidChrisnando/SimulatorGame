@@ -168,6 +168,28 @@ namespace HotelJuragan.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PhoneHeadersFit()
+        {
+            yield return Load();
+            GameTexts texts = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts;
+            UnityEngine.Object.FindFirstObjectByType<PhoneScreen>().Open();
+            Text line = WordsOf("Phone clock");
+            var headers = new[]
+            {
+                texts.Get("rating.effect.1"), texts.Get("rating.effect.2"), texts.Get("rating.effect.3"), texts.Get("rating.effect.4"),
+                texts.Get("stock.now", 20, 20, 20)
+            };
+            foreach (string header in headers)
+            {
+                line.text = header;
+                Assert.LessOrEqual(line.preferredWidth, line.rectTransform.rect.width, header);
+            }
+            Text title = WordsOf("Phone title");
+            title.text = texts.Get("stock.title", 20);
+            Assert.LessOrEqual(title.preferredWidth, title.rectTransform.rect.width, title.text);
+        }
+
         private static Text WordsOf(string name) => GameObject.Find(name).GetComponent<Text>();
 
         [UnityTest]

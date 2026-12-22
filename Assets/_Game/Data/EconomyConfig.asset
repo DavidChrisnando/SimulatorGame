@@ -69,6 +69,10 @@ MonoBehaviour:
     paperPrice: 0
     orderSize: 10
     deliveryMinutes: 0
+  reviewsInRating: 10
+  reviewsBeforeRatingCounts: 5
+  poorRatingDiscount: 20000
+  poorRatingStayChance: 0.7
   staysBeforeToilet: 6
   startingPaper: 2
   fewestDaysBetweenToiletProblems: 3

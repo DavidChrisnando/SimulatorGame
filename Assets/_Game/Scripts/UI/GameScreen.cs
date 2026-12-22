@@ -55,6 +55,7 @@ namespace HotelJuragan.UI
         private float speechStartedAt;
         private long shownMinute = -1;
         private Vector3 startedAt;
+        private RatingEffect knownEffect = RatingEffect.None;
         private bool hasWalked;
         private bool hasSkipped;
         private bool showsHint;
@@ -68,6 +69,7 @@ namespace HotelJuragan.UI
         {
             game = director.Game;
             startedAt = owner.transform.position;
+            knownEffect = game.RatingEffect;
             game.Changed += Refresh;
             northButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.north");
             northButton.onClick.AddListener(followCamera.FaceNorth);
@@ -117,6 +119,18 @@ namespace HotelJuragan.UI
             ratingText.text = !game.IsOpen ? ""
                 : game.ReviewCount == 0 ? director.Texts.Get("rating.new")
                 : director.Texts.Get("rating", GameTexts.OneDecimal(game.Rating));
+            TellAboutRating();
+        }
+
+        /// <summary>Says once why more or fewer guests will come, when the rating passes a limit.</summary>
+        private void TellAboutRating()
+        {
+            RatingEffect effect = game.RatingEffect;
+            if (effect == knownEffect) return;
+            bool isBetter = effect > knownEffect;
+            knownEffect = effect;
+            string id = effect == RatingEffect.Fewer ? "rating.fewer" : isBetter ? "rating.up" : "rating.down";
+            ShowWords(director.Texts.Get(id, GameTexts.OneDecimal(game.Rating)));
         }
 
         // The most urgent thing comes first.

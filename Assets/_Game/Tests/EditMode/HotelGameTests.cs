@@ -19,6 +19,8 @@ namespace HotelJuragan.Tests
             nextRandom = 0.99; // High numbers mean: nobody bargains.
             values = new EconomyValues
             {
+                ReviewsInRating = 10,
+                ReviewsBeforeRatingCounts = 5,
                 StartingCash = 5900000,
                 PlotPrice = 50000000,
                 DownPayment = 5000000,

@@ -16,6 +16,7 @@ namespace HotelJuragan.Tests
         public void SetUp()
         {
             values = TestValues.LikeTheGame();
+            values.StartingStock = 1000; // The player here never orders, and old sheets would spoil the rating.
         }
 
         private HotelGame OpenHotel(int seed)

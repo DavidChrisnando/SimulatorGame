@@ -37,6 +37,15 @@ namespace HotelJuragan.Core
         public int VisitorsAtWeekend;
         public double ExtraVisitorChance;
 
+        /// <summary>The rating is the average of this many of the latest reviews.</summary>
+        public int ReviewsInRating;
+        /// <summary>Before this many reviews, the rating doesn't change the number of visitors.</summary>
+        public int ReviewsBeforeRatingCounts;
+        /// <summary>With a poor rating every guest asks for this discount.</summary>
+        public long PoorRatingDiscount;
+        /// <summary>The chance that such a guest stays without the discount.</summary>
+        public double PoorRatingStayChance;
+
         // Breakfast, sold for the warung next door. Only sold portions are paid for.
         public long BreakfastDisplayCost;
         public long BreakfastPrice;

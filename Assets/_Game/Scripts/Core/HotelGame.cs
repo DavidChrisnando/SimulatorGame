@@ -27,8 +27,6 @@ namespace HotelJuragan.Core
         private const int LatestTowel = 150;
         private const int LastTowelRequest = 22 * 60;
 
-        private const int ReviewsInRating = 20;
-
         // The first guests come as soon as a room is ready. After them, the day decides.
         private const int GuestsBeforeDemand = 2;
         private const int MinutesToWaitInLine = 10;
@@ -96,7 +94,8 @@ namespace HotelJuragan.Core
         public long DownPayment => values.DownPayment;
         public int InstalmentPercent => values.InstalmentPercent;
         public long MattressCost => values.MattressCost;
-        public long DiscountAmount => values.DiscountAmount;
+        /// <summary>What the guest at the table asks for.</summary>
+        public long DiscountAmount => GuestAtTable != null && GuestAtTable.MindsRating ? values.PoorRatingDiscount : values.DiscountAmount;
 
         /// <summary>The guest standing at the reception table, or null.</summary>
         public Guest GuestAtTable => guests.FirstOrDefault(guest => guest.State == GuestState.AtTable);
@@ -362,7 +361,7 @@ namespace HotelJuragan.Core
             if (plannedDay != Clock.Day)
             {
                 plannedDay = Clock.Day;
-                visitors = Demand.PlanVisitors(Clock.Day, Rating, ReviewCount, values, demandSeed, Street);
+                visitors = Demand.PlanVisitors(Clock.Day, RatingEffect, values, demandSeed, Street);
                 // Someone whose time has already passed today never came.
                 visitors.RemoveAll(minute => minute <= Clock.Minute);
             }
@@ -675,12 +674,15 @@ namespace HotelJuragan.Core
 
         public int ReviewCount => stays.Count(stay => stay.stars > 0);
 
-        /// <summary>The average of the last 20 reviews, or 0 without any.</summary>
+        /// <summary>What the rating does to the number of visitors, from the next day on.</summary>
+        public RatingEffect RatingEffect => Demand.EffectOf(Rating, ReviewCount, values);
+
+        /// <summary>The average of the latest reviews, or 0 without any.</summary>
         public double Rating
         {
             get
             {
-                var latest = stays.Where(stay => stay.stars > 0).Reverse().Take(ReviewsInRating).ToList();
+                var latest = stays.Where(stay => stay.stars > 0).Reverse().Take(values.ReviewsInRating).ToList();
                 return latest.Count == 0 ? 0 : latest.Average(stay => stay.stars);
             }
         }
@@ -764,7 +766,7 @@ namespace HotelJuragan.Core
         {
             if (!CanGuestArrive) return null;
             // The first guest is always easy.
-            var guest = new Guest(HadPayingGuest && random() < values.BargainChance)
+            var guest = new Guest(HadPayingGuest && random() < values.BargainChance, RatingEffect == RatingEffect.Fewer)
             {
                 ArrivedAt = Clock.Minute,
                 Number = (int)(random() * 1000)
@@ -795,15 +797,15 @@ namespace HotelJuragan.Core
             double stayChance = 1;
             if (answer == BargainAnswer.GiveDiscount)
             {
-                guest.PriceChange = -values.DiscountAmount;
+                guest.PriceChange = -DiscountAmount;
             }
             else if (answer == BargainAnswer.KeepPrice)
             {
-                stayChance = values.KeepPriceStayChance;
+                stayChance = guest.MindsRating ? values.PoorRatingStayChance : values.KeepPriceStayChance;
             }
             else
             {
-                stayChance = values.JokeStayChance;
+                stayChance = guest.MindsRating ? values.PoorRatingStayChance : values.JokeStayChance;
                 guest.PriceChange = values.JokeBonus;
             }
 

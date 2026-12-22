@@ -227,6 +227,16 @@ money.tip = +{0} · Tip
 rating = ★ {0}
 rating.new = Baru
 
+# What the rating does. {0} is the rating.
+rating.fewer = Rating turun ke {0}. Tamu berkurang dan minta diskon.
+rating.down = Rating turun ke {0}. Tamu yang datang berkurang.
+rating.up = Rating naik ke {0}! Lebih banyak tamu bakal datang.
+rating.bargain = Ratingnya cuma {0}, ya? Kalau nggak didiskon, saya pikir-pikir dulu.
+rating.effect.1 = Rating di bawah 3: tamu lebih sedikit
+rating.effect.2 = Rating 3,5 ke atas: tamu lebih banyak
+rating.effect.3 = Rating bagus: tamu lebih banyak
+rating.effect.4 = Rating istimewa: tamu paling banyak
+
 # The owner's phone (HP)
 phone.button = HP
 phone.see_receipt = Lihat\nstruk

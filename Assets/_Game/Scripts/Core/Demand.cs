@@ -37,6 +37,9 @@ namespace HotelJuragan.Core
         ManyTravellers
     }
 
+    /// <summary>What the rating does to the number of visitors.</summary>
+    public enum RatingEffect { Fewer, None, More, MostVisitors }
+
     /// <summary>
     /// Decides how many people come each day. Each game has one number (the seed) that fixes this for every day, so
     /// loading a saved game doesn't change it, and different choices can be compared with the same people.
@@ -47,8 +50,8 @@ namespace HotelJuragan.Core
         private const int FirstVisitor = 10 * 60;
         private const int LastVisitor = 20 * 60;
 
-        private const int ReviewsBeforeRatingCounts = 3;
-        // Each of these brings one more visitor a day.
+        // Below the lowest one, only the usual visitors of a weekday come. Each of the others brings one more visitor a day.
+        private const double PoorRating = 3;
         private const double FairRating = 3.5;
         private const double GoodRating = 4;
         private const int ExtraTravellers = 1;
@@ -57,14 +60,25 @@ namespace HotelJuragan.Core
         /// <summary>Saturday and Sunday, because day 1 is a Monday.</summary>
         public static bool IsWeekend(int day) => (day - 1) % 7 >= 5;
 
+        /// <summary>What the reviews do to the number of visitors. The first few reviews change nothing, so one bad start is no problem.</summary>
+        public static RatingEffect EffectOf(double rating, int reviews, EconomyValues values)
+        {
+            if (reviews < values.ReviewsBeforeRatingCounts) return RatingEffect.None;
+            if (rating < PoorRating) return RatingEffect.Fewer;
+            if (rating < FairRating) return RatingEffect.None;
+            return rating < GoodRating ? RatingEffect.More : RatingEffect.MostVisitors;
+        }
+
         /// <summary>The minutes when guests come looking for a room that day, the earliest first.</summary>
-        public static List<long> PlanVisitors(int day, double rating, int reviews, EconomyValues values, int seed, Street street)
+        public static List<long> PlanVisitors(int day, RatingEffect effect, EconomyValues values, int seed, Street street)
         {
             var random = new Random(seed + day * 2);
             int count = IsWeekend(day) ? values.VisitorsAtWeekend : values.VisitorsOnWeekday;
             if (random.NextDouble() < values.ExtraVisitorChance) count++;
-            if (reviews >= ReviewsBeforeRatingCounts && rating >= FairRating) count++;
-            if (reviews >= ReviewsBeforeRatingCounts && rating >= GoodRating) count++;
+            // Someone always comes, so good service can always repair a poor rating.
+            if (effect == RatingEffect.Fewer) count = Math.Max(1, values.VisitorsOnWeekday);
+            if (effect == RatingEffect.More) count += 1;
+            if (effect == RatingEffect.MostVisitors) count += 2;
             if (street == Street.ManyTravellers) count += ExtraTravellers;
             if (IsEvent(day, values)) count += values.EventVisitors;
 

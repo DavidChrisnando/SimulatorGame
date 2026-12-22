@@ -84,6 +84,16 @@ namespace HotelJuragan.Gameplay
             new SupplierValues { sheetPrice = 4000, soapPrice = 1200, orderSize = 10, deliveryMinutes = 0 }
         };
 
+        [Header("What the rating does")]
+        [Tooltip("The rating is the average of this many of the latest reviews.")]
+        [Min(1)] public int reviewsInRating = 10;
+        [Tooltip("Before this many reviews, the rating changes nothing.")]
+        [Min(1)] public int reviewsBeforeRatingCounts = 5;
+        [Tooltip("With a rating below 3, every guest asks for this discount.")]
+        [Min(0)] public long poorRatingDiscount = 20000;
+        [Tooltip("The chance that such a guest stays without the discount.")]
+        [Range(0f, 1f)] public float poorRatingStayChance = 0.7f;
+
         [Header("Shared toilet")]
         [Tooltip("Nothing goes wrong until this many guests have paid.")]
         [Min(0)] public int staysBeforeToilet = 6;
@@ -153,6 +163,10 @@ namespace HotelJuragan.Gameplay
                 StaysBeforeStock = staysBeforeStock,
                 StartingStock = startingStock,
                 Suppliers = suppliers,
+                ReviewsInRating = reviewsInRating,
+                ReviewsBeforeRatingCounts = reviewsBeforeRatingCounts,
+                PoorRatingDiscount = poorRatingDiscount,
+                PoorRatingStayChance = poorRatingStayChance,
                 StaysBeforeToilet = staysBeforeToilet,
                 StartingPaper = startingPaper,
                 FewestDaysBetweenToiletProblems = fewestDaysBetweenToiletProblems,
