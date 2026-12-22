@@ -23,5 +23,11 @@ namespace HotelJuragan.Core
         public double BargainChance;
         public double KeepPriceStayChance;
         public double JokeStayChance;
+        public double TowelChance;
+        public double TipChance;
+        public double ExtraTipChanceForFastTowel;
+
+        public int MinutesToBringTowel;
+        public long HighestTip;
     }
 }

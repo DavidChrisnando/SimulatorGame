@@ -27,6 +27,15 @@ namespace HotelJuragan.Gameplay
         [Range(0f, 1f)] public float keepPriceStayChance = 0.85f;
         [Range(0f, 1f)] public float jokeStayChance = 0.75f;
 
+        [Header("Service")]
+        [Tooltip("How often a guest asks for a towel. The first guest never does.")]
+        [Range(0f, 1f)] public float towelChance = 0.6f;
+        [Tooltip("In game minutes. Later than this counts as late.")]
+        [Min(1)] public int minutesToBringTowel = 60;
+        [Range(0f, 1f)] public float tipChance = 0.05f;
+        [Range(0f, 1f)] public float extraTipChanceForFastTowel = 0.1f;
+        public long highestTip = 25000;
+
         [Header("Time, in real seconds")]
         [Min(0)] public float buildSeconds = 4f;
 
@@ -56,6 +65,11 @@ namespace HotelJuragan.Gameplay
                 JokeBonus = jokeBonus,
                 MinutesBeforeGuestArrives = minutesBeforeGuestArrives,
                 FirstStayMinutes = firstStayMinutes,
+                TowelChance = towelChance,
+                MinutesToBringTowel = minutesToBringTowel,
+                TipChance = tipChance,
+                ExtraTipChanceForFastTowel = extraTipChanceForFastTowel,
+                HighestTip = highestTip,
                 BargainChance = bargainChance,
                 KeepPriceStayChance = keepPriceStayChance,
                 JokeStayChance = jokeStayChance

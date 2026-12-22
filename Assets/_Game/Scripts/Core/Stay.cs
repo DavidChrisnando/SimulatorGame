@@ -2,6 +2,8 @@ using System;
 
 namespace HotelJuragan.Core
 {
+    public enum TowelState { NotAsked, Waiting, OnTime, Late, Never }
+
     /// <summary>One paid stay, kept after the guest has left. It holds everything on the receipt. Only HotelGame changes it.</summary>
     [Serializable]
     public sealed class Stay
@@ -24,9 +26,33 @@ namespace HotelJuragan.Core
         public long roomPrice;
         /// <summary>What the conversation added to the price, or took off it.</summary>
         public long priceChange;
+        public bool hadBetterMattress;
+
+        // The towel request. Minutes on the game clock, or 0 when it doesn't happen.
+        public long towelAskedAt;
+        public long towelDueAt;
+        public long towelGivenAt;
+
+        // Decided once, when the guest leaves.
+        public long tip;
+        /// <summary>1 to 5, or 0 before the review.</summary>
+        public int stars;
+        public Praise praise;
+        public Complaint complaint;
 
         public long Total => roomPrice + priceChange;
         public bool HasLeft => leftAt > 0;
+
+        /// <summary>How the towel request went. It is planned when the guest pays, so it is Waiting a little before they ask.</summary>
+        public TowelState Towel
+        {
+            get
+            {
+                if (towelAskedAt == 0) return TowelState.NotAsked;
+                if (towelGivenAt > 0) return towelGivenAt <= towelDueAt ? TowelState.OnTime : TowelState.Late;
+                return HasLeft ? TowelState.Never : TowelState.Waiting;
+            }
+        }
 
         /// <summary>The number on the receipt, such as HJ-00042.</summary>
         public string ReceiptNumber => $"HJ-{number:00000}";

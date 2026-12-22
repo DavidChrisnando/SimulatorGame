@@ -20,6 +20,7 @@ namespace HotelJuragan.UI
         [SerializeField] private Text moneyText;
         [SerializeField] private Text goalText;
         [SerializeField] private Text roomCountText;
+        [SerializeField] private Text ratingText;
         [SerializeField] private Text speechText;
         [SerializeField] private Text clockText;
         [Tooltip("Makes the time run fast until something needs the player.")]
@@ -78,6 +79,9 @@ namespace HotelJuragan.UI
             int built = game.Rooms.Count(room => room.IsBuilt);
             int inUse = game.Rooms.Count(room => room.State == RoomState.Reserved || room.State == RoomState.Occupied);
             roomCountText.text = built == 0 ? "" : director.Texts.Get("room.count", inUse, built);
+            ratingText.text = !game.IsOpen ? ""
+                : game.ReviewCount == 0 ? director.Texts.Get("rating.new")
+                : director.Texts.Get("rating", GameTexts.OneDecimal(game.Rating));
         }
 
         // The most urgent thing comes first.
@@ -91,6 +95,13 @@ namespace HotelJuragan.UI
             if (room1.State == RoomState.Building) return texts.Get("goal.building");
             if (!game.IsOpen) return texts.Get("goal.open");
             if (game.GuestAtTable != null) return texts.Get("goal.serve");
+
+            Guest waiting = game.Guests.FirstOrDefault(game.IsWaitingForTowel);
+            if (waiting != null)
+            {
+                return texts.Get(game.Clock.Minute <= waiting.Stay.towelDueAt ? "goal.towel" : "goal.towel_late",
+                    waiting.Room.Number, GameClock.FormatTime(waiting.Stay.towelDueAt));
+            }
             if (!game.HadPayingGuest) return texts.Get("goal.wait_guest");
 
             Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);

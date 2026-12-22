@@ -53,7 +53,17 @@ namespace HotelJuragan.Core
         public string DayAndTime(long minute)
         {
             int day = GameClock.DayOf(minute);
-            return Get("clock", Get("day." + ((day - 1) % 7 + 1)), day, GameClock.FormatTime(minute));
+            return Get("clock", DayName(day), day, GameClock.FormatTime(minute));
+        }
+
+        /// <summary>Day 1 is the first day in Texts.txt, and day 8 is the same one again.</summary>
+        public string DayName(int day) => Get("day." + ((day - 1) % 7 + 1));
+
+        /// <summary>Writes 4.25 as "4,3", whatever language the phone uses.</summary>
+        public static string OneDecimal(double value)
+        {
+            int tenths = (int)Math.Round(value * 10, MidpointRounding.AwayFromZero);
+            return $"{tenths / 10},{tenths % 10}";
         }
     }
 }

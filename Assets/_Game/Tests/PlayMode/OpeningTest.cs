@@ -105,7 +105,7 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 5f, "the room to be cleaned");
             interactor.ReleaseButton();
 
-            Assert.AreEqual(110000, game.Wallet.Balance);
+            Assert.AreEqual(110000 + game.Stays[0].tip, game.Wallet.Balance);
             yield return WaitFor(() => game.GuestAtTable != null, 40f, "a second guest");
             Debug.Log($"Pace: {Time.time - openedAt:0} game seconds from opening until the second guest is at the table.");
         }
@@ -138,8 +138,45 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Dirty, 40f, "the guest to leave the room");
             yield return Reopen();
             Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State);
-            Assert.AreEqual(110000, game.Wallet.Balance);
+            Assert.AreEqual(110000 + game.Stays[0].tip, game.Wallet.Balance);
             Assert.AreEqual(44985000, game.LandDebt);
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator ASecondGuestStaysUntilTheNextMorning()
+        {
+            yield return Load();
+            Assert.AreEqual(GameClock.StartMinute, game.Clock.Minute);
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            Assert.AreEqual(GameClock.StartMinute, game.Clock.Minute, "The clock waits for the opening.");
+            game.OpenBusiness();
+            Time.timeScale = 4f;
+
+            for (int guest = 1; guest <= 2; guest++)
+            {
+                yield return WaitFor(() => game.GuestAtTable != null, 60f, "guest " + guest);
+                if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
+                else game.AnswerQuestion();
+                game.AssignRoom(game.Rooms[0]);
+                Assert.IsTrue(game.CollectPayment());
+                yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
+                yield return WaitFor(() =>
+                {
+                    if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+                    game.BringTowel(game.Rooms[0]); // Only does something when the guest asked.
+                    game.StartSkipping();
+                    return game.Rooms[0].State == RoomState.Dirty;
+                }, 90f, "the guest to check out");
+                game.CleanRoom(game.Rooms[0]);
+            }
+
+            Assert.AreEqual(2, game.Clock.Day);
+            Assert.AreEqual(2, game.ReviewCount);
+            Assert.AreEqual(2, game.Stays[1].number);
+            Assert.AreNotEqual(TowelState.Never, game.Stays[1].Towel);
         }
 
         /// <summary>Closes and opens the game, then taps Lanjutkan. Time runs four times faster afterwards.</summary>

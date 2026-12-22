@@ -37,6 +37,8 @@ room.empty = Lahan kosong\nBiaya bangun: {0}
 room.empty_short = Lahan kosong\nBiaya bangun: {0} (kurang {1})
 room.building = Sedang Dibangun
 room.taken = Terisi
+room.taken_by = Terisi: {0}\nCheck-out sekitar {1}
+room.towel = {0} minta handuk\nAntar sebelum {1}
 
 # Clock at the top left, such as "Senin, Hari 1 · 08.00". day.1 is the first day of the week.
 clock = {0}, Hari {1} · {2}
@@ -61,6 +63,8 @@ sign.business = PENGINAPAN
 
 # Goals once the business is open
 goal.serve = Layani tamu di meja resepsionis
+goal.towel = Antar handuk ke Kamar {0} sebelum {1}
+goal.towel_late = Tamu Kamar {0} masih menunggu handuk
 goal.clean = Bersihkan Kamar {0} dari depan pintunya
 goal.save_mattress = Kumpulkan {0} buat kasur empuk di Kamar 1
 goal.mattress = Uangmu cukup! Ganti kasur Kamar 1
@@ -71,6 +75,7 @@ goal.keep_going = Layani tamu dan jaga kamar tetap bersih
 action.serve = Layani
 action.clean = Bersihkan
 action.mattress = Ganti Kasur
+action.towel = Antar Handuk
 
 # Top right corner: rooms in use, then rooms built
 room.count = Kamar {0}/{1}
@@ -86,6 +91,7 @@ marker.building = ...
 marker.ready = OK
 marker.taken = Zz
 marker.dirty = !
+marker.towel = Handuk
 
 # Guests get one of these names. Add as many as you like: guest.name.13 and so on.
 guest.name.1 = Bu Ratih
@@ -135,6 +141,7 @@ payment.change = Ganti kamar
 
 # What guests say while walking away
 say.thanks = Makasih, saya langsung ke kamar ya.
+say.towel = Permisi, boleh minta handuk?
 say.goodbye = Makasih! Lumayan, badan jadi segar lagi.
 say.no_deal = Nggak jadi deh, saya cari tempat lain.
 
@@ -143,6 +150,16 @@ debt.status = Sisa Cicilan: {0}\nSudah dibayar: {1}
 debt.done = Tanahnya sudah lunas. Hebat, jadi juragan beneran!
 debt.close = Siap, Pak!
 money.instalment = Cicilan tanah -{0}
+money.tip = +{0} · Tip
+
+# Rating at the top right
+rating = ★ {0}
+rating.new = Baru
+
+# Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests.
+recap.title = Rekap {0}, Hari {1}
+recap.body = Perubahan uang: {0}\nPendapatan: {1} dari {4} tamu\nCicilan tanah: {2}. Belanja: {3}
+recap.close = Lanjut
 
 # Title and pause screen
 title.name = HOTEL JURAGAN

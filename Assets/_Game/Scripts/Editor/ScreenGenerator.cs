@@ -43,6 +43,7 @@ namespace HotelJuragan.EditorTools
             GameObject goalStrip = Rect(b, "Goal strip", Of(safe), Top, new Vector2(0f, -30f), new Vector2(940f, 80f), () => CreateImage(Dark, false));
             Text goal = Label(b, "Goal words", Of(goalStrip), Centre, Vector2.zero, new Vector2(900f, 76f), 36, TextAnchor.MiddleCenter);
             Text roomCount = Label(b, "Room count", Of(safe), TopRight, new Vector2(-150f, -30f), new Vector2(300f, 80f), 44, TextAnchor.MiddleRight);
+            Text rating = Label(b, "Rating", Of(safe), TopRight, new Vector2(-190f, -110f), new Vector2(260f, 50f), 34, TextAnchor.MiddleRight);
             Text speech = Label(b, "Guest speech", Of(safe), Bottom, new Vector2(0f, 270f), new Vector2(1000f, 90f), 36, TextAnchor.MiddleCenter);
             Button north = MakeButton(b, "North button", Of(safe), TopRight, new Vector2(-40f, -140f), new Vector2(130f, 90f), Dark);
             Button action = MakeButton(b, "Action button", Of(safe), BottomRight, new Vector2(-60f, 90f), new Vector2(340f, 150f), Green);
@@ -107,6 +108,10 @@ namespace HotelJuragan.EditorTools
             b.Connect(titleScreen, "lowerButton", lower);
             b.Connect(titleScreen, "pauseButton", pause);
 
+            var recap = SceneBuilder.Need<DayRecap>(canvas);
+            b.Connect(recap, "director", director);
+            b.Connect(recap, "panel", choicePanel);
+
             var pakRt = SceneBuilder.Need<PakRtConversation>(canvas);
             b.Connect(pakRt, "director", director);
             b.Connect(pakRt, "panel", choicePanel);
@@ -119,6 +124,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "moneyText", money);
             b.Connect(gameScreen, "goalText", goal);
             b.Connect(gameScreen, "roomCountText", roomCount);
+            b.Connect(gameScreen, "ratingText", rating);
             b.Connect(gameScreen, "speechText", speech);
             b.Connect(gameScreen, "clockText", clock);
             b.Connect(gameScreen, "skipButton", skip);

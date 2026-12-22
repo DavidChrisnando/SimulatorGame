@@ -26,6 +26,11 @@ MonoBehaviour:
   bargainChance: 0.33
   keepPriceStayChance: 0.85
   jokeStayChance: 0.75
+  towelChance: 0.6
+  minutesToBringTowel: 60
+  tipChance: 0.05
+  extraTipChanceForFastTowel: 0.1
+  highestTip: 25000
   buildSeconds: 4
   minutesPerSecond: 2
   minutesPerSecondWhenSkipping: 60

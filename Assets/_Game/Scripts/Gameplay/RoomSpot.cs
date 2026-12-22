@@ -12,6 +12,7 @@ namespace HotelJuragan.Gameplay
 
         private HotelGame Game => director.Game;
         private Room Room => Game.Rooms[roomNumber - 1];
+        private bool NeedsTowel => Game.IsWaitingForTowel(Game.GuestIn(Room));
 
         public override string ActionLabel
         {
@@ -19,6 +20,7 @@ namespace HotelJuragan.Gameplay
             {
                 if (Game.IsForSale(Room)) return director.Texts.Get("action.build");
                 if (Room.State == RoomState.Dirty) return director.Texts.Get("action.clean");
+                if (NeedsTowel) return director.Texts.Get("action.towel");
                 return Game.IsMattressForSale(Room) ? director.Texts.Get("action.mattress") : "";
             }
         }
@@ -28,7 +30,7 @@ namespace HotelJuragan.Gameplay
             get
             {
                 if (Game.IsForSale(Room)) return Game.CanBuild(Room);
-                return Room.State == RoomState.Dirty || Game.CanBuyMattress(Room);
+                return Room.State == RoomState.Dirty || NeedsTowel || Game.CanBuyMattress(Room);
             }
         }
 
@@ -38,6 +40,7 @@ namespace HotelJuragan.Gameplay
         {
             if (Game.IsForSale(Room)) director.Build(Room);
             else if (Room.State == RoomState.Dirty) Game.CleanRoom(Room);
+            else if (NeedsTowel) Game.BringTowel(Room);
             else Game.BuyMattress(Room);
         }
 
@@ -64,9 +67,19 @@ namespace HotelJuragan.Gameplay
                         return Room.HasBetterMattress
                             ? director.Texts.Get("room.best", price)
                             : Offer("room.offer", "room.offer_short", Game.MattressCost, price);
-                    default: return director.Texts.Get("room.taken");
+                    default: return TakenWords();
                 }
             }
+        }
+
+        private string TakenWords()
+        {
+            Guest guest = Game.GuestIn(Room);
+            if (guest == null) return director.Texts.Get("room.taken");
+            string name = director.Texts.GuestName(guest.Number);
+            return NeedsTowel
+                ? director.Texts.Get("room.towel", name, GameClock.FormatTime(guest.Stay.towelDueAt))
+                : director.Texts.Get("room.taken_by", name, GameClock.FormatTime(guest.Stay.checkOutAt));
         }
 
         /// <summary>Words for something for sale. The "short" version also says how much money is missing.</summary>
