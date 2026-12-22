@@ -2,11 +2,32 @@
 
 Status: ready for David to review. Colours chosen on 22 December 2026.
 
-The hotel is big, modern and fancy from the outside, but its prices suit ordinary Indonesian guests. It starts half finished: the lobby sparkles, one room is ready, and the other floors are still bare concrete.
+The game starts as one simple room in a kampung and grows into a big, modern hotel. Prices always suit ordinary Indonesian guests.
 
-**Mood:** fancy, cheeky, unfinished
+**Mood at the start:** simple, warm, cared for
 
-## Palette
+**Mood later:** fancy, cheeky, proud
+
+## Starting palette: the first room
+![One simple room in the six starting colours](starting-room.svg)
+
+| Colour | Hex | Use |
+|---|---|---|
+| Telur Asin | `#A9CDBF` | Faded wall paint |
+| Kayu Tua | `#8A5E3C` | Old wood: bed, cupboard, door and window frames |
+| Semen | `#BDB7AB` | Cement floor, paving |
+| Genteng | `#B5573A` | Roof tiles, plant pots |
+| Kursi Biru | `#2F7FB8` | Plastic chair, blanket |
+| Kuning Papan | `#F0C64A` | Handmade sign, with Arang letters |
+
+Also from the later palette: Putih Hotel for sheets and pillows, Hijau Daun for plants, Lampu Hangat for light, and Koral Juragan for things the player can touch.
+
+**Examples**
+- **Bed:** Kayu Tua frame, Putih Hotel sheet and pillow, Kursi Biru blanket
+- **Wall:** Telur Asin, with a darker band of the same colour along the bottom
+- **Character:** a Kuning Papan shirt and Arang trousers stand out from above. This is an example, not the final design
+
+## Later palette: the modern hotel
 ![Ten palette colours and three interface colours](palette.svg)
 
 | Colour | Hex | Use |
@@ -20,7 +41,7 @@ The hotel is big, modern and fancy from the outside, but its prices suit ordinar
 | Hijau Daun | `#4E8B63` | Plants |
 | Koral Juragan | `#F2705B` | Accent: things the player can touch |
 | Lampu Hangat | `#FFE2A8` | Evening light |
-| Beton Proyek | `#A8A39A` | Unfinished floors, closed areas |
+| Beton Proyek | `#A8A39A` | Areas still being built |
 
 ## Interface colours
 | Use | Colour | Hex |
@@ -33,11 +54,21 @@ Use Arang for words on buttons, because white is hard to read on coral.
 
 ## Using the colours
 - Keep Koral Juragan for things the player can use, so they stand out on a small screen.
-- **When the hotel improves:** each upgrade replaces concrete and plastic with white, wood and gold, so progress is visible at once.
+- **When the hotel improves:** each upgrade replaces faded paint, cement and plastic with white, wood and gold, so progress is visible at once.
 
 ## Reference photos
 All photos are linked from Wikimedia Commons, not saved here. Use them to study shapes, colours and details only. Don't trace them, turn them into textures, or copy real hotel names, logos or building designs. If one is ever used in the game itself, record it in [ASSETS.md](../ASSETS.md) first and follow its licence.
 
+### Starting room and kampung
+| # | Photo | What to use from it | Author | Licence |
+|---|---|---|---|---|
+| 1 | [Kos in Jombang, from the yard](https://commons.wikimedia.org/wiki/File:Indekos_Gibol_Jombang-2.jpg) | Plain cream walls, dark wooden doors, tiled walkway | Indonesiagood | CC BY 4.0 |
+| 2 | [The same kos, from the street](https://commons.wikimedia.org/wiki/File:Indekos_Gibol_Jombang-1.jpg) | Small "KOS" signs, open gate, parked motorbikes | Indonesiagood | CC BY 4.0 |
+| 3 | [Gapura Kampung Peneleh](https://commons.wikimedia.org/wiki/File:Gapura_Kampung_Peneleh.jpg) | Green and cream gapura, narrow lane, potted plants | Hd. Aisya | CC BY 4.0 |
+| 4 | [Roadside warteg](https://commons.wikimedia.org/wiki/File:Warteg_pinggir_jalan.jpg) | Blue awning, rusty metal roof, wooden stools. Not the people, name or phone numbers | Taman Renyah | CC BY-SA 3.0 |
+| 5 | [Simple kamar mandi](https://commons.wikimedia.org/wiki/File:Tempat_Mandi_Dalam_Rumah_Sederhana.jpg) | Orange gayung, bak mandi, faded pink tiles, open pipe | SATELIT BM | CC BY-SA 4.0 |
+
+### Later hotel
 | # | Photo | What to use from it | Author | Licence |
 |---|---|---|---|---|
 | 1 | [Hotel in Makassar](https://commons.wikimedia.org/wiki/File:Makassar_20251005_04.jpg) | Blue glass front, driveway, striped kerb | Rulwarih | CC BY 4.0 |
