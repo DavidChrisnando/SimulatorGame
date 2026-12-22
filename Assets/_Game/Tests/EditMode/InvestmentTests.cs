@@ -408,7 +408,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(25000, mattress.GainEach);
             Assert.AreEqual(game.Stays.Count, mattress.Count);
             InvestmentAdvice room = advice.Single(item => item.Investment == Investment.SecondRoom);
-            Assert.AreEqual(67000, room.GainEach, "Rp75.000 minus sheets and soap.");
+            Assert.AreEqual(72500, room.GainEach, "Rp75.000 minus soap for the room and the laundry.");
             Assert.AreEqual(game.Missed.Count, room.Count);
             InvestmentAdvice breakfast = advice.Single(item => item.Investment == Investment.Breakfast);
             Assert.AreEqual(6000 * game.Mornings.Sum(item => item.buyers), breakfast.Gain);

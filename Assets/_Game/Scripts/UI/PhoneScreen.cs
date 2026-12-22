@@ -141,6 +141,7 @@ namespace HotelJuragan.UI
             bool hasEnded = seconds < 0;
             shownSeconds = seconds;
             if (!hasEnded && game.IsOwnerCooking) clockText.text = texts.Get("phone.cooking", seconds);
+            else if (!hasEnded && game.IsOwnerWashing) clockText.text = texts.Get("phone.washing", seconds);
             else if (!hasEnded && game.IsOwnerRepairing) clockText.text = texts.Get("phone.repairing", game.OwnerRoom.Number, seconds, texts.Cooling(game.OwnerRoom));
             else if (!hasEnded) clockText.text = texts.Get("phone.working", game.OwnerRoom.Number, seconds);
             else if (page != Page.Receipt) ShowRows(page, firstRow); // The clock went on, so some numbers may be old.
@@ -215,8 +216,8 @@ namespace HotelJuragan.UI
             else if (page == Page.Skills) AddSkills();
             else AddHome();
 
-            title.text = page == Page.Stock ? texts.Get("stock.title", OnTheWay()) : texts.Get(TitleOf(page));
-            clockText.text = page == Page.Stock ? StockInShort()
+            title.text = texts.Get(TitleOf(page));
+            clockText.text = page == Page.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty, game.Laundry.InMachine)
                 : page == Page.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
                 : page == Page.Skills ? texts.Get("worker." + ((int)shownWorker + 1))
                 : texts.DayAndTime(game.Clock.Minute);
@@ -256,6 +257,7 @@ namespace HotelJuragan.UI
                 case Page.Level: return "phone.level";
                 case Page.Skills: return "phone.skills";
                 case Page.Investments: return "phone.investments";
+                case Page.Stock: return "stock.title";
                 default: return "phone.title";
             }
         }
@@ -330,7 +332,7 @@ namespace HotelJuragan.UI
             {
                 string name = texts.Get("skill." + ((int)skill + 1));
                 int level = game.SkillLevel(shownWorker, skill);
-                // Nothing for skills that wait for their work. Sari only cleans.
+                // Sari only cleans.
                 JobKind? job = shownWorker == Worker.Owner || skill == Skill.Cleaning ? HotelGame.UsualJob(skill) : null;
                 rows.Add(new Row
                 {
@@ -358,48 +360,60 @@ namespace HotelJuragan.UI
                 game.SecondsAtLevel(job, level + 1));
         }
 
-        // The offers fill all rows of the stock page, so the amounts are above them.
-        private int OnTheWay() => game.Stock.OnTheWay(StockItem.Sheet) + game.Stock.OnTheWay(StockItem.Soap) + game.Stock.OnTheWay(StockItem.Paper);
-
-        private string StockInShort() => texts.Get("stock.now",
-            game.Stock.AmountOf(StockItem.Sheet), game.Stock.AmountOf(StockItem.Soap), game.Stock.AmountOf(StockItem.Paper));
-
         private void OpenStock()
         {
             chosenOrder = -1;
             ShowRows(Page.Stock, 0);
         }
 
-        /// <summary>One row for each item and supplier. The first tap chooses, and the second one pays.</summary>
+        /// <summary>One row for each item and supplier, and one for a bigger storage. The first tap chooses, and the second one pays.</summary>
         private void AddStock()
         {
-            Stock stock = game.Stock;
-            foreach (StockItem item in new[] { StockItem.Sheet, StockItem.Soap, StockItem.Paper })
+            var offers = new List<Row>();
+            foreach (StockItem item in Enum.GetValues(typeof(StockItem)))
             {
-                for (int i = 0; i < stock.Suppliers.Count; i++)
+                if (item == StockItem.Food && !game.HasBreakfastDisplay || item == StockItem.Drink && !game.HasCanopy) continue;
+                for (int i = 0; i < game.Stock.Suppliers.Count; i++)
                 {
-                    if (!stock.Suppliers[i].Sells(item)) continue;
-                    int supplier = i; // Each row needs its own copy of the number.
-                    int position = rows.Count;
-                    long cost = stock.Suppliers[supplier].OrderCost(item);
-                    bool chosen = chosenOrder == position;
-                    rows.Add(new Row
-                    {
-                        Words = texts.Get("stock.offer", stock.Suppliers[supplier].orderSize, texts.Get("stock.item." + ((int)item + 1)),
-                            texts.Get("supplier." + (supplier + 1)), texts.DayAndTime(stock.DueAt(supplier, game.Clock.Minute))),
-                        Value = chosen ? texts.Get("stock.confirm", Rupiah.Format(cost)) : Rupiah.Format(cost),
-                        Tapped = !game.CanOrder(item, supplier) ? (Action)null : () => TapOffer(position, item, supplier)
-                    });
+                    if (game.Stock.Suppliers[i].Sells(item)) offers.Add(SupplyOffer(item, i, offers.Count));
                 }
             }
+            if (!game.HasBigStorage)
+            {
+                offers.Add(Offer(offers.Count, texts.Get("storage.bigger", game.BigStorageSpace, 2 * game.MachineSize), game.StorageCost, game.CanBuyStorage, () => game.BuyStorage()));
+            }
+            rowCount = offers.Count;
+            rows.AddRange(offers.Skip(firstRow).Take(rowButtons.Length));
         }
 
-        private void TapOffer(int position, StockItem item, int supplier)
+        private Row SupplyOffer(StockItem item, int supplier, int position)
         {
-            bool confirmed = chosenOrder == position;
-            if (confirmed) game.OrderSupplies(item, supplier);
-            chosenOrder = confirmed ? -1 : position;
-            ShowRows(Page.Stock, 0);
+            Stock stock = game.Stock;
+            SupplierValues seller = stock.Suppliers[supplier];
+            long dueAt = stock.DueAt(supplier, game.Clock.Minute);
+            string when = texts.Get(GameClock.DayOf(dueAt) == game.Clock.Day ? "stock.today" : "stock.tomorrow", GameClock.FormatTime(dueAt));
+            int onTheWay = stock.OnTheWay(item);
+            string amount = texts.Get("stock.item." + ((int)item + 1)) + ": " + texts.Get(onTheWay > 0 ? "stock.have_more" : "stock.have", stock.AmountOf(item), onTheWay);
+            string words = amount + "\n" + texts.Get("stock.offer", seller.SizeOf(item), texts.Get("supplier." + (supplier + 1)), when);
+            Row row = Offer(position, words, seller.OrderCost(item), game.CanOrder(item, supplier), () => game.OrderSupplies(item, supplier));
+            if (!game.HasSpaceFor(item, supplier)) row.Value = texts.Get("stock.full");
+            return row;
+        }
+
+        private Row Offer(int position, string words, long cost, bool canBuy, Action buy)
+        {
+            bool chosen = chosenOrder == position;
+            return new Row
+            {
+                Words = words,
+                Value = chosen ? texts.Get("stock.confirm", Rupiah.Format(cost)) : Rupiah.Format(cost),
+                Tapped = !canBuy ? (Action)null : () =>
+                {
+                    if (chosen) buy();
+                    chosenOrder = chosen ? -1 : position;
+                    ShowRows(Page.Stock, firstRow);
+                }
+            };
         }
 
         private void AddMissed()
@@ -471,6 +485,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.DrinkSales: return "history.drink_sales";
                 case TransactionKind.DrinkCost: return "history.drink_cost";
                 case TransactionKind.Supplies: return "history.supplies";
+                case TransactionKind.Storage: return "history.storage";
                 case TransactionKind.Fan: return "history.fan";
                 case TransactionKind.Ac: return "history.ac";
                 case TransactionKind.Technician: return "history.technician";

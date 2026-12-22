@@ -96,15 +96,26 @@ A guest is missed when every room is taken, when a free room is dirty, or when t
 
 With normal numbers the display pays for itself in about 1 week, the mattress in 2.5 weeks and Kamar 2 in 4.5 weeks. `InvestmentTests` repeats this simulation.
 
-## Version 0.2: sheets and soap
-Claude's proposals. Each cleaning uses one clean sheet and one soap, starting after the fourth guest has paid. The hotel starts with 4 of each.
+## Storage, laundry and suppliers
+Claude's proposals after David's feedback of 23 December. From the second guest on, each cleaning takes one clean sheet and one soap. The hotel starts with 4 of each. **Sheets are no longer used up:** the old one goes into the basket and is washed.
 
-| Supplier | Sheet | Soap | One order | Delivery |
-|---|---|---|---|---|
-| Bu Sri | Rp6.000 | Rp2.000 | 2 | 60 game minutes |
-| Grosir Pasar | Rp4.000 | Rp1.200 | 10 | The next morning at 10.00 |
+| Laundry | |
+|---|---|
+| Loading the machine | One tap, then 6 seconds at Penatu level 1 (2 at level 5), 10 XP. One soap for each load |
+| The machine | Runs by itself for 30 game minutes, 15 seconds at normal speed. Lewati goes on meanwhile |
+| One load | 4 sheets, or 8 with the big storage |
+| Sari | Fills the machine at 16.00 before she goes home, if something is dirty |
 
-A stay costs Rp8.000 or Rp5.200 in supplies. **The player can't get stuck:** without stock the room can still be cleaned, but it takes 1.5 times as long and the next review loses a star. The weekly comparison above was measured without this cost.
+| Supplier | Sheet | Soap | Paper | Breakfast ingredients | Drink | One order | Delivery |
+|---|---|---|---|---|---|---|---|
+| Bu Sri | Rp30.000 | Rp2.000 | Rp4.000 | | | 2 | 60 game minutes |
+| Grosir Pasar | Rp22.000 | Rp1.200 | | Rp5.500 | Rp1.200 | 10, or 4 sheets | The next morning at 10.00 |
+
+- **Storage:** 15 of each item fit. The big storage costs Rp250.000 and holds 40, so a bulk order fits while some is left.
+- **Food and drinks from the storage** make more profit: Rp9.500 instead of Rp6.000 for each cooked breakfast, and Rp3.800 instead of Rp3.000 for each drink. What is missing comes from Bu Sri as before, so running out costs nothing. The breakfast display comes with 6 portions of ingredients.
+- **A stay now costs about Rp2.500** in soap, instead of Rp5.200 to Rp8.000. The work of washing takes the place of the money.
+- **The player can't get stuck:** without a clean sheet or soap the room can still be cleaned, but it takes 1.5 times as long and the next review loses a star.
+- Later: sheets that wear out, prices that change and a supplier who gets cheaper with trust. Not built.
 
 Bu Sri also sells toilet paper: 2 rolls for Rp8.000.
 
@@ -288,7 +299,7 @@ Claude's proposal. The AC takes the place of the fan and uses the same fault, ne
 In the same simulation, one room keeps Rp96.500 a day (fan: 80.400) and two keep Rp194.300 (161.800), with own repairs. So an AC pays for itself in about 37 days.
 
 ## Cooking breakfast
-Claude's proposal. The food in the display comes from Bu Sri at Rp9.000 a portion. Once a day, from midnight until the sale at 09.00, the owner can cook instead: one tap, 8 seconds at level 1, and each portion of that morning costs Rp6.000. So a portion earns Rp9.000 instead of Rp6.000. With 3 to 4 buyers that is about Rp10.000 a day. Not cooking, or not being ready at 09.00, costs nothing. Lewati doesn't stop for it.
+Claude's proposal. The food in the display comes from Bu Sri at Rp9.000 a portion. Once a day, from midnight until the sale at 09.00, the owner can cook instead: one tap, 8 seconds at level 1, with ingredients from the storage. So a portion earns Rp9.500 instead of Rp6.000. With 3 to 4 buyers that is about Rp12.000 a day. Not cooking, or not being ready at 09.00, costs nothing. Lewati doesn't stop for it.
 
 ## Version 0.2: more to decide before Kamar 2
 Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or decide. Claude's proposals:

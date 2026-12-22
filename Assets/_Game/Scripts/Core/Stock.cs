@@ -5,7 +5,7 @@ using System.Linq;
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new ones only at the end.
-    public enum StockItem { Sheet, Soap, Paper }
+    public enum StockItem { Sheet, Soap, Paper, Food, Drink }
 
     /// <summary>Someone who sells supplies. The numbers come from the EconomyConfig asset.</summary>
     [Serializable]
@@ -15,14 +15,30 @@ namespace HotelJuragan.Core
         public long soapPrice;
         /// <summary>For toilet paper. 0 means this supplier doesn't sell it.</summary>
         public long paperPrice;
-        /// <summary>One order is always this many.</summary>
+        /// <summary>Ingredients for one breakfast.</summary>
+        public long foodPrice;
+        public long drinkPrice;
+        /// <summary>One order is always this many, except for sheets.</summary>
         public int orderSize;
+        public int sheetOrderSize;
         /// <summary>Delivery on the same day takes this many minutes. 0 means the next morning.</summary>
         public int deliveryMinutes;
 
-        public long PriceOf(StockItem item) => item == StockItem.Sheet ? sheetPrice : item == StockItem.Soap ? soapPrice : paperPrice;
+        public long PriceOf(StockItem item)
+        {
+            switch (item)
+            {
+                case StockItem.Sheet: return sheetPrice;
+                case StockItem.Soap: return soapPrice;
+                case StockItem.Paper: return paperPrice;
+                case StockItem.Food: return foodPrice;
+                default: return drinkPrice;
+            }
+        }
+
+        public int SizeOf(StockItem item) => item == StockItem.Sheet ? sheetOrderSize : orderSize;
         public bool Sells(StockItem item) => PriceOf(item) > 0;
-        public long OrderCost(StockItem item) => PriceOf(item) * orderSize;
+        public long OrderCost(StockItem item) => PriceOf(item) * SizeOf(item);
     }
 
     /// <summary>One paid order. It enters the stock once, and arrivedAt remembers that.</summary>
@@ -45,7 +61,7 @@ namespace HotelJuragan.Core
     }
 
     /// <summary>
-    /// Clean sheets, soap and toilet paper. Every cleaning of a room uses one sheet and one soap. Without them the room
+    /// Clean sheets, soap, toilet paper, ingredients and drinks. Every cleaning of a room uses one sheet and one soap. Without them the room
     /// can still be cleaned, so an empty wallet never stops the hotel, but the next guest notices.
     /// </summary>
     public sealed class Stock
@@ -53,7 +69,7 @@ namespace HotelJuragan.Core
         private const int MorningDelivery = 10 * 60;
 
         private readonly EconomyValues values;
-        private readonly int[] amounts = new int[3];
+        private readonly int[] amounts = new int[Enum.GetValues(typeof(StockItem)).Length];
         private readonly List<SupplyOrder> orders = new List<SupplyOrder>();
 
         public IReadOnlyList<SupplyOrder> Orders => orders;
@@ -76,6 +92,9 @@ namespace HotelJuragan.Core
             if (!save.hasStock) return;
             amounts[(int)StockItem.Sheet] = save.sheets;
             amounts[(int)StockItem.Soap] = save.soaps;
+            // Older saves with a breakfast display get the ingredients that come with it now.
+            amounts[(int)StockItem.Food] = save.hasLaundry ? save.foods : save.hasBreakfastDisplay ? values.StarterFood : 0;
+            amounts[(int)StockItem.Drink] = save.drinks;
             if (save.hasToilet) amounts[(int)StockItem.Paper] = save.papers; // Older saves start with some.
             orders.AddRange(save.orders.Select(order => order.Copy()));
         }
@@ -86,6 +105,8 @@ namespace HotelJuragan.Core
             save.sheets = AmountOf(StockItem.Sheet);
             save.soaps = AmountOf(StockItem.Soap);
             save.papers = AmountOf(StockItem.Paper);
+            save.foods = AmountOf(StockItem.Food);
+            save.drinks = AmountOf(StockItem.Drink);
             save.orders.AddRange(orders.Select(order => order.Copy()));
         }
 
@@ -98,10 +119,18 @@ namespace HotelJuragan.Core
             return true;
         }
 
-        internal void UsePaper()
+        /// <summary>Takes this many, or as many as there are. Returns the number taken.</summary>
+        internal int UseUpTo(StockItem item, int wanted)
         {
-            if (AmountOf(StockItem.Paper) > 0) amounts[(int)StockItem.Paper]--;
+            int taken = Math.Min(wanted, AmountOf(item));
+            amounts[(int)item] -= taken;
+            return taken;
         }
+
+        internal void Put(StockItem item, int count) => amounts[(int)item] += count;
+
+        /// <summary>What one costs at the cheapest supplier, or 0 if nobody sells it.</summary>
+        public long LowestPriceOf(StockItem item) => Suppliers.Where(supplier => supplier.Sells(item)).Select(supplier => supplier.PriceOf(item)).DefaultIfEmpty(0).Min();
 
         public long DueAt(int supplier, long now)
         {
@@ -115,7 +144,7 @@ namespace HotelJuragan.Core
             {
                 number = orders.Count == 0 ? 1 : orders[orders.Count - 1].number + 1,
                 item = item,
-                quantity = values.Suppliers[supplier].orderSize,
+                quantity = values.Suppliers[supplier].SizeOf(item),
                 supplier = supplier,
                 orderedAt = now,
                 dueAt = DueAt(supplier, now)

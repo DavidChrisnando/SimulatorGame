@@ -82,6 +82,7 @@ namespace HotelJuragan.Gameplay
                 }
                 if (Game.CanCookBreakfast) return director.Texts.Get("breakfast.can_cook", gain, Rupiah.Format(Game.CookedBreakfastGain));
                 if (Game.CanServeOrders) return director.Texts.Get("breakfast.orders");
+                if (Game.LacksIngredients) return director.Texts.Get("breakfast.no_food", gain);
                 if (Game.HasBreakfastDisplay) return director.Texts.Get("breakfast.owned", gain);
                 long missing = Game.BreakfastDisplayCost - Game.Wallet.Balance;
                 string cost = Rupiah.Format(Game.BreakfastDisplayCost);

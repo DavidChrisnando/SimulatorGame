@@ -16,7 +16,7 @@ namespace HotelJuragan.Tests
             new JobTime { kind = JobKind.Laundry, skill = Skill.Laundry, seconds = new[] { 6, 5, 4, 3, 2 }, xp = 10 }
         };
 
-        /// <summary>The same numbers as Data/EconomyConfig, but nobody bargains, asks for a towel or tips, nobody comes back, and nothing goes wrong with the toilet.</summary>
+        /// <summary>The same numbers as Data/EconomyConfig, but nobody bargains, asks for a towel or tips, nobody comes back, nothing goes wrong with the toilet, and the first four stays need no stock instead of two.</summary>
         public static EconomyValues LikeTheGame()
         {
             return new EconomyValues
@@ -46,7 +46,6 @@ namespace HotelJuragan.Tests
                 BreakfastDisplayCost = 180000,
                 BreakfastPrice = 15000,
                 BreakfastCost = 9000,
-                CookedBreakfastCost = 6000,
                 BreakfastPortions = 10,
                 FewestMorningBuyers = 1,
                 MostMorningBuyers = 4,
@@ -63,6 +62,12 @@ namespace HotelJuragan.Tests
                 EventDrinkers = 12,
                 StaysBeforeStock = 4,
                 StartingStock = 4,
+                SmallStorage = 15,
+                BigStorage = 40,
+                StorageCost = 250000,
+                SheetsPerWash = 4,
+                MachineMinutes = 30,
+                StarterFood = 6,
                 CleanerWage = 15000,
                 SkillLevels = SkillLevels,
                 Jobs = Jobs,
@@ -73,8 +78,8 @@ namespace HotelJuragan.Tests
                 MinutesToFixToilet = 120,
                 Suppliers = new[]
                 {
-                    new SupplierValues { sheetPrice = 6000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, deliveryMinutes = 60 },
-                    new SupplierValues { sheetPrice = 4000, soapPrice = 1200, orderSize = 10, deliveryMinutes = 0 }
+                    new SupplierValues { sheetPrice = 30000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, sheetOrderSize = 2, deliveryMinutes = 60 },
+                    new SupplierValues { sheetPrice = 22000, soapPrice = 1200, foodPrice = 5500, drinkPrice = 1200, orderSize = 10, sheetOrderSize = 4, deliveryMinutes = 0 }
                 }
             };
         }

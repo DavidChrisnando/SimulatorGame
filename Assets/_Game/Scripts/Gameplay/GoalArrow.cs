@@ -4,8 +4,8 @@ using UnityEngine;
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// Floats above the place where a new player has to go next. It stops after the first guest, because the player
-    /// knows every place by then.
+    /// Floats above the place where a new player has to go next. After the first guest the player knows every place,
+    /// so it comes back only once, for the first laundry.
     /// </summary>
     public sealed class GoalArrow : MonoBehaviour
     {
@@ -19,6 +19,7 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Transform firstRoom;
         [SerializeField] private Transform gate;
         [SerializeField] private Transform reception;
+        [SerializeField] private Transform laundry;
 
         /// <summary>Where the player should go now, or null.</summary>
         public Transform Target
@@ -29,7 +30,8 @@ namespace HotelJuragan.Gameplay
                 if (!game.OwnsPlot) return pakRt;
                 if (game.Rooms[0].State == RoomState.NotBuilt) return firstRoom;
                 if (!game.IsOpen) return game.Rooms[0].State == RoomState.Ready ? gate : null;
-                return !game.HadPayingGuest && game.GuestAtTable != null ? reception : null;
+                if (game.GuestAtTable != null) return game.HadPayingGuest ? null : reception;
+                return game.UsesStock && game.Laundry.LoadsWashed == 0 && game.ShouldWash ? laundry : null;
             }
         }
 

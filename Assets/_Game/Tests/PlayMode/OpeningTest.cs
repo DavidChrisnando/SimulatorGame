@@ -256,7 +256,7 @@ namespace HotelJuragan.Tests
             var headers = new[]
             {
                 texts.Get("rating.effect.1"), texts.Get("rating.effect.2"), texts.Get("rating.effect.3"), texts.Get("rating.effect.4"),
-                texts.Get("stock.now", 20, 20, 20)
+                texts.Get("stock.laundry", 20, 20), texts.Get("phone.washing", 6)
             };
             foreach (string header in headers)
             {
@@ -264,7 +264,7 @@ namespace HotelJuragan.Tests
                 Assert.LessOrEqual(line.preferredWidth, line.rectTransform.rect.width, header);
             }
             Text title = WordsOf("Phone title");
-            title.text = texts.Get("stock.title", 20);
+            title.text = texts.Get("stock.title");
             Assert.LessOrEqual(title.preferredWidth, title.rectTransform.rect.width, title.text);
         }
 
@@ -894,6 +894,54 @@ namespace HotelJuragan.Tests
             recap.Close();
             Assert.IsFalse(recap.IsOpen);
             Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
+        public IEnumerator DirtySheetsAreWashedAtTheMachine()
+        {
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            Assert.IsNull(GameObject.Find("Storage"), "The first guests need no storage.");
+            game.AddTestStays(2);
+            yield return null;
+            SaveData save = game.ToSave();
+            save.dirtySheets = 3;
+            save.sheets = 1;
+            save.visitors.Clear();
+            SaveFile.Write(save);
+            yield return TestScene.LoadAgain();
+            FindParts();
+            UnityEngine.Object.FindFirstObjectByType<TitleScreen>().PressUpper();
+            Assert.IsNotNull(GameObject.Find("Storage"));
+            Assert.IsNotNull(GameObject.Find("Dirty sheet 3"));
+            Assert.IsNull(GameObject.Find("Dirty sheet 4"));
+            Assert.IsNull(GameObject.Find("Clean sheet 2"));
+
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-2f, 0f, 9.3f));
+            yield return Press();
+            Assert.IsTrue(game.IsOwnerWashing);
+            yield return WaitFor(() => game.Laundry.IsRunning, 10f, "the machine to be loaded");
+            Assert.AreEqual(3, game.Laundry.InMachine);
+            Assert.IsNull(GameObject.Find("Dirty sheet 1"));
+            game.PassTime(31);
+            yield return null;
+            Assert.AreEqual(4, game.Stock.AmountOf(StockItem.Sheet));
+            Assert.IsNotNull(GameObject.Find("Clean sheet 4"));
+
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.Tap(4);
+            Assert.AreEqual("Rp60.000", ValueInRow(1));
+            long before = game.Wallet.Balance;
+            phone.Tap(0);
+            Assert.AreEqual(before, game.Wallet.Balance, "The first tap only chooses.");
+            phone.Tap(0);
+            Assert.AreEqual(before - 60000, game.Wallet.Balance);
+            Assert.AreEqual(2, game.Stock.OnTheWay(StockItem.Sheet));
         }
 
         [UnityTest]

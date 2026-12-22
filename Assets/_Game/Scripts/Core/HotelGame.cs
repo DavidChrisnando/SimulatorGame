@@ -8,7 +8,7 @@ namespace HotelJuragan.Core
     /// The rules of version 0.1, from buying the plot to running two rooms.
     /// Actions return true if they were allowed, or false if they changed nothing.
     /// </summary>
-    public sealed class HotelGame
+    public sealed partial class HotelGame
     {
         private const int TimesToLearn = 3;
         private const int HappyStars = 4;
@@ -166,6 +166,7 @@ namespace HotelJuragan.Core
             else if (save.transactions.Count == 0) Wallet = new Wallet(save.balance, Clock);
             else Wallet = new Wallet(save.transactions, Clock);
             Stock = new Stock(values);
+            Laundry = new Laundry(values);
             Toilet = new Toilet(values, random);
             Fans = new Fans(values, random);
             demandSeed = save != null && save.demandSeed > 0 ? save.demandSeed : 1 + (int)(random() * 1000000);
@@ -196,6 +197,8 @@ namespace HotelJuragan.Core
                 save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress, hasFan = room.HasFan, hasAc = room.HasAc, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid });
             }
             Stock.Save(save);
+            Laundry.Save(save);
+            save.hasBigStorage = HasBigStorage;
             save.hasToilet = true;
             Toilet.Save(save);
             Fans.Save(save);
@@ -237,6 +240,8 @@ namespace HotelJuragan.Core
             HadPayingGuest = save.hadPayingGuest;
             stays.AddRange(save.stays.Select(stay => stay.Copy()));
             Stock.Restore(save);
+            Laundry.Restore(save);
+            HasBigStorage = save.hasBigStorage;
             Toilet.Restore(save);
             Fans.Restore(save);
             Cleaner.Restore(save);
@@ -367,6 +372,7 @@ namespace HotelJuragan.Core
                 SuppliesArrived?.Invoke(order);
                 Done();
             }
+            EmptyTheMachine();
             LetCleanerWork();
             if (stays.Count < GuestsBeforeDemand) PlanNextGuest();
             else ReceiveVisitors();
@@ -577,6 +583,7 @@ namespace HotelJuragan.Core
         {
             if (!IsBreakfastForSale || !Wallet.TrySpend(values.BreakfastDisplayCost, TransactionKind.BreakfastDisplay)) return false;
             HasBreakfastDisplay = true;
+            Stock.Put(StockItem.Food, values.StarterFood); // So the first cooking needs no order.
             return Done();
         }
 
@@ -597,19 +604,23 @@ namespace HotelJuragan.Core
 
             if (!HasBreakfastDisplay || buyers == 0) return;
             if (!Wallet.TryEarnForToday(buyers * values.BreakfastPrice, TransactionKind.BreakfastSales)) return;
-            long gainEach = IsBreakfastCooked ? CookedBreakfastGain : BreakfastGain;
-            Wallet.TrySpend(buyers * (values.BreakfastPrice - gainEach), TransactionKind.BreakfastFood);
+            // Cooked portions use the ingredients that are already paid for. Bu Sri brings the rest.
+            int own = IsBreakfastCooked ? Stock.UseUpTo(StockItem.Food, buyers) : 0;
+            if (buyers > own) Wallet.TrySpend((buyers - own) * values.BreakfastCost, TransactionKind.BreakfastFood);
             BreakfastsSold += buyers;
-            BreakfastSold?.Invoke(buyers, buyers * gainEach);
+            BreakfastSold?.Invoke(buyers, own * CookedBreakfastGain + (buyers - own) * BreakfastGain);
             Done();
         }
 
-        /// <summary>What a portion earns when the owner cooked it.</summary>
-        public long CookedBreakfastGain => values.BreakfastPrice - values.CookedBreakfastCost;
+        /// <summary>What a portion earns when the owner cooked it from ingredients in the storage.</summary>
+        public long CookedBreakfastGain => values.BreakfastPrice - Stock.LowestPriceOf(StockItem.Food);
         public bool IsBreakfastCooked => cookedDay == Clock.Day;
 
         /// <summary>Once a day, before the sale. Without it Bu Sri's food is sold, so nobody has to cook.</summary>
-        public bool CanCookBreakfast => IsBreakfastOut && !IsBreakfastCooked && values.CookedBreakfastCost > 0;
+        public bool CanCookBreakfast => IsBreakfastOut && !IsBreakfastCooked && Stock.AmountOf(StockItem.Food) > 0;
+
+        /// <summary>The owner could cook now if there were ingredients.</summary>
+        public bool LacksIngredients => UsesStock && IsBreakfastOut && !IsBreakfastCooked && Stock.AmountOf(StockItem.Food) == 0;
 
         private Job CookingJob => jobs.Find(job => job.kind == JobKind.Breakfast);
         public double CookingProgress => CookingJob?.done ?? 0;
@@ -620,16 +631,23 @@ namespace HotelJuragan.Core
         public bool StartCooking()
         {
             if (!CanCookBreakfast || IsOwnerCooking) return false;
+            StartAwayFromRooms(JobKind.Breakfast);
+            return Done();
+        }
+
+        /// <summary>The owner starts or continues work that isn't in a room.</summary>
+        private Job StartAwayFromRooms(JobKind kind)
+        {
             OwnerJob?.Pause();
-            Job job = CookingJob;
+            Job job = jobs.Find(item => item.kind == kind);
             if (job == null)
             {
-                job = new Job { kind = JobKind.Breakfast };
+                job = new Job { kind = kind };
                 jobs.Add(job);
             }
             job.Start(Worker.Owner);
             IsSkipping = false;
-            return Done();
+            return job;
         }
 
         private void FinishCooking(Job job)
@@ -724,8 +742,10 @@ namespace HotelJuragan.Core
         {
             int sold = HasCanopy ? Demand.Drinkers(Clock.Day, values, demandSeed, Street) : 0;
             if (sold == 0 || !Wallet.TryEarnForToday(sold * values.DrinkPrice, TransactionKind.DrinkSales)) return;
-            Wallet.TrySpend(sold * values.DrinkCost, TransactionKind.DrinkCost);
-            DrinksSold?.Invoke(sold, sold * DrinkGain);
+            // Drinks from the storage are already paid for. The warung brings the rest.
+            int own = Stock.UseUpTo(StockItem.Drink, sold);
+            if (sold > own) Wallet.TrySpend((sold - own) * values.DrinkCost, TransactionKind.DrinkCost);
+            DrinksSold?.Invoke(sold, own * (values.DrinkPrice - Stock.LowestPriceOf(StockItem.Drink)) + (sold - own) * DrinkGain);
             Done();
         }
 
@@ -793,7 +813,7 @@ namespace HotelJuragan.Core
         public bool FixToilet()
         {
             if (Toilet.Problem == ToiletProblem.None) return false;
-            if (Toilet.Problem == ToiletProblem.NoPaper) Stock.UsePaper();
+            if (Toilet.Problem == ToiletProblem.NoPaper) Stock.UseUpTo(StockItem.Paper, 1);
             Toilet.Fix(Clock.Minute);
             return Done();
         }
@@ -978,10 +998,11 @@ namespace HotelJuragan.Core
         private Job OwnerJob => jobs.Find(job => job.IsBusy(Worker.Owner));
         public bool IsOwnerWorking => OwnerJob != null;
 
-        /// <summary>The room where the owner is busy, or null. Cooking isn't in a room.</summary>
-        public Room OwnerRoom => IsOwnerWorking && !IsOwnerCooking ? rooms[OwnerJob.roomNumber - 1] : null;
+        /// <summary>The room where the owner is busy, or null. Cooking and washing aren't in a room.</summary>
+        public Room OwnerRoom => IsOwnerWorking && OwnerJob.roomNumber > 0 ? rooms[OwnerJob.roomNumber - 1] : null;
 
         public bool IsOwnerCooking => IsOwnerWorking && OwnerJob.kind == JobKind.Breakfast;
+        public bool IsOwnerWashing => IsOwnerWorking && OwnerJob.kind == JobKind.Laundry;
 
         /// <summary>A busy owner who doesn't cook or repair is cleaning.</summary>
         public bool IsOwnerRepairing => IsOwnerWorking && IsRepair(OwnerJob);
@@ -992,7 +1013,7 @@ namespace HotelJuragan.Core
         public double OwnerProgress => OwnerJob?.done ?? 0;
 
         /// <summary>The seconds until the owner is done, or 0 without work.</summary>
-        public double OwnerSecondsLeft => !IsOwnerWorking ? 0 : IsOwnerCooking ? CookingSecondsLeft : IsOwnerRepairing ? RepairSecondsLeft(OwnerRoom) : CleaningSecondsLeft(OwnerRoom);
+        public double OwnerSecondsLeft => !IsOwnerWorking ? 0 : IsOwnerCooking ? CookingSecondsLeft : IsOwnerWashing ? WashingSecondsLeft : IsOwnerRepairing ? RepairSecondsLeft(OwnerRoom) : CleaningSecondsLeft(OwnerRoom);
 
         /// <summary>The job that shows how fast a worker is in this skill, or null for a skill without work so far.</summary>
         public static JobKind? UsualJob(Skill skill)
@@ -1002,6 +1023,7 @@ namespace HotelJuragan.Core
                 case Skill.Cleaning: return JobKind.CleanRoom;
                 case Skill.Repair: return JobKind.StandardRepair;
                 case Skill.Cooking: return JobKind.Breakfast;
+                case Skill.Laundry: return JobKind.Laundry;
                 default: return null;
             }
         }
@@ -1097,7 +1119,11 @@ namespace HotelJuragan.Core
             if (worker == Worker.Sari) Cleaner.StartRoom(room.Number, Clock.Minute);
             else if (Cleaner.RoomNumber == room.Number) Cleaner.LeaveRoom(Clock.Minute);
             here.Start(worker);
-            if (kind == JobKind.CleanRoom && !here.hasSet) here.hasSet = !UsesStock || Stock.TryUseSet();
+            if (kind == JobKind.CleanRoom && !here.hasSet)
+            {
+                here.tookSheet = UsesStock && Stock.TryUseSet();
+                here.hasSet = !UsesStock || here.tookSheet;
+            }
             return here;
         }
 
@@ -1105,12 +1131,14 @@ namespace HotelJuragan.Core
         {
             Job job = OwnerJob;
             if (job == null) return;
-            bool isRepair = IsRepair(job);
-            bool isCooking = job.kind == JobKind.Breakfast;
-            job.Work(minutes / values.MinutesPerSecond, isCooking ? CookingSeconds : isRepair ? RepairSeconds(rooms[job.roomNumber - 1]) : CleaningSeconds(Worker.Owner, job.hasSet));
+            double seconds = job.kind == JobKind.Breakfast ? CookingSeconds
+                : job.kind == JobKind.Laundry ? WashingSeconds
+                : IsRepair(job) ? RepairSeconds(rooms[job.roomNumber - 1]) : CleaningSeconds(Worker.Owner, job.hasSet);
+            job.Work(minutes / values.MinutesPerSecond, seconds);
             if (!job.IsDone) return;
-            if (isCooking) FinishCooking(job);
-            else if (isRepair) FinishRepair(job);
+            if (job.kind == JobKind.Breakfast) FinishCooking(job);
+            else if (job.kind == JobKind.Laundry) FinishWashing(job);
+            else if (IsRepair(job)) FinishRepair(job);
             else FinishCleaning(job);
         }
 
@@ -1130,6 +1158,8 @@ namespace HotelJuragan.Core
             Room room = rooms[job.roomNumber - 1];
             if (job.worker == Worker.Sari) Cleaner.FinishRoom(Clock.Minute);
             room.HasOldSheets = !job.hasSet;
+            // The sheet that was on the bed. In the first stays nothing is counted yet.
+            if (job.tookSheet) Laundry.Dirty++;
             room.State = RoomState.Ready;
             Learn(job);
             return Done();
@@ -1175,6 +1205,7 @@ namespace HotelJuragan.Core
         private bool IsStillNeeded(Job job)
         {
             if (job.kind == JobKind.Breakfast) return CanCookBreakfast;
+            if (job.kind == JobKind.Laundry) return CanWash;
             Room room = rooms[job.roomNumber - 1];
             return job.kind == JobKind.CleanRoom ? room.State == RoomState.Dirty : job.kind == room.RepairKind && CanRepairFan(room);
         }
@@ -1292,6 +1323,7 @@ namespace HotelJuragan.Core
                 Cleaner.RoomsLeft = HasCleaningSupplies ? 0 : rooms.Count(room => room.State == RoomState.Dirty);
                 jobs.Find(job => job.IsBusy(Worker.Sari))?.Pause();
                 Cleaner.LeaveRoom(Clock.Minute);
+                if (WashForTheNight()) CleanerWashed?.Invoke();
                 Done();
             }
             if (!IsCleanerAtWork) return;
@@ -1336,30 +1368,6 @@ namespace HotelJuragan.Core
             IsSkipping = false;
             CleanerNeedsStock?.Invoke();
             Done();
-        }
-
-        // Sheets, soap and paper
-
-        /// <summary>False during the first stays, when cleaning needs nothing.</summary>
-        public bool UsesStock => stays.Count >= values.StaysBeforeStock;
-
-        /// <summary>True if something is nearly gone and no more is on the way.</summary>
-        public bool IsStockLow =>
-            UsesStock && new[] { StockItem.Sheet, StockItem.Soap }.Any(item => Stock.AmountOf(item) + Stock.OnTheWay(item) <= 1);
-
-        public bool CanOrder(StockItem item, int supplier)
-        {
-            return UsesStock && supplier >= 0 && supplier < Stock.Suppliers.Count
-                && Stock.Suppliers[supplier].Sells(item) && Wallet.Balance >= Stock.Suppliers[supplier].OrderCost(item);
-        }
-
-        /// <summary>Pays for one order now. It arrives later.</summary>
-        public bool OrderSupplies(StockItem item, int supplier)
-        {
-            if (!CanOrder(item, supplier)) return false;
-            if (!Wallet.TrySpend(Stock.Suppliers[supplier].OrderCost(item), TransactionKind.Supplies)) return false;
-            Stock.Add(item, supplier, Clock.Minute);
-            return Done();
         }
 
         // Guests
