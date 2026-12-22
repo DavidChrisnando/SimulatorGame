@@ -38,7 +38,7 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 1. Paying off the land takes about 1,400 game days, roughly 25 hours of play. Keep it as the long goal, or change the price or the 20% share?
 2. Kamar 2 comes after about 18 to 22 minutes with Lewati. Your target was 30. Is it too fast?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
-4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two?
+4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two? In a test with two rooms, she cost a fast player about 7% of the income, saved about 7 seconds in each game day and brought no extra guests. Should she become worth more as the hotel grows, with more rooms or more tasks?
 
 ## If something goes wrong
 Take a screenshot, note the game day and what you did just before, and send both to Claude. Red lines in Unity's Console help too.

@@ -182,7 +182,7 @@ Simulated over 28 days from day 20, 12 games for each case. "Kept" is what is le
 | 1 | Rp94.000 | Rp80.000 | 1 |
 | 2 | Rp153.000 | Rp138.000 | 2 |
 
-She loses no guests, so she costs only her wage: 15% of the money with one room and 10% with two. In return the player doesn't walk to the rooms, and Lewati runs on after a check-out. One cleaning with the walk from the table and back takes 7.4 to 7.7 seconds, measured in Unity. So by calculation she makes no difference per minute of play with one room and about 20% more with two. So she should feel unnecessary at first and useful with Kamar 2.
+She loses no guests, so she costs only her wage: 15% of the money with one room and 10% with two. In return the player doesn't walk to the rooms, and Lewati runs on after a check-out. One cleaning with the walk from the table and back takes 7.4 to 7.7 seconds, measured in Unity.
 
 **Simulated pace** with the 0.2 rules: 30 games of 30 days, with an attentive player who always gives the discount. Days are the middle value.
 | Order of buying | Breakfast | Mattress | Kamar 2 |
@@ -214,6 +214,18 @@ A second game ran on 7f45fd0, in the street with quiet mornings, also with Lewat
 | Kamar 2 finished | about 22.5 | 21 |
 
 The last three are estimates, because the test player got stuck on a panel and about 165 seconds were taken off. It ended with a rating of 4,6 and 44 missed guests. It took about 5 minutes longer than the first game, but the street and the purchases both differed, so this doesn't show which one caused it. The longest wait was 6.5 minutes, from the mattress to the terrace. The street with many travellers hasn't been timed.
+
+**Measured in Unity** at c99556a, one run each from the same save: days 22 to 25, the street with quiet mornings, two rooms, the terrace, no breakfast display. The player was automatic, always used Lewati and cleaned at once.
+| Four days | Without Sari | With Sari |
+|---|---|---|
+| Income | Rp830.000 | Rp813.500 |
+| Wages | 0 | Rp60.000 |
+| Change in money | +Rp586.000 | +Rp513.500 |
+| Rooms Sari cleaned | 0 | 7 of about 8 |
+| Missed guests | 5 | 5 |
+| Real time | 362 s | 333 s |
+
+Two guests happened to bargain in the run with Sari, which explains the lower income. So for a fast player her wage is about 7% of the income. She saves about 7 seconds in each game day and brings no extra guests. Per minute of real time, the money grew about 5% slower with her (Rp92.500 against Rp97.100), so an earlier calculation that she would be worth 20% more with two rooms was wrong for this player. A slow or busy player wasn't measured. In the same tests, 7 of 16 guests had stayed before. That is too few to check the 35% setting.
 
 ## Version 0.2: more to decide before Kamar 2
 Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or decide. Claude's proposals:

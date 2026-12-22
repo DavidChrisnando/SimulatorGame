@@ -34,6 +34,6 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | Terrace canopy, celebrations, three kinds of streets, Kamar 2 in three paid steps, an arrow and hints for a new player | bfee30b |
 | Shared toilet, and a rating that changes visitors and prices | d502d25 |
 | Level 4 and Sari the cleaner | 0a72b7d, scene f7b0e27 |
-| Guests who come back and remember their last stay, and a mother who needs Kamar 1. Tried on edited saves where every guest came back, so the real chance of about one in three was not measured in Unity | 71d4873 |
-| Simulated touch in the Editor: joystick, camera, pinch zoom, phone, pause menu, Main Baru, Seprai Rapi, breakfast orders and refilling paper. Delivering a towel by touch was not tried | 71d4873 and c99556a |
+| Guests who come back and remember their last stay, and a mother who needs Kamar 1. Tried on edited saves where every guest came back. In normal play 7 of 16 guests had stayed before, too few to check the 35% setting | 71d4873 |
+| Simulated touch in the Editor: joystick, camera, pinch zoom, phone, pause menu, Main Baru, Seprai Rapi, breakfast orders, refilling paper and delivering a towel | 71d4873 and c99556a |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |
