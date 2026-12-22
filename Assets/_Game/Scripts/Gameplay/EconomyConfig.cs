@@ -103,8 +103,8 @@ namespace HotelJuragan.Gameplay
         [Min(1)] public int sheetsPerWash = 4;
         [Tooltip("After someone loaded it, the machine runs this long by itself, in game minutes.")]
         [Min(1)] public int machineMinutes = 30;
-        [Tooltip("Ingredients that come with the breakfast display, so the first cooking needs no order.")]
-        [Min(0)] public int starterFood = 6;
+        [Tooltip("Ingredients that come with the breakfast display, so the first cooking needs no order. With a full order it must still fit in the small storage.")]
+        [Min(0)] public int starterFood = 5;
         [Tooltip("In the same order as supplier.1, supplier.2 in Texts.txt. A price of 0 means they don't sell it. Delivery Minutes 0 means the next morning at 10.00.")]
         public SupplierValues[] suppliers =
         {

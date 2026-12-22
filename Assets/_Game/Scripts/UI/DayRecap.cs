@@ -69,6 +69,8 @@ namespace HotelJuragan.UI
             costWords.text = texts.Get("recap.costs");
             costValues.text = Lines(day.Income - day.Profit, day.FoodCost, day.SupplyCost, day.WageCost, day.RepairCost);
 
+            BoldFirstLine(incomeWords, incomeValues, costWords, costValues); // The totals.
+
             guests.text = texts.Get("recap.guests", day.GuestsPaid, day.GuestsMissed)
                 + (day.Reviews > 0 ? texts.Get("recap.stars", GameTexts.OneDecimal(day.Stars)) : "");
             string bought = day.Purchases > 0 ? texts.Get("recap.purchases", Rupiah.Format(day.Purchases)) : "";
@@ -118,6 +120,15 @@ namespace HotelJuragan.UI
             if (day.Day <= 1) return director.Texts.Get("recap.first");
             long change = day.Profit - director.Game.SummaryOf(day.Day - 1).Profit;
             return director.Texts.Get(change > 0 ? "recap.up" : change < 0 ? "recap.down" : "recap.same", Rupiah.Format(System.Math.Abs(change)));
+        }
+
+        private static void BoldFirstLine(params Text[] columns)
+        {
+            foreach (Text column in columns)
+            {
+                int end = column.text.IndexOf('\n');
+                column.text = "<b>" + column.text.Substring(0, end) + "</b>" + column.text.Substring(end);
+            }
         }
 
         private static string Lines(params long[] amounts) => string.Join("\n", System.Array.ConvertAll(amounts, Rupiah.Format));

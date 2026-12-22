@@ -77,7 +77,7 @@ namespace HotelJuragan.Tests
             PassUntil(2, 10);
             Assert.AreEqual(4, Sold);
             Assert.AreEqual(0, game.SummaryOf(2).FoodCost, "The ingredients came with the display.");
-            Assert.AreEqual(2, game.Stock.AmountOf(StockItem.Food));
+            Assert.AreEqual(1, game.Stock.AmountOf(StockItem.Food));
             Assert.AreEqual(4 * 9500, shown);
             Assert.AreEqual(10, CookingXp);
             Assert.IsFalse(game.CanCookBreakfast, "The morning is over.");
@@ -86,6 +86,19 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.CanCookBreakfast);
             PassUntil(3, 10);
             Assert.AreEqual(4 * 9000, game.SummaryOf(3).FoodCost, "Without cooking everything goes as before.");
+        }
+
+        [Test]
+        public void WithoutIngredientsThePlayerIsToldAndCanOrder()
+        {
+            Assert.IsTrue(game.CanOrder(StockItem.Food, 1), "The first order fits next to the ingredients that came with the display.");
+            Assert.IsFalse(game.LacksIngredients);
+            SaveData save = game.ToSave();
+            save.foods = 0;
+            game = new HotelGame(values, () => 0.5, save);
+            Assert.IsTrue(game.LacksIngredients);
+            Assert.IsFalse(game.StartCooking());
+            Assert.IsTrue(game.OrderSupplies(StockItem.Food, 1));
         }
 
         [Test]

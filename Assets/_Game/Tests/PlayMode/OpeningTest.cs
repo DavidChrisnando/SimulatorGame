@@ -230,17 +230,30 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(owner.ControlsEnabled);
         }
 
-        /// <summary>Clicks where a finger would, so anything on top gets the click instead.</summary>
-        private static void ClickMiddleOf(string name)
+        private static string TopmostAt(string name)
         {
-            var place = (RectTransform)GameObject.Find(name).transform;
+            TapOn((RectTransform)GameObject.Find(name).transform, out List<RaycastResult> hits);
+            return hits[0].gameObject.name;
+        }
+
+        /// <summary>A tap in the middle of this, and everything under it. The first one is on top.</summary>
+        private static PointerEventData TapOn(RectTransform place, out List<RaycastResult> hits)
+        {
             var tap = new PointerEventData(EventSystem.current)
             {
                 position = RectTransformUtility.WorldToScreenPoint(null, place.TransformPoint(place.rect.center))
             };
-            var hits = new List<RaycastResult>();
+            hits = new List<RaycastResult>();
             EventSystem.current.RaycastAll(tap, hits);
-            Assert.IsNotEmpty(hits, name);
+            Assert.IsNotEmpty(hits, place.name);
+            return tap;
+        }
+
+        /// <summary>Clicks where a finger would, so anything on top gets the click instead.</summary>
+        private static void ClickMiddleOf(string name)
+        {
+            var place = (RectTransform)GameObject.Find(name).transform;
+            PointerEventData tap = TapOn(place, out List<RaycastResult> hits);
             GameObject hit = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
             Assert.AreEqual(place.gameObject, hit, "The tap landed on " + hits[0].gameObject.name);
             ExecuteEvents.Execute(hit, tap, ExecuteEvents.pointerClickHandler);
@@ -872,6 +885,8 @@ namespace HotelJuragan.Tests
             phone.OpenApp(PhonePage.Stock);
             phone.Tap(0);
             Assert.IsTrue(ads.IsOpen);
+            yield return null;
+            Assert.AreEqual("Ad screen", TopmostAt("Phone row 2"), "Nothing behind the ad can be tapped.");
             ads.Close();
             Assert.AreEqual(before, game.Stock.AmountOf(StockItem.Soap), "Closing early gives nothing.");
             phone.Tap(0);

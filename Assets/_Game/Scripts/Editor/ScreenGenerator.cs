@@ -18,6 +18,7 @@ namespace HotelJuragan.EditorTools
         private static readonly Color PhoneRow = new Color(0.22f, 0.28f, 0.32f);
         private static readonly Color PhoneCase = new Color(0.04f, 0.05f, 0.06f);
         private static readonly Color PhoneWallpaper = new Color(0.1f, 0.33f, 0.36f);
+        private static readonly Color RecapBack = new Color(0.06f, 0.08f, 0.11f, 0.98f);
         private static readonly Color AdColour = new Color(0.75f, 0.45f, 0.05f);
         private static readonly Color AdBack = new Color(0.16f, 0.1f, 0.25f);
         private static readonly Color Clear = new Color(1f, 1f, 1f, 0.18f);
@@ -222,7 +223,8 @@ namespace HotelJuragan.EditorTools
         /// <summary>The wrap-up of the day: the profit on top, income on the left, costs on the right.</summary>
         private static void BuildRecap(SceneBuilder b, DayRecap recap, Transform safe, HotelDirector director, OwnerController owner)
         {
-            GameObject panel = Rect(b, "Recap panel", safe, Centre, Vector2.zero, new Vector2(1340f, 880f), () => CreateImage(DarkPanel));
+            GameObject panel = Rect(b, "Recap panel", safe, Centre, Vector2.zero, new Vector2(1340f, 880f), () => CreateImage(RecapBack),
+                item => item.GetComponent<Image>().color = RecapBack); // Nothing behind it may mix with the numbers.
             Transform inside = Of(panel);
             b.Connect(recap, "director", director);
             b.Connect(recap, "owner", owner);

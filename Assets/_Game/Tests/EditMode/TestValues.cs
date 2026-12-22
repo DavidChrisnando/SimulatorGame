@@ -67,7 +67,7 @@ namespace HotelJuragan.Tests
                 StorageCost = 250000,
                 SheetsPerWash = 4,
                 MachineMinutes = 30,
-                StarterFood = 6,
+                StarterFood = 5,
                 SavingsStep = 100000,
                 MostSavings = 2000000,
                 InterestPercent = 1,

@@ -43,6 +43,19 @@ namespace HotelJuragan.Tests
             PassUntil(2, 12);
         }
 
+        [Test]
+        public void WithOneRoomThereIsNoOrderToChoose()
+        {
+            OpenHotel();
+            Assert.IsTrue(game.CanChooseCleanersOrder);
+            game = new HotelGame(values, () => 0.5);
+            game.BuyPlot();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            Assert.IsFalse(game.CanChooseCleanersOrder);
+        }
+
         private void PassUntil(int day, int hour, int minute = 0)
         {
             game.PassTime(GameClock.StartOfDay(day) + hour * 60 + minute - game.Clock.Minute);

@@ -70,7 +70,7 @@ MonoBehaviour:
   storageCost: 250000
   sheetsPerWash: 4
   machineMinutes: 30
-  starterFood: 6
+  starterFood: 5
   suppliers:
   - sheetPrice: 30000
     soapPrice: 2000

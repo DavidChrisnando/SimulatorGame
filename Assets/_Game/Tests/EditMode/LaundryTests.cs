@@ -176,7 +176,7 @@ namespace HotelJuragan.Tests
             Reload(save => { save.hasLaundry = false; save.hasBreakfastDisplay = true; });
             Assert.AreEqual(4, Clean);
             Assert.AreEqual(0, game.Laundry.Dirty);
-            Assert.AreEqual(6, game.Stock.AmountOf(StockItem.Food));
+            Assert.AreEqual(5, game.Stock.AmountOf(StockItem.Food));
             Assert.IsFalse(game.HasBigStorage);
         }
     }
