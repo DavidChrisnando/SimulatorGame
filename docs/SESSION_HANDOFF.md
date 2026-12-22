@@ -31,4 +31,4 @@ A real phone, an Android build, performance.
 
 ## Next actions
 1. David playtests (T-17). PLAYTEST.md has the route and the questions.
-2. His answers decide what comes next: the pace, the tax, Sari and a second star. BRIEF_AUDIT.md lists what remains of the brief.
+2. The answers decide what comes next: the pace, the tax, Sari and a second star. BRIEF_AUDIT.md lists what remains of the brief.
