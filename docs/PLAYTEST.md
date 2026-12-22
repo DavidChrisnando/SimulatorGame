@@ -7,9 +7,9 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 2. In the Project window, open `Assets/_Game/Scenes/Neighbourhood`. Don't open `HotelMain`, which is the old test scene.
 3. Press Play. If there is an old game, choose **Main Baru**, then **Ya, mulai baru**. This replaces the saved game. To keep an old game, choose **Lanjutkan** instead.
 
-**Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. Hold the right mouse button to turn the camera, and scroll to zoom.
+**Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. The hotel's name can be typed on the keyboard. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** this guide describes the newest version. f51713f is the last one that passed every check in Unity, but it still has the instalments and the longer conversations. SESSION_HANDOFF.md says what has been checked since. 8e0c3de is the last version from before your new brief.
+**Version:** this guide describes the newest version. f51713f is the last one that passed every check in Unity, but it still has the instalments and the longer conversations, and none of the storage, wrap-up, new phone, bank or ads. SESSION_HANDOFF.md says what has been checked since.
 
 ## The three-minute route
 1. Choose a name for the hotel or type your own. Follow the arrow to Pak RT, press **Bicara**, then **Beli Tanah**.
@@ -17,12 +17,19 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 3. Press **Buka Usaha** at the sign by the gate. Then press **Lewati >>** to make the time run fast.
 4. When a guest waits at the table, press **Layani** and choose Kamar 1. They pay at once. Press Lewati again until they check out.
 5. At the door of Kamar 1, press **Bersihkan** once and stay near it for 8 seconds. Next time, try **Seprai Rapi** there, the small bed-making game that finishes the room at once.
-6. Open the phone (HP). **Mau beli apa dulu?** compares the first purchases, and **Keahlian** shows what cleaning taught you.
+6. Open the phone (HP). **Saran** compares the first purchases, and **Keahlian** shows what cleaning taught you.
+7. After the second guest, Bu Sri explains the storage between the two doors. Clean the room, follow the arrow to the washing machine and press **Cuci**.
+8. At midnight the wrap-up of the day opens. Try **Tonton iklan** there. It is a pretend ad.
 
-These times are from before the easier start, so expect to be faster. In three timed games on earlier versions, the terrace came at about 10 to 13, and Kamar 2 was finished after about 18, 22 and 25. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
+In a simulation, the first purchase comes on day 1, the mattress on day 4, the terrace on day 7 and Kamar 2 on day 13 to 15. A day takes about a minute with Lewati. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
 
 ## Watch for
-- **Around the mattress:** the longest waits between purchases were day 2 to 7 (almost 5 minutes) in one game, and day 5 to 11 (6.5 minutes) in the other. Towels, ratings and level 2 fall in it. Did it drag?
+- **The storage and laundry:** is washing after each guest a nice routine or a chore? Are the numbers on the shelf and in the phone clear? Is 30 game minutes for the machine right?
+- **Suppliers:** Bu Sri is quick, the wholesaler is cheaper but comes the next morning. Do you ever choose, or always take the same one?
+- **The wrap-up of the day:** does it make you want to play one more day? It opens every midnight, also while you skip. Too often?
+- **The phone:** is it clear what each picture opens? Does it feel right that an open app turns the phone sideways?
+- **The bank, from level 3:** 1% for each whole day, at most Rp2.000.000. Would you use it, or is it one task too many?
+- **The pretend ads:** 50% more profit after a day, and deliveries or laundry finished now. Would you tap them as a player, and does the game feel fair without them?
 - **First five minutes:** did you ever not know where to go? Were the arrow and hints helpful, or too much?
 - **Boring moments:** note the game day at the top left whenever you only press Lewati.
 - **First purchase:** breakfast or mattress? In the simulation, the order changes your income by only about 1% on two of the three streets. Did it feel like a real choice?
@@ -39,7 +46,7 @@ These times are from before the easier start, so expect to be faster. In three t
 
 ## Questions only you can answer
 1. You now start with Rp51.150.000, enough for the land, Kamar 1 and a first purchase. Is the start easy enough, or too easy?
-2. Kamar 2 came after about 18 to 25 minutes with Lewati. With the easier start it should be about 13 game days, roughly 13 minutes (simulated). Your earlier target was 30 minutes. Is it too fast now?
+2. Kamar 2 came after about 18 to 25 minutes with Lewati. With the easier start it should be day 13 to 15, roughly 13 to 15 minutes, and about day 9 to 11 for someone who watches every ad (simulated). Your earlier target was 30 minutes. Is it too fast now?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
 4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two? In a test with two rooms, she cost a fast player about 7% of the income, saved about 7 seconds in each game day and brought no extra guests. Should she become worth more as the hotel grows, with more rooms or more tasks?
 5. Cleaning takes 8 seconds at level 1, the number in your brief. That is most noticeable in the first minutes. Keep it, or start with 6 seconds, or make only the very first cleaning shorter, such as 4?
