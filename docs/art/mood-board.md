@@ -9,22 +9,23 @@ The game starts as one simple room in a kampung and grows into a big, modern hot
 **Mood later:** fancy, cheeky, proud
 
 ## Starting palette: the first room
-![One simple room in the six starting colours](starting-room.svg)
+![One simple room in the starting colours](starting-room.svg)
 
 | Colour | Hex | Use |
 |---|---|---|
-| Telur Asin | `#A9CDBF` | Faded wall paint |
+| Krem Kapur | `#EBDCB5` | Faded wall paint |
 | Kayu Tua | `#8A5E3C` | Old wood: bed, cupboard, door and window frames |
 | Semen | `#BDB7AB` | Cement floor, paving |
 | Genteng | `#B5573A` | Roof tiles, plant pots |
-| Kursi Biru | `#2F7FB8` | Plastic chair, blanket |
+| Kursi Biru | `#2F7FB8` | Plastic chair |
+| Hijau Botol | `#3F7D5E` | Blanket and other fabric |
 | Kuning Papan | `#F0C64A` | Handmade sign, with Arang letters |
 
 Also from the later palette: Putih Hotel for sheets and pillows, Hijau Daun for plants, Lampu Hangat for light, and Koral Juragan for things the player can touch.
 
 **Examples**
-- **Bed:** Kayu Tua frame, Putih Hotel sheet and pillow, Kursi Biru blanket
-- **Wall:** Telur Asin, with a darker band of the same colour along the bottom
+- **Bed:** Kayu Tua frame, Putih Hotel sheet and pillow, Hijau Botol blanket
+- **Wall:** Krem Kapur, with a darker band of the same colour along the bottom
 - **Character:** a Kuning Papan shirt and Arang trousers stand out from above. This is an example, not the final design
 
 ## Later palette: the modern hotel
