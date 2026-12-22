@@ -8,22 +8,26 @@ namespace HotelJuragan.Core
     {
         public int Day { get; }
 
-        /// <summary>What guests paid that day, tips included. Loans, purchases and starting money don't count.</summary>
+        /// <summary>What guests paid that day, tips and breakfast included. Loans, purchases and starting money don't count.</summary>
         public long Income { get; }
         public long Tips { get; }
 
         /// <summary>What went to the seller of the land that day, without the down payment. Never below zero.</summary>
         public long Instalments { get; }
 
-        /// <summary>What was spent on the plot, rooms and mattresses. Never below zero.</summary>
+        /// <summary>What the warung got for the breakfast that was sold. Never below zero.</summary>
+        public long FoodCost { get; }
+
+        /// <summary>What was spent on the plot, rooms, mattresses and the breakfast display. Never below zero.</summary>
         public long Purchases { get; }
 
         /// <summary>How much the balance changed.</summary>
-        public long MoneyChange => Income - Instalments - Purchases;
+        public long MoneyChange => Income - FoodCost - Instalments - Purchases;
 
         public int GuestsPaid { get; }
+        public int GuestsMissed { get; }
 
-        public DaySummary(int day, IEnumerable<Transaction> transactions, IEnumerable<Stay> stays)
+        public DaySummary(int day, IEnumerable<Transaction> transactions, IEnumerable<Stay> stays, IEnumerable<MissedGuest> missed)
         {
             Day = day;
             foreach (Transaction item in transactions.Where(item => GameClock.DayOf(item.minute) == day))
@@ -40,6 +44,12 @@ namespace HotelJuragan.Core
                         Income += item.amount;
                         Tips += item.amount;
                         break;
+                    case TransactionKind.BreakfastSales:
+                        Income += item.amount;
+                        break;
+                    case TransactionKind.BreakfastFood:
+                        FoodCost -= item.amount;
+                        break;
                     case TransactionKind.Instalment:
                         Instalments -= item.amount;
                         break;
@@ -48,6 +58,7 @@ namespace HotelJuragan.Core
                         break;
                 }
             }
+            GuestsMissed = missed.Count(guest => GameClock.DayOf(guest.minute) == day);
             GuestsPaid = stays.Count(stay => GameClock.DayOf(stay.paidAt) == day);
         }
     }

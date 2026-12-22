@@ -76,6 +76,7 @@ action.serve = Layani
 action.clean = Bersihkan
 action.mattress = Ganti Kasur
 action.towel = Antar Handuk
+action.breakfast = Beli Etalase
 
 # Top right corner: rooms in use, then rooms built
 room.count = Kamar {0}/{1}
@@ -142,8 +143,17 @@ payment.change = Ganti kamar
 # What guests say while walking away
 say.thanks = Makasih, saya langsung ke kamar ya.
 say.towel = Permisi, boleh minta handuk?
+say.full = Penuh, ya? Lain kali deh.
+say.not_clean = Kamarnya belum siap? Saya cari yang lain, deh.
 say.goodbye = Makasih! Lumayan, badan jadi segar lagi.
 say.no_deal = Nggak jadi deh, saya cari tempat lain.
+
+# Breakfast display, west of the gate. {1} is what the player keeps from each portion.
+breakfast.name = Etalase Sarapan
+breakfast.offer = Titipan Bu Sri. Harga etalase: {0}\nUntung {1} tiap porsi laku
+breakfast.offer_short = Harga etalase: {0} (kurang {2})\nUntung {1} tiap porsi laku
+breakfast.owned = Titipan Bu Sri, laku sampai 09.00\nUntung {0} tiap porsi laku
+breakfast.sold = Sarapan laku {0} porsi. Untung {1}
 
 # Paying off the land
 debt.status = Sisa Cicilan: {0}\nSudah dibayar: {1}
@@ -166,10 +176,29 @@ phone.newer = Lebih baru
 phone.older = Lebih lama
 phone.history = Riwayat uang
 phone.reviews = Ulasan tamu
+phone.missed = Tamu terlewat
+phone.investments = Mau beli apa dulu?
 phone.empty = Belum ada apa-apa di sini.
 phone.today = Hari ini\n{0} tamu membayar
 phone.history_row = Riwayat uang\nSemua uang masuk, keluar, dan struk
 phone.reviews_row = Ulasan tamu\n{0} ulasan
+phone.missed_row = Tamu terlewat\n{0} hari terakhir
+phone.investments_row = Mau beli apa dulu?\nBandingkan kasur, sarapan, dan Kamar 2
+
+# Why a guest didn't stay
+missed.reason.1 = Kamar penuh
+missed.reason.2 = Belum bersih
+missed.reason.3 = Soal harga
+
+# Comparing what to buy first. {0} is the price or the gain for each, {1} is how many there were.
+invest.mattress = Kasur empuk: {0}
+invest.mattress.why = {0} x {1} malam di Kamar 1
+invest.breakfast = Etalase sarapan: {0}
+invest.breakfast.why = {0} x {1} orang cari sarapan
+invest.room = Kamar 2: {0}
+invest.room.why = {0} x {1} tamu yang tidak kebagian
+invest.owned = sudah punya
+invest.note = Tambahan uang kalau kamu sudah\npunya ini selama {0} hari terakhir
 
 # Every kind of money in the history. {0} is the room number.
 history.opening = Saldo awal
@@ -179,6 +208,9 @@ history.build = Bangun Kamar {0}
 history.mattress = Kasur Kamar {0}
 history.room = Kamar {0}
 history.tip = Tip
+history.breakfast_display = Etalase sarapan
+history.breakfast_sales = Jual sarapan
+history.breakfast_food = Bahan sarapan
 history.test = Uang uji coba
 history.other = Lain-lain
 
@@ -209,9 +241,9 @@ review.complaint.2 = nunggu lama di meja
 review.complaint.3 = handuknya telat
 review.complaint.4 = handuknya nggak pernah datang
 
-# Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests.
+# Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests, {5} food, {6} missed guests.
 recap.title = Rekap {0}, Hari {1}
-recap.body = Perubahan uang: {0}\nPendapatan: {1} dari {4} tamu\nCicilan tanah: {2}. Belanja: {3}
+recap.body = Perubahan uang: {0}. Tamu terlewat: {6}\nPendapatan: {1} ({4} tamu menginap)\nCicilan tanah: {2}. Bahan sarapan: {5}. Belanja: {3}
 recap.close = Lanjut
 
 # Title and pause screen

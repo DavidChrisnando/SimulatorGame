@@ -65,13 +65,20 @@ namespace HotelJuragan.UI
             skipButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.skip");
             skipButton.onClick.AddListener(() => game.StartSkipping());
             director.GuestSpoke += ShowSpeech;
+            game.GuestMissed += ShowMissed;
+            game.BreakfastSold += ShowBreakfast;
             speechText.text = "";
             Refresh();
         }
 
         private void OnDestroy()
         {
-            if (game != null) game.Changed -= Refresh;
+            if (game != null)
+            {
+                game.Changed -= Refresh;
+                game.GuestMissed -= ShowMissed;
+                game.BreakfastSold -= ShowBreakfast;
+            }
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
 
@@ -126,9 +133,25 @@ namespace HotelJuragan.UI
             return texts.Get("goal.keep_going");
         }
 
-        private void ShowSpeech(Guest guest, string words)
+        private void ShowSpeech(Guest guest, string words) => ShowSpeech(guest.Number, words);
+
+        private void ShowSpeech(int guestNumber, string words) => ShowWords(director.Texts.GuestName(guestNumber) + ": \"" + words + "\"");
+
+        private void ShowMissed(MissedGuest guest)
         {
-            speechText.text = director.Texts.GuestName(guest.Number) + ": \"" + words + "\"";
+            // Someone who left over the price already says so while walking away.
+            if (guest.reason == MissedReason.Price) return;
+            ShowSpeech(guest.guestNumber, director.Texts.Get(guest.reason == MissedReason.Full ? "say.full" : "say.not_clean"));
+        }
+
+        private void ShowBreakfast(int portions, long gain)
+        {
+            ShowWords(director.Texts.Get("breakfast.sold", portions, Rupiah.Format(gain)));
+        }
+
+        private void ShowWords(string words)
+        {
+            speechText.text = words;
             hideSpeechAt = Time.time + SpeechSeconds;
         }
 

@@ -36,6 +36,21 @@ namespace HotelJuragan.Gameplay
         [Range(0f, 1f)] public float extraTipChanceForFastTowel = 0.1f;
         public long highestTip = 25000;
 
+        [Header("Guests looking for a room, each day")]
+        [Min(0)] public int visitorsOnWeekday = 1;
+        [Min(0)] public int visitorsAtWeekend = 2;
+        [Range(0f, 1f)] public float extraVisitorChance = 0.4f;
+
+        [Header("Breakfast display")]
+        public long breakfastDisplayCost = 180000;
+        public long breakfastPrice = 15000;
+        [Tooltip("Paid to the warung for each portion that is sold.")]
+        public long breakfastCost = 9000;
+        [Min(1)] public int breakfastPortions = 10;
+        [Min(0)] public int fewestMorningBuyers = 1;
+        [Min(0)] public int mostMorningBuyers = 4;
+        [Min(0)] public int extraWeekendBuyers = 2;
+
         [Header("Time, in real seconds")]
         [Min(0)] public float buildSeconds = 4f;
 
@@ -70,6 +85,16 @@ namespace HotelJuragan.Gameplay
                 TipChance = tipChance,
                 ExtraTipChanceForFastTowel = extraTipChanceForFastTowel,
                 HighestTip = highestTip,
+                VisitorsOnWeekday = visitorsOnWeekday,
+                VisitorsAtWeekend = visitorsAtWeekend,
+                ExtraVisitorChance = extraVisitorChance,
+                BreakfastDisplayCost = breakfastDisplayCost,
+                BreakfastPrice = breakfastPrice,
+                BreakfastCost = breakfastCost,
+                BreakfastPortions = breakfastPortions,
+                FewestMorningBuyers = fewestMorningBuyers,
+                MostMorningBuyers = mostMorningBuyers,
+                ExtraWeekendBuyers = extraWeekendBuyers,
                 BargainChance = bargainChance,
                 KeepPriceStayChance = keepPriceStayChance,
                 JokeStayChance = jokeStayChance

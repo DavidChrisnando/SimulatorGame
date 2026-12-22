@@ -29,5 +29,19 @@ namespace HotelJuragan.Core
 
         public int MinutesToBringTowel;
         public long HighestTip;
+
+        // Guests looking for a room, each day.
+        public int VisitorsOnWeekday;
+        public int VisitorsAtWeekend;
+        public double ExtraVisitorChance;
+
+        // Breakfast, sold for the warung next door. Only sold portions are paid for.
+        public long BreakfastDisplayCost;
+        public long BreakfastPrice;
+        public long BreakfastCost;
+        public int BreakfastPortions;
+        public int FewestMorningBuyers;
+        public int MostMorningBuyers;
+        public int ExtraWeekendBuyers;
     }
 }

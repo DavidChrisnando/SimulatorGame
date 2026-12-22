@@ -214,6 +214,8 @@ namespace HotelJuragan.EditorTools
             Transform receptionSpot = b.Group("Reception spot", plot, new Vector3(4.5f, 0f, 6.7f));
             b.Connect(SceneBuilder.Need<ReceptionSpot>(ObjectOf(receptionSpot)), "director", director);
 
+            BuildBreakfast(b, plot, director);
+
             Transform sign = b.Group("Business sign", plot, new Vector3(0f, 0f, 4f));
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(sign));
             b.Box("Business sign west post", sign, new Vector3(-1.65f, 0f, 0f), new Vector3(0.14f, 2.4f, 0.14f), fence);
@@ -231,6 +233,35 @@ namespace HotelJuragan.EditorTools
 
             Transform gate = b.Group("Gate spot", null, new Vector3(0f, 0f, 4f));
             b.Connect(SceneBuilder.Need<BusinessSignSpot>(ObjectOf(gate)), "director", director);
+        }
+
+        /// <summary>A table with a glass case, west of the gate, where neighbours can reach it from the street.</summary>
+        private static void BuildBreakfast(SceneBuilder b, Transform plot, HotelDirector director)
+        {
+            Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
+            Material food = Colour("Warung wall", 0.9f, 0.76f, 0.42f);
+            Transform place = b.Group("Breakfast", plot, new Vector3(-4.6f, 0f, 5.2f));
+
+            Transform site = b.Group("Breakfast site", place);
+            b.Box("Breakfast site ground", site, Vector3.zero, new Vector3(2f, 0.04f, 1f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
+
+            Transform display = b.Group("Breakfast display", place);
+            b.Box("Breakfast table", display, Vector3.zero, new Vector3(2f, 0.85f, 0.8f), wood);
+            b.Box("Breakfast shelf", display, new Vector3(0f, 1.2f, 0.1f), new Vector3(1.8f, 0.04f, 0.5f), Colour("Metal", 0.55f, 0.57f, 0.6f), false);
+            b.Box("Breakfast shelf west leg", display, new Vector3(-0.88f, 0.85f, 0.1f), new Vector3(0.05f, 0.35f, 0.5f), wood, false);
+            b.Box("Breakfast shelf east leg", display, new Vector3(0.88f, 0.85f, 0.1f), new Vector3(0.05f, 0.35f, 0.5f), wood, false);
+            for (int i = 0; i < 8; i++)
+            {
+                // Nasi kuning in paper: four on the table and four on the shelf.
+                bool upper = i >= 4;
+                var position = new Vector3(-0.66f + i % 4 * 0.44f, upper ? 1.3f : 0.93f, upper ? 0.1f : -0.18f);
+                b.Shape("Breakfast portion " + (i + 1), display, PrimitiveType.Sphere, position, new Vector3(0.3f, 0.2f, 0.26f), food, false);
+            }
+
+            var spot = SceneBuilder.Need<BreakfastSpot>(ObjectOf(b.Group("Breakfast spot", place, new Vector3(0f, 0f, 1f))));
+            b.Connect(spot, "director", director);
+            b.Connect(spot, "display", ObjectOf(display));
+            b.Connect(spot, "site", ObjectOf(site));
         }
 
         /// <summary>One room of 4 by 4 metres with its door facing the street. Returns the part that hides to show the inside.</summary>

@@ -5,7 +5,7 @@ using System.Linq;
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new kinds only at the end.
-    public enum TransactionKind { OpeningBalance, DownPayment, Instalment, BuildRoom, Mattress, RoomPayment, Tip, TestMoney }
+    public enum TransactionKind { OpeningBalance, DownPayment, Instalment, BuildRoom, Mattress, RoomPayment, Tip, TestMoney, BreakfastDisplay, BreakfastSales, BreakfastFood }
 
     /// <summary>One change of the player's money. Nothing changes it after it is recorded.</summary>
     [Serializable]
@@ -57,6 +57,15 @@ namespace HotelJuragan.Core
             if (stayNumber <= 0) throw new ArgumentOutOfRangeException(nameof(stayNumber));
             if (transactions.Any(item => item.stayNumber == stayNumber && item.kind == kind)) return false;
             Record(amount, kind, roomNumber, stayNumber);
+            return true;
+        }
+
+        /// <summary>Records what was sold in one day. Returns false and changes nothing when that day already has an entry of this kind.</summary>
+        public bool TryEarnForToday(long amount, TransactionKind kind)
+        {
+            if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            if (transactions.Any(item => item.kind == kind && GameClock.DayOf(item.minute) == clock.Day)) return false;
+            Record(amount, kind, 0, 0);
             return true;
         }
 

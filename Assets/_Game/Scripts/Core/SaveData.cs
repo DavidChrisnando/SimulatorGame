@@ -24,6 +24,14 @@ namespace HotelJuragan.Core
         // Empty in saves from before receipts. Then only the balance is known.
         public List<Transaction> transactions = new List<Transaction>();
         public List<Stay> stays = new List<Stay>();
+
+        // Missing in saves from before version 0.2. Then guests are planned for the current day.
+        public bool hasBreakfastDisplay;
+        public int demandSeed;
+        public int plannedDay;
+        public List<long> visitors = new List<long>();
+        public List<MissedGuest> missed = new List<MissedGuest>();
+        public List<Morning> mornings = new List<Morning>();
     }
 
     [Serializable]

@@ -31,6 +31,16 @@ MonoBehaviour:
   tipChance: 0.05
   extraTipChanceForFastTowel: 0.1
   highestTip: 25000
+  visitorsOnWeekday: 1
+  visitorsAtWeekend: 2
+  extraVisitorChance: 0.4
+  breakfastDisplayCost: 180000
+  breakfastPrice: 15000
+  breakfastCost: 9000
+  breakfastPortions: 10
+  fewestMorningBuyers: 1
+  mostMorningBuyers: 4
+  extraWeekendBuyers: 2
   buildSeconds: 4
   minutesPerSecond: 2
   minutesPerSecondWhenSkipping: 60

@@ -124,6 +124,12 @@ namespace HotelJuragan.Gameplay
             if (Game.StartBuilding(room)) StartCoroutine(FinishBuildingLater(room));
         }
 
+        public void BuyBreakfastDisplay()
+        {
+            // Guests must walk around the new table.
+            if (Game.BuyBreakfastDisplay()) walkableArea.Refresh();
+        }
+
         private IEnumerator FinishBuildingLater(Room room)
         {
             yield return new WaitForSeconds(economy.buildSeconds);

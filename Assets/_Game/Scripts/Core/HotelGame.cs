@@ -25,11 +25,21 @@ namespace HotelJuragan.Core
 
         private const int ReviewsInRating = 20;
 
+        // The first guests come as soon as a room is ready. After them, the day decides.
+        private const int GuestsBeforeDemand = 2;
+        private const int MinutesToWaitInLine = 10;
+        private const int BreakfastEnds = 9 * 60;
+
         private readonly EconomyValues values;
         private readonly Func<double> random;
         private readonly List<Room> rooms = new List<Room>();
         private readonly List<Guest> guests = new List<Guest>();
         private readonly List<Stay> stays = new List<Stay>();
+        private readonly List<MissedGuest> missed = new List<MissedGuest>();
+        private readonly List<Morning> mornings = new List<Morning>();
+        private List<long> visitors = new List<long>();
+        private int plannedDay;
+        private readonly int demandSeed;
 
         private double partOfMinute;
         private long guestDueAt = -1;
@@ -51,6 +61,12 @@ namespace HotelJuragan.Core
 
         /// <summary>Every paid stay, the oldest first.</summary>
         public IReadOnlyList<Stay> Stays => stays;
+
+        /// <summary>Everyone who wanted a room and didn't stay, the oldest first.</summary>
+        public IReadOnlyList<MissedGuest> Missed => missed;
+        public IReadOnlyList<Morning> Mornings => mornings;
+        public bool HasBreakfastDisplay { get; private set; }
+
         public long PlotPrice => values.PlotPrice;
         public long DownPayment => values.DownPayment;
         public int InstalmentPercent => values.InstalmentPercent;
@@ -72,6 +88,12 @@ namespace HotelJuragan.Core
         /// <summary>A guest left a tip.</summary>
         public event Action<Stay> TipGiven;
 
+        /// <summary>Someone wanted a room, but there was none to give.</summary>
+        public event Action<MissedGuest> GuestMissed;
+
+        /// <summary>The morning is over: portions sold, and what the player keeps.</summary>
+        public event Action<int, long> BreakfastSold;
+
         /// <summary>It is midnight. Gives the day that ended, and true if the player was skipping the waiting.</summary>
         public event Action<DaySummary, bool> DayEnded;
 
@@ -86,6 +108,7 @@ namespace HotelJuragan.Core
             if (save == null) Wallet = new Wallet(values.StartingCash, Clock);
             else if (save.transactions.Count == 0) Wallet = new Wallet(save.balance, Clock);
             else Wallet = new Wallet(save.transactions, Clock);
+            demandSeed = save != null && save.demandSeed > 0 ? save.demandSeed : 1 + (int)(random() * 1000000);
             if (save != null) Restore(save);
         }
 
@@ -110,6 +133,15 @@ namespace HotelJuragan.Core
             {
                 save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress });
             }
+            save.hasBreakfastDisplay = HasBreakfastDisplay;
+            save.demandSeed = demandSeed;
+            save.plannedDay = plannedDay;
+            // Someone who hasn't paid yet comes again after loading.
+            bool isSomeoneComing = guestDueAt >= 0 || guests.Any(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable);
+            if (isSomeoneComing) save.visitors.Add(Clock.Minute + 1);
+            save.visitors.AddRange(visitors);
+            save.missed.AddRange(missed);
+            save.mornings.AddRange(mornings);
             save.transactions.AddRange(Wallet.Transactions);
             save.stays.AddRange(stays.Select(stay => stay.Copy()));
             return save;
@@ -129,6 +161,11 @@ namespace HotelJuragan.Core
             IsOpen = save.isOpen;
             HadPayingGuest = save.hadPayingGuest;
             stays.AddRange(save.stays.Select(stay => stay.Copy()));
+            HasBreakfastDisplay = save.hasBreakfastDisplay;
+            plannedDay = save.plannedDay;
+            visitors.AddRange(save.visitors);
+            missed.AddRange(save.missed);
+            mornings.AddRange(save.mornings);
             for (int i = 0; i < rooms.Count && i < save.rooms.Count; i++)
             {
                 rooms[i].State = save.rooms[i].state;
@@ -227,8 +264,9 @@ namespace HotelJuragan.Core
                 }
             }
 
-            if (!CanGuestArrive) guestDueAt = -1;
-            else if (guestDueAt < 0) guestDueAt = Clock.Minute + values.MinutesBeforeGuestArrives;
+            if (Clock.MinuteOfDay == BreakfastEnds) SellBreakfast();
+            if (stays.Count < GuestsBeforeDemand) PlanNextGuest();
+            else ReceiveVisitors();
             if (IsGuestDue) IsSkipping = false;
 
             if (Clock.MinuteOfDay != 0) return;
@@ -238,7 +276,51 @@ namespace HotelJuragan.Core
             Done();
         }
 
-        public DaySummary SummaryOf(int day) => new DaySummary(day, Wallet.Transactions, stays);
+        private void PlanNextGuest()
+        {
+            if (!CanGuestArrive) guestDueAt = -1;
+            else if (guestDueAt < 0) guestDueAt = Clock.Minute + values.MinutesBeforeGuestArrives;
+        }
+
+        /// <summary>Handles the people who come looking for a room at this minute. The game decides once a day when they come.</summary>
+        private void ReceiveVisitors()
+        {
+            if (plannedDay != Clock.Day)
+            {
+                plannedDay = Clock.Day;
+                visitors = Demand.PlanVisitors(Clock.Day, Rating, ReviewCount, values, demandSeed);
+                // Someone whose time has already passed today never came.
+                visitors.RemoveAll(minute => minute <= Clock.Minute);
+            }
+            if (visitors.Count == 0 || visitors[0] > Clock.Minute || IsGuestDue) return;
+
+            visitors.RemoveAt(0);
+            if (CanGuestArrive)
+            {
+                guestDueAt = Clock.Minute;
+            }
+            else if (guests.Any(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable))
+            {
+                // Someone else is being served, so this visitor waits a little.
+                visitors.Insert(0, Clock.Minute + MinutesToWaitInLine);
+                visitors.Sort();
+            }
+            else
+            {
+                bool isDirty = rooms.Any(room => room.State == RoomState.Dirty);
+                Miss((int)(random() * 1000), isDirty ? MissedReason.NotClean : MissedReason.Full);
+                Done();
+            }
+        }
+
+        private void Miss(int guestNumber, MissedReason reason)
+        {
+            var guest = new MissedGuest { minute = Clock.Minute, guestNumber = guestNumber, reason = reason };
+            missed.Add(guest);
+            GuestMissed?.Invoke(guest);
+        }
+
+        public DaySummary SummaryOf(int day) => new DaySummary(day, Wallet.Transactions, stays, missed);
 
         /// <summary>True when it is time for the next guest to appear on the street.</summary>
         public bool IsGuestDue =>
@@ -305,6 +387,47 @@ namespace HotelJuragan.Core
             IsOpen = true;
             return Done();
         }
+
+        // Breakfast
+
+        public long BreakfastDisplayCost => values.BreakfastDisplayCost;
+        public long BreakfastGain => values.BreakfastPrice - values.BreakfastCost;
+
+        /// <summary>True if the display is for sale, even if the player can't pay for it yet.</summary>
+        public bool IsBreakfastForSale => HadPayingGuest && !HasBreakfastDisplay;
+        public bool CanBuyBreakfast => IsBreakfastForSale && Wallet.Balance >= values.BreakfastDisplayCost;
+
+        public bool BuyBreakfastDisplay()
+        {
+            if (!IsBreakfastForSale || !Wallet.TrySpend(values.BreakfastDisplayCost, TransactionKind.BreakfastDisplay)) return false;
+            HasBreakfastDisplay = true;
+            return Done();
+        }
+
+        /// <summary>
+        /// Everyone who slept here and some neighbours want breakfast. They are counted without a display too,
+        /// so the player can see what it would bring.
+        /// </summary>
+        private void SellBreakfast()
+        {
+            int today = Clock.Day;
+            int sleptHere = stays.Count(stay => GameClock.DayOf(stay.paidAt) < today && (!stay.HasLeft || GameClock.DayOf(stay.leftAt) == today));
+            int buyers = Math.Min(values.BreakfastPortions, sleptHere + Demand.MorningBuyers(today, values, demandSeed));
+            mornings.Add(new Morning { day = today, buyers = buyers });
+            if (mornings.Count > InvestmentAdvice.Days) mornings.RemoveAt(0);
+
+            if (!HasBreakfastDisplay || buyers == 0) return;
+            if (!Wallet.TryEarnForToday(buyers * values.BreakfastPrice, TransactionKind.BreakfastSales)) return;
+            Wallet.TrySpend(buyers * values.BreakfastCost, TransactionKind.BreakfastFood);
+            BreakfastSold?.Invoke(buyers, buyers * BreakfastGain);
+            Done();
+        }
+
+        /// <summary>The mattress, the breakfast display and Kamar 2, compared over the last seven days.</summary>
+        public List<InvestmentAdvice> CompareInvestments() => InvestmentAdvice.Compare(this, values);
+
+        /// <summary>What is left of a room payment after the part for the land.</summary>
+        internal long AfterInstalment(long amount) => LandDebt > 0 ? amount - amount * values.InstalmentPercent / 100 : amount;
 
         // Service during a stay
 
@@ -421,7 +544,11 @@ namespace HotelJuragan.Core
             }
 
             if (random() < stayChance) guest.HasAgreed = true;
-            else guest.State = GuestState.Leaving;
+            else
+            {
+                guest.State = GuestState.Leaving;
+                Miss(guest.Number, MissedReason.Price);
+            }
             return Done();
         }
 

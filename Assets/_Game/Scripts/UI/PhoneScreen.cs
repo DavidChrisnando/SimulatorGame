@@ -15,7 +15,7 @@ namespace HotelJuragan.UI
     /// </summary>
     public sealed class PhoneScreen : MonoBehaviour
     {
-        private enum Page { Home, History, Reviews, Receipt }
+        private enum Page { Home, History, Reviews, Missed, Investments, Receipt }
 
         private sealed class Row
         {
@@ -149,9 +149,7 @@ namespace HotelJuragan.UI
         {
             if (page == Page.Home) Close();
             else if (page != Page.Receipt) ShowHome();
-            else if (pageBeforeReceipt == Page.Reviews) ShowRows(Page.Reviews, firstRow);
-            else if (pageBeforeReceipt == Page.History) ShowRows(Page.History, firstRow);
-            else ShowHome();
+            else ShowRows(pageBeforeReceipt, pageBeforeReceipt == Page.Home ? 0 : firstRow);
         }
 
         /// <summary>Taps one of the rows, counted from 0 at the top.</summary>
@@ -172,9 +170,11 @@ namespace HotelJuragan.UI
             rows.Clear();
             if (page == Page.History) AddHistory();
             else if (page == Page.Reviews) AddReviews();
+            else if (page == Page.Missed) AddMissed();
+            else if (page == Page.Investments) AddInvestments();
             else AddHome();
 
-            title.text = texts.Get(page == Page.History ? "phone.history" : page == Page.Reviews ? "phone.reviews" : "phone.title");
+            title.text = texts.Get(TitleOf(page));
             receiptWords.text = rows.Count == 0 ? texts.Get("phone.empty") : "";
             receiptValues.text = "";
             for (int i = 0; i < rowButtons.Length; i++)
@@ -188,6 +188,18 @@ namespace HotelJuragan.UI
             }
             newerButton.gameObject.SetActive(firstRow > 0);
             olderButton.gameObject.SetActive(firstRow + rowButtons.Length < rows.Count);
+        }
+
+        private static string TitleOf(Page page)
+        {
+            switch (page)
+            {
+                case Page.History: return "phone.history";
+                case Page.Reviews: return "phone.reviews";
+                case Page.Missed: return "phone.missed";
+                case Page.Investments: return "phone.investments";
+                default: return "phone.title";
+            }
         }
 
         private void AddHome()
@@ -205,6 +217,44 @@ namespace HotelJuragan.UI
                 Value = game.ReviewCount == 0 ? texts.Get("rating.new") : texts.Get("rating", GameTexts.OneDecimal(game.Rating)),
                 Tapped = () => ShowRows(Page.Reviews, 0)
             });
+            long weekAgo = game.Clock.Minute - InvestmentAdvice.Days * GameClock.MinutesPerDay;
+            rows.Add(new Row
+            {
+                Words = texts.Get("phone.missed_row", InvestmentAdvice.Days),
+                Value = game.Missed.Count(guest => guest.minute > weekAgo).ToString(),
+                Tapped = () => ShowRows(Page.Missed, 0)
+            });
+            rows.Add(new Row { Words = texts.Get("phone.investments_row"), Tapped = () => ShowRows(Page.Investments, 0) });
+        }
+
+        private void AddMissed()
+        {
+            foreach (MissedGuest guest in game.Missed.Reverse())
+            {
+                string reason = texts.Get("missed.reason." + ((int)guest.reason + 1));
+                rows.Add(new Row
+                {
+                    Words = texts.GuestName(guest.guestNumber) + "\n" + texts.DayAndTime(guest.minute),
+                    Value = reason
+                });
+            }
+        }
+
+        /// <summary>Compares the three first investments, using the guests of the last seven days.</summary>
+        private void AddInvestments()
+        {
+            foreach (InvestmentAdvice advice in game.CompareInvestments())
+            {
+                string id = advice.Investment == Investment.Mattress ? "invest.mattress"
+                    : advice.Investment == Investment.Breakfast ? "invest.breakfast" : "invest.room";
+                string cost = advice.IsOwned ? texts.Get("invest.owned") : Rupiah.Format(advice.Cost);
+                rows.Add(new Row
+                {
+                    Words = texts.Get(id, cost) + "\n" + texts.Get(id + ".why", Rupiah.Format(advice.GainEach), advice.Count),
+                    Value = "+" + Rupiah.Format(advice.Gain)
+                });
+            }
+            rows.Add(new Row { Words = texts.Get("invest.note", InvestmentAdvice.Days) });
         }
 
         private void AddHistory()
@@ -233,6 +283,9 @@ namespace HotelJuragan.UI
                 case TransactionKind.Mattress: return "history.mattress";
                 case TransactionKind.RoomPayment: return "history.room";
                 case TransactionKind.Tip: return "history.tip";
+                case TransactionKind.BreakfastDisplay: return "history.breakfast_display";
+                case TransactionKind.BreakfastSales: return "history.breakfast_sales";
+                case TransactionKind.BreakfastFood: return "history.breakfast_food";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";
             }

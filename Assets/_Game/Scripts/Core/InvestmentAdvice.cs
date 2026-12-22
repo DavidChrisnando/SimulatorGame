@@ -1,0 +1,62 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace HotelJuragan.Core
+{
+    public enum Investment { Mattress, Breakfast, SecondRoom }
+
+    /// <summary>
+    /// What one investment would have earned with the guests of the last seven days.
+    /// It looks only at what really happened, so it is a comparison and not a promise.
+    /// </summary>
+    public sealed class InvestmentAdvice
+    {
+        public const int Days = 7;
+
+        public Investment Investment { get; private set; }
+        public long Cost { get; private set; }
+        public bool IsOwned { get; private set; }
+
+        /// <summary>What the player keeps for each night or portion, after instalments and the price of the food.</summary>
+        public long GainEach { get; private set; }
+
+        /// <summary>Nights sold in Kamar 1, breakfast buyers, or guests missed because the hotel was full.</summary>
+        public int Count { get; private set; }
+
+        public long Gain => GainEach * Count;
+
+        internal static List<InvestmentAdvice> Compare(HotelGame game, EconomyValues values)
+        {
+            long since = game.Clock.Minute - Days * GameClock.MinutesPerDay;
+            int firstDay = game.Clock.Day - Days + 1;
+            Room room1 = game.Rooms[0];
+            return new List<InvestmentAdvice>
+            {
+                new InvestmentAdvice
+                {
+                    Investment = Investment.Mattress,
+                    Cost = values.MattressCost,
+                    IsOwned = room1.HasBetterMattress,
+                    GainEach = game.AfterInstalment(values.RoomPriceWithMattress - values.RoomPrice),
+                    Count = game.Stays.Count(stay => stay.roomNumber == room1.Number && stay.paidAt > since)
+                },
+                new InvestmentAdvice
+                {
+                    Investment = Investment.Breakfast,
+                    Cost = values.BreakfastDisplayCost,
+                    IsOwned = game.HasBreakfastDisplay,
+                    GainEach = values.BreakfastPrice - values.BreakfastCost,
+                    Count = game.Mornings.Where(morning => morning.day >= firstDay).Sum(morning => morning.buyers)
+                },
+                new InvestmentAdvice
+                {
+                    Investment = Investment.SecondRoom,
+                    Cost = values.SecondRoomCost,
+                    IsOwned = game.Rooms[1].IsBuilt,
+                    GainEach = game.AfterInstalment(values.RoomPrice),
+                    Count = game.Missed.Count(missed => missed.reason == MissedReason.Full && missed.minute > since)
+                }
+            };
+        }
+    }
+}
