@@ -51,7 +51,7 @@ In `docs/dialogue/prototype.md`:
 
 | ID | Situation | Lines |
 |---|---|---|
-| `rt_intro` | Pak RT offers the plot beside the warung | 1 short conversation with 3 player answers |
+| `rt_intro` | Pak RT offers the plot beside the warung, with a down payment and instalments (cicilan) | 1 short conversation with 3 player answers |
 | `guest_question` | The first guest asks something simple | 1 question with 3 player answers |
 | `guest_bargain` | A guest asks for a lower price | 3 versions |
 | `bargain_discount`, `bargain_keep`, `bargain_joke` | The player's three answers | 3 versions each |
@@ -70,7 +70,7 @@ David's own examples are in sections 5 and 11 of [DIRECTION.md](DIRECTION.md). L
 1. `play.png`: walking around, with everything in the "Screen" table of [V0_1_SPEC.md](V0_1_SPEC.md)
 2. `guest.png`: a guest talks and the player picks from three answers, then a room
 3. `room.png`: the small panel at a dirty room's door, with Bersihkan and Ganti Kasur
-4. `buy.png`: the offer for the plot, with price, size and what fits on it
+4. `buy.png`: the offer for the plot, with price, down payment (uang muka), instalments (cicilan), size and what fits on it
 5. `notes.md`: the exact Indonesian words on each button
 
 **Rules**
