@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e82cc23300e3458693eb007c27f5bbd8, type: 3}
+  m_Name: WalkAndCameraConfig
+  m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.WalkAndCameraConfig
+  walkSpeed: 4
+  turnDegreesPerSecond: 720
+  fieldOfView: 40
+  downwardAngle: 45
+  startDistance: 14
+  closestDistance: 8
+  farthestDistance: 22
+  targetHeight: 1.2
+  smoothSeconds: 0.15
+  metresPerWheelStep: 1.5
+  degreesPerMousePixel: 0.25
+  degreesPerScreenWidth: 180
