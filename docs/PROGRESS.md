@@ -2,7 +2,7 @@
 
 Lists only what has been completed and verified. For what comes next, see TASKS.md.
 
-**Current stage:** version 0.1 and the first part of 0.2 are built and wait for David's playtest. The stable version is 1846ad4
+**Current stage:** version 0.1 and the first part of 0.2 are built and wait for David's playtest. The stable version is a20ebd8
 
 ## Completed
 Reported by David on 22 December 2026:
@@ -43,5 +43,6 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | David's feedback of 23 December: land bought outright, short conversations, the hotel's name, the wrap-up of the day, storage with laundry and suppliers, the new phone, the bank, simulated ads. Also Sari's priorities and the AC. FEEDBACK_23_DEC.md says what was chosen. Tapping behind the ad and the words without ingredients are only covered by automatic tests | 43574a9 |
 | Pilah Cucian, Sambung Kabel, a solid wrap-up, the goal on the left | 7e17925 |
 | Being a regular customer of a supplier, and the weekly tax | 6173f22, scene 1846ad4 |
+| The first star as the goal after Kamar 2, important news that always shows, clearer goals and longer reading time in the first ten minutes | a20ebd8 |
 | Cooking breakfast before 09.00 with the Memasak skill. Not seen by hand: Lewati running through the 09.00 sale | f51713f |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |

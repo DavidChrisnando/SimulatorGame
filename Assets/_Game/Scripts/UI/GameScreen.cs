@@ -49,6 +49,8 @@ namespace HotelJuragan.UI
         [SerializeField] private bool alwaysShowTouchControls;
 
         private const float SpeechSeconds = 4f;
+        private const int FullLines = 3; // In Texts.txt.
+        private const int DaysBetweenFull = 3;
 
         private readonly SpeechLine waitingWords = new SpeechLine();
         private HotelGame game;
@@ -61,6 +63,7 @@ namespace HotelJuragan.UI
         private string shownLabel;
         private bool shownForTouch;
         private bool showsHint;
+        private int nextFullDay;
 
         private void Awake()
         {
@@ -229,8 +232,17 @@ namespace HotelJuragan.UI
         {
             // Someone who left over the price already says so while walking away.
             if (guest.reason == MissedReason.Price) return;
-            string words = director.Texts.Get(guest.reason == MissedReason.Full ? "say.full" : "say.not_clean");
+            if (guest.reason == MissedReason.Full && !IsTimeForFullHotel()) return;
+            string words = director.Texts.Get(guest.reason == MissedReason.Full ? "say.full." + (1 + guest.guestNumber % FullLines) : "say.not_clean");
             ShowIfQuiet(SpeechOf(guest.guestNumber, words)); // About twice a day, and the wrap-up counts them too.
+        }
+
+        /// <summary>With one room this happens nearly every evening, so it is only said once in three days. The phone lists everyone.</summary>
+        private bool IsTimeForFullHotel()
+        {
+            if (game.Clock.Day < nextFullDay) return false;
+            nextFullDay = game.Clock.Day + DaysBetweenFull;
+            return true;
         }
 
         private void ShowBreakfast(int portions, long gain)

@@ -142,6 +142,40 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator LewatiStopsForTheTaxNewsUntilThePlayerPressesItAgain()
+        {
+            yield return Load();
+            game.AddTestMoney(5000000);
+            game.BuyPlot();
+            for (int i = 0; i < 4; i++)
+            {
+                if (i == 1) game.OpenBusiness();
+                Room room = game.Rooms[i == 0 ? 0 : 1];
+                game.StartBuilding(room);
+                game.FinishBuilding(room);
+            }
+            game.AddTestStays(12);
+            yield return null;
+            SaveData save = game.ToSave();
+            long newsAt = GameClock.StartOfDay(8) + 9 * 60 + 30;
+            save.minute = newsAt - 25;
+            save.firstTaxDay = 15;
+            save.plannedDay = 8; // And nobody comes today.
+            save.visitors.Clear();
+            SaveFile.Write(save);
+            yield return TestScene.LoadAgain();
+            FindParts();
+            UnityEngine.Object.FindFirstObjectByType<TitleScreen>().PressUpper();
+            yield return null;
+            Assert.IsTrue(game.StartSkipping());
+            yield return WaitFor(() => game.Clock.Minute >= newsAt, 5f, "the news");
+            Assert.AreEqual(newsAt, game.Clock.Minute);
+            yield return new WaitForSeconds(3f); // With Lewati this would be three hours.
+            Assert.LessOrEqual(game.Clock.Minute, newsAt + 8, "The time goes at its normal speed again.");
+            Assert.IsNotNull(GameObject.Find("Skip button"));
+        }
+
+        [UnityTest]
         public IEnumerator TheButtonDoesNotJumpBetweenTwoSpots()
         {
             yield return Load();

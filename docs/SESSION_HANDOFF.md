@@ -2,16 +2,16 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 23 December 2026, 6:00 AM Melbourne, by Claude
+**Updated:** 23 December 2026, 7:30 AM Melbourne, by Claude
 
 ## Autonomous session
 A second session runs until 1:00 PM on 23 December, Melbourne time. No merges, purchases, Unity installation changes or publishing. Ads are only simulated.
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
-- **1846ad4 is the stable version to return to.** In Unity on David's Mac all 201 Edit Mode and 50 Play Mode tests pass, and so do the hand checks.
+- **a20ebd8 is the stable version to return to.** In Unity on David's Mac all 211 Edit Mode and 52 Play Mode tests pass, and so do the hand checks.
 - **David gave new feedback at 2:44 AM.** FEEDBACK_23_DEC.md has the list, the choices and the state of each part. It comes before the rest of the brief.
-- **Written, not run in Unity yet:** important news always shows, also with Lewati, and seven small changes to the first ten minutes: longer lines stay longer, cooking is only offered while it can be finished, the goal shows the choice between mattress and breakfast, and the button no longer jumps between neighbouring places. The first star works at e64351d, but its place on the sign moved afterwards. The scene must be rebuilt for the star on the sign.
+- **Written, not run in Unity yet:** "Penuh, ya?" now has three versions and comes at most once in three days.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
 - **Limits of the arrow's test:** 20:9, the panels and a new game facing south were checked with its old shape, and the camera was turned in 12 steps. In one direction it overlaps the OK sign of a room but stays readable.
 - **Pace,** measured in Unity on 92a9e1b in the busy street, always using Lewati and no ads: mattress after 3.5 minutes, terrace after 6.2, the money for the last step of Kamar 2 after about 12.8. A slower player in a quiet street finished Kamar 2 after 19.1 (7e17925). David's target was 30. The price stays until David has played. Details in ECONOMY.md.
