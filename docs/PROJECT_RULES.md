@@ -32,12 +32,7 @@ Never touch other projects on either laptop, including InfiniteObjectLab.
 - Never commit passwords, API keys or signing keys.
 
 ## Scene Fusion sessions
-Use these only once TASKS.md shows that live collaboration has been verified.
-1. Both people commit or stash their work and pull the same commit.
-2. The host opens the scene and starts the session. The other person joins after the scene has finished syncing.
-3. Don't rename or delete assets or edit scripts during a session.
-4. The host leaves last, saves, and is the only one to commit the scene.
-5. The other person runs `git stash -u` to set their copy aside, then pulls the host's commit.
+Follow [LIVE_SESSIONS.md](LIVE_SESSIONS.md). David hosts, and only he commits the shared scene.
 
 ## Language and style
 - Speak and document in English. All in-game text is natural Bahasa Indonesia.

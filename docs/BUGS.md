@@ -5,7 +5,7 @@ Severity: `Blocker`, `Major`, `Minor`. When a bug is fixed, move it to "Fixed" w
 ## Open
 
 ### B-01 Scene Fusion throws errors as soon as a session starts
-**Severity:** Blocker for live collaboration. Other work can continue.
+**Severity:** Major. The workaround below is needed on both laptops.
 
 **Setup:** Scene Fusion 2.0.5 on David's MacBook Pro M1, on both Unity 6000.7.1f1 and 6000.3.31f1
 
@@ -28,9 +28,11 @@ Severity: `Blocker`, `Major`, `Minor`. When a bug is fixed, move it to "Fixed" w
 
 **Limits seen:** a cube created while Scene Fusion was reconnecting was lost, and an empty session closes within about 20 seconds.
 
-**Next check:** two people (T-04), including mouse navigation during a session. A report to KinematicSoup is drafted for David to review.
+**Two people:** tested on 22 December 2026. David reports that it works. The logs are still being checked.
 
-**Until then:** don't start sessions without the workaround. Failing sessions write hundreds of MB of logs.
+**Still open:** a report to KinematicSoup is drafted for David to review. Remove the workaround once they fix the cause.
+
+**Don't start sessions without the workaround.** Failing sessions write hundreds of MB of logs.
 
 ## Fixed
 None yet.

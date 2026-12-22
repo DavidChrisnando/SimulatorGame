@@ -41,8 +41,8 @@ T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 ## Claude and technical work
 | ID | Task | Owner | Status | Waiting on |
 |---|---|---|---|---|
-| T-02 | Scene Fusion workaround (B-01). Written and tested alone, on branch `scene-fusion-setup`. Not on `main` yet | Claude | Review | |
-| T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
+| T-02 | Bring Scene Fusion and its workaround (B-01) into `main` | Claude | Review | David's approval of the pull request |
+| T-04 | Test Scene Fusion with both people. David reports that it works. Claude is checking the logs | Claude | Review | |
 | T-13 | Build version 0.1 from V0_1_SPEC.md, reusing the first-person prototype where it says so | Claude | Doing | |
 | T-08 | Verify C# scripting, compiling and error reading through Claude Code | Claude | Open | |
 | T-09 | Free disk space on the Mac, add Android Build Support, and run an empty test build on a phone | Claude, David | Open | |
