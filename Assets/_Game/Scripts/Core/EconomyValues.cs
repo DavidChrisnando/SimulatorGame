@@ -9,7 +9,8 @@ namespace HotelJuragan.Core
         public int InstalmentPercent;
         public long LandMilestone;
         public long FirstRoomCost;
-        public long SecondRoomCost;
+        /// <summary>Kamar 2 is built and paid for in steps, so the player sees it grow while saving.</summary>
+        public long[] SecondRoomStages;
         public long MattressCost;
         public long RoomPrice;
         public long RoomPriceWithMattress;

@@ -18,7 +18,10 @@ MonoBehaviour:
   instalmentPercent: 20
   landMilestone: 150000
   firstRoomCost: 850000
-  secondRoomCost: 1000000
+  secondRoomStages:
+  - 300000
+  - 350000
+  - 350000
   mattressCost: 350000
   roomPrice: 75000
   roomPriceWithMattress: 100000

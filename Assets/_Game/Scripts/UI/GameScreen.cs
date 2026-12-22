@@ -145,9 +145,10 @@ namespace HotelJuragan.UI
             }
             if (room2.State == RoomState.NotBuilt)
             {
+                string stage = texts.Get("stage." + (room2.StagesPaid + 1));
                 return game.CanBuild(room2)
-                    ? texts.Get("goal.build_room2")
-                    : texts.Get("goal.save_room2", Rupiah.Format(game.BuildCost(room2)));
+                    ? texts.Get("goal.build_room2", stage)
+                    : texts.Get("goal.save_room2", Rupiah.Format(game.BuildCost(room2)), stage);
             }
             return texts.Get("goal.keep_going");
         }

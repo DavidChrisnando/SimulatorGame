@@ -9,6 +9,9 @@ namespace HotelJuragan.Core
         public RoomState State { get; internal set; } = RoomState.NotBuilt;
         public bool HasBetterMattress { get; internal set; }
 
+        /// <summary>How many steps of the building work are paid for.</summary>
+        public int StagesPaid { get; internal set; }
+
         /// <summary>True if it was last cleaned without clean sheets and soap.</summary>
         public bool HasOldSheets { get; internal set; }
 

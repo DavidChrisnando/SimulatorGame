@@ -15,7 +15,7 @@ namespace HotelJuragan.Tests
                 InstalmentPercent = 20,
                 LandMilestone = 150000,
                 FirstRoomCost = 850000,
-                SecondRoomCost = 1000000,
+                SecondRoomStages = new long[] { 300000, 350000, 350000 },
                 MattressCost = 350000,
                 RoomPrice = 75000,
                 RoomPriceWithMattress = 100000,

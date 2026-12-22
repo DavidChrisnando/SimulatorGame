@@ -66,7 +66,7 @@ namespace HotelJuragan.Gameplay
             {
                 switch (Room.State)
                 {
-                    case RoomState.NotBuilt: return Offer("room.empty", "room.empty_short", Game.BuildCost(Room));
+                    case RoomState.NotBuilt: return BuildOffer();
                     case RoomState.Building: return director.Texts.Get("room.building");
                     case RoomState.Dirty: return director.Texts.Get(LacksStock ? "room.hold_no_stock" : "room.hold");
                     case RoomState.Ready:
@@ -77,6 +77,13 @@ namespace HotelJuragan.Gameplay
                     default: return TakenWords();
                 }
             }
+        }
+
+        private string BuildOffer()
+        {
+            int stages = Game.StageCount(Room);
+            string offer = Offer("room.empty", "room.empty_short", Game.BuildCost(Room));
+            return stages == 1 ? offer : director.Texts.Get("room.stage", Room.StagesPaid + 1, stages, director.Texts.Get("stage." + (Room.StagesPaid + 1))) + "\n" + offer;
         }
 
         private string TakenWords()

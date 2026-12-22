@@ -179,7 +179,7 @@ namespace HotelJuragan.Core
             };
             foreach (Room room in rooms)
             {
-                save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress, hasOldSheets = room.HasOldSheets });
+                save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid });
             }
             Stock.Save(save);
             save.hasBreakfastDisplay = HasBreakfastDisplay;
@@ -201,7 +201,7 @@ namespace HotelJuragan.Core
 
         private RoomState StateToSave(Room room)
         {
-            if (room.State == RoomState.Building) return RoomState.Ready; // It is already paid for.
+            if (room.State == RoomState.Building) return StateAfterBuilding(room); // It is already paid for.
             if (room.State != RoomState.Reserved) return room.State;
             return guests.Any(guest => guest.Room == room && guest.HasPaid) ? RoomState.Occupied : RoomState.Ready;
         }
@@ -226,6 +226,8 @@ namespace HotelJuragan.Core
                 rooms[i].State = save.rooms[i].state;
                 rooms[i].HasBetterMattress = save.rooms[i].hasBetterMattress;
                 rooms[i].HasOldSheets = save.rooms[i].hasOldSheets;
+                // At least one step is left while a room isn't built.
+                if (!rooms[i].IsBuilt) rooms[i].StagesPaid = Math.Max(0, Math.Min(save.rooms[i].stagesPaid, StageCount(rooms[i]) - 1));
                 if (rooms[i].State == RoomState.Occupied) guests.Add(RestoreGuest(rooms[i], save));
             }
         }
@@ -439,7 +441,16 @@ namespace HotelJuragan.Core
             return Done();
         }
 
-        public long BuildCost(Room room) => room.Number == 1 ? values.FirstRoomCost : values.SecondRoomCost;
+        /// <summary>Kamar 1 is built in one step, and Kamar 2 in several.</summary>
+        public int StageCount(Room room) => room.Number == 1 ? 1 : values.SecondRoomStages.Length;
+
+        /// <summary>The price of the next step.</summary>
+        public long BuildCost(Room room) => room.Number == 1 ? values.FirstRoomCost : values.SecondRoomStages[Math.Min(room.StagesPaid, StageCount(room) - 1)];
+
+        /// <summary>What Kamar 2 still costs until guests can use it.</summary>
+        public long SecondRoomCostLeft => values.SecondRoomStages.Skip(rooms[1].StagesPaid).Sum();
+
+        private RoomState StateAfterBuilding(Room room) => room.StagesPaid >= StageCount(room) ? RoomState.Ready : RoomState.NotBuilt;
 
         /// <summary>True if this room is for sale, even if the player can't pay for it yet.</summary>
         public bool IsForSale(Room room)
@@ -450,17 +461,20 @@ namespace HotelJuragan.Core
 
         public bool CanBuild(Room room) => IsForSale(room) && Wallet.Balance >= BuildCost(room);
 
+        /// <summary>Pays for the next step. The player can wait as long as they like between two steps.</summary>
         public bool StartBuilding(Room room)
         {
             if (!IsForSale(room) || !Wallet.TrySpend(BuildCost(room), TransactionKind.BuildRoom, room.Number)) return false;
+            room.StagesPaid++;
             room.State = RoomState.Building;
             return Done();
         }
 
+        /// <summary>The workers finish one step. After the last one the room is ready for guests.</summary>
         public bool FinishBuilding(Room room)
         {
             if (room.State != RoomState.Building) return false;
-            room.State = RoomState.Ready;
+            room.State = StateAfterBuilding(room);
             return Done();
         }
 

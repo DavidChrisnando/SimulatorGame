@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>Shows a room as an empty site, as scaffolding, or finished, and what is inside it.</summary>
+    /// <summary>Shows a room as an empty site, partly built, as scaffolding, or finished, and what is inside it.</summary>
     public sealed class RoomView : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
@@ -11,6 +11,8 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private GameObject site;
         [SerializeField] private GameObject scaffolding;
         [SerializeField] private GameObject finished;
+        [Tooltip("What stands there after each step, for a room that is built in several.")]
+        [SerializeField] private GameObject[] stages;
 
         [Header("Inside")]
         [SerializeField] private GameObject oldMattress;
@@ -32,7 +34,10 @@ namespace HotelJuragan.Gameplay
         private void Refresh()
         {
             Room room = director.Game.Rooms[roomNumber - 1];
-            site.SetActive(director.Game.IsForSale(room));
+            // While the workers are busy, their new part isn't there yet.
+            int stagesDone = room.State == RoomState.Building ? room.StagesPaid - 1 : room.StagesPaid;
+            for (int i = 0; i < stages.Length; i++) stages[i].SetActive(!room.IsBuilt && stagesDone > i);
+            site.SetActive(director.Game.IsForSale(room) && stagesDone == 0);
             scaffolding.SetActive(room.State == RoomState.Building);
             finished.SetActive(room.IsBuilt);
             oldMattress.SetActive(!room.HasBetterMattress);

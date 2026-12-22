@@ -24,7 +24,7 @@ namespace HotelJuragan.Tests
                 DownPayment = 5000000,
                 InstalmentPercent = 20,
                 FirstRoomCost = 850000,
-                SecondRoomCost = 1000000,
+                SecondRoomStages = new long[] { 300000, 350000, 350000 },
                 MattressCost = 350000,
                 RoomPrice = 75000,
                 RoomPriceWithMattress = 100000,
@@ -153,9 +153,19 @@ namespace HotelJuragan.Tests
         public void TwoRoomsCanBeOccupiedTogether()
         {
             Open();
-            while (!game.CanBuild(Room2)) ServeAndClean(Room1);
-            Assert.IsTrue(game.StartBuilding(Room2));
-            Assert.IsTrue(game.FinishBuilding(Room2));
+            long spent = 0;
+            for (int stage = 1; stage <= 3; stage++)
+            {
+                while (!game.CanBuild(Room2)) ServeAndClean(Room1);
+                Assert.AreEqual(RoomState.NotBuilt, Room2.State);
+                long before = game.Wallet.Balance;
+                Assert.IsTrue(game.StartBuilding(Room2));
+                Assert.IsFalse(game.StartBuilding(Room2), "One step at a time.");
+                spent += before - game.Wallet.Balance;
+                Assert.IsTrue(game.FinishBuilding(Room2));
+            }
+            Assert.AreEqual(1000000, spent);
+            Assert.AreEqual(RoomState.Ready, Room2.State);
 
             Guest first = GuestPaysFor(Room1);
             Guest second = GuestPaysFor(Room2);
@@ -261,6 +271,38 @@ namespace HotelJuragan.Tests
             SaveAndLoad();
             Assert.AreEqual(RoomState.Dirty, Room1.State);
             Assert.AreEqual(0, game.Guests.Count);
+        }
+
+        [Test]
+        public void EveryStageOfKamarTwoSurvivesSaving()
+        {
+            Open();
+            for (int stage = 1; stage <= 3; stage++)
+            {
+                while (!game.CanBuild(Room2)) ServeAndClean(Room1);
+                game.StartBuilding(Room2);
+                long balance = game.Wallet.Balance;
+                SaveAndLoad(); // While the workers are busy. The step is paid for, so it is done after loading.
+                Assert.AreEqual(balance, game.Wallet.Balance);
+                Assert.AreEqual(stage < 3 ? RoomState.NotBuilt : RoomState.Ready, Room2.State);
+                if (stage == 3) break;
+                Assert.AreEqual(stage, Room2.StagesPaid);
+                Assert.AreEqual(stage == 1 ? 700000 : 350000, game.SecondRoomCostLeft);
+                SaveAndLoad(); // Between two steps.
+                Assert.AreEqual(stage, Room2.StagesPaid);
+            }
+        }
+
+        [Test]
+        public void AnOlderSaveKeepsAFinishedKamarTwo()
+        {
+            Open();
+            SaveData save = game.ToSave();
+            save.rooms[1].state = RoomState.Ready; // Older saves say nothing about steps.
+            save.rooms[1].stagesPaid = 0;
+            game = new HotelGame(values, () => 0.99, save);
+            Assert.AreEqual(RoomState.Ready, Room2.State);
+            Assert.IsFalse(game.IsForSale(Room2));
         }
 
         [Test]

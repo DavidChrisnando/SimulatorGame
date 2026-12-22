@@ -66,5 +66,6 @@ namespace HotelJuragan.Core
         public RoomState state;
         public bool hasBetterMattress;
         public bool hasOldSheets;
+        public int stagesPaid; // Only matters until the room is built.
     }
 }

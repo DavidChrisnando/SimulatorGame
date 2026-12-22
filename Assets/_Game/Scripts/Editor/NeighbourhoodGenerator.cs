@@ -321,6 +321,26 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "waitingGuest", ObjectOf(waiting));
         }
 
+        /// <summary>What a room looks like between its steps: a foundation, then bare brick walls on top of it.</summary>
+        private static Object[] BuildStages(SceneBuilder b, string name, Transform room)
+        {
+            Material concrete = Colour("Metal", 0.55f, 0.57f, 0.6f);
+            Material brick = Colour("Brick", 0.66f, 0.33f, 0.24f);
+            Transform foundation = b.Group(name + " foundation", room);
+            b.Box(name + " slab", foundation, Vector3.zero, new Vector3(3.9f, 0.05f, 3.9f), Colour("Floor", 0.78f, 0.72f, 0.62f));
+            b.Box(name + " footing west", foundation, new Vector3(-1.9f, 0f, 0f), new Vector3(0.16f, 0.3f, 3.9f), concrete);
+            b.Box(name + " footing east", foundation, new Vector3(1.9f, 0f, 0f), new Vector3(0.16f, 0.3f, 3.9f), concrete);
+            b.Box(name + " footing back", foundation, new Vector3(0f, 0f, 1.9f), new Vector3(3.7f, 0.3f, 0.16f), concrete);
+            b.Box(name + " brick pile", foundation, new Vector3(0.9f, 0.05f, 0.6f), new Vector3(0.9f, 0.4f, 0.5f), brick);
+
+            Transform walls = b.Group(name + " bare walls", room);
+            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(walls));
+            b.Box(name + " bare wall west", walls, new Vector3(-1.9f, 0.3f, 0f), new Vector3(0.1f, 2.2f, 3.9f), brick);
+            b.Box(name + " bare wall east", walls, new Vector3(1.9f, 0.3f, 0f), new Vector3(0.1f, 2.2f, 3.9f), brick);
+            b.Box(name + " bare wall back", walls, new Vector3(0f, 0.3f, 1.9f), new Vector3(3.7f, 2.2f, 0.1f), brick);
+            return new Object[] { ObjectOf(foundation), ObjectOf(walls) };
+        }
+
         /// <summary>A table with a glass case, west of the gate, where neighbours can reach it from the street.</summary>
         private static void BuildBreakfast(SceneBuilder b, Transform plot, HotelDirector director)
         {
@@ -419,12 +439,14 @@ namespace HotelJuragan.EditorTools
             b.Shape(name + " sleeper head", sleeper, PrimitiveType.Sphere, new Vector3(-0.9f, 0.86f, 1.4f), new Vector3(0.38f, 0.34f, 0.4f), Colour("Skin", 0.72f, 0.52f, 0.38f), false);
             Fan(b, finished, name + " fan", new Vector3(1.2f, 0.05f, 1.3f));
 
+            var stages = number == 1 ? new Object[0] : BuildStages(b, name, room);
             var view = SceneBuilder.Need<RoomView>(ObjectOf(room));
             b.Connect(view, "director", director);
             b.SetNumber(view, "roomNumber", number);
             b.Connect(view, "site", ObjectOf(site));
             b.Connect(view, "scaffolding", ObjectOf(scaffolding));
             b.Connect(view, "finished", ObjectOf(finished));
+            if (stages.Length > 0) b.Connect(view, "stages", stages);
             b.Connect(view, "oldMattress", oldMattress);
             b.Connect(view, "newMattress", newMattress);
             b.Connect(view, "mess", ObjectOf(mess));

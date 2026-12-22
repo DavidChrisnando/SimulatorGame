@@ -33,8 +33,12 @@ plot.later = Nanti dulu
 
 # Rooms
 room.name = Kamar {0}
-room.empty = Lahan kosong\nBiaya bangun: {0}
-room.empty_short = Lahan kosong\nBiaya bangun: {0} (kurang {1})
+room.empty = Biaya bangun: {0}
+room.empty_short = Biaya bangun: {0} (kurang {1})
+room.stage = Tahap {0} dari {1}: {2}
+stage.1 = fondasi
+stage.2 = dinding
+stage.3 = atap dan perabot
 room.building = Sedang Dibangun
 room.taken = Terisi
 room.taken_by = Terisi: {0}\nCheck-out sekitar {1}
@@ -69,8 +73,8 @@ goal.clean = Bersihkan Kamar {0} dari depan pintunya
 goal.stock = Stok seprai atau sabun menipis. Pesan lewat HP
 goal.save_mattress = Kumpulkan {0} buat kasur empuk di Kamar 1
 goal.mattress = Uangmu cukup! Ganti kasur Kamar 1
-goal.save_room2 = Kumpulkan {0} buat bangun Kamar 2
-goal.build_room2 = Uangmu cukup! Bangun Kamar 2
+goal.save_room2 = Kumpulkan {0} buat {1} Kamar 2
+goal.build_room2 = Uangmu cukup! Bangun {0} Kamar 2
 goal.keep_going = Layani tamu dan jaga kamar tetap bersih
 
 action.serve = Layani
@@ -259,7 +263,7 @@ invest.breakfast = Etalase sarapan: {0}
 invest.breakfast.why = {0} x {1} orang cari sarapan
 invest.canopy = Teras tunggu: {0}
 invest.canopy.why = {0} x {1} warga yang mau minum
-invest.room = Kamar 2: {0}
+invest.room = Kamar 2 sampai jadi: {0}
 invest.room.why = {0} x {1} tamu yang tidak kebagian
 invest.owned = sudah punya
 invest.note = Tambahan uang kalau kamu sudah\npunya ini selama {0} hari terakhir

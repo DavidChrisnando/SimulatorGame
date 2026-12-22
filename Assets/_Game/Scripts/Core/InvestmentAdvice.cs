@@ -61,7 +61,7 @@ namespace HotelJuragan.Core
                 new InvestmentAdvice
                 {
                     Investment = Investment.SecondRoom,
-                    Cost = values.SecondRoomCost,
+                    Cost = game.SecondRoomCostLeft,
                     IsOwned = game.Rooms[1].IsBuilt,
                     GainEach = game.AfterInstalment(values.RoomPrice) - suppliesPerStay,
                     Count = game.Missed.Count(missed => missed.reason == MissedReason.Full && missed.minute > since)

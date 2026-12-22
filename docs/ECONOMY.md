@@ -151,7 +151,9 @@ Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or de
 - Breakfast first is best on busy and ordinary streets. The mattress first is slightly better where few people want breakfast, but the difference is only about 1%.
 - The canopy comes before Kamar 2 on three streets. With many travellers, Kamar 2 comes first.
 - Kamar 2 as the very first purchase never wins, because saving Rp1.000.000 without anything else takes until day 18.
-- With the canopy, Kamar 2 comes about 3 days later, and there are still about 9 days between them. More visitors now also show why Kamar 2 is needed: almost every day in days 8 to 15 has a missed guest, where 3 to 4 of those 8 days had none.
+- With the canopy, Kamar 2 comes about 3 days later. More visitors now also show why Kamar 2 is needed: almost every day in days 8 to 15 has a missed guest, where 3 to 4 of those 8 days had none.
+
+**Kamar 2 in three paid steps,** still Rp1.000.000 in all: foundation Rp300.000, walls Rp350.000, roof and furniture Rp350.000. Each one leaves something on the plot, and the player can wait as long as they like in between. Guests come after the last one. Simulated on the ordinary street, in the best order, there is now something to buy on days 2, 8, 11, 13, 17 and 20. Before, it was days 2, 8 and 17. Paying in steps doesn't delay the finished room.
 
 ## Still to decide
 | Value | Needed by |

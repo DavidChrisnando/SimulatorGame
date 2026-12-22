@@ -17,7 +17,8 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Pak RT brings a pot of jasmine each time this much more has been paid in instalments.")]
         [Min(1)] public long landMilestone = 150000;
         public long firstRoomCost = 850000;
-        public long secondRoomCost = 1000000;
+        [Tooltip("Foundation, walls, then roof and furniture. Each step needs a name in Texts.txt and a look in the scene.")]
+        public long[] secondRoomStages = { 300000, 350000, 350000 };
         public long mattressCost = 350000;
         public long roomPrice = 75000;
         public long roomPriceWithMattress = 100000;
@@ -105,7 +106,7 @@ namespace HotelJuragan.Gameplay
                 InstalmentPercent = instalmentPercent,
                 LandMilestone = landMilestone,
                 FirstRoomCost = firstRoomCost,
-                SecondRoomCost = secondRoomCost,
+                SecondRoomStages = secondRoomStages,
                 MattressCost = mattressCost,
                 RoomPrice = roomPrice,
                 RoomPriceWithMattress = roomPriceWithMattress,

@@ -71,8 +71,11 @@ namespace HotelJuragan.Tests
             }
             else if (choice == Investment.SecondRoom)
             {
-                Assert.IsTrue(game.StartBuilding(game.Rooms[1]));
-                game.FinishBuilding(game.Rooms[1]);
+                while (!game.Rooms[1].IsBuilt)
+                {
+                    Assert.IsTrue(game.StartBuilding(game.Rooms[1]));
+                    game.FinishBuilding(game.Rooms[1]);
+                }
             }
             long before = game.Wallet.Balance;
             PlayUntilDay(game, 2 + Week);
