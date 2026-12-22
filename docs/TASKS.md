@@ -22,8 +22,8 @@ Instructions for T-11 to T-16 are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
 | T-03 | Install Unity 6000.3.31f1, clone the repository and open HotelMain without errors (SETUP.md, steps 1 and 2) | Open | T-06 |
-| T-11 | Colour palette and mood board for the rundown penginapan | Open | |
-| T-12 | First dialogue for the receptionist and the first guest | Open | |
+| T-11 | Colour palette and mood board for the modern, half-finished hotel | Review | |
+| T-12 | First dialogue for the receptionist and the first guest | Doing | |
 | T-15 | Phone screen sketches for money, booking and cleaning | Open | T-11 for colours |
 | T-16 | One simple low-poly guest in Blender, tested in Unity before any more are made | Open | T-11 for colours |
 

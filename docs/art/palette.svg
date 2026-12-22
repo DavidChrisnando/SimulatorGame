@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Inter, Arial, sans-serif" fill="#2B2F36">
+<title>Hotel Juragan palette: ten hotel colours and three interface colours</title>
+<rect width="1600" height="1000" fill="#FFFFFF"/>
+<text x="50" y="78" font-size="44" font-weight="700">Hotel Juragan: Mewah Merakyat</text>
+<rect x="50" y="120" width="284" height="180" rx="14" fill="#F7F5F0" stroke="#C9CBCF" stroke-width="2"/>
+<text x="50" y="336" font-size="25" font-weight="700">Putih Hotel</text><text x="50" y="366" font-size="22">#F7F5F0</text>
+<rect x="354" y="120" width="284" height="180" rx="14" fill="#D9DBDD" stroke="#C9CBCF" stroke-width="2"/>
+<text x="354" y="336" font-size="25" font-weight="700">Abu Marmer</text><text x="354" y="366" font-size="22">#D9DBDD</text>
+<rect x="658" y="120" width="284" height="180" rx="14" fill="#B98553" stroke="#C9CBCF" stroke-width="2"/>
+<text x="658" y="336" font-size="25" font-weight="700">Kayu Madu</text><text x="658" y="366" font-size="22">#B98553</text>
+<rect x="962" y="120" width="284" height="180" rx="14" fill="#D4A24C" stroke="#C9CBCF" stroke-width="2"/>
+<text x="962" y="336" font-size="25" font-weight="700">Emas Hangat</text><text x="962" y="366" font-size="22">#D4A24C</text>
+<rect x="1266" y="120" width="284" height="180" rx="14" fill="#17324D" stroke="#C9CBCF" stroke-width="2"/>
+<text x="1266" y="336" font-size="25" font-weight="700">Biru Malam</text><text x="1266" y="366" font-size="22">#17324D</text>
+<rect x="50" y="405" width="284" height="180" rx="14" fill="#7FB4CF" stroke="#C9CBCF" stroke-width="2"/>
+<text x="50" y="621" font-size="25" font-weight="700">Kaca Langit</text><text x="50" y="651" font-size="22">#7FB4CF</text>
+<rect x="354" y="405" width="284" height="180" rx="14" fill="#4E8B63" stroke="#C9CBCF" stroke-width="2"/>
+<text x="354" y="621" font-size="25" font-weight="700">Hijau Daun</text><text x="354" y="651" font-size="22">#4E8B63</text>
+<rect x="658" y="405" width="284" height="180" rx="14" fill="#F2705B" stroke="#C9CBCF" stroke-width="2"/>
+<text x="658" y="621" font-size="25" font-weight="700">Koral Juragan</text><text x="658" y="651" font-size="22">#F2705B</text>
+<rect x="962" y="405" width="284" height="180" rx="14" fill="#FFE2A8" stroke="#C9CBCF" stroke-width="2"/>
+<text x="962" y="621" font-size="25" font-weight="700">Lampu Hangat</text><text x="962" y="651" font-size="22">#FFE2A8</text>
+<rect x="1266" y="405" width="284" height="180" rx="14" fill="#A8A39A" stroke="#C9CBCF" stroke-width="2"/>
+<text x="1266" y="621" font-size="25" font-weight="700">Beton Proyek</text><text x="1266" y="651" font-size="22">#A8A39A</text>
+<text x="50" y="733" font-size="44" font-weight="700">Interface</text>
+<rect x="50" y="760" width="487" height="130" rx="14" fill="#F7F5F0" stroke="#C9CBCF" stroke-width="2"/>
+<text x="50" y="926" font-size="25" font-weight="700">Background</text><text x="50" y="956" font-size="22">#F7F5F0</text>
+<rect x="557" y="760" width="487" height="130" rx="14" fill="#2B2F36" stroke="#C9CBCF" stroke-width="2"/>
+<text x="557" y="926" font-size="25" font-weight="700">Text</text><text x="557" y="956" font-size="22">#2B2F36</text>
+<rect x="1064" y="760" width="487" height="130" rx="14" fill="#F2705B" stroke="#C9CBCF" stroke-width="2"/>
+<text x="1064" y="926" font-size="25" font-weight="700">Buttons</text><text x="1064" y="956" font-size="22">#F2705B</text>
+</svg>
