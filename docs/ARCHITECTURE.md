@@ -88,4 +88,24 @@ Walking, camera angle and zoom are in `Data/WalkAndCameraConfig`. You can change
 ## Performance
 Targets: a stable 30 FPS on affordable Android phones and 60 FPS on capable ones. These count only when measured on a real phone.
 
+**Reviewed in the code on 22 December 2026, not measured on a phone.** Android already uses the Mobile quality level: 80% render scale, one light with one shadow cascade, and no depth or opaque texture. The rules need under 1 KB of memory per frame. Without a frame-rate setting, Unity runs Android games at 30 FPS.
+
+**The save grows by about 1.3 KB per game day,** because it keeps every transaction and stay. Simulated with an attentive player:
+| Game day | Save size |
+|---|---|
+| 30 | 40 KB |
+| 365 | 0.5 MB |
+| 1,000 | 1.3 MB |
+| 1,400 | 1.9 MB |
+
+It is written about 24 times per game day. If a phone stutters when saving, add up transactions older than about 60 days into one total per kind, and keep counts for stays that are removed.
+
+**Only a phone can answer:**
+- FPS with shadows and two guests, and whether 60 is possible (`Application.targetFrameRate`)
+- Heat and battery after 20 minutes
+- A stutter when saving, with an old save, and when the walkable area is rebuilt after building
+- Loading time and memory
+- Text size, drag feeling and the safe area
+- Whether the game is saved when Android closes it in the background
+
 Use few real-time shadows, baked lighting where it helps, shared materials, reused objects for repeated spawns, and little physics. ART_STYLE.md has the budgets for models and textures.

@@ -22,11 +22,12 @@ namespace HotelJuragan.Gameplay
             try
             {
                 // The old save stays complete until the new one is, in case the phone switches off halfway.
-                File.WriteAllText(TemporaryPath, JsonUtility.ToJson(save, true));
+                File.WriteAllText(TemporaryPath, JsonUtility.ToJson(save));
                 if (File.Exists(MainPath))
                 {
-                    File.Copy(MainPath, BackupPath, true);
-                    File.Delete(MainPath);
+                    // Renaming is much quicker than copying, because after months of play the save is large.
+                    File.Delete(BackupPath);
+                    File.Move(MainPath, BackupPath);
                 }
                 File.Move(TemporaryPath, MainPath);
             }

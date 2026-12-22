@@ -8,6 +8,7 @@ using HotelJuragan.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace HotelJuragan.Tests
 {
@@ -346,6 +347,28 @@ namespace HotelJuragan.Tests
                 return game.Rooms[0].State == RoomState.Dirty;
             }, 120f, "the room to be used");
         }
+
+        [UnityTest]
+        public IEnumerator ThePhoneTurnsThePagesOfTheHistory()
+        {
+            yield return Load();
+            for (int i = 1; i <= 7; i++) game.AddTestMoney(i);
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.Tap(0);
+            Assert.AreEqual("+Rp7", ValueInRow(1));
+            Assert.AreEqual("+Rp3", ValueInRow(5));
+            Assert.IsNull(GameObject.Find("Phone newer"));
+            GameObject.Find("Phone older").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual("+Rp2", ValueInRow(1));
+            Assert.IsNull(GameObject.Find("Phone row 4"), "Seven times test money and the first balance are eight rows.");
+            Assert.IsNull(GameObject.Find("Phone older"));
+            phone.Back();
+            phone.Close();
+            Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        private static string ValueInRow(int row) => GameObject.Find($"Phone row {row} value").GetComponent<Text>().text;
 
         [UnityTest]
         public IEnumerator MainBaruReplacesTheOldSaveStraightAway()

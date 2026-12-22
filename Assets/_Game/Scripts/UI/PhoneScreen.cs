@@ -46,7 +46,10 @@ namespace HotelJuragan.UI
         [Tooltip("The business level and its next target, at the bottom of the first page.")]
         [SerializeField] private Button levelButton;
 
+        // Only the rows on the screen. Long lists have rowCount rows in all, and are never built completely.
         private readonly List<Row> rows = new List<Row>();
+        private int rowCount;
+        private Text phoneButtonWords;
         private HotelGame game;
         private GameTexts texts;
         private InputAction phoneKey;
@@ -83,6 +86,7 @@ namespace HotelJuragan.UI
             game = director.Game;
             texts = director.Texts;
             game.GuestPaid += OfferReceipt;
+            phoneButtonWords = WordsOn(phoneButton);
 
             phoneButton.onClick.AddListener(PressPhoneButton);
             closeButton.onClick.AddListener(Close);
@@ -120,7 +124,7 @@ namespace HotelJuragan.UI
         {
             bool offersReceipt = Time.time < offerReceiptUntil;
             phoneButton.gameObject.SetActive(owner.ControlsEnabled && game.IsOpen);
-            WordsOn(phoneButton).text = texts.Get(offersReceipt ? "phone.see_receipt" : "phone.button");
+            phoneButtonWords.text = texts.Get(offersReceipt ? "phone.see_receipt" : "phone.button");
 
             if (IsOpen && backKey.WasPressedThisFrame()) Back();
             else if (IsOpen && phoneKey.WasPressedThisFrame()) Close();
@@ -161,8 +165,7 @@ namespace HotelJuragan.UI
         /// <summary>Taps one of the rows, counted from 0 at the top.</summary>
         public void Tap(int index)
         {
-            int position = firstRow + index;
-            if (IsOpen && page != Page.Receipt && position < rows.Count) rows[position].Tapped?.Invoke();
+            if (IsOpen && page != Page.Receipt && index < rows.Count) rows[index].Tapped?.Invoke();
         }
 
         private void Turn(int by) => ShowRows(page, firstRow + by);
@@ -174,6 +177,7 @@ namespace HotelJuragan.UI
             page = newPage;
             firstRow = first;
             rows.Clear();
+            rowCount = 0;
             if (page == Page.History) AddHistory();
             else if (page == Page.Reviews) AddReviews();
             else if (page == Page.Missed) AddMissed();
@@ -189,15 +193,22 @@ namespace HotelJuragan.UI
             receiptValues.text = "";
             for (int i = 0; i < rowButtons.Length; i++)
             {
-                int position = firstRow + i;
-                rowButtons[i].gameObject.SetActive(position < rows.Count);
-                if (position >= rows.Count) continue;
-                WordsOn(rowButtons[i]).text = rows[position].Words;
-                rowValues[i].text = rows[position].Value;
-                rowButtons[i].interactable = rows[position].Tapped != null;
+                rowButtons[i].gameObject.SetActive(i < rows.Count);
+                if (i >= rows.Count) continue;
+                WordsOn(rowButtons[i]).text = rows[i].Words;
+                rowValues[i].text = rows[i].Value;
+                rowButtons[i].interactable = rows[i].Tapped != null;
             }
             newerButton.gameObject.SetActive(firstRow > 0);
-            olderButton.gameObject.SetActive(firstRow + rowButtons.Length < rows.Count);
+            olderButton.gameObject.SetActive(firstRow + rowButtons.Length < rowCount);
+        }
+
+        /// <summary>The part of a long list that fits on this page. The newest item, at the end of the list, comes first.</summary>
+        private IEnumerable<T> OnThisPage<T>(IReadOnlyList<T> all)
+        {
+            rowCount = all.Count;
+            int end = Math.Min(rowCount, firstRow + rowButtons.Length);
+            for (int i = firstRow; i < end; i++) yield return all[rowCount - 1 - i];
         }
 
         private static string TitleOf(Page page)
@@ -316,7 +327,7 @@ namespace HotelJuragan.UI
 
         private void AddMissed()
         {
-            foreach (MissedGuest guest in game.Missed.Reverse())
+            foreach (MissedGuest guest in OnThisPage(game.Missed))
             {
                 string reason = texts.Get("missed.reason." + ((int)guest.reason + 1));
                 rows.Add(new Row
@@ -346,7 +357,7 @@ namespace HotelJuragan.UI
 
         private void AddHistory()
         {
-            foreach (Transaction item in game.Wallet.Transactions.Reverse())
+            foreach (Transaction item in OnThisPage(game.Wallet.Transactions))
             {
                 Stay stay = StayOf(item.stayNumber);
                 string what = texts.Get(NameOf(item.kind), item.roomNumber);
@@ -381,7 +392,7 @@ namespace HotelJuragan.UI
 
         private void AddReviews()
         {
-            foreach (Stay stay in game.Stays.Where(stay => stay.stars > 0).Reverse())
+            foreach (Stay stay in OnThisPage(game.Stays.Where(stay => stay.stars > 0).ToList()))
             {
                 rows.Add(new Row
                 {
