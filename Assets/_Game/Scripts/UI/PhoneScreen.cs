@@ -10,13 +10,12 @@ using UnityEngine.UI;
 namespace HotelJuragan.UI
 {
     /// <summary>
-    /// The owner's phone (HP): today's numbers, the history of all money with receipts, reviews, missed guests,
-    /// a comparison of what to buy first, and ordering sheets, soap and paper. Ordering is the only thing here that costs money. The clock stands still while it is open.
+    /// The owner's phone (HP). Its first screen is upright and has a picture for each app: the history of all money with
+    /// receipts, reviews, missed guests, advice, the level, skills, the hotel's name, ordering supplies and the bank.
+    /// An open app turns the phone sideways, so its lines have room. The clock stands still while the phone is open.
     /// </summary>
     public sealed class PhoneScreen : MonoBehaviour
     {
-        private enum Page { Home, History, Reviews, Missed, Investments, Stock, Level, Receipt, Skills }
-
         private sealed class Row
         {
             public string Words;
@@ -25,14 +24,29 @@ namespace HotelJuragan.UI
         }
 
         private const float ReceiptOfferSeconds = 6f;
+        private static readonly Color LockedColour = new Color(0.45f, 0.45f, 0.45f);
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerController owner;
         [SerializeField] private GameObject panel;
         [Tooltip("The HP button on the main screen. Just after a payment it offers the receipt.")]
         [SerializeField] private Button phoneButton;
+        [SerializeField] private HotelNameScreen nameScreen;
 
-        [Header("Inside the phone")]
+        [Header("The first screen")]
+        [SerializeField] private GameObject homePanel;
+        [SerializeField] private Text homeClock;
+        [Tooltip("The day, or what the owner is working on.")]
+        [SerializeField] private Text homeLine;
+        [Tooltip("In the order of PhonePage.")]
+        [SerializeField] private Button[] appButtons;
+        [SerializeField] private Text[] appNames;
+        [Tooltip("The red mark on the shop when something is nearly gone.")]
+        [SerializeField] private GameObject stockBadge;
+        [SerializeField] private Button homeCloseButton;
+
+        [Header("Inside an app")]
+        [SerializeField] private AppIcon appIcon;
         [SerializeField] private Text title;
         [SerializeField] private Text clockText;
         [SerializeField] private Button closeButton;
@@ -43,32 +57,32 @@ namespace HotelJuragan.UI
         [SerializeField] private Button backButton;
         [SerializeField] private Button newerButton;
         [SerializeField] private Button olderButton;
-        [Tooltip("The business level and its next target, at the bottom of the first page.")]
-        [SerializeField] private Button levelButton;
 
         // Only the rows on the screen. Long lists have rowCount rows in all, and are never built completely.
         private readonly List<Row> rows = new List<Row>();
         private int rowCount;
         private Text phoneButtonWords;
+        private AppIcon[] appIcons;
         private HotelGame game;
         private GameTexts texts;
         private InputAction phoneKey;
         private InputAction backKey;
-        private Page page;
-        private Page pageBeforeReceipt;
+        private PhonePage page;
+        private PhonePage pageBeforeReceipt;
         private int firstRow;
         private int chosenOrder = -1;
         private Worker shownWorker;
         private int shownSeconds = -1;
         private float offerReceiptUntil;
 
-        public bool IsOpen => panel.activeSelf;
+        public bool IsOpen => panel.activeSelf || homePanel.activeSelf;
 
         private void Awake()
         {
             phoneKey = new InputAction("Phone", InputActionType.Button, "<Keyboard>/h");
             backKey = new InputAction("Back", InputActionType.Button, "<Keyboard>/escape"); // Also Android's back button.
             panel.SetActive(false);
+            homePanel.SetActive(false);
         }
 
         private void OnEnable()
@@ -89,10 +103,20 @@ namespace HotelJuragan.UI
             texts = director.Texts;
             game.GuestPaid += OfferReceipt;
             phoneButtonWords = WordsOn(phoneButton);
+            appIcons = appButtons.Select(button => button.GetComponent<AppIcon>()).ToArray();
 
             phoneButton.onClick.AddListener(PressPhoneButton);
             closeButton.onClick.AddListener(Close);
-            backButton.onClick.AddListener(PressLowerLeft);
+            homeCloseButton.onClick.AddListener(Close);
+            WordsOn(homeCloseButton).text = texts.Get("phone.close");
+            WordsOn(backButton).text = texts.Get("phone.back");
+            for (int i = 0; i < appButtons.Length; i++)
+            {
+                var app = (PhonePage)i;
+                appButtons[i].onClick.AddListener(() => OpenApp(app));
+                appNames[i].text = texts.Get("phone.app." + (i + 1));
+            }
+            backButton.onClick.AddListener(Back);
             newerButton.onClick.AddListener(() => Turn(-rowButtons.Length));
             olderButton.onClick.AddListener(() => Turn(rowButtons.Length));
             for (int i = 0; i < rowButtons.Length; i++)
@@ -104,9 +128,6 @@ namespace HotelJuragan.UI
                 words.resizeTextForBestFit = true; // Long reviews get smaller letters.
                 words.resizeTextMaxSize = words.fontSize;
             }
-            levelButton.onClick.AddListener(OpenLevel);
-            WordsOn(levelButton).resizeTextForBestFit = true;
-            WordsOn(levelButton).resizeTextMaxSize = WordsOn(levelButton).fontSize;
             WordsOn(closeButton).text = texts.Get("phone.close");
             WordsOn(newerButton).text = texts.Get("phone.newer");
             WordsOn(olderButton).text = texts.Get("phone.older");
@@ -140,25 +161,31 @@ namespace HotelJuragan.UI
             if (seconds == shownSeconds) return;
             bool hasEnded = seconds < 0;
             shownSeconds = seconds;
-            if (!hasEnded && game.IsOwnerCooking) clockText.text = texts.Get("phone.cooking", seconds);
-            else if (!hasEnded && game.IsOwnerWashing) clockText.text = texts.Get("phone.washing", seconds);
-            else if (!hasEnded && game.IsOwnerRepairing) clockText.text = texts.Get("phone.repairing", game.OwnerRoom.Number, seconds, texts.Cooling(game.OwnerRoom));
-            else if (!hasEnded) clockText.text = texts.Get("phone.working", game.OwnerRoom.Number, seconds);
-            else if (page != Page.Receipt) ShowRows(page, firstRow); // The clock went on, so some numbers may be old.
+            if (!hasEnded) (page == PhonePage.Home ? homeLine : clockText).text = WorkInWords(seconds);
+            else if (page != PhonePage.Receipt) ShowRows(page, firstRow); // The clock went on, so some numbers may be old.
             else clockText.text = texts.DayAndTime(game.Clock.Minute);
         }
 
-        /// <summary>On the first page there is nothing to go back to, so this button opens the skills there.</summary>
-        private void PressLowerLeft()
+        private string WorkInWords(int seconds)
         {
-            if (page == Page.Home) OpenSkills();
-            else Back();
+            if (game.IsOwnerCooking) return texts.Get("phone.cooking", seconds);
+            if (game.IsOwnerWashing) return texts.Get("phone.washing", seconds);
+            if (game.IsOwnerRepairing) return texts.Get("phone.repairing", game.OwnerRoom.Number, seconds, texts.Cooling(game.OwnerRoom));
+            return texts.Get("phone.working", game.OwnerRoom.Number, seconds);
         }
 
-        public void OpenSkills()
+        /// <summary>Opens one of the apps on the first screen.</summary>
+        public void OpenApp(PhonePage app)
         {
+            if (app == PhonePage.HotelName)
+            {
+                Close();
+                nameScreen.Open();
+                return;
+            }
             shownWorker = Worker.Owner;
-            ShowRows(Page.Skills, 0);
+            chosenOrder = -1;
+            ShowRows(app, 0);
         }
 
         private void OfferReceipt(long amount) => offerReceiptUntil = Time.time + ReceiptOfferSeconds;
@@ -172,7 +199,6 @@ namespace HotelJuragan.UI
 
         public void Open()
         {
-            panel.SetActive(true);
             owner.SetBlocked(this, true, true);
             ShowHome();
         }
@@ -180,51 +206,73 @@ namespace HotelJuragan.UI
         public void Close()
         {
             panel.SetActive(false);
+            homePanel.SetActive(false);
             owner.SetBlocked(this, false);
         }
 
         /// <summary>Goes back one page. From the first page it closes the phone.</summary>
         public void Back()
         {
-            if (page == Page.Home) Close();
-            else if (page != Page.Receipt) ShowHome();
-            else ShowRows(pageBeforeReceipt, pageBeforeReceipt == Page.Home ? 0 : firstRow);
+            if (page == PhonePage.Home) Close();
+            else if (page != PhonePage.Receipt) ShowHome();
+            else ShowRows(pageBeforeReceipt, pageBeforeReceipt == PhonePage.Home ? 0 : firstRow);
         }
 
         /// <summary>Taps one of the rows, counted from 0 at the top.</summary>
         public void Tap(int index)
         {
-            if (IsOpen && page != Page.Receipt && index < rows.Count) rows[index].Tapped?.Invoke();
+            if (IsOpen && page != PhonePage.Receipt && page != PhonePage.Home && index < rows.Count) rows[index].Tapped?.Invoke();
         }
 
         private void Turn(int by) => ShowRows(page, firstRow + by);
 
-        private void ShowHome() => ShowRows(Page.Home, 0);
-
-        private void ShowRows(Page newPage, int first)
+        private void ShowHome()
         {
+            page = PhonePage.Home;
+            ShowPanel();
+            homeClock.text = GameClock.FormatTime(game.Clock.Minute);
+            homeLine.text = texts.Get("phone.day", texts.DayName(game.Clock.Day), game.Clock.Day);
+            stockBadge.SetActive(game.IsStockLow);
+            appIcons[(int)PhonePage.Stock].color = game.UsesStock ? Color.white : LockedColour;
+            appIcons[(int)PhonePage.Bank].color = game.HasBank ? Color.white : LockedColour;
+            shownSeconds = -1; // The next frame shows the work again, if there is any.
+        }
+
+        /// <summary>Upright for the first screen, and sideways for an app.</summary>
+        private void ShowPanel()
+        {
+            homePanel.SetActive(page == PhonePage.Home);
+            panel.SetActive(page != PhonePage.Home);
+        }
+
+        private void ShowRows(PhonePage newPage, int first)
+        {
+            if (newPage == PhonePage.Home)
+            {
+                ShowHome();
+                return;
+            }
             page = newPage;
+            ShowPanel();
+            appIcon.Show(page);
             firstRow = first;
             rows.Clear();
             rowCount = 0;
-            if (page == Page.History) AddHistory();
-            else if (page == Page.Reviews) AddReviews();
-            else if (page == Page.Missed) AddMissed();
-            else if (page == Page.Investments) AddInvestments();
-            else if (page == Page.Stock) AddStock();
-            else if (page == Page.Level) AddLevel();
-            else if (page == Page.Skills) AddSkills();
-            else AddHome();
+            if (page == PhonePage.History) AddHistory();
+            else if (page == PhonePage.Reviews) AddReviews();
+            else if (page == PhonePage.Missed) AddMissed();
+            else if (page == PhonePage.Investments) AddInvestments();
+            else if (page == PhonePage.Stock) AddStock();
+            else if (page == PhonePage.Level) AddLevel();
+            else if (page == PhonePage.Skills) AddSkills();
+            else if (page == PhonePage.Bank) AddBank();
 
             title.text = texts.Get(TitleOf(page));
-            clockText.text = page == Page.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty, game.Laundry.InMachine)
-                : page == Page.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
-                : page == Page.Skills ? texts.Get("worker." + ((int)shownWorker + 1))
+            clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty, game.Laundry.InMachine)
+                : page == PhonePage.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
+                : page == PhonePage.Skills ? texts.Get("worker." + ((int)shownWorker + 1))
                 : texts.DayAndTime(game.Clock.Minute);
-            shownSeconds = -1; // The next frame shows the work again, if there is any.
-            WordsOn(backButton).text = texts.Get(page == Page.Home ? "phone.skills" : "phone.back");
-            levelButton.gameObject.SetActive(page == Page.Home);
-            if (page == Page.Home) WordsOn(levelButton).text = LevelInShort();
+            shownSeconds = -1;
             receiptWords.text = rows.Count == 0 ? texts.Get("phone.empty") : "";
             receiptValues.text = "";
             for (int i = 0; i < rowButtons.Length; i++)
@@ -247,68 +295,25 @@ namespace HotelJuragan.UI
             for (int i = firstRow; i < end; i++) yield return all[rowCount - 1 - i];
         }
 
-        private static string TitleOf(Page page)
+        private static string TitleOf(PhonePage page)
         {
             switch (page)
             {
-                case Page.History: return "phone.history";
-                case Page.Reviews: return "phone.reviews";
-                case Page.Missed: return "phone.missed";
-                case Page.Level: return "phone.level";
-                case Page.Skills: return "phone.skills";
-                case Page.Investments: return "phone.investments";
-                case Page.Stock: return "stock.title";
+                case PhonePage.History: return "phone.history";
+                case PhonePage.Reviews: return "phone.reviews";
+                case PhonePage.Missed: return "phone.missed";
+                case PhonePage.Level: return "phone.level";
+                case PhonePage.Skills: return "phone.skills";
+                case PhonePage.Investments: return "phone.investments";
+                case PhonePage.Stock: return "stock.title";
+                case PhonePage.Bank: return "bank.title";
                 default: return "phone.title";
             }
         }
 
-        private void AddHome()
-        {
-            DaySummary today = game.SummaryOf(game.Clock.Day);
-            rows.Add(new Row
-            {
-                Words = texts.Get("phone.history_row", today.GuestsPaid),
-                Value = Signed(today.MoneyChange),
-                Tapped = () => ShowRows(Page.History, 0)
-            });
-            rows.Add(new Row
-            {
-                Words = texts.Get("phone.reviews_row", game.ReviewCount),
-                Value = game.ReviewCount == 0 ? texts.Get("rating.new") : texts.Get("rating", GameTexts.OneDecimal(game.Rating)),
-                Tapped = () => ShowRows(Page.Reviews, 0)
-            });
-            long weekAgo = game.Clock.Minute - InvestmentAdvice.Days * GameClock.MinutesPerDay;
-            rows.Add(new Row
-            {
-                Words = texts.Get("phone.missed_row", InvestmentAdvice.Days),
-                Value = game.Missed.Count(guest => guest.minute > weekAgo).ToString(),
-                Tapped = () => ShowRows(Page.Missed, 0)
-            });
-            rows.Add(new Row { Words = texts.Get("phone.investments_row"), Tapped = () => ShowRows(Page.Investments, 0) });
-            if (!game.UsesStock) return;
-            rows.Add(new Row
-            {
-                Words = texts.Get("phone.stock_row"),
-                Value = texts.Get("stock.amounts", game.Stock.AmountOf(StockItem.Sheet), game.Stock.AmountOf(StockItem.Soap)),
-                Tapped = OpenStock
-            });
-        }
-
-        private string LevelInShort()
-        {
-            string now = texts.Get("level.now", game.Level, texts.Get("level.name." + game.Level));
-            if (game.Level >= LevelGoal.LastLevel) return now;
-            return now + "\n" + string.Join(", ", game.GoalsFor(game.Level + 1).Select(goal => ShortNameOf(goal) + " " + CountOf(goal)));
-        }
-
         private string NameOf(LevelGoal goal) => texts.Get("level.goal." + goal.Kind.ToString().ToLowerInvariant());
 
-        private string ShortNameOf(LevelGoal goal) => texts.Get("level.short." + goal.Kind.ToString().ToLowerInvariant());
-
         private static string CountOf(LevelGoal goal) => Math.Min(goal.Done, goal.Needed) + "/" + goal.Needed;
-
-        /// <summary>Opens the page with the next level, what it needs and what it brings.</summary>
-        public void OpenLevel() => ShowRows(Page.Level, 0);
 
         private void AddLevel()
         {
@@ -348,7 +353,7 @@ namespace HotelJuragan.UI
                 Tapped = () =>
                 {
                     shownWorker = other;
-                    ShowRows(Page.Skills, 0);
+                    ShowRows(PhonePage.Skills, 0);
                 }
             });
         }
@@ -360,15 +365,14 @@ namespace HotelJuragan.UI
                 game.SecondsAtLevel(job, level + 1));
         }
 
-        private void OpenStock()
-        {
-            chosenOrder = -1;
-            ShowRows(Page.Stock, 0);
-        }
-
         /// <summary>One row for each item and supplier, and one for a bigger storage. The first tap chooses, and the second one pays.</summary>
         private void AddStock()
         {
+            if (!game.UsesStock)
+            {
+                rows.Add(new Row { Words = texts.Get("stock.locked") });
+                return;
+            }
             var offers = new List<Row>();
             foreach (StockItem item in Enum.GetValues(typeof(StockItem)))
             {
@@ -411,7 +415,35 @@ namespace HotelJuragan.UI
                 {
                     if (chosen) buy();
                     chosenOrder = chosen ? -1 : position;
-                    ShowRows(Page.Stock, firstRow);
+                    ShowRows(PhonePage.Stock, firstRow);
+                }
+            };
+        }
+
+        private void AddBank()
+        {
+            if (!game.HasBank)
+            {
+                rows.Add(new Row { Words = texts.Get("bank.locked", LevelGoal.BankLevel) });
+                return;
+            }
+            rows.Add(new Row { Words = texts.Get("bank.savings", Rupiah.Format(game.MostSavings)), Value = Rupiah.Format(game.Savings) });
+            rows.Add(new Row { Words = texts.Get("bank.interest", game.InterestPercent), Value = "+" + Rupiah.Format(game.NextInterest) });
+            rows.Add(BankRow("bank.deposit", "-" + Rupiah.Format(game.SavingsStep), game.CanDeposit, () => game.Deposit()));
+            rows.Add(BankRow("bank.withdraw", "+" + Rupiah.Format(Math.Min(game.SavingsStep, game.Savings)), game.CanWithdraw, () => game.Withdraw(false)));
+            rows.Add(BankRow("bank.withdraw_all", "+" + Rupiah.Format(game.Savings), game.CanWithdraw, () => game.Withdraw(true)));
+        }
+
+        private Row BankRow(string words, string value, bool canTap, Action move)
+        {
+            return new Row
+            {
+                Words = texts.Get(words),
+                Value = value,
+                Tapped = !canTap ? (Action)null : () =>
+                {
+                    move();
+                    ShowRows(PhonePage.Bank, 0);
                 }
             };
         }
@@ -486,6 +518,9 @@ namespace HotelJuragan.UI
                 case TransactionKind.DrinkCost: return "history.drink_cost";
                 case TransactionKind.Supplies: return "history.supplies";
                 case TransactionKind.Storage: return "history.storage";
+                case TransactionKind.BankDeposit: return "history.bank_deposit";
+                case TransactionKind.BankWithdrawal: return "history.bank_withdrawal";
+                case TransactionKind.BankInterest: return "history.bank_interest";
                 case TransactionKind.Fan: return "history.fan";
                 case TransactionKind.Ac: return "history.ac";
                 case TransactionKind.Technician: return "history.technician";
@@ -519,8 +554,9 @@ namespace HotelJuragan.UI
         private void ShowReceipt(Stay stay)
         {
             pageBeforeReceipt = page;
-            page = Page.Receipt;
-            levelButton.gameObject.SetActive(false);
+            page = PhonePage.Receipt;
+            ShowPanel();
+            appIcon.Show(PhonePage.History);
             title.text = texts.Get("receipt.title", stay.ReceiptNumber);
             foreach (Button button in rowButtons) button.gameObject.SetActive(false);
             newerButton.gameObject.SetActive(false);

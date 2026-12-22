@@ -74,6 +74,14 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Gives each new game its own kind of street, so the best first investment differs.")]
         public bool streetsDiffer = true;
 
+        [Header("Bank")]
+        [Tooltip("One tap in the bank app puts in or takes out this much.")]
+        [Min(1)] public long savingsStep = 100000;
+        [Tooltip("The most the bank takes. It keeps saving from earning more than the hotel.")]
+        [Min(0)] public long mostSavings = 2000000;
+        [Tooltip("For each whole day in the bank, in percent.")]
+        [Min(0)] public int interestPercent = 1;
+
         [Header("Storage, suppliers and laundry")]
         [Tooltip("Cleaning needs nothing until this many guests have paid.")]
         [Min(0)] public int staysBeforeStock = 2;
@@ -223,6 +231,9 @@ namespace HotelJuragan.Gameplay
                 SheetsPerWash = sheetsPerWash,
                 MachineMinutes = machineMinutes,
                 StarterFood = starterFood,
+                SavingsStep = savingsStep,
+                MostSavings = mostSavings,
+                InterestPercent = interestPercent,
                 Suppliers = suppliers,
                 ReviewsInRating = reviewsInRating,
                 ReviewsBeforeRatingCounts = reviewsBeforeRatingCounts,

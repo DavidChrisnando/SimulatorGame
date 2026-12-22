@@ -14,6 +14,9 @@ namespace HotelJuragan.Core
         /// <summary>The highest level in this version of the game.</summary>
         public const int LastLevel = 4;
 
+        /// <summary>From this level the player has a bank account.</summary>
+        public const int BankLevel = 3;
+
         /// <summary>From this level the player may hire Sari.</summary>
         public const int CleanerLevel = 4;
 

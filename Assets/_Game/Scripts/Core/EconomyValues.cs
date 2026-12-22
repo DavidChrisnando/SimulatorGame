@@ -88,6 +88,11 @@ namespace HotelJuragan.Core
         public int MachineMinutes;
         /// <summary>Ingredients that come with the breakfast display.</summary>
         public int StarterFood;
+
+        // The bank
+        public long SavingsStep;
+        public long MostSavings;
+        public int InterestPercent;
         public SupplierValues[] Suppliers;
 
         // Sari, who may clean the rooms from level 4.

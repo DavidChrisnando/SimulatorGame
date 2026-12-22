@@ -117,6 +117,14 @@ Claude's proposals after David's feedback of 23 December. From the second guest 
 - **The player can't get stuck:** without a clean sheet or soap the room can still be cleaned, but it takes 1.5 times as long and the next review loses a star.
 - Later: sheets that wear out, prices that change and a supplier who gets cheaper with trust. Not built.
 
+## Bank account
+Opens at level 3, in the phone. Claude's proposal, not tested by David yet.
+- One tap moves Rp100.000 in or out. The bank takes at most Rp2.000.000.
+- At midnight it pays 1% on the money that stayed there the whole day, so at most Rp20.000. Money that was taken out during the day earns nothing for that day.
+- The choice: save up for the next room and earn a little, or spend now and earn more. The limit keeps saving weaker than a good investment.
+- Moving money isn't profit or cost. Interest is income in the wrap-up of the day.
+- **E-wallet, not built:** QRIS would bring guests who only pay by phone, for a fee of about 1% and with the money arriving the next morning. Without such a benefit and cost it would only add a tap.
+
 Bu Sri also sells toilet paper: 2 rolls for Rp8.000.
 
 ## Version 0.2: the shared toilet

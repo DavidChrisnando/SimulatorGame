@@ -381,6 +381,7 @@ namespace HotelJuragan.Core
             if (Clock.MinuteOfDay != 0) return;
             bool wasSkipping = IsSkipping;
             IsSkipping = false;
+            PayInterest();
             DayEnded?.Invoke(SummaryOf(Clock.Day - 1), wasSkipping);
             Done();
         }

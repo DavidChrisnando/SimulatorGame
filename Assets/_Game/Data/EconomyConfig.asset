@@ -56,6 +56,9 @@ MonoBehaviour:
   eventVisitors: 2
   eventDrinkers: 12
   streetsDiffer: 1
+  savingsStep: 100000
+  mostSavings: 2000000
+  interestPercent: 1
   staysBeforeStock: 2
   startingStock: 4
   smallStorage: 15

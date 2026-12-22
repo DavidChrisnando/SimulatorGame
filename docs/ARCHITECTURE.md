@@ -63,6 +63,8 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Storage, suppliers and deliveries | `Core/Stock.cs`, with the rules in `Core/HotelGame.Storage.cs`. A new item needs a `StockItem`, a price in `SupplierValues` and `stock.item.N` in Texts.txt |
 | Laundry | `Core/Laundry.cs`, `Core/HotelGame.Storage.cs`, and `Gameplay/StorageSpot.cs` between the rooms |
 | The hotel's name | `UI/HotelNameScreen.cs` asks for it, `Gameplay/HotelNameSign.cs` shows it |
+| The bank | `Core/HotelGame.Bank.cs`. What is in it follows from the transactions, so nothing extra is saved |
+| The phone | `UI/PhoneScreen.cs`. A new app needs a value in `PhonePage`, a picture in `UI/AppIcon.cs`, a name in Texts.txt and a place in `BuildPhoneHome` |
 | The wrap-up at midnight | `Core/DaySummary.cs` adds up, `UI/DayRecap.cs` shows it |
 | Shared toilet | `Core/Toilet.cs`, `Gameplay/ToiletSpot.cs` at its door, `UI/ToiletMarker.cs` above it. Rooms use `UI/RoomMarker.cs`; both build on `DoorMarker.cs` |
 | Sari the cleaner | `Core/Cleaner.cs` and "Sari, the cleaner" in `HotelGame`; `Gameplay/CleanerSpot.cs` is her corner, `CleanerView.cs` her body and `UI/CleanerConversation.cs` the talk |

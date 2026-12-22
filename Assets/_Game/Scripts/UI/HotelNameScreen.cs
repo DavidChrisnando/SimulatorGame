@@ -33,13 +33,19 @@ namespace HotelJuragan.UI
         /// <summary>Does nothing if the hotel already has a name.</summary>
         public void OpenIfNeeded()
         {
-            if (director.Game.HotelName != "") return;
+            if (director.Game.HotelName == "") Open();
+        }
+
+        /// <summary>Also lets the player change the name later, from the phone.</summary>
+        public void Open()
+        {
             title.text = director.Texts.Get("name.title");
             hint.text = director.Texts.Get("name.hint");
             WordsOn(suggestButton).text = director.Texts.Get("name.suggest");
             WordsOn(startButton).text = director.Texts.Get("name.start");
             suggestion = 0;
-            SuggestNext();
+            if (director.Game.HotelName == "") SuggestNext();
+            else nameField.text = director.Game.HotelName;
             overlay.SetActive(true);
             owner.SetBlocked(this, true);
         }
