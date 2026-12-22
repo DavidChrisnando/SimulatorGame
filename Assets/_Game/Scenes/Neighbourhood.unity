@@ -7301,8 +7301,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -256}
-  m_SizeDelta: {x: 330, y: 250}
+  m_AnchoredPosition: {x: 40, y: -250}
+  m_SizeDelta: {x: 330, y: 282}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &227439974
 MonoBehaviour:
@@ -7317,7 +7317,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Recap income words
-  fingerprint: 0 1000 0 1000 0 1000 40000 -256000 330000 250000 |40|FFFFFFFF
+  fingerprint: 0 1000 0 1000 0 1000 40000 -250000 330000 282000 |40|FFFFFFFF
 --- !u!114 &227439975
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10217,8 +10217,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 370, y: -256}
-  m_SizeDelta: {x: 260, y: 250}
+  m_AnchoredPosition: {x: 370, y: -250}
+  m_SizeDelta: {x: 260, y: 282}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &310336788
 MonoBehaviour:
@@ -10233,7 +10233,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Recap income values
-  fingerprint: 0 1000 0 1000 0 1000 370000 -256000 260000 250000 |40|FFFFFFFF
+  fingerprint: 0 1000 0 1000 0 1000 370000 -250000 260000 282000 |40|FFFFFFFF
 --- !u!114 &310336789
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24102,7 +24102,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -584}
+  m_AnchoredPosition: {x: 0, y: -598}
   m_SizeDelta: {x: 1280, y: 100}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &733068752
@@ -24118,7 +24118,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Recap extra
-  fingerprint: 500 1000 500 1000 500 1000 0 -584000 1280000 100000 |40|FFFFFFFF
+  fingerprint: 500 1000 500 1000 500 1000 0 -598000 1280000 100000 |40|FFFFFFFF
 --- !u!114 &733068753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28158,8 +28158,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 710, y: -256}
-  m_SizeDelta: {x: 330, y: 250}
+  m_AnchoredPosition: {x: 710, y: -250}
+  m_SizeDelta: {x: 330, y: 282}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &881248643
 MonoBehaviour:
@@ -28174,7 +28174,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Recap cost words
-  fingerprint: 0 1000 0 1000 0 1000 710000 -256000 330000 250000 |40|FFFFFFFF
+  fingerprint: 0 1000 0 1000 0 1000 710000 -250000 330000 282000 |40|FFFFFFFF
 --- !u!114 &881248644
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43695,7 +43695,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -526}
+  m_AnchoredPosition: {x: 0, y: -540}
   m_SizeDelta: {x: 1280, y: 52}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1376369903
@@ -43711,7 +43711,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Recap guests
-  fingerprint: 500 1000 500 1000 500 1000 0 -526000 1280000 52000 |40|FFFFFFFF
+  fingerprint: 500 1000 500 1000 500 1000 0 -540000 1280000 52000 |40|FFFFFFFF
 --- !u!114 &1376369904
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48313,8 +48313,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1040, y: -256}
-  m_SizeDelta: {x: 260, y: 250}
+  m_AnchoredPosition: {x: 1040, y: -250}
+  m_SizeDelta: {x: 260, y: 282}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1518364183
 MonoBehaviour:
@@ -48329,7 +48329,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Recap cost values
-  fingerprint: 0 1000 0 1000 0 1000 1040000 -256000 260000 250000 |40|FFFFFFFF
+  fingerprint: 0 1000 0 1000 0 1000 1040000 -250000 260000 282000 |40|FFFFFFFF
 --- !u!114 &1518364184
 MonoBehaviour:
   m_ObjectHideFlags: 0
