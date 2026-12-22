@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba3792c1d86c4aaab78b9806cf565ad5, type: 3}
+  m_Name: GuestDialogue
+  m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.GuestDialogue
+  askForRoom: Permisi, Kak. Masih ada kamar kosong buat semalam?
+  accepted: Wah, makasih ya, Kak! Saya langsung ke kamar.
+  rejected: Yah, penuh ya? Ya sudah, saya cari tempat lain.
+  checkout: Kak, saya mau check-out. Ini kuncinya.
+  goodbye: Makasih, Kak. Lumayan lah buat rebahan!
