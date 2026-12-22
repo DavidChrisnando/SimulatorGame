@@ -23,6 +23,9 @@ namespace HotelJuragan.UI
         [SerializeField] private Text roomCountText;
         [SerializeField] private Text ratingText;
         [SerializeField] private Text speechText;
+        [Tooltip("Dark strips that keep words readable. They only show when there are words.")]
+        [SerializeField] private GameObject speechStrip;
+        [SerializeField] private GameObject roomCountStrip;
         [SerializeField] private Text clockText;
         [Tooltip("Makes the time run fast until something needs the player.")]
         [SerializeField] private Button skipButton;
@@ -80,6 +83,7 @@ namespace HotelJuragan.UI
             int built = game.Rooms.Count(room => room.IsBuilt);
             int inUse = game.Rooms.Count(room => room.State == RoomState.Reserved || room.State == RoomState.Occupied);
             roomCountText.text = built == 0 ? "" : director.Texts.Get("room.count", inUse, built);
+            roomCountStrip.SetActive(built > 0);
             ratingText.text = !game.IsOpen ? ""
                 : game.ReviewCount == 0 ? director.Texts.Get("rating.new")
                 : director.Texts.Get("rating", GameTexts.OneDecimal(game.Rating));
@@ -138,6 +142,8 @@ namespace HotelJuragan.UI
             holdRing.fillAmount = interactor.HoldProgress;
             if (speechText.text != "" && Time.time > hideSpeechAt) speechText.text = "";
             speechText.enabled = !choicePanel.IsOpen; // They use the same part of the screen.
+            speechStrip.SetActive(speechText.enabled && speechText.text != "");
+            followCamera.PanelIsOpen = choicePanel.IsOpen;
             ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);
         }
 
