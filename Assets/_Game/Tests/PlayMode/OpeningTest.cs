@@ -717,6 +717,47 @@ namespace HotelJuragan.Tests
             Time.timeScale = 4f;
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AHappyGuestComesBackAndGetsARoomInTwoTaps()
+        {
+            var economy = UnityEditor.AssetDatabase.LoadAssetAtPath<EconomyConfig>("Assets/_Game/Data/EconomyConfig.asset");
+            float usualChance = economy.returnChance;
+            economy.returnChance = 1f; // Only until the scene has read it.
+            try
+            {
+                IEnumerator load = Load();
+                while (load.MoveNext()) yield return load.Current;
+            }
+            finally
+            {
+                economy.returnChance = usualChance;
+            }
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestStays(1);
+            game.PassTime(5 * GameClock.MinutesPerDay + 60);
+            if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 60f, "the guest to come back");
+            Time.timeScale = 1f;
+            Assert.IsNotNull(game.GuestAtTable.LastStay);
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(2f, 0f, 7.8f));
+            yield return WalkTo(new Vector3(4.5f, 0f, 7.8f));
+            yield return Press();
+            Assert.IsTrue(panel.IsOpen);
+            Assert.AreEqual("Bu Ratih", WordsOf("Choice title").text);
+            StringAssert.Contains("handuk", WordsOf("Choice body").text);
+            panel.Choose(0); // Kamar 1.
+            panel.Choose(0); // Take the payment.
+            Assert.AreEqual(2, game.Stays.Count);
+            Assert.AreEqual(game.Stays[0].guestNumber, game.Stays[1].guestNumber);
+        }
+
         [TearDown]
         public void TearDown() => TestScene.CleanUp();
 

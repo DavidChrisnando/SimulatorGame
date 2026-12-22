@@ -39,6 +39,12 @@ namespace HotelJuragan.Core
         /// <summary>The player put this guest's breakfast on the tray.</summary>
         public bool servedBreakfast;
 
+        /// <summary>The guest came back with their mother, who doesn't want to walk far to the toilet.</summary>
+        public bool withMother;
+
+        /// <summary>The mother slept far from the toilet, and the player gave no discount for it.</summary>
+        public bool IgnoredMother => withMother && roomNumber != Room.NearToilet && priceChange >= 0;
+
         // Decided once, when the guest leaves.
         public long tip;
         /// <summary>1 to 5, or 0 before the review.</summary>

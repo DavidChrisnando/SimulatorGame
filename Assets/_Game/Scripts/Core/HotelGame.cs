@@ -11,6 +11,7 @@ namespace HotelJuragan.Core
     public sealed class HotelGame
     {
         private const int TimesToLearn = 3;
+        private const int HappyStars = 4;
 
         private int knownLevel;
 
@@ -945,16 +946,62 @@ namespace HotelJuragan.Core
         public Guest GuestArrives()
         {
             if (!CanGuestArrive) return null;
-            // The first guest is always easy.
-            var guest = new Guest(HadPayingGuest && random() < values.BargainChance, RatingEffect == RatingEffect.Fewer)
-            {
-                ArrivedAt = Clock.Minute,
-                Number = (int)(random() * 1000)
-            };
+            Guest guest = ReturningGuest() ?? NewGuest();
+            guest.ArrivedAt = Clock.Minute;
             guestDueAt = -1;
             guests.Add(guest);
             Done();
             return guest;
+        }
+
+        private Guest NewGuest()
+        {
+            // The first guest is always easy.
+            return new Guest(HadPayingGuest && random() < values.BargainChance, RatingEffect == RatingEffect.Fewer) { Number = (int)(random() * 1000) };
+        }
+
+        /// <summary>
+        /// Sometimes an earlier guest comes instead of a new one, or null. Only a guest whose last stay went well comes back,
+        /// and nothing else happens to the others. What they remember is in that stay, so nothing extra is saved.
+        /// </summary>
+        private Guest ReturningGuest()
+        {
+            if (values.ReturnChance <= 0) return null;
+            var happy = stays.Where(stay => stay.stars >= HappyStars
+                && Clock.Day - GameClock.DayOf(stay.leftAt) >= values.FewestDaysAway
+                && Clock.Day - GameClock.DayOf(stay.leftAt) <= values.MostDaysAway
+                && IsLastStay(stay)).ToList();
+            if (happy.Count == 0 || random() >= values.ReturnChance) return null;
+
+            Stay last = happy[(int)(random() * happy.Count)];
+            bool isTimeForMother = rooms.All(room => room.IsBuilt) && !last.withMother
+                && !stays.Any(stay => stay.withMother && Clock.Day - GameClock.DayOf(stay.paidAt) < values.DaysBetweenMothers);
+            return new Guest(false) { Number = last.guestNumber, LastStay = last, BringsMother = isTimeForMother };
+        }
+
+        private bool IsLastStay(Stay stay) => !stays.Any(other => other.number > stay.number && other.guestNumber == stay.guestNumber);
+
+        /// <summary>A returning guest agrees to the normal price without asking anything.</summary>
+        public bool WelcomeBack()
+        {
+            Guest guest = GuestAtTable;
+            if (guest == null || guest.LastStay == null || guest.HasAgreed) return false;
+            guest.HasAgreed = true;
+            return Done();
+        }
+
+        /// <summary>True if the guest at the table brings their mother while the room next to the toilet isn't free.</summary>
+        public bool IsMothersRoomMissing =>
+            GuestAtTable != null && GuestAtTable.BringsMother
+            && rooms[Room.NearToilet - 1].State != RoomState.Ready && GuestAtTable.Room != rooms[Room.NearToilet - 1];
+
+        /// <summary>A discount because the mother has to walk to the toilet. Then nobody minds the other room.</summary>
+        public bool SetMothersDiscount(bool given)
+        {
+            Guest guest = GuestAtTable;
+            if (guest == null || !guest.BringsMother || !guest.HasAgreed) return false;
+            guest.PriceChange = given ? -values.DiscountAmount : 0;
+            return Done();
         }
 
         public bool GuestReachesTable(Guest guest) => Move(guest, GuestState.Arriving, GuestState.AtTable);
@@ -1015,7 +1062,10 @@ namespace HotelJuragan.Core
         public long AmountDue(Guest guest) => PriceFor(guest, guest.Room);
 
         /// <summary>What this guest pays for a room, with the discount or extra they agreed to.</summary>
-        public long PriceFor(Guest guest, Room room) => RoomPrice(room) + guest.PriceChange;
+        public long PriceFor(Guest guest, Room room) => RoomPrice(room) + PriceChangeFor(guest, room);
+
+        // The mother's discount is only for a room far from the toilet.
+        private static long PriceChangeFor(Guest guest, Room room) => guest.BringsMother && room.Number == Room.NearToilet ? 0 : guest.PriceChange;
 
         public bool CollectPayment()
         {
@@ -1034,7 +1084,8 @@ namespace HotelJuragan.Core
                 paidAt = Clock.Minute,
                 checkOutAt = ChooseCheckOut(!HadPayingGuest),
                 roomPrice = RoomPrice(guest.Room),
-                priceChange = guest.PriceChange,
+                priceChange = PriceChangeFor(guest, guest.Room),
+                withMother = guest.BringsMother,
                 hadBetterMattress = guest.Room.HasBetterMattress,
                 hadOldSheets = guest.Room.HasOldSheets
             };

@@ -15,6 +15,12 @@ namespace HotelJuragan.Core
         /// <summary>True if this guest read the poor reviews. Then the guest bargains, and wants a bigger discount.</summary>
         public bool MindsRating { get; }
 
+        /// <summary>The good stay this guest remembers, or null for someone who is new here.</summary>
+        public Stay LastStay { get; internal set; }
+
+        /// <summary>True if this returning guest brings their mother, who needs the room next to the toilet.</summary>
+        public bool BringsMother { get; internal set; }
+
         /// <summary>True once the player has answered and the guest wants to stay.</summary>
         public bool HasAgreed { get; internal set; }
 

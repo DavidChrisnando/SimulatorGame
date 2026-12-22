@@ -4,7 +4,7 @@ namespace HotelJuragan.Tests
 {
     internal static class TestValues
     {
-        /// <summary>The same numbers as Data/EconomyConfig, but nobody bargains, asks for a towel or tips, and nothing goes wrong with the toilet.</summary>
+        /// <summary>The same numbers as Data/EconomyConfig, but nobody bargains, asks for a towel or tips, nobody comes back, and nothing goes wrong with the toilet.</summary>
         public static EconomyValues LikeTheGame()
         {
             return new EconomyValues
@@ -25,6 +25,9 @@ namespace HotelJuragan.Tests
                 FirstStayMinutes = 50,
                 MinutesToBringTowel = 60,
                 HighestTip = 25000,
+                FewestDaysAway = 5,
+                MostDaysAway = 30,
+                DaysBetweenMothers = 7,
                 VisitorsOnWeekday = 1,
                 VisitorsAtWeekend = 2,
                 ExtraVisitorChance = 0.4,

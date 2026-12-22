@@ -202,6 +202,15 @@ bargain.reply_discount = Wah, makasih! Jadi enak nih.
 bargain.reply_keep = Ya sudah, nggak apa-apa. Saya ambil.
 bargain.reply_joke = Hahaha, bisa aja! Nih, saya tambahin buat kopi.
 
+# Guests who come back. They remember something true from their last stay. {0} is the room they had.
+return.towel = Saya nginap di sini lagi, ya. Waktu itu di Kamar {0} handuknya cepat diantar.
+return.breakfast = Saya nginap di sini lagi, ya. Waktu itu di Kamar {0} sarapannya disiapkan langsung.
+return.mattress = Saya nginap di sini lagi, ya. Kasur di Kamar {0} waktu itu empuk.
+return.mother = Kali ini Ibu saya ikut. Kalau malam sering ke toilet, jadi kalau bisa di Kamar 1, yang paling dekat.
+return.after_mother = Saya nginap di sini lagi, ya. Kamar {0} waktu itu pas buat Ibu.
+return.clean_first = Saya bersihkan Kamar {0} dulu
+return.discount = Kamar {0}, potong {1}
+
 # Giving a room and taking payment
 assign.title = Pilih kamar
 assign.room = Kamar {0} ({1})
@@ -396,6 +405,7 @@ review.mixed = {0}, tapi {1}.
 review.praise.1 = Kamar bersih
 review.praise.2 = Kasur empuk
 review.praise.3 = Handuk cepat
+review.praise.4 = Dekat toilet
 review.complaint.1 = kasur tipis
 review.complaint.2 = nunggu lama
 review.complaint.3 = handuk telat
@@ -403,6 +413,7 @@ review.complaint.4 = tanpa handuk
 review.complaint.5 = seprai bekas
 review.complaint.6 = tisu habis
 review.complaint.7 = toilet kotor
+review.complaint.8 = toiletnya jauh
 
 # Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests, {5} food, sheets, soap and wage, {6} missed guests.
 recap.title = Rekap {0}, Hari {1}

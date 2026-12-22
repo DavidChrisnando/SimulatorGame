@@ -36,6 +36,10 @@ MonoBehaviour:
   extraTipChanceForFastTowel: 0.1
   extraTipChanceForBreakfast: 0.1
   highestTip: 25000
+  returnChance: 0.35
+  fewestDaysAway: 5
+  mostDaysAway: 30
+  daysBetweenMothers: 7
   visitorsOnWeekday: 1
   visitorsAtWeekend: 2
   extraVisitorChance: 0.4

@@ -40,6 +40,14 @@ namespace HotelJuragan.Gameplay
         [Range(0f, 1f)] public float extraTipChanceForBreakfast = 0.1f;
         public long highestTip = 25000;
 
+        [Header("Guests who come back")]
+        [Tooltip("How often someone who comes is an earlier guest who gave 4 or 5 stars. They never bargain, and they don't add extra visitors.")]
+        [Range(0f, 1f)] public float returnChance = 0.35f;
+        [Min(1)] public int fewestDaysAway = 5;
+        [Min(1)] public int mostDaysAway = 30;
+        [Tooltip("Sometimes such a guest brings their mother, who needs Kamar 1. At least this many days apart.")]
+        [Min(1)] public int daysBetweenMothers = 7;
+
         [Header("Guests looking for a room, each day")]
         [Min(0)] public int visitorsOnWeekday = 1;
         [Min(0)] public int visitorsAtWeekend = 2;
@@ -147,6 +155,10 @@ namespace HotelJuragan.Gameplay
                 ExtraTipChanceForFastTowel = extraTipChanceForFastTowel,
                 ExtraTipChanceForBreakfast = extraTipChanceForBreakfast,
                 HighestTip = highestTip,
+                ReturnChance = returnChance,
+                FewestDaysAway = fewestDaysAway,
+                MostDaysAway = mostDaysAway,
+                DaysBetweenMothers = daysBetweenMothers,
                 VisitorsOnWeekday = visitorsOnWeekday,
                 VisitorsAtWeekend = visitorsAtWeekend,
                 ExtraVisitorChance = extraVisitorChance,

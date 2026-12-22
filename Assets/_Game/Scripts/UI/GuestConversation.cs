@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using UnityEngine;
@@ -30,10 +31,45 @@ namespace HotelJuragan.UI
         {
             Guest guest = game.GuestAtTable;
             if (guest == null) return;
+            game.WelcomeBack(); // Does nothing for a new guest.
             if (guest.HasAgreed) ChooseRoom(Words("question.reply"));
             else if (guest.Bargains) ShowBargain();
             else ShowQuestion();
         }
+
+        /// <summary>One line with what a returning guest remembers. It is always true, because it comes from the last stay.</summary>
+        private string Memory(Guest guest)
+        {
+            Stay last = guest.LastStay;
+            string id = guest.BringsMother ? "return.mother"
+                : last.withMother ? "return.after_mother"
+                : last.Towel == TowelState.OnTime ? "return.towel"
+                : last.servedBreakfast ? "return.breakfast" : "return.mattress";
+            return Words(id, last.roomNumber);
+        }
+
+        /// <summary>The mother needs Kamar 1, and it isn't free. Each answer costs something else: time, money or a star.</summary>
+        private void ChooseWithoutMothersRoom()
+        {
+            var choices = new List<Choice>();
+            Room near = game.Rooms[Room.NearToilet - 1];
+            Room other = game.GuestAtTable.Room ?? game.Rooms.FirstOrDefault(room => room.State == RoomState.Ready);
+            if (near.State == RoomState.Dirty) choices.Add(new Choice(Words("return.clean_first", near.Number), null));
+            if (other != null)
+            {
+                choices.Add(new Choice(Words("return.discount", other.Number, Rupiah.Format(game.DiscountAmount)), () => TakeOther(true)));
+                choices.Add(new Choice(Words("assign.room", other.Number, Rupiah.Format(game.RoomPrice(other))), () => TakeOther(false)));
+            }
+            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), Quoted(Memory(game.GuestAtTable)), choices.ToArray());
+
+            void TakeOther(bool withDiscount)
+            {
+                game.SetMothersDiscount(withDiscount);
+                TakePayment(other);
+            }
+        }
+
+        private static string Quoted(string words) => "\"" + words + "\"";
 
         /// <summary>Picks one of the numbered lines in Texts.txt, however many there are.</summary>
         private string RandomLine(string id)
@@ -73,6 +109,13 @@ namespace HotelJuragan.UI
 
         private void ChooseRoom(string reply)
         {
+            if (game.IsMothersRoomMissing)
+            {
+                ChooseWithoutMothersRoom();
+                return;
+            }
+            Guest guest = game.GuestAtTable;
+            bool isBack = guest.LastStay != null;
             var choices = new List<Choice>();
             foreach (Room room in game.Rooms)
             {
@@ -82,7 +125,7 @@ namespace HotelJuragan.UI
                 string label = Words("assign.room", room.Number, Rupiah.Format(game.PriceFor(game.GuestAtTable, room)));
                 choices.Add(new Choice(label, () => TakePayment(room)));
             }
-            panel.Show(Words("assign.title"), "\"" + reply + "\"", choices.ToArray());
+            panel.Show(isBack ? director.Texts.GuestName(guest.Number) : Words("assign.title"), Quoted(isBack ? Memory(guest) : reply), choices.ToArray());
         }
 
         private void TakePayment(Room room)

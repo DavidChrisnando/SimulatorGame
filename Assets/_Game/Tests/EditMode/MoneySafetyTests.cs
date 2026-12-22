@@ -22,6 +22,7 @@ namespace HotelJuragan.Tests
             values.KeepPriceStayChance = 0.85;
             values.JokeStayChance = 0.75;
             values.TowelChance = 0.6;
+            values.ReturnChance = 0.35;
             values.TipChance = 0.5; // More often than in the game, to test tips well.
             values.FewestDaysBetweenToiletProblems = 1;
             values.MostDaysBetweenToiletProblems = 3;
@@ -46,6 +47,8 @@ namespace HotelJuragan.Tests
                     break;
                 case 2:
                     game.AnswerQuestion();
+                    game.WelcomeBack();
+                    if (luck.Next(2) == 0) game.SetMothersDiscount(luck.Next(2) == 0);
                     break;
                 case 3:
                     game.AnswerBargain((BargainAnswer)luck.Next(3));
