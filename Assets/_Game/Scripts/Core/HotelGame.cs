@@ -503,10 +503,12 @@ namespace HotelJuragan.Core
             return name.Length > LongestName ? name.Substring(0, LongestName).TrimEnd() : name;
         }
 
+        /// <summary>Returns false only for an empty name. Keeping the same name is fine.</summary>
         public bool Rename(string typed)
         {
             string name = CleanName(typed);
-            if (name == "" || name == HotelName) return false;
+            if (name == "") return false;
+            if (name == HotelName) return true;
             HotelName = name;
             return Done();
         }

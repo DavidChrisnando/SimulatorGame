@@ -395,6 +395,7 @@ namespace HotelJuragan.Tests
             Assert.IsFalse(game.Rename("   "));
             Assert.IsFalse(game.Rename(null));
             Assert.IsTrue(game.Rename(typed));
+            Assert.IsTrue(game.Rename(typed), "Confirming the same name must work, or its screen never closes.");
             SaveAndLoad();
             Assert.AreEqual(expected, game.HotelName);
             SaveData old = game.ToSave();
