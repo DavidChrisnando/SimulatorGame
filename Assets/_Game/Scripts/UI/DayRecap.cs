@@ -84,6 +84,10 @@ namespace HotelJuragan.UI
         {
             long bonus = director.Game.AdBonus;
             adButton.gameObject.SetActive(bonus > 0);
+            // Side by side with the offer, and in the middle without it.
+            var place = (RectTransform)closeButton.transform;
+            float side = -((RectTransform)adButton.transform).anchoredPosition.x;
+            place.anchoredPosition = new Vector2(bonus > 0 ? side : 0f, place.anchoredPosition.y);
             adButton.interactable = true;
             adButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("ad.bonus", Rupiah.Format(bonus));
         }
