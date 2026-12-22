@@ -109,7 +109,17 @@ It is written about 24 times per game day. If a phone stutters when saving, add 
 - Heat and battery after 20 minutes
 - A stutter when saving, with an old save, and when the walkable area is rebuilt after building
 - Loading time and memory
-- Text size, drag feeling and the safe area
+- Whether words and buttons feel large enough in the hand, drag feeling and the safe area
 - Whether the game is saved when Android closes it in the background
 
 Use few real-time shadows, baked lighting where it helps, shared materials, reused objects for repeated spawns, and little physics. ART_STYLE.md has the budgets for models and textures.
+
+## Sizes on a phone
+Calculated, not yet seen on a real phone. The screen is drawn as if it were 1920 x 1080 at 16:9, and about 2147 x 966 at 20:9. Android asks for body text of about 16 sp and buttons of about 48 dp, where 160 dp is one inch.
+
+| Phone | Units per inch | 16 sp | 48 dp |
+|---|---|---|---|
+| 5.5 inch, 16:9 | 400 | 40 | 120 |
+| 6.5 inch, 20:9 | 362 | 36 | 109 |
+
+So words are at least 40 and buttons at least 120 on both sides (`WordSize` and `ButtonHeight` in ScreenGenerator, checked by a Play Mode test). Phones that count more pixels as one dp would ask for a little more, up to 48 and 144. If words don't fit, shorten them or use a second line. The game doesn't follow the phone's own setting for larger text.

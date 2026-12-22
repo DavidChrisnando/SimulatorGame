@@ -17,7 +17,7 @@ Status: `Open`, `Doing`, `Blocked`, `Review`, `Done`. Move finished work to PROG
 **Claude Code** does implementation, Editor tools, tests, debugging and documentation. **Codex** does reviews, second opinions and separate coding tasks.
 
 ## Partner
-T-11 and T-12 need a small update for the new direction before T-15. Instructions for T-11 to T-19 are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
+T-11 and T-12 need a small update for the new direction before T-15. Instructions for T-11 to T-20 are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
 
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
@@ -27,6 +27,7 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 | T-15 | Phone screen sketches for money, booking and cleaning | Open | T-11 for colours |
 | T-16 | The hotel owner, the character the player controls, in Blender and tested in Unity | Open | T-11 for colours |
 | T-19 | The first guest in Blender | Blocked | T-16 |
+| T-20 | Icons for the breakfast mini-game: 4 foods and 4 drinks | Open | T-11 for colours, and the prototype in `main` |
 
 T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 

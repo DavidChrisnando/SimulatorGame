@@ -26,6 +26,11 @@ namespace HotelJuragan.EditorTools
         private static readonly Vector2 TopRight = new Vector2(1f, 1f);
         private static readonly Vector2 BottomLeft = new Vector2(0f, 0f);
 
+        // The screen is drawn as if it were about 1080 high. On a 5.5 inch phone, 40 is then about as large as Android's
+        // text size 16, and 120 is as large as its smallest button (48). Don't go below these. Shorten the words instead.
+        private const int WordSize = 40;
+        private const float ButtonHeight = 120f;
+
         public static void Build(SceneBuilder b, HotelDirector director, OwnerController owner, FollowCamera followCamera, Transform table)
         {
             GameObject canvas = b.Ensure("Screen", null, CreateCanvas, item => { });
@@ -40,35 +45,35 @@ namespace HotelJuragan.EditorTools
 
             GameObject safe = Stretch(b, "Safe area", screen, CreateEmpty);
             BackStrip(b, "Money strip", Of(safe), TopLeft, new Vector2(20f, -20f), new Vector2(460f, 146f));
-            GameObject countStrip = BackStrip(b, "Room count strip", Of(safe), TopRight, new Vector2(-140f, -20f), new Vector2(330f, 146f));
-            GameObject speechStrip = BackStrip(b, "Speech strip", Of(safe), Bottom, new Vector2(0f, 270f), new Vector2(1020f, 90f));
-            Text money = Label(b, "Money", Of(safe), TopLeft, new Vector2(40f, -30f), new Vector2(500f, 80f), 52, TextAnchor.MiddleLeft);
-            Text clock = Label(b, "Clock", Of(safe), TopLeft, new Vector2(40f, -110f), new Vector2(480f, 50f), 34, TextAnchor.MiddleLeft);
-            Button skip = MakeButton(b, "Skip button", Of(safe), TopLeft, new Vector2(40f, -170f), new Vector2(240f, 100f), Dark);
+            GameObject countStrip = BackStrip(b, "Room count strip", Of(safe), TopRight, new Vector2(-150f, -20f), new Vector2(330f, 146f));
+            GameObject speechStrip = BackStrip(b, "Speech strip", Of(safe), Bottom, new Vector2(0f, 270f), new Vector2(1060f, 104f));
+            Text money = Label(b, "Money", Of(safe), TopLeft, new Vector2(32f, -30f), new Vector2(446f, 80f), 52, TextAnchor.MiddleLeft);
+            Text clock = Label(b, "Clock", Of(safe), TopLeft, new Vector2(32f, -108f), new Vector2(446f, 52f), WordSize, TextAnchor.MiddleLeft);
+            Button skip = MakeButton(b, "Skip button", Of(safe), TopLeft, new Vector2(20f, -176f), new Vector2(270f, ButtonHeight), Dark);
             b.Retire("Goal");
-            GameObject goalStrip = Rect(b, "Goal strip", Of(safe), Top, new Vector2(0f, -30f), new Vector2(940f, 80f), () => CreateImage(Dark, false));
-            Text goal = Label(b, "Goal words", Of(goalStrip), Centre, Vector2.zero, new Vector2(900f, 76f), 36, TextAnchor.MiddleCenter);
-            Text roomCount = Label(b, "Room count", Of(safe), TopRight, new Vector2(-150f, -30f), new Vector2(300f, 80f), 44, TextAnchor.MiddleRight);
-            Text rating = Label(b, "Rating", Of(safe), TopRight, new Vector2(-190f, -110f), new Vector2(260f, 50f), 34, TextAnchor.MiddleRight);
-            Text speech = Label(b, "Guest speech", Of(safe), Bottom, new Vector2(0f, 270f), new Vector2(1000f, 90f), 36, TextAnchor.MiddleCenter);
-            Button north = MakeButton(b, "North button", Of(safe), TopRight, new Vector2(-40f, -140f), new Vector2(130f, 90f), Dark);
-            Button action = MakeButton(b, "Action button", Of(safe), BottomRight, new Vector2(-60f, 90f), new Vector2(340f, 150f), Green);
+            GameObject goalStrip = Rect(b, "Goal strip", Of(safe), Top, new Vector2(0f, -20f), new Vector2(930f, 104f), () => CreateImage(Dark, false));
+            Text goal = Label(b, "Goal words", Of(goalStrip), Centre, Vector2.zero, new Vector2(910f, 100f), WordSize, TextAnchor.MiddleCenter);
+            Text roomCount = Label(b, "Room count", Of(safe), TopRight, new Vector2(-165f, -30f), new Vector2(300f, 80f), 44, TextAnchor.MiddleRight);
+            Text rating = Label(b, "Rating", Of(safe), TopRight, new Vector2(-165f, -108f), new Vector2(300f, 52f), WordSize, TextAnchor.MiddleRight);
+            Text speech = Label(b, "Guest speech", Of(safe), Bottom, new Vector2(0f, 272f), new Vector2(1040f, 100f), WordSize, TextAnchor.MiddleCenter);
+            Button north = MakeButton(b, "North button", Of(safe), TopRight, new Vector2(-20f, -150f), new Vector2(120f, ButtonHeight), Dark);
+            Button action = MakeButton(b, "Action button", Of(safe), BottomRight, new Vector2(-60f, 90f), new Vector2(360f, 150f), Green);
             GameObject ring = Rect(b, "Hold ring", Of(action != null ? action.gameObject : null), Top, new Vector2(0f, 130f), new Vector2(110f, 110f), CreateRing);
             GameObject popup = Rect(b, "Money popup", screen, Centre, Vector2.zero, new Vector2(700f, 130f), () => CreateShadowedText(TextAnchor.MiddleCenter),
                 item => StyleText(item, "", 50, new Color(0.6f, 1f, 0.5f)));
 
-            GameObject info = Rect(b, "Info panel", Of(safe), Bottom, new Vector2(0f, 40f), new Vector2(720f, 200f), () => CreateImage(Dark, false));
-            Text infoTitle = Label(b, "Info title", Of(info), Top, new Vector2(0f, -15f), new Vector2(680f, 55f), 40, TextAnchor.MiddleCenter);
-            Text infoBody = Label(b, "Info body", Of(info), Top, new Vector2(0f, -75f), new Vector2(680f, 110f), 32, TextAnchor.UpperCenter);
+            GameObject info = Rect(b, "Info panel", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 200f), () => CreateImage(Dark, false));
+            Text infoTitle = Label(b, "Info title", Of(info), Top, new Vector2(0f, -15f), new Vector2(860f, 55f), 40, TextAnchor.MiddleCenter);
+            Text infoBody = Label(b, "Info body", Of(info), Top, new Vector2(0f, -75f), new Vector2(860f, 115f), WordSize, TextAnchor.UpperCenter);
 
-            GameObject choices = Rect(b, "Choice panel", Of(safe), Bottom, new Vector2(0f, 20f), new Vector2(1500f, 340f), () => CreateImage(DarkPanel));
-            Text choiceTitle = Label(b, "Choice title", Of(choices), Top, new Vector2(0f, -15f), new Vector2(1440f, 50f), 38, TextAnchor.MiddleCenter);
-            Text choiceBody = Label(b, "Choice body", Of(choices), Top, new Vector2(0f, -70f), new Vector2(1440f, 110f), 36, TextAnchor.MiddleCenter);
-            Button choice1 = MakeButton(b, "Choice 1", Of(choices), Bottom, new Vector2(-490f, 20f), new Vector2(460f, 120f), Green);
-            Button choice2 = MakeButton(b, "Choice 2", Of(choices), Bottom, new Vector2(0f, 20f), new Vector2(460f, 120f), Green);
-            Button choice3 = MakeButton(b, "Choice 3", Of(choices), Bottom, new Vector2(490f, 20f), new Vector2(460f, 120f), Green);
+            GameObject choices = Rect(b, "Choice panel", Of(safe), Bottom, new Vector2(0f, 20f), new Vector2(1600f, 390f), () => CreateImage(DarkPanel));
+            Text choiceTitle = Label(b, "Choice title", Of(choices), Top, new Vector2(0f, -12f), new Vector2(1560f, 54f), 44, TextAnchor.MiddleCenter);
+            Text choiceBody = Label(b, "Choice body", Of(choices), Top, new Vector2(0f, -68f), new Vector2(1560f, 150f), WordSize, TextAnchor.MiddleCenter);
+            Button choice1 = MakeButton(b, "Choice 1", Of(choices), Bottom, new Vector2(-530f, 20f), new Vector2(500f, 130f), Green);
+            Button choice2 = MakeButton(b, "Choice 2", Of(choices), Bottom, new Vector2(0f, 20f), new Vector2(500f, 130f), Green);
+            Button choice3 = MakeButton(b, "Choice 3", Of(choices), Bottom, new Vector2(530f, 20f), new Vector2(500f, 130f), Green);
 
-            Button pause = MakeButton(b, "Pause button", Of(safe), TopRight, new Vector2(-40f, -30f), new Vector2(90f, 80f), Dark);
+            Button pause = MakeButton(b, "Pause button", Of(safe), TopRight, new Vector2(-20f, -20f), new Vector2(120f, ButtonHeight), Dark);
 
             BuildPhone(b, SceneBuilder.Need<PhoneScreen>(canvas), Of(safe), director, owner);
 
@@ -78,11 +83,11 @@ namespace HotelJuragan.EditorTools
             // Created last, so it covers everything else.
             GameObject title = Stretch(b, "Title screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
             Text titleName = Label(b, "Title name", Of(title), Centre, new Vector2(0f, 260f), new Vector2(1500f, 160f), 110, TextAnchor.MiddleCenter);
-            Text titleMessage = Label(b, "Title message", Of(title), Centre, new Vector2(0f, 110f), new Vector2(1300f, 100f), 40, TextAnchor.MiddleCenter);
+            Text titleMessage = Label(b, "Title message", Of(title), Centre, new Vector2(0f, 110f), new Vector2(1500f, 100f), WordSize, TextAnchor.MiddleCenter);
             Button upper = MakeButton(b, "Title upper button", Of(title), Centre, new Vector2(0f, -40f), new Vector2(560f, 130f), Green);
             Button lower = MakeButton(b, "Title lower button", Of(title), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Grey);
 
-            Button erase = MakeButton(b, "Title erase button", Of(title), Centre, new Vector2(0f, -360f), new Vector2(560f, 110f), Red);
+            Button erase = MakeButton(b, "Title erase button", Of(title), Centre, new Vector2(0f, -360f), new Vector2(560f, 130f), Red);
 
             // Money that floats up is drawn below the phone and the other panels.
             if (popup != null && safe != null && popup.transform.GetSiblingIndex() > safe.transform.GetSiblingIndex())
@@ -164,27 +169,27 @@ namespace HotelJuragan.EditorTools
         private static void BuildPhone(SceneBuilder b, PhoneScreen phone, Transform safe, HotelDirector director, OwnerController owner)
         {
             const int rowCount = 5;
-            Button open = MakeButton(b, "Phone button", safe, BottomRight, new Vector2(-420f, 90f), new Vector2(150f, 150f), Dark);
-            GameObject panel = Rect(b, "Phone", safe, new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(880f, 900f), () => CreateImage(PhoneBack));
+            Button open = MakeButton(b, "Phone button", safe, BottomRight, new Vector2(-440f, 90f), new Vector2(150f, 150f), Dark);
+            GameObject panel = Rect(b, "Phone", safe, new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(920f, 900f), () => CreateImage(PhoneBack));
             Transform inside = Of(panel);
-            Text title = Label(b, "Phone title", inside, TopLeft, new Vector2(30f, -20f), new Vector2(660f, 60f), 44, TextAnchor.MiddleLeft);
-            Text clock = Label(b, "Phone clock", inside, TopLeft, new Vector2(30f, -78f), new Vector2(660f, 42f), 32, TextAnchor.MiddleLeft);
-            Button close = MakeButton(b, "Phone close", inside, TopRight, new Vector2(-20f, -20f), new Vector2(150f, 100f), Grey);
+            Text title = Label(b, "Phone title", inside, TopLeft, new Vector2(30f, -12f), new Vector2(700f, 58f), 44, TextAnchor.MiddleLeft);
+            Text clock = Label(b, "Phone clock", inside, TopLeft, new Vector2(30f, -70f), new Vector2(700f, 52f), WordSize, TextAnchor.MiddleLeft);
+            Button close = MakeButton(b, "Phone close", inside, TopRight, new Vector2(-20f, -6f), new Vector2(160f, ButtonHeight), Grey);
 
             var rows = new Object[rowCount];
             var values = new Object[rowCount];
             for (int i = 0; i < rowCount; i++)
             {
                 string id = "Phone row " + (i + 1);
-                rows[i] = PhoneRowButton(b, id, inside, new Vector2(0f, -135f - 122f * i));
-                values[i] = Label(b, id + " value", Of(((Button)rows[i])?.gameObject), new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(260f, 100f), 36, TextAnchor.MiddleRight);
+                rows[i] = PhoneRowButton(b, id, inside, new Vector2(0f, -132f - 125f * i));
+                values[i] = Label(b, id + " value", Of(((Button)rows[i])?.gameObject), new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(300f, 112f), WordSize, TextAnchor.MiddleRight);
             }
-            Text words = Label(b, "Phone receipt words", inside, TopLeft, new Vector2(40f, -150f), new Vector2(380f, 600f), 36, TextAnchor.UpperLeft);
-            Text amounts = Label(b, "Phone receipt values", inside, TopRight, new Vector2(-40f, -150f), new Vector2(520f, 600f), 36, TextAnchor.UpperRight);
+            Text words = Label(b, "Phone receipt words", inside, TopLeft, new Vector2(40f, -150f), new Vector2(380f, 600f), WordSize, TextAnchor.UpperLeft);
+            Text amounts = Label(b, "Phone receipt values", inside, TopRight, new Vector2(-40f, -150f), new Vector2(520f, 600f), WordSize, TextAnchor.UpperRight);
 
-            Button back = MakeButton(b, "Phone back", inside, BottomLeft, new Vector2(20f, 20f), new Vector2(270f, 110f), Grey);
-            Button newer = MakeButton(b, "Phone newer", inside, Bottom, new Vector2(20f, 20f), new Vector2(260f, 110f), Grey);
-            Button older = MakeButton(b, "Phone older", inside, BottomRight, new Vector2(-20f, 20f), new Vector2(260f, 110f), Grey);
+            Button back = MakeButton(b, "Phone back", inside, BottomLeft, new Vector2(20f, 14f), new Vector2(290f, ButtonHeight), Grey);
+            Button newer = MakeButton(b, "Phone newer", inside, Bottom, new Vector2(20f, 14f), new Vector2(260f, ButtonHeight), Grey);
+            Button older = MakeButton(b, "Phone older", inside, BottomRight, new Vector2(-20f, 14f), new Vector2(260f, ButtonHeight), Grey);
 
             b.Connect(phone, "director", director);
             b.Connect(phone, "owner", owner);
@@ -200,17 +205,17 @@ namespace HotelJuragan.EditorTools
             b.Connect(phone, "backButton", back);
             b.Connect(phone, "newerButton", newer);
             b.Connect(phone, "olderButton", older);
-            b.Connect(phone, "levelButton", MakeButton(b, "Phone level", inside, BottomRight, new Vector2(-20f, 20f), new Vector2(560f, 110f), Green));
+            b.Connect(phone, "levelButton", MakeButton(b, "Phone level", inside, BottomRight, new Vector2(-20f, 14f), new Vector2(570f, ButtonHeight), Green));
         }
 
         /// <summary>The "Seprai rapi" mini-game: a bed from above, a sheet with two loose corners, and the places they belong.</summary>
         private static void BuildTidySheet(SceneBuilder b, TidySheetScreen tidy, Transform safe, HotelDirector director, OwnerController owner)
         {
-            Button open = MakeButton(b, "Sheet button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(340f, 110f), Dark);
+            Button open = MakeButton(b, "Sheet button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(360f, ButtonHeight), Dark);
             GameObject panel = Rect(b, "Sheet game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
             Transform inside = Of(panel);
             Text title = Label(b, "Sheet title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
-            Text hint = Label(b, "Sheet hint", inside, Top, new Vector2(0f, -85f), new Vector2(1140f, 90f), 34, TextAnchor.MiddleCenter);
+            Text hint = Label(b, "Sheet hint", inside, Top, new Vector2(0f, -85f), new Vector2(1140f, 100f), WordSize, TextAnchor.MiddleCenter);
             GameObject bed = Rect(b, "Sheet bed", inside, Centre, new Vector2(0f, -10f), new Vector2(820f, 480f), () => CreateImage(new Color(0.55f, 0.4f, 0.28f)));
             GameObject sheet = Stretch(b, "Sheet cloth", Of(bed), CreateSheet);
             Rect(b, "Sheet pillow", Of(bed), Centre, new Vector2(-340f, 0f), new Vector2(100f, 380f), () => CreateImage(new Color(0.75f, 0.85f, 0.9f), false));
@@ -242,26 +247,26 @@ namespace HotelJuragan.EditorTools
         /// <summary>The breakfast orders: two trays with an order above each, and four things to put on them.</summary>
         private static void BuildBreakfastOrders(SceneBuilder b, BreakfastOrderScreen screen, Transform safe, HotelDirector director, OwnerController owner)
         {
-            Button open = MakeButton(b, "Order button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(340f, 110f), Dark);
+            Button open = MakeButton(b, "Order button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(360f, ButtonHeight), Dark);
             GameObject panel = Rect(b, "Order game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
             Transform inside = Of(panel);
             Text title = Label(b, "Order title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
-            Text hint = Label(b, "Order hint", inside, Top, new Vector2(0f, -85f), new Vector2(1140f, 90f), 34, TextAnchor.MiddleCenter);
+            Text hint = Label(b, "Order hint", inside, Top, new Vector2(0f, -85f), new Vector2(1140f, 100f), WordSize, TextAnchor.MiddleCenter);
 
             var trays = new Object[2];
             var words = new Object[2];
             for (int i = 0; i < 2; i++)
             {
                 float x = i == 0 ? -290f : 290f;
-                words[i] = Label(b, "Order words " + (i + 1), inside, Centre, new Vector2(x, 190f), new Vector2(540f, 100f), 36, TextAnchor.MiddleCenter);
+                words[i] = Label(b, "Order words " + (i + 1), inside, Centre, new Vector2(x, 190f), new Vector2(560f, 100f), WordSize, TextAnchor.MiddleCenter);
                 trays[i] = MakeButton(b, "Order tray " + (i + 1), inside, Centre, new Vector2(x, 30f), new Vector2(500f, 190f), Light);
             }
             var pieces = new Object[4];
             for (int i = 0; i < 4; i++)
             {
                 string id = "Order piece " + (i + 1);
-                GameObject piece = Rect(b, id, inside, Centre, new Vector2(-420f + 280f * i, -190f), new Vector2(220f, 110f), () => CreateImage(Green));
-                Stretch(b, id + " words", Of(piece), () => CreateShadowedText(TextAnchor.MiddleCenter), item => StyleText(item, "", 34, Color.white));
+                GameObject piece = Rect(b, id, inside, Centre, new Vector2(-427f + 285f * i, -190f), new Vector2(250f, ButtonHeight), () => CreateImage(Green));
+                Stretch(b, id + " words", Of(piece), () => CreateShadowedText(TextAnchor.MiddleCenter), item => StyleText(item, "", WordSize, Color.white));
                 var handle = SceneBuilder.Need<MatchPiece>(piece);
                 b.Connect(handle, "screen", screen);
                 b.SetNumber(handle, "number", i);
@@ -285,8 +290,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(screen, "hint", hint);
             b.Connect(screen, "pieces", pieces);
             b.Connect(screen, "places", places);
-            b.Connect(screen, "normalButton", MakeButton(b, id + " normal button", Of(panel), Bottom, new Vector2(-260f, 25f), new Vector2(480f, 115f), Grey));
-            b.Connect(screen, "quickButton", MakeButton(b, id + " quick button", Of(panel), Bottom, new Vector2(260f, 25f), new Vector2(480f, 115f), Green));
+            b.Connect(screen, "normalButton", MakeButton(b, id + " normal button", Of(panel), Bottom, new Vector2(-260f, 25f), new Vector2(480f, ButtonHeight), Grey));
+            b.Connect(screen, "quickButton", MakeButton(b, id + " quick button", Of(panel), Bottom, new Vector2(260f, 25f), new Vector2(480f, ButtonHeight), Green));
         }
 
         private static GameObject CreateSheet()
@@ -301,9 +306,9 @@ namespace HotelJuragan.EditorTools
         /// <summary>A wide button with its words on the left, so an amount fits on the right.</summary>
         private static Button PhoneRowButton(SceneBuilder b, string id, Transform parent, Vector2 position)
         {
-            GameObject made = Rect(b, id, parent, Top, position, new Vector2(840f, 112f), () => CreateImage(PhoneRow));
-            Rect(b, id + " words", Of(made), new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(560f, 104f),
-                () => CreateShadowedText(TextAnchor.MiddleLeft), item => StyleText(item, "", 34, Color.white));
+            GameObject made = Rect(b, id, parent, Top, position, new Vector2(880f, ButtonHeight), () => CreateImage(PhoneRow));
+            Rect(b, id + " words", Of(made), new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(640f, 116f),
+                () => CreateShadowedText(TextAnchor.MiddleLeft), item => StyleText(item, "", WordSize, Color.white));
             return SceneBuilder.Need<Button>(made);
         }
 
@@ -455,7 +460,7 @@ namespace HotelJuragan.EditorTools
         {
             GameObject made = Rect(b, id, parent, anchor, position, size, () => CreateImage(colour));
             Stretch(b, id + " text", Of(made), () => CreateShadowedText(TextAnchor.MiddleCenter),
-                item => StyleText(item, "", 34, Color.white));
+                item => StyleText(item, "", WordSize, Color.white));
             return SceneBuilder.Need<Button>(made);
         }
     }

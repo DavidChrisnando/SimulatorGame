@@ -172,7 +172,7 @@ question.reply = Oke deh, saya ambil.
 
 # Guests who bargain
 bargain.1 = Permisi, kalau cuma tidur empat jam bisa setengah harga nggak?
-bargain.discount = Boleh, tapi check-out tepat waktu ya. (-{0})
+bargain.discount = Boleh, asal keluar tepat waktu. (-{0})
 bargain.keep = Maaf, harga kamar tetap dihitung semalam.
 bargain.joke = Kalau tidur dua jam, mau seperempat harga juga?
 bargain.reply_discount = Wah, makasih! Jadi enak nih.
@@ -286,6 +286,9 @@ level.now = Level {0}: {1}
 level.next = Berikutnya, Level {0}\n{1}
 level.goal.stays = Tamu selesai menginap
 level.goal.requests = Handuk diantar
+# The same goals on the first page of the phone, where there is less space
+level.short.stays = Tamu
+level.short.requests = Handuk
 level.reward = Hadiah\n{0}
 level.reached = Naik ke Level {0}: {1}! Hadiahnya {2}.
 level.all_done = Semua level sudah tercapai.\nLevel berikutnya menyusul
@@ -317,10 +320,10 @@ invest.breakfast.owned = Etalase sarapan: sudah punya
 invest.breakfast.why = {0} x {1} orang cari sarapan
 invest.canopy = Teras tunggu: {0}
 invest.canopy.owned = Teras tunggu: sudah punya
-invest.canopy.why = {0} x {1} warga yang mau minum
-invest.room = Kamar 2 sampai jadi: {0}
+invest.canopy.why = {0} x {1} warga cari minum
+invest.room = Kamar 2 lengkap: {0}
 invest.room.owned = Kamar 2: sudah jadi
-invest.room.why = {0} x {1} tamu yang nggak kebagian
+invest.room.why = {0} x {1} tamu ditolak
 invest.note = Tambahan uang kalau kamu sudah\npunya ini selama {0} hari terakhir
 
 # Every kind of money in the history. {0} is the room number.
@@ -356,20 +359,20 @@ receipt.tip = Tip
 receipt.due = Sisa tagihan
 receipt.paid = LUNAS
 
-# Reviews: something good, and something bad if there was anything. Keep the numbers in order.
+# Reviews: something good, and something bad if there was anything. Keep the numbers in order, and the words short: each line must fit in the phone.
 review.from = {0}, Kamar {1}
 review.good = {0}!
 review.mixed = {0}, tapi {1}.
-review.praise.1 = Kamarnya bersih
-review.praise.2 = Kasurnya empuk
-review.praise.3 = Handuk cepat datang
-review.complaint.1 = kasurnya tipis
-review.complaint.2 = nunggu lama di meja
-review.complaint.3 = handuknya telat
-review.complaint.4 = handuknya nggak pernah datang
-review.complaint.5 = seprainya belum diganti
-review.complaint.6 = tisu toiletnya habis
-review.complaint.7 = toiletnya kotor
+review.praise.1 = Kamar bersih
+review.praise.2 = Kasur empuk
+review.praise.3 = Handuk cepat
+review.complaint.1 = kasur tipis
+review.complaint.2 = nunggu lama
+review.complaint.3 = handuk telat
+review.complaint.4 = tanpa handuk
+review.complaint.5 = seprai bekas
+review.complaint.6 = tisu habis
+review.complaint.7 = toilet kotor
 
 # Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests, {5} food, sheets and soap, {6} missed guests.
 recap.title = Rekap {0}, Hari {1}

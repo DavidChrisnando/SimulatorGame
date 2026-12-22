@@ -262,10 +262,12 @@ namespace HotelJuragan.UI
         {
             string now = texts.Get("level.now", game.Level, texts.Get("level.name." + game.Level));
             if (game.Level >= LevelGoal.LastLevel) return now;
-            return now + "\n" + string.Join(", ", game.GoalsFor(game.Level + 1).Select(goal => NameOf(goal) + " " + CountOf(goal)));
+            return now + "\n" + string.Join(", ", game.GoalsFor(game.Level + 1).Select(goal => ShortNameOf(goal) + " " + CountOf(goal)));
         }
 
         private string NameOf(LevelGoal goal) => texts.Get(goal.Kind == GoalKind.Stays ? "level.goal.stays" : "level.goal.requests");
+
+        private string ShortNameOf(LevelGoal goal) => texts.Get(goal.Kind == GoalKind.Stays ? "level.short.stays" : "level.short.requests");
 
         private static string CountOf(LevelGoal goal) => Math.Min(goal.Done, goal.Needed) + "/" + goal.Needed;
 

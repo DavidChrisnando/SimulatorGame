@@ -19,7 +19,7 @@ David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Me
 - **bfee30b is tested in Unity:** the finished sheet covers the whole bed, a terrace canopy, celebrations, three kinds of streets, Kamar 2 in three paid steps, an arrow and hints for a new player, sign lamps that glow at night. All 100 automatic tests and the hand checks pass, except that the Lewati hint showed without its button. The scene is 8bfb4a5.
 - **277db38 is the stable version to return to.** All 102 automatic tests pass in Unity. The Lewati hint shows only with its button, during the first guest's stay.
 - d502d25, not run in Unity yet: the shared toilet, which runs out of paper or gets dirty, and a rating that changes income (ECONOMY.md).
-- Newest commit, not run in Unity yet: Pesanan Sarapan, a second optional mini-game at the breakfast display. 96 rule tests pass outside Unity.
+- Then, not run in Unity yet: larger words and buttons for a phone screen (sizes in ARCHITECTURE.md), and Pesanan Sarapan, a second optional mini-game at the breakfast display. 96 rule tests pass outside Unity.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
 - The partner's colours and dialogue are on pull requests 2 and 3, waiting for the updates in PARTNER_TASKS.md.
 
@@ -32,5 +32,5 @@ A real phone, an Android build, performance, pinch zoom.
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. Run the newest commit in Unity and correct what fails. Then only fixes and polish.
+1. Run Build Neighbourhood and the newest commit in Unity and correct what fails. Then only fixes and polish.
 2. David playtests (T-17). PLAYTEST.md has the route, what to watch for and the open questions.

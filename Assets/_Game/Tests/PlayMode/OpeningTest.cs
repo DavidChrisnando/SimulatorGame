@@ -153,8 +153,6 @@ namespace HotelJuragan.Tests
                 Assert.LessOrEqual(speech.preferredWidth, speech.rectTransform.rect.width, id + " should fit on one line.");
             }
 
-            // Three lines are a little taller than the text box. There are 25 more units before the title and the buttons.
-            const float spare = 20f;
             panel.Show("", "");
             Text body = WordsOf("Choice body");
             string debt = texts.Get("debt.status", "Rp50.000.000", "Rp50.000.000", 10, "Rp5.000.000");
@@ -164,7 +162,7 @@ namespace HotelJuragan.Tests
                 speech.text = texts.Get("pakrt.name") + ": \"" + line + "\"";
                 Assert.LessOrEqual(speech.preferredHeight, speech.rectTransform.rect.height, "Street line " + street + " at the bottom");
                 body.text = debt + "\n" + line;
-                Assert.LessOrEqual(body.preferredHeight, body.rectTransform.rect.height + spare, "Street line " + street + " in Pak RT's panel");
+                Assert.LessOrEqual(body.preferredHeight, body.rectTransform.rect.height, "Street line " + street + " in Pak RT's panel");
             }
         }
 
@@ -241,6 +239,28 @@ namespace HotelJuragan.Tests
             Text title = WordsOf("Phone title");
             title.text = texts.Get("stock.title", 20);
             Assert.LessOrEqual(title.preferredWidth, title.rectTransform.rect.width, title.text);
+        }
+
+        /// <summary>The smallest sizes are explained in ScreenGenerator.</summary>
+        [UnityTest]
+        public IEnumerator WordsAndButtonsAreLargeEnoughForAPhone()
+        {
+            yield return Load();
+            Transform screen = GameObject.Find("Screen").transform;
+            foreach (Text words in screen.GetComponentsInChildren<Text>(true))
+            {
+                Assert.GreaterOrEqual(words.fontSize, 40, words.name);
+            }
+            foreach (Button button in screen.GetComponentsInChildren<Button>(true))
+            {
+                Rect size = ((RectTransform)button.transform).rect;
+                Assert.GreaterOrEqual(Mathf.Min(size.width, size.height), 119.9f, button.name);
+            }
+            foreach (MatchPiece piece in screen.GetComponentsInChildren<MatchPiece>(true))
+            {
+                Rect size = ((RectTransform)piece.transform).rect;
+                Assert.GreaterOrEqual(Mathf.Min(size.width, size.height), 119.9f, piece.name);
+            }
         }
 
         private static Text WordsOf(string name) => GameObject.Find(name).GetComponent<Text>();

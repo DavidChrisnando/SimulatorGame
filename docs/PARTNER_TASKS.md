@@ -105,3 +105,18 @@ If Claude can't control Blender directly, ask it for a Python script. Paste that
 **Finished when** every check passes and David has seen a screenshot. Write down anything that needed a different setting, so the next models start right.
 
 **Next,** after that works: the first guest (T-19), made the same way as `Character_Guest_01`.
+
+---
+
+## T-20 Icons for the breakfast mini-game
+**Goal:** the player recognises the food and drinks at a glance. At the moment they are words on green blocks.
+
+**Make** 8 pictures: nasi kuning, lontong, bubur, gorengan, teh, kopi, susu and jahe hangat.
+1. Draw them, or make them with Claude, in one style that fits the colours from T-11. No photos, and nothing copied from another game.
+2. Save each as a PNG of 256 × 256 pixels with a transparent background in `Assets/_Game/Art/UI/`, such as `Icon_Food_Lontong_01.png` or `Icon_Drink_Teh_01.png`.
+3. Look at each one at the size of a thumbnail (about 1 cm). Tea, coffee and ginger must be easy to tell apart without their colour, for example by the glass, cup or steam.
+4. Record anything you didn't make yourself in [ASSETS.md](ASSETS.md).
+
+Commit the `.meta` files too. David's Claude puts the icons in the game, and the words stay beside them.
+
+**Finished when** all 8 exist and someone who hasn't seen them names each one correctly.
