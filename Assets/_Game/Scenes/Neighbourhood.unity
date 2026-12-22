@@ -3764,7 +3764,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 130, y: 75}
+  m_SizeDelta: {x: 130, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &142242307
 MonoBehaviour:
@@ -4369,6 +4369,9 @@ MonoBehaviour:
   canvas: {fileID: 1433541632}
   background: {fileID: 1440129889}
   words: {fileID: 1449103034}
+  signs:
+  - {fileID: 84353923}
+  - {fileID: 924123036}
   roomNumber: 1
   building: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   ready: {r: 0.18, g: 0.6, b: 0.28, a: 1}
@@ -4739,7 +4742,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -427, y: -190}
-  m_SizeDelta: {x: 250, y: 120}
+  m_SizeDelta: {x: 230, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &187764341
 MonoBehaviour:
@@ -4768,7 +4771,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Order piece 1
-  fingerprint: '500 500 500 500 500 500 -427000 -190000 250000 120000 '
+  fingerprint: '500 500 500 500 500 500 -427000 -190000 230000 120000 '
 --- !u!114 &187764343
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5268,7 +5271,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 143, y: -190}
-  m_SizeDelta: {x: 250, y: 120}
+  m_SizeDelta: {x: 230, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &224974864
 MonoBehaviour:
@@ -5297,7 +5300,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Order piece 3
-  fingerprint: '500 500 500 500 500 500 143000 -190000 250000 120000 '
+  fingerprint: '500 500 500 500 500 500 143000 -190000 230000 120000 '
 --- !u!114 &224974866
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9504,7 +9507,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -142, y: -190}
-  m_SizeDelta: {x: 250, y: 120}
+  m_SizeDelta: {x: 230, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &375050450
 MonoBehaviour:
@@ -9533,7 +9536,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Order piece 2
-  fingerprint: '500 500 500 500 500 500 -142000 -190000 250000 120000 '
+  fingerprint: '500 500 500 500 500 500 -142000 -190000 230000 120000 '
 --- !u!114 &375050452
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30991,7 +30994,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 44
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -32653,6 +32656,9 @@ MonoBehaviour:
   canvas: {fileID: 1097581648}
   background: {fileID: 89415277}
   words: {fileID: 1522634403}
+  signs:
+  - {fileID: 84353923}
+  - {fileID: 924123036}
   roomNumber: 2
   building: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   ready: {r: 0.18, g: 0.6, b: 0.28, a: 1}
@@ -41261,6 +41267,9 @@ MonoBehaviour:
   canvas: {fileID: 142242305}
   background: {fileID: 1267056116}
   words: {fileID: 1029793173}
+  signs:
+  - {fileID: 84353923}
+  - {fileID: 924123036}
   colour: {r: 0.9, g: 0.45, b: 0.05, a: 1}
 --- !u!114 &1742933738
 MonoBehaviour:
@@ -41642,7 +41651,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 44
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -49235,7 +49244,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 428, y: -190}
-  m_SizeDelta: {x: 250, y: 120}
+  m_SizeDelta: {x: 230, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2094140293
 MonoBehaviour:
@@ -49264,7 +49273,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Order piece 4
-  fingerprint: '500 500 500 500 500 500 428000 -190000 250000 120000 '
+  fingerprint: '500 500 500 500 500 500 428000 -190000 230000 120000 '
 --- !u!114 &2094140295
 MonoBehaviour:
   m_ObjectHideFlags: 0
