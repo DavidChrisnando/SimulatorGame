@@ -163,8 +163,8 @@ namespace HotelJuragan.Tests
             game.PauseOwnerWork();
             game.PassTime(GameClock.StartOfDay(3) + 8 * 60 - game.Clock.Minute);
             Assert.AreEqual(1, game.Cleaner.RoomNumber);
-            Assert.AreEqual(GameClock.StartOfDay(3) + 8 * 60 + 8, game.CleanerDoneAt);
-            game.PassTime(4);
+            Assert.AreEqual(GameClock.StartOfDay(3) + 8 * 60 + 24, game.CleanerDoneAt, "She walks for 16 minutes and does half the work in 8.");
+            game.PassTime(16 + 4);
             Reload(); // She goes on after loading.
             Assert.AreEqual(1, game.Cleaner.RoomNumber);
             game.PassTime(4);
@@ -180,13 +180,13 @@ namespace HotelJuragan.Tests
         {
             Load(DirtyHotel(3, 7));
             game.HireCleaner();
-            game.PassTime(60 + 4);
+            game.PassTime(60 + 16 + 4);
             Assert.AreEqual(1, game.Cleaner.RoomNumber);
             Assert.IsTrue(game.StartCleaning(Room1));
             game.PassTime(1);
             Assert.AreEqual(2, game.Cleaner.RoomNumber, "Two workers are never in the same room.");
             Assert.AreEqual(Room1, game.OwnerRoom);
-            game.PassTime(16);
+            game.PassTime(5 + 16); // She walks to the next door first.
             Assert.AreEqual(RoomState.Ready, Room1.State);
             Assert.AreEqual(RoomState.Ready, Room2.State);
             Assert.AreEqual(20, CleaningXp(Worker.Owner) + CleaningXp(Worker.Sari));
@@ -283,7 +283,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(0, CleaningXp(Worker.Owner));
             game.PassTime(1);
             Assert.AreEqual(1, game.Cleaner.RoomNumber);
-            game.PassTime(16);
+            game.PassTime(5 + 16);
             Assert.AreEqual(RoomState.Ready, Room1.State);
             Assert.AreEqual(10, CleaningXp(Worker.Sari));
         }

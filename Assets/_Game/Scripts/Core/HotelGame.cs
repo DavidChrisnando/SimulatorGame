@@ -827,7 +827,7 @@ namespace HotelJuragan.Core
         {
             Job job = JobIn(room);
             if (job == null) return 0;
-            if (!job.IsBusy(Worker.Sari)) return job.done;
+            if (!job.IsBusy(Worker.Sari) || Clock.Minute < Cleaner.ArrivesAt) return job.done;
             return Math.Min(1.0, job.done + partOfMinute / values.MinutesPerSecond / CleaningSeconds(Worker.Sari, true));
         }
 
@@ -840,7 +840,8 @@ namespace HotelJuragan.Core
         }
 
         /// <summary>When Sari is done with the room she is in, on the game clock.</summary>
-        public long CleanerDoneAt => Clock.Minute + (long)Math.Ceiling(CleanerMinutesLeft(rooms[Math.Max(1, Cleaner.RoomNumber) - 1]) - 0.001);
+        public long CleanerDoneAt =>
+            Math.Max(Clock.Minute, Cleaner.ArrivesAt) + (long)Math.Ceiling(CleanerMinutesLeft(rooms[Math.Max(1, Cleaner.RoomNumber) - 1]) - 0.001);
 
         /// <summary>The owner starts or continues cleaning. One press is enough, and pressing again changes nothing.</summary>
         public bool StartCleaning(Room room)
@@ -869,8 +870,8 @@ namespace HotelJuragan.Core
                 here = new Job { kind = JobKind.CleanRoom, roomNumber = room.Number };
                 jobs.Add(here);
             }
-            if (worker == Worker.Sari) Cleaner.StartRoom(room.Number);
-            else if (Cleaner.RoomNumber == room.Number) Cleaner.LeaveRoom();
+            if (worker == Worker.Sari) Cleaner.StartRoom(room.Number, Clock.Minute);
+            else if (Cleaner.RoomNumber == room.Number) Cleaner.LeaveRoom(Clock.Minute);
             here.Start(worker);
             if (!here.hasSet) here.hasSet = !UsesStock || Stock.TryUseSet();
             return here;
@@ -898,7 +899,7 @@ namespace HotelJuragan.Core
         {
             jobs.Remove(job);
             Room room = rooms[job.roomNumber - 1];
-            if (job.worker == Worker.Sari) Cleaner.FinishRoom();
+            if (job.worker == Worker.Sari) Cleaner.FinishRoom(Clock.Minute);
             room.HasOldSheets = !job.hasSet;
             room.State = RoomState.Ready;
             Learn(job);
@@ -931,7 +932,7 @@ namespace HotelJuragan.Core
                 jobs.Add(job);
             }
             // In saves from before the jobs, she starts that room again.
-            if (!jobs.Any(job => job.IsBusy(Worker.Sari))) Cleaner.LeaveRoom();
+            if (!jobs.Any(job => job.IsBusy(Worker.Sari))) Cleaner.LeaveRoom(Clock.Minute);
         }
 
         /// <summary>How often the player made a bed with the "Seprai rapi" mini-game.</summary>
@@ -960,6 +961,9 @@ namespace HotelJuragan.Core
 
         public bool IsCleanerCleaning => Cleaner.RoomNumber > 0;
 
+        /// <summary>True while she still walks to that room. The work starts at the door.</summary>
+        public bool IsCleanerOnTheWay => IsCleanerCleaning && Clock.Minute < Cleaner.ArrivesAt;
+
         /// <summary>True if she wants to clean but has no sheet or no soap.</summary>
         public bool IsCleanerWithoutStock => IsCleanerAtWork && !IsCleanerCleaning && NextRoomForCleaner != null && !HasSetFor(NextRoomForCleaner);
 
@@ -980,7 +984,7 @@ namespace HotelJuragan.Core
             }
         }
 
-        private bool CanCleanerFinish(Room room) => Clock.MinuteOfDay + CleanerMinutesLeft(room ?? rooms[0]) < Cleaner.EndsWork;
+        private bool CanCleanerFinish(Room room) => Clock.MinuteOfDay + Cleaner.WalkMinutes(Clock.Minute) + CleanerMinutesLeft(room ?? rooms[0]) < Cleaner.EndsWork;
 
         /// <summary>The first day she would come if the player hired her now.</summary>
         public int CleanerStartDay => Clock.MinuteOfDay < Cleaner.StartsWork || Cleaner.PaidDay == Clock.Day ? Clock.Day : Clock.Day + 1;
@@ -1017,7 +1021,7 @@ namespace HotelJuragan.Core
             {
                 Cleaner.RoomsLeft = HasCleaningSupplies ? 0 : rooms.Count(room => room.State == RoomState.Dirty);
                 jobs.Find(job => job.IsBusy(Worker.Sari))?.Pause();
-                Cleaner.LeaveRoom();
+                Cleaner.LeaveRoom(Clock.Minute);
                 Done();
             }
             if (!IsCleanerAtWork) return;
@@ -1025,6 +1029,8 @@ namespace HotelJuragan.Core
             Job job = jobs.Find(item => item.IsBusy(Worker.Sari));
             if (job != null)
             {
+                if (Clock.Minute == Cleaner.ArrivesAt) Done(); // The words at the door change.
+                if (Clock.Minute <= Cleaner.ArrivesAt) return;
                 job.Work(1.0 / values.MinutesPerSecond, CleaningSeconds(Worker.Sari, true));
                 if (!job.IsDone) return;
                 FinishCleaning(job);

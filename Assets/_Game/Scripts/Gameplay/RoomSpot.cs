@@ -75,7 +75,7 @@ namespace HotelJuragan.Gameplay
                     case RoomState.NotBuilt: return BuildOffer();
                     case RoomState.Building: return director.Texts.Get("room.building");
                     case RoomState.Dirty when Game.IsCleanerCleaning && Game.Cleaner.RoomNumber == roomNumber:
-                        return director.Texts.Get("room.sari", GameClock.FormatTime(Game.CleanerDoneAt));
+                        return director.Texts.Get(Game.IsCleanerOnTheWay ? "room.sari_coming" : "room.sari", GameClock.FormatTime(Game.CleanerDoneAt));
                     case RoomState.Dirty when IsOwnerWorkingHere: return director.Texts.Get("room.cleaning");
                     case RoomState.Dirty when LacksStock: return director.Texts.Get("room.dirty_no_stock");
                     case RoomState.Dirty when Work != null: return director.Texts.Get("room.half_clean", (int)(Work.done * 100));

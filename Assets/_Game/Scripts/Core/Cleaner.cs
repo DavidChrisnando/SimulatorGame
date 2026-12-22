@@ -1,3 +1,5 @@
+using System;
+
 namespace HotelJuragan.Core
 {
     /// <summary>
@@ -8,6 +10,12 @@ namespace HotelJuragan.Core
     {
         public const int StartsWork = 8 * 60;
         public const int EndsWork = 16 * 60;
+
+        // Game minutes for her walks, a little longer than her body needs at normal speed. The rules use only these, so
+        // saving, loading and fast time give the same result as watching her.
+        private const int WalkFromGate = 16;
+        private const int WalkFromCorner = 11;
+        private const int WalkBetweenRooms = 5;
 
         /// <summary>True while the player wants her to come every day.</summary>
         public bool IsHired { get; internal set; }
@@ -20,6 +28,12 @@ namespace HotelJuragan.Core
 
         /// <summary>The number of the room she is cleaning, or 0.</summary>
         public int RoomNumber { get; private set; }
+
+        /// <summary>When she reaches the door of that room and starts to work.</summary>
+        public long ArrivesAt { get; private set; }
+
+        // When she last left a room, to know where she is now.
+        private long leftRoomAt;
 
         /// <summary>What she did on PaidDay.</summary>
         public int RoomsCleaned { get; private set; }
@@ -43,14 +57,32 @@ namespace HotelJuragan.Core
             RoomsLeft = 0;
         }
 
-        internal void StartRoom(int roomNumber) => RoomNumber = roomNumber;
+        /// <summary>How long she walks to a room that needs her now.</summary>
+        internal long WalkMinutes(long now)
+        {
+            long dayStart = now - GameClock.MinuteOfDayOf(now) + StartsWork;
+            bool leftJustNow = leftRoomAt >= dayStart && now - leftRoomAt < WalkBetweenRooms;
+            // If the owner took over her room while she was still walking to it, the rest of that walk comes first.
+            if (leftJustNow) return WalkBetweenRooms + Math.Max(0, ArrivesAt - now);
+            return leftRoomAt < dayStart && now - dayStart < WalkFromGate ? WalkFromGate : WalkFromCorner;
+        }
 
-        internal void LeaveRoom() => RoomNumber = 0;
+        internal void StartRoom(int roomNumber, long now)
+        {
+            ArrivesAt = now + WalkMinutes(now);
+            RoomNumber = roomNumber;
+        }
 
-        internal void FinishRoom()
+        internal void LeaveRoom(long now)
+        {
+            if (RoomNumber > 0) leftRoomAt = now;
+            RoomNumber = 0;
+        }
+
+        internal void FinishRoom(long now)
         {
             RoomsCleaned++;
-            LeaveRoom();
+            LeaveRoom(now);
         }
 
         internal void Restore(SaveData save)
@@ -59,6 +91,8 @@ namespace HotelJuragan.Core
             PaidDay = save.cleanerPaidDay;
             AbsentDay = save.cleanerAbsentDay;
             RoomNumber = save.cleanerRoom;
+            ArrivesAt = save.cleanerArrivesAt;
+            leftRoomAt = save.cleanerLeftRoomAt;
             RoomsCleaned = save.cleanerRoomsCleaned;
             RoomsLeft = save.cleanerRoomsLeft;
             AskedDay = save.cleanerAskedDay;
@@ -70,6 +104,8 @@ namespace HotelJuragan.Core
             save.cleanerPaidDay = PaidDay;
             save.cleanerAbsentDay = AbsentDay;
             save.cleanerRoom = RoomNumber;
+            save.cleanerArrivesAt = ArrivesAt;
+            save.cleanerLeftRoomAt = leftRoomAt;
             save.cleanerRoomsCleaned = RoomsCleaned;
             save.cleanerRoomsLeft = RoomsLeft;
             save.cleanerAskedDay = AskedDay;

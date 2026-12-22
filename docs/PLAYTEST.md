@@ -26,7 +26,7 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 - **First five minutes:** did you ever not know where to go? Were the arrow and hints helpful, or too much?
 - **Boring moments:** note the game day at the top left whenever you only press Lewati.
 - **First purchase:** breakfast or mattress? In the simulation, the order changes your income by only about 1% on two of the three streets. Did it feel like a real choice?
-- **Cleaning:** one tap starts it, and it takes 8 seconds at first. Is that a rest or a delay? Try opening the phone meanwhile, and look at **Keahlian** there.
+- **Cleaning:** one tap starts it, and it takes 8 seconds at first. Is that a rest or a delay? Try opening the phone meanwhile, and look at **Keahlian** there. To try another time, select `Assets/_Game/Data/EconomyConfig` in Unity before pressing Play, open **Skills (Keahlian) > Jobs > Element 0 > Seconds** and change Element 0, the time at level 1. It counts for old games too. Before, cleaning was 3 seconds of holding.
 - **The street:** a new game gets one of three. Did Pak RT's hint about it change what you did?
 - **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
 - **The yellow arrow at the edge of the screen:** it points to a waiting guest, or to your first goals, when they are out of view. Does it help, or is it in the way?
@@ -40,6 +40,8 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 2. Kamar 2 comes after about 18 to 22 minutes with Lewati. Your target was 30. Is it too fast?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
 4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two? In a test with two rooms, she cost a fast player about 7% of the income, saved about 7 seconds in each game day and brought no extra guests. Should she become worth more as the hotel grows, with more rooms or more tasks?
+
+5. Cleaning takes 8 seconds at level 1, the number in your brief. That is most noticeable in the first minutes. Keep it, or start with 6 seconds, or make only the very first cleaning shorter, such as 4?
 
 ## If something goes wrong
 Take a screenshot, note the game day and what you did just before, and send both to Claude. Red lines in Unity's Console help too.
