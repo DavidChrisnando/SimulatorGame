@@ -458,6 +458,7 @@ namespace HotelJuragan.EditorTools
             var ownerScript = SceneBuilder.Need<OwnerController>(owner);
             var followCamera = SceneBuilder.Need<FollowCamera>(view);
             b.Connect(ownerScript, "config", config);
+            b.Connect(director, "owner", ownerScript);
             b.Connect(ownerScript, "followCamera", followCamera);
             b.Connect(followCamera, "config", config);
             b.Connect(followCamera, "target", ownerBody);

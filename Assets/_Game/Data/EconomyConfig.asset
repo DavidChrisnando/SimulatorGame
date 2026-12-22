@@ -27,5 +27,7 @@ MonoBehaviour:
   keepPriceStayChance: 0.85
   jokeStayChance: 0.75
   buildSeconds: 4
-  secondsBeforeGuestArrives: 4
-  staySeconds: 25
+  minutesPerSecond: 2
+  minutesPerSecondWhenSkipping: 60
+  minutesBeforeGuestArrives: 8
+  firstStayMinutes: 50

@@ -37,6 +37,8 @@ namespace HotelJuragan.EditorTools
 
             GameObject safe = Stretch(b, "Safe area", screen, CreateEmpty);
             Text money = Label(b, "Money", Of(safe), TopLeft, new Vector2(40f, -30f), new Vector2(500f, 80f), 52, TextAnchor.MiddleLeft);
+            Text clock = Label(b, "Clock", Of(safe), TopLeft, new Vector2(40f, -110f), new Vector2(480f, 50f), 34, TextAnchor.MiddleLeft);
+            Button skip = MakeButton(b, "Skip button", Of(safe), TopLeft, new Vector2(40f, -170f), new Vector2(240f, 100f), Dark);
             b.Retire("Goal");
             GameObject goalStrip = Rect(b, "Goal strip", Of(safe), Top, new Vector2(0f, -30f), new Vector2(940f, 80f), () => CreateImage(Dark, false));
             Text goal = Label(b, "Goal words", Of(goalStrip), Centre, Vector2.zero, new Vector2(900f, 76f), 36, TextAnchor.MiddleCenter);
@@ -118,6 +120,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "goalText", goal);
             b.Connect(gameScreen, "roomCountText", roomCount);
             b.Connect(gameScreen, "speechText", speech);
+            b.Connect(gameScreen, "clockText", clock);
+            b.Connect(gameScreen, "skipButton", skip);
             b.Connect(gameScreen, "holdRing", ring != null ? ring.GetComponent<Image>() : null);
             b.Connect(gameScreen, "actionButton", action);
             b.Connect(gameScreen, "actionText", action != null ? action.GetComponentInChildren<Text>(true) : null);

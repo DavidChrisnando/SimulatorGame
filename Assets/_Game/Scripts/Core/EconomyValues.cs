@@ -15,6 +15,10 @@ namespace HotelJuragan.Core
         public long DiscountAmount;
         public long JokeBonus;
 
+        // Times, in minutes of the game clock.
+        public int MinutesBeforeGuestArrives;
+        public int FirstStayMinutes;
+
         // Chances from 0 to 1.
         public double BargainChance;
         public double KeepPriceStayChance;

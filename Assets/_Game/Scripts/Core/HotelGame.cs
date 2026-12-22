@@ -12,12 +12,22 @@ namespace HotelJuragan.Core
     {
         private const int RoomCount = 2;
 
+        // Guests arrive between these times, and leave in the morning.
+        private const int FirstArrival = 8 * 60;
+        private const int LastArrival = 21 * 60;
+        private const int FirstCheckOut = 7 * 60;
+        private const int LastCheckOut = 10 * 60;
+
         private readonly EconomyValues values;
         private readonly Func<double> random;
         private readonly List<Room> rooms = new List<Room>();
         private readonly List<Guest> guests = new List<Guest>();
 
+        private double partOfMinute;
+        private long guestDueAt = -1;
+
         public Wallet Wallet { get; }
+        public GameClock Clock { get; }
         public bool OwnsPlot { get; private set; }
         public bool IsOpen { get; private set; }
 
@@ -53,6 +63,7 @@ namespace HotelJuragan.Core
             this.random = random ?? throw new ArgumentNullException(nameof(random));
             for (int number = 1; number <= RoomCount; number++) rooms.Add(new Room(number));
             Wallet = save == null ? new Wallet(values.StartingCash) : new Wallet(save.balance, "Saved game");
+            Clock = new GameClock(save == null ? GameClock.StartMinute : save.minute);
             if (save != null) Restore(save);
         }
 
@@ -66,6 +77,7 @@ namespace HotelJuragan.Core
         {
             var save = new SaveData
             {
+                minute = Clock.Minute,
                 balance = Wallet.Balance,
                 ownsPlot = OwnsPlot,
                 landDebt = LandDebt,
@@ -75,6 +87,16 @@ namespace HotelJuragan.Core
             foreach (Room room in rooms)
             {
                 save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress });
+            }
+            foreach (Guest guest in guests.Where(guest => guest.HasPaid))
+            {
+                save.guests.Add(new GuestSave
+                {
+                    roomNumber = guest.Room.Number,
+                    arrivedAt = guest.ArrivedAt,
+                    paidAt = guest.PaidAt,
+                    checkOutAt = guest.CheckOutAt
+                });
             }
             return save;
         }
@@ -96,11 +118,89 @@ namespace HotelJuragan.Core
             {
                 rooms[i].State = save.rooms[i].state;
                 rooms[i].HasBetterMattress = save.rooms[i].hasBetterMattress;
-                if (rooms[i].State == RoomState.Occupied)
-                {
-                    guests.Add(new Guest(false) { State = GuestState.Staying, HasAgreed = true, Room = rooms[i] });
-                }
+                if (rooms[i].State == RoomState.Occupied) guests.Add(RestoreGuest(rooms[i], save));
             }
+        }
+
+        private Guest RestoreGuest(Room room, SaveData save)
+        {
+            // Saves from before the clock have no times, so that guest leaves soon.
+            GuestSave saved = save.guests.Find(item => item.roomNumber == room.Number)
+                ?? new GuestSave { arrivedAt = save.minute, paidAt = save.minute, checkOutAt = save.minute + values.FirstStayMinutes };
+            return new Guest(false)
+            {
+                State = GuestState.Staying,
+                HasAgreed = true,
+                Room = room,
+                ArrivedAt = saved.arrivedAt,
+                PaidAt = saved.paidAt,
+                CheckOutAt = saved.checkOutAt
+            };
+        }
+
+        // Time
+
+        /// <summary>True while the clock runs fast, until something needs the player.</summary>
+        public bool IsSkipping { get; private set; }
+
+        /// <summary>True if there is only waiting to do: nobody is on their way to the table or to a room.</summary>
+        public bool CanSkip =>
+            IsOpen
+            && !rooms.Any(room => room.State == RoomState.Building)
+            && guests.All(guest => guest.State == GuestState.Staying || guest.State == GuestState.Leaving)
+            && (guests.Any(guest => guest.State == GuestState.Staying) || rooms.Any(room => room.State == RoomState.Ready));
+
+        public bool StartSkipping()
+        {
+            if (!CanSkip) return false;
+            IsSkipping = true;
+            return Done();
+        }
+
+        /// <summary>
+        /// Moves the clock forward and lets everything happen that is due. The clock stands still until the business is open.
+        /// Each minute is handled on its own, so a slow frame can't jump over anything.
+        /// </summary>
+        public void PassTime(double minutes)
+        {
+            if (!IsOpen || minutes <= 0) return;
+            partOfMinute += minutes;
+            while (partOfMinute >= 1)
+            {
+                partOfMinute -= 1;
+                bool wasSkipping = IsSkipping;
+                PassOneMinute();
+                if (!wasSkipping || IsSkipping) continue;
+                partOfMinute = 0; // Something needs the player, so the rest of the fast time is dropped.
+                return;
+            }
+        }
+
+        private void PassOneMinute()
+        {
+            Clock.AddMinute();
+            foreach (Guest guest in guests.ToList())
+            {
+                if (guest.State != GuestState.Staying || Clock.Minute < guest.CheckOutAt) continue;
+                IsSkipping = false;
+                GuestFinishesStay(guest);
+            }
+
+            if (!CanGuestArrive) guestDueAt = -1;
+            else if (guestDueAt < 0) guestDueAt = Clock.Minute + values.MinutesBeforeGuestArrives;
+            if (IsGuestDue) IsSkipping = false;
+        }
+
+        /// <summary>True when it is time for the next guest to appear on the street.</summary>
+        public bool IsGuestDue =>
+            CanGuestArrive && guestDueAt >= 0 && Clock.Minute >= guestDueAt
+            && Clock.MinuteOfDay >= FirstArrival && Clock.MinuteOfDay < LastArrival;
+
+        /// <summary>The first guest only rests for a while, so a new player soon sees a whole visit. Others stay until the next morning.</summary>
+        private long ChooseCheckOut(bool isFirstGuest)
+        {
+            if (isFirstGuest) return Clock.Minute + values.FirstStayMinutes;
+            return GameClock.StartOfDay(Clock.Day + 1) + FirstCheckOut + (long)(random() * (LastCheckOut - FirstCheckOut));
         }
 
         // Land and rooms
@@ -187,7 +287,8 @@ namespace HotelJuragan.Core
         {
             if (!CanGuestArrive) return null;
             // The first guest is always easy.
-            var guest = new Guest(HadPayingGuest && random() < values.BargainChance);
+            var guest = new Guest(HadPayingGuest && random() < values.BargainChance) { ArrivedAt = Clock.Minute };
+            guestDueAt = -1;
             guests.Add(guest);
             Done();
             return guest;
@@ -257,6 +358,8 @@ namespace HotelJuragan.Core
                 Wallet.TrySpend(instalment, "Land instalment");
                 LandDebt -= instalment;
             }
+            guest.PaidAt = Clock.Minute;
+            guest.CheckOutAt = ChooseCheckOut(!HadPayingGuest);
             HadPayingGuest = true;
             guest.State = GuestState.WalkingToRoom;
             GuestPaid?.Invoke(amount, instalment);

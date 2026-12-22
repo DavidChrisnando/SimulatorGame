@@ -30,6 +30,8 @@ namespace HotelJuragan.Tests
                 RoomPriceWithMattress = 100000,
                 DiscountAmount = 10000,
                 JokeBonus = 5000,
+                MinutesBeforeGuestArrives = 8,
+                FirstStayMinutes = 50,
                 BargainChance = 0.33,
                 KeepPriceStayChance = 0.85,
                 JokeStayChance = 0.75
@@ -254,6 +256,114 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(Room1.HasBetterMattress);
             Assert.IsFalse(Room2.HasBetterMattress);
             Assert.AreEqual(RoomState.NotBuilt, Room2.State);
+        }
+
+        [Test]
+        public void TheClockStartsWhenTheBusinessOpens()
+        {
+            game.PassTime(100);
+            Assert.AreEqual(GameClock.StartMinute, game.Clock.Minute);
+            Open();
+            for (int i = 0; i < 30; i++) game.PassTime(0.1);
+            Assert.AreEqual(GameClock.StartMinute + 3, game.Clock.Minute, 1, "Small steps add up.");
+            game.PassTime(GameClock.MinutesPerDay);
+            Assert.AreEqual(2, game.Clock.Day);
+        }
+
+        [Test]
+        public void GuestsArriveOnlyDuringTheDay()
+        {
+            Open();
+            Assert.IsFalse(game.IsGuestDue);
+            game.PassTime(10);
+            Assert.IsTrue(game.IsGuestDue);
+            game.PassTime(GameClock.StartOfDay(1) + 21 * 60 - game.Clock.Minute);
+            Assert.IsFalse(game.IsGuestDue, "It is 21.00.");
+            game.PassTime(11 * 60);
+            Assert.IsTrue(game.IsGuestDue, "It is 08.00 the next day.");
+        }
+
+        [Test]
+        public void TheFirstGuestRestsAndTheSecondStaysUntilMorning()
+        {
+            Open();
+            game.PassTime(10);
+            Guest first = GuestPaysFor(Room1);
+            Assert.AreEqual(GameClock.StartMinute + 10, first.ArrivedAt);
+            Assert.AreEqual(first.ArrivedAt, first.PaidAt);
+            Assert.AreEqual(first.PaidAt + 50, first.CheckOutAt);
+            game.GuestReachesRoom(first);
+            game.PassTime(49);
+            Assert.AreEqual(GuestState.Staying, first.State);
+            game.PassTime(1);
+            Assert.AreEqual(GuestState.Leaving, first.State);
+            Assert.AreEqual(RoomState.Dirty, Room1.State);
+            game.GuestIsGone(first);
+            game.CleanRoom(Room1);
+
+            Guest second = GuestPaysFor(Room1);
+            Assert.AreEqual(2, GameClock.DayOf(second.CheckOutAt));
+            Assert.That(GameClock.MinuteOfDayOf(second.CheckOutAt), Is.InRange(7 * 60, 10 * 60));
+        }
+
+        [Test]
+        public void SkippingStopsAtCheckOutAndAtTheNextGuest()
+        {
+            Assert.IsFalse(game.StartSkipping());
+            Open();
+            ServeAndClean(Room1);
+            Guest guest = GuestPaysFor(Room1);
+            Assert.IsFalse(game.StartSkipping(), "The guest is still walking to the room.");
+            game.GuestReachesRoom(guest);
+            Assert.IsTrue(game.StartSkipping());
+            game.PassTime(100000);
+            Assert.AreEqual(guest.CheckOutAt, game.Clock.Minute);
+            Assert.IsFalse(game.IsSkipping);
+            Assert.AreEqual(RoomState.Dirty, Room1.State);
+            game.GuestIsGone(guest);
+            Assert.IsFalse(game.CanSkip, "Nothing happens until the room is clean.");
+
+            game.CleanRoom(Room1);
+            Assert.IsTrue(game.StartSkipping());
+            game.PassTime(100000);
+            Assert.IsTrue(game.IsGuestDue);
+            Assert.IsFalse(game.IsSkipping);
+        }
+
+        [Test]
+        public void SavingKeepsTheTimeAndTheCheckOut()
+        {
+            Open();
+            ServeAndClean(Room1);
+            Guest guest = GuestPaysFor(Room1);
+            game.GuestReachesRoom(guest);
+            game.PassTime(300);
+            long minute = game.Clock.Minute;
+            SaveAndLoad();
+            Assert.AreEqual(minute, game.Clock.Minute);
+            Assert.AreEqual(guest.ArrivedAt, game.Guests.Single().ArrivedAt);
+            Assert.AreEqual(guest.CheckOutAt, game.Guests.Single().CheckOutAt);
+        }
+
+        [Test]
+        public void SavesFromBeforeTheClockStillLoad()
+        {
+            var old = new SaveData { balance = 110000, ownsPlot = true, landDebt = 44985000, isOpen = true, hadPayingGuest = true };
+            old.rooms.Add(new RoomSave { state = RoomState.Occupied, hasBetterMattress = true });
+            old.rooms.Add(new RoomSave { state = RoomState.Ready });
+            game = new HotelGame(values, () => nextRandom, old);
+            Assert.AreEqual(GameClock.StartMinute, game.Clock.Minute);
+            Assert.AreEqual(110000, game.Wallet.Balance);
+            game.PassTime(50);
+            Assert.AreEqual(RoomState.Dirty, Room1.State);
+        }
+
+        [Test]
+        public void TheClockIsWrittenTheIndonesianWay()
+        {
+            var texts = new GameTexts("clock = {0}, Hari {1} \u00b7 {2}\nday.6 = Sabtu\nday.1 = Senin");
+            Assert.AreEqual("Sabtu, Hari 6 \u00b7 16.20", texts.DayAndTime(GameClock.StartOfDay(6) + 16 * 60 + 20));
+            Assert.AreEqual("Senin, Hari 8 \u00b7 00.05", texts.DayAndTime(GameClock.StartOfDay(8) + 5));
         }
 
         [Test]

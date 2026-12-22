@@ -33,5 +33,12 @@ namespace HotelJuragan.Core
             if (!texts.TryGetValue(id, out string text)) return "[" + id + "]";
             return values.Length == 0 ? text : string.Format(text, values);
         }
+
+        /// <summary>A moment on the game clock, such as "Sabtu, Hari 6 · 16.20".</summary>
+        public string DayAndTime(long minute)
+        {
+            int day = GameClock.DayOf(minute);
+            return Get("clock", Get("day." + ((day - 1) % 7 + 1)), day, GameClock.FormatTime(minute));
+        }
     }
 }

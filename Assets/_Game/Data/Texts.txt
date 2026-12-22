@@ -38,6 +38,19 @@ room.empty_short = Lahan kosong\nBiaya bangun: {0} (kurang {1})
 room.building = Sedang Dibangun
 room.taken = Terisi
 
+# Clock at the top left, such as "Senin, Hari 1 · 08.00". day.1 is the first day of the week.
+clock = {0}, Hari {1} · {2}
+day.1 = Senin
+day.2 = Selasa
+day.3 = Rabu
+day.4 = Kamis
+day.5 = Jumat
+day.6 = Sabtu
+day.7 = Minggu
+
+# Makes the time run fast until something happens
+button.skip = Lewati >>
+
 # Small button that turns the camera back
 button.north = Utara
 

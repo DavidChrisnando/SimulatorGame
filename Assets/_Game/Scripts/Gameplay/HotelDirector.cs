@@ -7,13 +7,15 @@ using UnityEngine.SceneManagement;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>Owns the game rules and runs everything that takes time: building, each guest's visit, and saving.</summary>
+    /// <summary>Owns the game rules and runs everything that takes time: the clock, building, each guest's visit, and saving.</summary>
     [DefaultExecutionOrder(-50)] // Game must exist before other scripts look for it.
     public sealed class HotelDirector : MonoBehaviour
     {
         [SerializeField] private EconomyConfig economy;
         [SerializeField] private TextAsset texts;
         [SerializeField] private RuntimeNavMesh walkableArea;
+        [Tooltip("The clock stands still while the owner can't move, because then the player is reading something.")]
+        [SerializeField] private OwnerController owner;
 
         [Header("Guests")]
         [Tooltip("The switched-off guest in the scene. Every guest is a copy of it.")]
@@ -71,7 +73,20 @@ namespace HotelJuragan.Gameplay
             StartCoroutine(SendGuests());
         }
 
-        // Every change is saved in the same frame, so nothing is left to save when the app closes.
+        private void Update()
+        {
+            if (!owner.ControlsEnabled) return;
+            float speed = Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond;
+            Game.PassTime(Time.deltaTime * speed);
+        }
+
+        // The clock alone doesn't count as a change, so it is saved when the player puts the game away.
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && enabled && Game.IsOpen) SaveFile.Write(Game.ToSave());
+        }
+
+        // Every change is saved in the same frame, so closing the app never loses more than a few minutes of waiting.
         private void LateUpdate()
         {
             if (!needsSaving) return;
@@ -118,8 +133,7 @@ namespace HotelJuragan.Gameplay
         {
             while (true)
             {
-                yield return new WaitUntil(() => Game.CanGuestArrive);
-                yield return new WaitForSeconds(economy.secondsBeforeGuestArrives);
+                yield return new WaitUntil(() => Game.IsGuestDue);
                 Guest guest = Game.GuestArrives();
                 if (guest != null) StartCoroutine(Visit(guest));
             }
@@ -154,8 +168,8 @@ namespace HotelJuragan.Gameplay
 
         private IEnumerator StayAndLeave(Guest guest, GuestActor actor)
         {
-            yield return new WaitForSeconds(economy.staySeconds);
-            Game.GuestFinishesStay(guest);
+            // The game clock ends the stay.
+            yield return new WaitUntil(() => guest.State != GuestState.Staying);
             actor.Appear(doorPoints[guest.Room.Number - 1]);
             Say("say.goodbye");
             yield return Leave(guest, actor);

@@ -21,6 +21,9 @@ namespace HotelJuragan.UI
         [SerializeField] private Text goalText;
         [SerializeField] private Text roomCountText;
         [SerializeField] private Text speechText;
+        [SerializeField] private Text clockText;
+        [Tooltip("Makes the time run fast until something needs the player.")]
+        [SerializeField] private Button skipButton;
 
         [Header("Near something useful")]
         [SerializeField] private Button actionButton;
@@ -41,6 +44,7 @@ namespace HotelJuragan.UI
 
         private HotelGame game;
         private float hideSpeechAt;
+        private long shownMinute = -1;
 
         private void Awake()
         {
@@ -53,6 +57,8 @@ namespace HotelJuragan.UI
             game.Changed += Refresh;
             northButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.north");
             northButton.onClick.AddListener(followCamera.FaceNorth);
+            skipButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.skip");
+            skipButton.onClick.AddListener(() => game.StartSkipping());
             director.GuestSpoke += ShowSpeech;
             speechText.text = "";
             Refresh();
@@ -116,10 +122,19 @@ namespace HotelJuragan.UI
             bool usesTouch = alwaysShowTouchControls || UnityEngine.Device.Application.isMobilePlatform;
             touchControls.SetActive(usesTouch && !choicePanel.IsOpen);
             northButton.gameObject.SetActive(followCamera.Turn != 0f);
+            ShowClock();
             holdRing.fillAmount = interactor.HoldProgress;
             if (speechText.text != "" && Time.time > hideSpeechAt) speechText.text = "";
             speechText.enabled = !choicePanel.IsOpen; // They use the same part of the screen.
             ShowSpot(choicePanel.IsOpen ? null : interactor.Current, usesTouch);
+        }
+
+        private void ShowClock()
+        {
+            skipButton.gameObject.SetActive(game.CanSkip && !game.IsSkipping && !choicePanel.IsOpen);
+            if (shownMinute == game.Clock.Minute) return;
+            shownMinute = game.Clock.Minute;
+            clockText.text = director.Texts.DayAndTime(shownMinute);
         }
 
         private void ShowSpot(ActionSpot spot, bool usesTouch)

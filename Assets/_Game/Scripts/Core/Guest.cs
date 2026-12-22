@@ -21,6 +21,13 @@ namespace HotelJuragan.Core
         /// <summary>The room the player gave this guest, or null.</summary>
         public Room Room { get; internal set; }
 
+        // Minutes on the game clock.
+        public long ArrivedAt { get; internal set; }
+        public long PaidAt { get; internal set; }
+
+        /// <summary>When the guest wants to leave. Known once they have paid.</summary>
+        public long CheckOutAt { get; internal set; }
+
         internal bool HasPaid => State == GuestState.WalkingToRoom || State == GuestState.Staying;
 
         internal Guest(bool bargains)

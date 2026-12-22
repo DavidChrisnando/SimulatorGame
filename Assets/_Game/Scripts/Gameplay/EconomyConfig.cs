@@ -27,10 +27,17 @@ namespace HotelJuragan.Gameplay
         [Range(0f, 1f)] public float keepPriceStayChance = 0.85f;
         [Range(0f, 1f)] public float jokeStayChance = 0.75f;
 
-        [Header("Time, in seconds")]
+        [Header("Time, in real seconds")]
         [Min(0)] public float buildSeconds = 4f;
-        [Min(0)] public float secondsBeforeGuestArrives = 4f;
-        [Min(0)] public float staySeconds = 25f;
+
+        [Header("Game clock, in game minutes")]
+        [Min(0)] public float minutesPerSecond = 2f;
+        [Tooltip("While the player skips the waiting.")]
+        [Min(0)] public float minutesPerSecondWhenSkipping = 60f;
+        [Tooltip("From the moment a room is ready.")]
+        [Min(0)] public int minutesBeforeGuestArrives = 8;
+        [Tooltip("The first guest only rests for a while. Others stay until the next morning.")]
+        [Min(1)] public int firstStayMinutes = 50;
 
         public EconomyValues ToValues()
         {
@@ -47,6 +54,8 @@ namespace HotelJuragan.Gameplay
                 RoomPriceWithMattress = roomPriceWithMattress,
                 DiscountAmount = discountAmount,
                 JokeBonus = jokeBonus,
+                MinutesBeforeGuestArrives = minutesBeforeGuestArrives,
+                FirstStayMinutes = firstStayMinutes,
                 BargainChance = bargainChance,
                 KeepPriceStayChance = keepPriceStayChance,
                 JokeStayChance = jokeStayChance
