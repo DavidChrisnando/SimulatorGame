@@ -84,8 +84,8 @@ namespace HotelJuragan.UI
             if (room1.State == RoomState.NotBuilt) return texts.Get("goal.build");
             if (room1.State == RoomState.Building) return texts.Get("goal.building");
             if (!game.IsOpen) return texts.Get("goal.open");
-            if (!game.HadFirstGuest) return texts.Get("goal.wait_guest");
             if (game.GuestAtTable != null) return texts.Get("goal.serve");
+            if (!game.HadPayingGuest) return texts.Get("goal.wait_guest");
 
             Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
             if (dirty != null) return texts.Get("goal.clean", dirty.Number);

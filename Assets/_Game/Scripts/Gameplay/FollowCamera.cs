@@ -54,10 +54,13 @@ namespace HotelJuragan.Gameplay
         // Runs after the owner has moved, so the picture doesn't shake.
         private void LateUpdate()
         {
-            ReadMouse();
-
-            focus = Vector3.SmoothDamp(focus, FocusPoint(), ref focusSpeed, config.smoothSeconds);
-            distance = Mathf.SmoothDamp(distance, wantedDistance, ref distanceSpeed, config.smoothSeconds);
+            // While the game is paused no time passes, and smoothing can't work with that.
+            if (Time.deltaTime > 0f)
+            {
+                ReadMouse();
+                focus = Vector3.SmoothDamp(focus, FocusPoint(), ref focusSpeed, config.smoothSeconds);
+                distance = Mathf.SmoothDamp(distance, wantedDistance, ref distanceSpeed, config.smoothSeconds);
+            }
             Quaternion angle = Quaternion.Euler(config.downwardAngle.Evaluate(distance), Turn, 0f);
             transform.SetPositionAndRotation(focus - angle * Vector3.forward * distance, angle);
             view.fieldOfView = config.fieldOfView;

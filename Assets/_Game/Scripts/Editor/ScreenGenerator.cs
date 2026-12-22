@@ -12,6 +12,7 @@ namespace HotelJuragan.EditorTools
         private static readonly Color Dark = new Color(0f, 0f, 0f, 0.6f);
         private static readonly Color Light = new Color(1f, 1f, 1f, 0.35f);
         private static readonly Color DarkPanel = new Color(0f, 0f, 0f, 0.8f);
+        private static readonly Color Grey = new Color(0.35f, 0.38f, 0.4f);
         private static readonly Color Green = new Color(0.2f, 0.6f, 0.3f);
 
         private static readonly Vector2 Centre = new Vector2(0.5f, 0.5f);
@@ -39,12 +40,12 @@ namespace HotelJuragan.EditorTools
             b.Retire("Goal");
             GameObject goalStrip = Rect(b, "Goal strip", Of(safe), Top, new Vector2(0f, -30f), new Vector2(940f, 80f), () => CreateImage(Dark, false));
             Text goal = Label(b, "Goal words", Of(goalStrip), Centre, Vector2.zero, new Vector2(900f, 76f), 36, TextAnchor.MiddleCenter);
-            Text roomCount = Label(b, "Room count", Of(safe), TopRight, new Vector2(-40f, -30f), new Vector2(300f, 80f), 44, TextAnchor.MiddleRight);
+            Text roomCount = Label(b, "Room count", Of(safe), TopRight, new Vector2(-150f, -30f), new Vector2(300f, 80f), 44, TextAnchor.MiddleRight);
             Text speech = Label(b, "Guest speech", Of(safe), Bottom, new Vector2(0f, 270f), new Vector2(1000f, 90f), 36, TextAnchor.MiddleCenter);
             Button north = MakeButton(b, "North button", Of(safe), TopRight, new Vector2(-40f, -140f), new Vector2(130f, 90f), Dark);
             Button action = MakeButton(b, "Action button", Of(safe), BottomRight, new Vector2(-60f, 90f), new Vector2(340f, 150f), Green);
             GameObject ring = Rect(b, "Hold ring", Of(action != null ? action.gameObject : null), Top, new Vector2(0f, 130f), new Vector2(110f, 110f), CreateRing);
-            GameObject popup = Rect(b, "Money popup", screen, Centre, Vector2.zero, new Vector2(400f, 80f), () => CreateShadowedText(TextAnchor.MiddleCenter),
+            GameObject popup = Rect(b, "Money popup", screen, Centre, Vector2.zero, new Vector2(700f, 130f), () => CreateShadowedText(TextAnchor.MiddleCenter),
                 item => StyleText(item, "", 50, new Color(0.6f, 1f, 0.5f)));
 
             GameObject info = Rect(b, "Info panel", Of(safe), Bottom, new Vector2(0f, 40f), new Vector2(720f, 200f), () => CreateImage(Dark, false));
@@ -57,6 +58,15 @@ namespace HotelJuragan.EditorTools
             Button choice1 = MakeButton(b, "Choice 1", Of(choices), Bottom, new Vector2(-490f, 20f), new Vector2(460f, 120f), Green);
             Button choice2 = MakeButton(b, "Choice 2", Of(choices), Bottom, new Vector2(0f, 20f), new Vector2(460f, 120f), Green);
             Button choice3 = MakeButton(b, "Choice 3", Of(choices), Bottom, new Vector2(490f, 20f), new Vector2(460f, 120f), Green);
+
+            Button pause = MakeButton(b, "Pause button", Of(safe), TopRight, new Vector2(-40f, -30f), new Vector2(90f, 80f), Dark);
+
+            // Created last, so it covers everything else.
+            GameObject title = Stretch(b, "Title screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
+            Text titleName = Label(b, "Title name", Of(title), Centre, new Vector2(0f, 260f), new Vector2(1500f, 160f), 110, TextAnchor.MiddleCenter);
+            Text titleMessage = Label(b, "Title message", Of(title), Centre, new Vector2(0f, 110f), new Vector2(1300f, 100f), 40, TextAnchor.MiddleCenter);
+            Button upper = MakeButton(b, "Title upper button", Of(title), Centre, new Vector2(0f, -40f), new Vector2(560f, 130f), Green);
+            Button lower = MakeButton(b, "Title lower button", Of(title), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Grey);
 
             SceneBuilder.Need<SafeArea>(touchSafe);
             SceneBuilder.Need<SafeArea>(safe);
@@ -83,6 +93,17 @@ namespace HotelJuragan.EditorTools
             b.Connect(moneyPopup, "words", popup != null ? popup.GetComponent<Text>() : null);
             b.Connect(moneyPopup, "table", table);
             b.Connect(moneyPopup, "view", followCamera != null ? followCamera.GetComponent<Camera>() : null);
+
+            var titleScreen = SceneBuilder.Need<TitleScreen>(canvas);
+            b.Connect(titleScreen, "director", director);
+            b.Connect(titleScreen, "owner", owner);
+            b.Connect(titleScreen, "choicePanel", choicePanel);
+            b.Connect(titleScreen, "overlay", title);
+            b.Connect(titleScreen, "title", titleName);
+            b.Connect(titleScreen, "message", titleMessage);
+            b.Connect(titleScreen, "upperButton", upper);
+            b.Connect(titleScreen, "lowerButton", lower);
+            b.Connect(titleScreen, "pauseButton", pause);
 
             var pakRt = SceneBuilder.Need<PakRtConversation>(canvas);
             b.Connect(pakRt, "director", director);

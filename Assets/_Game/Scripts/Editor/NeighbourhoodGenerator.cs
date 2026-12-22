@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using UnityEditor;
@@ -58,6 +60,18 @@ namespace HotelJuragan.EditorTools
             Scene scene = SceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
+            PutFirstInBuild();
+        }
+
+        /// <summary>The first scene in this list is what a phone opens. Main Baru also needs the scene to be in it.</summary>
+        private static void PutFirstInBuild()
+        {
+            EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
+            if (scenes.Length > 0 && scenes[0].path == ScenePath && scenes[0].enabled) return;
+            var ordered = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(ScenePath, true) };
+            ordered.AddRange(scenes.Where(item => item.path != ScenePath));
+            EditorBuildSettings.scenes = ordered.ToArray();
+            Debug.Log("Neighbourhood is now the first scene in the build.");
         }
 
         private static bool OpenScene()

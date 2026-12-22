@@ -35,13 +35,19 @@ Provisional proposals from Claude, except the Rp75.000 room price, which David s
 
 | Value | Amount | Reason |
 |---|---|---|
-| Starting cash | Rp2.500.000 | Pays for the plot and first room, with almost nothing left |
-| First plot | Rp1.600.000 | The biggest purchase, so owning land feels important |
-| Kamar 1, with bed, fan, table and sign | Rp850.000 | Always affordable after the plot |
+| Starting cash | Rp5.900.000 | Pays the down payment and first room, with almost nothing left |
+| First plot | Rp50.000.000 | A guess at a believable village price, not researched. Far more than the player has |
+| Down payment (uang muka) | Rp5.000.000 | 10% of the price, due when buying |
+| Instalments (cicilan) | 20% of every room payment, no interest | Taken automatically until the remaining Rp45.000.000 is paid |
+| Kamar 1, with bed, fan, table and sign | Rp850.000 | Always affordable after the down payment |
 | Left when the business opens | Rp50.000 | Humble start, no way to waste it |
-| Better mattress, per room | Rp350.000 | Affordable after 4 guests |
-| Room price with the mattress | Rp100.000 | Pays for itself in 14 nights |
-| Kamar 2, with bed and fan | Rp1.200.000 | The first real savings goal |
+| Better mattress, per room | Rp350.000 | Affordable after 5 guests |
+| Room price with the mattress | Rp100.000 | The player keeps Rp20.000 more per night, so it pays for itself in 18 nights |
+| Kamar 2, with bed and fan | Rp1.000.000 | The first real savings goal |
+
+**Instalments:** a Rp75.000 payment sends Rp15.000 to the seller and leaves Rp60.000. With the mattress, Rp100.000 sends Rp20.000 and leaves Rp80.000. The share is taken from what the guest really pays, and never more than the remaining debt. There are no due dates, because 0.1 has no days. The debt is still about Rp44.700.000 when Kamar 2 is built, so paying it off is a long-term goal. Version 0.2 can add due dates, extra payments and a reward for finishing.
+
+**Alternative, not chosen:** a smaller, rented start. It is cheaper to begin, but the player wouldn't own the land, and buying it is the first big moment of the story.
 
 **Bargaining,** from the second guest on, 1 in 3 guests:
 | Answer | Result |
@@ -50,15 +56,15 @@ Provisional proposals from Claude, except the Rp75.000 room price, which David s
 | Keep the price | 85% stay at the normal price, 15% leave |
 | Joke | 75% stay and pay Rp5.000 extra, 25% leave |
 
-**Check:** the player can't get stuck. The plot and Kamar 1 are the only things for sale before opening, and together they cost less than the starting cash. After that there are no running costs, and guests keep coming.
+**Check:** the player can't get stuck. The down payment and Kamar 1 are the only things to pay for before opening, and together they cost less than the starting cash. After that there are no running costs, instalments only take part of money that just came in, and guests keep coming. The land can't be taken back.
 
 **Simulated pace,** assuming 3 minutes of setup and 63 seconds per guest. These times are guesses until measured in Unity.
 | Path | Mattress | Kamar 2 |
 |---|---|---|
-| Mattress first | About minute 7 | About minute 20, after 16 to 17 guests |
-| Straight to Kamar 2 | Not bought | About minute 20, after 16 guests |
+| Mattress first | About minute 9 | About minute 23, after 18 to 19 guests |
+| Straight to Kamar 2 | Not bought | About minute 21, after 16 to 17 guests |
 
-Both paths take about equally long, but buying the mattress first leaves the player earning more. If a guest really takes 90 seconds, Kamar 2 comes at about minute 29, still within David's 30-minute target.
+Buying the mattress first takes about 2 minutes longer but leaves the player earning more. If a guest really takes 90 seconds, Kamar 2 comes at about minute 27 to 31, around David's 30-minute target. If it feels slow in Unity, lower the price of Kamar 2 first.
 
 ## Still to decide
 | Value | Needed by |

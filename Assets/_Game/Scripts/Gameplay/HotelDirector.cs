@@ -3,10 +3,11 @@ using System.Collections;
 using System.Collections.Generic;
 using HotelJuragan.Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>Owns the game rules and runs everything that takes time: building, and each guest's visit.</summary>
+    /// <summary>Owns the game rules and runs everything that takes time: building, each guest's visit, and saving.</summary>
     [DefaultExecutionOrder(-50)] // Game must exist before other scripts look for it.
     public sealed class HotelDirector : MonoBehaviour
     {
@@ -22,10 +23,20 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Where a guest stands before going in, for Kamar 1, Kamar 2 and so on.")]
         [SerializeField] private Transform[] doorPoints;
 
+        private static bool startFresh;
+
         private readonly List<GuestActor> actors = new List<GuestActor>();
+        private bool needsSaving;
+        private float lastPaymentAt;
 
         public HotelGame Game { get; private set; }
         public GameTexts Texts { get; private set; }
+
+        /// <summary>True if the player chose Main Baru, so the saved game was ignored.</summary>
+        public bool StartedFresh { get; private set; }
+
+        /// <summary>True if there is something to lose by starting again.</summary>
+        public bool HasProgress { get; private set; }
 
         /// <summary>The player wants to talk to Pak RT. The screen shows the conversation.</summary>
         public event Action TalkToPakRtRequested;
@@ -38,13 +49,52 @@ namespace HotelJuragan.Gameplay
 
         private void Awake()
         {
-            Game = new HotelGame(economy.ToValues(), new System.Random().NextDouble);
+            StartedFresh = startFresh;
+            startFresh = false;
+            SaveData save = StartedFresh ? null : SaveFile.Read();
+            HasProgress = save != null;
+
+            Game = new HotelGame(economy.ToValues(), new System.Random().NextDouble, save);
+            Game.Changed += () => needsSaving = true;
+            Game.GuestPaid += LogPace;
             Texts = new GameTexts(texts.text);
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
+            // By the next frame, everything that isn't built yet has been hidden.
+            yield return null;
+            walkableArea.Refresh();
+
+            // Guests from a saved game are already in their rooms.
+            foreach (Guest guest in Game.Guests) StartCoroutine(StayAndLeave(guest, TakeActor()));
             StartCoroutine(SendGuests());
+        }
+
+        // Every change is saved in the same frame, so nothing is left to save when the app closes.
+        private void LateUpdate()
+        {
+            if (!needsSaving) return;
+            needsSaving = false;
+            HasProgress = true;
+            SaveFile.Write(Game.ToSave());
+        }
+
+        /// <summary>The next scene that loads ignores the saved game. The old save stays until the new game changes something.</summary>
+        public static void IgnoreSaveOnNextLoad() => startFresh = true;
+
+        public void StartNewGame()
+        {
+            IgnoreSaveOnNextLoad();
+            SceneManager.LoadScene(gameObject.scene.path);
+        }
+
+        // Real numbers for balancing. docs/ECONOMY.md assumes a time per guest.
+        private void LogPace(long amount, long instalment)
+        {
+            if (!Application.isEditor) return;
+            if (lastPaymentAt > 0f) Debug.Log($"Pace: {Time.time - lastPaymentAt:0} seconds since the previous payment.");
+            lastPaymentAt = Time.time;
         }
 
         public void TalkToPakRt() => TalkToPakRtRequested?.Invoke();
@@ -78,8 +128,7 @@ namespace HotelJuragan.Gameplay
         // Read this from top to bottom: it is a guest's whole visit, in order.
         private IEnumerator Visit(Guest guest)
         {
-            GuestActor actor = FreeActor();
-            actor.StartVisit();
+            GuestActor actor = TakeActor();
             actor.Appear(arrivalPoint);
             yield return actor.WalkTo(tablePoint);
 
@@ -89,23 +138,31 @@ namespace HotelJuragan.Gameplay
             if (guest.State == GuestState.WalkingToRoom)
             {
                 Say("say.thanks");
-                Transform door = doorPoints[guest.Room.Number - 1];
-                yield return actor.WalkTo(door);
+                yield return actor.WalkTo(doorPoints[guest.Room.Number - 1]);
 
                 // Going through the door is not shown. RoomView shows the guest in bed instead.
                 actor.Disappear();
                 Game.GuestReachesRoom(guest);
-                yield return new WaitForSeconds(economy.staySeconds);
-
-                Game.GuestFinishesStay(guest);
-                actor.Appear(door);
-                Say("say.goodbye");
+                yield return StayAndLeave(guest, actor);
             }
             else
             {
                 Say("say.no_deal");
+                yield return Leave(guest, actor);
             }
+        }
 
+        private IEnumerator StayAndLeave(Guest guest, GuestActor actor)
+        {
+            yield return new WaitForSeconds(economy.staySeconds);
+            Game.GuestFinishesStay(guest);
+            actor.Appear(doorPoints[guest.Room.Number - 1]);
+            Say("say.goodbye");
+            yield return Leave(guest, actor);
+        }
+
+        private IEnumerator Leave(Guest guest, GuestActor actor)
+        {
             yield return actor.WalkTo(arrivalPoint);
             actor.EndVisit();
             Game.GuestIsGone(guest);
@@ -114,15 +171,16 @@ namespace HotelJuragan.Gameplay
         private void Say(string id) => GuestSpoke?.Invoke(Texts.Get(id));
 
         /// <summary>Reuses the body of a guest who has left, or makes one more.</summary>
-        private GuestActor FreeActor()
+        private GuestActor TakeActor()
         {
-            foreach (GuestActor actor in actors)
+            GuestActor actor = actors.Find(item => !item.IsTaken);
+            if (actor == null)
             {
-                if (!actor.IsTaken) return actor;
+                actor = Instantiate(guestTemplate, guestTemplate.transform.parent);
+                actors.Add(actor);
             }
-            GuestActor made = Instantiate(guestTemplate, guestTemplate.transform.parent);
-            actors.Add(made);
-            return made;
+            actor.StartVisit();
+            return actor;
         }
     }
 }

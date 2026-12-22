@@ -8,10 +8,14 @@ namespace HotelJuragan.Gameplay
     public sealed class EconomyConfig : ScriptableObject
     {
         [Header("Money, in whole rupiah")]
-        public long startingCash = 2500000;
-        public long plotPrice = 1600000;
+        public long startingCash = 5900000;
+        public long plotPrice = 50000000;
+        [Tooltip("Paid when buying the plot. The rest becomes a debt without interest.")]
+        public long downPayment = 5000000;
+        [Tooltip("The part of every guest's payment that goes to the debt.")]
+        [Range(0, 100)] public int instalmentPercent = 20;
         public long firstRoomCost = 850000;
-        public long secondRoomCost = 1200000;
+        public long secondRoomCost = 1000000;
         public long mattressCost = 350000;
         public long roomPrice = 75000;
         public long roomPriceWithMattress = 100000;
@@ -34,6 +38,8 @@ namespace HotelJuragan.Gameplay
             {
                 StartingCash = startingCash,
                 PlotPrice = plotPrice,
+                DownPayment = downPayment,
+                InstalmentPercent = instalmentPercent,
                 FirstRoomCost = firstRoomCost,
                 SecondRoomCost = secondRoomCost,
                 MattressCost = mattressCost,
