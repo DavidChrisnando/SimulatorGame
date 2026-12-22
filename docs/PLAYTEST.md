@@ -9,7 +9,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** 8e0c3de is the stable one. All 161 automatic tests passed there in Unity.
+**Version:** 5df5c43 is the stable one. All 191 automatic tests passed there in Unity. 8e0c3de is the last version from before your new brief.
 
 ## The three-minute route
 1. Follow the arrow to Pak RT and buy the plot.
@@ -27,6 +27,7 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 - **Boring moments:** note the game day at the top left whenever you only press Lewati.
 - **First purchase:** breakfast or mattress? In the simulation, the order changes your income by only about 1% on two of the three streets. Did it feel like a real choice?
 - **Cleaning:** one tap starts it, and it takes 8 seconds at first. Is that a rest or a delay? Try opening the phone meanwhile, and look at **Keahlian** there. To try another time, select `Assets/_Game/Data/EconomyConfig` in Unity before pressing Play, open **Skills (Keahlian) > Jobs > Element 0 > Seconds** and change Element 0, the time at level 1. It counts for old games too. Before, cleaning was 3 seconds of holding.
+- **The fan:** it is offered at a room's door after the better mattress. Before that nobody asks for one. Is "Maaf, belum ada" or a discount a real choice? And when a fan breaks, is it fun to choose between 20 seconds of your own time and Rp25.000? To see it sooner, use **Hotel Juragan > Test** for money, then buy the mattress and the fan. A fan breaks 4 to 9 days after that.
 - **The street:** a new game gets one of three. Did Pak RT's hint about it change what you did?
 - **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
 - **The yellow arrow at the edge of the screen:** it points to a waiting guest, or to your first goals, when they are out of view. Does it help, or is it in the way?

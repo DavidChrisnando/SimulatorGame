@@ -2,6 +2,8 @@
 
 22 December 2026, by Claude. It compares David's brief and pictures with the game at 8e0c3de, and says what was chosen. The numbers live in ECONOMY.md and `Data/EconomyConfig`.
 
+Since then its first two steps were built and tested in Unity: PROGRESS.md says at which version.
+
 ## Conclusion
 Most of the brief fits on top of what works. Only one thing really changes: **work becomes a job with a time**, started with one tap, instead of a button to hold. Everything else can follow in small steps on that base. Nothing has to be thrown away, and old saved games keep working.
 
