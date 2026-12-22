@@ -335,9 +335,10 @@ namespace HotelJuragan.EditorTools
             Transform building = b.Group("Toilet", place);
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(building));
             b.Box("Toilet walls", building, Vector3.zero, new Vector3(1.5f, 2.1f, 1.5f), Colour("Wall", 0.72f, 0.82f, 0.76f));
-            b.Box("Toilet roof", building, new Vector3(0f, 2.1f, -0.1f), new Vector3(1.7f, 0.12f, 1.9f), Colour("Roof", 0.62f, 0.29f, 0.2f));
+            // The roof ends just in front of the sign, so it doesn't hide the sign from the camera above.
+            b.Box("Toilet roof", building, new Vector3(0f, 2.1f, 0f), new Vector3(1.7f, 0.12f, 1.66f), Colour("Roof", 0.62f, 0.29f, 0.2f));
             b.Box("Toilet door", building, new Vector3(0f, 0f, -0.77f), new Vector3(0.75f, 1.65f, 0.06f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
-            Transform face = b.Group("Toilet sign face", building, new Vector3(0f, 1.87f, -0.78f));
+            Transform face = b.Group("Toilet sign face", building, new Vector3(0f, 1.84f, -0.78f));
             ScreenGenerator.SignText(b, "Toilet sign text", face, new Vector2(1.3f, 0.35f), Words("sign.toilet"), 0.28f, DarkInk);
             ScreenGenerator.DoorSign<ToiletMarker>(b, director, place, "Toilet marker", new Vector3(0f, 2.9f, -0.8f));
 
