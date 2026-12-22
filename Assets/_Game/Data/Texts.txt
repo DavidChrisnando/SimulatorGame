@@ -10,7 +10,7 @@ goal.open = Buka usahamu di papan nama dekat gerbang
 goal.wait_guest = Tunggu tamu datang
 
 # Help in the first minutes, at the bottom of the screen
-hint.walk_touch = Geser lingkaran di kiri bawah buat jalan
+hint.walk_touch = Geser kotak kecil di kiri bawah buat jalan
 hint.walk_keys = Pakai tombol W A S D atau panah buat jalan
 hint.skip = Nggak mau nunggu? Ketuk Lewati >>
 
@@ -81,7 +81,7 @@ goal.toilet_dirty = Bersihkan toilet sebelum {0}
 goal.toilet_dirty_late = Toilet masih kotor. Tamu mulai terganggu
 goal.clean = Bersihkan Kamar {0} dari depan pintunya
 goal.stock = Stok seprai atau sabun menipis. Pesan lewat HP
-goal.save_mattress = Kumpulkan {0} buat kasur empuk di Kamar 1
+goal.save_mattress = Kumpulkan {0} buat kasur empuk
 goal.mattress = Uangmu cukup! Ganti kasur Kamar 1
 goal.save_room2 = Kumpulkan {0} buat {1} Kamar 2
 goal.build_room2 = Uangmu cukup! Bangun {0} Kamar 2

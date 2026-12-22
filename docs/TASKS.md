@@ -46,7 +46,9 @@ T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 | T-02 | Scene Fusion workaround (B-01). Written and tested alone, on branch `scene-fusion-setup`. Not on `main` yet | Claude | Review | |
 | T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
 | T-13 | Version 0.1 and the first part of 0.2, on pull request 1. Everything up to 71d4873 is tested in Unity | Claude | Review | David's playtest (T-17) |
-| T-22 | Fix what a first-time playthrough and a longer game with Sari show | Claude | Doing | The two games on the Mac |
+| T-22 | Small text fixes from a first-time playthrough. Written, not run in Unity yet | Claude | Doing | A test on the Mac |
+| T-23 | Show an arrow at the edge of the screen when the goal is out of view. Example: at the door of Kamar 1, while a guest waits at the table | Claude | Open | David's playtest (T-17) |
+| T-24 | The joystick covers part of the PENGINAPAN sign, seen from the table. Move or shrink one of them | Claude | Open | David's playtest (T-17) |
 | T-09 | Free disk space on the Mac, add Android Build Support, and run an empty test build on a phone | Claude, David | Open | |
 
 ## Open decisions

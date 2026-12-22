@@ -28,6 +28,8 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 - **First purchase:** breakfast or mattress? In the simulation, the order changes your income by only about 1% on two of the three streets. Did it feel like a real choice?
 - **The street:** a new game gets one of three. Did Pak RT's hint about it change what you did?
 - **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
+- **A guest waits while you are at the door of Kamar 1:** the table and the yellow arrow are both out of view, so only the goal text says where to go. Did that confuse you? An arrow at the edge of the screen could help (T-23).
+- **The joystick:** from the table, it covers part of the PENGINAPAN sign. Does that bother you (T-24)?
 - **The OK sign of Kamar 2:** walk from the street through the gate. The sign jumps from below the word PENGINAPAN to above it. Does that look odd?
 - **Guests who come back:** do you notice that they remember you? Is the mother who needs Kamar 1 an interesting choice?
 - **Words:** is any Indonesian sentence stiff, unclear or cut off? Nobody has looked at three of them on screen in their newest form: what a guest says who came before with their mother, the guest waiting on the terrace, and Pak RT's hint about the street.
