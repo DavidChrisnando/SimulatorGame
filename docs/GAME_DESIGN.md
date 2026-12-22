@@ -1,5 +1,7 @@
 # Game design
 
+> The first-person prototype described here is replaced by [V0_1_SPEC.md](V0_1_SPEC.md). This page is being updated to the new direction.
+
 **Working title:** Hotel Juragan – Dari Melati Jadi Bintang Lima (provisional)
 
 The player takes over a rundown Indonesian penginapan with little money, old furniture and a poor reputation, and turns it into a five-star hotel. It is a casual, single-player, first-person management game with Indonesian comedy, for Indonesian teenagers and adults.

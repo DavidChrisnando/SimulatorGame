@@ -32,6 +32,7 @@ Her tasks are under "Partner" in docs/TASKS.md, with full instructions in docs/P
 |---|---|
 | Who does what next, and who decides what | docs/TASKS.md |
 | Instructions for the partner's tasks | docs/PARTNER_TASKS.md |
+| What to build now | docs/V0_1_SPEC.md |
 | What the game should do | docs/GAME_DESIGN.md |
 | Prices, costs, balancing | docs/ECONOMY.md |
 | Code structure and technical choices | docs/ARCHITECTURE.md |

@@ -3,14 +3,16 @@
 All values are provisional. Nothing has been simulated or playtested yet.
 
 ## Room prices
-| Tier | Price per night |
+| Room | Price per night |
 |---|---|
-| Basic penginapan (used in the prototype) | Rp75.000 |
-| Hotel melati | Rp150.000 |
-| Budget | Rp250.000 |
-| Standard | Rp400.000 |
-| Premium | Rp750.000 |
-| Luxury | Rp1.500.000 |
+| Kamar Sederhana (version 0.1) | Rp75.000 |
+| Kamar Ekonomi | Rp125.000 |
+| Kamar Standar | Rp200.000 |
+| Kamar AC | Rp300.000 |
+| Kamar Superior | Rp450.000 |
+| Kamar Deluxe | Rp750.000 |
+| Kamar Suite | Rp1.500.000 |
+| Presidential Suite | Rp5.000.000 or more |
 
 ## Money rules
 - Store money as whole rupiah in a 64-bit integer (`long`), never as a decimal number.
@@ -28,16 +30,35 @@ These live in Unity data assets, not in code: room prices, starting cash, upgrad
 - Payback days for an upgrade = upgrade cost ÷ extra daily profit it brings
 - Days to afford an upgrade = (upgrade cost − cash) ÷ daily profit
 
-## Prototype values
-Provisional proposals from Claude. David can change them at any time.
+## Version 0.1 values
+Provisional proposals from Claude, except the Rp75.000 room price, which David set.
 
-| Value | Proposal | Reason |
+| Value | Amount | Reason |
 |---|---|---|
-| Starting cash | Rp100.000 | Feels poor, and cannot buy the upgrade before serving the first guest |
-| First upgrade | Kipas angin baru, Rp150.000 | A visible, very Indonesian improvement, affordable right after the first guest pays |
-| Upgrade effect | Room price rises from Rp75.000 to Rp90.000 per night | Easy to notice, and pays for itself in 10 paid nights |
+| Starting cash | Rp2.500.000 | Pays for the plot and first room, with almost nothing left |
+| First plot | Rp1.600.000 | The biggest purchase, so owning land feels important |
+| Kamar 1, with bed, fan, table and sign | Rp850.000 | Always affordable after the plot |
+| Left when the business opens | Rp50.000 | Humble start, no way to waste it |
+| Better mattress, per room | Rp350.000 | Affordable after 4 guests |
+| Room price with the mattress | Rp100.000 | Pays for itself in 14 nights |
+| Kamar 2, with bed and fan | Rp1.200.000 | The first real savings goal |
 
-Check: Rp100.000 + Rp75.000 = Rp175.000 after the first guest, which leaves Rp25.000 after buying the fan. The prototype has no operating costs, so the player cannot get stuck.
+**Bargaining,** from the second guest on, 1 in 3 guests:
+| Answer | Result |
+|---|---|
+| Give a discount | Guest stays and pays Rp10.000 less |
+| Keep the price | 85% stay at the normal price, 15% leave |
+| Joke | 75% stay and pay Rp5.000 extra, 25% leave |
+
+**Check:** the player can't get stuck. The plot and Kamar 1 are the only things for sale before opening, and together they cost less than the starting cash. After that there are no running costs, and guests keep coming.
+
+**Simulated pace,** assuming 3 minutes of setup and 63 seconds per guest. These times are guesses until measured in Unity.
+| Path | Mattress | Kamar 2 |
+|---|---|---|
+| Mattress first | About minute 7 | About minute 20, after 16 to 17 guests |
+| Straight to Kamar 2 | Not bought | About minute 20, after 16 guests |
+
+Both paths take about equally long, but buying the mattress first leaves the player earning more. If a guest really takes 90 seconds, Kamar 2 comes at about minute 29, still within David's 30-minute target.
 
 ## Still to decide
 | Value | Needed by |
