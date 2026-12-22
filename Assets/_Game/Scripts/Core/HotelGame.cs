@@ -637,7 +637,10 @@ namespace HotelJuragan.Core
         public bool IsBreakfastCooked => cookedDay == Clock.Day;
 
         /// <summary>Once a day, before the sale. Without it Bu Sri's food is sold, so nobody has to cook.</summary>
-        public bool CanCookBreakfast => IsBreakfastOut && !IsBreakfastCooked && Stock.AmountOf(StockItem.Food) > 0;
+        public bool CanCookBreakfast => IsBreakfastOut && !IsBreakfastCooked && Stock.AmountOf(StockItem.Food) > 0 && HasTimeToCook;
+
+        /// <summary>Nobody should start something that the sale would interrupt.</summary>
+        private bool HasTimeToCook => IsOwnerCooking || Clock.MinuteOfDay + CookingSecondsLeft * values.MinutesPerSecond < BreakfastEnds;
 
         /// <summary>The owner could cook now if there were ingredients.</summary>
         public bool LacksIngredients => UsesStock && IsBreakfastOut && !IsBreakfastCooked && Stock.AmountOf(StockItem.Food) == 0;

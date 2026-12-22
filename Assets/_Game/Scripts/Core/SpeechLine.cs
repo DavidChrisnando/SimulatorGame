@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace HotelJuragan.Core
@@ -9,6 +10,9 @@ namespace HotelJuragan.Core
     public sealed class SpeechLine
     {
         private const int LongestLine = 3;
+        private const double SecondsPerWord = 0.35;
+        private const double ShortestTime = 2.5;
+        private const double ShortestImportantTime = 5;
 
         private readonly Queue<string> important = new Queue<string>();
         private readonly Queue<string> ordinary = new Queue<string>();
@@ -28,7 +32,16 @@ namespace HotelJuragan.Core
             if (Count == 0) ordinary.Enqueue(words);
         }
 
+        /// <summary>How long the line that Next gave stays, in seconds, while others wait. Long lines need more time to read.</summary>
+        public double SecondsToRead { get; private set; }
+
         /// <summary>Only call this when Count is more than 0.</summary>
-        public string Next() => important.Count > 0 ? important.Dequeue() : ordinary.Dequeue();
+        public string Next()
+        {
+            bool isImportant = important.Count > 0;
+            string words = isImportant ? important.Dequeue() : ordinary.Dequeue();
+            SecondsToRead = Math.Max(isImportant ? ShortestImportantTime : ShortestTime, words.Split(' ').Length * SecondsPerWord);
+            return words;
+        }
     }
 }

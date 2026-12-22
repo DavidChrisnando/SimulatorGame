@@ -49,7 +49,6 @@ namespace HotelJuragan.UI
         [SerializeField] private bool alwaysShowTouchControls;
 
         private const float SpeechSeconds = 4f;
-        private const float SpeechSecondsInLine = 2.5f;
 
         private readonly SpeechLine waitingWords = new SpeechLine();
         private HotelGame game;
@@ -159,7 +158,7 @@ namespace HotelJuragan.UI
             bool isBetter = effect > knownEffect;
             knownEffect = effect;
             string id = effect == RatingEffect.Fewer ? "rating.fewer" : isBetter ? "rating.up" : "rating.down";
-            ShowWords(director.Texts.Get(id, GameTexts.OneDecimal(game.Rating)));
+            waitingWords.AddImportant(director.Texts.Get(id, GameTexts.OneDecimal(game.Rating)));
         }
 
         // The most urgent thing comes first.
@@ -180,7 +179,10 @@ namespace HotelJuragan.UI
                 return texts.Get(game.Clock.Minute <= waiting.Stay.towelDueAt ? "goal.towel" : "goal.towel_late",
                     waiting.Room.Number, GameClock.FormatTime(waiting.Stay.towelDueAt));
             }
-            if (!game.HadPayingGuest) return texts.Get("goal.wait_guest");
+            if (!game.HadPayingGuest)
+            {
+                return texts.Get(game.Guests.Any(guest => guest.State == GuestState.Arriving) ? "goal.guest_coming" : "goal.wait_guest");
+            }
 
             // Once it is too late for the guest, a dirty room matters more.
             Fans fans = game.Fans;
@@ -195,13 +197,17 @@ namespace HotelJuragan.UI
             if (dirty != null && !game.WillCleanerClean) return texts.Get("goal.clean", dirty.Number);
             if (needsRepair) return texts.Get("goal.fan_late", fans.BrokenRoom, texts.Cooling(game.Rooms[fans.BrokenRoom - 1]));
             if (problem != ToiletProblem.None) return texts.Get(toiletGoal + "_late");
+            // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
+            bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
+            if (canBuyMattress) return texts.Get(game.IsStockLow ? "goal.mattress_or_stock" : "goal.mattress");
             if (game.ShouldWash) return texts.Get("goal.wash");
             if (game.IsStockLow) return texts.Get("goal.stock");
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
             {
-                return game.CanBuyMattress(room1)
-                    ? texts.Get("goal.mattress")
-                    : texts.Get("goal.save_mattress", Rupiah.Format(game.MattressCost));
+                string price = Rupiah.Format(game.MattressCost);
+                return game.HasBreakfastDisplay
+                    ? texts.Get("goal.save_mattress", price)
+                    : texts.Get("goal.first_choice", price, Rupiah.Format(game.BreakfastDisplayCost));
             }
             if (room2.State == RoomState.NotBuilt)
             {
@@ -224,7 +230,7 @@ namespace HotelJuragan.UI
             // Someone who left over the price already says so while walking away.
             if (guest.reason == MissedReason.Price) return;
             string words = director.Texts.Get(guest.reason == MissedReason.Full ? "say.full" : "say.not_clean");
-            waitingWords.AddIfQuiet(SpeechOf(guest.guestNumber, words)); // About twice a day, and the wrap-up counts them too.
+            ShowIfQuiet(SpeechOf(guest.guestNumber, words)); // About twice a day, and the wrap-up counts them too.
         }
 
         private void ShowBreakfast(int portions, long gain)
@@ -281,7 +287,7 @@ namespace HotelJuragan.UI
                 ShowWords(texts.Get("skill.new_level." + ((int)gain.Skill + 1), worker, skill, gain.Level, game.SecondsAtLevel(gain.Job, gain.Level),
                     texts.Get(gain.Job == JobKind.MajorRepair ? "cooling.ac" : "cooling.fan"))); // Only the words about repairs use this.
             }
-            else if (gain.Worker == Worker.Owner && gain.Level < game.LastSkillLevel) ShowWords(texts.Get("skill.gain", skill, gain.Xp));
+            else if (gain.Worker == Worker.Owner && gain.Level < game.LastSkillLevel) ShowIfQuiet(texts.Get("skill.gain", skill, gain.Xp));
         }
 
         private void ShowTechnician(Room room) => ShowWords(director.Texts.Get("fan.technician_done", room.Number, director.Texts.Cooling(room)));
@@ -308,6 +314,12 @@ namespace HotelJuragan.UI
         /// <summary>Several things can happen together, so each line waits for the one before.</summary>
         private void ShowWords(string words) => waitingWords.Add(words);
 
+        /// <summary>Small things that happen often only fill a silence, so the player isn't given three lines in a row.</summary>
+        private void ShowIfQuiet(string words)
+        {
+            if (speechText.text == "" || showsHint) waitingWords.AddIfQuiet(words);
+        }
+
         private void ShowNextWords()
         {
             string hint = Hint();
@@ -318,7 +330,7 @@ namespace HotelJuragan.UI
                 showsHint = false;
             }
             float shownFor = Time.time - speechStartedAt;
-            bool finished = shownFor > SpeechSeconds || (waitingWords.Count > 0 && shownFor > SpeechSecondsInLine);
+            bool finished = shownFor > Mathf.Max(SpeechSeconds, showsHint ? 0f : (float)waitingWords.SecondsToRead) || (waitingWords.Count > 0 && shownFor > waitingWords.SecondsToRead);
             if (speechText.text != "" && !finished) return;
             showsHint = waitingWords.Count == 0 && hint != "";
             speechText.text = waitingWords.Count > 0 ? waitingWords.Next() : hint;

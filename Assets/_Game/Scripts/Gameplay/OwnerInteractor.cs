@@ -56,7 +56,7 @@ namespace HotelJuragan.Gameplay
         private void Update()
         {
             StopWorkWhenFar();
-            ActionSpot spot = owner.ControlsEnabled ? ActionSpot.Closest(transform.position) : null;
+            ActionSpot spot = owner.ControlsEnabled ? ActionSpot.Closest(transform.position, Current) : null;
             bool pressed = actAction.WasPressedThisFrame() || buttonPressed;
             bool held = actAction.IsPressed() || buttonHeld;
             buttonPressed = false;

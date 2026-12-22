@@ -8,6 +8,7 @@ goal.build = Bangun Kamar 1 di tanahmu
 goal.building = Tunggu tukang menyelesaikan kamar
 goal.open = Buka usahamu di papan nama dekat gerbang
 goal.wait_guest = Tunggu tamu datang
+goal.guest_coming = Tamu pertama lagi jalan ke meja resepsionis
 
 # Help in the first minutes, at the bottom of the screen
 hint.walk_touch = Geser kotak kecil di kiri bawah buat jalan
@@ -78,6 +79,8 @@ goal.clean = Bersihkan Kamar {0} dari depan pintunya
 goal.stock = Sabun atau seprai menipis. Pesan lewat HP
 goal.wash = Cuci seprai kotor di antara dua kamar
 goal.save_mattress = Kumpulkan {0} buat kasur empuk
+goal.first_choice = Tabung {0} buat kasur, atau beli etalase sarapan {1}
+goal.mattress_or_stock = Uangmu cukup buat kasur! Tapi stok juga menipis
 goal.mattress = Uangmu cukup! Ganti kasur Kamar 1
 goal.save_room2 = Kumpulkan {0} buat {1} Kamar 2
 goal.build_room2 = Uangmu cukup! Bangun {0} Kamar 2

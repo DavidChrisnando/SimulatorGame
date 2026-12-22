@@ -142,6 +142,25 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheButtonDoesNotJumpBetweenTwoSpots()
+        {
+            yield return Load();
+            game.BuyPlot();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            game.AddTestStays(3);
+            ActionSpot room = GameObject.Find("Kamar 1 spot").GetComponent<ActionSpot>();
+            ActionSpot storage = GameObject.Find("Storage spot").GetComponent<ActionSpot>();
+            Vector3 PartWay(float part) => Vector3.Lerp(room.transform.position, storage.transform.position, part);
+
+            Assert.AreSame(storage, ActionSpot.Closest(PartWay(0.55f), null));
+            Assert.AreSame(room, ActionSpot.Closest(PartWay(0.55f), room), "Hardly closer, so nothing changes yet.");
+            Assert.AreSame(storage, ActionSpot.Closest(PartWay(0.9f), room));
+            Assert.AreSame(storage, ActionSpot.Closest(PartWay(0.45f), storage));
+        }
+
+        [UnityTest]
         public IEnumerator HintsAndStreetLinesFit()
         {
             yield return Load();
