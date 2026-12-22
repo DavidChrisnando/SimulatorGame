@@ -14,6 +14,7 @@ namespace HotelJuragan.Gameplay
         private static string Folder => FolderForTests ?? Application.persistentDataPath;
         private static string MainPath => Path.Combine(Folder, "save.json");
         private static string BackupPath => Path.Combine(Folder, "save-backup.json");
+        private static string UnreadablePath => Path.Combine(Folder, "save-unreadable.json");
         private static string TemporaryPath => Path.Combine(Folder, "save-new.json");
 
         public static void Write(SaveData save)
@@ -35,8 +36,11 @@ namespace HotelJuragan.Gameplay
             }
         }
 
-        /// <summary>Returns the saved game, or null if there is none that can be read.</summary>
-        public static SaveData Read() => ReadFrom(MainPath) ?? ReadFrom(BackupPath);
+        /// <summary>
+        /// Returns the newest saved game that can be read, or null if there is none. If the phone switched off
+        /// just before the last step of saving, the newest one still has its temporary name.
+        /// </summary>
+        public static SaveData Read() => ReadFrom(MainPath) ?? ReadFrom(TemporaryPath) ?? ReadFrom(BackupPath);
 
         private static SaveData ReadFrom(string path)
         {
@@ -44,14 +48,29 @@ namespace HotelJuragan.Gameplay
             try
             {
                 var save = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
-                if (save != null && save.version == SaveData.CurrentVersion) return save;
-                Debug.LogWarning("This save has a version the game doesn't know: " + path);
+                string problem = save == null ? "it is empty" : save.FindProblem();
+                if (problem == null) return save;
+                Debug.LogWarning($"This save can't be used, because {problem}: {path}");
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is ArgumentException)
             {
                 Debug.LogWarning($"This save can't be read: {path}. {error.Message}");
             }
+            KeepUnreadable(path);
             return null;
+        }
+
+        /// <summary>The game will write over this file, so a copy stays in case it can be repaired by hand.</summary>
+        private static void KeepUnreadable(string path)
+        {
+            try
+            {
+                File.Copy(path, UnreadablePath, true);
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("The unreadable save could not be copied: " + error.Message);
+            }
         }
     }
 }

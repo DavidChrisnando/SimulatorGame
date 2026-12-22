@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HotelJuragan.Core;
+using NUnit.Framework;
+
+namespace HotelJuragan.Tests
+{
+    /// <summary>Plays carelessly for weeks, pressing everything twice and reloading at random, and checks the money after every step.</summary>
+    public sealed class MoneySafetyTests
+    {
+        private EconomyValues values;
+        private HotelGame game;
+        private Random luck;
+        private List<int> endedDays;
+
+        [SetUp]
+        public void SetUp()
+        {
+            values = TestValues.LikeTheGame();
+            values.BargainChance = 0.33;
+            values.KeepPriceStayChance = 0.85;
+            values.JokeStayChance = 0.75;
+            values.TowelChance = 0.6;
+            values.TipChance = 0.5; // More often than in the game, to test tips well.
+            endedDays = new List<int>();
+        }
+
+        private void Use(HotelGame newGame)
+        {
+            game = newGame;
+            game.DayEnded += (summary, wasSkipping) => endedDays.Add(summary.Day);
+        }
+
+        private void PressSomething()
+        {
+            switch (luck.Next(13))
+            {
+                case 0:
+                    foreach (Guest guest in game.Guests.ToList()) game.GuestReachesTable(guest);
+                    break;
+                case 1:
+                    if (game.IsGuestDue) game.GuestArrives();
+                    break;
+                case 2:
+                    game.AnswerQuestion();
+                    break;
+                case 3:
+                    game.AnswerBargain((BargainAnswer)luck.Next(3));
+                    break;
+                case 4:
+                    game.AssignRoom(game.Rooms[luck.Next(2)]);
+                    break;
+                case 5:
+                    game.CollectPayment();
+                    break;
+                case 6:
+                    foreach (Guest guest in game.Guests.ToList()) game.GuestReachesRoom(guest);
+                    break;
+                case 7:
+                    foreach (Guest guest in game.Guests.ToList()) game.GuestIsGone(guest);
+                    break;
+                case 8:
+                    game.CleanRoom(game.Rooms[luck.Next(2)]);
+                    break;
+                case 9:
+                    game.BringTowel(game.Rooms[luck.Next(2)]);
+                    break;
+                case 10:
+                    if (luck.Next(5) == 0) game.BuyMattress(game.Rooms[luck.Next(2)]);
+                    else game.BuyBreakfastDisplay();
+                    break;
+                case 11:
+                    if (game.StartBuilding(game.Rooms[1])) game.FinishBuilding(game.Rooms[1]);
+                    break;
+                default:
+                    game.StartSkipping();
+                    break;
+            }
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void NothingIsEverPaidTwice(int seed)
+        {
+            luck = new Random(seed);
+            Use(new HotelGame(values, luck.NextDouble));
+            game.BuyPlot();
+            game.BuyPlot();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+
+            while (game.Clock.Day < 30)
+            {
+                PressSomething();
+                if (luck.Next(3) == 0) game.PassTime(luck.Next(30));
+                if (luck.Next(40) == 0) Reload();
+                CheckMoney();
+            }
+            Assert.Greater(game.Stays.Count, 10);
+            Assert.IsTrue(game.Stays.Any(stay => stay.tip > 0));
+            CollectionAssert.AreEqual(Enumerable.Range(1, 29), endedDays, "Every day ends exactly once.");
+        }
+
+        private void Reload()
+        {
+            SaveData save = game.ToSave();
+            Assert.IsNull(save.FindProblem());
+            long balance = game.Wallet.Balance;
+            int count = game.Wallet.Transactions.Count;
+            var reviews = game.Stays.Select(stay => stay.stars).ToList();
+            Use(new HotelGame(values, luck.NextDouble, save));
+            Assert.AreEqual(balance, game.Wallet.Balance);
+            Assert.AreEqual(count, game.Wallet.Transactions.Count);
+            CollectionAssert.AreEqual(reviews, game.Stays.Select(stay => stay.stars));
+        }
+
+        private void CheckMoney()
+        {
+            IReadOnlyList<Transaction> all = game.Wallet.Transactions;
+            Assert.GreaterOrEqual(game.Wallet.Balance, 0);
+            Assert.AreEqual(all.Sum(item => item.amount), game.Wallet.Balance);
+            Assert.AreEqual(all.Count, all[all.Count - 1].id, "Ids count up without gaps.");
+            Assert.AreEqual(game.Stays.Count, all.Count(item => item.kind == TransactionKind.RoomPayment));
+            Assert.AreEqual(game.Stays.Sum(stay => stay.Total), Total(TransactionKind.RoomPayment));
+            Assert.AreEqual(game.Stays.Sum(stay => stay.tip), Total(TransactionKind.Tip));
+            Assert.AreEqual(values.PlotPrice - values.DownPayment + Total(TransactionKind.Instalment), game.LandDebt);
+            Assert.LessOrEqual(all.Count(item => item.kind == TransactionKind.BreakfastDisplay), 1);
+            foreach (TransactionKind kind in new[] { TransactionKind.BreakfastSales, TransactionKind.BreakfastFood })
+            {
+                var days = all.Where(item => item.kind == kind).Select(item => GameClock.DayOf(item.minute)).ToList();
+                Assert.AreEqual(days.Count, days.Distinct().Count());
+            }
+            Assert.IsTrue(game.Stays.All(stay => stay.HasLeft == stay.stars > 0), "One review for every guest who left.");
+        }
+
+        private long Total(TransactionKind kind) => game.Wallet.Transactions.Where(item => item.kind == kind).Sum(item => item.amount);
+
+        [Test]
+        public void ManyDaysAtOnceEndOneByOne()
+        {
+            luck = new Random(1);
+            Use(new HotelGame(values, luck.NextDouble));
+            game.BuyPlot();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            game.PassTime(100 * GameClock.MinutesPerDay);
+            Assert.AreEqual(101, game.Clock.Day);
+            CollectionAssert.AreEqual(Enumerable.Range(1, 100), endedDays);
+            Assert.AreEqual(50000, game.Wallet.Balance, "Nobody was served, so nothing was paid.");
+        }
+
+        [Test]
+        public void DamagedSavesAreRecognised()
+        {
+            Assert.IsNotNull(new SaveData().FindProblem(), "No rooms.");
+            var save = new SaveData { balance = 5 };
+            save.rooms.Add(new RoomSave());
+            Assert.IsNull(save.FindProblem(), "A save from version 0.1 has no transactions.");
+            save.transactions.Add(new Transaction { id = 1, amount = 4 });
+            Assert.IsNotNull(save.FindProblem(), "The money doesn't add up.");
+            save.transactions.Add(new Transaction { id = 1, amount = 1 });
+            Assert.IsNotNull(save.FindProblem(), "The same id twice.");
+            save.transactions[1].id = 2;
+            Assert.IsNull(save.FindProblem());
+            save.rooms[0].state = (RoomState)99;
+            Assert.IsNotNull(save.FindProblem());
+        }
+    }
+}
