@@ -706,8 +706,8 @@ Transform:
   m_GameObject: {fileID: 293847335}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.045, z: 0.58}
-  m_LocalScale: {x: 0.06, y: 2.05, z: 1.14}
+  m_LocalPosition: {x: 0, y: 1.06, z: 0.58}
+  m_LocalScale: {x: 0.06, y: 2.08, z: 1.14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 425186642}
@@ -725,7 +725,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Door panel
-  fingerprint: 0 1045 580 0 0 0 1000 60 2050 1140 Assets/_Game/Art/Placeholder/Wood.mat
+  fingerprint: 0 1060 580 0 0 0 1000 60 2080 1140 Assets/_Game/Art/Placeholder/Wood.mat
 --- !u!23 &293847338
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3404,7 +3404,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1019422765}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: -2, y: 2.6, z: 4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3424,7 +3424,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Lobby light
-  fingerprint: '-2000 2600 4000 0 0 0 1000 1000 1000 1000 '
+  fingerprint: '-2000 2600 4000 707 0 0 707 1000 1000 1000 '
 --- !u!108 &1019422768
 Light:
   m_ObjectHideFlags: 0
@@ -3546,7 +3546,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1025176561}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 3, y: 2.6, z: 4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3566,7 +3566,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Bedroom light
-  fingerprint: '3000 2600 4000 0 0 0 1000 1000 1000 1000 '
+  fingerprint: '3000 2600 4000 707 0 0 707 1000 1000 1000 '
 --- !u!108 &1025176564
 Light:
   m_ObjectHideFlags: 0
@@ -7362,6 +7362,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.RuntimeNavMesh
   areaSize: {x: 40, y: 10, z: 40}
   guestRadius: 0.3
+  guestHeight: 1.8
   ignored:
   - {fileID: 1225276066}
   - {fileID: 371567844}
