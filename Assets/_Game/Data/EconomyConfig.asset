@@ -34,6 +34,7 @@ MonoBehaviour:
   minutesToBringTowel: 60
   tipChance: 0.05
   extraTipChanceForFastTowel: 0.1
+  extraTipChanceForBreakfast: 0.1
   highestTip: 25000
   visitorsOnWeekday: 1
   visitorsAtWeekend: 2

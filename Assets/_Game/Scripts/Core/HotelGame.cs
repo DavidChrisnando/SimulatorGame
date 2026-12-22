@@ -10,7 +10,7 @@ namespace HotelJuragan.Core
     /// </summary>
     public sealed class HotelGame
     {
-        private const int SheetsToLearn = 3;
+        private const int TimesToLearn = 3;
 
         private int knownLevel;
 
@@ -46,6 +46,7 @@ namespace HotelJuragan.Core
         private readonly List<Morning> mornings = new List<Morning>();
         private List<long> visitors = new List<long>();
         private int plannedDay;
+        private int ordersDay;
         private readonly int demandSeed;
         private long benchUntil = -1;
 
@@ -190,6 +191,8 @@ namespace HotelJuragan.Core
             Toilet.Save(save);
             save.hasBreakfastDisplay = HasBreakfastDisplay;
             save.tidySheets = TidySheets;
+            save.breakfastOrders = OrdersServed;
+            save.ordersDay = ordersDay;
             save.hasCanopy = HasCanopy;
             save.street = Street;
             save.demandSeed = demandSeed;
@@ -223,6 +226,8 @@ namespace HotelJuragan.Core
             Toilet.Restore(save);
             HasBreakfastDisplay = save.hasBreakfastDisplay;
             TidySheets = save.tidySheets;
+            OrdersServed = save.breakfastOrders;
+            ordersDay = save.ordersDay;
             HasCanopy = save.hasCanopy;
             plannedDay = save.plannedDay;
             visitors.AddRange(save.visitors);
@@ -531,7 +536,34 @@ namespace HotelJuragan.Core
             Done();
         }
 
-        /// <summary>The mattress, the breakfast display and Kamar 2, compared over the last seven days.</summary>
+        /// <summary>How often the player put the orders on the trays with the mini-game.</summary>
+        public int OrdersServed { get; private set; }
+
+        /// <summary>After enough practice the player may skip the matching.</summary>
+        public bool CanServeOrdersQuickly => OrdersServed >= TimesToLearn;
+
+        // Guests who slept here.
+        private List<Guest> GuestsForBreakfast =>
+            guests.Where(guest => guest.State == GuestState.Staying && GameClock.DayOf(guest.Stay.paidAt) < Clock.Day).Take(BreakfastOrders.Trays).ToList();
+
+        /// <summary>Once a day, before breakfast is sold. It starts at level 2, so a new player learns one mini-game at a time.</summary>
+        public bool CanServeOrders => IsBreakfastOut && Level >= 2 && ordersDay != Clock.Day && GuestsForBreakfast.Count > 0;
+
+        public BreakfastOrders TodaysOrders() => new BreakfastOrders(GuestsForBreakfast, demandSeed + Clock.Day);
+
+        /// <summary>Finishes the orders of today. Guests are more likely to tip if the player served them personally.</summary>
+        public bool ServeOrders(bool personally)
+        {
+            if (!CanServeOrders) return false;
+            if (personally)
+            {
+                foreach (Guest guest in GuestsForBreakfast) guest.Stay.servedBreakfast = true;
+                OrdersServed++;
+            }
+            ordersDay = Clock.Day;
+            return Done();
+        }
+
         // The canopy and events
 
         /// <summary>What kind of street this is. It is chosen once for each new game.</summary>
@@ -599,6 +631,7 @@ namespace HotelJuragan.Core
             return count;
         }
 
+        /// <summary>The mattress, the breakfast display, the canopy and Kamar 2, compared over the last seven days.</summary>
         public List<InvestmentAdvice> CompareInvestments() => InvestmentAdvice.Compare(this, values);
 
         /// <summary>What is left of a room payment after the part for the land.</summary>
@@ -716,7 +749,7 @@ namespace HotelJuragan.Core
         public int TidySheets { get; private set; }
 
         /// <summary>After enough practice the player may skip the pulling.</summary>
-        public bool CanFinishSheetQuickly => TidySheets >= SheetsToLearn;
+        public bool CanFinishSheetQuickly => TidySheets >= TimesToLearn;
 
         /// <summary>Making the bed neatly needs a fresh sheet and soap.</summary>
         public bool CanTidySheet(Room room) => room.State == RoomState.Dirty && (!UsesStock || Stock.HasSet);

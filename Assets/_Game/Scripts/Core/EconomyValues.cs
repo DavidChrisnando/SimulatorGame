@@ -28,6 +28,7 @@ namespace HotelJuragan.Core
         public double TowelChance;
         public double TipChance;
         public double ExtraTipChanceForFastTowel;
+        public double ExtraTipChanceForBreakfast;
 
         public int MinutesToBringTowel;
         public long HighestTip;

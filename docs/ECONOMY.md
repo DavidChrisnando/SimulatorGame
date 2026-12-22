@@ -150,6 +150,11 @@ The last row saves the cost of supplies, so it earns a little more than the one 
 
 **Always repairable:** someone comes every day, and with the discount they always stay. After 20 days of neglect, good service brings the rating back to 3 in 7 days (at worst 8) and to 3.5 in 9. Even without a mattress, plain clean service gives 3 stars and ends the penalty. An average over 20 reviews needed 11 and 14 days, which felt too slow.
 
+## Version 0.2: breakfast orders
+From level 2, the player can match two orders on trays at the display. It is offered once a day, from midnight until 09.00, while someone who slept here is still in. It adds 10 percentage points to the chance of a tip from those guests, so the highest chance is 25%. Breakfast sells the same without it. Lewati never stops for it.
+
+Simulated, 90 games: doing it every day adds about Rp16.000 of tips in 30 days, or 0.5% of the income. So nobody has to do it.
+
 ## Version 0.2: pace and land progress
 **Land milestones:** each Rp150.000 paid in instalments, Pak RT brings a pot of jasmine for the front fence, up to 10 pots. It changes no prices.
 

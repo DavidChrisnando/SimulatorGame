@@ -58,7 +58,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Kinds of streets, visitors, buyers and celebrations | `Core/Demand.cs` |
 | Business levels and what they need | `Core/LevelGoal.cs`; their look is `Gameplay/LevelLooks.cs`, and `NightLamps.cs` lights the lamps |
 | Arrow to the next place for a new player | `Gameplay/GoalArrow.cs`; the hints at the bottom are `Hint()` in `UI/GameScreen.cs` |
-| The Seprai Rapi mini-game | `UI/TidySheetScreen.cs`, `UI/SheetCorner.cs`, `UI/SheetShape.cs`; its result is `HotelGame.TidySheet` |
+| The two mini-games | `UI/MatchScreen.cs` and `MatchPiece.cs` hold what they share. `TidySheetScreen.cs` and `SheetShape.cs` are the sheet, `BreakfastOrderScreen.cs` and `Core/BreakfastOrders.cs` the trays. Results are `HotelGame.TidySheet` and `ServeOrders` |
 | Sheets, soap, toilet paper, suppliers and deliveries | `Core/Stock.cs` |
 | Shared toilet | `Core/Toilet.cs`, `Gameplay/ToiletSpot.cs` at its door, `UI/ToiletMarker.cs` above it. Rooms use `UI/RoomMarker.cs`; both build on `DoorMarker.cs` |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |

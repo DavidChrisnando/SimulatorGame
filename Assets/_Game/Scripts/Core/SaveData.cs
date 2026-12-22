@@ -35,6 +35,8 @@ namespace HotelJuragan.Core
         public List<Morning> mornings = new List<Morning>();
 
         public int tidySheets;
+        public int breakfastOrders;
+        public int ordersDay;
         public bool hasCanopy;
         public Street street;
         public bool hasStock;
@@ -59,7 +61,7 @@ namespace HotelJuragan.Core
             if (rooms == null || rooms.Count == 0) return "it has no rooms";
             if (rooms.Any(room => !Enum.IsDefined(typeof(RoomState), room.state))) return "a room has an unknown state";
             if (!Enum.IsDefined(typeof(ToiletProblem), toiletProblem)) return "the toilet has an unknown problem";
-            if (minute < 0 || balance < 0 || landDebt < 0 || sheets < 0 || soaps < 0 || papers < 0 || tidySheets < 0) return "a number is below zero";
+            if (minute < 0 || balance < 0 || landDebt < 0 || sheets < 0 || soaps < 0 || papers < 0 || tidySheets < 0 || breakfastOrders < 0) return "a number is below zero";
             if (transactions.Count > 0 && transactions.Sum(item => item.amount) != balance) return "the transactions don't add up to the balance";
             if (transactions.Select(item => item.id).Distinct().Count() != transactions.Count) return "a transaction is in it twice";
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";

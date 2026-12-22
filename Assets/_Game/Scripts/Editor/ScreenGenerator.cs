@@ -73,6 +73,7 @@ namespace HotelJuragan.EditorTools
             BuildPhone(b, SceneBuilder.Need<PhoneScreen>(canvas), Of(safe), director, owner);
 
             BuildTidySheet(b, SceneBuilder.Need<TidySheetScreen>(canvas), Of(safe), director, owner);
+            BuildBreakfastOrders(b, SceneBuilder.Need<BreakfastOrderScreen>(canvas), Of(safe), director, owner);
 
             // Created last, so it covers everything else.
             GameObject title = Stretch(b, "Title screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
@@ -228,26 +229,64 @@ namespace HotelJuragan.EditorTools
                 GameObject corner = Rect(b, id, Of(bed), Centre, starts[i], new Vector2(120f, 120f), () => CreateImage(Green));
                 Rect(b, id + " number", Of(corner), Centre, Vector2.zero, new Vector2(120f, 120f), () => CreateShadowedText(TextAnchor.MiddleCenter),
                     item => StyleText(item, (i + 1).ToString(), 50, Color.white));
-                var handle = SceneBuilder.Need<SheetCorner>(corner);
+                var handle = SceneBuilder.Need<MatchPiece>(corner);
                 b.Connect(handle, "screen", tidy);
                 b.SetNumber(handle, "number", i);
                 corners[i] = Of(corner);
             }
-            Button normal = MakeButton(b, "Sheet normal button", inside, Bottom, new Vector2(-260f, 25f), new Vector2(480f, 115f), Grey);
-            Button quick = MakeButton(b, "Sheet quick button", inside, Bottom, new Vector2(260f, 25f), new Vector2(480f, 115f), Green);
 
-            b.Connect(tidy, "director", director);
-            b.Connect(tidy, "owner", owner);
-            b.Connect(tidy, "interactor", owner != null ? owner.GetComponent<OwnerInteractor>() : null);
-            b.Connect(tidy, "openButton", open);
-            b.Connect(tidy, "panel", panel);
-            b.Connect(tidy, "title", title);
-            b.Connect(tidy, "hint", hint);
+            ConnectMatch(b, tidy, director, owner, open, panel, title, hint, corners, places);
             b.Connect(tidy, "sheet", sheet != null ? sheet.GetComponent<SheetShape>() : null);
-            b.Connect(tidy, "corners", corners);
-            b.Connect(tidy, "places", places);
-            b.Connect(tidy, "normalButton", normal);
-            b.Connect(tidy, "quickButton", quick);
+        }
+
+        /// <summary>The breakfast orders: two trays with an order above each, and four things to put on them.</summary>
+        private static void BuildBreakfastOrders(SceneBuilder b, BreakfastOrderScreen screen, Transform safe, HotelDirector director, OwnerController owner)
+        {
+            Button open = MakeButton(b, "Order button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(340f, 110f), Dark);
+            GameObject panel = Rect(b, "Order game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
+            Transform inside = Of(panel);
+            Text title = Label(b, "Order title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
+            Text hint = Label(b, "Order hint", inside, Top, new Vector2(0f, -85f), new Vector2(1140f, 90f), 34, TextAnchor.MiddleCenter);
+
+            var trays = new Object[2];
+            var words = new Object[2];
+            for (int i = 0; i < 2; i++)
+            {
+                float x = i == 0 ? -290f : 290f;
+                words[i] = Label(b, "Order words " + (i + 1), inside, Centre, new Vector2(x, 190f), new Vector2(540f, 100f), 36, TextAnchor.MiddleCenter);
+                trays[i] = MakeButton(b, "Order tray " + (i + 1), inside, Centre, new Vector2(x, 30f), new Vector2(500f, 190f), Light);
+            }
+            var pieces = new Object[4];
+            for (int i = 0; i < 4; i++)
+            {
+                string id = "Order piece " + (i + 1);
+                GameObject piece = Rect(b, id, inside, Centre, new Vector2(-420f + 280f * i, -190f), new Vector2(220f, 110f), () => CreateImage(Green));
+                Stretch(b, id + " words", Of(piece), () => CreateShadowedText(TextAnchor.MiddleCenter), item => StyleText(item, "", 34, Color.white));
+                var handle = SceneBuilder.Need<MatchPiece>(piece);
+                b.Connect(handle, "screen", screen);
+                b.SetNumber(handle, "number", i);
+                pieces[i] = Of(piece);
+            }
+            ConnectMatch(b, screen, director, owner, open, panel, title, hint, pieces, trays);
+            b.Connect(screen, "orderWords", words);
+        }
+
+        /// <summary>What every mini-game needs, with the two buttons at the bottom of its panel.</summary>
+        private static void ConnectMatch(SceneBuilder b, MatchScreen screen, HotelDirector director, OwnerController owner, Button open,
+            GameObject panel, Text title, Text hint, Object[] pieces, Object[] places)
+        {
+            string id = screen is TidySheetScreen ? "Sheet" : "Order";
+            b.Connect(screen, "director", director);
+            b.Connect(screen, "owner", owner);
+            b.Connect(screen, "interactor", owner != null ? owner.GetComponent<OwnerInteractor>() : null);
+            b.Connect(screen, "openButton", open);
+            b.Connect(screen, "panel", panel);
+            b.Connect(screen, "title", title);
+            b.Connect(screen, "hint", hint);
+            b.Connect(screen, "pieces", pieces);
+            b.Connect(screen, "places", places);
+            b.Connect(screen, "normalButton", MakeButton(b, id + " normal button", Of(panel), Bottom, new Vector2(-260f, 25f), new Vector2(480f, 115f), Grey));
+            b.Connect(screen, "quickButton", MakeButton(b, id + " quick button", Of(panel), Bottom, new Vector2(260f, 25f), new Vector2(480f, 115f), Green));
         }
 
         private static GameObject CreateSheet()

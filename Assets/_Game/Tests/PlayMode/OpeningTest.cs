@@ -169,6 +169,59 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator BreakfastOrdersCanBeMatchedOnceADay()
+        {
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestMoney(1000000);
+            Time.timeScale = 4f;
+            yield return HostUntilDirty();
+            Assert.IsTrue(game.BuyBreakfastDisplay());
+            for (int i = 0; i < 2; i++)
+            {
+                game.CleanRoom(game.Rooms[0]);
+                yield return HostUntilDirty();
+            }
+            Assert.AreEqual(2, game.Level);
+            game.CleanRoom(game.Rooms[0]);
+            yield return WaitFor(() =>
+            {
+                HostGuest();
+                if (!game.CanServeOrders) game.StartSkipping();
+                return game.CanServeOrders;
+            }, 120f, "a guest who slept here");
+            yield return null;
+            if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+            Time.timeScale = 1f;
+
+            // The clock runs while walking, but the night is much longer than that.
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
+            yield return WalkTo(new Vector3(-4.6f, 0f, 6.4f));
+            var orders = UnityEngine.Object.FindFirstObjectByType<BreakfastOrderScreen>();
+            orders.Open();
+            Assert.IsTrue(orders.IsOpen);
+            long balance = game.Wallet.Balance;
+            for (int piece = 0; piece < 4; piece++)
+            {
+                Assert.AreEqual(0, game.OrdersServed);
+                orders.TapPiece(piece);
+                orders.TapPlace(1 - orders.PlaceFor(piece)); // The wrong tray changes nothing.
+                orders.TapPlace(orders.PlaceFor(piece));
+            }
+            Assert.AreEqual(1, game.OrdersServed);
+            Assert.IsFalse(game.CanServeOrders, "Only once a day.");
+            Assert.IsTrue(game.Stays.Last().servedBreakfast);
+            Assert.AreEqual(balance, game.Wallet.Balance, "It earns nothing by itself.");
+            yield return WaitFor(() => !orders.IsOpen, 3f, "the trays to close");
+            Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
         public IEnumerator PhoneHeadersFit()
         {
             yield return Load();
@@ -423,7 +476,7 @@ namespace HotelJuragan.Tests
             sheet.Open();
             Assert.IsTrue(sheet.IsOpen);
             sheet.TapPlace(0);
-            sheet.TapCorner(0);
+            sheet.TapPiece(0);
             sheet.TapPlace(1);
             sheet.TapPlace(0);
             Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State, "One corner is still loose.");
@@ -445,11 +498,11 @@ namespace HotelJuragan.Tests
             Time.timeScale = 1f;
             long minute = game.Clock.Minute;
             sheet.Open();
-            sheet.MoveCorner(0, Vector2.zero);
-            sheet.DropCorner(0); // Too far away. Nothing is lost.
-            sheet.MoveCorner(0, new Vector2(310f, 150f));
-            sheet.DropCorner(0);
-            sheet.TapCorner(1);
+            sheet.MovePiece(0, Vector2.zero);
+            sheet.DropPiece(0); // Too far away. Nothing is lost.
+            sheet.MovePiece(0, new Vector2(310f, 150f));
+            sheet.DropPiece(0);
+            sheet.TapPiece(1);
             sheet.TapPlace(1);
             Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
             Assert.AreEqual(minute, game.Clock.Minute);
@@ -500,19 +553,25 @@ namespace HotelJuragan.Tests
         }
 
         /// <summary>Gives the next guest Kamar 1 and waits until they have left it.</summary>
+        /// <summary>Serves the guest at the table, and brings the towel if someone waits for it.</summary>
+        private void HostGuest()
+        {
+            if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+            if (game.GuestAtTable != null)
+            {
+                if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
+                else game.AnswerQuestion();
+                game.AssignRoom(game.Rooms[0]);
+                game.CollectPayment();
+            }
+            game.BringTowel(game.Rooms[0]);
+        }
+
         private IEnumerator HostUntilDirty()
         {
             yield return WaitFor(() =>
             {
-                if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
-                if (game.GuestAtTable != null)
-                {
-                    if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
-                    else game.AnswerQuestion();
-                    game.AssignRoom(game.Rooms[0]);
-                    game.CollectPayment();
-                }
-                game.BringTowel(game.Rooms[0]);
+                HostGuest();
                 game.StartSkipping();
                 return game.Rooms[0].State == RoomState.Dirty;
             }, 120f, "the room to be used");

@@ -43,7 +43,8 @@ namespace HotelJuragan.Core
                 slowService ? Complaint.SlowService :
                 stay.hadBetterMattress ? Complaint.None : Complaint.ThinMattress;
 
-            double tipChance = noTowel ? 0 : values.TipChance + (fastTowel ? values.ExtraTipChanceForFastTowel : 0);
+            double tipChance = noTowel ? 0 : values.TipChance + (fastTowel ? values.ExtraTipChanceForFastTowel : 0)
+                + (stay.servedBreakfast ? values.ExtraTipChanceForBreakfast : 0);
             if (random() >= tipChance) return;
             double percent = LowestTipPercent + random() * (HighestTipPercent - LowestTipPercent);
             long tip = (long)Math.Round(stay.Total * percent / 100 / TipRounding, MidpointRounding.AwayFromZero) * TipRounding;

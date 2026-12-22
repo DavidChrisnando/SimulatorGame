@@ -49,6 +49,7 @@ namespace HotelJuragan.Gameplay
             get
             {
                 string gain = Rupiah.Format(Game.BreakfastGain);
+                if (Game.CanServeOrders) return director.Texts.Get("breakfast.orders");
                 if (Game.HasBreakfastDisplay) return director.Texts.Get("breakfast.owned", gain);
                 long missing = Game.BreakfastDisplayCost - Game.Wallet.Balance;
                 string cost = Rupiah.Format(Game.BreakfastDisplayCost);

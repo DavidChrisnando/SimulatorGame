@@ -36,6 +36,9 @@ namespace HotelJuragan.Core
         public long towelDueAt;
         public long towelGivenAt;
 
+        /// <summary>The player put this guest's breakfast on the tray.</summary>
+        public bool servedBreakfast;
+
         // Decided once, when the guest leaves.
         public long tip;
         /// <summary>1 to 5, or 0 before the review.</summary>

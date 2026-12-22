@@ -111,8 +111,26 @@ sheet.open = Seprai Rapi
 sheet.title = Seprai Kamar {0}
 sheet.hint = Tarik ujung 1 dan 2 ke kotak di sebelah kanan.\nBisa juga ketuk ujungnya, lalu ketuk kotaknya.
 sheet.done = Rapi! Kamar langsung siap.
-sheet.normal = Kerjakan Biasa
-sheet.quick = Selesaikan Cepat
+
+# The optional mini-game for breakfast orders, once a day
+order.open = Siapkan Pesanan
+order.title = Pesanan Sarapan
+order.hint = Taruh makanan dan minuman di nampan yang cocok.\nBisa juga ketuk pesanannya, lalu ketuk nampannya.
+order.done = Pas! Tamu senang dilayani langsung.
+order.neighbour = Warga
+order.words = {0}\n{1} + {2}
+order.food.1 = Nasi kuning
+order.food.2 = Lontong
+order.food.3 = Bubur
+order.food.4 = Gorengan
+order.drink.1 = Teh
+order.drink.2 = Kopi
+order.drink.3 = Susu
+order.drink.4 = Jahe hangat
+
+# Both mini-games
+game.normal = Kerjakan Biasa
+game.quick = Selesaikan Cepat
 
 # Small markers above the doors. Keep these very short.
 marker.building = ...
@@ -213,6 +231,7 @@ breakfast.name = Etalase Sarapan
 breakfast.offer = Titipan Bu Sri. Harga etalase: {0}\nUntung {1} tiap porsi laku
 breakfast.offer_short = Harga etalase: {0} (kurang {2})\nUntung {1} tiap porsi laku
 breakfast.owned = Titipan Bu Sri, laku sampai 09.00\nUntung {0} tiap porsi laku
+breakfast.orders = Tamu memesan sarapan\nLayani sendiri, siapa tahu dapat tip
 breakfast.sold = Sarapan laku {0} porsi. Untung {1}
 
 # Paying off the land

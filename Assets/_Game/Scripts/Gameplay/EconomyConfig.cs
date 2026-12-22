@@ -37,6 +37,7 @@ namespace HotelJuragan.Gameplay
         [Min(1)] public int minutesToBringTowel = 60;
         [Range(0f, 1f)] public float tipChance = 0.05f;
         [Range(0f, 1f)] public float extraTipChanceForFastTowel = 0.1f;
+        [Range(0f, 1f)] public float extraTipChanceForBreakfast = 0.1f;
         public long highestTip = 25000;
 
         [Header("Guests looking for a room, each day")]
@@ -138,6 +139,7 @@ namespace HotelJuragan.Gameplay
                 MinutesToBringTowel = minutesToBringTowel,
                 TipChance = tipChance,
                 ExtraTipChanceForFastTowel = extraTipChanceForFastTowel,
+                ExtraTipChanceForBreakfast = extraTipChanceForBreakfast,
                 HighestTip = highestTip,
                 VisitorsOnWeekday = visitorsOnWeekday,
                 VisitorsAtWeekend = visitorsAtWeekend,
