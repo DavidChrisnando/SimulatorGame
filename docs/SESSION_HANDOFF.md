@@ -2,23 +2,23 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 22 December 2026, 10:05 PM Melbourne, by Claude
+**Updated:** 22 December 2026, 10:25 PM Melbourne, by Claude
 
 ## Autonomous session
 David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Melbourne time. Don't restart the count. At the deadline, stop new work and write one report. No merges, purchases, Unity changes or publishing.
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
-- **71d4873 is the stable version to return to.** In Unity on David's Mac all 153 automatic tests pass, and so do the hand checks. It has everything up to level 4, Sari the cleaner, and guests who come back and remember their last stay. The older 7f45fd0 has neither Sari nor returning guests.
-- **Not seen by hand in it:** how often guests really come back (the tests forced every guest to return; the setting is 35%), the sentence of a guest who came before with their mother, the terrace sentence, Pak RT's street hints, and how the OK sign's jump at the gate feels in motion.
-- **No more new features this session,** only fixes. A first-time game by simulated touch in the Editor (16:9) went well: never stuck, clean Console. Touch was not tried for pinch zoom, the towel, the toilet, breakfast orders and the pause menu. Four texts were shortened or corrected after it, not run in Unity yet. A longer game with Sari is still to come.
+- **c99556a is the stable version to return to.** In Unity on David's Mac all 153 automatic tests pass, and so do the hand checks. It has everything up to level 4, Sari the cleaner, and guests who come back and remember their last stay.
+- **Not seen in it:** how often guests really come back (the tests forced every guest to return; the setting is 35%), the touch hint at 20:9, Pak RT's hints for the other two streets in their newest form, and how the OK sign's jump at the gate feels in motion.
+- **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders and refilling paper work that way too. Delivering a towel by touch wasn't tried. With the keyboard, answers in a conversation still need the mouse.
 - **Measured pace,** two games, always using Lewati: Kamar 2 was finished after 17.7 minutes (day 17) and about 22.5 (day 21). Details in ECONOMY.md. No price changes before David has played.
 - **Cash or wallet payment is left out on purpose.** With free instant transfers and one number, "Bisa dipakai", it only adds a tap. It becomes a real choice when a wallet has a cost or a benefit, such as a fee, a delay or guests who only pay by QR. The direction document unlocks it at level 3, together with a bank account and deposits.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
 - The partner's colours and dialogue are on pull requests 2 and 3, waiting for the updates in PARTNER_TASKS.md.
 
 ## Not tested
-A real phone, an Android build, performance, pinch zoom.
+A real phone, an Android build, performance.
 
 ## Risks
 - David's Mac had about 11 GB of free disk space at last check. Android Build Support needs at least 7 GB.
@@ -26,5 +26,5 @@ A real phone, an Android build, performance, pinch zoom.
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. Run the newest commit in Unity, and fix what the longer game with Sari shows.
-2. David playtests (T-17). PLAYTEST.md has the route, what to watch for and the open questions.
+1. David playtests (T-17). PLAYTEST.md has the route, what to watch for and the open questions.
+2. The feedback decides what comes next. T-23 and T-24 are small ideas that wait for it.

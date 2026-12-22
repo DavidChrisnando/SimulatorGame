@@ -7,9 +7,9 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 2. In the Project window, open `Assets/_Game/Scenes/Neighbourhood`. Don't open `HotelMain`, which is the old test scene.
 3. Press Play. If there is an old game, choose **Main Baru**, then **Ya, mulai baru**. This replaces the saved game. To keep an old game, choose **Lanjutkan** instead.
 
-**Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons work with the mouse. Hold E to clean. Hold the right mouse button to turn the camera, and scroll to zoom.
+**Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Hold E to clean. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** 71d4873 is the stable one. All 153 automatic tests passed there in Unity.
+**Version:** c99556a is the stable one. All 153 automatic tests passed there in Unity.
 
 ## The three-minute route
 1. Follow the arrow to Pak RT and buy the plot.
@@ -32,7 +32,7 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 - **The joystick:** from the table, it covers part of the PENGINAPAN sign. Does that bother you (T-24)?
 - **The OK sign of Kamar 2:** walk from the street through the gate. The sign jumps from below the word PENGINAPAN to above it. Does that look odd?
 - **Guests who come back:** do you notice that they remember you? Is the mother who needs Kamar 1 an interesting choice?
-- **Words:** is any Indonesian sentence stiff, unclear or cut off? Nobody has looked at three of them on screen in their newest form: what a guest says who came before with their mother, the guest waiting on the terrace, and Pak RT's hint about the street.
+- **Words:** is any Indonesian sentence stiff, unclear or cut off?
 
 ## Questions only you can answer
 1. Paying off the land takes about 1,400 game days, roughly 25 hours of play. Keep it as the long goal, or change the price or the 20% share?
