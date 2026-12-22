@@ -230,6 +230,7 @@ namespace HotelJuragan.EditorTools
             BuildBreakfast(b, plot, director);
             BuildCanopy(b, plot, director);
             BuildToilet(b, plot, director);
+            BuildStorage(b, plot, director);
 
             Transform sign = b.Group("Business sign", plot, new Vector3(0f, 0f, 4f));
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(sign));
@@ -338,6 +339,49 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "site", ObjectOf(site));
             b.Connect(spot, "neighbours", ObjectOf(neighbours));
             b.Connect(spot, "waitingGuest", ObjectOf(waiting));
+        }
+
+        /// <summary>A shelf with sheets, a basket and a washing machine, against the wall between the two doors.</summary>
+        private static void BuildStorage(SceneBuilder b, Transform plot, HotelDirector director)
+        {
+            Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
+            Material sheet = Colour("Sheet", 0.93f, 0.92f, 0.88f);
+            Material metal = Colour("Metal", 0.55f, 0.57f, 0.6f);
+            Transform place = b.Group("Storage place", plot, new Vector3(-2f, 0f, 10.62f));
+            Transform furniture = b.Group("Storage", place);
+
+            b.Box("Storage shelf west", furniture, new Vector3(-0.95f, 0f, 0f), new Vector3(0.06f, 1.3f, 0.45f), wood);
+            b.Box("Storage shelf east", furniture, new Vector3(-0.15f, 0f, 0f), new Vector3(0.06f, 1.3f, 0.45f), wood);
+            for (int i = 0; i < 3; i++)
+            {
+                b.Box("Storage board " + (i + 1), furniture, new Vector3(-0.55f, 0.1f + i * 0.58f, 0f), new Vector3(0.8f, 0.05f, 0.45f), wood, false);
+            }
+            var clean = new Object[6];
+            for (int i = 0; i < clean.Length; i++)
+            {
+                // Two piles of three, on the middle and the upper board.
+                clean[i] = b.Box("Clean sheet " + (i + 1), furniture, new Vector3(-0.55f, (i < 3 ? 0.73f : 1.31f) + i % 3 * 0.11f, -0.02f), new Vector3(0.6f, 0.1f, 0.36f), sheet, false);
+            }
+
+            b.Box("Washing machine", furniture, new Vector3(0.3f, 0f, 0f), new Vector3(0.6f, 0.85f, 0.5f), sheet);
+            b.Shape("Washing machine ring", furniture, PrimitiveType.Cylinder, new Vector3(0.3f, 0.42f, -0.26f), new Vector3(0.44f, 0.02f, 0.44f), metal, false, new Vector3(90f, 0f, 0f));
+            Transform drum = b.Group("Washing machine drum", furniture, new Vector3(0.3f, 0.42f, -0.29f));
+            b.Box("Washing machine cloth 1", drum, new Vector3(0.05f, -0.13f, 0f), new Vector3(0.16f, 0.1f, 0.02f), Colour("Accent", 0.15f, 0.55f, 0.65f), false);
+            b.Box("Washing machine cloth 2", drum, new Vector3(-0.07f, 0.03f, 0f), new Vector3(0.12f, 0.1f, 0.02f), sheet, false);
+
+            b.Shape("Laundry basket", furniture, PrimitiveType.Cylinder, new Vector3(0.95f, 0.2f, -0.05f), new Vector3(0.5f, 0.2f, 0.5f), Colour("Warung wall", 0.9f, 0.76f, 0.42f), false);
+            var dirty = new Object[4];
+            for (int i = 0; i < dirty.Length; i++)
+            {
+                dirty[i] = b.Shape("Dirty sheet " + (i + 1), furniture, PrimitiveType.Sphere, new Vector3(0.88f + i % 2 * 0.14f, 0.42f + i * 0.09f, -0.1f + i % 3 * 0.06f), new Vector3(0.38f, 0.2f, 0.34f), Colour("Rubbish", 0.4f, 0.36f, 0.25f), false);
+            }
+
+            var spot = SceneBuilder.Need<StorageSpot>(ObjectOf(b.Group("Storage spot", place, new Vector3(0f, 0f, -1.12f))));
+            b.Connect(spot, "director", director);
+            b.Connect(spot, "furniture", ObjectOf(furniture));
+            b.Connect(spot, "cleanSheets", clean);
+            b.Connect(spot, "dirtySheets", dirty);
+            b.Connect(spot, "drum", SceneBuilder.Need<Spin>(ObjectOf(drum)));
         }
 
         /// <summary>A small building west of the path, with its door to the street. The inside is never shown.</summary>
@@ -596,6 +640,7 @@ namespace HotelJuragan.EditorTools
             // Higher than the others, so the arrow stays above the business sign.
             b.Connect(goal, "gate", b.Group("Point gate arrow", null, new Vector3(0f, 1.4f, 4f)));
             b.Connect(goal, "reception", TransformOf("Reception spot"));
+            b.Connect(goal, "laundry", TransformOf("Storage spot"));
         }
 
         /// <summary>An object made earlier in this run, or null if it isn't there or is switched off.</summary>

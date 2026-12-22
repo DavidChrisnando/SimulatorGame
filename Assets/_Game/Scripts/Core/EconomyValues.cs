@@ -52,8 +52,6 @@ namespace HotelJuragan.Core
         public long BreakfastDisplayCost;
         public long BreakfastPrice;
         public long BreakfastCost;
-        /// <summary>What a portion costs when the owner cooks it. 0 means that cooking isn't possible.</summary>
-        public long CookedBreakfastCost;
         public int BreakfastPortions;
         public int FewestMorningBuyers;
         public int MostMorningBuyers;
@@ -80,6 +78,21 @@ namespace HotelJuragan.Core
         // Sheets and soap. They only matter after the first stays, so the start of the game stays simple.
         public int StaysBeforeStock;
         public int StartingStock;
+        /// <summary>The most of each item that fits in the storage, before and after it is made bigger.</summary>
+        public int SmallStorage;
+        public int BigStorage;
+        public long StorageCost;
+        /// <summary>Doubles with the big storage.</summary>
+        public int SheetsPerWash;
+        /// <summary>How long the machine runs by itself, in game minutes.</summary>
+        public int MachineMinutes;
+        /// <summary>Ingredients that come with the breakfast display.</summary>
+        public int StarterFood;
+
+        // The bank
+        public long SavingsStep;
+        public long MostSavings;
+        public int InterestPercent;
         public SupplierValues[] Suppliers;
 
         // Sari, who may clean the rooms from level 4.

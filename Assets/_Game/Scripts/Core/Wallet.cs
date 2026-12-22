@@ -6,7 +6,7 @@ namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new kinds only at the end.
     // OldInstalment is only in saves from before 23 December 2026, when the land was paid in parts.
-    public enum TransactionKind { OpeningBalance, Land, OldInstalment, BuildRoom, Mattress, RoomPayment, Tip, TestMoney, BreakfastDisplay, BreakfastSales, BreakfastFood, Supplies, Canopy, DrinkSales, DrinkCost, Wage, Fan, Technician, Ac }
+    public enum TransactionKind { OpeningBalance, Land, OldInstalment, BuildRoom, Mattress, RoomPayment, Tip, TestMoney, BreakfastDisplay, BreakfastSales, BreakfastFood, Supplies, Canopy, DrinkSales, DrinkCost, Wage, Fan, Technician, Ac, Storage, BankDeposit, BankWithdrawal, BankInterest }
 
     /// <summary>One change of the player's money. Nothing changes it after it is recorded.</summary>
     [Serializable]
@@ -76,6 +76,33 @@ namespace HotelJuragan.Core
             if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
             if (amount > Balance) return false;
             Record(-amount, kind, roomNumber, stayNumber);
+            return true;
+        }
+
+        /// <summary>What is in the bank. It is still the player's money, but it can't be spent before it is taken out.</summary>
+        public long Savings => -transactions.Where(IsBankTransfer).Sum(item => item.amount);
+
+        private static bool IsBankTransfer(Transaction item) => item.kind == TransactionKind.BankDeposit || item.kind == TransactionKind.BankWithdrawal;
+
+        /// <summary>The savings that stayed in the bank for the whole day: the least that was there at any time.</summary>
+        public long SavingsAllDay(int day)
+        {
+            long now = -transactions.Where(item => IsBankTransfer(item) && GameClock.DayOf(item.minute) < day).Sum(item => item.amount);
+            long least = now;
+            foreach (Transaction item in transactions.Where(item => IsBankTransfer(item) && GameClock.DayOf(item.minute) == day))
+            {
+                now -= item.amount;
+                least = Math.Min(least, now);
+            }
+            return least;
+        }
+
+        /// <summary>Takes money out of the bank. Returns false and changes nothing when there is less in it.</summary>
+        public bool TryWithdraw(long amount)
+        {
+            if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            if (amount > Savings) return false;
+            Record(amount, TransactionKind.BankWithdrawal, 0, 0);
             return true;
         }
 

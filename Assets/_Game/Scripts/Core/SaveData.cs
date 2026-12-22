@@ -58,6 +58,16 @@ namespace HotelJuragan.Core
         public long nextFanFaultAt;
         public long technicianDoneAt;
 
+        // Missing in saves from before the laundry. Then nothing is dirty and the storage is small.
+        public bool hasLaundry;
+        public int foods;
+        public int drinks;
+        public int dirtySheets;
+        public int sheetsInMachine;
+        public long machineDoneAt;
+        public int loadsWashed;
+        public bool hasBigStorage;
+
         // Missing in saves from before Sari. Then nobody is hired.
         public bool cleanerHired;
         public int cleanerPaidDay;
@@ -84,12 +94,12 @@ namespace HotelJuragan.Core
             if (rooms == null || rooms.Count == 0) return "it has no rooms";
             if (rooms.Any(room => !Enum.IsDefined(typeof(RoomState), room.state))) return "a room has an unknown state";
             if (!Enum.IsDefined(typeof(ToiletProblem), toiletProblem)) return "the toilet has an unknown problem";
-            if (minute < 0 || balance < 0 || sheets < 0 || soaps < 0 || papers < 0 || tidySheets < 0 || breakfastOrders < 0) return "a number is below zero";
+            if (minute < 0 || balance < 0 || sheets < 0 || soaps < 0 || papers < 0 || foods < 0 || drinks < 0 || dirtySheets < 0 || sheetsInMachine < 0 || machineDoneAt < 0 || tidySheets < 0 || breakfastOrders < 0) return "a number is below zero";
             if (transactions.Count > 0 && transactions.Sum(item => item.amount) != balance) return "the transactions don't add up to the balance";
             if (transactions.Select(item => item.id).Distinct().Count() != transactions.Count) return "a transaction is in it twice";
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";
             if (orders.Select(order => order.number).Distinct().Count() != orders.Count) return "an order is in it twice";
-            if (jobs.Any(job => job.roomNumber < (job.kind == JobKind.Breakfast ? 0 : 1) || job.roomNumber > rooms.Count || !job.IsPossible())) return "half-done work doesn't fit";
+            if (jobs.Any(job => job.roomNumber < (job.kind == JobKind.Breakfast || job.kind == JobKind.Laundry ? 0 : 1) || job.roomNumber > rooms.Count || !job.IsPossible())) return "half-done work doesn't fit";
             if (jobs.Select(job => (job.roomNumber, job.kind)).Distinct().Count() != jobs.Count) return "a room has the same job twice";
             if (cleanerFirstRoom < 0 || cleanerFirstRoom > rooms.Count) return "the cleaner should start in a room that doesn't exist";
             if (technicianDoneAt != 0 && brokenFanRoom == 0) return "a technician is coming for nothing";

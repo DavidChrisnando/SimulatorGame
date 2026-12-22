@@ -59,8 +59,14 @@ namespace HotelJuragan.Tests
 
         private void PressSomething()
         {
-            switch (luck.Next(25))
+            switch (luck.Next(27))
             {
+                case 25:
+                    game.StartWashing();
+                    break;
+                case 26:
+                    if (luck.Next(4) == 0) game.BuyStorage();
+                    break;
                 case 0:
                     foreach (Guest guest in game.Guests.ToList()) game.GuestReachesTable(guest);
                     break;
@@ -105,7 +111,7 @@ namespace HotelJuragan.Tests
                     if (!game.FinishBuilding(game.Rooms[1])) game.StartBuilding(game.Rooms[1]);
                     break;
                 case 12:
-                    if (luck.Next(4) == 0) game.OrderSupplies((StockItem)luck.Next(3), luck.Next(2));
+                    if (luck.Next(4) == 0) game.OrderSupplies((StockItem)luck.Next(5), luck.Next(2));
                     break;
                 case 13:
                     game.ServeOrders(luck.Next(2) == 0);
@@ -235,13 +241,17 @@ namespace HotelJuragan.Tests
             foreach (Transaction sale in game.Wallet.Transactions.Where(item => item.kind == TransactionKind.BreakfastSales))
             {
                 int day = GameClock.DayOf(sale.minute);
-                long costEach = cookedMornings.Contains(day) ? values.CookedBreakfastCost : values.BreakfastCost;
-                Assert.AreEqual(sale.amount / values.BreakfastPrice * costEach, game.SummaryOf(day).FoodCost - DrinkCostOf(day));
+                long fromBuSri = sale.amount / values.BreakfastPrice * values.BreakfastCost;
+                long paid = game.SummaryOf(day).FoodCost - DrinkCostOf(day);
+                if (cookedMornings.Contains(day)) Assert.LessOrEqual(paid, fromBuSri, "Cooking never costs more.");
+                else Assert.AreEqual(fromBuSri, paid);
             }
 
             int openJobs = game.Rooms.Count(room => game.JobIn(room) != null);
-            int setsUsed = values.StartingStock + Delivered(StockItem.Sheet) - game.Stock.AmountOf(StockItem.Sheet);
-            Assert.LessOrEqual(setsUsed, cleaned + openJobs, "One room never takes two sheets.");
+            int sheetsOnBeds = game.Rooms.Count(room => game.JobIn(room)?.tookSheet ?? false);
+            Assert.AreEqual(values.StartingStock + Delivered(StockItem.Sheet), game.SheetsOwned + sheetsOnBeds, "Sheets are washed, never lost or doubled.");
+            int soapUsed = values.StartingStock + Delivered(StockItem.Soap) - game.Stock.AmountOf(StockItem.Soap);
+            Assert.LessOrEqual(soapUsed, cleaned + openJobs + game.Laundry.LoadsWashed + 2, "One room or one load never takes two soaps.");
             foreach (Room room in game.Rooms)
             {
                 if (game.JobIn(room) != null) Assert.AreEqual(RoomState.Dirty, room.State);
@@ -296,9 +306,9 @@ namespace HotelJuragan.Tests
                 Assert.GreaterOrEqual(game.Stock.AmountOf(item), 0);
                 Assert.LessOrEqual(game.Stock.AmountOf(item), values.StartingStock + Delivered(item));
             }
-            // Sheets and soap are always used together, so the difference comes only from deliveries.
-            Assert.AreEqual(Delivered(StockItem.Sheet) - Delivered(StockItem.Soap),
-                game.Stock.AmountOf(StockItem.Sheet) - game.Stock.AmountOf(StockItem.Soap));
+            Assert.LessOrEqual(game.Laundry.InMachine, game.MachineSize);
+            foreach (StockItem item in new[] { StockItem.Food, StockItem.Drink }) Assert.GreaterOrEqual(game.Stock.AmountOf(item), 0);
+            Assert.LessOrEqual(all.Count(item => item.kind == TransactionKind.Storage), 1);
             Assert.IsTrue(game.Stays.All(stay => stay.HasLeft == stay.stars > 0), "One review for every guest who left.");
         }
 

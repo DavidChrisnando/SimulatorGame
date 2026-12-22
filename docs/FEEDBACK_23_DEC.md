@@ -9,8 +9,8 @@ It comes before the rest of the brief in BRIEF_AUDIT.md. The numbers live in ECO
 | Tax later | A proposal in ECONOMY.md, from level 4 | Not started |
 | The player names the hotel | Asked at the start with a suggestion filled in, and shown on the banner. Older saves are asked once | Written |
 | A wrap-up of each day | Its own panel at midnight: the profit in large letters, up or down since yesterday, income on the left, costs on the right, guests, missed guests, the stars of the day and what Sari did. Things bought for the hotel are listed apart, so they never make a good day look bad | Written |
-| Stock with numbers, storage, laundry, suppliers | | Next |
-| A phone that looks real, bank or e-wallet later | | Later |
+| Stock with numbers, storage, laundry, suppliers | A shelf, a basket and a washing machine between the two rooms, with the numbers next to them. After every guest the sheet gets dirty and is washed. Ingredients and drinks come from the wholesaler and earn more. Bu Sri explains it after the second guest, and the arrow points to the first laundry | Written |
+| A phone that looks real, bank or e-wallet later | An upright phone with a clock, signal, battery and nine app pictures. An open app turns the phone sideways, because upright its lines would be too narrow to read. From level 3 there is a bank account with interest. An e-wallet waits until it can be a real choice, see ECONOMY.md. The hotel's name can be changed in the phone | Written |
 | Rewarded ads | Simulated only. A real ad service, its account and its costs need David's yes | Later |
 | More small games like the bed sheets | | Later |
 

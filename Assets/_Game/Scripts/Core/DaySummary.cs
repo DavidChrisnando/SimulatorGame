@@ -8,13 +8,16 @@ namespace HotelJuragan.Core
     {
         public int Day { get; }
 
-        /// <summary>What guests paid that day, tips and breakfast included. Loans, purchases and starting money don't count.</summary>
+        /// <summary>What came in that day: rooms, tips, food, drinks and interest. Loans, purchases and starting money don't count.</summary>
         public long Income { get; }
         public long Tips { get; }
 
         /// <summary>The part of the income from breakfast and drinks.</summary>
         public long FoodSales { get; }
-        public long RoomIncome => Income - Tips - FoodSales;
+
+        /// <summary>The part of the income from the bank.</summary>
+        public long Interest { get; }
+        public long RoomIncome => Income - Tips - FoodSales - Interest;
 
         /// <summary>What the warung got for the breakfast and drinks that were sold. Never below zero.</summary>
         public long FoodCost { get; }
@@ -34,7 +37,7 @@ namespace HotelJuragan.Core
         /// <summary>What the day itself earned. Buying something for the hotel doesn't make it a bad day.</summary>
         public long Profit => Income - FoodCost - SupplyCost - WageCost - RepairCost;
 
-        /// <summary>How much the balance changed.</summary>
+        /// <summary>How much the balance changed. Moving money to or from the bank doesn't count.</summary>
         public long MoneyChange => Profit - Purchases;
 
         public int GuestsPaid { get; }
@@ -53,6 +56,8 @@ namespace HotelJuragan.Core
                 {
                     case TransactionKind.OpeningBalance:
                     case TransactionKind.TestMoney:
+                    case TransactionKind.BankDeposit: // Still the player's own money.
+                    case TransactionKind.BankWithdrawal:
                         break;
                     case TransactionKind.RoomPayment:
                         Income += item.amount;
@@ -65,6 +70,10 @@ namespace HotelJuragan.Core
                     case TransactionKind.DrinkSales:
                         Income += item.amount;
                         FoodSales += item.amount;
+                        break;
+                    case TransactionKind.BankInterest:
+                        Income += item.amount;
+                        Interest += item.amount;
                         break;
                     case TransactionKind.BreakfastFood:
                     case TransactionKind.DrinkCost:

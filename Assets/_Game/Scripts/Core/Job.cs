@@ -13,12 +13,14 @@ namespace HotelJuragan.Core
         private const double AlmostNothing = 0.000001;
 
         public JobKind kind;
-        /// <summary>0 for breakfast, which isn't made in a room.</summary>
+        /// <summary>0 for breakfast and the laundry, which aren't in a room.</summary>
         public int roomNumber;
         /// <summary>From 0 to 1.</summary>
         public double done;
-        /// <summary>The sheet and soap for this job were taken from the stock. It never takes a second set.</summary>
+        /// <summary>The sheet and soap for this job, or the soap for the laundry, were taken from the stock. It never takes a second set.</summary>
         public bool hasSet;
+        /// <summary>That sheet replaces a dirty one, which goes to the laundry.</summary>
+        public bool tookSheet;
         public bool isRunning;
         /// <summary>Who is busy with it. Only counts while it runs.</summary>
         public Worker worker;

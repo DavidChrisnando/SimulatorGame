@@ -122,7 +122,8 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(3, Sheets);
             Assert.IsFalse(game.IsStockLow);
             ServeGuests(2);
-            Assert.IsTrue(game.IsStockLow);
+            Assert.IsTrue(game.IsStockLow, "One soap is left.");
+            Assert.AreEqual(3, game.Laundry.Dirty);
         }
 
         [Test]
@@ -159,9 +160,9 @@ namespace HotelJuragan.Tests
             ServeGuests(4);
             long before = game.Wallet.Balance;
             Assert.IsTrue(game.OrderSupplies(StockItem.Sheet, 0));
-            Assert.AreEqual(before - 12000, game.Wallet.Balance);
+            Assert.AreEqual(before - 60000, game.Wallet.Balance);
             Assert.IsTrue(game.OrderSupplies(StockItem.Soap, 1));
-            Assert.AreEqual(before - 24000, game.Wallet.Balance);
+            Assert.AreEqual(before - 72000, game.Wallet.Balance);
 
             SupplyOrder near = game.Stock.Orders[0];
             SupplyOrder market = game.Stock.Orders[1];
@@ -169,7 +170,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(game.Clock.Minute + 60, near.dueAt);
             Assert.AreEqual(10, market.quantity);
             Assert.AreEqual(GameClock.StartOfDay(2) + 10 * 60, market.dueAt);
-            Assert.AreEqual(24000, game.SummaryOf(1).SupplyCost);
+            Assert.AreEqual(72000, game.SummaryOf(1).SupplyCost);
             Assert.IsFalse(game.OrderSupplies(StockItem.Soap, 5), "There is no such supplier.");
         }
 

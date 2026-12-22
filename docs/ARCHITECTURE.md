@@ -60,7 +60,12 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Business levels and what they need | `Core/LevelGoal.cs`; their look is `Gameplay/LevelLooks.cs`, and `NightLamps.cs` lights the lamps |
 | Arrow to the next place for a new player | `Gameplay/GoalArrow.cs`; the hints at the bottom are `Hint()` in `UI/GameScreen.cs` |
 | The two mini-games | `UI/MatchScreen.cs` and `MatchPiece.cs` hold what they share. `TidySheetScreen.cs` and `SheetShape.cs` are the sheet, `BreakfastOrderScreen.cs` and `Core/BreakfastOrders.cs` the trays. Results are `HotelGame.TidySheet` and `ServeOrders` |
-| Sheets, soap, toilet paper, suppliers and deliveries | `Core/Stock.cs` |
+| Storage, suppliers and deliveries | `Core/Stock.cs`, with the rules in `Core/HotelGame.Storage.cs`. A new item needs a `StockItem`, a price in `SupplierValues` and `stock.item.N` in Texts.txt |
+| Laundry | `Core/Laundry.cs`, `Core/HotelGame.Storage.cs`, and `Gameplay/StorageSpot.cs` between the rooms |
+| The hotel's name | `UI/HotelNameScreen.cs` asks for it, `Gameplay/HotelNameSign.cs` shows it |
+| The bank | `Core/HotelGame.Bank.cs`. What is in it follows from the transactions, so nothing extra is saved |
+| The phone | `UI/PhoneScreen.cs`. A new app needs a value in `PhonePage`, a picture in `UI/AppIcon.cs`, a name in Texts.txt and a place in `BuildPhoneHome` |
+| The wrap-up at midnight | `Core/DaySummary.cs` adds up, `UI/DayRecap.cs` shows it |
 | Shared toilet | `Core/Toilet.cs`, `Gameplay/ToiletSpot.cs` at its door, `UI/ToiletMarker.cs` above it. Rooms use `UI/RoomMarker.cs`; both build on `DoorMarker.cs` |
 | Sari the cleaner | `Core/Cleaner.cs` and "Sari, the cleaner" in `HotelGame`; `Gameplay/CleanerSpot.cs` is her corner, `CleanerView.cs` her body and `UI/CleanerConversation.cs` the talk |
 | Work that takes time | `Core/Job.cs` is one piece of work, "Work that takes time" in `HotelGame` holds the rules. A new kind of work needs a `JobKind`, a row in the `jobs` table of `Data/EconomyConfig` and its own ending, like `FinishCleaning` |

@@ -76,8 +76,9 @@ namespace HotelJuragan.Tests
 
             PassUntil(2, 10);
             Assert.AreEqual(4, Sold);
-            Assert.AreEqual(4 * 6000, game.SummaryOf(2).FoodCost);
-            Assert.AreEqual(4 * 9000, shown);
+            Assert.AreEqual(0, game.SummaryOf(2).FoodCost, "The ingredients came with the display.");
+            Assert.AreEqual(2, game.Stock.AmountOf(StockItem.Food));
+            Assert.AreEqual(4 * 9500, shown);
             Assert.AreEqual(10, CookingXp);
             Assert.IsFalse(game.CanCookBreakfast, "The morning is over.");
 

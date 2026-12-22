@@ -89,6 +89,9 @@ namespace HotelJuragan.UI
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
             game.SkillGained += ShowSkill;
+            game.LaundryDone += ShowLaundry;
+            game.CleanerWashed += ShowCleanerWashed;
+            game.GuestPaid += ExplainStock;
             game.TechnicianFinished += ShowTechnician;
             speechText.text = "";
             Refresh();
@@ -110,6 +113,9 @@ namespace HotelJuragan.UI
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
                 game.SkillGained -= ShowSkill;
+                game.LaundryDone -= ShowLaundry;
+                game.CleanerWashed -= ShowCleanerWashed;
+                game.GuestPaid -= ExplainStock;
                 game.TechnicianFinished -= ShowTechnician;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
@@ -174,6 +180,7 @@ namespace HotelJuragan.UI
             if (dirty != null && !game.WillCleanerClean) return texts.Get("goal.clean", dirty.Number);
             if (needsRepair) return texts.Get("goal.fan_late", fans.BrokenRoom, texts.Cooling(game.Rooms[fans.BrokenRoom - 1]));
             if (problem != ToiletProblem.None) return texts.Get(toiletGoal + "_late");
+            if (game.ShouldWash) return texts.Get("goal.wash");
             if (game.IsStockLow) return texts.Get("goal.stock");
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
             {
@@ -227,6 +234,16 @@ namespace HotelJuragan.UI
         }
 
         private void ShowCleanerAtHome() => SariSays("sari.say_home");
+
+        private void ShowCleanerWashed() => SariSays("sari.say_washed");
+
+        private void ShowLaundry(int sheets) => ShowWords(director.Texts.Get("storage.washed", sheets));
+
+        /// <summary>From this guest on, cleaning needs sheets and soap. Bu Sri tells how that works.</summary>
+        private void ExplainStock(long amount)
+        {
+            if (game.HasJustStartedStock) ShowWords(director.Texts.Get("supplier.1") + ": \"" + director.Texts.Get("storage.start") + "\"");
+        }
 
         private void ShowCleanerNeedsStock() => SariSays("sari.say_stock");
 

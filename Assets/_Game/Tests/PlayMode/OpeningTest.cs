@@ -251,12 +251,14 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             GameTexts texts = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts;
-            UnityEngine.Object.FindFirstObjectByType<PhoneScreen>().Open();
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Skills);
             Text line = WordsOf("Phone clock");
             var headers = new[]
             {
                 texts.Get("rating.effect.1"), texts.Get("rating.effect.2"), texts.Get("rating.effect.3"), texts.Get("rating.effect.4"),
-                texts.Get("stock.now", 20, 20, 20)
+                texts.Get("stock.laundry", 20, 20), texts.Get("phone.washing", 6)
             };
             foreach (string header in headers)
             {
@@ -264,7 +266,7 @@ namespace HotelJuragan.Tests
                 Assert.LessOrEqual(line.preferredWidth, line.rectTransform.rect.width, header);
             }
             Text title = WordsOf("Phone title");
-            title.text = texts.Get("stock.title", 20);
+            title.text = texts.Get("stock.title");
             Assert.LessOrEqual(title.preferredWidth, title.rectTransform.rect.width, title.text);
         }
 
@@ -371,7 +373,7 @@ namespace HotelJuragan.Tests
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             phone.Open();
             Assert.IsFalse(owner.ControlsEnabled);
-            GameObject.Find("Phone back").GetComponent<Button>().onClick.Invoke(); // On the first page this opens the skills.
+            phone.OpenApp(PhonePage.Skills);
             StringAssert.Contains("0/30", WordsOf("Phone row 1 words").text);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 9f, "the room to be cleaned while the phone is open");
             yield return null;
@@ -453,13 +455,13 @@ namespace HotelJuragan.Tests
             phone.Open();
             long balance = game.Wallet.Balance;
             long minute = game.Clock.Minute;
-            phone.Tap(0); // The history.
+            phone.OpenApp(PhonePage.History);
             for (int i = 0; i < 5; i++)
             {
                 phone.Tap(i); // Opens a receipt, if this row has one.
                 phone.Back();
                 if (!phone.IsOpen) phone.Open();
-                phone.Tap(0);
+                phone.OpenApp(PhonePage.History);
             }
             yield return new WaitForSeconds(1f);
             Assert.AreEqual(minute, game.Clock.Minute, "The clock stands still while the phone is open.");
@@ -607,7 +609,7 @@ namespace HotelJuragan.Tests
             game.OpenBusiness();
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             phone.Open();
-            phone.OpenLevel();
+            phone.OpenApp(PhonePage.Level);
             phone.Back();
             Assert.IsTrue(phone.IsOpen, "Back from the level page shows the first page.");
             phone.Close();
@@ -809,7 +811,7 @@ namespace HotelJuragan.Tests
             for (int i = 1; i <= 7; i++) game.AddTestMoney(i);
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             phone.Open();
-            phone.Tap(0);
+            phone.OpenApp(PhonePage.History);
             Assert.AreEqual("+Rp7", ValueInRow(1));
             Assert.AreEqual("+Rp3", ValueInRow(5));
             Assert.IsNull(GameObject.Find("Phone newer"));
@@ -820,6 +822,61 @@ namespace HotelJuragan.Tests
             phone.Back();
             phone.Close();
             Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
+        public IEnumerator EveryPictureOnThePhoneOpensItsApp()
+        {
+            yield return Load();
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Phone home"));
+            Assert.IsNull(GameObject.Find("Phone title"));
+            for (int i = 1; i <= 9; i++)
+            {
+                Text name = WordsOf($"Phone app {i} name");
+                Assert.LessOrEqual(name.preferredWidth, name.rectTransform.rect.width, name.text);
+                if (i == 7) continue; // This one opens the hotel's name instead of a page.
+                GameObject.Find("Phone app " + i).GetComponent<Button>().onClick.Invoke();
+                Assert.IsNull(GameObject.Find("Phone home"));
+                Assert.IsNotNull(GameObject.Find("Phone app picture"));
+                phone.Back();
+                Assert.IsNotNull(GameObject.Find("Phone home"));
+            }
+            GameObject.Find("Phone app 7").GetComponent<Button>().onClick.Invoke();
+            Assert.IsFalse(phone.IsOpen);
+            var names = UnityEngine.Object.FindFirstObjectByType<HotelNameScreen>();
+            Assert.IsTrue(names.IsOpen);
+            string before = game.HotelName;
+            names.Confirm();
+            Assert.AreEqual(before, game.HotelName, "Without typing, the name stays the same.");
+            Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
+        public IEnumerator TheBankAppMovesMoney()
+        {
+            yield return Load();
+            game.AddTestMoney(1000000);
+            game.BuyPlot();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            game.AddTestStays(8);
+            Assert.AreEqual(3, game.Level);
+            long before = game.Wallet.Balance;
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Bank);
+            phone.Tap(2);
+            phone.Tap(2);
+            Assert.AreEqual("Rp200.000", ValueInRow(1));
+            Assert.AreEqual(before - 200000, game.Wallet.Balance);
+            phone.Tap(4);
+            Assert.AreEqual("Rp0", ValueInRow(1));
+            Assert.AreEqual(before, game.Wallet.Balance);
+            phone.Close();
         }
 
         private static string ValueInRow(int row) => GameObject.Find($"Phone row {row} value").GetComponent<Text>().text;
@@ -894,6 +951,54 @@ namespace HotelJuragan.Tests
             recap.Close();
             Assert.IsFalse(recap.IsOpen);
             Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
+        public IEnumerator DirtySheetsAreWashedAtTheMachine()
+        {
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            Assert.IsNull(GameObject.Find("Storage"), "The first guests need no storage.");
+            game.AddTestStays(2);
+            yield return null;
+            SaveData save = game.ToSave();
+            save.dirtySheets = 3;
+            save.sheets = 1;
+            save.visitors.Clear();
+            SaveFile.Write(save);
+            yield return TestScene.LoadAgain();
+            FindParts();
+            UnityEngine.Object.FindFirstObjectByType<TitleScreen>().PressUpper();
+            Assert.IsNotNull(GameObject.Find("Storage"));
+            Assert.IsNotNull(GameObject.Find("Dirty sheet 3"));
+            Assert.IsNull(GameObject.Find("Dirty sheet 4"));
+            Assert.IsNull(GameObject.Find("Clean sheet 2"));
+
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-2f, 0f, 9.3f));
+            yield return Press();
+            Assert.IsTrue(game.IsOwnerWashing);
+            yield return WaitFor(() => game.Laundry.IsRunning, 10f, "the machine to be loaded");
+            Assert.AreEqual(3, game.Laundry.InMachine);
+            Assert.IsNull(GameObject.Find("Dirty sheet 1"));
+            game.PassTime(31);
+            yield return null;
+            Assert.AreEqual(4, game.Stock.AmountOf(StockItem.Sheet));
+            Assert.IsNotNull(GameObject.Find("Clean sheet 4"));
+
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Stock);
+            Assert.AreEqual("Rp60.000", ValueInRow(1));
+            long before = game.Wallet.Balance;
+            phone.Tap(0);
+            Assert.AreEqual(before, game.Wallet.Balance, "The first tap only chooses.");
+            phone.Tap(0);
+            Assert.AreEqual(before - 60000, game.Wallet.Balance);
+            Assert.AreEqual(2, game.Stock.OnTheWay(StockItem.Sheet));
         }
 
         [UnityTest]

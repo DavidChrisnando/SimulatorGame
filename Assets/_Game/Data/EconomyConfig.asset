@@ -56,18 +56,33 @@ MonoBehaviour:
   eventVisitors: 2
   eventDrinkers: 12
   streetsDiffer: 1
-  staysBeforeStock: 4
+  savingsStep: 100000
+  mostSavings: 2000000
+  interestPercent: 1
+  staysBeforeStock: 2
   startingStock: 4
+  smallStorage: 15
+  bigStorage: 40
+  storageCost: 250000
+  sheetsPerWash: 4
+  machineMinutes: 30
+  starterFood: 6
   suppliers:
-  - sheetPrice: 6000
+  - sheetPrice: 30000
     soapPrice: 2000
     paperPrice: 4000
+    foodPrice: 0
+    drinkPrice: 0
     orderSize: 2
+    sheetOrderSize: 2
     deliveryMinutes: 60
-  - sheetPrice: 4000
+  - sheetPrice: 22000
     soapPrice: 1200
     paperPrice: 0
+    foodPrice: 5500
+    drinkPrice: 1200
     orderSize: 10
+    sheetOrderSize: 4
     deliveryMinutes: 0
   reviewsInRating: 10
   reviewsBeforeRatingCounts: 5

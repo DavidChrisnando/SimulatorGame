@@ -1,0 +1,122 @@
+using System;
+
+namespace HotelJuragan.Core
+{
+    // The part of the rules about the storage, the suppliers and the laundry.
+    public sealed partial class HotelGame
+    {
+        /// <summary>The machine is done. Gives the number of clean sheets.</summary>
+        public event Action<int> LaundryDone;
+
+        /// <summary>Sari filled the machine before she went home.</summary>
+        public event Action CleanerWashed;
+
+        public Laundry Laundry { get; }
+        public bool HasBigStorage { get; private set; }
+
+        /// <summary>False during the first stays, when cleaning needs nothing.</summary>
+        public bool UsesStock => stays.Count >= values.StaysBeforeStock;
+
+        /// <summary>True during the stay after which cleaning needs sheets and soap for the first time.</summary>
+        public bool HasJustStartedStock => stays.Count == values.StaysBeforeStock;
+
+        /// <summary>Sheets come back from the laundry, so all of them count and not only the clean ones.</summary>
+        public int SheetsOwned => Stock.AmountOf(StockItem.Sheet) + Laundry.Dirty + Laundry.InMachine;
+
+        private int Owned(StockItem item) => item == StockItem.Sheet ? SheetsOwned : Stock.AmountOf(item);
+
+        /// <summary>True if sheets or soap are nearly gone and no more is on the way.</summary>
+        public bool IsStockLow =>
+            UsesStock && (Owned(StockItem.Sheet) + Stock.OnTheWay(StockItem.Sheet) <= 1 || Owned(StockItem.Soap) + Stock.OnTheWay(StockItem.Soap) <= 1);
+
+        /// <summary>The most of each item that fits in the storage.</summary>
+        public int StorageSpace => HasBigStorage ? values.BigStorage : values.SmallStorage;
+
+        public int BigStorageSpace => values.BigStorage;
+
+        public bool HasSpaceFor(StockItem item, int supplier)
+        {
+            return Owned(item) + Stock.OnTheWay(item) + Stock.Suppliers[supplier].SizeOf(item) <= StorageSpace;
+        }
+
+        public long StorageCost => values.StorageCost;
+        public bool CanBuyStorage => UsesStock && !HasBigStorage && Wallet.Balance >= values.StorageCost;
+
+        /// <summary>More space for everything, and a larger machine.</summary>
+        public bool BuyStorage()
+        {
+            if (!CanBuyStorage || !Wallet.TrySpend(values.StorageCost, TransactionKind.Storage)) return false;
+            HasBigStorage = true;
+            return Done();
+        }
+
+        public bool CanOrder(StockItem item, int supplier)
+        {
+            return UsesStock && supplier >= 0 && supplier < Stock.Suppliers.Count
+                && Stock.Suppliers[supplier].Sells(item) && HasSpaceFor(item, supplier)
+                && Wallet.Balance >= Stock.Suppliers[supplier].OrderCost(item);
+        }
+
+        /// <summary>Pays for one order now. It arrives later.</summary>
+        public bool OrderSupplies(StockItem item, int supplier)
+        {
+            if (!CanOrder(item, supplier)) return false;
+            if (!Wallet.TrySpend(Stock.Suppliers[supplier].OrderCost(item), TransactionKind.Supplies)) return false;
+            Stock.Add(item, supplier, Clock.Minute);
+            return Done();
+        }
+
+        // The laundry
+
+        private Job WashingJob => jobs.Find(job => job.kind == JobKind.Laundry);
+
+        /// <summary>The most sheets in one load.</summary>
+        public int MachineSize => HasBigStorage ? values.SheetsPerWash * 2 : values.SheetsPerWash;
+
+        /// <summary>One load takes one soap, at the start.</summary>
+        public bool HasSoapToWash => Stock.AmountOf(StockItem.Soap) > 0 || (WashingJob?.hasSet ?? false);
+        public bool CanWash => Laundry.Dirty > 0 && !Laundry.IsRunning && HasSoapToWash;
+
+        /// <summary>True when washing is the best thing to do: there is no clean sheet left, or the player never did it.</summary>
+        public bool ShouldWash => CanWash && (Stock.AmountOf(StockItem.Sheet) == 0 || (Laundry.LoadsWashed == 0 && Laundry.Dirty >= 2));
+
+        public double WashingProgress => WashingJob?.done ?? 0;
+        public double WashingSecondsLeft => (1.0 - WashingProgress) * WashingSeconds;
+        private double WashingSeconds => SecondsAtLevel(JobKind.Laundry, SkillLevel(Worker.Owner, Skill.Laundry));
+
+        /// <summary>The owner starts or continues to load the machine.</summary>
+        public bool StartWashing()
+        {
+            if (!CanWash || IsOwnerWashing) return false;
+            Job job = StartAwayFromRooms(JobKind.Laundry);
+            if (!job.hasSet) job.hasSet = Stock.UseUpTo(StockItem.Soap, 1) == 1;
+            return Done();
+        }
+
+        private void FinishWashing(Job job)
+        {
+            jobs.Remove(job);
+            Laundry.Start(MachineSize, Clock.Minute);
+            Learn(job);
+            Done();
+        }
+
+        /// <summary>Sari does this at the end of her day, if the player didn't start it already.</summary>
+        private bool WashForTheNight()
+        {
+            if (WashingJob != null || !CanWash) return false;
+            Stock.UseUpTo(StockItem.Soap, 1);
+            Laundry.Start(MachineSize, Clock.Minute);
+            return true;
+        }
+
+        private void EmptyTheMachine()
+        {
+            int clean = Laundry.TakeOut(Clock.Minute);
+            if (clean == 0) return;
+            Stock.Put(StockItem.Sheet, clean);
+            LaundryDone?.Invoke(clean);
+            Done();
+        }
+    }
+}

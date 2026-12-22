@@ -50,8 +50,6 @@ namespace HotelJuragan.Gameplay
         public long breakfastPrice = 15000;
         [Tooltip("Paid to the warung for each portion that is sold.")]
         public long breakfastCost = 9000;
-        [Tooltip("The same portion when the owner cooks it that morning.")]
-        public long cookedBreakfastCost = 6000;
         [Min(1)] public int breakfastPortions = 10;
         [Min(0)] public int fewestMorningBuyers = 1;
         [Min(0)] public int mostMorningBuyers = 4;
@@ -76,15 +74,33 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Gives each new game its own kind of street, so the best first investment differs.")]
         public bool streetsDiffer = true;
 
-        [Header("Sheets and soap")]
+        [Header("Bank")]
+        [Tooltip("One tap in the bank app puts in or takes out this much.")]
+        [Min(1)] public long savingsStep = 100000;
+        [Tooltip("The most the bank takes. It keeps saving from earning more than the hotel.")]
+        [Min(0)] public long mostSavings = 2000000;
+        [Tooltip("For each whole day in the bank, in percent.")]
+        [Min(0)] public int interestPercent = 1;
+
+        [Header("Storage, suppliers and laundry")]
         [Tooltip("Cleaning needs nothing until this many guests have paid.")]
-        [Min(0)] public int staysBeforeStock = 4;
+        [Min(0)] public int staysBeforeStock = 2;
         [Min(0)] public int startingStock = 4;
+        [Tooltip("The most of each item that fits, before and after buying the big storage.")]
+        [Min(1)] public int smallStorage = 15;
+        [Min(1)] public int bigStorage = 40;
+        [Min(0)] public long storageCost = 250000;
+        [Tooltip("Sheets in one load of the machine. Doubles with the big storage.")]
+        [Min(1)] public int sheetsPerWash = 4;
+        [Tooltip("After someone loaded it, the machine runs this long by itself, in game minutes.")]
+        [Min(1)] public int machineMinutes = 30;
+        [Tooltip("Ingredients that come with the breakfast display, so the first cooking needs no order.")]
+        [Min(0)] public int starterFood = 6;
         [Tooltip("In the same order as supplier.1, supplier.2 in Texts.txt. A price of 0 means they don't sell it. Delivery Minutes 0 means the next morning at 10.00.")]
         public SupplierValues[] suppliers =
         {
-            new SupplierValues { sheetPrice = 6000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, deliveryMinutes = 60 },
-            new SupplierValues { sheetPrice = 4000, soapPrice = 1200, orderSize = 10, deliveryMinutes = 0 }
+            new SupplierValues { sheetPrice = 30000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, sheetOrderSize = 2, deliveryMinutes = 60 },
+            new SupplierValues { sheetPrice = 22000, soapPrice = 1200, foodPrice = 5500, drinkPrice = 1200, orderSize = 10, sheetOrderSize = 4, deliveryMinutes = 0 }
         };
 
         [Header("What the rating does")]
@@ -104,7 +120,7 @@ namespace HotelJuragan.Gameplay
         [Header("Skills (Keahlian)")]
         [Tooltip("The experience at which level 1, 2, 3, 4 and 5 start.")]
         public int[] skillLevels = { 0, 30, 100, 250, 500 };
-        [Tooltip("Real seconds at normal speed, for level 1 up to 5. Minor Repair and Laundry aren't used yet.")]
+        [Tooltip("Real seconds at normal speed, for level 1 up to 5. Minor Repair isn't used yet.")]
         public JobTime[] jobs =
         {
             new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 8, 7, 6, 4, 3 }, xp = 10 },
@@ -192,7 +208,6 @@ namespace HotelJuragan.Gameplay
                 BreakfastDisplayCost = breakfastDisplayCost,
                 BreakfastPrice = breakfastPrice,
                 BreakfastCost = breakfastCost,
-                CookedBreakfastCost = cookedBreakfastCost,
                 BreakfastPortions = breakfastPortions,
                 FewestMorningBuyers = fewestMorningBuyers,
                 MostMorningBuyers = mostMorningBuyers,
@@ -210,6 +225,15 @@ namespace HotelJuragan.Gameplay
                 StreetsDiffer = streetsDiffer,
                 StaysBeforeStock = staysBeforeStock,
                 StartingStock = startingStock,
+                SmallStorage = smallStorage,
+                BigStorage = bigStorage,
+                StorageCost = storageCost,
+                SheetsPerWash = sheetsPerWash,
+                MachineMinutes = machineMinutes,
+                StarterFood = starterFood,
+                SavingsStep = savingsStep,
+                MostSavings = mostSavings,
+                InterestPercent = interestPercent,
                 Suppliers = suppliers,
                 ReviewsInRating = reviewsInRating,
                 ReviewsBeforeRatingCounts = reviewsBeforeRatingCounts,

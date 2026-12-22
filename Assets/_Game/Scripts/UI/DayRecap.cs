@@ -57,6 +57,11 @@ namespace HotelJuragan.UI
 
             incomeWords.text = texts.Get("recap.income");
             incomeValues.text = Lines(day.Income, day.RoomIncome, day.FoodSales, day.Tips);
+            if (day.Interest > 0)
+            {
+                incomeWords.text += "\n" + texts.Get("recap.interest");
+                incomeValues.text += "\n" + Rupiah.Format(day.Interest);
+            }
             costWords.text = texts.Get("recap.costs");
             costValues.text = Lines(day.Income - day.Profit, day.FoodCost, day.SupplyCost, day.WageCost, day.RepairCost);
 
