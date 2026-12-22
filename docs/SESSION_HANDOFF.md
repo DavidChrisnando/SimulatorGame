@@ -9,12 +9,12 @@ A second session runs until 1:00 PM on 23 December, Melbourne time. No merges, p
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
-- **43574a9 is the stable version to return to.** In Unity on David's Mac all 185 Edit Mode tests pass there. Of the 46 Play Mode tests, 45 passed at 16c6f9e, and the one that failed passes at 43574a9. The only difference is the name screen, so the 45 weren't repeated. The hand checks found no failures.
+- **7e17925 is the stable version to return to.** In Unity on David's Mac all 190 Edit Mode and 49 Play Mode tests pass, and so do the hand checks.
 - **David gave new feedback at 2:44 AM.** FEEDBACK_23_DEC.md has the list, the choices and the state of each part. It comes before the rest of the brief.
-- **Newest polish, not run in Unity yet:** the goal on the left below Lewati, so the hotel's name on the banner stays free, and readable baskets in Pilah Cucian. The scene must be rebuilt. Everything else passed the hand checks at 92a9e1b, with 46 of 47 Play Mode tests. The last one only tapped too early and was corrected in e44e638.
+- **Written, not run in Unity yet:** being a regular customer of a supplier from level 4. No scene rebuild is needed.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
 - **Limits of the arrow's test:** 20:9, the panels and a new game facing south were checked with its old shape, and the camera was turned in 12 steps. In one direction it overlaps the OK sign of a room but stays readable.
-- **Pace:** not measured in Unity since the easier start. Simulated, Kamar 2 comes on day 13 to 15, about a minute per day, so earlier than David's 30 minutes. Details in ECONOMY.md.
+- **Pace,** measured in Unity on 92a9e1b in the busy street, always using Lewati and no ads: mattress after 3.5 minutes, terrace after 6.2, the money for the last step of Kamar 2 after about 12.8. David's target was 30. The price stays until David has played. Details in ECONOMY.md.
 - **Sari costs a fast player about 7% of the income** and brings no extra guests (ECONOMY.md). The wage stays until David has played.
 - **An e-wallet is left out on purpose,** see "Bank account" in ECONOMY.md.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.

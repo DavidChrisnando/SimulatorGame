@@ -68,6 +68,7 @@ namespace HotelJuragan.Tests
                 SheetsPerWash = 4,
                 MachineMinutes = 30,
                 StarterFood = 5,
+                DaysAsRegular = 7,
                 SavingsStep = 100000,
                 MostSavings = 2000000,
                 InterestPercent = 1,
@@ -85,8 +86,8 @@ namespace HotelJuragan.Tests
                 MinutesToFixToilet = 120,
                 Suppliers = new[]
                 {
-                    new SupplierValues { sheetPrice = 30000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, sheetOrderSize = 2, deliveryMinutes = 60 },
-                    new SupplierValues { sheetPrice = 22000, soapPrice = 1200, foodPrice = 5500, drinkPrice = 1200, orderSize = 10, sheetOrderSize = 4, deliveryMinutes = 0 }
+                    new SupplierValues { sheetPrice = 30000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, sheetOrderSize = 2, deliveryMinutes = 60, regularDeliveryMinutes = 20, regularPortionCost = 8000 },
+                    new SupplierValues { sheetPrice = 22000, soapPrice = 1200, foodPrice = 5500, drinkPrice = 1200, orderSize = 10, sheetOrderSize = 4, deliveryMinutes = 0, regularDiscountPercent = 20 }
                 }
             };
         }

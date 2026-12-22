@@ -54,15 +54,35 @@ namespace HotelJuragan.Core
         {
             return UsesStock && supplier >= 0 && supplier < Stock.Suppliers.Count
                 && Stock.Suppliers[supplier].Sells(item) && HasSpaceFor(item, supplier)
-                && Wallet.Balance >= Stock.Suppliers[supplier].OrderCost(item);
+                && Wallet.Balance >= Stock.OrderCost(item, supplier);
         }
 
         /// <summary>Pays for one order now. It arrives later.</summary>
         public bool OrderSupplies(StockItem item, int supplier)
         {
             if (!CanOrder(item, supplier)) return false;
-            if (!Wallet.TrySpend(Stock.Suppliers[supplier].OrderCost(item), TransactionKind.Supplies)) return false;
+            if (!Wallet.TrySpend(Stock.OrderCost(item, supplier), TransactionKind.Supplies)) return false;
             Stock.Add(item, supplier, Clock.Minute);
+            return Done();
+        }
+
+        // Being a regular customer of one supplier
+
+        public bool OffersRegular => UsesStock && Level >= LevelGoal.RegularLevel;
+
+        /// <summary>The first day on which the player may choose another supplier.</summary>
+        public int RegularUntil => Stock.Regular < 0 ? Clock.Day : Stock.RegularSince + values.DaysAsRegular;
+
+        public bool CanBecomeRegular(int supplier)
+        {
+            return OffersRegular && supplier >= 0 && supplier < Stock.Suppliers.Count && supplier != Stock.Regular && Clock.Day >= RegularUntil;
+        }
+
+        /// <summary>It costs nothing, but there can be only one, and it lasts a week. Orders on the way don't change.</summary>
+        public bool BecomeRegular(int supplier)
+        {
+            if (!CanBecomeRegular(supplier)) return false;
+            Stock.BecomeRegular(supplier, Clock.Day);
             return Done();
         }
 

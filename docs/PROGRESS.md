@@ -2,7 +2,7 @@
 
 Lists only what has been completed and verified. For what comes next, see TASKS.md.
 
-**Current stage:** version 0.1 and the first part of 0.2 are built and wait for David's playtest. The stable version is 43574a9
+**Current stage:** version 0.1 and the first part of 0.2 are built and wait for David's playtest. The stable version is 7e17925
 
 ## Completed
 Reported by David on 22 December 2026:
@@ -40,6 +40,7 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | Cleaning with one tap as a job that takes time, skills (Keahlian) on the phone, and work shared between the owner and Sari | 6c326ad |
 | Sari walks to a room before she cleans it | 540d344, scene 5df5c43 |
 | A fan to buy, guests who ask for one, a fan that breaks, repairing it or calling a technician | 5bc57fc, scene 5df5c43, final texts at c0cce9a |
-| David's feedback of 23 December: land bought outright, short conversations, the hotel's name, the wrap-up of the day, storage with laundry and suppliers, the new phone, the bank, simulated ads. Also Sari's priorities and the AC. FEEDBACK_23_DEC.md says what was chosen. Not seen by hand: the words without ingredients, the missing priority button with one room, tapping behind the ad | 43574a9 |
+| David's feedback of 23 December: land bought outright, short conversations, the hotel's name, the wrap-up of the day, storage with laundry and suppliers, the new phone, the bank, simulated ads. Also Sari's priorities and the AC. FEEDBACK_23_DEC.md says what was chosen. Tapping behind the ad and the words without ingredients are only covered by automatic tests | 43574a9 |
+| Pilah Cucian, Sambung Kabel, a solid wrap-up, the goal on the left | 7e17925 |
 | Cooking breakfast before 09.00 with the Memasak skill. Not seen by hand: Lewati running through the 09.00 sale | f51713f |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |

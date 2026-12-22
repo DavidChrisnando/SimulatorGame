@@ -576,7 +576,17 @@ namespace HotelJuragan.Core
         // Breakfast
 
         public long BreakfastDisplayCost => values.BreakfastDisplayCost;
-        public long BreakfastGain => values.BreakfastPrice - values.BreakfastCost;
+        public long BreakfastGain => values.BreakfastPrice - BreakfastCost;
+
+        /// <summary>What Bu Sri asks for a portion. She asks less from a regular customer.</summary>
+        private long BreakfastCost
+        {
+            get
+            {
+                long forRegular = Stock.Regular < 0 ? 0 : Stock.Suppliers[Stock.Regular].regularPortionCost;
+                return forRegular > 0 ? forRegular : values.BreakfastCost;
+            }
+        }
 
         /// <summary>True if the display is for sale, even if the player can't pay for it yet.</summary>
         public bool IsBreakfastForSale => HadPayingGuest && !HasBreakfastDisplay;
@@ -609,7 +619,7 @@ namespace HotelJuragan.Core
             if (!Wallet.TryEarnForToday(buyers * values.BreakfastPrice, TransactionKind.BreakfastSales)) return;
             // Cooked portions use the ingredients that are already paid for. Bu Sri brings the rest.
             int own = IsBreakfastCooked ? Stock.UseUpTo(StockItem.Food, buyers) : 0;
-            if (buyers > own) Wallet.TrySpend((buyers - own) * values.BreakfastCost, TransactionKind.BreakfastFood);
+            if (buyers > own) Wallet.TrySpend((buyers - own) * BreakfastCost, TransactionKind.BreakfastFood);
             BreakfastsSold += buyers;
             BreakfastSold?.Invoke(buyers, own * CookedBreakfastGain + (buyers - own) * BreakfastGain);
             Done();

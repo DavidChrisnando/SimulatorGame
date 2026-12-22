@@ -105,11 +105,13 @@ namespace HotelJuragan.Gameplay
         [Min(1)] public int machineMinutes = 30;
         [Tooltip("Ingredients that come with the breakfast display, so the first cooking needs no order. With a full order it must still fit in the small storage.")]
         [Min(0)] public int starterFood = 5;
+        [Tooltip("From level 4 the player can be a regular of one supplier. The choice can change after this many days.")]
+        [Min(1)] public int daysAsRegular = 7;
         [Tooltip("In the same order as supplier.1, supplier.2 in Texts.txt. A price of 0 means they don't sell it. Delivery Minutes 0 means the next morning at 10.00.")]
         public SupplierValues[] suppliers =
         {
-            new SupplierValues { sheetPrice = 30000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, sheetOrderSize = 2, deliveryMinutes = 60 },
-            new SupplierValues { sheetPrice = 22000, soapPrice = 1200, foodPrice = 5500, drinkPrice = 1200, orderSize = 10, sheetOrderSize = 4, deliveryMinutes = 0 }
+            new SupplierValues { sheetPrice = 30000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, sheetOrderSize = 2, deliveryMinutes = 60, regularDeliveryMinutes = 20, regularPortionCost = 8000 },
+            new SupplierValues { sheetPrice = 22000, soapPrice = 1200, foodPrice = 5500, drinkPrice = 1200, orderSize = 10, sheetOrderSize = 4, deliveryMinutes = 0, regularDiscountPercent = 20 }
         };
 
         [Header("What the rating does")]
@@ -240,6 +242,7 @@ namespace HotelJuragan.Gameplay
                 SheetsPerWash = sheetsPerWash,
                 MachineMinutes = machineMinutes,
                 StarterFood = starterFood,
+                DaysAsRegular = daysAsRegular,
                 SavingsStep = savingsStep,
                 MostSavings = mostSavings,
                 InterestPercent = interestPercent,

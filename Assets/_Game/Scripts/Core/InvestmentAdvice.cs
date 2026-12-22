@@ -47,7 +47,7 @@ namespace HotelJuragan.Core
                     Investment = Investment.Breakfast,
                     Cost = values.BreakfastDisplayCost,
                     IsOwned = game.HasBreakfastDisplay,
-                    GainEach = values.BreakfastPrice - values.BreakfastCost,
+                    GainEach = game.BreakfastGain,
                     Count = game.Mornings.Where(morning => morning.day >= firstDay).Sum(morning => morning.buyers)
                 },
                 new InvestmentAdvice

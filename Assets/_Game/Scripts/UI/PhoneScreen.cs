@@ -398,6 +398,12 @@ namespace HotelJuragan.UI
             {
                 offers.Add(Offer(offers.Count, texts.Get("storage.bigger", game.BigStorageSpace, 2 * game.MachineSize), game.StorageCost, game.CanBuyStorage, () => game.BuyStorage()));
             }
+            if (game.OffersRegular)
+            {
+                // On top until the player has chosen, and out of the way afterwards.
+                var regulars = Enumerable.Range(0, game.Stock.Suppliers.Count).Select(RegularOffer);
+                offers.InsertRange(game.Stock.Regular < 0 ? 0 : offers.Count, regulars);
+            }
             if (game.CanSpeedUp)
             {
                 offers.Insert(0, new Row
@@ -427,9 +433,32 @@ namespace HotelJuragan.UI
             int onTheWay = stock.OnTheWay(item);
             string amount = texts.Get("stock.item." + ((int)item + 1)) + ": " + texts.Get(onTheWay > 0 ? "stock.have_more" : "stock.have", stock.AmountOf(item), onTheWay);
             string words = amount + "\n" + texts.Get("stock.offer", seller.SizeOf(item), texts.Get("supplier." + (supplier + 1)), when);
-            Row row = Offer(position, words, seller.OrderCost(item), game.CanOrder(item, supplier), () => game.OrderSupplies(item, supplier));
+            Row row = Offer(position, words, stock.OrderCost(item, supplier), game.CanOrder(item, supplier), () => game.OrderSupplies(item, supplier));
             if (!game.HasSpaceFor(item, supplier)) row.Value = texts.Get("stock.full");
             return row;
+        }
+
+        private Row RegularOffer(int supplier)
+        {
+            const int afterOtherOffers = 100;
+            int position = afterOtherOffers + supplier;
+            SupplierValues seller = game.Stock.Suppliers[supplier];
+            bool chosen = chosenOrder == position;
+            string value = game.Stock.Regular == supplier ? texts.Get("regular.now")
+                : !game.CanBecomeRegular(supplier) ? texts.Get("regular.later", game.RegularUntil)
+                : texts.Get(chosen ? "regular.confirm" : "regular.choose");
+            return new Row
+            {
+                Words = texts.Get("regular", texts.Get("supplier." + (supplier + 1))) + "\n"
+                    + texts.Get("regular." + (supplier + 1), seller.regularDeliveryMinutes, Rupiah.Format(seller.regularPortionCost), seller.regularDiscountPercent),
+                Value = value,
+                Tapped = !game.CanBecomeRegular(supplier) ? (Action)null : () =>
+                {
+                    if (chosen) game.BecomeRegular(supplier);
+                    chosenOrder = chosen ? -1 : position;
+                    ShowRows(PhonePage.Stock, chosen ? 0 : firstRow);
+                }
+            };
         }
 
         private Row Offer(int position, string words, long cost, bool canBuy, Action buy)

@@ -868,6 +868,32 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator ARegularCustomerIsChosenInTheShop()
+        {
+            yield return Load();
+            game.AddTestMoney(5000000);
+            game.BuyPlot();
+            for (int i = 0; i < 4; i++)
+            {
+                if (i == 1) game.OpenBusiness();
+                Room room = game.Rooms[i == 0 ? 0 : 1];
+                game.StartBuilding(room);
+                game.FinishBuilding(room);
+            }
+            game.AddTestStays(12);
+            Assert.AreEqual(4, game.Level);
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Stock);
+            phone.Tap(1); // The wholesaler, below Bu Sri.
+            Assert.AreEqual(-1, game.Stock.Regular, "The first tap only chooses.");
+            phone.Tap(1);
+            Assert.AreEqual(1, game.Stock.Regular);
+            StringAssert.DoesNotContain("Langganan", WordsOf("Phone row 1 words").text, "Afterwards it stands at the end.");
+            phone.Close();
+        }
+
+        [UnityTest]
         public IEnumerator OnlyAWatchedAdBringsTheDelivery()
         {
             yield return Load();

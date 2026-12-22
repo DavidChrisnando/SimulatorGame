@@ -68,6 +68,10 @@ namespace HotelJuragan.Core
         public int loadsWashed;
         public bool hasBigStorage;
 
+        // Missing in saves from before regular customers. 1 is the first supplier, and 0 is nobody.
+        public int regularSupplier;
+        public int regularSince;
+
         // Missing in saves from before the ads.
         public int adSpeedUpDay;
         public int adSpeedUps;

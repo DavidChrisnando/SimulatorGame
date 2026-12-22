@@ -17,6 +17,9 @@ namespace HotelJuragan.Core
         /// <summary>From this level the player has a bank account.</summary>
         public const int BankLevel = 3;
 
+        /// <summary>From this level the player may become a regular customer of one supplier.</summary>
+        public const int RegularLevel = 4;
+
         /// <summary>From this level the player may hire Sari.</summary>
         public const int CleanerLevel = 4;
 

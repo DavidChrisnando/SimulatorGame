@@ -24,6 +24,12 @@ namespace HotelJuragan.Core
         /// <summary>Delivery on the same day takes this many minutes. 0 means the next morning.</summary>
         public int deliveryMinutes;
 
+        // What a regular customer gets. 0 means no difference.
+        public int regularDiscountPercent;
+        public int regularDeliveryMinutes;
+        /// <summary>What the supplier asks a regular for each portion of breakfast that is ready to sell.</summary>
+        public long regularPortionCost;
+
         public long PriceOf(StockItem item)
         {
             switch (item)
@@ -38,7 +44,6 @@ namespace HotelJuragan.Core
 
         public int SizeOf(StockItem item) => item == StockItem.Sheet ? sheetOrderSize : orderSize;
         public bool Sells(StockItem item) => PriceOf(item) > 0;
-        public long OrderCost(StockItem item) => PriceOf(item) * SizeOf(item);
     }
 
     /// <summary>One paid order. It enters the stock once, and arrivedAt remembers that.</summary>
@@ -88,6 +93,7 @@ namespace HotelJuragan.Core
 
         internal void Restore(SaveData save)
         {
+            if (save.regularSupplier > 0 && save.regularSupplier <= Suppliers.Count) BecomeRegular(save.regularSupplier - 1, save.regularSince);
             // Saves from before stock keep the starting amount.
             if (!save.hasStock) return;
             amounts[(int)StockItem.Sheet] = save.sheets;
@@ -102,6 +108,8 @@ namespace HotelJuragan.Core
         internal void Save(SaveData save)
         {
             save.hasStock = true;
+            save.regularSupplier = Regular + 1;
+            save.regularSince = RegularSince;
             save.sheets = AmountOf(StockItem.Sheet);
             save.soaps = AmountOf(StockItem.Soap);
             save.papers = AmountOf(StockItem.Paper);
@@ -129,12 +137,35 @@ namespace HotelJuragan.Core
 
         internal void Put(StockItem item, int count) => amounts[(int)item] += count;
 
+        /// <summary>The place in the list of the supplier where the player is a regular, or -1.</summary>
+        public int Regular { get; private set; } = -1;
+
+        /// <summary>The day on which the player became a regular there.</summary>
+        public int RegularSince { get; private set; }
+
+        internal void BecomeRegular(int supplier, int day)
+        {
+            Regular = supplier;
+            RegularSince = day;
+        }
+
+        /// <summary>What one costs there now, with the discount for a regular.</summary>
+        public long PriceOf(StockItem item, int supplier)
+        {
+            SupplierValues seller = Suppliers[supplier];
+            int discount = supplier == Regular ? seller.regularDiscountPercent : 0;
+            return seller.PriceOf(item) * (100 - discount) / 100;
+        }
+
+        public long OrderCost(StockItem item, int supplier) => PriceOf(item, supplier) * Suppliers[supplier].SizeOf(item);
+
         /// <summary>What one costs at the cheapest supplier, or 0 if nobody sells it.</summary>
-        public long LowestPriceOf(StockItem item) => Suppliers.Where(supplier => supplier.Sells(item)).Select(supplier => supplier.PriceOf(item)).DefaultIfEmpty(0).Min();
+        public long LowestPriceOf(StockItem item) => Enumerable.Range(0, Suppliers.Count).Where(i => Suppliers[i].Sells(item)).Select(i => PriceOf(item, i)).DefaultIfEmpty(0).Min();
 
         public long DueAt(int supplier, long now)
         {
-            int minutes = values.Suppliers[supplier].deliveryMinutes;
+            SupplierValues seller = values.Suppliers[supplier];
+            int minutes = supplier == Regular && seller.regularDeliveryMinutes > 0 ? seller.regularDeliveryMinutes : seller.deliveryMinutes;
             return minutes > 0 ? now + minutes : GameClock.StartOfDay(GameClock.DayOf(now) + 1) + MorningDelivery;
         }
 

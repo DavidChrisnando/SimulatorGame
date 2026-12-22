@@ -88,6 +88,8 @@ namespace HotelJuragan.Core
         public int MachineMinutes;
         /// <summary>Ingredients that come with the breakfast display.</summary>
         public int StarterFood;
+        /// <summary>A regular customer can choose the other supplier after this many days.</summary>
+        public int DaysAsRegular;
 
         // The bank
         public long SavingsStep;

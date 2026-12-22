@@ -116,7 +116,15 @@ Claude's proposals after David's feedback of 23 December. From the second guest 
 - **Food and drinks from the storage** make more profit: Rp9.500 instead of Rp6.000 for each cooked breakfast, and Rp3.800 instead of Rp3.000 for each drink. What is missing comes from Bu Sri as before, so running out costs nothing. The breakfast display comes with 5 portions of ingredients, so a first order of 10 still fits.
 - **A stay now costs about Rp2.500** in soap, instead of Rp5.200 to Rp8.000. The work of washing takes the place of the money.
 - **The player can't get stuck:** without a clean sheet or soap the room can still be cleaned, but it takes 1.5 times as long and the next review loses a star.
-- Later: sheets that wear out, prices that change and a supplier who gets cheaper with trust. Not built.
+
+**Being a regular (langganan), from level 4.** The player may be a regular customer of one supplier. It is free, but the choice stays for a week. Before level 4 nothing changes, so the first lessons stay simple.
+
+| Regular of | What it brings | Best for |
+|---|---|---|
+| Bu Sri | Deliveries in 20 minutes instead of 60, and Rp8.000 instead of Rp9.000 for each portion of breakfast she brings | Someone who doesn't cook, or often runs out. About Rp3.000 to Rp4.000 a day |
+| Grosir Pasar | 20% off everything, still the next morning | Someone who cooks and buys their own drinks. About Rp1.100 for each portion and Rp240 for each drink |
+
+The amounts per day are estimates from 3 to 4 breakfasts a day, not measured. Later: sheets that wear out and prices that change. Not built.
 
 ## Pace after the feedback of 23 December
 **Simulated** with 16c6f9e: 30 games per row, an attentive player who starts with Rp51.150.000, gives every discount, washes the sheets and orders what is missing. Middle value of the game day, with the range of most games in brackets. In Unity one day took about 62 seconds with Lewati, measured on an older version, so a day is roughly a minute.
@@ -127,6 +135,7 @@ Claude's proposals after David's feedback of 23 December. From the second guest 
 | Breakfast, mattress, terrace, Kamar 2 | 1 | 4 (3-4) | 7 (5-8) | 15 (12-17) | 11 (8-12) |
 | Mattress, Kamar 2 | | 1 | | 11 | 8 (7-8) |
 
+- **Measured in Unity** on 92a9e1b, busy street, an efficient player without ads: mattress 3.5 minutes (day 3), terrace 6.2 (day 5), Kamar 2 steps 1 and 2 at 8.5 and 10.8, and the money for step 3 at about 12.8 (day 11, an estimate because the run stopped there).
 - The first purchase now comes on day 1, and there is something new to buy every 3 to 4 days. Before, the mattress came on day 7 and Kamar 2 on day 17.
 - Watching every ad brings Kamar 2 about 30% sooner. Cooking breakfast barely matters for the pace.
 - **Kamar 2 may now come too early** for David's target of 30 minutes. Its price is the simplest thing to change, after David has played. The tables further down are from before this change.

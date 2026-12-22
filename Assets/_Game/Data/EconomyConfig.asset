@@ -71,6 +71,7 @@ MonoBehaviour:
   sheetsPerWash: 4
   machineMinutes: 30
   starterFood: 5
+  daysAsRegular: 7
   suppliers:
   - sheetPrice: 30000
     soapPrice: 2000
@@ -80,6 +81,9 @@ MonoBehaviour:
     orderSize: 2
     sheetOrderSize: 2
     deliveryMinutes: 60
+    regularDiscountPercent: 0
+    regularDeliveryMinutes: 20
+    regularPortionCost: 8000
   - sheetPrice: 22000
     soapPrice: 1200
     paperPrice: 0
@@ -88,6 +92,9 @@ MonoBehaviour:
     orderSize: 10
     sheetOrderSize: 4
     deliveryMinutes: 0
+    regularDiscountPercent: 20
+    regularDeliveryMinutes: 0
+    regularPortionCost: 0
   reviewsInRating: 10
   reviewsBeforeRatingCounts: 5
   poorRatingDiscount: 20000

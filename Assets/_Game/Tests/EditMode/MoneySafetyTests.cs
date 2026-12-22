@@ -300,7 +300,7 @@ namespace HotelJuragan.Tests
                 var days = all.Where(item => item.kind == kind).Select(item => GameClock.DayOf(item.minute)).ToList();
                 Assert.AreEqual(days.Count, days.Distinct().Count());
             }
-            Assert.AreEqual(-game.Stock.Orders.Sum(order => values.Suppliers[order.supplier].OrderCost(order.item)), Total(TransactionKind.Supplies));
+            Assert.AreEqual(-game.Stock.Orders.Sum(order => game.Stock.OrderCost(order.item, order.supplier)), Total(TransactionKind.Supplies));
             foreach (StockItem item in new[] { StockItem.Sheet, StockItem.Soap })
             {
                 Assert.GreaterOrEqual(game.Stock.AmountOf(item), 0);
