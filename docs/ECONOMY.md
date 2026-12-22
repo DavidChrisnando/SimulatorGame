@@ -1,6 +1,6 @@
 # Economy
 
-All values are provisional. Nothing has been simulated or playtested yet.
+All values are provisional. They have been simulated and timed in Unity, but David hasn't playtested them yet.
 
 ## Room prices
 | Room | Price per night |

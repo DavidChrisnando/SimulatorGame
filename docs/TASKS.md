@@ -35,7 +35,7 @@ T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 |---|---|---|---|
 | T-10 | Review the version 0.1 values in ECONOMY.md. The prototype uses them unless changed | Review | |
 | T-05 | Review these documents | Review | |
-| T-17 | Playtest version 0.1 and note what is confusing or boring | Blocked | T-13 running in Unity |
+| T-17 | Playtest the game with PLAYTEST.md and note what is confusing or boring | Blocked | The newest version passing in Unity |
 | T-18 | Choose the first three guest types, together with the partner | Open | |
 
 ## Claude and technical work

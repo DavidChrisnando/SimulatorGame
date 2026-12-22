@@ -1,0 +1,37 @@
+# Playtest guide (T-17)
+
+For David, on the Mac. No code needed. Say what you felt, even if you can't explain it.
+
+## Start it
+1. Open the HotelJuragan project in Unity 6000.3.31f1. It must be on branch `claude/project-thread-fg436x`. If you aren't sure, ask Claude to check.
+2. In the Project window, open `Assets/_Game/Scenes/Neighbourhood`. Don't open `HotelMain`, which is the old test scene.
+3. Press Play. If there is an old game, choose **Main Baru**, then **Ya, mulai baru**. This replaces the saved game. To keep an old game, choose **Lanjutkan** instead.
+
+**Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons work with the mouse. Hold E to clean. Hold the right mouse button to turn the camera, and scroll to zoom.
+
+## The three-minute route
+1. Follow the arrow to Pak RT and buy the plot.
+2. Follow it to Kamar 1 and build. The button asks "Ketuk lagi" before it spends money.
+3. Open the business at the gate. Press **Lewati >>** to make the time run fast.
+4. Serve the first guest at the table, answer them and take the payment.
+5. After check-out, clean the room. Try **Seprai Rapi**, the small bed-making game.
+6. Open the phone and look at "Mau beli apa dulu?".
+
+The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. Kamar 2 was finished after about 19 minutes when it was one payment. Now it comes in three steps. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or passes time, so don't judge the pace in that game.
+
+## Watch for
+- **First five minutes:** did you ever not know where to go? Were the arrow and hints helpful, or too much?
+- **Boring moments:** note the game day at the top left whenever you only press Lewati.
+- **First purchase:** breakfast or mattress? In the simulation, the order changes your income by only about 1% on two of the three streets. Did it feel like a real choice?
+- **The street:** a new game gets one of three. Did Pak RT's hint about it change what you did?
+- **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
+- **Words:** is any Indonesian sentence stiff, unclear or cut off?
+
+## Questions only you can answer
+1. Paying off the land takes about 1,400 game days, roughly 25 hours of play. Keep it as the long goal, or change the price or the 20% share?
+2. Kamar 2 comes after about 19 minutes with Lewati. Your target was 30. Is it too fast?
+
+## If something goes wrong
+Take a screenshot, note the game day and what you did just before, and send both to Claude. Red lines in Unity's Console help too.
+
+Not tested yet: a real phone, an Android build and performance. Please don't judge the speed or touch controls from the Mac.
