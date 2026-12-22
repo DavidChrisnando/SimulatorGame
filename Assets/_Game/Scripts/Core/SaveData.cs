@@ -57,9 +57,12 @@ namespace HotelJuragan.Core
         public int cleanerAbsentDay;
         public int cleanerAskedDay;
         public int cleanerRoom;
-        public long cleanerDoneAt;
         public int cleanerRoomsCleaned;
         public int cleanerRoomsLeft;
+
+        // Missing in saves from before the skills. Then everyone starts with no experience, and no work is half done.
+        public List<Job> jobs = new List<Job>();
+        public List<WorkerSkills> workers = new List<WorkerSkills>();
 
         /// <summary>
         /// Says what is wrong with this save, or null if it can be played. A damaged file can still look like
@@ -76,6 +79,9 @@ namespace HotelJuragan.Core
             if (transactions.Select(item => item.id).Distinct().Count() != transactions.Count) return "a transaction is in it twice";
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";
             if (orders.Select(order => order.number).Distinct().Count() != orders.Count) return "an order is in it twice";
+            if (jobs.Any(job => job.roomNumber < 1 || job.roomNumber > rooms.Count || !job.IsPossible())) return "half-done work doesn't fit";
+            if (jobs.Select(job => job.roomNumber).Distinct().Count() != jobs.Count) return "a room has two jobs";
+            if (workers.Any(worker => worker.xp == null || worker.xp.Any(xp => xp < 0))) return "a worker has impossible experience";
             return null;
         }
     }

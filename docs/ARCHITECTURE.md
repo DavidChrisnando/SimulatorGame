@@ -63,6 +63,8 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Sheets, soap, toilet paper, suppliers and deliveries | `Core/Stock.cs` |
 | Shared toilet | `Core/Toilet.cs`, `Gameplay/ToiletSpot.cs` at its door, `UI/ToiletMarker.cs` above it. Rooms use `UI/RoomMarker.cs`; both build on `DoorMarker.cs` |
 | Sari the cleaner | `Core/Cleaner.cs` and "Sari, the cleaner" in `HotelGame`; `Gameplay/CleanerSpot.cs` is her corner, `CleanerView.cs` her body and `UI/CleanerConversation.cs` the talk |
+| Work that takes time | `Core/Job.cs` is one piece of work, "Work that takes time" in `HotelGame` holds the rules. A new kind of work needs a `JobKind`, a row in the `jobs` table of `Data/EconomyConfig` and its own ending, like `FinishCleaning` |
+| Skills and experience | `Core/Skills.cs`; the page is `AddSkills` in `UI/PhoneScreen.cs` |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |
 | The phone (HP) | `UI/PhoneScreen.cs` |

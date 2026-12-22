@@ -6,7 +6,7 @@ namespace HotelJuragan.UI
 {
     /// <summary>
     /// "Seprai rapi": an optional way to clean a room by pulling two corners of the sheet into place.
-    /// The clock stands still meanwhile, so the room is ready sooner.
+    /// The clock stands still meanwhile and the room is ready at once, with the same experience as cleaning it normally.
     /// </summary>
     public sealed class TidySheetScreen : MatchScreen
     {
@@ -40,7 +40,6 @@ namespace HotelJuragan.UI
             hint.text = director.Texts.Get("sheet.done");
         }
 
-        // The player doesn't need to hold the button for this.
-        protected override void DoNormally() => interactor.HoldByItself();
+        protected override void DoNormally() => director.Game.StartCleaning(room);
     }
 }

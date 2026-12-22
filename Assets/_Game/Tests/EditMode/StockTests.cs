@@ -57,13 +57,16 @@ namespace HotelJuragan.Tests
                 ServeOneGuest(() => Assert.IsTrue(game.TidySheet(Room1)));
                 Assert.AreEqual(RoomState.Ready, Room1.State);
             }
-            Assert.IsTrue(game.CanFinishSheetQuickly);
+            Assert.AreEqual(30, game.XpOf(Worker.Owner, Skill.Cleaning), "The mini-game teaches the same as normal cleaning.");
+            Assert.IsFalse(game.CanFinishSheetQuickly, "Only at the last level of cleaning.");
             int before = Sheets;
             ServeOneGuest(() => Assert.IsTrue(game.TidySheet(Room1)));
             Assert.AreEqual(before - 1, Sheets);
 
             SaveData save = game.ToSave();
             Assert.AreEqual(4, save.tidySheets);
+            save.workers[0].xp[0] = 500;
+            Assert.IsTrue(new HotelGame(values, () => 0.5, save).CanFinishSheetQuickly);
             Assert.IsNull(save.FindProblem());
         }
 

@@ -92,10 +92,10 @@ namespace HotelJuragan.Tests
 
             PassUntil(3, 8);
             Reload(0);
-            PassUntil(3, 8, 29);
+            PassUntil(3, 8, 15);
             Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State);
             Reload(0);
-            PassUntil(3, 8, 30);
+            PassUntil(3, 8, 16);
             Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
             Assert.AreEqual(1, game.Cleaner.RoomsCleaned);
             PassUntil(5, 7);
@@ -144,10 +144,10 @@ namespace HotelJuragan.Tests
             int sheets = game.Stock.AmountOf(StockItem.Sheet);
             Assert.IsTrue(game.CleanRoom(game.Rooms[0]));
             Assert.AreEqual(0, game.Cleaner.RoomNumber);
-            PassUntil(3, 8, 41);
+            PassUntil(3, 8, 27);
             Assert.AreEqual(RoomState.Ready, game.Rooms[1].State);
             Assert.AreEqual(1, game.Cleaner.RoomsCleaned, "The owner's room isn't hers.");
-            Assert.AreEqual(sheets - 2, game.Stock.AmountOf(StockItem.Sheet));
+            Assert.AreEqual(sheets - 1, game.Stock.AmountOf(StockItem.Sheet), "She had already taken the sheet for the first room.");
         }
 
         [Test]
@@ -204,7 +204,7 @@ namespace HotelJuragan.Tests
                 save.visitors.Clear();
                 save.visitors.Add(GameClock.StartOfDay(3) + 8 * 60 + 5);
             });
-            PassUntil(3, 8, 29);
+            PassUntil(3, 8, 15);
             Assert.IsFalse(game.IsGuestDue);
             PassUntil(3, 8, 45);
             Assert.IsTrue(game.IsGuestDue);
@@ -216,9 +216,9 @@ namespace HotelJuragan.Tests
         {
             OpenHotel();
             game.HireCleaner();
-            PassUntil(3, 15, 31);
-            Reload(1);
             PassUntil(3, 15, 45);
+            Reload(1);
+            PassUntil(3, 15, 50);
             Assert.AreEqual(0, game.Cleaner.RoomNumber);
             Assert.IsFalse(game.WillCleanerClean);
             PassUntil(3, 20);

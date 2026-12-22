@@ -4,6 +4,18 @@ namespace HotelJuragan.Tests
 {
     internal static class TestValues
     {
+        /// <summary>The table of the design brief.</summary>
+        public static readonly int[] SkillLevels = { 0, 30, 100, 250, 500 };
+        public static readonly JobTime[] Jobs =
+        {
+            new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 8, 7, 6, 4, 3 }, xp = 10 },
+            new JobTime { kind = JobKind.MinorRepair, skill = Skill.Repair, seconds = new[] { 10, 9, 7, 6, 4 }, xp = 10 },
+            new JobTime { kind = JobKind.StandardRepair, skill = Skill.Repair, seconds = new[] { 20, 17, 14, 11, 8 }, xp = 20 },
+            new JobTime { kind = JobKind.MajorRepair, skill = Skill.Repair, seconds = new[] { 30, 26, 21, 17, 12 }, xp = 30 },
+            new JobTime { kind = JobKind.Breakfast, skill = Skill.Cooking, seconds = new[] { 8, 7, 6, 4, 3 }, xp = 10 },
+            new JobTime { kind = JobKind.Laundry, skill = Skill.Laundry, seconds = new[] { 6, 5, 4, 3, 2 }, xp = 10 }
+        };
+
         /// <summary>The same numbers as Data/EconomyConfig, but nobody bargains, asks for a towel or tips, nobody comes back, and nothing goes wrong with the toilet.</summary>
         public static EconomyValues LikeTheGame()
         {
@@ -55,7 +67,10 @@ namespace HotelJuragan.Tests
                 StaysBeforeStock = 4,
                 StartingStock = 4,
                 CleanerWage = 15000,
-                CleanerMinutesPerRoom = 30,
+                SkillLevels = SkillLevels,
+                Jobs = Jobs,
+                CleaningTimeWithoutStock = 1.5,
+                MinutesPerSecond = 2,
                 StaysBeforeToilet = 6,
                 StartingPaper = 2,
                 MinutesToFixToilet = 120,

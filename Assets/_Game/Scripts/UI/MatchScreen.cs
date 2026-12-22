@@ -85,7 +85,7 @@ namespace HotelJuragan.UI
 
         private void Update()
         {
-            openButton.gameObject.SetActive(owner.ControlsEnabled && interactor.HoldProgress <= 0f && IsWorkHere);
+            openButton.gameObject.SetActive(owner.ControlsEnabled && !interactor.IsBusy && IsWorkHere);
             if (closeAt >= 0f && Time.time >= closeAt) Close();
         }
 

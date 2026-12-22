@@ -82,7 +82,9 @@ namespace HotelJuragan.Gameplay
 
         private void Update()
         {
-            if (!owner.ControlsEnabled) return;
+            // The phone stops the clock too, but not while the owner is working.
+            bool worksOn = Game.IsOwnerWorking && owner.CanKeepWorking;
+            if (!owner.ControlsEnabled && !worksOn) return;
             float speed = Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond;
             Game.PassTime(Time.deltaTime * speed);
         }

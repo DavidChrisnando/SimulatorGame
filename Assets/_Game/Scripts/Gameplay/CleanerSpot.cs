@@ -36,8 +36,8 @@ namespace HotelJuragan.Gameplay
             get
             {
                 Cleaner sari = Game.Cleaner;
-                if (Game.IsCleanerCleaning) return director.Texts.Get("sari.cleaning", sari.RoomNumber, GameClock.FormatTime(sari.DoneAt));
-                if (sari.RoomNumber > 0) return director.Texts.Get("sari.no_stock");
+                if (Game.IsCleanerCleaning) return director.Texts.Get("sari.cleaning", sari.RoomNumber, GameClock.FormatTime(Game.CleanerDoneAt));
+                if (Game.IsCleanerWithoutStock) return director.Texts.Get("sari.no_stock");
                 if (Game.IsCleanerAtWork) return director.Texts.Get("sari.ready", sari.RoomsCleaned);
                 return sari.IsHired ? director.Texts.Get("sari.comes") : director.Texts.Get("sari.offer", Rupiah.Format(Game.CleanerWage));
             }

@@ -89,6 +89,9 @@ goal.keep_going = Layani tamu dan jaga kamar tetap bersih
 
 action.serve = Layani
 action.clean = Bersihkan
+action.clean_room = Bersihkan\n{0} dtk
+action.clean_on = Lanjutkan\n{0} dtk
+action.cleaning = Dibersihkan\n{0} dtk
 action.mattress = Ganti Kasur
 action.towel = Antar Handuk
 action.paper = Isi Tisu
@@ -103,9 +106,11 @@ room.count = Kamar {0}/{1}
 room.offer = Tersedia, {0} per malam\nKasur empuk: {1}
 room.offer_short = Tersedia, {0} per malam\nKasur empuk: {1} (kurang {2})
 room.best = Tersedia, {0} per malam\nKasur empuk terpasang
-room.hold_no_stock = Seprai atau sabun habis. Tahan lebih lama,\nlalu tamu berikutnya pakai seprai lama
-room.hold = Perlu Dibersihkan\nTahan tombol untuk membersihkan
-room.sari = Sari sedang membersihkan, siap jam {0}\nTahan tombol kalau mau dibantu
+room.dirty_no_stock = Seprai atau sabun habis. Jadi lebih lama,\ndan tamu berikutnya pakai seprai lama
+room.dirty = Perlu dibersihkan.\nKetuk sekali, lalu tunggu di dekat pintu
+room.half_clean = Sudah {0}% bersih.\nKetuk untuk melanjutkan
+room.cleaning = Sedang kamu bersihkan.\nKalau pergi, pekerjaannya berhenti dulu
+room.sari = Sari sedang membersihkan, siap jam {0}\nKetuk kalau mau kamu teruskan
 
 # Sari, who can clean the rooms from level 4. {0} is her wage. In the greeting, {1} is what the hotel kept on an average day.
 sari.name = Sari
@@ -163,6 +168,7 @@ marker.towel = Handuk
 marker.paper = Tisu
 marker.toilet_dirty = Kotor
 marker.cleaning = Sari
+marker.seconds = {0} dtk
 
 # Guests get one of these names. Add as many as you like: guest.name.13 and so on.
 guest.name.1 = Bu Ratih
@@ -309,6 +315,24 @@ phone.investments_row = Mau beli apa dulu?\nBandingkan untungnya dulu
 
 # Business levels. The names and rewards are numbered by level.
 phone.level = Level usaha
+phone.skills = Keahlian
+phone.working = Kamar {0} bersih dalam {1} dtk
+
+# Skills. Only the first one is used so far.
+worker.1 = Juragan
+worker.2 = Sari
+skill.1 = Kebersihan
+skill.2 = Perbaikan
+skill.3 = Memasak
+skill.4 = Penatu
+skill.row = {0}, Level {1}
+skill.progress = {0}/{1} XP, nanti {2} dtk
+skill.highest = Maksimal
+skill.not_used = Belum dipakai
+skill.seconds = {0} dtk
+skill.see = Lihat keahlian {0}
+skill.gain = {0} +{1} XP
+skill.new_level = {0}: {1} naik ke Level {2}! Kamar berikutnya cuma {3} dtk.
 level.name.1 = Kamar Pertama
 level.name.2 = Mulai Dikenal
 level.name.3 = Punya Langganan

@@ -6,14 +6,16 @@ namespace HotelJuragan.Gameplay
     /// <summary>The place in front of a room's door, where the player builds, cleans and improves that room.</summary>
     public sealed class RoomSpot : ActionSpot
     {
-        private const float CleanSeconds = 3f;
-        private const float CleanSecondsWithoutStock = 6f;
-
         [SerializeField] private int roomNumber;
+
+        private string cleaningWords = "";
+        private string cleaningId;
+        private int cleaningSeconds;
 
         private HotelGame Game => director.Game;
         private Room Room => Game.Rooms[roomNumber - 1];
-        private bool LacksStock => Game.UsesStock && !Game.Stock.HasSet;
+        private Job Work => Game.JobIn(Room);
+        private bool LacksStock => Game.UsesStock && !Game.Stock.HasSet && (Work == null || !Work.hasSet);
         private bool NeedsTowel => Game.IsWaitingForTowel(Game.GuestIn(Room));
 
         /// <summary>The room, while its bed can be made with the mini-game. Otherwise null.</summary>
@@ -24,7 +26,7 @@ namespace HotelJuragan.Gameplay
             get
             {
                 if (Game.IsForSale(Room)) return director.Texts.Get("action.build");
-                if (Room.State == RoomState.Dirty) return director.Texts.Get("action.clean");
+                if (Room.State == RoomState.Dirty) return CleaningLabel();
                 if (NeedsTowel) return director.Texts.Get("action.towel");
                 return Game.IsMattressForSale(Room) ? director.Texts.Get("action.mattress") : "";
             }
@@ -35,18 +37,21 @@ namespace HotelJuragan.Gameplay
             get
             {
                 if (Game.IsForSale(Room)) return Game.CanBuild(Room);
+                if (IsOwnerWorkingHere) return false; // It goes on by itself, so there is nothing to press.
                 return Room.State == RoomState.Dirty || NeedsTowel || Game.CanBuyMattress(Room);
             }
         }
 
         public override bool IsPurchase => Game.IsForSale(Room) || (!NeedsTowel && Game.IsMattressForSale(Room));
 
-        public override float HoldSeconds => Room.State != RoomState.Dirty ? 0f : LacksStock ? CleanSecondsWithoutStock : CleanSeconds;
+        public override bool IsOwnerWorkingHere => Game.OwnerRoom == Room;
+        public override float WorkProgress => IsOwnerWorkingHere ? (float)Game.CleaningProgress(Room) : 0f;
+        public override void StopWork() => Game.PauseOwnerWork();
 
         public override void Act()
         {
             if (Game.IsForSale(Room)) director.Build(Room);
-            else if (Room.State == RoomState.Dirty) Game.CleanRoom(Room);
+            else if (Room.State == RoomState.Dirty) Game.StartCleaning(Room);
             else if (NeedsTowel) Game.BringTowel(Room);
             else Game.BuyMattress(Room);
         }
@@ -69,8 +74,11 @@ namespace HotelJuragan.Gameplay
                     case RoomState.NotBuilt: return BuildOffer();
                     case RoomState.Building: return director.Texts.Get("room.building");
                     case RoomState.Dirty when Game.IsCleanerCleaning && Game.Cleaner.RoomNumber == roomNumber:
-                        return director.Texts.Get("room.sari", GameClock.FormatTime(Game.Cleaner.DoneAt));
-                    case RoomState.Dirty: return director.Texts.Get(LacksStock ? "room.hold_no_stock" : "room.hold");
+                        return director.Texts.Get("room.sari", GameClock.FormatTime(Game.CleanerDoneAt));
+                    case RoomState.Dirty when IsOwnerWorkingHere: return director.Texts.Get("room.cleaning");
+                    case RoomState.Dirty when LacksStock: return director.Texts.Get("room.dirty_no_stock");
+                    case RoomState.Dirty when Work != null: return director.Texts.Get("room.half_clean", (int)(Work.done * 100));
+                    case RoomState.Dirty: return director.Texts.Get("room.dirty");
                     case RoomState.Ready:
                         string price = Rupiah.Format(Game.RoomPrice(Room));
                         return Room.HasBetterMattress
@@ -79,6 +87,18 @@ namespace HotelJuragan.Gameplay
                     default: return TakenWords();
                 }
             }
+        }
+
+        /// <summary>What the button does and how many seconds it takes. It is asked for in every frame, so it only makes new words when they change.</summary>
+        private string CleaningLabel()
+        {
+            string id = IsOwnerWorkingHere ? "action.cleaning" : Work != null ? "action.clean_on" : "action.clean_room";
+            int seconds = Mathf.CeilToInt((float)Game.CleaningSecondsLeft(Room) - 0.001f);
+            if (id == cleaningId && seconds == cleaningSeconds) return cleaningWords;
+            cleaningId = id;
+            cleaningSeconds = seconds;
+            cleaningWords = director.Texts.Get(id, seconds);
+            return cleaningWords;
         }
 
         private string BuildOffer()

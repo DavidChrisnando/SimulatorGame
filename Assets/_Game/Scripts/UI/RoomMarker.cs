@@ -15,8 +15,20 @@ namespace HotelJuragan.UI
         [SerializeField] private Color dirty = new Color(0.9f, 0.45f, 0.05f);
         [SerializeField] private Color request = new Color(0.8f, 0.2f, 0.35f);
 
+        private int shownSeconds;
+
+        private void Update()
+        {
+            // Counts down while the owner cleans. Everything else only changes together with the game.
+            if (IsOwnerHere && SecondsLeft != shownSeconds) Refresh();
+        }
+
+        private bool IsOwnerHere => director.Game.OwnerRoom?.Number == roomNumber;
+        private int SecondsLeft => Mathf.CeilToInt((float)director.Game.CleaningSecondsLeft(director.Game.OwnerRoom) - 0.001f);
+
         protected override void Refresh()
         {
+            shownSeconds = IsOwnerHere ? SecondsLeft : 0;
             HotelGame game = director.Game;
             Room room = game.Rooms[roomNumber - 1];
             RoomState state = room.State;
@@ -26,6 +38,7 @@ namespace HotelJuragan.UI
                 case RoomState.Building: Show("marker.building", building); break;
                 case RoomState.Ready: Show("marker.ready", ready); break;
                 case RoomState.Dirty when game.IsCleanerCleaning && game.Cleaner.RoomNumber == roomNumber: Show("marker.cleaning", taken); break;
+                case RoomState.Dirty when IsOwnerHere: Show("marker.seconds", taken, shownSeconds); break;
                 case RoomState.Dirty: Show("marker.dirty", dirty); break;
                 default:
                     if (game.IsWaitingForTowel(game.GuestIn(room))) Show("marker.towel", request);

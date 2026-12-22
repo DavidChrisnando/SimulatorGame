@@ -87,6 +87,7 @@ namespace HotelJuragan.UI
             game.Opened += ShowStreet;
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
+            game.SkillGained += ShowSkill;
             speechText.text = "";
             Refresh();
         }
@@ -107,6 +108,7 @@ namespace HotelJuragan.UI
                 game.Opened -= ShowStreet;
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
+                game.SkillGained -= ShowSkill;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
@@ -226,6 +228,19 @@ namespace HotelJuragan.UI
 
         private void ShowCleanerNeedsStock() => SariSays("sari.say_stock");
 
+        /// <summary>What the owner learned. Sari only tells about a new level, because she cleans every day.</summary>
+        private void ShowSkill(SkillGain gain)
+        {
+            GameTexts texts = director.Texts;
+            string skill = texts.Get("skill." + ((int)gain.Skill + 1));
+            if (gain.IsNewLevel)
+            {
+                string worker = texts.Get("worker." + ((int)gain.Worker + 1));
+                ShowWords(texts.Get("skill.new_level", worker, skill, gain.Level, game.SecondsAtLevel(JobKind.CleanRoom, gain.Level)));
+            }
+            else if (gain.Worker == Worker.Owner && gain.Level < game.LastSkillLevel) ShowWords(texts.Get("skill.gain", skill, gain.Xp));
+        }
+
         private void SariSays(string id) => ShowWords(director.Texts.Get("sari.name") + ": \"" + director.Texts.Get(id) + "\"");
 
         private void ShowDrinks(int sold, long gain) => ShowWords(director.Texts.Get("canopy.sold", sold, Rupiah.Format(gain)));
@@ -281,7 +296,8 @@ namespace HotelJuragan.UI
             touchControls.SetActive(usesTouch && owner.ControlsEnabled);
             northButton.gameObject.SetActive(followCamera.Turn != 0f);
             ShowClock();
-            holdRing.fillAmount = interactor.HoldProgress;
+            float work = interactor.Current != null ? interactor.Current.WorkProgress : 0f;
+            holdRing.fillAmount = work > 0f ? work : interactor.HoldProgress;
             if (!choicePanel.IsOpen) ShowNextWords();
             speechText.enabled = !choicePanel.IsOpen; // They use the same part of the screen.
             speechStrip.SetActive(speechText.enabled && speechText.text != "");

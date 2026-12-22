@@ -91,9 +91,9 @@ namespace HotelJuragan.UI
 
         protected abstract void Refresh();
 
-        protected void Show(string id, Color colour)
+        protected void Show(string id, Color colour, params object[] values)
         {
-            words.text = director.Texts.Get(id);
+            words.text = director.Texts.Get(id, values);
             background.color = colour;
         }
     }

@@ -107,7 +107,7 @@ Claude's proposals. Each cleaning uses one clean sheet and one soap, starting af
 | Bu Sri | Rp6.000 | Rp2.000 | 2 | 60 game minutes |
 | Grosir Pasar | Rp4.000 | Rp1.200 | 10 | The next morning at 10.00 |
 
-A stay costs Rp8.000 or Rp5.200 in supplies. **The player can't get stuck:** without stock the room can still be cleaned, but it takes 6 seconds instead of 3 and the next review loses a star. The weekly comparison above was measured without this cost.
+A stay costs Rp8.000 or Rp5.200 in supplies. **The player can't get stuck:** without stock the room can still be cleaned, but it takes 1.5 times as long and the next review loses a star. The weekly comparison above was measured without this cost.
 
 Bu Sri also sells toilet paper: 2 rolls for Rp8.000.
 
@@ -174,7 +174,7 @@ Simulated, 90 games: doing it every day adds about Rp16.000 of tips in 30 days, 
 | 3 Punya Langganan | 8 finished stays and 1 towel brought | Lamps on the sign |
 | 4 Usaha Keluarga | 12 finished stays, and Kamar 2 or 20 breakfasts sold | Sari in the yard, who may be hired |
 
-**Sari the cleaner** costs Rp15.000 for each day she works, taken once at 08.00. She works until 16.00 and needs 30 game minutes for a room, plus one sheet and one soap as usual. Without enough money she stays home, and nothing is owed. Hiring is optional, and the work can end on any day.
+**Sari the cleaner** costs Rp15.000 for each day she works, taken once at 08.00. She works until 16.00 and follows the table of times under "Skills", plus one sheet and one soap as usual. Without enough money she stays home, and nothing is owed. Hiring is optional, and the work can end on any day.
 
 Simulated over 28 days from day 20, 12 games for each case. "Kept" is what is left each day after the land share, food and supplies:
 | Rooms | The owner cleans | Sari cleans | Rooms she cleans each day |
@@ -182,7 +182,7 @@ Simulated over 28 days from day 20, 12 games for each case. "Kept" is what is le
 | 1 | Rp94.000 | Rp80.000 | 1 |
 | 2 | Rp153.000 | Rp138.000 | 2 |
 
-She loses no guests, so she costs only her wage: 15% of the money with one room and 10% with two. In return the player doesn't walk to the rooms, and Lewati runs on after a check-out. One cleaning with the walk from the table and back takes 7.4 to 7.7 seconds, measured in Unity.
+She loses no guests, so she costs only her wage: 15% of the money with one room and 10% with two. In return the player doesn't walk to the rooms, and Lewati runs on after a check-out. One cleaning with the walk from the table and back took 7.4 to 7.7 seconds, measured in Unity when cleaning still took 3 seconds. The table above was measured with her earlier 30 game minutes. With 16 the result with two rooms is the same, simulated again.
 
 **Simulated pace** with the 0.2 rules: 30 games of 30 days, with an attentive player who always gives the discount. Days are the middle value.
 | Order of buying | Breakfast | Mattress | Kamar 2 |
@@ -226,6 +226,20 @@ The last three are estimates, because the test player got stuck on a panel and a
 | Real time | 362 s | 333 s |
 
 Two guests happened to bargain in the run with Sari, which explains the lower income. So for a fast player her wage is about 7% of the income. She saves about 7 seconds in each game day and brings no extra guests. Per minute of real time, the money grew about 5% slower with her (Rp92.500 against Rp97.100), so an earlier calculation that she would be worth 20% more with two rooms was wrong for this player. A slow or busy player wasn't measured. In the same tests, 7 of 16 guests had stayed before. That is too few to check the 35% setting.
+
+## Skills (Keahlian)
+From David's brief of 22 December. Seconds are at normal speed, and one second is 2 game minutes. Every worker has these skills and starts at level 1.
+
+| Level | Experience | Clean a room | Small repair | Normal repair | Large repair | Breakfast | Laundry |
+|---|---|---|---|---|---|---|---|
+| 1 | 0 | 8 | 10 | 20 | 30 | 8 | 6 |
+| 2 | 30 | 7 | 9 | 17 | 26 | 7 | 5 |
+| 3 | 100 | 6 | 7 | 14 | 21 | 6 | 4 |
+| 4 | 250 | 4 | 6 | 11 | 17 | 4 | 3 |
+| 5 | 500 | 3 | 4 | 8 | 12 | 3 | 2 |
+| Experience for one | | 10 | 10 | 20 | 30 | 10 | 10 |
+
+Only cleaning exists in the game so far. The reasons for each choice are in [BRIEF_AUDIT.md](BRIEF_AUDIT.md).
 
 ## Version 0.2: more to decide before Kamar 2
 Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or decide. Claude's proposals:

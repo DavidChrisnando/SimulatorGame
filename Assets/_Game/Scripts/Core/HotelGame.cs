@@ -45,6 +45,8 @@ namespace HotelJuragan.Core
         private readonly List<Stay> stays = new List<Stay>();
         private readonly List<MissedGuest> missed = new List<MissedGuest>();
         private readonly List<Morning> mornings = new List<Morning>();
+        private readonly List<Job> jobs = new List<Job>();
+        private readonly List<WorkerSkills> skills = new List<WorkerSkills>();
         private List<long> visitors = new List<long>();
         private int plannedDay;
         private int ordersDay;
@@ -127,6 +129,9 @@ namespace HotelJuragan.Core
         /// <summary>Sari can't clean, because there is no sheet or no soap.</summary>
         public event Action CleanerNeedsStock;
 
+        /// <summary>A job is finished, and this worker learned from it.</summary>
+        public event Action<SkillGain> SkillGained;
+
         /// <summary>A guest left a tip.</summary>
         public event Action<Stay> TipGiven;
 
@@ -161,6 +166,7 @@ namespace HotelJuragan.Core
             this.values = values ?? throw new ArgumentNullException(nameof(values));
             this.random = random ?? throw new ArgumentNullException(nameof(random));
             for (int number = 1; number <= RoomCount; number++) rooms.Add(new Room(number));
+            foreach (Worker worker in Enum.GetValues(typeof(Worker))) skills.Add(new WorkerSkills { worker = worker });
             Clock = new GameClock(save == null ? GameClock.StartMinute : save.minute);
             if (save == null) Wallet = new Wallet(values.StartingCash, Clock);
             else if (save.transactions.Count == 0) Wallet = new Wallet(save.balance, Clock);
@@ -198,6 +204,8 @@ namespace HotelJuragan.Core
             save.hasToilet = true;
             Toilet.Save(save);
             Cleaner.Save(save);
+            save.jobs.AddRange(jobs.Select(job => job.Copy()));
+            save.workers.AddRange(skills.Select(worker => worker.Copy()));
             save.hasBreakfastDisplay = HasBreakfastDisplay;
             save.tidySheets = TidySheets;
             save.breakfastOrders = OrdersServed;
@@ -253,7 +261,7 @@ namespace HotelJuragan.Core
                 if (!rooms[i].IsBuilt) rooms[i].StagesPaid = Math.Max(0, Math.Min(save.rooms[i].stagesPaid, StageCount(rooms[i]) - 1));
                 if (rooms[i].State == RoomState.Occupied) guests.Add(RestoreGuest(rooms[i], save));
             }
-            if (!rooms.Any(room => room.Number == Cleaner.RoomNumber && room.State == RoomState.Dirty)) Cleaner.LeaveRoom();
+            RestoreWork(save);
         }
 
         private Guest RestoreGuest(Room room, SaveData save)
@@ -293,6 +301,7 @@ namespace HotelJuragan.Core
         /// <summary>True if there is only waiting to do: nobody is on their way to the table or to a room.</summary>
         public bool CanSkip =>
             IsOpen
+            && !IsOwnerWorking
             && !rooms.Any(room => room.State == RoomState.Building)
             && guests.All(guest => guest.State == GuestState.Staying || guest.State == GuestState.Leaving)
             && !guests.Any(guest => IsWaitingForTowel(guest) && Clock.Minute <= guest.Stay.towelDueAt)
@@ -312,6 +321,7 @@ namespace HotelJuragan.Core
         public void PassTime(double minutes)
         {
             if (!IsOpen || minutes <= 0) return;
+            WorkAsOwner(minutes);
             partOfMinute += minutes;
             while (partOfMinute >= 1)
             {
@@ -392,9 +402,9 @@ namespace HotelJuragan.Core
                 benchUntil = -1;
                 guestDueAt = Clock.Minute;
             }
-            else if (IsCleanerCleaning || guests.Any(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable))
+            else if (IsCleanerCleaning || IsOwnerWorking || guests.Any(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable))
             {
-                // Someone else is being served, or Sari is nearly done with a room, so this visitor waits a little.
+                // Someone else is being served, or a room is nearly clean, so this visitor waits a little.
                 visitors.Insert(0, Clock.Minute + MinutesToWaitInLine);
                 visitors.Sort();
             }
@@ -776,23 +786,162 @@ namespace HotelJuragan.Core
             return Done();
         }
 
+        // Work that takes time, and what the workers learn from it
+
+        /// <summary>The unfinished work in this room, or null.</summary>
+        public Job JobIn(Room room) => jobs.Find(job => job.roomNumber == room.Number);
+
+        private Job OwnerJob => jobs.Find(job => job.IsBusy(Worker.Owner));
+        public bool IsOwnerWorking => OwnerJob != null;
+
+        /// <summary>The room where the owner is busy, or null.</summary>
+        public Room OwnerRoom => IsOwnerWorking ? rooms[OwnerJob.roomNumber - 1] : null;
+
+        public int XpOf(Worker worker, Skill skill) => skills[(int)worker].XpOf(skill);
+        public int LastSkillLevel => values.SkillLevels.Length;
+
+        /// <summary>From 1 up to LastSkillLevel.</summary>
+        public int SkillLevel(Worker worker, Skill skill) => values.SkillLevels.Count(xp => XpOf(worker, skill) >= xp);
+
+        /// <summary>The experience at which this level starts.</summary>
+        public int XpForLevel(int level) => values.SkillLevels[level - 1];
+
+        private JobTime TimeOf(JobKind kind) => values.Jobs.First(job => job.kind == kind);
+
+        /// <summary>How long a whole job of this kind takes at a level, in real seconds at normal speed.</summary>
+        public int SecondsAtLevel(JobKind kind, int level)
+        {
+            int[] seconds = TimeOf(kind).seconds;
+            return seconds[Math.Min(level, seconds.Length) - 1];
+        }
+
+        private double CleaningSeconds(Worker worker, bool hasSet)
+        {
+            return SecondsAtLevel(JobKind.CleanRoom, SkillLevel(worker, Skill.Cleaning)) * (hasSet ? 1.0 : values.CleaningTimeWithoutStock);
+        }
+
+        private bool HasSetFor(Room room) => HasCleaningSupplies || (JobIn(room)?.hasSet ?? false);
+
+        /// <summary>From 0 to 1. Between two game minutes it already moves on, so a ring fills smoothly.</summary>
+        public double CleaningProgress(Room room)
+        {
+            Job job = JobIn(room);
+            if (job == null) return 0;
+            if (!job.IsBusy(Worker.Sari)) return job.done;
+            return Math.Min(1.0, job.done + partOfMinute / values.MinutesPerSecond / CleaningSeconds(Worker.Sari, true));
+        }
+
+        /// <summary>How many seconds the owner needs to finish this room, from now.</summary>
+        public double CleaningSecondsLeft(Room room) => (1.0 - (JobIn(room)?.done ?? 0)) * CleaningSeconds(Worker.Owner, HasSetFor(room));
+
+        private double CleanerMinutesLeft(Room room)
+        {
+            return (1.0 - (JobIn(room)?.done ?? 0)) * CleaningSeconds(Worker.Sari, true) * values.MinutesPerSecond;
+        }
+
+        /// <summary>When Sari is done with the room she is in, on the game clock.</summary>
+        public long CleanerDoneAt => Clock.Minute + (long)Math.Ceiling(CleanerMinutesLeft(rooms[Math.Max(1, Cleaner.RoomNumber) - 1]) - 0.001);
+
+        /// <summary>The owner starts or continues cleaning. One press is enough, and pressing again changes nothing.</summary>
+        public bool StartCleaning(Room room)
+        {
+            if (room.State != RoomState.Dirty || OwnerRoom == room) return false;
+            TakeOver(room, Worker.Owner);
+            IsSkipping = false;
+            return Done();
+        }
+
+        /// <summary>The owner walks away. What is done stays done.</summary>
+        public bool PauseOwnerWork()
+        {
+            if (!IsOwnerWorking) return false;
+            OwnerJob.Pause();
+            return Done();
+        }
+
+        /// <summary>One worker has one job, and one job has one worker. The sheet and soap are taken once for each job.</summary>
+        private Job TakeOver(Room room, Worker worker)
+        {
+            jobs.Find(job => job.IsBusy(worker))?.Pause();
+            Job here = JobIn(room);
+            if (here == null)
+            {
+                here = new Job { kind = JobKind.CleanRoom, roomNumber = room.Number };
+                jobs.Add(here);
+            }
+            if (worker == Worker.Sari) Cleaner.StartRoom(room.Number);
+            else if (Cleaner.RoomNumber == room.Number) Cleaner.LeaveRoom();
+            here.Start(worker);
+            if (!here.hasSet) here.hasSet = !UsesStock || Stock.TryUseSet();
+            return here;
+        }
+
+        private void WorkAsOwner(double minutes)
+        {
+            Job job = OwnerJob;
+            if (job == null) return;
+            job.Work(minutes / values.MinutesPerSecond, CleaningSeconds(Worker.Owner, job.hasSet));
+            if (job.IsDone) FinishCleaning(job);
+        }
+
+        /// <summary>The owner finishes the room at once.</summary>
         public bool CleanRoom(Room room)
         {
             if (room.State != RoomState.Dirty) return false;
-            if (Cleaner.RoomNumber == room.Number) Cleaner.LeaveRoom(); // The owner was faster.
-            room.HasOldSheets = UsesStock && !Stock.TryUseSet();
+            Job job = TakeOver(room, Worker.Owner);
+            job.Work(1, 0);
+            return FinishCleaning(job);
+        }
+
+        // The only place where a room becomes clean. The job is gone afterwards, so nothing can be counted twice.
+        private bool FinishCleaning(Job job)
+        {
+            jobs.Remove(job);
+            Room room = rooms[job.roomNumber - 1];
+            if (job.worker == Worker.Sari) Cleaner.FinishRoom();
+            room.HasOldSheets = !job.hasSet;
             room.State = RoomState.Ready;
+            Learn(job);
             return Done();
+        }
+
+        private void Learn(Job job)
+        {
+            JobTime time = TimeOf(job.kind);
+            int[] points = job.Divide(time.xp);
+            for (int i = 0; i < points.Length; i++)
+            {
+                if (points[i] <= 0) continue;
+                var worker = (Worker)i;
+                int before = SkillLevel(worker, time.skill);
+                skills[i].Add(time.skill, points[i], XpForLevel(LastSkillLevel));
+                int level = SkillLevel(worker, time.skill);
+                SkillGained?.Invoke(new SkillGain(worker, time.skill, points[i], level, level > before));
+            }
+        }
+
+        private void RestoreWork(SaveData save)
+        {
+            foreach (WorkerSkills saved in save.workers.Where(item => Enum.IsDefined(typeof(Worker), item.worker))) skills[(int)saved.worker] = saved.Copy();
+            foreach (Job saved in save.jobs.Where(item => item.roomNumber <= rooms.Count && rooms[item.roomNumber - 1].State == RoomState.Dirty))
+            {
+                Job job = saved.Copy();
+                // The owner starts the day at the gate, so they have to walk back to the door first.
+                if (job.worker != Worker.Sari || Cleaner.RoomNumber != job.roomNumber) job.Pause();
+                jobs.Add(job);
+            }
+            // In saves from before the jobs, she starts that room again.
+            if (!jobs.Any(job => job.IsBusy(Worker.Sari))) Cleaner.LeaveRoom();
         }
 
         /// <summary>How often the player made a bed with the "Seprai rapi" mini-game.</summary>
         public int TidySheets { get; private set; }
 
-        /// <summary>After enough practice the player may skip the pulling.</summary>
-        public bool CanFinishSheetQuickly => TidySheets >= TimesToLearn;
+        /// <summary>At the last level of cleaning the player may skip the pulling. Earlier, that would make the levels useless.</summary>
+        public bool CanFinishSheetQuickly => SkillLevel(Worker.Owner, Skill.Cleaning) >= LastSkillLevel;
 
         /// <summary>Making the bed neatly needs a fresh sheet and soap.</summary>
-        public bool CanTidySheet(Room room) => room.State == RoomState.Dirty && (!UsesStock || Stock.HasSet);
+        public bool CanTidySheet(Room room) => room.State == RoomState.Dirty && HasSetFor(room);
 
         /// <summary>Cleans a room with the mini-game. The result is the same as cleaning normally.</summary>
         public bool TidySheet(Room room)
@@ -809,21 +958,29 @@ namespace HotelJuragan.Core
         public bool IsCleanerAtWork => Cleaner.IsAtWork(Clock.Minute);
         private bool HasCleaningSupplies => !UsesStock || Stock.HasSet;
 
-        /// <summary>True while she cleans a room and has everything she needs.</summary>
-        public bool IsCleanerCleaning => Cleaner.RoomNumber > 0 && HasCleaningSupplies;
+        public bool IsCleanerCleaning => Cleaner.RoomNumber > 0;
+
+        /// <summary>True if she wants to clean but has no sheet or no soap.</summary>
+        public bool IsCleanerWithoutStock => IsCleanerAtWork && !IsCleanerCleaning && NextRoomForCleaner != null && !HasSetFor(NextRoomForCleaner);
+
+        // A room that already has its sheet and soap comes first, because she can always finish that one.
+        private Room NextRoomForCleaner => rooms.Where(room => room.State == RoomState.Dirty && room != OwnerRoom)
+            .OrderByDescending(HasSetFor).FirstOrDefault();
 
         /// <summary>True if the player can leave a dirty room to her today.</summary>
         public bool WillCleanerClean
         {
             get
             {
-                if (!HasCleaningSupplies) return false;
-                if (Cleaner.RoomNumber > 0 || CanCleanerStartRoom) return true;
+                if (IsCleanerCleaning) return true;
+                Room next = NextRoomForCleaner;
+                if (next == null ? !HasCleaningSupplies : !HasSetFor(next)) return false;
+                if (IsCleanerAtWork && CanCleanerFinish(next)) return true;
                 return Cleaner.IsHired && Clock.MinuteOfDay < Cleaner.StartsWork && Wallet.Balance >= values.CleanerWage;
             }
         }
 
-        private bool CanCleanerStartRoom => IsCleanerAtWork && Clock.MinuteOfDay + values.CleanerMinutesPerRoom < Cleaner.EndsWork;
+        private bool CanCleanerFinish(Room room) => Clock.MinuteOfDay + CleanerMinutesLeft(room ?? rooms[0]) < Cleaner.EndsWork;
 
         /// <summary>The first day she would come if the player hired her now.</summary>
         public int CleanerStartDay => Clock.MinuteOfDay < Cleaner.StartsWork || Cleaner.PaidDay == Clock.Day ? Clock.Day : Clock.Day + 1;
@@ -859,31 +1016,27 @@ namespace HotelJuragan.Core
             if (Clock.MinuteOfDay == Cleaner.EndsWork && Cleaner.PaidDay == Clock.Day)
             {
                 Cleaner.RoomsLeft = HasCleaningSupplies ? 0 : rooms.Count(room => room.State == RoomState.Dirty);
+                jobs.Find(job => job.IsBusy(Worker.Sari))?.Pause();
                 Cleaner.LeaveRoom();
                 Done();
             }
             if (!IsCleanerAtWork) return;
 
-            if (Cleaner.RoomNumber > 0)
+            Job job = jobs.Find(item => item.IsBusy(Worker.Sari));
+            if (job != null)
             {
-                if (Clock.Minute < Cleaner.DoneAt) return;
-                if (!HasCleaningSupplies)
-                {
-                    AskForStock();
-                    return;
-                }
-                Room room = rooms[Cleaner.RoomNumber - 1];
-                Cleaner.FinishRoom();
-                CleanRoom(room);
+                job.Work(1.0 / values.MinutesPerSecond, CleaningSeconds(Worker.Sari, true));
+                if (!job.IsDone) return;
+                FinishCleaning(job);
             }
-            Room next = rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
-            if (next == null || !CanCleanerStartRoom) return;
-            if (!HasCleaningSupplies)
+            Room next = NextRoomForCleaner;
+            if (next == null || !CanCleanerFinish(next)) return;
+            if (!HasSetFor(next))
             {
                 AskForStock();
                 return;
             }
-            Cleaner.StartRoom(next.Number, Clock.Minute + values.CleanerMinutesPerRoom);
+            TakeOver(next, Worker.Sari);
             Done();
         }
 

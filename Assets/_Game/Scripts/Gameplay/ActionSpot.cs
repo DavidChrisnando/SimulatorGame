@@ -27,15 +27,26 @@ namespace HotelJuragan.Gameplay
         /// <summary>How long the player must hold the button. 0 means one press is enough.</summary>
         public virtual float HoldSeconds => 0f;
 
+        /// <summary>True while the owner is busy here with work that goes on by itself. Walking away pauses it.</summary>
+        public virtual bool IsOwnerWorkingHere => false;
+
+        /// <summary>From 0 to 1, for the ring above the button.</summary>
+        public virtual float WorkProgress => 0f;
+
         /// <summary>Text for the small information panel. Empty means no panel.</summary>
         public virtual string InfoTitle => "";
         public virtual string InfoBody => "";
 
         public abstract void Act();
 
+        /// <summary>The owner walked away from the work here.</summary>
+        public virtual void StopWork() { }
+
         private void OnEnable() => Active.Add(this);
 
         private void OnDisable() => Active.Remove(this);
+
+        public bool IsInReachOf(Vector3 position) => Vector3.Distance(position, transform.position) <= reach;
 
         /// <summary>The closest spot within reach that has something to show, or null. An urgent one comes first.</summary>
         public static ActionSpot Closest(Vector3 position)
@@ -45,7 +56,7 @@ namespace HotelJuragan.Gameplay
             foreach (ActionSpot spot in Active)
             {
                 float distance = Vector3.Distance(position, spot.transform.position);
-                if (distance > spot.reach) continue;
+                if (!spot.IsInReachOf(position)) continue;
                 if (spot.ActionLabel == "" && spot.InfoTitle == "") continue;
                 bool isBetter = best == null || (spot.IsUrgent == best.IsUrgent ? distance < bestDistance : spot.IsUrgent);
                 if (!isBetter) continue;

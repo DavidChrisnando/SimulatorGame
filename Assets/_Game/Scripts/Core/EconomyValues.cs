@@ -87,7 +87,6 @@ namespace HotelJuragan.Core
 
         // Sari, who may clean the rooms from level 4.
         public long CleanerWage;
-        public int CleanerMinutesPerRoom;
 
         // The shared toilet. 0 for the most days means that nothing ever goes wrong.
         public int StaysBeforeToilet;
@@ -95,5 +94,14 @@ namespace HotelJuragan.Core
         public double FewestDaysBetweenToiletProblems;
         public double MostDaysBetweenToiletProblems;
         public int MinutesToFixToilet;
+
+        // Work that takes time, and the skills that make it faster.
+        public JobTime[] Jobs;
+        /// <summary>The experience at which level 1, 2 and so on start.</summary>
+        public int[] SkillLevels;
+        /// <summary>Cleaning without a fresh sheet and soap takes this many times as long.</summary>
+        public double CleaningTimeWithoutStock;
+        /// <summary>Game minutes in one real second at normal speed.</summary>
+        public double MinutesPerSecond;
     }
 }

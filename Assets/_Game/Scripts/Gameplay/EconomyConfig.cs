@@ -106,8 +106,22 @@ namespace HotelJuragan.Gameplay
         [Header("Sari, the cleaner, from level 4")]
         [Tooltip("Paid each morning at 08.00. She works until 16.00.")]
         [Min(1)] public long cleanerWage = 15000;
-        [Tooltip("In game minutes.")]
-        [Min(1)] public int cleanerMinutesPerRoom = 30;
+
+        [Header("Skills (Keahlian)")]
+        [Tooltip("The experience at which level 1, 2, 3, 4 and 5 start.")]
+        public int[] skillLevels = { 0, 30, 100, 250, 500 };
+        [Tooltip("Real seconds at normal speed, for level 1 up to 5. Only Clean Room is used so far.")]
+        public JobTime[] jobs =
+        {
+            new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 8, 7, 6, 4, 3 }, xp = 10 },
+            new JobTime { kind = JobKind.MinorRepair, skill = Skill.Repair, seconds = new[] { 10, 9, 7, 6, 4 }, xp = 10 },
+            new JobTime { kind = JobKind.StandardRepair, skill = Skill.Repair, seconds = new[] { 20, 17, 14, 11, 8 }, xp = 20 },
+            new JobTime { kind = JobKind.MajorRepair, skill = Skill.Repair, seconds = new[] { 30, 26, 21, 17, 12 }, xp = 30 },
+            new JobTime { kind = JobKind.Breakfast, skill = Skill.Cooking, seconds = new[] { 8, 7, 6, 4, 3 }, xp = 10 },
+            new JobTime { kind = JobKind.Laundry, skill = Skill.Laundry, seconds = new[] { 6, 5, 4, 3, 2 }, xp = 10 }
+        };
+        [Tooltip("Without a fresh sheet and soap, cleaning takes this many times as long.")]
+        [Min(1f)] public float cleaningTimeWithoutStock = 1.5f;
 
         [Header("Shared toilet")]
         [Tooltip("Nothing goes wrong until this many guests have paid.")]
@@ -188,7 +202,10 @@ namespace HotelJuragan.Gameplay
                 PoorRatingDiscount = poorRatingDiscount,
                 PoorRatingStayChance = poorRatingStayChance,
                 CleanerWage = cleanerWage,
-                CleanerMinutesPerRoom = cleanerMinutesPerRoom,
+                Jobs = jobs,
+                SkillLevels = skillLevels,
+                CleaningTimeWithoutStock = cleaningTimeWithoutStock,
+                MinutesPerSecond = minutesPerSecond,
                 StaysBeforeToilet = staysBeforeToilet,
                 StartingPaper = startingPaper,
                 FewestDaysBetweenToiletProblems = fewestDaysBetweenToiletProblems,

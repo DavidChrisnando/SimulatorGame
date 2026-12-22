@@ -12,6 +12,7 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private FollowCamera followCamera;
 
         private readonly HashSet<object> blockers = new HashSet<object>();
+        private readonly HashSet<object> workStoppers = new HashSet<object>();
         private CharacterController body;
         private InputAction moveAction;
         private Vector3 startPosition;
@@ -23,11 +24,16 @@ namespace HotelJuragan.Gameplay
         /// <summary>False while a conversation, the phone or a menu is open. The game clock also stands still then.</summary>
         public bool ControlsEnabled => blockers.Count == 0;
 
+        /// <summary>False while something is open that also stops the owner's work. The phone doesn't: the owner can look at it meanwhile.</summary>
+        public bool CanKeepWorking => workStoppers.Count == 0;
+
         /// <summary>Each screen blocks and releases the controls for itself, so closing one never releases another's.</summary>
-        public void SetBlocked(object screen, bool blocked)
+        public void SetBlocked(object screen, bool blocked, bool workGoesOn = false)
         {
             if (blocked) blockers.Add(screen);
             else blockers.Remove(screen);
+            if (blocked && !workGoesOn) workStoppers.Add(screen);
+            else workStoppers.Remove(screen);
         }
 
         private void Awake()

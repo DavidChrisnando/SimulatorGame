@@ -7,7 +7,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 2. In the Project window, open `Assets/_Game/Scenes/Neighbourhood`. Don't open `HotelMain`, which is the old test scene.
 3. Press Play. If there is an old game, choose **Main Baru**, then **Ya, mulai baru**. This replaces the saved game. To keep an old game, choose **Lanjutkan** instead.
 
-**Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Hold E to clean. Hold the right mouse button to turn the camera, and scroll to zoom.
+**Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. Hold the right mouse button to turn the camera, and scroll to zoom.
 
 **Version:** 8e0c3de is the stable one. All 161 automatic tests passed there in Unity.
 
@@ -26,6 +26,7 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 - **First five minutes:** did you ever not know where to go? Were the arrow and hints helpful, or too much?
 - **Boring moments:** note the game day at the top left whenever you only press Lewati.
 - **First purchase:** breakfast or mattress? In the simulation, the order changes your income by only about 1% on two of the three streets. Did it feel like a real choice?
+- **Cleaning:** one tap starts it, and it takes 8 seconds at first. Is that a rest or a delay? Try opening the phone meanwhile, and look at **Keahlian** there.
 - **The street:** a new game gets one of three. Did Pak RT's hint about it change what you did?
 - **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
 - **The yellow arrow at the edge of the screen:** it points to a waiting guest, or to your first goals, when they are out of view. Does it help, or is it in the way?

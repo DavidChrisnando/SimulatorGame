@@ -2,7 +2,7 @@ namespace HotelJuragan.Core
 {
     /// <summary>
     /// Sari, who may clean the rooms for a daily wage. She follows the same rules as the owner: one sheet and one soap for
-    /// each room. She only takes longer. The wage is paid once, in the morning. Without money she stays home, and nothing is owed.
+    /// each room, and the same table of times. The wage is paid once, in the morning. Without money she stays home, and nothing is owed.
     /// </summary>
     public sealed class Cleaner
     {
@@ -20,9 +20,6 @@ namespace HotelJuragan.Core
 
         /// <summary>The number of the room she is cleaning, or 0.</summary>
         public int RoomNumber { get; private set; }
-
-        /// <summary>When that room is clean.</summary>
-        public long DoneAt { get; private set; }
 
         /// <summary>What she did on PaidDay.</summary>
         public int RoomsCleaned { get; private set; }
@@ -46,17 +43,9 @@ namespace HotelJuragan.Core
             RoomsLeft = 0;
         }
 
-        internal void StartRoom(int roomNumber, long doneAt)
-        {
-            RoomNumber = roomNumber;
-            DoneAt = doneAt;
-        }
+        internal void StartRoom(int roomNumber) => RoomNumber = roomNumber;
 
-        internal void LeaveRoom()
-        {
-            RoomNumber = 0;
-            DoneAt = 0;
-        }
+        internal void LeaveRoom() => RoomNumber = 0;
 
         internal void FinishRoom()
         {
@@ -70,7 +59,6 @@ namespace HotelJuragan.Core
             PaidDay = save.cleanerPaidDay;
             AbsentDay = save.cleanerAbsentDay;
             RoomNumber = save.cleanerRoom;
-            DoneAt = save.cleanerDoneAt;
             RoomsCleaned = save.cleanerRoomsCleaned;
             RoomsLeft = save.cleanerRoomsLeft;
             AskedDay = save.cleanerAskedDay;
@@ -82,7 +70,6 @@ namespace HotelJuragan.Core
             save.cleanerPaidDay = PaidDay;
             save.cleanerAbsentDay = AbsentDay;
             save.cleanerRoom = RoomNumber;
-            save.cleanerDoneAt = DoneAt;
             save.cleanerRoomsCleaned = RoomsCleaned;
             save.cleanerRoomsLeft = RoomsLeft;
             save.cleanerAskedDay = AskedDay;
