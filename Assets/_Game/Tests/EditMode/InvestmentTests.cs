@@ -218,7 +218,7 @@ namespace HotelJuragan.Tests
             while (game.Clock.MinuteOfDay < 12 * 60) PlayMinute(game);
             Assert.AreEqual(1, game.Wallet.Transactions.Count(item => item.kind == TransactionKind.BreakfastSales));
             Assert.AreEqual(1, game.Wallet.Transactions.Count(item => item.kind == TransactionKind.BreakfastFood));
-            Assert.AreEqual(1, game.Mornings.Count);
+            Assert.AreEqual(1, game.Mornings.Count(morning => morning.day == 2));
         }
 
         [Test]

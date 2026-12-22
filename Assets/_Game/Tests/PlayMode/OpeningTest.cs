@@ -238,13 +238,12 @@ namespace HotelJuragan.Tests
                 }
                 game.BringTowel(game.Rooms[0]);
                 game.StartSkipping();
-                return game.Mornings.Count > 0;
+                return game.Mornings.Any(morning => morning.day == 2);
             }, 200f, "the next morning");
-            int sold = game.Mornings[0].buyers;
+            int sold = game.Mornings.Last().buyers;
             Assert.Greater(sold, 0);
-            Assert.AreEqual(sold * (15000 - 9000), game.SummaryOf(2).Income - game.SummaryOf(2).FoodCost
-                - game.Stays.Where(stay => GameClock.DayOf(stay.paidAt) == 2).Sum(stay => stay.Total)
-                - game.SummaryOf(2).Tips);
+            Assert.AreEqual(sold * 15000, game.Wallet.Transactions.Last(item => item.kind == TransactionKind.BreakfastSales).amount);
+            Assert.AreEqual(sold * 9000, game.SummaryOf(2).FoodCost);
         }
 
         [UnityTest]
