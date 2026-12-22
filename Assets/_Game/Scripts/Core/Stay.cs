@@ -49,6 +49,8 @@ namespace HotelJuragan.Core
         public bool wantedFan;
         /// <summary>There was a fan that worked when the guest paid.</summary>
         public bool hadFan;
+        /// <summary>The room had an AC instead of the fan.</summary>
+        public bool hadAc;
         /// <summary>It broke, and the guest had to live with that for too long.</summary>
         public bool fanFailed;
 

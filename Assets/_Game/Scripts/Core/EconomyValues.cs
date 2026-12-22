@@ -108,6 +108,13 @@ namespace HotelJuragan.Core
         public long TechnicianCost;
         public int TechnicianMinutes;
 
+        // An AC takes the place of the fan and breaks in the same way. A cost of 0 means that there are none.
+        public long AcCost;
+        /// <summary>What every guest pays more for a room with an AC, instead of the extra for the fan.</summary>
+        public long AcPriceExtra;
+        public long AcTechnicianCost;
+        public int AcTechnicianMinutes;
+
         // Work that takes time, and the skills that make it faster.
         public JobTime[] Jobs;
         /// <summary>The experience at which level 1, 2 and so on start.</summary>

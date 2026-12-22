@@ -3,7 +3,7 @@ using System;
 namespace HotelJuragan.Core
 {
     /// <summary>
-    /// Now and then a fan breaks while a guest is in the room, and never two at once. The owner repairs it, or pays a technician.
+    /// The fans, and the ACs that take their place. Now and then one breaks while a guest is in the room, and never two at once. The owner repairs it, or pays a technician.
     /// A guest who sleeps without the promised fan for too long says so in the review.
     /// </summary>
     public sealed class Fans
@@ -66,7 +66,7 @@ namespace HotelJuragan.Core
             brokenAt = now;
         }
 
-        internal void CallTechnician(long now) => TechnicianDoneAt = now + values.TechnicianMinutes;
+        internal void CallTechnician(long now, int minutes) => TechnicianDoneAt = now + minutes;
 
         internal void Fix(long now)
         {

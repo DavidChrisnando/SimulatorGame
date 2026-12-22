@@ -33,9 +33,10 @@ namespace HotelJuragan.Gameplay
                 if (Game.IsForSale(Room)) return director.Texts.Get("action.build");
                 if (IsOwnerWorkingHere || Room.State == RoomState.Dirty) return WorkLabel();
                 if (NeedsTowel) return director.Texts.Get("action.towel");
-                if (NeedsRepair) return director.Texts.Get("action.fan_check");
+                if (NeedsRepair) return director.Texts.Get("action.fan_check", director.Texts.Cooling(Room));
                 if (Game.IsMattressForSale(Room)) return director.Texts.Get("action.mattress");
-                return Game.IsFanForSale(Room) ? director.Texts.Get("action.fan") : "";
+                if (Game.IsFanForSale(Room)) return director.Texts.Get("action.fan");
+                return Game.IsAcForSale(Room) ? director.Texts.Get("action.ac") : "";
             }
         }
 
@@ -45,13 +46,13 @@ namespace HotelJuragan.Gameplay
             {
                 if (Game.IsForSale(Room)) return Game.CanBuild(Room);
                 if (IsOwnerWorkingHere) return false; // It goes on by itself, so there is nothing to press.
-                return Room.State == RoomState.Dirty || NeedsTowel || NeedsRepair || Game.CanBuyMattress(Room) || Game.CanBuyFan(Room);
+                return Room.State == RoomState.Dirty || NeedsTowel || NeedsRepair || Game.CanBuyMattress(Room) || Game.CanBuyFan(Room) || Game.CanBuyAc(Room);
             }
         }
 
-        // A dirty room can also get a new mattress or a fan, but its button cleans, and cleaning never asks twice.
+        // A dirty room can also get a new mattress, a fan or an AC, but its button cleans, and cleaning never asks twice.
         public override bool IsPurchase => Game.IsForSale(Room)
-            || (Room.State != RoomState.Dirty && !NeedsTowel && !NeedsRepair && (Game.IsMattressForSale(Room) || Game.IsFanForSale(Room)));
+            || (Room.State != RoomState.Dirty && !NeedsTowel && !NeedsRepair && (Game.IsMattressForSale(Room) || Game.IsFanForSale(Room) || Game.IsAcForSale(Room)));
 
         public override bool IsOwnerWorkingHere => Game.OwnerRoom == Room;
         public override float WorkProgress => IsOwnerWorkingHere ? (float)Game.OwnerProgress : 0f;
@@ -64,7 +65,8 @@ namespace HotelJuragan.Gameplay
             else if (NeedsTowel) Game.BringTowel(Room);
             else if (NeedsRepair) director.CheckFan(Room);
             else if (Game.IsMattressForSale(Room)) Game.BuyMattress(Room);
-            else Game.BuyFan(Room);
+            else if (Game.IsFanForSale(Room)) Game.BuyFan(Room);
+            else Game.BuyAc(Room);
         }
 
         public override string InfoTitle
@@ -80,7 +82,7 @@ namespace HotelJuragan.Gameplay
         {
             get
             {
-                if (IsOwnerWorkingHere && Game.IsOwnerRepairing) return director.Texts.Get("room.repairing");
+                if (IsOwnerWorkingHere && Game.IsOwnerRepairing) return director.Texts.Get("room.repairing", director.Texts.ItsCooling(Room));
                 if (Game.IsFanBroken(Room) && Room.State != RoomState.Dirty && !NeedsTowel) return BrokenFanWords();
                 switch (Room.State)
                 {
@@ -94,6 +96,8 @@ namespace HotelJuragan.Gameplay
                     case RoomState.Dirty: return director.Texts.Get("room.dirty");
                     case RoomState.Ready:
                         string price = Rupiah.Format(Game.RoomPrice(Room));
+                        if (Room.HasAc) return director.Texts.Get("room.has_ac", price);
+                        if (Game.IsAcForSale(Room)) return Offer("room.ac_offer", "room.ac_offer_short", Game.AcCost, price);
                         if (Room.HasFan) return director.Texts.Get("room.has_fan", price);
                         if (Game.IsFanForSale(Room)) return Offer("room.fan_offer", "room.fan_offer_short", Game.FanCost, price);
                         return Room.HasBetterMattress
@@ -118,12 +122,13 @@ namespace HotelJuragan.Gameplay
 
         private string BrokenFanWords()
         {
-            if (Game.Fans.TechnicianDoneAt > 0) return director.Texts.Get("room.technician", GameClock.FormatTime(Game.Fans.TechnicianDoneAt));
+            string its = director.Texts.ItsCooling(Room);
+            if (Game.Fans.TechnicianDoneAt > 0) return director.Texts.Get("room.technician", GameClock.FormatTime(Game.Fans.TechnicianDoneAt), its);
             string dueAt = GameClock.FormatTime(Game.Fans.DueAt);
-            Job repair = Game.JobIn(Room, JobKind.StandardRepair);
-            return repair != null && repair.done > 0
-                ? director.Texts.Get("room.fan_half", (int)(repair.done * 100), dueAt)
-                : director.Texts.Get("room.fan_broken", dueAt);
+            double done = Game.RepairProgress(Room);
+            return done > 0
+                ? director.Texts.Get("room.fan_half", (int)(done * 100), dueAt, its)
+                : director.Texts.Get("room.fan_broken", dueAt, its);
         }
 
         private string BuildOffer()

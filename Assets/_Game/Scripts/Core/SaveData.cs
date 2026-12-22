@@ -94,6 +94,7 @@ namespace HotelJuragan.Core
             if (cleanerFirstRoom < 0 || cleanerFirstRoom > rooms.Count) return "the cleaner should start in a room that doesn't exist";
             if (technicianDoneAt != 0 && brokenFanRoom == 0) return "a technician is coming for nothing";
             if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";
+            if (rooms.Any(room => room.hasAc && !room.hasFan)) return "a room has an AC in place of a fan it never had";
             if (workers.Any(worker => worker.xp == null || worker.xp.Any(xp => xp < 0))) return "a worker has impossible experience";
             return null;
         }
@@ -105,6 +106,7 @@ namespace HotelJuragan.Core
         public RoomState state;
         public bool hasBetterMattress;
         public bool hasFan;
+        public bool hasAc; // Instead of the fan, so only with hasFan.
         public bool hasOldSheets;
         public int stagesPaid; // Only matters until the room is built.
     }

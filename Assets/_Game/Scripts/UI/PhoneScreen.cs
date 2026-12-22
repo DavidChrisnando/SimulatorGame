@@ -141,7 +141,8 @@ namespace HotelJuragan.UI
             bool hasEnded = seconds < 0;
             shownSeconds = seconds;
             if (!hasEnded && game.IsOwnerCooking) clockText.text = texts.Get("phone.cooking", seconds);
-            else if (!hasEnded) clockText.text = texts.Get(game.IsOwnerRepairing ? "phone.repairing" : "phone.working", game.OwnerRoom.Number, seconds);
+            else if (!hasEnded && game.IsOwnerRepairing) clockText.text = texts.Get("phone.repairing", game.OwnerRoom.Number, seconds, texts.Cooling(game.OwnerRoom));
+            else if (!hasEnded) clockText.text = texts.Get("phone.working", game.OwnerRoom.Number, seconds);
             else if (page != Page.Receipt) ShowRows(page, firstRow); // The clock went on, so some numbers may be old.
             else clockText.text = texts.DayAndTime(game.Clock.Minute);
         }
@@ -471,6 +472,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.DrinkCost: return "history.drink_cost";
                 case TransactionKind.Supplies: return "history.supplies";
                 case TransactionKind.Fan: return "history.fan";
+                case TransactionKind.Ac: return "history.ac";
                 case TransactionKind.Technician: return "history.technician";
                 case TransactionKind.Wage: return "history.wage";
                 case TransactionKind.TestMoney: return "history.test";

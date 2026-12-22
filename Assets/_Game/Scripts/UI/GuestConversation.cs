@@ -143,7 +143,8 @@ namespace HotelJuragan.UI
                 // The room already given to this guest stays in the list, so the player can keep it.
                 bool free = room.State == RoomState.Ready || room == game.GuestAtTable.Room;
                 if (!free) continue;
-                string label = Words(guest.WantsFan && game.HasWorkingFan(room) ? "assign.room_fan" : "assign.room", room.Number, Rupiah.Format(game.PriceFor(game.GuestAtTable, room)));
+                string id = !guest.WantsFan || !game.HasWorkingFan(room) ? "assign.room" : room.HasAc ? "assign.room_ac" : "assign.room_fan";
+                string label = Words(id, room.Number, Rupiah.Format(game.PriceFor(game.GuestAtTable, room)));
                 choices.Add(new Choice(label, () => TakePayment(room)));
             }
             panel.Show(isBack ? director.Texts.GuestName(guest.Number) : Words("assign.title"), Quoted(isBack ? Memory(guest) : reply), choices.ToArray());

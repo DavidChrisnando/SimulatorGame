@@ -68,7 +68,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Which room Sari cleans first | `NextRoomForCleaner` and `PutRoomFirst` in `HotelGame`, chosen in `UI/CleanerConversation.cs`. That panel has three buttons, so a third room needs another way to choose |
 | Sari's walk | `WalkMinutes` in `Core/Cleaner.cs`. The rules count it on the game clock, and her body only follows |
 | Cooking breakfast | "Breakfast" in `HotelGame`, and `Gameplay/BreakfastSpot.cs`. Its job has room number 0 |
-| Fans, guests who ask for one, and the technician | `Core/Fans.cs` and "Fans" in `HotelGame`; the choice at the door is `UI/FanConversation.cs` |
+| Fans, ACs, guests who ask for a fan, and the technician | `Core/Fans.cs` and "Fans" in `HotelGame`; the choice at the door is `UI/FanConversation.cs`. An AC takes the place of the fan (`Room.HasAc`) and uses the same fault with a longer repair |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |
 | The phone (HP) | `UI/PhoneScreen.cs` |

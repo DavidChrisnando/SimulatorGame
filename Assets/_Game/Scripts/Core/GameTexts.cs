@@ -42,6 +42,12 @@ namespace HotelJuragan.Core
             return count;
         }
 
+        /// <summary>What cools this room: "Kipas" or "AC".</summary>
+        public string Cooling(Room room) => Get(room.HasAc ? "cooling.ac" : "cooling.fan");
+
+        /// <summary>The same as "its fan" or "its AC", at the start of a sentence.</summary>
+        public string ItsCooling(Room room) => Get(room.HasAc ? "cooling.its_ac" : "cooling.its_fan");
+
         /// <summary>The same number always gives the same name.</summary>
         public string GuestName(int guestNumber)
         {

@@ -14,6 +14,12 @@ namespace HotelJuragan.Core
 
         public bool HasFan { get; internal set; }
 
+        /// <summary>The AC takes the place of the fan, so HasFan stays true.</summary>
+        public bool HasAc { get; internal set; }
+
+        /// <summary>What has to be repaired when it breaks. An AC takes longer than a fan.</summary>
+        internal JobKind RepairKind => HasAc ? JobKind.MajorRepair : JobKind.StandardRepair;
+
         /// <summary>How many steps of the building work are paid for.</summary>
         public int StagesPaid { get; internal set; }
 

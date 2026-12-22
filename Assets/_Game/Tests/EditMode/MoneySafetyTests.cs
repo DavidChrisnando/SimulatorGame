@@ -14,6 +14,7 @@ namespace HotelJuragan.Tests
         private Random luck;
         private List<int> endedDays;
         private int faults;
+        private int acFaults;
         private HashSet<int> cookedMornings;
 
         [SetUp]
@@ -36,22 +37,30 @@ namespace HotelJuragan.Tests
             values.MinutesToRepairFan = 120;
             values.TechnicianCost = 25000;
             values.TechnicianMinutes = 60;
+            values.AcCost = 600000;
+            values.AcPriceExtra = 30000;
+            values.AcTechnicianCost = 50000;
+            values.AcTechnicianMinutes = 90;
             values.SkillLevels = new[] { 0, 30, 100, 250, 100000 }; // Nobody reaches the end, so all experience can be counted.
             endedDays = new List<int>();
             cookedMornings = new HashSet<int>();
-            faults = 0;
+            faults = acFaults = 0;
         }
 
         private void Use(HotelGame newGame)
         {
             game = newGame;
-            game.FanBroke += guest => faults++;
+            game.FanBroke += guest =>
+            {
+                faults++;
+                if (guest.Room.HasAc) acFaults++;
+            };
             game.DayEnded += (summary, wasSkipping) => endedDays.Add(summary.Day);
         }
 
         private void PressSomething()
         {
-            switch (luck.Next(24))
+            switch (luck.Next(25))
             {
                 case 0:
                     foreach (Guest guest in game.Guests.ToList()) game.GuestReachesTable(guest);
@@ -122,6 +131,9 @@ namespace HotelJuragan.Tests
                     if (luck.Next(2) == 0) game.PauseOwnerWork();
                     else game.BuyFan(game.Rooms[luck.Next(2)]);
                     break;
+                case 23:
+                    game.BuyAc(game.Rooms[luck.Next(2)]);
+                    break;
                 case 22:
                     game.PutRoomFirst(luck.Next(4));
                     break;
@@ -152,7 +164,7 @@ namespace HotelJuragan.Tests
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();
             bool isRich = seed % 4 != 0; // A poor player never gets a fan, but has to manage without money.
-            if (isRich) game.AddTestMoney(2000000);
+            if (isRich) game.AddTestMoney(6000000);
 
             int lastDay = isRich ? 30 : 60; // A poor and careless player has few guests, so that game runs longer.
             while (game.Clock.Day < lastDay)
@@ -165,6 +177,7 @@ namespace HotelJuragan.Tests
                 CheckWork();
             }
             if (isRich) Assert.Greater(faults, 0);
+            if (isRich) Assert.IsTrue(game.Rooms.Any(room => room.HasAc));
             Assert.Greater(game.XpOf(Worker.Sari, Skill.Cleaning), 0);
             Assert.Greater(game.XpOf(Worker.Owner, Skill.Cleaning), 0);
             Assert.Greater(game.Stays.Count, 3);
@@ -204,12 +217,18 @@ namespace HotelJuragan.Tests
             int cleaned = game.Stays.Count(stay => stay.HasLeft) - dirty;
             Assert.AreEqual(10 * cleaned, game.XpOf(Worker.Owner, Skill.Cleaning) + game.XpOf(Worker.Sari, Skill.Cleaning));
 
-            int calls = game.Wallet.Transactions.Count(item => item.kind == TransactionKind.Technician);
-            int callsFinished = calls - (game.Fans.TechnicianDoneAt > 0 ? 1 : 0);
-            int repaired = faults - (game.Fans.BrokenRoom > 0 ? 1 : 0);
-            Assert.AreEqual(20 * (repaired - callsFinished), game.XpOf(Worker.Owner, Skill.Repair));
+            // An AC gives 30 points or costs 50000, a fan 20 points or 25000. What isn't repaired yet counts for neither.
+            var calls = game.Wallet.Transactions.Where(item => item.kind == TransactionKind.Technician).ToList();
+            int acCalls = calls.Count(item => item.amount == -values.AcTechnicianCost);
+            int fanCalls = calls.Count(item => item.amount == -values.TechnicianCost);
+            Assert.AreEqual(calls.Count, acCalls + fanCalls);
+            bool isOpen = game.Fans.BrokenRoom > 0 && game.Fans.TechnicianDoneAt == 0;
+            bool isAcOpen = isOpen && game.Rooms[game.Fans.BrokenRoom - 1].HasAc;
+            int acRepairs = acFaults - acCalls - (isAcOpen ? 1 : 0);
+            int fanRepairs = faults - acFaults - fanCalls - (isOpen && !isAcOpen ? 1 : 0);
+            Assert.AreEqual(30 * acRepairs + 20 * fanRepairs, game.XpOf(Worker.Owner, Skill.Repair));
             Assert.AreEqual(0, game.XpOf(Worker.Sari, Skill.Repair));
-            Assert.AreEqual(-calls * values.TechnicianCost, Total(TransactionKind.Technician));
+            Assert.AreEqual(-game.Rooms.Count(room => room.HasAc) * values.AcCost, Total(TransactionKind.Ac));
             Assert.AreEqual(-game.Rooms.Count(room => room.HasFan) * values.FanCost, Total(TransactionKind.Fan));
 
             if (game.IsBreakfastCooked) cookedMornings.Add(game.Clock.Day);
@@ -227,7 +246,10 @@ namespace HotelJuragan.Tests
             foreach (Room room in game.Rooms)
             {
                 if (game.JobIn(room) != null) Assert.AreEqual(RoomState.Dirty, room.State);
-                if (game.JobIn(room, JobKind.StandardRepair) != null) Assert.IsTrue(game.CanRepairFan(room));
+                foreach (JobKind kind in new[] { JobKind.StandardRepair, JobKind.MajorRepair })
+                {
+                    if (game.JobIn(room, kind) != null) Assert.IsTrue(game.CanRepairFan(room) && room.HasAc == (kind == JobKind.MajorRepair));
+                }
             }
             if (game.OwnerRoom != null) Assert.AreNotEqual(game.OwnerRoom.Number, game.Cleaner.RoomNumber, "Two workers are never in one room.");
         }

@@ -4,7 +4,7 @@ namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new ones only at the end.
     public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom }
-    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan }
+    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan, BrokenAc }
 
     /// <summary>What a guest thinks when leaving. It uses only what really happened during the stay.</summary>
     internal static class GuestOpinion
@@ -43,7 +43,7 @@ namespace HotelJuragan.Core
             stay.complaint =
                 noTowel ? Complaint.NoTowel :
                 lateTowel ? Complaint.LateTowel :
-                stay.fanFailed ? Complaint.BrokenFan :
+                stay.fanFailed ? (stay.hadAc ? Complaint.BrokenAc : Complaint.BrokenFan) :
                 stay.toiletProblem == ToiletProblem.NoPaper ? Complaint.NoPaper :
                 stay.toiletProblem == ToiletProblem.Dirty ? Complaint.DirtyToilet :
                 stay.hadOldSheets ? Complaint.OldSheets :

@@ -24,6 +24,7 @@ namespace HotelJuragan.UI
         }
 
         private bool IsOwnerHere => director.Game.OwnerRoom?.Number == roomNumber;
+        private static string BrokenSign(Room room) => room.HasAc ? "marker.ac" : "marker.fan";
         private int SecondsLeft => Mathf.CeilToInt((float)director.Game.OwnerSecondsLeft - 0.001f);
 
         protected override void Refresh()
@@ -41,13 +42,13 @@ namespace HotelJuragan.UI
             switch (state)
             {
                 case RoomState.Building: Show("marker.building", building); break;
-                case RoomState.Ready when game.IsFanBroken(room): Show("marker.fan", request); break;
+                case RoomState.Ready when game.IsFanBroken(room): Show(BrokenSign(room), request); break;
                 case RoomState.Ready: Show("marker.ready", ready); break;
                 case RoomState.Dirty when game.IsCleanerCleaning && game.Cleaner.RoomNumber == roomNumber: Show("marker.cleaning", taken); break;
                 case RoomState.Dirty: Show("marker.dirty", dirty); break;
                 default:
                     if (game.IsWaitingForTowel(game.GuestIn(room))) Show("marker.towel", request);
-                    else if (game.IsFanBroken(room)) Show("marker.fan", request);
+                    else if (game.IsFanBroken(room)) Show(BrokenSign(room), request);
                     else Show("marker.taken", taken);
                     break;
             }

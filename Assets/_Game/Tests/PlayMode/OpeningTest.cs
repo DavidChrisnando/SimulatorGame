@@ -757,6 +757,28 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.HasWorkingFan(game.Rooms[0]), 25f, "the owner to repair the fan");
             Assert.AreEqual(20, game.XpOf(Worker.Owner, Skill.Repair));
             Assert.IsFalse(game.Stays[0].fanFailed);
+
+            // The same again with an AC in the place of the fan.
+            save = game.ToSave();
+            save.rooms[0].hasAc = true;
+            save.brokenFanRoom = 1;
+            save.fanBrokenAt = save.minute;
+            save.stays[0].checkOutAt = save.minute + 1000;
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().enabled = false;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            Assert.IsNull(GameObject.Find("Kamar 1 fan"));
+            Assert.IsNotNull(GameObject.Find("Kamar 1 AC"));
+            Assert.IsNotNull(GameObject.Find("Kamar 1 AC machine"));
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
+            yield return Press();
+            StringAssert.Contains("AC", WordsOf("Choice body").text);
+            StringAssert.Contains("30", GameObject.Find("Choice 1").GetComponentInChildren<Text>().text);
+            panel.Choose(1); // The technician does it.
+            Assert.AreEqual(1, game.Wallet.Transactions.Count(item => item.kind == TransactionKind.Technician));
+            Assert.Greater(game.Fans.TechnicianDoneAt, game.Clock.Minute);
         }
 
         /// <summary>Serves the guest at the table, and brings the towel if someone waits for it.</summary>

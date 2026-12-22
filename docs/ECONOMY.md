@@ -279,6 +279,17 @@ Simulated over 28 days from day 20, 20 games for each case, both rooms with the 
 
 So a fan pays for itself in about 25 days, more slowly than Kamar 2. Until then it mostly buys better reviews. The electricity bill from the brief is left out, because nothing else costs electricity yet.
 
+## AC
+Claude's proposal. The AC takes the place of the fan and uses the same fault, never two at once in the hotel.
+
+| | |
+|---|---|
+| Price | Rp600.000 for each room that has a fan that works |
+| Effect | Rp30.000 more for every night, instead of the fan's Rp10.000. A guest who asked for a fan is just as happy |
+| Repair | 30 seconds by the owner for 30 XP, or Rp50.000 for a technician who needs 90 game minutes |
+
+In the same simulation, one room keeps Rp96.500 a day (fan: 80.400) and two keep Rp194.300 (161.800), with own repairs. So an AC pays for itself in about 37 days.
+
 ## Cooking breakfast
 Claude's proposal. The food in the display comes from Bu Sri at Rp9.000 a portion. Once a day, from midnight until the sale at 09.00, the owner can cook instead: one tap, 8 seconds at level 1, and each portion of that morning costs Rp6.000. So a portion earns Rp9.000 instead of Rp6.000. With 3 to 4 buyers that is about Rp10.000 a day. Not cooking, or not being ready at 09.00, costs nothing. Lewati doesn't stop for it.
 

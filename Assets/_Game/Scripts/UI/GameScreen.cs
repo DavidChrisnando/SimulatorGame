@@ -166,7 +166,7 @@ namespace HotelJuragan.UI
             // Once it is too late for the guest, a dirty room matters more.
             Fans fans = game.Fans;
             bool needsRepair = fans.BrokenRoom > 0 && fans.TechnicianDoneAt == 0 && game.Rooms[fans.BrokenRoom - 1].State == RoomState.Occupied;
-            if (needsRepair && !game.IsFanLate) return texts.Get("goal.fan", fans.BrokenRoom, GameClock.FormatTime(fans.DueAt));
+            if (needsRepair && !game.IsFanLate) return texts.Get("goal.fan", fans.BrokenRoom, GameClock.FormatTime(fans.DueAt), texts.Cooling(game.Rooms[fans.BrokenRoom - 1]));
 
             ToiletProblem problem = game.Toilet.Problem;
             string toiletGoal = problem == ToiletProblem.Dirty ? "goal.toilet_dirty" : "goal.no_paper";
@@ -174,7 +174,7 @@ namespace HotelJuragan.UI
 
             Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
             if (dirty != null && !game.WillCleanerClean) return texts.Get("goal.clean", dirty.Number);
-            if (needsRepair) return texts.Get("goal.fan_late", fans.BrokenRoom);
+            if (needsRepair) return texts.Get("goal.fan_late", fans.BrokenRoom, texts.Cooling(game.Rooms[fans.BrokenRoom - 1]));
             if (problem != ToiletProblem.None) return texts.Get(toiletGoal + "_late");
             if (game.IsStockLow) return texts.Get("goal.stock");
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
@@ -246,13 +246,13 @@ namespace HotelJuragan.UI
             if (gain.IsNewLevel)
             {
                 string worker = texts.Get("worker." + ((int)gain.Worker + 1));
-                JobKind job = HotelGame.UsualJob(gain.Skill) ?? JobKind.CleanRoom;
-                ShowWords(texts.Get("skill.new_level." + ((int)gain.Skill + 1), worker, skill, gain.Level, game.SecondsAtLevel(job, gain.Level)));
+                ShowWords(texts.Get("skill.new_level." + ((int)gain.Skill + 1), worker, skill, gain.Level, game.SecondsAtLevel(gain.Job, gain.Level),
+                    texts.Get(gain.Job == JobKind.MajorRepair ? "cooling.ac" : "cooling.fan"))); // Only the words about repairs use this.
             }
             else if (gain.Worker == Worker.Owner && gain.Level < game.LastSkillLevel) ShowWords(texts.Get("skill.gain", skill, gain.Xp));
         }
 
-        private void ShowTechnician(Room room) => ShowWords(director.Texts.Get("fan.technician_done", room.Number));
+        private void ShowTechnician(Room room) => ShowWords(director.Texts.Get("fan.technician_done", room.Number, director.Texts.Cooling(room)));
 
         private void SariSays(string id) => ShowWords(director.Texts.Get("sari.name") + ": \"" + director.Texts.Get(id) + "\"");
 

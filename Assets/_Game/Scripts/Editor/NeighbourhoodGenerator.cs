@@ -473,6 +473,8 @@ namespace HotelJuragan.EditorTools
             b.Shape(name + " sleeper body", sleeper, PrimitiveType.Capsule, new Vector3(-0.9f, 0.78f, 0.45f), new Vector3(0.6f, 0.7f, 0.35f), sheet, false, new Vector3(90f, 0f, 0f));
             b.Shape(name + " sleeper head", sleeper, PrimitiveType.Sphere, new Vector3(-0.9f, 0.86f, 1.4f), new Vector3(0.38f, 0.34f, 0.4f), Colour("Skin", 0.72f, 0.52f, 0.38f), false);
             GameObject fan = Fan(b, finished, name + " fan", new Vector3(1.2f, 0.05f, 1.3f));
+            GameObject acInside = AcInside(b, finished, name + " AC", new Vector3(0.9f, 1.75f, 1.72f));
+            GameObject acOutside = AcOutside(b, front, name + " AC machine", new Vector3(1.3f, 1.55f, -2.1f));
 
             var stages = number == 1 ? new Object[0] : BuildStages(b, name, room);
             var view = SceneBuilder.Need<RoomView>(ObjectOf(room));
@@ -485,6 +487,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "oldMattress", oldMattress);
             b.Connect(view, "newMattress", newMattress);
             b.Connect(view, "fan", fan);
+            b.Connect(view, "ac", new Object[] { acInside, acOutside });
             b.Connect(view, "mess", ObjectOf(mess));
             b.Connect(view, "sleepingGuest", ObjectOf(sleeper));
             var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f));
@@ -515,6 +518,24 @@ namespace HotelJuragan.EditorTools
             }
             SceneBuilder.Need<Spin>(ObjectOf(blades));
             return ObjectOf(fan);
+        }
+
+        /// <summary>The long white part on the wall inside, with a dark slit where the cold air comes out.</summary>
+        private static GameObject AcInside(SceneBuilder b, Transform parent, string id, Vector3 position)
+        {
+            Transform ac = b.Group(id, parent, position);
+            b.Box(id + " body", ac, Vector3.zero, new Vector3(1.1f, 0.36f, 0.26f), Colour("AC white", 0.94f, 0.95f, 0.96f), false);
+            b.Box(id + " slit", ac, new Vector3(0f, 0.05f, -0.14f), new Vector3(0.95f, 0.07f, 0.02f), Colour("Metal", 0.55f, 0.57f, 0.6f), false);
+            return ObjectOf(ac);
+        }
+
+        /// <summary>The machine on the wall outside. It also shows from the street which rooms have an AC.</summary>
+        private static GameObject AcOutside(SceneBuilder b, Transform parent, string id, Vector3 position)
+        {
+            Transform ac = b.Group(id, parent, position);
+            b.Box(id + " body", ac, Vector3.zero, new Vector3(0.75f, 0.55f, 0.3f), Colour("AC white", 0.94f, 0.95f, 0.96f), false);
+            b.Shape(id + " grille", ac, PrimitiveType.Cylinder, new Vector3(0f, 0.28f, -0.15f), new Vector3(0.44f, 0.015f, 0.44f), Colour("Metal", 0.55f, 0.57f, 0.6f), false, new Vector3(90f, 0f, 0f));
+            return ObjectOf(ac);
         }
 
         private static void BuildNeighbours(SceneBuilder b, HotelDirector director)

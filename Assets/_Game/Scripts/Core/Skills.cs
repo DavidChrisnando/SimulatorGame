@@ -46,14 +46,17 @@ namespace HotelJuragan.Core
         public readonly int Xp;
         public readonly int Level;
         public readonly bool IsNewLevel;
+        /// <summary>The work that taught it.</summary>
+        public readonly JobKind Job;
 
-        public SkillGain(Worker worker, Skill skill, int xp, int level, bool isNewLevel)
+        public SkillGain(Worker worker, Skill skill, int xp, int level, bool isNewLevel, JobKind job)
         {
             Worker = worker;
             Skill = skill;
             Xp = xp;
             Level = level;
             IsNewLevel = isNewLevel;
+            Job = job;
         }
     }
 }

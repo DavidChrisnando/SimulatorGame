@@ -28,8 +28,9 @@ namespace HotelJuragan.UI
         {
             if (!Game.CanRepairFan(room)) return;
             int seconds = Mathf.CeilToInt((float)Game.RepairSecondsLeft(room) - 0.001f);
-            string cost = Rupiah.Format(Game.TechnicianCost);
-            panel.Show(Words("fan.broken_title", room.Number), Words("fan.broken", GameClock.FormatTime(Game.Fans.DueAt), Game.TechnicianMinutes),
+            string cost = Rupiah.Format(Game.TechnicianCost(room));
+            panel.Show(Words("fan.broken_title", room.Number, director.Texts.Cooling(room)),
+                Words("fan.broken", GameClock.FormatTime(Game.Fans.DueAt), Game.TechnicianMinutes(room), director.Texts.ItsCooling(room)),
                 new Choice(Words("fan.repair", seconds), () => Game.StartRepair(room)),
                 new Choice(Words("fan.technician", cost), () => Game.CallTechnician(room), Game.CanCallTechnician(room)),
                 new Choice(Words("fan.later"), null));

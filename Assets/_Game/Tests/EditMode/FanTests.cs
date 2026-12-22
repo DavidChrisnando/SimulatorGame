@@ -31,6 +31,10 @@ namespace HotelJuragan.Tests
             values.MinutesToRepairFan = 120;
             values.TechnicianCost = 25000;
             values.TechnicianMinutes = 60;
+            values.AcCost = 600000;
+            values.AcPriceExtra = 30000;
+            values.AcTechnicianCost = 50000;
+            values.AcTechnicianMinutes = 90;
 
             game = new HotelGame(values, () => 0.5);
             game.AddTestMoney(5000000);
@@ -65,10 +69,11 @@ namespace HotelJuragan.Tests
         }
 
         /// <summary>A guest sleeps in Kamar 1, and the next day the fan breaks.</summary>
-        private Guest GuestWithBrokenFan()
+        private Guest GuestWithBrokenFan(bool withAc = false)
         {
             game.BuyMattress(Room1);
             game.BuyFan(Room1);
+            if (withAc) Assert.IsTrue(game.BuyAc(Room1));
             Guest guest = LetIn(GuestAtTable());
             guest.Stay.checkOutAt = game.Clock.Minute + 3 * GameClock.MinutesPerDay;
             for (int i = 0; i < 2 * GameClock.MinutesPerDay && game.Fans.BrokenRoom == 0; i++) game.PassTime(1);
@@ -279,6 +284,96 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.HasWorkingFan(Room1));
             Assert.AreEqual(10, game.XpOf(Worker.Owner, Skill.Cleaning));
             Assert.AreEqual(before - 25000, game.Wallet.Balance);
+        }
+
+        [Test]
+        public void TheAcTakesThePlaceOfTheFanAndIsPaidOnce()
+        {
+            Assert.IsFalse(game.BuyAc(Room1));
+            game.BuyMattress(Room1);
+            Assert.IsFalse(game.IsAcForSale(Room1), "The fan comes first.");
+            game.BuyFan(Room1);
+            long before = game.Wallet.Balance;
+            Assert.IsTrue(game.BuyAc(Room1));
+            Assert.IsFalse(game.BuyAc(Room1));
+            Assert.AreEqual(before - 600000, game.Wallet.Balance);
+            Assert.AreEqual(130000, game.RoomPrice(Room1), "The extra for the AC replaces the one for the fan.");
+            Reload();
+            Assert.IsTrue(Room1.HasAc);
+            Guest guest = GuestAtTable();
+            Assert.IsFalse(game.IsFanMissing, "An AC is fine for someone who asks for a fan.");
+            LetIn(guest);
+            Assert.AreEqual(130000, guest.Stay.Total);
+            game.GuestFinishesStay(guest);
+            Assert.AreEqual(5, guest.Stay.stars);
+        }
+
+        [Test]
+        public void ABrokenFanIsRepairedBeforeTheAcCanBeBought()
+        {
+            Guest guest = GuestWithBrokenFan();
+            Assert.IsFalse(game.IsAcForSale(Room1), "Someone sleeps there.");
+            game.GuestFinishesStay(guest);
+            Assert.IsFalse(game.IsAcForSale(Room1));
+            game.StartRepair(Room1);
+            Wait(20.1);
+            Assert.IsTrue(game.IsAcForSale(Room1));
+        }
+
+        [Test]
+        public void AnAcTakesThirtySecondsAndTeachesMore()
+        {
+            var gains = new List<SkillGain>();
+            Guest guest = GuestWithBrokenFan(true);
+            Assert.AreEqual(100000, game.RoomPrice(Room1));
+            Assert.AreEqual(30, game.RepairSecondsLeft(Room1), 0.001);
+            game.StartRepair(Room1);
+            Assert.IsTrue(game.IsOwnerRepairing);
+            Wait(15);
+            Reload();
+            Assert.AreEqual(15, game.RepairSecondsLeft(Room1), 0.001);
+            Assert.AreEqual(0.5, game.RepairProgress(Room1), 0.001);
+            game.SkillGained += gains.Add;
+            game.StartRepair(Room1);
+            Assert.AreEqual(15, game.OwnerSecondsLeft, 0.001);
+            Wait(15.1);
+            Assert.IsTrue(game.HasWorkingFan(Room1));
+            Assert.AreEqual(30, game.XpOf(Worker.Owner, Skill.Repair));
+            Assert.AreEqual(JobKind.MajorRepair, gains.Single().Job);
+            Assert.IsTrue(gains.Single().IsNewLevel, "One big repair is enough for level 2.");
+            Assert.AreEqual(26, game.SecondsAtLevel(JobKind.MajorRepair, 2));
+        }
+
+        [Test]
+        public void TheTechnicianForAnAcCostsMoreAndTakesLonger()
+        {
+            GuestWithBrokenFan(true);
+            long before = game.Wallet.Balance;
+            Assert.IsTrue(game.CallTechnician(Room1));
+            game.PassTime(89);
+            Assert.IsTrue(game.IsFanBroken(Room1));
+            game.PassTime(1);
+            Assert.IsTrue(game.HasWorkingFan(Room1));
+            Assert.AreEqual(before - 50000, game.Wallet.Balance);
+            Assert.AreEqual(0, game.XpOf(Worker.Owner, Skill.Repair));
+        }
+
+        [Test]
+        public void ABrokenAcIsInTheReview()
+        {
+            Guest guest = GuestWithBrokenFan(true);
+            game.PassTime(121);
+            game.GuestFinishesStay(guest);
+            Assert.AreEqual(3, guest.Stay.stars);
+            Assert.AreEqual(Complaint.BrokenAc, guest.Stay.complaint);
+        }
+
+        [Test]
+        public void AnAcWithoutAFanBeforeItMakesTheSaveInvalid()
+        {
+            SaveData save = game.ToSave();
+            save.rooms[0].hasAc = true;
+            Assert.IsNotNull(save.FindProblem());
         }
 
         [Test]

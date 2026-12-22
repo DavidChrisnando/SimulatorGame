@@ -69,7 +69,7 @@ namespace HotelJuragan.Gameplay
             Game.GuestPaid += LogPace;
             Game.TowelRequested += guest => Say(guest, "say.towel");
             Game.ToiletNeedsCare += guest => Say(guest, Game.Toilet.Problem == ToiletProblem.Dirty ? "say.toilet_dirty" : "say.no_paper");
-            Game.FanBroke += guest => Say(guest, "say.fan_broken");
+            Game.FanBroke += guest => Say(guest, guest.Room.HasAc ? "say.ac_broken" : "say.fan_broken");
             Texts = new GameTexts(texts.text);
         }
 

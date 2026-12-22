@@ -112,7 +112,7 @@ namespace HotelJuragan.Gameplay
         [Header("Skills (Keahlian)")]
         [Tooltip("The experience at which level 1, 2, 3, 4 and 5 start.")]
         public int[] skillLevels = { 0, 30, 100, 250, 500 };
-        [Tooltip("Real seconds at normal speed, for level 1 up to 5. Clean Room, Standard Repair and Breakfast are used so far.")]
+        [Tooltip("Real seconds at normal speed, for level 1 up to 5. Minor Repair and Laundry aren't used yet.")]
         public JobTime[] jobs =
         {
             new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 8, 7, 6, 4, 3 }, xp = 10 },
@@ -149,6 +149,14 @@ namespace HotelJuragan.Gameplay
         [Min(0)] public long technicianCost = 25000;
         [Tooltip("In game minutes, from the call until the fan works again.")]
         [Min(1)] public int technicianMinutes = 60;
+
+        [Header("AC, in the place of the fan")]
+        [Min(0)] public long acCost = 600000;
+        [Tooltip("What every guest pays more for a room with an AC that works, instead of the extra for the fan.")]
+        [Min(0)] public long acPriceExtra = 30000;
+        [Min(0)] public long acTechnicianCost = 50000;
+        [Tooltip("In game minutes, from the call until the AC works again.")]
+        [Min(1)] public int acTechnicianMinutes = 90;
 
         [Header("Time, in real seconds")]
         [Min(0)] public float buildSeconds = 4f;
@@ -237,6 +245,10 @@ namespace HotelJuragan.Gameplay
                 MinutesToRepairFan = minutesToRepairFan,
                 TechnicianCost = technicianCost,
                 TechnicianMinutes = technicianMinutes,
+                AcCost = acCost,
+                AcPriceExtra = acPriceExtra,
+                AcTechnicianCost = acTechnicianCost,
+                AcTechnicianMinutes = acTechnicianMinutes,
                 BargainChance = bargainChance,
                 KeepPriceStayChance = keepPriceStayChance,
                 JokeStayChance = jokeStayChance
