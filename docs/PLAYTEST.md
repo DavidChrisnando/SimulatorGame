@@ -47,7 +47,7 @@ In a simulation, the first purchase comes on day 1, the mattress on day 4, the t
 
 ## Questions only you can answer
 1. You now start with Rp51.150.000, enough for the land, Kamar 1 and a first purchase. Is the start easy enough, or too easy?
-2. Kamar 2 came after about 18 to 25 minutes with Lewati. With the easier start it should be day 13 to 15, roughly 13 to 15 minutes, and about day 9 to 11 for someone who watches every ad (simulated). Your earlier target was 30 minutes. Is it too fast now?
+2. Kamar 2 came after about 18 to 25 minutes with Lewati. With the easier start it came after about 13 minutes for a fast player (partly estimated) and 19 for a slower one, both measured in Unity without ads. Someone who watches every ad gets there around day 9 to 11 instead of 13 to 15 (simulated). Your earlier target was 30 minutes. Is it too fast now?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
 4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two? In a test with two rooms, she cost a fast player about 7% of the income, saved about 7 seconds in each game day and brought no extra guests. Should she become worth more as the hotel grows, with more rooms or more tasks?
 5. Two weeks after Kamar 2 a weekly tax starts, 5% of what guests paid for rooms. You wrote "maybe". Keep it, change it or drop it? One number turns it off.
