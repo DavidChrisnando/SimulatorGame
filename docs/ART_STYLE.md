@@ -5,14 +5,15 @@ Simple, colourful, low-poly 3D that is recognisably Indonesian. Clear shapes mat
 ## Look by hotel stage
 | Stage | Feeling |
 |---|---|
-| Penginapan | Faded paint, mixed old furniture, kipas angin, a bare bulb, a handwritten sign |
-| Melati and budget | Clean, matching basics, first AC, a printed sign |
-| Standard and above | Coordinated colours, warm lighting, a proper lobby |
+| 1. Penginapan Sederhana (now) | Humble but cared for: plain walls, faded paint, plastic chair, standing fan, handmade sign |
+| 2. Kos Harian | Tidier and matching, potted plants, more colour |
+| 3. Penginapan Melati | Proper reception, AC, printed sign, fresh paint |
+| Later | The partner's white, wood and gold palette: fancy, bright and a little over the top |
 
-Each upgrade must be visible from the player's eye level.
+Each upgrade must be visible from the game's camera, which looks down from about 7 to 22 metres away. Clear shapes and colours matter more than small details.
 
-## Local details to use
-Warung next door, es teh manis, instant noodles, mandi gayung, token listrik meter, galon air, motorcycles, local signs, tiled floors, roof tiles, and Mudik and Lebaran decorations. Use invented brands on signs and packaging.
+## Setting
+A small kampung in a fictional Central Javanese town, in warm daylight: genteng roofs, paving blocks, gapura, warung, motorcycles, plastic chairs, potted plants, water tanks, electricity poles, laundry on a line, Indonesian flags and hand-painted signs. Use invented brands.
 
 ## Budgets
 Starting guesses, to be corrected after the first test on a real phone.

@@ -17,7 +17,7 @@ Status: `Open`, `Doing`, `Blocked`, `Review`, `Done`. Move finished work to PROG
 **Claude Code** does implementation, Editor tools, tests, debugging and documentation. **Codex** does reviews, second opinions and separate coding tasks.
 
 ## Partner
-Instructions for T-11 to T-16 are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
+T-11 and T-12 need a small update for the new direction before T-15. Instructions for T-11 to T-19 are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
 
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
@@ -25,31 +25,30 @@ Instructions for T-11 to T-16 are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
 | T-11 | Colour palette and mood board for the rundown penginapan | Open | |
 | T-12 | First dialogue for the receptionist and the first guest | Open | |
 | T-15 | Phone screen sketches for money, booking and cleaning | Open | T-11 for colours |
-| T-16 | One simple low-poly guest in Blender, tested in Unity before any more are made | Open | T-11 for colours |
+| T-16 | The hotel owner, the character the player controls, in Blender and tested in Unity | Open | T-11 for colours |
+| T-19 | The first guest in Blender | Blocked | T-16 |
 
 T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 
 ## David
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
-| T-06 | Invite the partner to the GitHub repository | Open | Partner's GitHub username |
-| T-10 | Review starting cash, room price and first upgrade in ECONOMY.md. The prototype uses them unless changed | Review | |
+| T-10 | Review the version 0.1 values in ECONOMY.md. The prototype uses them unless changed | Review | |
 | T-05 | Review these documents | Review | |
-| T-17 | Playtest the prototype and note what is confusing or boring | Blocked | T-13 running in Unity |
+| T-17 | Playtest version 0.1 and note what is confusing or boring | Blocked | T-13 running in Unity |
 | T-18 | Choose the first three guest types, together with the partner | Open | |
 
 ## Claude and technical work
 | ID | Task | Owner | Status | Waiting on |
 |---|---|---|---|---|
-| T-02 | Make the Scene Fusion workaround permanent (B-01) | Claude | Doing | |
+| T-02 | Scene Fusion workaround (B-01). Written and tested alone, on branch `scene-fusion-setup`. Not on `main` yet | Claude | Review | |
 | T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
-| T-13 | Build the playable prototype. Code is being written on a branch and has not run in Unity | Claude | Doing | |
-| T-08 | Verify C# scripting, compiling and error reading through Claude Code | Claude | Open | T-13 code |
+| T-13 | Build version 0.1 from V0_1_SPEC.md, reusing the first-person prototype where it says so | Claude | Doing | |
+| T-08 | Verify C# scripting, compiling and error reading through Claude Code | Claude | Open | |
 | T-09 | Free disk space on the Mac, add Android Build Support, and run an empty test build on a phone | Claude, David | Open | |
 
 ## Open decisions
 | Decision | Who | Notes |
 |---|---|---|
 | Live collaboration tool | David | Scene Fusion if it proves reliable with two people. Otherwise Git with one scene owner at a time |
-| Phone held sideways or upright | David | Proposed: sideways, because the player walks with a joystick |
-| Final title | David | Current title is provisional |
+| Subtitle | David | "Dari Kamar Kos Jadi Hotel Bintang Lima" for now. Claude suggests one without "Kos", to stand apart from the reference game |
