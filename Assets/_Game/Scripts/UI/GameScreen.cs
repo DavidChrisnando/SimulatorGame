@@ -58,6 +58,8 @@ namespace HotelJuragan.UI
         private RatingEffect knownEffect = RatingEffect.None;
         private bool hasWalked;
         private bool hasSkipped;
+        private string shownLabel;
+        private bool shownForTouch;
         private bool showsHint;
 
         private void Awake()
@@ -161,11 +163,10 @@ namespace HotelJuragan.UI
             }
             if (!game.HadPayingGuest) return texts.Get("goal.wait_guest");
 
+            // Once it is too late for the guest, a dirty room matters more.
             Fans fans = game.Fans;
-            if (fans.BrokenRoom > 0 && fans.TechnicianDoneAt == 0 && game.Rooms[fans.BrokenRoom - 1].State == RoomState.Occupied)
-            {
-                return texts.Get(game.IsFanLate ? "goal.fan_late" : "goal.fan", fans.BrokenRoom, GameClock.FormatTime(fans.DueAt));
-            }
+            bool needsRepair = fans.BrokenRoom > 0 && fans.TechnicianDoneAt == 0 && game.Rooms[fans.BrokenRoom - 1].State == RoomState.Occupied;
+            if (needsRepair && !game.IsFanLate) return texts.Get("goal.fan", fans.BrokenRoom, GameClock.FormatTime(fans.DueAt));
 
             ToiletProblem problem = game.Toilet.Problem;
             string toiletGoal = problem == ToiletProblem.Dirty ? "goal.toilet_dirty" : "goal.no_paper";
@@ -173,6 +174,7 @@ namespace HotelJuragan.UI
 
             Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
             if (dirty != null && !game.WillCleanerClean) return texts.Get("goal.clean", dirty.Number);
+            if (needsRepair) return texts.Get("goal.fan_late", fans.BrokenRoom);
             if (problem != ToiletProblem.None) return texts.Get(toiletGoal + "_late");
             if (game.IsStockLow) return texts.Get("goal.stock");
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
@@ -330,7 +332,12 @@ namespace HotelJuragan.UI
             actionButton.gameObject.SetActive(label != "");
             if (label != "")
             {
-                actionText.text = usesTouch ? label : "[E] " + label;
+                if (label != shownLabel || usesTouch != shownForTouch)
+                {
+                    shownLabel = label;
+                    shownForTouch = usesTouch;
+                    actionText.text = usesTouch ? label : "[E] " + label;
+                }
                 actionButton.interactable = spot.CanAct;
             }
 

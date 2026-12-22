@@ -241,6 +241,47 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void TheRepairGoesOnWhenTheGuestLeavesAndTheRoomIsCleanedAfterwards()
+        {
+            Guest guest = GuestWithBrokenFan();
+            game.StartRepair(Room1);
+            Wait(10);
+            game.GuestFinishesStay(guest);
+            Assert.IsTrue(game.IsOwnerRepairing);
+            Assert.AreEqual(RoomState.Dirty, Room1.State);
+            Wait(10.1);
+            Assert.IsTrue(game.HasWorkingFan(Room1));
+            Assert.AreEqual(RoomState.Dirty, Room1.State, "Repairing doesn't clean.");
+            Assert.AreEqual(0, game.XpOf(Worker.Owner, Skill.Cleaning));
+        }
+
+        [Test]
+        public void EverythingAtOnceIsStillFourSeparateTasks()
+        {
+            Guest guest = GuestWithBrokenFan();
+            guest.Stay.towelAskedAt = game.Clock.Minute;
+            guest.Stay.towelDueAt = game.Clock.Minute + 60;
+            Reload(save =>
+            {
+                save.toiletProblem = ToiletProblem.Dirty;
+                save.toiletStartedAt = save.minute;
+            });
+            long before = game.Wallet.Balance;
+            Assert.IsTrue(game.CallTechnician(Room1));
+            Assert.IsTrue(game.BringTowel(Room1));
+            Assert.IsTrue(game.FixToilet());
+            Assert.IsFalse(game.BringTowel(Room1));
+            Assert.IsFalse(game.FixToilet());
+            game.GuestFinishesStay(game.Guests.Single());
+            Assert.IsTrue(game.StartCleaning(Room1), "The technician isn't in the way.");
+            game.PassTime(60);
+            Assert.AreEqual(RoomState.Ready, Room1.State);
+            Assert.IsTrue(game.HasWorkingFan(Room1));
+            Assert.AreEqual(10, game.XpOf(Worker.Owner, Skill.Cleaning));
+            Assert.AreEqual(before - 25000, game.Wallet.Balance);
+        }
+
+        [Test]
         public void ABrokenFanWhereNoneIsMakesTheSaveInvalid()
         {
             SaveData save = game.ToSave();

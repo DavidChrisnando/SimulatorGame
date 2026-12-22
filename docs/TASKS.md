@@ -51,7 +51,7 @@ T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 | T-27 | The brief of 22 December, first part: cleaning as a job with a time, and skills (BRIEF_AUDIT.md). Tested in Unity at 6c326ad, except for Sari's walk | Claude | Review | David's playtest (T-17) |
 | T-28 | The brief's next part: a fan to buy, guests who ask for one, and a fan that breaks. Written, not yet run in Unity | Claude | Doing | |
 | T-24 | The joystick covers part of the PENGINAPAN sign, seen from the table. Move or shrink one of them | Claude | Open | David's playtest (T-17) |
-| T-29 | Before the phone build, remove the small memory use in every frame. Bytes standing / cleaning: OwnerInteractor 30/16, GameScreen 22/14, RoomMarker 0/8, HotelDirector 0/6, CanopySpot 23/23, FollowCamera 1/1 | Claude | Open | |
+| T-29 | Before the phone build, remove the small memory use in every frame. The simple part is written (levels, jobs, skills and the action button). Measure again, then look at the info panel at a door, which still makes its words in every frame | Claude | Open | |
 | T-09 | Free disk space on the Mac, add Android Build Support, and run an empty test build on a phone | Claude, David | Open | |
 
 ## Open decisions

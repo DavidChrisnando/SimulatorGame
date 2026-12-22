@@ -184,7 +184,7 @@ namespace HotelJuragan.Core
             demandSeed = save != null && save.demandSeed > 0 ? save.demandSeed : 1 + (int)(random() * 1000000);
             Street = save != null ? save.street : values.StreetsDiffer ? (Street)(1 + demandSeed % 3) : Street.Ordinary;
             if (save != null) Restore(save);
-            knownLevel = Level;
+            knownLevel = Level = LevelNow;
         }
 
         // Saving
@@ -701,7 +701,14 @@ namespace HotelJuragan.Core
         // Service during a stay
 
         /// <summary>The guest staying in this room, or null.</summary>
-        public Guest GuestIn(Room room) => guests.FirstOrDefault(guest => guest.State == GuestState.Staying && guest.Room == room);
+        public Guest GuestIn(Room room)
+        {
+            foreach (Guest guest in guests)
+            {
+                if (guest.State == GuestState.Staying && guest.Room == room) return guest;
+            }
+            return null;
+        }
 
         /// <summary>True from the moment the guest asks until they get a towel or leave.</summary>
         public bool IsWaitingForTowel(Guest guest)
@@ -835,7 +842,10 @@ namespace HotelJuragan.Core
         // Levels
 
         /// <summary>0 before opening, then 1 to LevelGoal.LastLevel. It never goes down, and is separate from the reviews.</summary>
-        public int Level
+        public int Level { get; private set; }
+
+        // Everything that counts for the level goes through Done, so it is only worked out there.
+        private int LevelNow
         {
             get
             {
@@ -888,7 +898,15 @@ namespace HotelJuragan.Core
         // Work that takes time, and what the workers learn from it
 
         /// <summary>The unfinished work of this kind in this room, or null.</summary>
-        public Job JobIn(Room room, JobKind kind = JobKind.CleanRoom) => jobs.Find(job => job.roomNumber == room.Number && job.kind == kind);
+        public Job JobIn(Room room, JobKind kind = JobKind.CleanRoom)
+        {
+            // The screen asks this in every frame, so it makes no new objects.
+            foreach (Job job in jobs)
+            {
+                if (job.roomNumber == room.Number && job.kind == kind) return job;
+            }
+            return null;
+        }
 
         private Job OwnerJob => jobs.Find(job => job.IsBusy(Worker.Owner));
         public bool IsOwnerWorking => OwnerJob != null;
@@ -915,12 +933,25 @@ namespace HotelJuragan.Core
         public int LastSkillLevel => values.SkillLevels.Length;
 
         /// <summary>From 1 up to LastSkillLevel.</summary>
-        public int SkillLevel(Worker worker, Skill skill) => values.SkillLevels.Count(xp => XpOf(worker, skill) >= xp);
+        public int SkillLevel(Worker worker, Skill skill)
+        {
+            int xp = XpOf(worker, skill);
+            int level = 0;
+            while (level < values.SkillLevels.Length && xp >= values.SkillLevels[level]) level++;
+            return level;
+        }
 
         /// <summary>The experience at which this level starts.</summary>
         public int XpForLevel(int level) => values.SkillLevels[level - 1];
 
-        private JobTime TimeOf(JobKind kind) => values.Jobs.First(job => job.kind == kind);
+        private JobTime TimeOf(JobKind kind)
+        {
+            foreach (JobTime time in values.Jobs)
+            {
+                if (time.kind == kind) return time;
+            }
+            throw new InvalidOperationException("The table of jobs has no row for " + kind);
+        }
 
         /// <summary>How long a whole job of this kind takes at a level, in real seconds at normal speed.</summary>
         public int SecondsAtLevel(JobKind kind, int level)
@@ -1470,6 +1501,7 @@ namespace HotelJuragan.Core
 
         private bool Done()
         {
+            Level = LevelNow;
             Changed?.Invoke();
             int level = Level;
             if (level > knownLevel)

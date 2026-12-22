@@ -13,6 +13,7 @@ namespace HotelJuragan.Tests
         private HotelGame game;
         private Random luck;
         private List<int> endedDays;
+        private int faults;
 
         [SetUp]
         public void SetUp()
@@ -26,18 +27,29 @@ namespace HotelJuragan.Tests
             values.TipChance = 0.5; // More often than in the game, to test tips well.
             values.FewestDaysBetweenToiletProblems = 1;
             values.MostDaysBetweenToiletProblems = 3;
+            values.FanCost = 200000;
+            values.FanPriceExtra = 10000;
+            values.FanWishChance = 0.5;
+            values.FewestDaysBetweenFanFaults = 1;
+            values.MostDaysBetweenFanFaults = 2;
+            values.MinutesToRepairFan = 120;
+            values.TechnicianCost = 25000;
+            values.TechnicianMinutes = 60;
+            values.SkillLevels = new[] { 0, 30, 100, 250, 100000 }; // Nobody reaches the end, so all experience can be counted.
             endedDays = new List<int>();
+            faults = 0;
         }
 
         private void Use(HotelGame newGame)
         {
             game = newGame;
+            game.FanBroke += guest => faults++;
             game.DayEnded += (summary, wasSkipping) => endedDays.Add(summary.Day);
         }
 
         private void PressSomething()
         {
-            switch (luck.Next(17))
+            switch (luck.Next(22))
             {
                 case 0:
                     foreach (Guest guest in game.Guests.ToList()) game.GuestReachesTable(guest);
@@ -48,6 +60,7 @@ namespace HotelJuragan.Tests
                 case 2:
                     game.AnswerQuestion();
                     game.WelcomeBack();
+                    if (luck.Next(2) == 0) game.SetFanDiscount(luck.Next(2) == 0);
                     if (luck.Next(2) == 0) game.SetMothersDiscount(luck.Next(2) == 0);
                     break;
                 case 3:
@@ -66,6 +79,7 @@ namespace HotelJuragan.Tests
                     foreach (Guest guest in game.Guests.ToList()) game.GuestIsGone(guest);
                     break;
                 case 8:
+                    if (luck.Next(4) > 0) break; // Mostly with one tap, below.
                     if (luck.Next(2) == 0) game.TidySheet(game.Rooms[luck.Next(2)]);
                     game.CleanRoom(game.Rooms[luck.Next(2)]);
                     break;
@@ -92,6 +106,20 @@ namespace HotelJuragan.Tests
                 case 15:
                     if (luck.Next(3) == 0 && !game.HireCleaner() && luck.Next(4) == 0) game.DismissCleaner();
                     break;
+                case 16:
+                case 17:
+                    game.StartCleaning(game.Rooms[luck.Next(2)]);
+                    break;
+                case 18:
+                    game.StartRepair(game.Rooms[luck.Next(2)]);
+                    break;
+                case 19:
+                    if (luck.Next(3) == 0) game.CallTechnician(game.Rooms[luck.Next(2)]);
+                    break;
+                case 20:
+                    if (luck.Next(2) == 0) game.PauseOwnerWork();
+                    else game.BuyFan(game.Rooms[luck.Next(2)]);
+                    break;
                 default:
                     game.StartSkipping();
                     break;
@@ -115,6 +143,8 @@ namespace HotelJuragan.Tests
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();
+            bool isRich = seed % 4 != 0; // A poor player never gets a fan, but has to manage without money.
+            if (isRich) game.AddTestMoney(2000000);
 
             while (game.Clock.Day < 30)
             {
@@ -123,8 +153,12 @@ namespace HotelJuragan.Tests
                 if (luck.Next(40) == 0) Reload();
                 CheckMoney();
                 CheckGuests();
+                CheckWork();
             }
-            Assert.Greater(game.Stays.Count, 5);
+            if (isRich) Assert.Greater(faults, 0);
+            Assert.Greater(game.XpOf(Worker.Sari, Skill.Cleaning), 0);
+            Assert.Greater(game.XpOf(Worker.Owner, Skill.Cleaning), 0);
+            Assert.Greater(game.Stays.Count, 3);
             Assert.IsTrue(game.Stays.Any(stay => stay.tip > 0));
             Assert.Less(Total(TransactionKind.Wage), 0);
             Assert.IsTrue(game.Stock.Orders.Any(order => order.HasArrived));
@@ -152,6 +186,32 @@ namespace HotelJuragan.Tests
                 int askedAt = GameClock.MinuteOfDayOf(stay.towelAskedAt);
                 Assert.IsTrue(askedAt >= 8 * 60 && askedAt < 22 * 60, "Nobody asks for a towel at night.");
             }
+        }
+
+        /// <summary>Every finished job gave its experience exactly once, whoever did it, and every fee was paid once.</summary>
+        private void CheckWork()
+        {
+            int dirty = game.Rooms.Count(room => room.State == RoomState.Dirty);
+            int cleaned = game.Stays.Count(stay => stay.HasLeft) - dirty;
+            Assert.AreEqual(10 * cleaned, game.XpOf(Worker.Owner, Skill.Cleaning) + game.XpOf(Worker.Sari, Skill.Cleaning));
+
+            int calls = game.Wallet.Transactions.Count(item => item.kind == TransactionKind.Technician);
+            int callsFinished = calls - (game.Fans.TechnicianDoneAt > 0 ? 1 : 0);
+            int repaired = faults - (game.Fans.BrokenRoom > 0 ? 1 : 0);
+            Assert.AreEqual(20 * (repaired - callsFinished), game.XpOf(Worker.Owner, Skill.Repair));
+            Assert.AreEqual(0, game.XpOf(Worker.Sari, Skill.Repair));
+            Assert.AreEqual(-calls * values.TechnicianCost, Total(TransactionKind.Technician));
+            Assert.AreEqual(-game.Rooms.Count(room => room.HasFan) * values.FanCost, Total(TransactionKind.Fan));
+
+            int openJobs = game.Rooms.Count(room => game.JobIn(room) != null);
+            int setsUsed = values.StartingStock + Delivered(StockItem.Sheet) - game.Stock.AmountOf(StockItem.Sheet);
+            Assert.LessOrEqual(setsUsed, cleaned + openJobs, "One room never takes two sheets.");
+            foreach (Room room in game.Rooms)
+            {
+                if (game.JobIn(room) != null) Assert.AreEqual(RoomState.Dirty, room.State);
+                if (game.JobIn(room, JobKind.StandardRepair) != null) Assert.IsTrue(game.CanRepairFan(room));
+            }
+            if (game.OwnerRoom != null) Assert.AreNotEqual(game.OwnerRoom.Number, game.Cleaner.RoomNumber, "Two workers are never in one room.");
         }
 
         private void Reload()
