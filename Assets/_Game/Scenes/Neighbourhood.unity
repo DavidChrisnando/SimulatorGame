@@ -4381,7 +4381,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 44
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -36335,7 +36335,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 44
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -51807,11 +51807,11 @@ RectTransform:
   - {fileID: 1871055236}
   m_Father: {fileID: 232751443}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -20}
-  m_SizeDelta: {x: 930, y: 104}
-  m_Pivot: {x: 0.5, y: 1}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 20, y: -306}
+  m_SizeDelta: {x: 460, y: 154}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &1672800755
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51825,7 +51825,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Goal strip
-  fingerprint: '500 1000 500 1000 500 1000 0 -20000 930000 104000 '
+  fingerprint: '0 1000 0 1000 0 1000 20000 -306000 460000 154000 '
 --- !u!114 &1672800756
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57945,11 +57945,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1672800754}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 910, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 12, y: -8}
+  m_SizeDelta: {x: 436, y: 140}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &1871055237
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57963,7 +57963,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Goal words
-  fingerprint: 500 500 500 500 500 500 0 0 910000 100000 |40|FFFFFFFF
+  fingerprint: 0 1000 0 1000 0 1000 12000 -8000 436000 140000 |40|FFFFFFFF
 --- !u!114 &1871055238
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58006,7 +58006,7 @@ MonoBehaviour:
     m_BestFit: 0
     m_MinSize: 10
     m_MaxSize: 40
-    m_Alignment: 4
+    m_Alignment: 0
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
