@@ -2,17 +2,17 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 22 December 2026, 10:28 PM Melbourne, by Claude
+**Updated:** 22 December 2026, 11:02 PM Melbourne, by Claude
 
 ## Autonomous session
 David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Melbourne time. Don't restart the count. At the deadline, stop new work and write one report. No merges, purchases, Unity changes or publishing.
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
-- **c99556a is the stable version to return to.** In Unity on David's Mac all 153 automatic tests pass, and so do the hand checks. It has everything up to level 4, Sari the cleaner, and guests who come back and remember their last stay.
+- **8e0c3de is the stable version to return to.** In Unity on David's Mac all 161 automatic tests pass, and so do the hand checks. It has everything up to level 4, Sari the cleaner, guests who come back and remember their last stay, and an arrow at the edge of the screen that points to a waiting guest. The earlier safe version is c99556a, without that arrow.
 - **Not seen in it:** whether guests come back as often as the 35% setting says (7 of 16 in normal play, too few to tell), the touch hint at 20:9, Pak RT's hints for the other two streets in their newest form, and how the OK sign's jump at the gate feels in motion.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
-- **Newest:** an arrow at the edge of the screen (T-23). It passed at 1e7e5f2 with all 161 automatic tests, by hand at 16:9. Its shape was changed after that, because the front was hard to see. The new shape hasn't run in Unity yet.
+- **Limits of the arrow's test:** 20:9, the panels and a new game facing south were checked with its old shape, and the camera was turned in 12 steps. In one direction it overlaps the OK sign of a room but stays readable.
 - **Measured pace,** two games, always using Lewati: Kamar 2 was finished after 17.7 minutes (day 17) and about 22.5 (day 21). Details in ECONOMY.md. No price changes before David has played.
 - **Sari costs a fast player about 7% of the income** and brings no extra guests (ECONOMY.md). The wage stays until David has played.
 - **Cash or wallet payment is left out on purpose.** With free instant transfers and one number, "Bisa dipakai", it only adds a tap. It becomes a real choice when a wallet has a cost or a benefit, such as a fee, a delay or guests who only pay by QR. The direction document unlocks it at level 3, together with a bank account and deposits.

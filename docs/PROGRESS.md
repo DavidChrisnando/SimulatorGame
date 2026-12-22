@@ -36,4 +36,5 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | Level 4 and Sari the cleaner | 0a72b7d, scene f7b0e27 |
 | Guests who come back and remember their last stay, and a mother who needs Kamar 1. Tried on edited saves where every guest came back. In normal play 7 of 16 guests had stayed before, too few to check the 35% setting | 71d4873 |
 | Simulated touch in the Editor: joystick, camera, pinch zoom, phone, pause menu, Main Baru, Seprai Rapi, breakfast orders, refilling paper and delivering a towel | 71d4873 and c99556a |
+| An arrow at the edge of the screen while a waiting guest or a new player's goal is out of view | 1e7e5f2, final shape at 8e0c3de |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |
