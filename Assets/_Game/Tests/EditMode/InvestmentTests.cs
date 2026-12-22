@@ -292,6 +292,36 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(1, satDown);
         }
 
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void NobodyWaitsOnTheBenchAtNight(int seed)
+        {
+            values.VisitorsOnWeekday = values.VisitorsAtWeekend = 4;
+            HotelGame game = OpenHotel(seed);
+            PlayUntilDay(game, 6);
+            Assert.IsTrue(game.BuyCanopy());
+            while (game.Clock.Day < 20)
+            {
+                game.PassTime(1);
+                foreach (Guest guest in game.Guests.ToList()) game.GuestIsGone(guest);
+                int minute = game.Clock.MinuteOfDay;
+                if (minute >= 21 * 60 || minute < 10 * 60) Assert.IsFalse(game.IsSomeoneOnBench, GameClock.FormatTime(minute));
+            }
+            Assert.IsTrue(game.Missed.Any(guest => guest.reason == MissedReason.NotClean));
+        }
+
+        [Test]
+        public void BuildingStopsTheFastTime()
+        {
+            HotelGame game = OpenHotel(4);
+            PlayUntilDay(game, 6);
+            game.AddTestMoney(1000000);
+            while (!game.StartSkipping()) game.PassTime(1);
+            Assert.IsTrue(game.StartBuilding(game.Rooms[1]));
+            Assert.IsFalse(game.IsSkipping);
+        }
+
         [Test]
         public void AGuestLeavesWhenTheWaitIsTooLong()
         {

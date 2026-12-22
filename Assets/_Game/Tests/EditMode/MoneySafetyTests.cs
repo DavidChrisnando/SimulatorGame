@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace HotelJuragan.Tests
 {
-    /// <summary>Plays carelessly for weeks, pressing everything twice and reloading at random, and checks the money after every step.</summary>
+    /// <summary>Plays carelessly for weeks, pressing everything twice and reloading at random, and checks the money and the guests after every step.</summary>
     public sealed class MoneySafetyTests
     {
         private EconomyValues values;
@@ -36,7 +36,7 @@ namespace HotelJuragan.Tests
 
         private void PressSomething()
         {
-            switch (luck.Next(14))
+            switch (luck.Next(16))
             {
                 case 0:
                     foreach (Guest guest in game.Guests.ToList()) game.GuestReachesTable(guest);
@@ -63,6 +63,7 @@ namespace HotelJuragan.Tests
                     foreach (Guest guest in game.Guests.ToList()) game.GuestIsGone(guest);
                     break;
                 case 8:
+                    if (luck.Next(2) == 0) game.TidySheet(game.Rooms[luck.Next(2)]);
                     game.CleanRoom(game.Rooms[luck.Next(2)]);
                     break;
                 case 9:
@@ -74,10 +75,16 @@ namespace HotelJuragan.Tests
                     else game.BuyBreakfastDisplay();
                     break;
                 case 11:
-                    if (game.StartBuilding(game.Rooms[1])) game.FinishBuilding(game.Rooms[1]);
+                    if (!game.FinishBuilding(game.Rooms[1])) game.StartBuilding(game.Rooms[1]);
                     break;
                 case 12:
                     if (luck.Next(4) == 0) game.OrderSupplies((StockItem)luck.Next(3), luck.Next(2));
+                    break;
+                case 13:
+                    game.ServeOrders(luck.Next(2) == 0);
+                    break;
+                case 14:
+                    if (luck.Next(5) == 0) game.BuyCanopy();
                     break;
                 default:
                     game.StartSkipping();
@@ -89,6 +96,10 @@ namespace HotelJuragan.Tests
         [TestCase(2)]
         [TestCase(3)]
         [TestCase(4)]
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(7)]
+        [TestCase(8)]
         public void NothingIsEverPaidTwice(int seed)
         {
             luck = new Random(seed);
@@ -105,11 +116,35 @@ namespace HotelJuragan.Tests
                 if (luck.Next(3) == 0) game.PassTime(luck.Next(30));
                 if (luck.Next(40) == 0) Reload();
                 CheckMoney();
+                CheckGuests();
             }
             Assert.Greater(game.Stays.Count, 5);
             Assert.IsTrue(game.Stays.Any(stay => stay.tip > 0));
             Assert.IsTrue(game.Stock.Orders.Any(order => order.HasArrived));
             CollectionAssert.AreEqual(Enumerable.Range(1, 29), endedDays, "Every day ends exactly once.");
+        }
+
+        /// <summary>Nobody gets stuck, however carelessly the hotel is run.</summary>
+        private void CheckGuests()
+        {
+            Assert.LessOrEqual(game.Guests.Count(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable), 1);
+            foreach (Room room in game.Rooms)
+            {
+                var inside = game.Guests.Where(guest => guest.Room == room && guest.State != GuestState.Leaving).ToList();
+                bool isTaken = room.State == RoomState.Reserved || room.State == RoomState.Occupied;
+                Assert.AreEqual(isTaken ? 1 : 0, inside.Count, room.State + " room " + room.Number);
+                if (isTaken) Assert.AreEqual(room.State == RoomState.Occupied, inside[0].State == GuestState.Staying);
+            }
+            Assert.AreEqual(game.Stays.Count(stay => !stay.HasLeft),
+                game.Guests.Count(guest => guest.State == GuestState.WalkingToRoom || guest.State == GuestState.Staying));
+            foreach (Stay stay in game.Stays)
+            {
+                Assert.LessOrEqual(stay.checkOutAt - stay.paidAt, 28 * 60, "One payment is for one night.");
+                Assert.Greater(stay.checkOutAt, stay.paidAt);
+                if (stay.towelAskedAt == 0) continue;
+                int askedAt = GameClock.MinuteOfDayOf(stay.towelAskedAt);
+                Assert.IsTrue(askedAt >= 8 * 60 && askedAt < 22 * 60, "Nobody asks for a towel at night.");
+            }
         }
 
         private void Reload()

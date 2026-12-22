@@ -21,6 +21,7 @@ namespace HotelJuragan.Core
         private const int LastArrival = 21 * 60;
         private const int FirstCheckOut = 7 * 60;
         private const int LastCheckOut = 10 * 60;
+        private const int NightEnds = 6 * 60;
 
         // Guests ask for a towel this many minutes after paying, and never at night.
         private const int EarliestTowel = 30;
@@ -366,6 +367,7 @@ namespace HotelJuragan.Core
             if (plannedDay != Clock.Day)
             {
                 plannedDay = Clock.Day;
+                benchUntil = -1; // Yesterday's visitors have gone home.
                 visitors = Demand.PlanVisitors(Clock.Day, RatingEffect, values, demandSeed, Street);
                 // Someone whose time has already passed today never came.
                 visitors.RemoveAll(minute => minute <= Clock.Minute);
@@ -400,7 +402,9 @@ namespace HotelJuragan.Core
         /// <summary>With the canopy, one guest at a time waits for a dirty room instead of leaving straight away.</summary>
         private bool WaitsOnBench()
         {
-            bool canWait = HasCanopy && rooms.Any(room => room.State == RoomState.Dirty);
+            // Nobody waits into the night. The last look comes just before the reception closes.
+            long lastLook = GameClock.StartOfDay(Clock.Day) + LastArrival - MinutesBetweenLooks;
+            bool canWait = HasCanopy && Clock.Minute < lastLook && rooms.Any(room => room.State == RoomState.Dirty);
             if (canWait && !IsSomeoneOnBench)
             {
                 benchUntil = Clock.Minute + values.MinutesOnBench;
@@ -431,7 +435,9 @@ namespace HotelJuragan.Core
         private long ChooseCheckOut(bool isFirstGuest)
         {
             if (isFirstGuest) return Clock.Minute + values.FirstStayMinutes;
-            return GameClock.StartOfDay(Clock.Day + 1) + FirstCheckOut + (long)(random() * (LastCheckOut - FirstCheckOut));
+            // Someone who had to wait at the table until after midnight still pays for one night only.
+            int leavingDay = Clock.MinuteOfDay < NightEnds ? Clock.Day : Clock.Day + 1;
+            return GameClock.StartOfDay(leavingDay) + FirstCheckOut + (long)(random() * (LastCheckOut - FirstCheckOut));
         }
 
         /// <summary>Only for testing in the Editor.</summary>
@@ -480,6 +486,7 @@ namespace HotelJuragan.Core
             if (!IsForSale(room) || !Wallet.TrySpend(BuildCost(room), TransactionKind.BuildRoom, room.Number)) return false;
             room.StagesPaid++;
             room.State = RoomState.Building;
+            IsSkipping = false; // Otherwise hours would pass while the workers are busy.
             return Done();
         }
 
@@ -913,7 +920,8 @@ namespace HotelJuragan.Core
         {
             if (random() >= values.TowelChance) return;
             long askAt = Clock.Minute + EarliestTowel + (long)(random() * (LatestTowel - EarliestTowel));
-            if (askAt >= GameClock.StartOfDay(Clock.Day) + LastTowelRequest) return;
+            long today = GameClock.StartOfDay(Clock.Day);
+            if (askAt < today + FirstArrival || askAt >= today + LastTowelRequest) return;
             stay.towelAskedAt = askAt;
             stay.towelDueAt = askAt + values.MinutesToBringTowel;
         }
