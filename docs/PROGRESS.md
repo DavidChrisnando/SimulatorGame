@@ -39,5 +39,5 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | An arrow at the edge of the screen while a waiting guest or a new player's goal is out of view | 1e7e5f2, final shape at 8e0c3de |
 | Cleaning with one tap as a job that takes time, skills (Keahlian) on the phone, and work shared between the owner and Sari | 6c326ad |
 | Sari walks to a room before she cleans it | 540d344, scene 5df5c43 |
-| A fan to buy, guests who ask for one, a fan that breaks, repairing it or calling a technician | 5bc57fc, scene 5df5c43 |
+| A fan to buy, guests who ask for one, a fan that breaks, repairing it or calling a technician | 5bc57fc, scene 5df5c43, final texts at c0cce9a |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |

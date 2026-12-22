@@ -9,7 +9,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** 5df5c43 is the stable one. All 191 automatic tests passed there in Unity. 8e0c3de is the last version from before your new brief.
+**Version:** c0cce9a is the stable one. All 193 automatic tests passed there in Unity. 8e0c3de is the last version from before your new brief.
 
 ## The three-minute route
 1. Follow the arrow to Pak RT and buy the plot.

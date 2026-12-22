@@ -47,10 +47,10 @@ T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 |---|---|---|---|---|
 | T-02 | Scene Fusion workaround (B-01). Written and tested alone, on branch `scene-fusion-setup`. Not on `main` yet | Claude | Review | |
 | T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
-| T-13 | Version 0.1 and the first part of 0.2, on pull request 1. Everything up to 5df5c43 is tested in Unity | Claude | Review | David's playtest (T-17) |
+| T-13 | Version 0.1 and the first part of 0.2, on pull request 1. Everything up to c0cce9a is tested in Unity | Claude | Review | David's playtest (T-17) |
 | T-28 | The brief's next parts: AC and its fault, laundry, priorities for Sari (BRIEF_AUDIT.md). One at a time, and in the order David chooses | Claude | Open | David's playtest (T-17) |
 | T-24 | The joystick covers part of the PENGINAPAN sign, seen from the table. Move or shrink one of them | Claude | Open | David's playtest (T-17) |
-| T-29 | Before the phone build, remove the small memory use in every frame. The simple part is written (levels, jobs, skills and the action button). Measure again, then look at the info panel at a door, which still makes its words in every frame | Claude | Open | |
+| T-29 | Before the phone build, make fewer small objects in every frame. Allocations for each Update call, measured in the Editor at c0cce9a: GameScreen 9 standing and 3 cleaning (it was 22 and 14), FollowCamera 1, the others 0. What is left is mostly the info panel at a door | Claude | Open | |
 | T-09 | Free disk space on the Mac, add Android Build Support, and run an empty test build on a phone | Claude, David | Open | |
 
 ## Open decisions
