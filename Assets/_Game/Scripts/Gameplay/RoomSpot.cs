@@ -26,6 +26,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>The room, while its bed can be made with the mini-game. Otherwise null.</summary>
         public Room RoomToTidy => Game.CanTidySheet(Room) ? Room : null;
 
+        /// <summary>The room, while its fan or AC can be repaired with the mini-game. Otherwise null.</summary>
+        public Room RoomToRepair => NeedsRepair ? Room : null;
+
         public override string ActionLabel
         {
             get

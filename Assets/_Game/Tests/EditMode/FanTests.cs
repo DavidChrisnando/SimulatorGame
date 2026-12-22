@@ -161,6 +161,21 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void ConnectingTheWiresRepairsItAtOnceWithTheSameResult()
+        {
+            GuestWithBrokenFan();
+            long before = game.Wallet.Balance;
+            game.StartRepair(Room1);
+            Wait(5);
+            Assert.IsTrue(game.RepairNow(Room1));
+            Assert.IsFalse(game.RepairNow(Room1));
+            Assert.IsTrue(game.HasWorkingFan(Room1));
+            Assert.IsFalse(game.IsOwnerWorking);
+            Assert.AreEqual(before, game.Wallet.Balance);
+            Assert.Greater(game.XpOf(Worker.Owner, Skill.Repair), 0);
+        }
+
+        [Test]
         public void HalfARepairIsStillThereAfterLoading()
         {
             GuestWithBrokenFan();

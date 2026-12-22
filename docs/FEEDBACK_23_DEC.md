@@ -12,7 +12,7 @@ It comes before the rest of the brief in BRIEF_AUDIT.md. The numbers live in ECO
 | Stock with numbers, storage, laundry, suppliers | A shelf, a basket and a washing machine between the two rooms, with the numbers next to them. After every guest the sheet gets dirty and is washed. Ingredients and drinks come from the wholesaler and earn more. Bu Sri explains it after the second guest, and the arrow points to the first laundry | Written |
 | A phone that looks real, bank or e-wallet later | An upright phone with a clock, signal, battery and nine app pictures. An open app turns the phone sideways, because upright its lines would be too narrow to read. From level 3 there is a bank account with interest. An e-wallet waits until it can be a real choice, see ECONOMY.md. The hotel's name can be changed in the phone | Written |
 | Rewarded ads | Simulated only: 50% more profit from the wrap-up, and finishing deliveries and laundry from the phone. A real ad service, its account and its costs need David's yes | Written |
-| More small games like the bed sheets | | Next |
+| More small games like the bed sheets | Pilah Cucian: sort white and coloured laundry to start the machine at once. Sambung Kabel: put three wires on their colours to repair a fan or AC at once. Both are optional, give the same experience as the normal way, and can be skipped at the last skill level | Written |
 
 ## Removed on purpose
 - The instalments, the milestones and Pak RT's pots for them. The pots of jasmine now come with the number of guests.

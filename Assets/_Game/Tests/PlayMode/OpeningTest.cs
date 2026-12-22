@@ -982,8 +982,8 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(owner.ControlsEnabled);
         }
 
-        [UnityTest]
-        public IEnumerator DirtySheetsAreWashedAtTheMachine()
+        /// <summary>One room, three dirty sheets and one clean sheet. The owner stands at the machine.</summary>
+        private IEnumerator StandAtTheLaundry()
         {
             yield return Load();
             game.BuyPlot();
@@ -1001,13 +1001,39 @@ namespace HotelJuragan.Tests
             yield return TestScene.LoadAgain();
             FindParts();
             UnityEngine.Object.FindFirstObjectByType<TitleScreen>().PressUpper();
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-2f, 0f, 9.3f));
+        }
+
+        [UnityTest]
+        public IEnumerator SortingTheLaundryStartsTheMachine()
+        {
+            yield return StandAtTheLaundry();
+            var laundry = UnityEngine.Object.FindFirstObjectByType<LaundryGame>();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Laundry button"));
+            laundry.Open();
+            Assert.IsTrue(laundry.IsOpen);
+            for (int piece = 0; piece < 4; piece++)
+            {
+                Assert.IsFalse(game.Laundry.IsRunning);
+                laundry.TapPiece(piece);
+                laundry.TapPlace(1 - laundry.PlaceFor(piece)); // The wrong basket changes nothing.
+                ClickMiddleOf("Laundry place " + (laundry.PlaceFor(piece) + 1));
+            }
+            Assert.AreEqual(3, game.Laundry.InMachine);
+            yield return WaitFor(() => !laundry.IsOpen, 3f, "the baskets to close");
+            Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
+        public IEnumerator DirtySheetsAreWashedAtTheMachine()
+        {
+            yield return StandAtTheLaundry();
             Assert.IsNotNull(GameObject.Find("Storage"));
             Assert.IsNotNull(GameObject.Find("Dirty sheet 3"));
             Assert.IsNull(GameObject.Find("Dirty sheet 4"));
             Assert.IsNull(GameObject.Find("Clean sheet 2"));
-
-            yield return WalkTo(new Vector3(0f, 0f, 3f));
-            yield return WalkTo(new Vector3(-2f, 0f, 9.3f));
             yield return Press();
             Assert.IsTrue(game.IsOwnerWashing);
             yield return WaitFor(() => game.Laundry.IsRunning, 10f, "the machine to be loaded");

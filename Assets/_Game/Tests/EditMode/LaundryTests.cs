@@ -65,6 +65,20 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void SortingTheLaundryLoadsTheMachineAtOnceWithTheSameResult()
+        {
+            Reload(save => save.dirtySheets = 3);
+            int soap = Soap;
+            game.StartWashing();
+            Assert.IsTrue(game.LoadMachineNow(), "It also finishes a load that was started normally.");
+            Assert.IsFalse(game.LoadMachineNow());
+            Assert.AreEqual(3, game.Laundry.InMachine);
+            Assert.AreEqual(soap - 1, Soap);
+            Assert.AreEqual(10, game.XpOf(Worker.Owner, Skill.Laundry));
+            Assert.IsFalse(game.IsOwnerWorking);
+        }
+
+        [Test]
         public void TheOwnerLoadsTheMachineAndThenItRunsByItself()
         {
             int washed = 0;

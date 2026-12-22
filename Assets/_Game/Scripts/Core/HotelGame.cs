@@ -916,6 +916,19 @@ namespace HotelJuragan.Core
             return Done();
         }
 
+        /// <summary>At the last level the player may skip the wires.</summary>
+        public bool CanRepairQuickly => SkillLevel(Worker.Owner, Skill.Repair) >= LastSkillLevel;
+
+        /// <summary>Repairs it with the mini-game. The result is the same as the normal repair.</summary>
+        public bool RepairNow(Room room)
+        {
+            if (!CanRepairFan(room)) return false;
+            Job job = TakeOver(room, Worker.Owner, room.RepairKind);
+            job.Work(1, 0);
+            FinishRepair(job);
+            return true;
+        }
+
         public bool CanCallTechnician(Room room) => CanRepairFan(room) && Wallet.Balance >= TechnicianCost(room);
 
         /// <summary>Costs money instead of time, and teaches nobody anything. The fee is paid once.</summary>

@@ -177,6 +177,16 @@ namespace HotelJuragan.UI
             owner.SetBlocked(this, false);
         }
 
+        /// <summary>Puts the numbers in a random order.</summary>
+        protected static void Shuffle(int[] numbers)
+        {
+            for (int i = numbers.Length - 1; i > 0; i--)
+            {
+                int other = Random.Range(0, i + 1);
+                (numbers[i], numbers[other]) = (numbers[other], numbers[i]);
+            }
+        }
+
         protected static void SetWords(Component holder, string words) => holder.GetComponentInChildren<Text>(true).text = words;
     }
 }

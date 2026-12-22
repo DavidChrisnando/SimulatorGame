@@ -86,6 +86,8 @@ namespace HotelJuragan.EditorTools
 
             BuildTidySheet(b, SceneBuilder.Need<TidySheetScreen>(canvas), Of(safe), director, owner);
             BuildBreakfastOrders(b, SceneBuilder.Need<BreakfastOrderScreen>(canvas), Of(safe), director, owner);
+            BuildWordGame(b, SceneBuilder.Need<LaundryGame>(canvas), "Laundry", 2, 4, Of(safe), director, owner);
+            BuildWordGame(b, SceneBuilder.Need<WireGame>(canvas), "Wire", 3, 3, Of(safe), director, owner);
             BuildRecap(b, SceneBuilder.Need<DayRecap>(canvas), Of(safe), director, owner);
 
             // Created after everything that can offer an ad, so it covers all of it.
@@ -155,7 +157,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(edgeArrow, "keepClear", new[]
             {
                 "Money strip", "Goal strip", "Room count strip", "Pause button", "North button", "Skip button", "Joystick", "Speech strip",
-                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button"
+                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button"
             }.Select(b.Find).Where(item => item != null).Select(item => (Object)item.transform).ToArray());
 
             var titleScreen = SceneBuilder.Need<TitleScreen>(canvas);
@@ -383,7 +385,7 @@ namespace HotelJuragan.EditorTools
                 corners[i] = Of(corner);
             }
 
-            ConnectMatch(b, tidy, director, owner, open, panel, title, hint, corners, places);
+            ConnectMatch(b, tidy, "Sheet", director, owner, open, panel, title, hint, corners, places);
             b.Connect(tidy, "sheet", sheet != null ? sheet.GetComponent<SheetShape>() : null);
         }
 
@@ -415,15 +417,49 @@ namespace HotelJuragan.EditorTools
                 b.SetNumber(handle, "number", i);
                 pieces[i] = Of(piece);
             }
-            ConnectMatch(b, screen, director, owner, open, panel, title, hint, pieces, trays);
+            ConnectMatch(b, screen, "Order", director, owner, open, panel, title, hint, pieces, trays);
             b.Connect(screen, "orderWords", words);
         }
 
+        /// <summary>A mini-game with a row of places above and a row of pieces with words below.</summary>
+        private static void BuildWordGame(SceneBuilder b, MatchScreen screen, string id, int placeCount, int pieceCount,
+            Transform safe, HotelDirector director, OwnerController owner)
+        {
+            const float width = 1160f;
+            Button open = MakeButton(b, id + " button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(360f, ButtonHeight), Dark);
+            GameObject panel = Rect(b, id + " game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
+            Transform inside = Of(panel);
+            Text title = Label(b, id + " title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
+            Text hint = Label(b, id + " hint", inside, Top, new Vector2(0f, -85f), new Vector2(1140f, 100f), WordSize, TextAnchor.MiddleCenter);
+
+            var places = new Object[placeCount];
+            for (int i = 0; i < placeCount; i++)
+            {
+                float step = width / placeCount;
+                Button place = MakeButton(b, $"{id} place {i + 1}", inside, Centre, new Vector2((i - (placeCount - 1) * 0.5f) * step, 80f), new Vector2(Mathf.Min(500f, step - 40f), 240f), Light);
+                Text words = place != null ? place.GetComponentInChildren<Text>(true) : null;
+                if (words != null) words.alignment = TextAnchor.UpperCenter; // The pieces cover the middle.
+                places[i] = place;
+            }
+            var pieces = new Object[pieceCount];
+            for (int i = 0; i < pieceCount; i++)
+            {
+                string name = $"{id} piece {i + 1}";
+                var start = new Vector2((i - (pieceCount - 1) * 0.5f) * width / pieceCount, -190f);
+                GameObject piece = Rect(b, name, inside, Centre, start, new Vector2(230f, ButtonHeight), () => CreateImage(Green));
+                Stretch(b, name + " words", Of(piece), () => CreateShadowedText(TextAnchor.MiddleCenter), item => StyleText(item, "", WordSize, Color.white));
+                var handle = SceneBuilder.Need<MatchPiece>(piece);
+                b.Connect(handle, "screen", screen);
+                b.SetNumber(handle, "number", i);
+                pieces[i] = Of(piece);
+            }
+            ConnectMatch(b, screen, id, director, owner, open, panel, title, hint, pieces, places);
+        }
+
         /// <summary>What every mini-game needs, with the two buttons at the bottom of its panel.</summary>
-        private static void ConnectMatch(SceneBuilder b, MatchScreen screen, HotelDirector director, OwnerController owner, Button open,
+        private static void ConnectMatch(SceneBuilder b, MatchScreen screen, string id, HotelDirector director, OwnerController owner, Button open,
             GameObject panel, Text title, Text hint, Object[] pieces, Object[] places)
         {
-            string id = screen is TidySheetScreen ? "Sheet" : "Order";
             b.Connect(screen, "director", director);
             b.Connect(screen, "owner", owner);
             b.Connect(screen, "interactor", owner != null ? owner.GetComponent<OwnerInteractor>() : null);

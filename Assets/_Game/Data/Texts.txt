@@ -181,6 +181,23 @@ order.drink.3 = Susu
 order.drink.4 = Jahe hangat
 
 # Both mini-games
+laundry.open = Pilah Cucian
+laundry.title = Pilah Cucian
+laundry.hint = Pisahkan yang putih dan yang berwarna.\nBisa juga ketuk cuciannya, lalu ketuk keranjangnya.
+laundry.done = Beres! Mesin cuci langsung jalan.
+laundry.basket.1 = Putih
+laundry.basket.2 = Berwarna
+laundry.item.1 = Seprai
+laundry.item.2 = Handuk
+laundry.item.3 = Selimut
+laundry.item.4 = Taplak
+wire.open = Sambung Kabel
+wire.title = {0} Kamar {1}
+wire.hint = Sambungkan kabel ke warna yang sama.\nBisa juga ketuk kabelnya, lalu ketuk pasangannya.
+wire.done = Tersambung! {0} nyala lagi.
+wire.colour.1 = Merah
+wire.colour.2 = Kuning
+wire.colour.3 = Biru
 game.normal = Kerjakan Biasa
 game.quick = Selesaikan Cepat
 

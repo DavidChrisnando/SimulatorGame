@@ -97,9 +97,28 @@ namespace HotelJuragan.Core
         public bool StartWashing()
         {
             if (!CanWash || IsOwnerWashing) return false;
+            TakeWashingJob();
+            return Done();
+        }
+
+        /// <summary>At the last level the player may skip the sorting.</summary>
+        public bool CanSortQuickly => SkillLevel(Worker.Owner, Skill.Laundry) >= LastSkillLevel;
+
+        /// <summary>Loads the machine with the mini-game. The result is the same as loading it normally.</summary>
+        public bool LoadMachineNow()
+        {
+            if (!CanWash) return false;
+            Job job = TakeWashingJob();
+            job.Work(1, 0);
+            FinishWashing(job);
+            return true;
+        }
+
+        private Job TakeWashingJob()
+        {
             Job job = StartAwayFromRooms(JobKind.Laundry);
             if (!job.hasSet) job.hasSet = Stock.UseUpTo(StockItem.Soap, 1) == 1;
-            return Done();
+            return job;
         }
 
         private void FinishWashing(Job job)

@@ -102,6 +102,7 @@ Claude's proposals after David's feedback of 23 December. From the second guest 
 | Laundry | |
 |---|---|
 | Loading the machine | One tap, then 6 seconds at Penatu level 1 (2 at level 5), 10 XP. One soap for each load |
+| Pilah Cucian | Optional. Sorting four pieces starts the machine at once, also for 10 XP |
 | The machine | Runs by itself for 30 game minutes, 15 seconds at normal speed. Lewati goes on meanwhile |
 | One load | 4 sheets, or 8 with the big storage |
 | Sari | Fills the machine at 16.00 before she goes home, if something is dirty |
