@@ -15,6 +15,8 @@ namespace HotelJuragan.Gameplay
         private HotelGame Game => director.Game;
         private Room Room => Game.Rooms[roomNumber - 1];
         private Job Work => Game.JobIn(Room);
+        // Sari already has the job while she still walks to the door.
+        private bool IsHalfClean => Work != null && Work.done > 0;
         private bool LacksStock => Game.UsesStock && !Game.Stock.HasSet && (Work == null || !Work.hasSet);
         /// <summary>A dirty room is cleaned first, and a guest gets the towel first, because that takes only a moment.</summary>
         private bool NeedsRepair => Room.State != RoomState.Dirty && !NeedsTowel && Game.CanRepairFan(Room);
@@ -88,7 +90,7 @@ namespace HotelJuragan.Gameplay
                         return director.Texts.Get(Game.IsCleanerOnTheWay ? "room.sari_coming" : "room.sari", GameClock.FormatTime(Game.CleanerDoneAt));
                     case RoomState.Dirty when IsOwnerWorkingHere: return director.Texts.Get("room.cleaning");
                     case RoomState.Dirty when LacksStock: return director.Texts.Get("room.dirty_no_stock");
-                    case RoomState.Dirty when Work != null: return director.Texts.Get("room.half_clean", (int)(Work.done * 100));
+                    case RoomState.Dirty when IsHalfClean: return director.Texts.Get("room.half_clean", (int)(Work.done * 100));
                     case RoomState.Dirty: return director.Texts.Get("room.dirty");
                     case RoomState.Ready:
                         string price = Rupiah.Format(Game.RoomPrice(Room));
@@ -105,7 +107,7 @@ namespace HotelJuragan.Gameplay
         /// <summary>What the button does and how many seconds it takes. It is asked for in every frame, so it only makes new words when they change.</summary>
         private string WorkLabel()
         {
-            string id = IsOwnerWorkingHere ? (Game.IsOwnerRepairing ? "action.repairing" : "action.cleaning") : Work != null ? "action.clean_on" : "action.clean_room";
+            string id = IsOwnerWorkingHere ? (Game.IsOwnerRepairing ? "action.repairing" : "action.cleaning") : IsHalfClean ? "action.clean_on" : "action.clean_room";
             int seconds = Mathf.CeilToInt((float)(IsOwnerWorkingHere ? Game.OwnerSecondsLeft : Game.CleaningSecondsLeft(Room)) - 0.001f);
             if (id == cleaningId && seconds == cleaningSeconds) return cleaningWords;
             cleaningId = id;
@@ -116,9 +118,12 @@ namespace HotelJuragan.Gameplay
 
         private string BrokenFanWords()
         {
-            return Game.Fans.TechnicianDoneAt > 0
-                ? director.Texts.Get("room.technician", GameClock.FormatTime(Game.Fans.TechnicianDoneAt))
-                : director.Texts.Get("room.fan_broken", GameClock.FormatTime(Game.Fans.DueAt));
+            if (Game.Fans.TechnicianDoneAt > 0) return director.Texts.Get("room.technician", GameClock.FormatTime(Game.Fans.TechnicianDoneAt));
+            string dueAt = GameClock.FormatTime(Game.Fans.DueAt);
+            Job repair = Game.JobIn(Room, JobKind.StandardRepair);
+            return repair != null && repair.done > 0
+                ? director.Texts.Get("room.fan_half", (int)(repair.done * 100), dueAt)
+                : director.Texts.Get("room.fan_broken", dueAt);
         }
 
         private string BuildOffer()

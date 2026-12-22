@@ -114,6 +114,7 @@ room.fan_offer = Tersedia, {0} per malam\nKipas angin: {1}
 room.fan_offer_short = Tersedia, {0} per malam\nKipas angin: {1} (kurang {2})
 room.has_fan = Tersedia, {0} per malam\nKasur empuk dan kipas terpasang
 room.fan_broken = Kipasnya rusak\nPerbaiki sebelum {0}
+room.fan_half = Kipasnya sudah {0}% beres\nLanjutkan sebelum {1}
 room.technician = Kipasnya rusak\nTeknisi selesai jam {0}
 room.repairing = Kipasnya sedang kamu perbaiki.\nKalau pergi, pekerjaannya berhenti dulu
 room.best = Tersedia, {0} per malam\nKasur empuk terpasang
