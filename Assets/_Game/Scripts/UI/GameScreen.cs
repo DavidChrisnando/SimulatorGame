@@ -12,6 +12,10 @@ namespace HotelJuragan.UI
     /// <summary>The main screen: money, the current goal, the action button, information about a room, guests' words and the phone controls.</summary>
     public sealed class GameScreen : MonoBehaviour
     {
+        // The goal strip around its words: the space left and right together, and the height for one line.
+        private const float GoalMargin = 40f;
+        private const float GoalLine = 60f;
+
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerInteractor interactor;
         [SerializeField] private OwnerController owner;
@@ -121,10 +125,20 @@ namespace HotelJuragan.UI
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
 
+        /// <summary>The strip is only as large as its words, so it covers less of the hotel, above all the name on the banner.</summary>
+        private void FitGoalStrip()
+        {
+            Vector2 room = goalText.rectTransform.rect.size;
+            bool isOneLine = goalText.preferredWidth <= room.x && !goalText.text.Contains("\n");
+            var strip = (RectTransform)goalText.transform.parent;
+            strip.sizeDelta = new Vector2(Mathf.Min(goalText.preferredWidth, room.x) + GoalMargin, isOneLine ? GoalLine : room.y + 4f);
+        }
+
         private void Refresh()
         {
             moneyText.text = Rupiah.Format(game.Wallet.Balance);
             goalText.text = CurrentGoal();
+            FitGoalStrip();
 
             int built = game.Rooms.Count(room => room.IsBuilt);
             int inUse = game.Rooms.Count(room => room.State == RoomState.Reserved || room.State == RoomState.Occupied);

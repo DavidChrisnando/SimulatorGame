@@ -112,7 +112,7 @@ Claude's proposals after David's feedback of 23 December. From the second guest 
 | Grosir Pasar | Rp22.000 | Rp1.200 | | Rp5.500 | Rp1.200 | 10, or 4 sheets | The next morning at 10.00 |
 
 - **Storage:** 15 of each item fit. The big storage costs Rp250.000 and holds 40, so a bulk order fits while some is left.
-- **Food and drinks from the storage** make more profit: Rp9.500 instead of Rp6.000 for each cooked breakfast, and Rp3.800 instead of Rp3.000 for each drink. What is missing comes from Bu Sri as before, so running out costs nothing. The breakfast display comes with 6 portions of ingredients.
+- **Food and drinks from the storage** make more profit: Rp9.500 instead of Rp6.000 for each cooked breakfast, and Rp3.800 instead of Rp3.000 for each drink. What is missing comes from Bu Sri as before, so running out costs nothing. The breakfast display comes with 5 portions of ingredients, so a first order of 10 still fits.
 - **A stay now costs about Rp2.500** in soap, instead of Rp5.200 to Rp8.000. The work of washing takes the place of the money.
 - **The player can't get stuck:** without a clean sheet or soap the room can still be cleaned, but it takes 1.5 times as long and the next review loses a star.
 - Later: sheets that wear out, prices that change and a supplier who gets cheaper with trust. Not built.

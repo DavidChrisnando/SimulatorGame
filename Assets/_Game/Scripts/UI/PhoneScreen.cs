@@ -130,8 +130,6 @@ namespace HotelJuragan.UI
                 words.resizeTextMaxSize = words.fontSize;
             }
             WordsOn(closeButton).text = texts.Get("phone.close");
-            WordsOn(newerButton).text = texts.Get("phone.newer");
-            WordsOn(olderButton).text = texts.Get("phone.older");
         }
 
         private void OnDestroy()
@@ -151,6 +149,7 @@ namespace HotelJuragan.UI
 
             if (ads.IsOpen) return;
             if (IsOpen) FollowWork();
+            if (homePanel.activeSelf) homeClock.text = GameClock.FormatTime(game.Clock.Minute); // It goes on while the owner works.
             if (IsOpen && backKey.WasPressedThisFrame()) Back();
             else if (IsOpen && phoneKey.WasPressedThisFrame()) Close();
             else if (phoneButton.gameObject.activeSelf && phoneKey.WasPressedThisFrame()) PressPhoneButton();
@@ -163,9 +162,18 @@ namespace HotelJuragan.UI
             if (seconds == shownSeconds) return;
             bool hasEnded = seconds < 0;
             shownSeconds = seconds;
-            if (!hasEnded) (page == PhonePage.Home ? homeLine : clockText).text = WorkInWords(seconds);
+            if (!hasEnded && page == PhonePage.Home) homeLine.text = texts.Get("phone.home_work", ShortNameOfWork(), seconds);
+            else if (!hasEnded) clockText.text = WorkInWords(seconds);
             else if (page != PhonePage.Receipt) ShowRows(page, firstRow); // The clock went on, so some numbers may be old.
             else clockText.text = texts.DayAndTime(game.Clock.Minute);
+        }
+
+        /// <summary>One line on the first screen has less room than the line in an app.</summary>
+        private string ShortNameOfWork()
+        {
+            if (game.IsOwnerCooking) return texts.Get("skill.3");
+            if (game.IsOwnerWashing) return texts.Get("phone.home_washing");
+            return (game.IsOwnerRepairing ? texts.Cooling(game.OwnerRoom) + " " : "") + texts.Get("phone.home_room", game.OwnerRoom.Number);
         }
 
         private string WorkInWords(int seconds)
@@ -232,7 +240,6 @@ namespace HotelJuragan.UI
         {
             page = PhonePage.Home;
             ShowPanel();
-            homeClock.text = GameClock.FormatTime(game.Clock.Minute);
             homeLine.text = texts.Get("phone.day", texts.DayName(game.Clock.Day), game.Clock.Day);
             stockBadge.SetActive(game.IsStockLow);
             appIcons[(int)PhonePage.Stock].color = game.UsesStock ? Color.white : LockedColour;
@@ -285,6 +292,9 @@ namespace HotelJuragan.UI
                 rowValues[i].text = rows[i].Value;
                 rowButtons[i].interactable = rows[i].Tapped != null;
             }
+            // Money and reviews go back in time, but a shop only has pages.
+            WordsOn(newerButton).text = texts.Get(page == PhonePage.Stock ? "phone.previous" : "phone.newer");
+            WordsOn(olderButton).text = texts.Get(page == PhonePage.Stock ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
             olderButton.gameObject.SetActive(firstRow + rowButtons.Length < rowCount);
         }
