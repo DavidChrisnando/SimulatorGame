@@ -33,6 +33,11 @@ namespace HotelJuragan.Core
         private const int GuestsBeforeDemand = 2;
         private const int MinutesToWaitInLine = 10;
         private const int BreakfastEnds = 9 * 60;
+        private const int DrinksStart = 15 * 60;
+        private const int DrinksEnd = 17 * 60;
+        private const int NewsTime = 8 * 60;
+        private const int DaysOfNotice = 3;
+        private const int MinutesBetweenLooks = 10;
 
         private readonly EconomyValues values;
         private readonly Func<double> random;
@@ -44,6 +49,7 @@ namespace HotelJuragan.Core
         private List<long> visitors = new List<long>();
         private int plannedDay;
         private readonly int demandSeed;
+        private long benchUntil = -1;
 
         private double partOfMinute;
         private long guestDueAt = -1;
@@ -121,6 +127,18 @@ namespace HotelJuragan.Core
         /// <summary>Ordered sheets or soap are now in the stock.</summary>
         public event Action<SupplyOrder> SuppliesArrived;
 
+        /// <summary>The drinks under the canopy were sold: how many, and what they earned.</summary>
+        public event Action<int, long> DrinksSold;
+
+        /// <summary>A celebration is coming. Gives the number of days until then, or 0 on the day itself.</summary>
+        public event Action<int> EventAnnounced;
+
+        /// <summary>The business has just opened.</summary>
+        public event Action Opened;
+
+        /// <summary>A guest waits on the bench until a dirty room is clean.</summary>
+        public event Action GuestSatDown;
+
         /// <summary>It is midnight. Gives the day that ended, and true if the player was skipping the waiting.</summary>
         public event Action<DaySummary, bool> DayEnded;
 
@@ -137,6 +155,7 @@ namespace HotelJuragan.Core
             else Wallet = new Wallet(save.transactions, Clock);
             Stock = new Stock(values);
             demandSeed = save != null && save.demandSeed > 0 ? save.demandSeed : 1 + (int)(random() * 1000000);
+            Street = save != null ? save.street : values.StreetsDiffer ? (Street)(1 + demandSeed % 3) : Street.Ordinary;
             if (save != null) Restore(save);
             knownLevel = Level;
         }
@@ -165,6 +184,8 @@ namespace HotelJuragan.Core
             Stock.Save(save);
             save.hasBreakfastDisplay = HasBreakfastDisplay;
             save.tidySheets = TidySheets;
+            save.hasCanopy = HasCanopy;
+            save.street = Street;
             save.demandSeed = demandSeed;
             save.plannedDay = plannedDay;
             // Someone who hasn't paid yet comes again after loading.
@@ -195,6 +216,7 @@ namespace HotelJuragan.Core
             Stock.Restore(save);
             HasBreakfastDisplay = save.hasBreakfastDisplay;
             TidySheets = save.tidySheets;
+            HasCanopy = save.hasCanopy;
             plannedDay = save.plannedDay;
             visitors.AddRange(save.visitors);
             missed.AddRange(save.missed);
@@ -298,7 +320,9 @@ namespace HotelJuragan.Core
                 }
             }
 
+            if (Clock.MinuteOfDay == NewsTime) TellAboutEvent();
             if (Clock.MinuteOfDay == BreakfastEnds) SellBreakfast();
+            if (Clock.MinuteOfDay == DrinksEnd) SellDrinks();
             foreach (SupplyOrder order in Stock.Receive(Clock.Minute))
             {
                 SuppliesArrived?.Invoke(order);
@@ -327,7 +351,7 @@ namespace HotelJuragan.Core
             if (plannedDay != Clock.Day)
             {
                 plannedDay = Clock.Day;
-                visitors = Demand.PlanVisitors(Clock.Day, Rating, ReviewCount, values, demandSeed);
+                visitors = Demand.PlanVisitors(Clock.Day, Rating, ReviewCount, values, demandSeed, Street);
                 // Someone whose time has already passed today never came.
                 visitors.RemoveAll(minute => minute <= Clock.Minute);
             }
@@ -336,6 +360,7 @@ namespace HotelJuragan.Core
             visitors.RemoveAt(0);
             if (CanGuestArrive)
             {
+                benchUntil = -1;
                 guestDueAt = Clock.Minute;
             }
             else if (guests.Any(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable))
@@ -344,12 +369,33 @@ namespace HotelJuragan.Core
                 visitors.Insert(0, Clock.Minute + MinutesToWaitInLine);
                 visitors.Sort();
             }
+            else if (WaitsOnBench())
+            {
+                visitors.Insert(0, Clock.Minute + MinutesBetweenLooks);
+                visitors.Sort();
+            }
             else
             {
                 bool isDirty = rooms.Any(room => room.State == RoomState.Dirty);
                 Miss((int)(random() * 1000), isDirty ? MissedReason.NotClean : MissedReason.Full);
                 Done();
             }
+        }
+
+        /// <summary>With the canopy, one guest at a time waits for a dirty room instead of leaving straight away.</summary>
+        private bool WaitsOnBench()
+        {
+            bool canWait = HasCanopy && rooms.Any(room => room.State == RoomState.Dirty);
+            if (canWait && !IsSomeoneOnBench)
+            {
+                benchUntil = Clock.Minute + values.MinutesOnBench;
+                IsSkipping = false;
+                GuestSatDown?.Invoke();
+                return Done();
+            }
+            if (canWait && Clock.Minute < benchUntil) return true;
+            benchUntil = -1;
+            return false;
         }
 
         private void Miss(int guestNumber, MissedReason reason)
@@ -424,6 +470,7 @@ namespace HotelJuragan.Core
         {
             if (!CanOpenBusiness) return false;
             IsOpen = true;
+            Opened?.Invoke();
             return Done();
         }
 
@@ -451,7 +498,7 @@ namespace HotelJuragan.Core
         {
             int today = Clock.Day;
             int sleptHere = stays.Count(stay => GameClock.DayOf(stay.paidAt) < today && (!stay.HasLeft || GameClock.DayOf(stay.leftAt) == today));
-            int buyers = Math.Min(values.BreakfastPortions, sleptHere + Demand.MorningBuyers(today, values, demandSeed));
+            int buyers = Math.Min(values.BreakfastPortions, sleptHere + Demand.MorningBuyers(today, values, demandSeed, Street));
             mornings.Add(new Morning { day = today, buyers = buyers });
             if (mornings.Count > InvestmentAdvice.Days) mornings.RemoveAt(0);
 
@@ -463,6 +510,73 @@ namespace HotelJuragan.Core
         }
 
         /// <summary>The mattress, the breakfast display and Kamar 2, compared over the last seven days.</summary>
+        // The canopy and events
+
+        /// <summary>What kind of street this is. It is chosen once for each new game.</summary>
+        public Street Street { get; }
+        public bool HasCanopy { get; private set; }
+        public long CanopyCost => values.CanopyCost;
+        public long DrinkGain => values.DrinkPrice - values.DrinkCost;
+        public bool IsSomeoneOnBench => benchUntil >= 0;
+        public bool AreNeighboursOnBench => HasCanopy && Clock.MinuteOfDay >= DrinksStart && Clock.MinuteOfDay < DrinksEnd;
+
+        /// <summary>The canopy is offered from level 2, when the start of the game is behind the player.</summary>
+        public bool IsCanopyForSale => Level >= 2 && !HasCanopy;
+        public bool CanBuyCanopy => IsCanopyForSale && Wallet.Balance >= values.CanopyCost;
+
+        public bool BuyCanopy()
+        {
+            if (!IsCanopyForSale || !Wallet.TrySpend(values.CanopyCost, TransactionKind.Canopy)) return false;
+            HasCanopy = true;
+            return Done();
+        }
+
+        /// <summary>Counts the celebrations from 1. Texts.txt has a name for each number.</summary>
+        public int NextEventNumber => 1 + (NextEventDay - values.FirstEventDay) / values.DaysBetweenEvents;
+
+        /// <summary>True from a few days before a celebration, today included.</summary>
+        public bool IsEventNear => values.DaysBetweenEvents > 0 && NextEventDay - Clock.Day <= DaysOfNotice;
+
+        private void TellAboutEvent()
+        {
+            if (values.DaysBetweenEvents <= 0) return;
+            int days = NextEventDay - Clock.Day;
+            if (days != 0 && days != DaysOfNotice) return;
+            // Stops the waiting, because the player may want to prepare something.
+            IsSkipping = false;
+            EventAnnounced?.Invoke(days);
+            Done();
+        }
+
+        /// <summary>The next celebration in the neighbourhood, today included.</summary>
+        public int NextEventDay
+        {
+            get
+            {
+                if (Clock.Day <= values.FirstEventDay) return values.FirstEventDay;
+                int daysSinceLast = (Clock.Day - values.FirstEventDay) % values.DaysBetweenEvents;
+                return daysSinceLast == 0 ? Clock.Day : Clock.Day + values.DaysBetweenEvents - daysSinceLast;
+            }
+        }
+
+        private void SellDrinks()
+        {
+            int sold = HasCanopy ? Demand.Drinkers(Clock.Day, values, demandSeed, Street) : 0;
+            if (sold == 0 || !Wallet.TryEarnForToday(sold * values.DrinkPrice, TransactionKind.DrinkSales)) return;
+            Wallet.TrySpend(sold * values.DrinkCost, TransactionKind.DrinkCost);
+            DrinksSold?.Invoke(sold, sold * DrinkGain);
+            Done();
+        }
+
+        /// <summary>Neighbours who would have sat under the canopy in the last days, today included once it is evening.</summary>
+        internal int DrinkersInLastDays(int days)
+        {
+            int last = Clock.MinuteOfDay >= DrinksEnd ? Clock.Day : Clock.Day - 1;
+            int count = 0;
+            for (int day = Math.Max(1, last - days + 1); day <= last; day++) count += Demand.Drinkers(day, values, demandSeed, Street);
+            return count;
+        }
+
         public List<InvestmentAdvice> CompareInvestments() => InvestmentAdvice.Compare(this, values);
 
         /// <summary>What is left of a room payment after the part for the land.</summary>

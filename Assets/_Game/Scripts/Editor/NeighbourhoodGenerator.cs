@@ -218,6 +218,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(SceneBuilder.Need<ReceptionSpot>(ObjectOf(receptionSpot)), "director", director);
 
             BuildBreakfast(b, plot, director);
+            BuildCanopy(b, plot, director);
 
             Transform sign = b.Group("Business sign", plot, new Vector3(0f, 0f, 4f));
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(sign));
@@ -283,6 +284,41 @@ namespace HotelJuragan.EditorTools
             var view = SceneBuilder.Need<LandGarden>(ObjectOf(garden));
             b.Connect(view, "director", director);
             b.Connect(view, "pots", pots);
+        }
+
+        /// <summary>A roof on four posts with a bench, on the free ground east of the rooms.</summary>
+        private static void BuildCanopy(SceneBuilder b, Transform plot, HotelDirector director)
+        {
+            Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
+            Transform place = b.Group("Canopy place", plot, new Vector3(4.8f, 0f, 11.2f));
+
+            Transform site = b.Group("Canopy site", place);
+            b.Box("Canopy site ground", site, Vector3.zero, new Vector3(3.2f, 0.04f, 2.6f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
+
+            Transform canopy = b.Group("Canopy", place);
+            b.Box("Canopy floor", canopy, Vector3.zero, new Vector3(3.2f, 0.05f, 2.6f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
+            b.Box("Canopy post 1", canopy, new Vector3(-1.5f, 0f, -1.2f), new Vector3(0.12f, 2.3f, 0.12f), wood);
+            b.Box("Canopy post 2", canopy, new Vector3(1.5f, 0f, -1.2f), new Vector3(0.12f, 2.3f, 0.12f), wood);
+            b.Box("Canopy post 3", canopy, new Vector3(-1.5f, 0f, 1.2f), new Vector3(0.12f, 2.3f, 0.12f), wood);
+            b.Box("Canopy post 4", canopy, new Vector3(1.5f, 0f, 1.2f), new Vector3(0.12f, 2.3f, 0.12f), wood);
+            // The front is the high side, so the camera sees the people below it.
+            GameObject roof = b.Shape("Canopy roof", canopy, PrimitiveType.Cube, new Vector3(0f, 2.45f, 0.35f), new Vector3(3.5f, 0.08f, 2.1f),
+                Colour("Brick", 0.66f, 0.33f, 0.24f), true, new Vector3(10f, 0f, 0f));
+            SceneBuilder.Need<HideWhenBlocking>(roof);
+            b.Box("Canopy bench", canopy, new Vector3(0f, 0f, 0.9f), new Vector3(2.6f, 0.45f, 0.45f), wood);
+
+            Transform neighbours = b.Group("Canopy neighbours", canopy);
+            Person(b, b.Group("Neighbour 1", neighbours, new Vector3(-0.9f, 0f, 0.35f), 180f), "Neighbour 1", Colour("Guest shirt 4", 0.35f, 0.6f, 0.4f));
+            Person(b, b.Group("Neighbour 2", neighbours, new Vector3(-0.2f, 0f, 0.35f), 160f), "Neighbour 2", Colour("Guest shirt 3", 0.9f, 0.75f, 0.3f));
+            Transform waiting = b.Group("Canopy waiting guest", canopy, new Vector3(0.8f, 0f, 0.35f), 180f);
+            Person(b, waiting, "Waiting guest", Colour("Guest shirt 2", 0.55f, 0.4f, 0.7f));
+
+            var spot = SceneBuilder.Need<CanopySpot>(ObjectOf(b.Group("Canopy spot", plot, new Vector3(4.8f, 0f, 9.3f))));
+            b.Connect(spot, "director", director);
+            b.Connect(spot, "canopy", ObjectOf(canopy));
+            b.Connect(spot, "site", ObjectOf(site));
+            b.Connect(spot, "neighbours", ObjectOf(neighbours));
+            b.Connect(spot, "waitingGuest", ObjectOf(waiting));
         }
 
         /// <summary>A table with a glass case, west of the gate, where neighbours can reach it from the street.</summary>

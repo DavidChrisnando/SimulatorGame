@@ -338,13 +338,14 @@ namespace HotelJuragan.UI
             }
         }
 
-        /// <summary>Compares the three first investments, using the guests of the last seven days.</summary>
+        /// <summary>Compares the first investments, using the guests of the last seven days.</summary>
         private void AddInvestments()
         {
             foreach (InvestmentAdvice advice in game.CompareInvestments())
             {
                 string id = advice.Investment == Investment.Mattress ? "invest.mattress"
-                    : advice.Investment == Investment.Breakfast ? "invest.breakfast" : "invest.room";
+                    : advice.Investment == Investment.Breakfast ? "invest.breakfast"
+                    : advice.Investment == Investment.Canopy ? "invest.canopy" : "invest.room";
                 string cost = advice.IsOwned ? texts.Get("invest.owned") : Rupiah.Format(advice.Cost);
                 rows.Add(new Row
                 {
@@ -352,7 +353,12 @@ namespace HotelJuragan.UI
                     Value = "+" + Rupiah.Format(advice.Gain)
                 });
             }
-            rows.Add(new Row { Words = texts.Get("invest.note", InvestmentAdvice.Days) });
+            rows.Add(new Row
+            {
+                Words = game.IsEventNear
+                    ? texts.Get("event.note", texts.EventName(game.NextEventNumber), texts.DayName(game.NextEventDay), game.NextEventDay)
+                    : texts.Get("invest.note", InvestmentAdvice.Days)
+            });
         }
 
         private void AddHistory()
@@ -384,6 +390,9 @@ namespace HotelJuragan.UI
                 case TransactionKind.BreakfastDisplay: return "history.breakfast_display";
                 case TransactionKind.BreakfastSales: return "history.breakfast_sales";
                 case TransactionKind.BreakfastFood: return "history.breakfast_food";
+                case TransactionKind.Canopy: return "history.canopy";
+                case TransactionKind.DrinkSales: return "history.drink_sales";
+                case TransactionKind.DrinkCost: return "history.drink_cost";
                 case TransactionKind.Supplies: return "history.supplies";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";

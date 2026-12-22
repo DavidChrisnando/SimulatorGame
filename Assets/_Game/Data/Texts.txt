@@ -78,6 +78,7 @@ action.clean = Bersihkan
 action.mattress = Ganti Kasur
 action.towel = Antar Handuk
 action.breakfast = Beli Etalase
+action.canopy = Bangun Teras
 action.again = Ketuk lagi
 
 # Top right corner: rooms in use, then rooms built
@@ -160,6 +161,28 @@ say.goodbye = Makasih! Lumayan, badan jadi segar lagi.
 say.no_deal = Nggak jadi deh, saya cari tempat lain.
 
 # Breakfast display, west of the gate. {1} is what the player keeps from each portion.
+# The terrace with a roof and a bench. {1} is the profit for each drink.
+canopy.name = Teras Tunggu
+canopy.offer = Harga: {0}. Untung {1} tiap minuman\nTamu mau menunggu kamar dibersihkan
+canopy.offer_short = Harga: {0} (kurang {2})\nUntung {1} tiap minuman laku
+canopy.owned = Warga menunggu travel jam 15.00\nUntung {0} tiap minuman laku
+canopy.sold = Minuman di teras laku {0}. Untung {1}
+canopy.waiting = Tamu: "Saya tunggu di teras sampai kamarnya bersih, ya."
+
+# What Pak RT says about the street. Each new game gets 1, 2 or 3. Older saves have 0.
+street.0 = Jalan ini campur-campur. Cek HP buat lihat apa yang laku.
+street.1 = Pagi di sini sepi. Tamu lebih senang kasur empuk.
+street.2 = Tiap pagi banyak yang lewat cari sarapan di sini.
+street.3 = Banyak orang luar kota lewat sini cari kamar.
+
+# Celebrations in the neighbourhood. They take turns.
+event.name.1 = hajatan warga
+event.name.2 = lomba kampung
+event.name.3 = pasar malam
+event.soon = {0} ini ada {1}. Bakal banyak tamu, siap-siap ya!
+event.today = Hari ini {0}! Pasti ramai yang cari kamar dan minum.
+event.note = {1}, Hari {2}: {0}\nLebih banyak tamu dan pembeli minuman
+
 breakfast.name = Etalase Sarapan
 breakfast.offer = Titipan Bu Sri. Harga etalase: {0}\nUntung {1} tiap porsi laku
 breakfast.offer_short = Harga etalase: {0} (kurang {2})\nUntung {1} tiap porsi laku
@@ -196,7 +219,7 @@ phone.reviews_row = Ulasan tamu\n{0} ulasan
 phone.stock = Stok kamar
 phone.stock_row = Stok kamar\nSeprai dan sabun
 phone.missed_row = Tamu terlewat\n{0} hari terakhir
-phone.investments_row = Mau beli apa dulu?\nBandingkan kasur, sarapan, dan Kamar 2
+phone.investments_row = Mau beli apa dulu?\nBandingkan untungnya dulu
 
 # Business levels. The names and rewards are numbered by level.
 phone.level = Level usaha
@@ -234,6 +257,8 @@ invest.mattress = Kasur empuk: {0}
 invest.mattress.why = {0} x {1} malam di Kamar 1
 invest.breakfast = Etalase sarapan: {0}
 invest.breakfast.why = {0} x {1} orang cari sarapan
+invest.canopy = Teras tunggu: {0}
+invest.canopy.why = {0} x {1} warga yang mau minum
 invest.room = Kamar 2: {0}
 invest.room.why = {0} x {1} tamu yang tidak kebagian
 invest.owned = sudah punya
@@ -250,6 +275,9 @@ history.tip = Tip
 history.breakfast_display = Etalase sarapan
 history.breakfast_sales = Jual sarapan
 history.breakfast_food = Bahan sarapan
+history.canopy = Teras tunggu
+history.drink_sales = Jual minuman
+history.drink_cost = Bahan minuman
 history.supplies = Belanja seprai dan sabun
 history.test = Uang uji coba
 history.other = Lain-lain

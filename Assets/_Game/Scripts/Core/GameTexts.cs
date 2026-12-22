@@ -49,6 +49,13 @@ namespace HotelJuragan.Core
             return count == 0 ? "[guest.name]" : Get("guest.name." + (guestNumber % count + 1));
         }
 
+        /// <summary>Celebrations take turns through the names in Texts.txt.</summary>
+        public string EventName(int number)
+        {
+            int count = CountLines("event.name");
+            return count == 0 ? "[event.name]" : Get("event.name." + ((number - 1) % count + 1));
+        }
+
         /// <summary>A moment on the game clock, such as "Sabtu, Hari 6 · 16.20".</summary>
         public string DayAndTime(long minute)
         {

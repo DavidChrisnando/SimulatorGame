@@ -35,6 +35,8 @@ namespace HotelJuragan.Core
         public List<Morning> mornings = new List<Morning>();
 
         public int tidySheets;
+        public bool hasCanopy;
+        public Street street;
         public bool hasStock;
         public int sheets;
         public int soaps;

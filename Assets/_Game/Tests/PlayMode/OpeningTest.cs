@@ -304,7 +304,7 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(180000)]
-        public IEnumerator ThreeStaysReachLevelTwo()
+        public IEnumerator ThreeStaysReachLevelTwoAndOfferTheTerrace()
         {
             yield return Load();
             game.BuyPlot();
@@ -328,6 +328,19 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(2, game.Level);
             Assert.IsNotNull(GameObject.Find("Level 2 look"));
             Assert.IsNull(GameObject.Find("Level 3 look"));
+
+            // Level 2 also offers the terrace.
+            Time.timeScale = 1f;
+            game.AddTestMoney(1000000);
+            Assert.IsNotNull(GameObject.Find("Canopy site"));
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(2f, 0f, 7.8f));
+            yield return WalkTo(new Vector3(4.8f, 0f, 9.3f));
+            yield return Buy();
+            yield return null;
+            Assert.IsTrue(game.HasCanopy);
+            Assert.IsNotNull(GameObject.Find("Canopy"));
+            Assert.IsNull(GameObject.Find("Canopy site"));
         }
 
         /// <summary>Gives the next guest Kamar 1 and waits until they have left it.</summary>

@@ -225,7 +225,7 @@ namespace HotelJuragan.Tests
             int stays = old.stays.Count;
             game = new HotelGame(values, new Random(1).NextDouble, old);
             Assert.IsTrue(game.IsBreakfastForSale);
-            Assert.AreEqual(3, game.CompareInvestments().Count);
+            Assert.AreEqual(4, game.CompareInvestments().Count);
             PlayUntilDay(game, 7);
             Assert.Greater(game.Stays.Count, stays, "Guests keep coming.");
         }
@@ -245,6 +245,104 @@ namespace HotelJuragan.Tests
             CollectionAssert.AreEqual(new long[] { 150000, 300000, 400000 }, reached);
             Assert.AreEqual(2, game.LandMilestones);
             Assert.AreEqual(0, game.UntilNextMilestone);
+        }
+
+        [Test]
+        public void TheCanopySellsDrinksOnceADayAlsoAfterReloading()
+        {
+            HotelGame game = OpenHotel(3);
+            Assert.IsFalse(game.BuyCanopy(), "It is offered from level 2.");
+            PlayUntilDay(game, 6);
+            Assert.IsTrue(game.BuyCanopy());
+            Assert.IsFalse(game.BuyCanopy());
+            while (game.Clock.MinuteOfDay < 17 * 60) PlayMinute(game);
+            game = new HotelGame(values, new Random(1).NextDouble, game.ToSave());
+            Assert.IsTrue(game.HasCanopy);
+            PlayUntilDay(game, 7);
+            long earned = game.Wallet.Transactions.Single(item => item.kind == TransactionKind.DrinkSales).amount;
+            long paid = game.Wallet.Transactions.Single(item => item.kind == TransactionKind.DrinkCost).amount;
+            Assert.AreEqual(earned * 2 / 5, -paid, "Rp2.000 of every Rp5.000 goes to the warung.");
+            DaySummary day = game.SummaryOf(6);
+            Assert.AreEqual(450000, day.Purchases);
+            Assert.AreEqual(day.MoneyChange, game.Wallet.Transactions.Where(item => GameClock.DayOf(item.minute) == 6).Sum(item => item.amount));
+        }
+
+        [Test]
+        public void AGuestWaitsOnTheBenchForADirtyRoom()
+        {
+            values.VisitorsOnWeekday = values.VisitorsAtWeekend = 3;
+            HotelGame game = OpenHotel(4);
+            PlayUntilDay(game, 5);
+            Assert.IsTrue(game.BuyCanopy());
+            int satDown = 0;
+            game.GuestSatDown += () => satDown++;
+            while (game.Rooms[0].State != RoomState.Dirty) game.PassTime(1);
+            foreach (Guest guest in game.Guests.ToList()) game.GuestIsGone(guest);
+            int missedBefore = game.Missed.Count;
+            while (!game.IsSomeoneOnBench) game.PassTime(1);
+            Assert.AreEqual(missedBefore, game.Missed.Count);
+            game.CleanRoom(game.Rooms[0]);
+            game.PassTime(11);
+            Assert.IsTrue(game.IsGuestDue, "They come to the table once the room is clean.");
+            Assert.IsFalse(game.IsSomeoneOnBench);
+            Assert.AreEqual(1, satDown);
+        }
+
+        [Test]
+        public void AGuestLeavesWhenTheWaitIsTooLong()
+        {
+            values.VisitorsOnWeekday = values.VisitorsAtWeekend = 1;
+            values.ExtraVisitorChance = 0;
+            HotelGame game = OpenHotel(4);
+            PlayUntilDay(game, 6);
+            Assert.IsTrue(game.BuyCanopy());
+            while (game.Rooms[0].State != RoomState.Dirty) game.PassTime(1);
+            while (!game.IsSomeoneOnBench) game.PassTime(1);
+            int missedBefore = game.Missed.Count;
+            game.PassTime(131);
+            Assert.IsFalse(game.IsSomeoneOnBench);
+            Assert.AreEqual(missedBefore + 1, game.Missed.Count);
+            Assert.AreEqual(MissedReason.NotClean, game.Missed.Last().reason);
+        }
+
+        [Test]
+        public void CelebrationsAreAnnouncedThreeDaysBeforeAndBringMoreGuests()
+        {
+            HotelGame game = OpenHotel(3);
+            var news = new System.Collections.Generic.List<string>();
+            game.EventAnnounced += days => news.Add(game.Clock.Day + ":" + days);
+            PlayUntilDay(game, 28);
+            CollectionAssert.AreEqual(new[] { "10:3", "13:0", "24:3", "27:0" }, news);
+            Assert.AreEqual(41, game.NextEventDay);
+            Assert.AreEqual(3, game.NextEventNumber);
+
+            int normal = 0, celebration = 0;
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                HotelGame other = OpenHotel(seed);
+                PlayUntilDay(other, 14);
+                normal += other.SummaryOf(6).GuestsMissed + other.SummaryOf(6).GuestsPaid;
+                celebration += other.SummaryOf(13).GuestsMissed + other.SummaryOf(13).GuestsPaid;
+            }
+            Assert.Greater(celebration, normal + 30);
+        }
+
+        [Test]
+        public void EachNewGameKeepsItsOwnStreet()
+        {
+            values.StreetsDiffer = true;
+            var streets = new System.Collections.Generic.HashSet<Street>();
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                HotelGame game = OpenHotel(seed);
+                streets.Add(game.Street);
+                Assert.AreEqual(game.Street, new HotelGame(values, new Random(99).NextDouble, game.ToSave()).Street);
+            }
+            CollectionAssert.AreEquivalent(new[] { Street.QuietMornings, Street.BusyMornings, Street.ManyTravellers }, streets);
+
+            SaveData old = OpenHotel(1).ToSave();
+            old.street = Street.Ordinary; // What a save from before streets says.
+            Assert.AreEqual(Street.Ordinary, new HotelGame(values, new Random(1).NextDouble, old).Street);
         }
 
         [Test]

@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    public enum Investment { Mattress, Breakfast, SecondRoom }
+    public enum Investment { Mattress, Breakfast, SecondRoom, Canopy }
 
     /// <summary>
     /// What one investment would have earned with the guests of the last seven days.
@@ -20,7 +20,7 @@ namespace HotelJuragan.Core
         /// <summary>What the player keeps for each night or portion, after instalments, food, sheets and soap.</summary>
         public long GainEach { get; private set; }
 
-        /// <summary>Nights sold in Kamar 1, breakfast buyers, or guests missed because the hotel was full.</summary>
+        /// <summary>Nights sold in Kamar 1, breakfast buyers, neighbours on the bench, or guests missed because the hotel was full.</summary>
         public int Count { get; private set; }
 
         public long Gain => GainEach * Count;
@@ -49,6 +49,14 @@ namespace HotelJuragan.Core
                     IsOwned = game.HasBreakfastDisplay,
                     GainEach = values.BreakfastPrice - values.BreakfastCost,
                     Count = game.Mornings.Where(morning => morning.day >= firstDay).Sum(morning => morning.buyers)
+                },
+                new InvestmentAdvice
+                {
+                    Investment = Investment.Canopy,
+                    Cost = values.CanopyCost,
+                    IsOwned = game.HasCanopy,
+                    GainEach = game.DrinkGain,
+                    Count = game.DrinkersInLastDays(Days)
                 },
                 new InvestmentAdvice
                 {

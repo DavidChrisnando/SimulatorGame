@@ -42,6 +42,17 @@ MonoBehaviour:
   fewestMorningBuyers: 1
   mostMorningBuyers: 4
   extraWeekendBuyers: 2
+  canopyCost: 450000
+  drinkPrice: 5000
+  drinkCost: 2000
+  fewestDrinkers: 5
+  mostDrinkers: 9
+  minutesOnBench: 120
+  firstEventDay: 13
+  daysBetweenEvents: 14
+  eventVisitors: 2
+  eventDrinkers: 12
+  streetsDiffer: 1
   staysBeforeStock: 4
   startingStock: 4
   suppliers:

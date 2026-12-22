@@ -137,6 +137,12 @@ namespace HotelJuragan.Gameplay
             if (Game.BuyBreakfastDisplay()) walkableArea.Refresh();
         }
 
+        public void BuyCanopy()
+        {
+            // Guests must walk around the posts and the bench.
+            if (Game.BuyCanopy()) walkableArea.Refresh();
+        }
+
         private IEnumerator FinishBuildingLater(Room room)
         {
             yield return new WaitForSeconds(economy.buildSeconds);

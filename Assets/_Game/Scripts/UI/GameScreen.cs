@@ -74,6 +74,10 @@ namespace HotelJuragan.UI
             game.SuppliesArrived += ShowDelivery;
             game.LandMilestoneReached += ShowMilestone;
             game.LevelReached += ShowLevel;
+            game.DrinksSold += ShowDrinks;
+            game.GuestSatDown += ShowWaiting;
+            game.EventAnnounced += ShowEvent;
+            game.Opened += ShowStreet;
             speechText.text = "";
             Refresh();
         }
@@ -88,6 +92,10 @@ namespace HotelJuragan.UI
                 game.SuppliesArrived -= ShowDelivery;
                 game.LandMilestoneReached -= ShowMilestone;
                 game.LevelReached -= ShowLevel;
+                game.DrinksSold -= ShowDrinks;
+                game.GuestSatDown -= ShowWaiting;
+                game.EventAnnounced -= ShowEvent;
+                game.Opened -= ShowStreet;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
@@ -170,8 +178,24 @@ namespace HotelJuragan.UI
         private void ShowMilestone(long paid)
         {
             GameTexts texts = director.Texts;
-            ShowWords(texts.Get("pakrt.name") + ": \"" + (game.LandDebt == 0 ? texts.Get("debt.done") : texts.Get("debt.milestone", Rupiah.Format(paid))) + "\"");
+            PakRtSays(game.LandDebt == 0 ? texts.Get("debt.done") : texts.Get("debt.milestone", Rupiah.Format(paid)));
         }
+
+        private void PakRtSays(string words) => ShowWords(director.Texts.Get("pakrt.name") + ": \"" + words + "\"");
+
+        /// <summary>A hint about what sells well in this street.</summary>
+        private void ShowStreet() => PakRtSays(director.Texts.Get("street." + (int)game.Street));
+
+        private void ShowEvent(int days)
+        {
+            GameTexts texts = director.Texts;
+            string name = texts.EventName(game.NextEventNumber);
+            PakRtSays(days == 0 ? texts.Get("event.today", name) : texts.Get("event.soon", texts.DayName(game.NextEventDay), name));
+        }
+
+        private void ShowDrinks(int sold, long gain) => ShowWords(director.Texts.Get("canopy.sold", sold, Rupiah.Format(gain)));
+
+        private void ShowWaiting() => ShowWords(director.Texts.Get("canopy.waiting"));
 
         private void ShowLevel(int level)
         {

@@ -53,6 +53,25 @@ namespace HotelJuragan.Gameplay
         [Min(0)] public int mostMorningBuyers = 4;
         [Min(0)] public int extraWeekendBuyers = 2;
 
+        [Header("Terrace canopy, where neighbours buy drinks")]
+        public long canopyCost = 450000;
+        public long drinkPrice = 5000;
+        [Tooltip("Paid to the warung for each drink.")]
+        public long drinkCost = 2000;
+        [Min(0)] public int fewestDrinkers = 5;
+        [Min(0)] public int mostDrinkers = 9;
+        [Tooltip("How long a guest waits there for a dirty room, in game minutes.")]
+        [Min(0)] public int minutesOnBench = 120;
+
+        [Header("Celebrations and streets")]
+        [Tooltip("Day 13 is a Saturday. Pak RT announces it three days before.")]
+        [Min(1)] public int firstEventDay = 13;
+        [Min(1)] public int daysBetweenEvents = 14;
+        [Min(0)] public int eventVisitors = 2;
+        [Min(0)] public int eventDrinkers = 12;
+        [Tooltip("Gives each new game its own kind of street, so the best first investment differs.")]
+        public bool streetsDiffer = true;
+
         [Header("Sheets and soap")]
         [Tooltip("Cleaning needs nothing until this many guests have paid.")]
         [Min(0)] public int staysBeforeStock = 4;
@@ -109,6 +128,17 @@ namespace HotelJuragan.Gameplay
                 FewestMorningBuyers = fewestMorningBuyers,
                 MostMorningBuyers = mostMorningBuyers,
                 ExtraWeekendBuyers = extraWeekendBuyers,
+                CanopyCost = canopyCost,
+                DrinkPrice = drinkPrice,
+                DrinkCost = drinkCost,
+                FewestDrinkers = fewestDrinkers,
+                MostDrinkers = mostDrinkers,
+                MinutesOnBench = minutesOnBench,
+                FirstEventDay = firstEventDay,
+                DaysBetweenEvents = daysBetweenEvents,
+                EventVisitors = eventVisitors,
+                EventDrinkers = eventDrinkers,
+                StreetsDiffer = streetsDiffer,
                 StaysBeforeStock = staysBeforeStock,
                 StartingStock = startingStock,
                 Suppliers = suppliers,

@@ -15,7 +15,7 @@ namespace HotelJuragan.Core
         /// <summary>What went to the seller of the land that day, without the down payment. Never below zero.</summary>
         public long Instalments { get; }
 
-        /// <summary>What the warung got for the breakfast that was sold. Never below zero.</summary>
+        /// <summary>What the warung got for the breakfast and drinks that were sold. Never below zero.</summary>
         public long FoodCost { get; }
 
         /// <summary>Sheets and soap that were ordered. Never below zero.</summary>
@@ -48,9 +48,11 @@ namespace HotelJuragan.Core
                         Tips += item.amount;
                         break;
                     case TransactionKind.BreakfastSales:
+                    case TransactionKind.DrinkSales:
                         Income += item.amount;
                         break;
                     case TransactionKind.BreakfastFood:
+                    case TransactionKind.DrinkCost:
                         FoodCost -= item.amount;
                         break;
                     case TransactionKind.Supplies:

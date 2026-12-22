@@ -45,6 +45,24 @@ namespace HotelJuragan.Core
         public int MostMorningBuyers;
         public int ExtraWeekendBuyers;
 
+        // The terrace canopy with a bench. Neighbours wait there for their travel bus and buy drinks.
+        public long CanopyCost;
+        public long DrinkPrice;
+        public long DrinkCost;
+        public int FewestDrinkers;
+        public int MostDrinkers;
+        /// <summary>How long a guest waits on the bench for a dirty room, in game minutes.</summary>
+        public int MinutesOnBench;
+
+        // A celebration in the neighbourhood, always announced a few days before.
+        public int FirstEventDay;
+        public int DaysBetweenEvents;
+        public int EventVisitors;
+        public int EventDrinkers;
+
+        /// <summary>Gives each new game its own kind of street, so the best first investment differs.</summary>
+        public bool StreetsDiffer;
+
         // Sheets and soap. They only matter after the first stays, so the start of the game stays simple.
         public int StaysBeforeStock;
         public int StartingStock;

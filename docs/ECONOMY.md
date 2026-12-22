@@ -82,7 +82,7 @@ Claude's proposals. The costs of the display and a portion come from David's doc
 
 | Value | Amount |
 |---|---|
-| Guests looking for a room | 1 on weekdays, 2 at weekends, and a 40% chance of one more. One more with a rating of 4 or higher after 3 reviews. They come between 10.00 and 20.00 |
+| Guests looking for a room | 1 on weekdays, 2 at weekends, and a 40% chance of one more. After 3 reviews, one more with a rating of 3.5 and another one with 4. They come between 10.00 and 20.00 |
 | The first 2 guests | Come 8 minutes after a room is ready, so the start stays quick |
 | Breakfast display | Rp180.000. Sells for Rp15.000 and pays Bu Sri Rp9.000, only for what is sold. At most 10 portions a day |
 | Breakfast buyers | 1 to 4 neighbours, 2 more at weekends, plus everyone who slept here |
@@ -129,6 +129,29 @@ A stay costs Rp8.000 or Rp5.200 in supplies. **The player can't get stuck:** wit
 After 30 days about Rp750.000 of the Rp45.000.000 debt is paid, so at this size of hotel the land takes years of game time. Bigger rooms pay it off faster.
 
 **Measured in Unity,** always using Lewati: breakfast after 2.5 minutes, mattress after 7.3 and Kamar 2 after 19, at about 62 seconds per game day. So Kamar 2 stays at Rp1.000.000.
+
+## Version 0.2: more to decide before Kamar 2
+Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or decide. Claude's proposals:
+
+| Value | Amount |
+|---|---|
+| Terrace canopy | Rp450.000, offered from level 2. Each day 5 to 9 neighbours drink there while waiting for their travel bus. A drink sells for Rp5.000 and costs Rp2.000. The money comes at 17.00 |
+| Bench | One guest at a time waits up to 2 game hours for a dirty room, instead of leaving. This helps players who clean late, not careful ones |
+| Celebration | Day 13, then every 14 days. Pak RT announces it 3 days before. 2 more visitors and 12 more drinks |
+| Street | Each new game gets one of three. Pak RT hints at it, and the phone's comparison shows it. Older saves keep the ordinary street |
+
+**Simulated:** 30 games per row with an attentive player. "Earned" is the money made by day 45, before buying any of these. B is breakfast, M mattress, C canopy and 2 Kamar 2.
+| Street | B M 2 | M B 2 | B M C 2 | B M 2 C |
+|---|---|---|---|---|
+| Ordinary | 5.94 million, Kamar 2 on day 17 | 5.74 | **6.63**, canopy day 11, Kamar 2 day 20 | 6.55 |
+| Quiet mornings | 4.88 | **4.92** | 5.45 | 5.41 |
+| Busy mornings | **6.83** | 6.48 | **7.60** | 7.50 |
+| Many travellers | 4.89 | **4.93** | 4.88 | **5.10** |
+
+- Breakfast first is best on busy and ordinary streets. The mattress first is slightly better where few people want breakfast, but the difference is only about 1%.
+- The canopy comes before Kamar 2 on three streets. With many travellers, Kamar 2 comes first.
+- Kamar 2 as the very first purchase never wins, because saving Rp1.000.000 without anything else takes until day 18.
+- With the canopy, Kamar 2 comes about 3 days later, and there are still about 9 days between them. More visitors now also show why Kamar 2 is needed: almost every day in days 8 to 15 has a missed guest, where 3 to 4 of those 8 days had none.
 
 ## Still to decide
 | Value | Needed by |
