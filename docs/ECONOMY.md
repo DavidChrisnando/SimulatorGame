@@ -117,6 +117,19 @@ Claude's proposals after David's feedback of 23 December. From the second guest 
 - **The player can't get stuck:** without a clean sheet or soap the room can still be cleaned, but it takes 1.5 times as long and the next review loses a star.
 - Later: sheets that wear out, prices that change and a supplier who gets cheaper with trust. Not built.
 
+## Pace after the feedback of 23 December
+**Simulated** with 16c6f9e: 30 games per row, an attentive player who starts with Rp51.150.000, gives every discount, washes the sheets and orders what is missing. Middle value of the game day, with the range of most games in brackets. In Unity one day took about 62 seconds with Lewati, measured on an older version, so a day is roughly a minute.
+
+| Order of buying | Breakfast | Mattress | Terrace | Kamar 2 | Kamar 2 with every ad |
+|---|---|---|---|---|---|
+| Breakfast, mattress, Kamar 2 | 1 | 4 (3-4) | | 13 (9-13) | 9 (7-9) |
+| Breakfast, mattress, terrace, Kamar 2 | 1 | 4 (3-4) | 7 (5-8) | 15 (12-17) | 11 (8-12) |
+| Mattress, Kamar 2 | | 1 | | 11 | 8 (7-8) |
+
+- The first purchase now comes on day 1, and there is something new to buy every 3 to 4 days. Before, the mattress came on day 7 and Kamar 2 on day 17.
+- Watching every ad brings Kamar 2 about 30% sooner. Cooking breakfast barely matters for the pace.
+- **Kamar 2 may now come too early** for David's target of 30 minutes. Its price is the simplest thing to change, after David has played. The tables further down are from before this change.
+
 ## Rewarded ads
 **Only simulated.** There is no ad service, account or internet use, and nothing is earned. `UI/AdScreen.cs` shows a page marked "IKLAN SIMULASI" for 5 seconds. Real ads need David's yes.
 
