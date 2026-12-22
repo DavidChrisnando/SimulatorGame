@@ -21,7 +21,7 @@ Most of the brief fits on top of what works. Only one thing really changes: **wo
 1. **The seconds are at normal speed and move with the game clock,** so 8 seconds are 16 game minutes. Lewati waits while the owner works. Otherwise it would make the skills worthless.
 2. **The phone may stay open.** The owner goes on working while the player looks at it. Walking away or pausing the game stops the work, and what is done stays done.
 3. **Without a sheet and soap** cleaning takes 1.5 times as long, and the next review still loses a star. Before, it was 6 seconds instead of 3.
-4. **Sari uses the same table,** so she starts at 16 game minutes for a room instead of 30, and she learns too. Her wage is unchanged.
+4. **Sari uses the same table,** so she starts at 16 game minutes for a room instead of 30, and she learns too. Her work starts at the door, after a walk of 5 to 16 game minutes. Her wage is unchanged.
 5. **Shared work shares the experience.** Points that can't be divided go to the one who finishes. A room that isn't finished gives nothing yet.
 6. **Seprai Rapi** finishes the room at once and teaches as much as normal cleaning. That is its benefit: a quick hand saves the waiting. "Selesai cepat" now needs Kebersihan level 5. Before, it came after three beds.
 7. **8 seconds instead of 3** feels longer only next to the door. Simulated with one and two rooms, it costs no guest and no money. Over the first 17 rooms it adds about a minute, or 6% of the time to Kamar 2. That is a calculation, not a timed game.

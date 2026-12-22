@@ -121,6 +121,7 @@ room.dirty_no_stock = Seprai atau sabun habis. Jadi lebih lama,\ndan tamu beriku
 room.dirty = Perlu dibersihkan.\nKetuk sekali, lalu tunggu di dekat pintu
 room.half_clean = Sudah {0}% bersih.\nKetuk untuk melanjutkan
 room.cleaning = Sedang kamu bersihkan.\nKalau pergi, pekerjaannya berhenti dulu
+room.sari_coming = Sari sedang ke sini, siap jam {0}\nKetuk kalau mau kamu bersihkan sendiri
 room.sari = Sari sedang membersihkan, siap jam {0}\nKetuk kalau mau kamu teruskan
 
 # Sari, who can clean the rooms from level 4. {0} is her wage. In the greeting, {1} is what the hotel kept on an average day.
@@ -137,6 +138,7 @@ sari.end = Cukup dulu
 sari.ended_today = Oke, hari ini saya selesaikan dulu. Kalau butuh lagi, panggil saja.
 sari.ended = Oke. Kalau butuh lagi, panggil saja.
 sari.close = Sip
+sari.walking = Menuju Kamar {0}, siap jam {1}
 sari.cleaning = Sedang membersihkan Kamar {0}.\nSiap jam {1}
 sari.no_stock = Butuh seprai dan sabun.\nPesan lewat HP
 sari.ready = Siap kalau ada kamar kotor.\nHari ini {0} kamar selesai

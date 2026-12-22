@@ -174,7 +174,7 @@ Simulated, 90 games: doing it every day adds about Rp16.000 of tips in 30 days, 
 | 3 Punya Langganan | 8 finished stays and 1 towel brought | Lamps on the sign |
 | 4 Usaha Keluarga | 12 finished stays, and Kamar 2 or 20 breakfasts sold | Sari in the yard, who may be hired |
 
-**Sari the cleaner** costs Rp15.000 for each day she works, taken once at 08.00. She works until 16.00 and follows the table of times under "Skills", plus one sheet and one soap as usual. Without enough money she stays home, and nothing is owed. Hiring is optional, and the work can end on any day.
+**Sari the cleaner** costs Rp15.000 for each day she works, taken once at 08.00. She works until 16.00 and follows the table of times under "Skills", plus one sheet and one soap as usual. Before that she walks: 16 game minutes from the gate, 11 from her corner and 5 from one room to the next. Without enough money she stays home, and nothing is owed. Hiring is optional, and the work can end on any day.
 
 Simulated over 28 days from day 20, 12 games for each case. "Kept" is what is left each day after the land share, food and supplies:
 | Rooms | The owner cleans | Sari cleans | Rooms she cleans each day |

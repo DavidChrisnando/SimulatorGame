@@ -63,6 +63,8 @@ namespace HotelJuragan.Core
         public int cleanerAbsentDay;
         public int cleanerAskedDay;
         public int cleanerRoom;
+        public long cleanerArrivesAt; // 0 in saves from before her walks: then she is already at the door.
+        public long cleanerLeftRoomAt;
         public int cleanerRoomsCleaned;
         public int cleanerRoomsLeft;
 
