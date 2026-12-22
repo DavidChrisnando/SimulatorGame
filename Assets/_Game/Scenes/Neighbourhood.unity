@@ -12347,6 +12347,7 @@ GameObject:
   - component: {fileID: 528277022}
   - component: {fileID: 528277023}
   - component: {fileID: 528277024}
+  - component: {fileID: 528277025}
   m_Layer: 0
   m_Name: Screen
   m_TagString: Untagged
@@ -12731,6 +12732,20 @@ MonoBehaviour:
   - {fileID: 2099027038}
   - {fileID: 1664460183}
   - {fileID: 2075028975}
+--- !u!114 &528277025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528277007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3cbec10972d4b5fb3f16115e7f867eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HotelJuragan.UI::HotelJuragan.UI.FanConversation
+  director: {fileID: 1960385998}
+  panel: {fileID: 528277011}
 --- !u!1 &529110486
 GameObject:
   m_ObjectHideFlags: 0
@@ -17614,6 +17629,7 @@ MonoBehaviour:
   - {fileID: 892546031}
   oldMattress: {fileID: 807946080}
   newMattress: {fileID: 1666724289}
+  fan: {fileID: 477016022}
   mess: {fileID: 499545824}
   sleepingGuest: {fileID: 1799000301}
 --- !u!114 &724918567
@@ -42293,6 +42309,7 @@ MonoBehaviour:
   stages: []
   oldMattress: {fileID: 1340667027}
   newMattress: {fileID: 1697395078}
+  fan: {fileID: 1651677777}
   mess: {fileID: 344263977}
   sleepingGuest: {fileID: 1620344103}
 --- !u!114 &1763411498
