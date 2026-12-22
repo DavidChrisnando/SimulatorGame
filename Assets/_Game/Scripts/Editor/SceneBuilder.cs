@@ -85,6 +85,20 @@ namespace HotelJuragan.EditorTools
             updated.Add(marker.Id);
         }
 
+        /// <summary>Deletes an object an older version made and the game no longer needs, unless it was changed by hand.</summary>
+        public void Retire(string id)
+        {
+            if (!existing.TryGetValue(id, out Generated marker)) return;
+            if (FingerprintOf(marker.gameObject) != marker.Fingerprint)
+            {
+                keptByHand.Add(id);
+                return;
+            }
+            Undo.DestroyObjectImmediate(marker.gameObject);
+            existing.Remove(id);
+            updated.Add(id + " (removed)");
+        }
+
         /// <summary>An empty object that groups others or marks a position.</summary>
         public Transform Group(string id, Transform parent = null, Vector3 position = default, float turn = 0f)
         {

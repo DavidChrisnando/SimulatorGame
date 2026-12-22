@@ -18,6 +18,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>False shows the button greyed out, for example when there isn't enough money.</summary>
         public virtual bool CanAct => true;
 
+        /// <summary>How long the player must hold the button. 0 means one press is enough.</summary>
+        public virtual float HoldSeconds => 0f;
+
         /// <summary>Text for the small information panel. Empty means no panel.</summary>
         public virtual string InfoTitle => "";
         public virtual string InfoBody => "";

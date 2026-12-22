@@ -16,15 +16,16 @@ namespace HotelJuragan.Core
         private readonly Func<double> random;
         private readonly List<Room> rooms = new List<Room>();
         private readonly List<Guest> guests = new List<Guest>();
-        private bool hadFirstGuest;
 
         public Wallet Wallet { get; }
         public bool OwnsPlot { get; private set; }
         public bool IsOpen { get; private set; }
+        public bool HadFirstGuest { get; private set; }
         public IReadOnlyList<Room> Rooms => rooms;
         public IReadOnlyList<Guest> Guests => guests;
         public long PlotPrice => values.PlotPrice;
         public long MattressCost => values.MattressCost;
+        public long DiscountAmount => values.DiscountAmount;
 
         /// <summary>The guest standing at the reception table, or null.</summary>
         public Guest GuestAtTable => guests.FirstOrDefault(guest => guest.State == GuestState.AtTable);
@@ -94,6 +95,8 @@ namespace HotelJuragan.Core
             return IsOpen && !room.HasBetterMattress && (room.State == RoomState.Ready || room.State == RoomState.Dirty);
         }
 
+        public bool CanBuyMattress(Room room) => IsMattressForSale(room) && Wallet.Balance >= values.MattressCost;
+
         public bool BuyMattress(Room room)
         {
             if (!IsMattressForSale(room) || !Wallet.TrySpend(values.MattressCost, "Mattress room " + room.Number)) return false;
@@ -121,8 +124,8 @@ namespace HotelJuragan.Core
         {
             if (!CanGuestArrive) return null;
             // The first guest is always easy.
-            var guest = new Guest(hadFirstGuest && random() < values.BargainChance);
-            hadFirstGuest = true;
+            var guest = new Guest(HadFirstGuest && random() < values.BargainChance);
+            HadFirstGuest = true;
             guests.Add(guest);
             Done();
             return guest;

@@ -3,24 +3,49 @@ using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>The place in front of a room's door, where the player manages that room.</summary>
+    /// <summary>The place in front of a room's door, where the player builds, cleans and improves that room.</summary>
     public sealed class RoomSpot : ActionSpot
     {
+        private const float CleanSeconds = 3f;
+
         [SerializeField] private int roomNumber;
 
-        private Room Room => director.Game.Rooms[roomNumber - 1];
+        private HotelGame Game => director.Game;
+        private Room Room => Game.Rooms[roomNumber - 1];
 
-        public override string ActionLabel => director.Game.IsForSale(Room) ? director.Texts.Get("action.build") : "";
+        public override string ActionLabel
+        {
+            get
+            {
+                if (Game.IsForSale(Room)) return director.Texts.Get("action.build");
+                if (Room.State == RoomState.Dirty) return director.Texts.Get("action.clean");
+                return Game.IsMattressForSale(Room) ? director.Texts.Get("action.mattress") : "";
+            }
+        }
 
-        public override bool CanAct => director.Game.CanBuild(Room);
+        public override bool CanAct
+        {
+            get
+            {
+                if (Game.IsForSale(Room)) return Game.CanBuild(Room);
+                return Room.State == RoomState.Dirty || Game.CanBuyMattress(Room);
+            }
+        }
 
-        public override void Act() => director.Build(Room);
+        public override float HoldSeconds => Room.State == RoomState.Dirty ? CleanSeconds : 0f;
+
+        public override void Act()
+        {
+            if (Game.IsForSale(Room)) director.Build(Room);
+            else if (Room.State == RoomState.Dirty) Game.CleanRoom(Room);
+            else Game.BuyMattress(Room);
+        }
 
         public override string InfoTitle
         {
             get
             {
-                bool nothingToShow = Room.State == RoomState.NotBuilt && !director.Game.IsForSale(Room);
+                bool nothingToShow = Room.State == RoomState.NotBuilt && !Game.IsForSale(Room);
                 return nothingToShow ? "" : director.Texts.Get("room.name", roomNumber);
             }
         }
@@ -29,20 +54,34 @@ namespace HotelJuragan.Gameplay
         {
             get
             {
-                HotelGame game = director.Game;
                 switch (Room.State)
                 {
-                    case RoomState.NotBuilt:
-                        long cost = game.BuildCost(Room);
-                        return game.CanBuild(Room)
-                            ? director.Texts.Get("room.empty", Rupiah.Format(cost))
-                            : director.Texts.Get("room.empty_short", Rupiah.Format(cost), Rupiah.Format(cost - game.Wallet.Balance));
+                    case RoomState.NotBuilt: return Offer("room.empty", "room.empty_short", Game.BuildCost(Room));
                     case RoomState.Building: return director.Texts.Get("room.building");
-                    case RoomState.Ready: return director.Texts.Get("room.ready", Rupiah.Format(game.RoomPrice(Room)));
-                    case RoomState.Dirty: return director.Texts.Get("room.dirty");
+                    case RoomState.Dirty: return director.Texts.Get("room.hold");
+                    case RoomState.Ready:
+                        string price = Rupiah.Format(Game.RoomPrice(Room));
+                        return Room.HasBetterMattress
+                            ? director.Texts.Get("room.best", price)
+                            : Offer("room.offer", "room.offer_short", Game.MattressCost, price);
                     default: return director.Texts.Get("room.taken");
                 }
             }
+        }
+
+        /// <summary>Words for something for sale. The "short" version also says how much money is missing.</summary>
+        private string Offer(string id, string shortId, long cost, string roomPrice = null)
+        {
+            long missing = cost - Game.Wallet.Balance;
+            string costText = Rupiah.Format(cost);
+            string missingText = Rupiah.Format(missing);
+            if (roomPrice != null)
+            {
+                return missing > 0
+                    ? director.Texts.Get(shortId, roomPrice, costText, missingText)
+                    : director.Texts.Get(id, roomPrice, costText);
+            }
+            return missing > 0 ? director.Texts.Get(shortId, costText, missingText) : director.Texts.Get(id, costText);
         }
     }
 }

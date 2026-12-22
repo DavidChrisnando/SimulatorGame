@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using HotelJuragan.Core;
+using HotelJuragan.Gameplay;
+using UnityEngine;
+
+namespace HotelJuragan.UI
+{
+    /// <summary>Serving a guest at the table: answer them, choose a room, then take the payment.</summary>
+    public sealed class GuestConversation : MonoBehaviour
+    {
+        [SerializeField] private HotelDirector director;
+        [SerializeField] private ChoicePanel panel;
+
+        private HotelGame game;
+
+        private void Start()
+        {
+            game = director.Game;
+            director.ServeGuestRequested += Serve;
+        }
+
+        private void OnDestroy()
+        {
+            if (director != null) director.ServeGuestRequested -= Serve;
+        }
+
+        private string Words(string id, params object[] values) => director.Texts.Get(id, values);
+
+        private void Serve()
+        {
+            Guest guest = game.GuestAtTable;
+            if (guest == null) return;
+            if (guest.HasAgreed) ChooseRoom(Words("question.reply"));
+            else if (guest.Bargains) ShowBargain();
+            else ShowQuestion();
+        }
+
+        /// <summary>Picks one of the numbered lines in Texts.txt, however many there are.</summary>
+        private string RandomLine(string id)
+        {
+            int count = 0;
+            while (director.Texts.Has($"{id}.{count + 1}")) count++;
+            return $"{id}.{Random.Range(1, count + 1)}";
+        }
+
+        private void ShowQuestion()
+        {
+            string id = RandomLine("question");
+            panel.Show(Words("guest.name"), Words(id),
+                new Choice(Words(id + ".a"), AnswerQuestion),
+                new Choice(Words(id + ".b"), AnswerQuestion),
+                new Choice(Words(id + ".c"), AnswerQuestion));
+        }
+
+        private void AnswerQuestion()
+        {
+            if (game.AnswerQuestion()) ChooseRoom(Words("question.reply"));
+        }
+
+        private void ShowBargain()
+        {
+            string discount = Rupiah.Format(game.DiscountAmount);
+            panel.Show(Words("guest.name"), Words(RandomLine("bargain")),
+                new Choice(Words("bargain.discount", discount), () => AnswerBargain(BargainAnswer.GiveDiscount, "bargain.reply_discount")),
+                new Choice(Words("bargain.keep"), () => AnswerBargain(BargainAnswer.KeepPrice, "bargain.reply_keep")),
+                new Choice(Words("bargain.joke"), () => AnswerBargain(BargainAnswer.Joke, "bargain.reply_joke")));
+        }
+
+        private void AnswerBargain(BargainAnswer answer, string replyId)
+        {
+            Guest guest = game.GuestAtTable;
+            // A guest who doesn't agree walks away and says so.
+            if (game.AnswerBargain(answer) && guest.HasAgreed) ChooseRoom(Words(replyId));
+        }
+
+        private void ChooseRoom(string reply)
+        {
+            var choices = new List<Choice>();
+            foreach (Room room in game.Rooms)
+            {
+                // The room already given to this guest stays in the list, so the player can keep it.
+                bool free = room.State == RoomState.Ready || room == game.GuestAtTable.Room;
+                if (!free) continue;
+                string label = Words("assign.room", room.Number, Rupiah.Format(game.RoomPrice(room)));
+                choices.Add(new Choice(label, () => TakePayment(room)));
+            }
+            panel.Show(Words("assign.title"), "\"" + reply + "\"", choices.ToArray());
+        }
+
+        private void TakePayment(Room room)
+        {
+            game.AssignRoom(room);
+            Guest guest = game.GuestAtTable;
+            panel.Show(Words("payment.title"), Words("payment.body", guest.Room.Number, Rupiah.Format(game.AmountDue(guest))),
+                new Choice(Words("payment.collect"), () => game.CollectPayment()),
+                new Choice(Words("payment.change"), () => ChooseRoom(Words("question.reply"))));
+        }
+    }
+}

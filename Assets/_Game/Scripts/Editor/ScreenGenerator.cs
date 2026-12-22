@@ -1,5 +1,6 @@
 using HotelJuragan.Gameplay;
 using HotelJuragan.UI;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,7 +22,7 @@ namespace HotelJuragan.EditorTools
         private static readonly Vector2 TopRight = new Vector2(1f, 1f);
         private static readonly Vector2 BottomLeft = new Vector2(0f, 0f);
 
-        public static void Build(SceneBuilder b, HotelDirector director, OwnerController owner, FollowCamera followCamera)
+        public static void Build(SceneBuilder b, HotelDirector director, OwnerController owner, FollowCamera followCamera, Transform table)
         {
             GameObject canvas = b.Ensure("Screen", null, CreateCanvas, item => { });
             Transform screen = Of(canvas);
@@ -35,9 +36,16 @@ namespace HotelJuragan.EditorTools
 
             GameObject safe = Stretch(b, "Safe area", screen, CreateEmpty);
             Text money = Label(b, "Money", Of(safe), TopLeft, new Vector2(40f, -30f), new Vector2(500f, 80f), 52, TextAnchor.MiddleLeft);
-            Text goal = Label(b, "Goal", Of(safe), Top, new Vector2(0f, -30f), new Vector2(900f, 90f), 36, TextAnchor.MiddleCenter);
+            b.Retire("Goal");
+            GameObject goalStrip = Rect(b, "Goal strip", Of(safe), Top, new Vector2(0f, -30f), new Vector2(940f, 80f), () => CreateImage(Dark, false));
+            Text goal = Label(b, "Goal words", Of(goalStrip), Centre, Vector2.zero, new Vector2(900f, 76f), 36, TextAnchor.MiddleCenter);
+            Text roomCount = Label(b, "Room count", Of(safe), TopRight, new Vector2(-40f, -30f), new Vector2(300f, 80f), 44, TextAnchor.MiddleRight);
+            Text speech = Label(b, "Guest speech", Of(safe), Bottom, new Vector2(0f, 270f), new Vector2(1000f, 90f), 36, TextAnchor.MiddleCenter);
             Button north = MakeButton(b, "North button", Of(safe), TopRight, new Vector2(-40f, -140f), new Vector2(130f, 90f), Dark);
             Button action = MakeButton(b, "Action button", Of(safe), BottomRight, new Vector2(-60f, 90f), new Vector2(340f, 150f), Green);
+            GameObject ring = Rect(b, "Hold ring", Of(action != null ? action.gameObject : null), Top, new Vector2(0f, 130f), new Vector2(110f, 110f), CreateRing);
+            GameObject popup = Rect(b, "Money popup", screen, Centre, Vector2.zero, new Vector2(400f, 80f), () => CreateShadowedText(TextAnchor.MiddleCenter),
+                item => StyleText(item, "", 50, new Color(0.6f, 1f, 0.5f)));
 
             GameObject info = Rect(b, "Info panel", Of(safe), Bottom, new Vector2(0f, 40f), new Vector2(720f, 200f), () => CreateImage(Dark, false));
             Text infoTitle = Label(b, "Info title", Of(info), Top, new Vector2(0f, -15f), new Vector2(680f, 55f), 40, TextAnchor.MiddleCenter);
@@ -64,6 +72,18 @@ namespace HotelJuragan.EditorTools
             b.Connect(choicePanel, "body", choiceBody);
             b.Connect(choicePanel, "buttons", choice1, choice2, choice3);
 
+            var guests = SceneBuilder.Need<GuestConversation>(canvas);
+            b.Connect(guests, "director", director);
+            b.Connect(guests, "panel", choicePanel);
+
+            b.Connect(SceneBuilder.Need<HoldButton>(action != null ? action.gameObject : null), "interactor", owner != null ? owner.GetComponent<OwnerInteractor>() : null);
+
+            var moneyPopup = SceneBuilder.Need<MoneyPopup>(canvas);
+            b.Connect(moneyPopup, "director", director);
+            b.Connect(moneyPopup, "words", popup != null ? popup.GetComponent<Text>() : null);
+            b.Connect(moneyPopup, "table", table);
+            b.Connect(moneyPopup, "view", followCamera != null ? followCamera.GetComponent<Camera>() : null);
+
             var pakRt = SceneBuilder.Need<PakRtConversation>(canvas);
             b.Connect(pakRt, "director", director);
             b.Connect(pakRt, "panel", choicePanel);
@@ -75,6 +95,9 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "choicePanel", choicePanel);
             b.Connect(gameScreen, "moneyText", money);
             b.Connect(gameScreen, "goalText", goal);
+            b.Connect(gameScreen, "roomCountText", roomCount);
+            b.Connect(gameScreen, "speechText", speech);
+            b.Connect(gameScreen, "holdRing", ring != null ? ring.GetComponent<Image>() : null);
             b.Connect(gameScreen, "actionButton", action);
             b.Connect(gameScreen, "actionText", action != null ? action.GetComponentInChildren<Text>(true) : null);
             b.Connect(gameScreen, "infoPanel", info);
@@ -84,21 +107,52 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "touchControls", touch);
         }
 
+        /// <summary>The coloured sign above a door. RoomMarker chooses its colour and words.</summary>
+        public static void DoorMarker(SceneBuilder b, HotelDirector director, Transform room, string id, int number, Vector3 position)
+        {
+            // The holder keeps the position, because Unity controls the values of a canvas itself.
+            Transform holder = b.Group(id, room, position);
+            GameObject canvas = b.Ensure(id + " canvas", holder, () => CreateWorldCanvas(new Vector2(1.3f, 0.75f)), item => { });
+            GameObject back = Stretch(b, id + " colour", Of(canvas), () => CreateImage(Color.white, false));
+            GameObject words = Stretch(b, id + " words", Of(back), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "", 60, Color.white));
+
+            var marker = SceneBuilder.Need<RoomMarker>(holder != null ? holder.gameObject : null);
+            b.Connect(marker, "director", director);
+            b.SetNumber(marker, "roomNumber", number);
+            b.Connect(marker, "canvas", canvas);
+            b.Connect(marker, "background", back != null ? back.GetComponent<Image>() : null);
+            b.Connect(marker, "words", words != null ? words.GetComponent<Text>() : null);
+        }
+
+        private static GameObject CreateWorldCanvas(Vector2 metres)
+        {
+            // Text is sharper when it is made large and then shrunk, so 100 units are one metre.
+            var holder = new GameObject("", typeof(Canvas));
+            holder.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            var rect = (RectTransform)holder.transform;
+            rect.sizeDelta = metres * 100f;
+            rect.localScale = Vector3.one * 0.01f;
+            return holder;
+        }
+
+        private static GameObject CreateRing()
+        {
+            GameObject holder = CreateImage(Color.white, false);
+            var image = holder.GetComponent<Image>();
+            // Unity's own round button picture. An image without a picture can't be filled part of the way.
+            image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            image.type = Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Radial360;
+            image.fillAmount = 0f;
+            return holder;
+        }
+
         private static Transform Of(GameObject item) => item != null ? item.transform : null;
 
         /// <summary>Writing on a sign in the world. It is readable from the south, where the camera starts.</summary>
         public static void SignText(SceneBuilder b, string id, Transform sign, Vector2 metres, string words, float letterHeight, Color colour)
         {
-            // Text is sharper when it is made large and then shrunk, so 100 units are one metre.
-            GameObject canvas = b.Ensure(id, sign, () =>
-            {
-                var holder = new GameObject("", typeof(Canvas));
-                holder.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-                var rect = (RectTransform)holder.transform;
-                rect.sizeDelta = metres * 100f;
-                rect.localScale = Vector3.one * 0.01f;
-                return holder;
-            }, item => { });
+            GameObject canvas = b.Ensure(id, sign, () => CreateWorldCanvas(metres), item => { });
             Stretch(b, id + " words", Of(canvas), () => CreateText(TextAnchor.MiddleCenter),
                 item => StyleText(item, words, Mathf.RoundToInt(letterHeight * 100f), colour));
         }

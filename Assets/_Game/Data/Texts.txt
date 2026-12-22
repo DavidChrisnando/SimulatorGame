@@ -36,9 +36,7 @@ room.name = Kamar {0}
 room.empty = Lahan kosong\nBiaya bangun: {0}
 room.empty_short = Lahan kosong\nBiaya bangun: {0} (kurang {1})
 room.building = Sedang Dibangun
-room.ready = Tersedia\n{0} per malam
 room.taken = Terisi
-room.dirty = Perlu Dibersihkan
 
 # Small button that turns the camera back
 button.north = Utara
@@ -47,3 +45,69 @@ button.north = Utara
 sign.sale = TANAH\nDIJUAL
 sign.warung = WARUNG BU SRI
 sign.business = PENGINAPAN
+
+# Goals once the business is open
+goal.serve = Layani tamu di meja resepsionis
+goal.clean = Bersihkan Kamar {0} dari depan pintunya
+goal.save_mattress = Kumpulkan {0} buat kasur empuk di Kamar 1
+goal.mattress = Uangmu cukup! Ganti kasur Kamar 1
+goal.save_room2 = Kumpulkan {0} buat bangun Kamar 2
+goal.build_room2 = Uangmu cukup! Bangun Kamar 2
+goal.keep_going = Layani tamu dan jaga kamar tetap bersih
+
+action.serve = Layani
+action.clean = Bersihkan
+action.mattress = Ganti Kasur
+
+# Top right corner: rooms in use, then rooms built
+room.count = Kamar {0}/{1}
+
+# Rooms, once they are built
+room.offer = Tersedia, {0} per malam\nKasur empuk: {1}
+room.offer_short = Tersedia, {0} per malam\nKasur empuk: {1} (kurang {2})
+room.best = Tersedia, {0} per malam\nKasur empuk terpasang
+room.hold = Perlu Dibersihkan\nTahan tombol untuk membersihkan
+
+# Small markers above the doors. Keep these very short.
+marker.building = ...
+marker.ready = OK
+marker.taken = Zz
+marker.dirty = !
+
+# Guests who only ask a question. Every answer is fine, and they pay the normal price.
+guest.name = Tamu
+question.1 = Permisi, masih ada kamar buat semalam?
+question.1.a = Ada, silakan!
+question.1.b = Ada. Kebetulan tinggal yang terbaik.
+question.1.c = Ada, asal jangan bawa ayam.
+question.2 = Kamarnya ada kipas angin, kan?
+question.2.a = Ada, anginnya kencang.
+question.2.b = Ada, tapi jangan rebutan.
+question.2.c = Ada, sudah termasuk harga.
+question.3 = Di sini kalau malam tenang nggak?
+question.3.a = Tenang, paling suara jangkrik.
+question.3.b = Tenang, kecuali ada hajatan.
+question.3.c = Tenang, saya jamin.
+question.reply = Oke deh, saya ambil.
+
+# Guests who bargain
+bargain.1 = Mas, kalau cuma tidur empat jam bisa setengah harga nggak?
+bargain.discount = Boleh, tapi check-out tepat waktu ya. (-{0})
+bargain.keep = Maaf, harga kamar tetap dihitung semalam.
+bargain.joke = Kalau tidur dua jam, mau seperempat harga juga?
+bargain.reply_discount = Wah, makasih! Jadi enak nih.
+bargain.reply_keep = Ya sudah, nggak apa-apa. Saya ambil.
+bargain.reply_joke = Hahaha, bisa aja! Nih, saya tambahin buat kopi.
+
+# Giving a room and taking payment
+assign.title = Pilih kamar
+assign.room = Kamar {0} ({1})
+payment.title = Pembayaran
+payment.body = Kamar {0}, 1 malam\nTotal: {1}
+payment.collect = Tagih
+payment.change = Ganti kamar
+
+# What guests say while walking away
+say.thanks = Makasih, saya langsung ke kamar ya.
+say.goodbye = Makasih! Lumayan, badan jadi segar lagi.
+say.no_deal = Nggak jadi deh, saya cari tempat lain.
