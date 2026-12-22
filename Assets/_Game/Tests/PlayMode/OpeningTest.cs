@@ -1029,6 +1029,8 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Laundry button"));
             laundry.Open();
             Assert.IsTrue(laundry.IsOpen);
+            yield return null; // Nothing can be tapped before it has been drawn once.
+            yield return null;
             for (int piece = 0; piece < 4; piece++)
             {
                 Assert.IsFalse(game.Laundry.IsRunning);
