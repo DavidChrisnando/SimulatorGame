@@ -16,6 +16,9 @@ namespace HotelJuragan.Gameplay
         private bool LacksStock => Game.UsesStock && !Game.Stock.HasSet;
         private bool NeedsTowel => Game.IsWaitingForTowel(Game.GuestIn(Room));
 
+        /// <summary>The room, while its bed can be made with the mini-game. Otherwise null.</summary>
+        public Room RoomToTidy => Game.CanTidySheet(Room) ? Room : null;
+
         public override string ActionLabel
         {
             get

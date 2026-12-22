@@ -23,7 +23,7 @@ namespace HotelJuragan.Tests
             game.OpenBusiness();
         }
 
-        private Stay ServeOneGuest()
+        private Stay ServeOneGuest(System.Action clean = null)
         {
             Guest guest = game.GuestArrives();
             game.GuestReachesTable(guest);
@@ -33,7 +33,8 @@ namespace HotelJuragan.Tests
             game.GuestReachesRoom(guest);
             Assert.IsTrue(game.GuestFinishesStay(guest));
             game.GuestIsGone(guest);
-            Assert.IsTrue(game.CleanRoom(Room1));
+            if (clean != null) clean();
+            else Assert.IsTrue(game.CleanRoom(Room1));
             return guest.Stay;
         }
 
@@ -43,6 +44,41 @@ namespace HotelJuragan.Tests
         }
 
         private int Sheets => game.Stock.AmountOf(StockItem.Sheet);
+
+        [Test]
+        public void TidyingTheSheetGivesTheSameResultAndIsLearned()
+        {
+            Assert.IsFalse(game.TidySheet(Room1), "The room is clean.");
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.IsFalse(game.CanFinishSheetQuickly);
+                ServeOneGuest(() => Assert.IsTrue(game.TidySheet(Room1)));
+                Assert.AreEqual(RoomState.Ready, Room1.State);
+            }
+            Assert.IsTrue(game.CanFinishSheetQuickly);
+            int before = Sheets;
+            ServeOneGuest(() => Assert.IsTrue(game.TidySheet(Room1)));
+            Assert.AreEqual(before - 1, Sheets);
+
+            SaveData save = game.ToSave();
+            Assert.AreEqual(4, save.tidySheets);
+            Assert.IsNull(save.FindProblem());
+        }
+
+        [Test]
+        public void WithoutAFreshSheetTheRoomIsCleanedNormally()
+        {
+            ServeGuests(7);
+            Assert.AreEqual(0, Sheets);
+            ServeOneGuest(() =>
+            {
+                Assert.IsFalse(game.TidySheet(Room1));
+                Assert.AreEqual(RoomState.Dirty, Room1.State);
+                Assert.IsTrue(game.CleanRoom(Room1));
+            });
+            Assert.IsTrue(Room1.HasOldSheets);
+            Assert.AreEqual(0, game.TidySheets);
+        }
 
         [Test]
         public void TheFirstStaysNeedNoStock()

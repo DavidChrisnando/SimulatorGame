@@ -54,6 +54,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Reviews and tips | `Core/GuestOpinion.cs` |
 | How many guests come | `Core/Demand.cs`. The same game always gets the same guests, also after loading |
 | The jasmine pots for land progress | `Gameplay/LandGarden.cs` |
+| The Seprai Rapi mini-game | `UI/TidySheetScreen.cs`, `UI/SheetCorner.cs`, `UI/SheetShape.cs`; its result is `HotelGame.TidySheet` |
 | Sheets, soap, suppliers and deliveries | `Core/Stock.cs` |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |

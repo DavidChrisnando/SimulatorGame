@@ -12,7 +12,9 @@ David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Me
 - At b8850f6, version 0.1 also passed a simulated play-through on the Mac. The screen problems it found are fixed in c0e4f62.
 - **Version 0.1.1 is tested at 69ea072:** 50 automatic tests and a play-through on the Mac pass, starting from an old save, with a clean Console. It has the clock, transactions and receipts, towel, tip, review, midnight summary and phone. Text fits at 1920x1080 and 2400x1080.
 - **a27c5ff passes 65 automatic tests in Unity:** fixes from that play-through, day and night light, and version 0.2 part 1 (breakfast display, missed guests, comparing the first investments). Its play-through isn't finished.
-- 208fe5d adds safer saving, sheets and soap with two suppliers, and deliveries. The commit after it adds jasmine pots that show land progress. 68 rule tests pass outside Unity. Not run in Unity yet.
+- 208fe5d adds safer saving, sheets and soap with two suppliers, and deliveries. ccdaf9d adds jasmine pots that show land progress. Not run in Unity yet.
+- The commit after ccdaf9d adds Seprai Rapi, an optional mini-game at the door of a dirty room. It makes the room ready without using game time, and offers a quick finish after three times. 70 rule tests pass outside Unity. Not run in Unity yet.
+- No more features until ccdaf9d has passed in Unity.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
 - The partner's colours and dialogue are on pull requests 2 and 3, waiting for the updates in PARTNER_TASKS.md.
 

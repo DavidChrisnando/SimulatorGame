@@ -72,6 +72,8 @@ namespace HotelJuragan.EditorTools
 
             BuildPhone(b, SceneBuilder.Need<PhoneScreen>(canvas), Of(safe), director, owner);
 
+            BuildTidySheet(b, SceneBuilder.Need<TidySheetScreen>(canvas), Of(safe), director, owner);
+
             // Created last, so it covers everything else.
             GameObject title = Stretch(b, "Title screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
             Text titleName = Label(b, "Title name", Of(title), Centre, new Vector2(0f, 260f), new Vector2(1500f, 160f), 110, TextAnchor.MiddleCenter);
@@ -197,6 +199,63 @@ namespace HotelJuragan.EditorTools
             b.Connect(phone, "backButton", back);
             b.Connect(phone, "newerButton", newer);
             b.Connect(phone, "olderButton", older);
+        }
+
+        /// <summary>The "Seprai rapi" mini-game: a bed from above, a sheet with two loose corners, and the places they belong.</summary>
+        private static void BuildTidySheet(SceneBuilder b, TidySheetScreen tidy, Transform safe, HotelDirector director, OwnerController owner)
+        {
+            Button open = MakeButton(b, "Sheet button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(340f, 110f), Dark);
+            GameObject panel = Rect(b, "Sheet game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
+            Transform inside = Of(panel);
+            Text title = Label(b, "Sheet title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
+            Text hint = Label(b, "Sheet hint", inside, Top, new Vector2(0f, -85f), new Vector2(1140f, 90f), 34, TextAnchor.MiddleCenter);
+            GameObject bed = Rect(b, "Sheet bed", inside, Centre, new Vector2(0f, -10f), new Vector2(820f, 480f), () => CreateImage(new Color(0.55f, 0.4f, 0.28f)));
+            GameObject sheet = Stretch(b, "Sheet cloth", Of(bed), CreateSheet);
+            Rect(b, "Sheet pillow", Of(bed), Centre, new Vector2(-340f, 0f), new Vector2(100f, 380f), () => CreateImage(new Color(0.75f, 0.85f, 0.9f), false));
+
+            var ends = new[] { new Vector2(340f, 180f), new Vector2(340f, -180f) };
+            var starts = new[] { new Vector2(-90f, 110f), new Vector2(-170f, -90f) };
+            var places = new Object[2];
+            var corners = new Object[2];
+            for (int i = 0; i < 2; i++)
+            {
+                places[i] = MakeButton(b, "Sheet place " + (i + 1), Of(bed), Centre, ends[i], new Vector2(160f, 160f), Light);
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                string id = "Sheet corner " + (i + 1);
+                GameObject corner = Rect(b, id, Of(bed), Centre, starts[i], new Vector2(120f, 120f), () => CreateImage(Green));
+                Rect(b, id + " number", Of(corner), Centre, Vector2.zero, new Vector2(120f, 120f), () => CreateShadowedText(TextAnchor.MiddleCenter),
+                    item => StyleText(item, (i + 1).ToString(), 50, Color.white));
+                var handle = SceneBuilder.Need<SheetCorner>(corner);
+                b.Connect(handle, "screen", tidy);
+                b.SetNumber(handle, "number", i);
+                corners[i] = Of(corner);
+            }
+            Button normal = MakeButton(b, "Sheet normal button", inside, Bottom, new Vector2(-260f, 25f), new Vector2(480f, 115f), Grey);
+            Button quick = MakeButton(b, "Sheet quick button", inside, Bottom, new Vector2(260f, 25f), new Vector2(480f, 115f), Green);
+
+            b.Connect(tidy, "director", director);
+            b.Connect(tidy, "owner", owner);
+            b.Connect(tidy, "interactor", owner != null ? owner.GetComponent<OwnerInteractor>() : null);
+            b.Connect(tidy, "openButton", open);
+            b.Connect(tidy, "panel", panel);
+            b.Connect(tidy, "title", title);
+            b.Connect(tidy, "hint", hint);
+            b.Connect(tidy, "sheet", sheet != null ? sheet.GetComponent<SheetShape>() : null);
+            b.Connect(tidy, "corners", corners);
+            b.Connect(tidy, "places", places);
+            b.Connect(tidy, "normalButton", normal);
+            b.Connect(tidy, "quickButton", quick);
+        }
+
+        private static GameObject CreateSheet()
+        {
+            var holder = new GameObject("", typeof(RectTransform));
+            var sheet = holder.AddComponent<SheetShape>();
+            sheet.color = new Color(0.93f, 0.92f, 0.88f);
+            sheet.raycastTarget = false;
+            return holder;
         }
 
         /// <summary>A wide button with its words on the left, so an amount fits on the right.</summary>

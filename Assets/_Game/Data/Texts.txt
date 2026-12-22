@@ -89,6 +89,14 @@ room.best = Tersedia, {0} per malam\nKasur empuk terpasang
 room.hold_no_stock = Seprai atau sabun habis. Tahan lebih lama,\nlalu tamu berikutnya pakai seprai lama
 room.hold = Perlu Dibersihkan\nTahan tombol untuk membersihkan
 
+# The optional mini-game for making the bed
+sheet.open = Seprai Rapi
+sheet.title = Seprai Kamar {0}
+sheet.hint = Tarik ujung 1 dan 2 ke kotak di sebelah kanan.\nBisa juga ketuk ujungnya, lalu ketuk kotaknya.
+sheet.done = Rapi! Kamar langsung siap.
+sheet.normal = Kerjakan Biasa
+sheet.quick = Selesaikan Cepat
+
 # Small markers above the doors. Keep these very short.
 marker.building = ...
 marker.ready = OK

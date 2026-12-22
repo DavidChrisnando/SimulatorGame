@@ -10,6 +10,8 @@ namespace HotelJuragan.Core
     /// </summary>
     public sealed class HotelGame
     {
+        private const int SheetsToLearn = 3;
+
         private const int RoomCount = 2;
 
         // Guests arrive between these times, and leave in the morning.
@@ -152,6 +154,7 @@ namespace HotelJuragan.Core
             }
             Stock.Save(save);
             save.hasBreakfastDisplay = HasBreakfastDisplay;
+            save.tidySheets = TidySheets;
             save.demandSeed = demandSeed;
             save.plannedDay = plannedDay;
             // Someone who hasn't paid yet comes again after loading.
@@ -181,6 +184,7 @@ namespace HotelJuragan.Core
             stays.AddRange(save.stays.Select(stay => stay.Copy()));
             Stock.Restore(save);
             HasBreakfastDisplay = save.hasBreakfastDisplay;
+            TidySheets = save.tidySheets;
             plannedDay = save.plannedDay;
             visitors.AddRange(save.visitors);
             missed.AddRange(save.missed);
@@ -511,6 +515,23 @@ namespace HotelJuragan.Core
             room.HasOldSheets = UsesStock && !Stock.TryUseSet();
             room.State = RoomState.Ready;
             return Done();
+        }
+
+        /// <summary>How often the player made a bed with the "Seprai rapi" mini-game.</summary>
+        public int TidySheets { get; private set; }
+
+        /// <summary>After enough practice the player may skip the pulling.</summary>
+        public bool CanFinishSheetQuickly => TidySheets >= SheetsToLearn;
+
+        /// <summary>Making the bed neatly needs a fresh sheet and soap.</summary>
+        public bool CanTidySheet(Room room) => room.State == RoomState.Dirty && (!UsesStock || Stock.HasSet);
+
+        /// <summary>Cleans a room with the mini-game. The result is the same as cleaning normally.</summary>
+        public bool TidySheet(Room room)
+        {
+            if (!CanTidySheet(room)) return false;
+            TidySheets++;
+            return CleanRoom(room);
         }
 
         // Sheets and soap

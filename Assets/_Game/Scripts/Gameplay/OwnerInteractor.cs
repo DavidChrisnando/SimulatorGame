@@ -12,6 +12,7 @@ namespace HotelJuragan.Gameplay
         private bool buttonHeld;
         private bool buttonPressed;
         private bool holdStarted;
+        private bool holdsByItself;
 
         /// <summary>The spot the owner is standing at, or null.</summary>
         public ActionSpot Current { get; private set; }
@@ -27,6 +28,13 @@ namespace HotelJuragan.Gameplay
         }
 
         public void ReleaseButton() => buttonHeld = false;
+
+        /// <summary>Does the work here as if the player holds the button. Walking away stops it.</summary>
+        public void HoldByItself()
+        {
+            buttonPressed = true;
+            holdsByItself = true;
+        }
 
         private void Awake()
         {
@@ -44,10 +52,11 @@ namespace HotelJuragan.Gameplay
         {
             ActionSpot spot = owner.ControlsEnabled ? ActionSpot.Closest(transform.position) : null;
             bool pressed = actAction.WasPressedThisFrame() || buttonPressed;
-            bool held = actAction.IsPressed() || buttonHeld;
+            bool held = actAction.IsPressed() || buttonHeld || holdsByItself;
             buttonPressed = false;
 
-            if (spot != Current || !held) StopHolding();
+            bool walkedAway = spot == null || (Current != null && spot != Current);
+            if (walkedAway || !held) StopHolding();
             Current = spot;
             if (spot == null || spot.ActionLabel == "" || !spot.CanAct) return;
 
@@ -69,6 +78,7 @@ namespace HotelJuragan.Gameplay
         private void StopHolding()
         {
             holdStarted = false;
+            holdsByItself = false;
             HoldProgress = 0f;
         }
     }

@@ -247,6 +247,79 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheSheetGameCleansTheRoomAndNeverHasTo()
+        {
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            Time.timeScale = 4f;
+            yield return HostUntilDirty();
+            Time.timeScale = 1f;
+
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
+            var sheet = UnityEngine.Object.FindFirstObjectByType<TidySheetScreen>();
+            sheet.Open();
+            Assert.IsTrue(sheet.IsOpen);
+            sheet.TapPlace(0);
+            sheet.TapCorner(0);
+            sheet.TapPlace(1);
+            sheet.TapPlace(0);
+            Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State, "One corner is still loose.");
+
+            yield return Reopen();
+            Time.timeScale = 1f;
+            Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State, "Closing halfway leaves the room dirty.");
+            sheet = UnityEngine.Object.FindFirstObjectByType<TidySheetScreen>();
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
+            sheet.Open();
+            sheet.WorkNormally();
+            Assert.IsTrue(owner.ControlsEnabled);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 5f, "the room to be cleaned normally");
+            Assert.AreEqual(0, game.TidySheets);
+
+            Time.timeScale = 4f;
+            yield return HostUntilDirty();
+            Time.timeScale = 1f;
+            long minute = game.Clock.Minute;
+            sheet.Open();
+            sheet.MoveCorner(0, Vector2.zero);
+            sheet.DropCorner(0); // Too far away. Nothing is lost.
+            sheet.MoveCorner(0, new Vector2(310f, 150f));
+            sheet.DropCorner(0);
+            sheet.TapCorner(1);
+            sheet.TapPlace(1);
+            Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
+            Assert.AreEqual(minute, game.Clock.Minute);
+            Assert.AreEqual(1, game.TidySheets);
+            yield return WaitFor(() => !sheet.IsOpen, 3f, "the bed to close");
+            Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        /// <summary>Gives the next guest Kamar 1 and waits until they have left it.</summary>
+        private IEnumerator HostUntilDirty()
+        {
+            yield return WaitFor(() =>
+            {
+                if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+                if (game.GuestAtTable != null)
+                {
+                    if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
+                    else game.AnswerQuestion();
+                    game.AssignRoom(game.Rooms[0]);
+                    game.CollectPayment();
+                }
+                game.BringTowel(game.Rooms[0]);
+                game.StartSkipping();
+                return game.Rooms[0].State == RoomState.Dirty;
+            }, 120f, "the room to be used");
+        }
+
+        [UnityTest]
         public IEnumerator MainBaruReplacesTheOldSaveStraightAway()
         {
             yield return Load();
