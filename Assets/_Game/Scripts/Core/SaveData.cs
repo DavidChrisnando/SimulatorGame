@@ -73,6 +73,7 @@ namespace HotelJuragan.Core
         public int regularSince;
 
         public int firstTaxDay; // 0 while no tax is planned, also in older saves.
+        public int stars; // The stars of the hotel, not of a review. 0 in older saves.
 
         // Missing in saves from before the ads.
         public int adSpeedUpDay;
@@ -104,7 +105,7 @@ namespace HotelJuragan.Core
             if (rooms == null || rooms.Count == 0) return "it has no rooms";
             if (rooms.Any(room => !Enum.IsDefined(typeof(RoomState), room.state))) return "a room has an unknown state";
             if (!Enum.IsDefined(typeof(ToiletProblem), toiletProblem)) return "the toilet has an unknown problem";
-            if (minute < 0 || balance < 0 || sheets < 0 || soaps < 0 || papers < 0 || foods < 0 || drinks < 0 || dirtySheets < 0 || sheetsInMachine < 0 || machineDoneAt < 0 || tidySheets < 0 || breakfastOrders < 0) return "a number is below zero";
+            if (minute < 0 || balance < 0 || sheets < 0 || soaps < 0 || papers < 0 || foods < 0 || drinks < 0 || dirtySheets < 0 || sheetsInMachine < 0 || machineDoneAt < 0 || tidySheets < 0 || breakfastOrders < 0 || stars < 0) return "a number is below zero";
             if (transactions.Count > 0 && transactions.Sum(item => item.amount) != balance) return "the transactions don't add up to the balance";
             if (transactions.Select(item => item.id).Distinct().Count() != transactions.Count) return "a transaction is in it twice";
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";

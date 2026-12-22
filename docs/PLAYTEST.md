@@ -9,7 +9,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. The hotel's name can be typed on the keyboard. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** this guide describes the newest version. 7e17925 is the last one checked in Unity. SESSION_HANDOFF.md says what has been checked since.
+**Version:** this guide describes the newest version. 1846ad4 is the last one checked in Unity. SESSION_HANDOFF.md says what has been checked since.
 
 ## The three-minute route
 1. Choose a name for the hotel or type your own. Follow the arrow to Pak RT, press **Bicara**, then **Beli Tanah**.
@@ -29,6 +29,7 @@ In a simulation, the first purchase comes on day 1, the mattress on day 4, the t
 - **Suppliers:** Bu Sri is quick, the wholesaler is cheaper but comes the next morning. Do you ever choose, or always take the same one? From level 4 you can become a regular of one of them. Is that a real choice?
 - **The wrap-up of the day:** does it make you want to play one more day? It opens every midnight, also while you skip. Too often?
 - **The phone:** is it clear what each picture opens? Does it feel right that an open app turns the phone sideways?
+- **The first star, after Kamar 2:** the goal line and **Usaha** on the phone show what it needs. Does it make you want to go on playing? What should a second star ask for?
 - **The bank, from level 3:** 1% for each whole day, at most Rp2.000.000. Would you use it, or is it one task too many?
 - **The pretend ads:** 50% more profit after a day, and deliveries or laundry finished now. Would you tap them as a player, and does the game feel fair without them?
 - **First five minutes:** did you ever not know where to go? Were the arrow and hints helpful, or too much?

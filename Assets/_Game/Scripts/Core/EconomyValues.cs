@@ -101,6 +101,9 @@ namespace HotelJuragan.Core
         /// <summary>The first tax comes on a Monday, at least this many days after Kamar 2 was finished.</summary>
         public int DaysBeforeTax;
 
+        /// <summary>What each guest pays more for a night when the hotel has a star.</summary>
+        public long StarPriceExtra;
+
         // Rewarded ads
         public bool OffersAds;
         public int AdBonusPercent;

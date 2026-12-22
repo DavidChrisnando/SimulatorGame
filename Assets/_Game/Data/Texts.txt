@@ -81,6 +81,11 @@ goal.save_mattress = Kumpulkan {0} buat kasur empuk
 goal.mattress = Uangmu cukup! Ganti kasur Kamar 1
 goal.save_room2 = Kumpulkan {0} buat {1} Kamar 2
 goal.build_room2 = Uangmu cukup! Bangun {0} Kamar 2
+goal.star.1 = Syarat Bintang 1: kasur empuk di semua kamar
+goal.star.2 = Syarat Bintang 1: kipas di semua kamar
+goal.star.3 = Syarat Bintang 1: meja sarapan dan teras
+goal.star.4 = Syarat Bintang 1: rata-rata ulasan minimal 4
+goal.star.ready = Syarat Bintang 1 lengkap! Buka Usaha di HP
 goal.keep_going = Layani tamu dan jaga kamar tetap bersih
 
 action.serve = Layani
@@ -414,6 +419,16 @@ level.goal.breakfasts = Sarapan terjual,\natau bangun Kamar 2
 # The same goals on the first page of the phone, where there is less space
 level.reward = Hadiah\n{0}
 level.reached = Naik ke Level {0}: {1}! Hadiahnya {2}.
+star.goal.1 = Kasur empuk di semua kamar\nBeli di depan pintu kamar
+star.goal.2 = Kipas atau AC di semua kamar\nBeli setelah kasur empuk
+star.goal.3 = Meja sarapan dan teras\nBeli di halaman
+star.goal.4 = Rata-rata ulasan terbaru\nKamar bersih dan handuk cepat membantu
+star.rating = {0} dari {1}
+star.ask = Penilaian Bintang {0}, gratis\nHadiah: papan bintang, kamar +{1} per malam
+star.not_yet = Belum lengkap
+star.ready = Minta dinilai
+star.have = Hotelmu sudah Bintang {0}
+star.earned = {0} resmi Bintang {1}! Tarif kamar naik {2} per malam.
 level.all_done = Semua level sudah tercapai.\nLevel berikutnya menyusul
 
 # Sheets, soap and paper. The first tap on an offer chooses it, the second one pays.

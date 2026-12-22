@@ -41,5 +41,7 @@ In the brief's own order:
 
 Bookings for later nights, payment at check-out and building upstairs are large changes, so they need a talk with David first. Guests pay on arrival now, and the brief charges at check-out.
 
+**The star checklist from step 4 is built** as the goal after Kamar 2, see "The first star" in ECONOMY.md.
+
 ## What the pictures ask for
 Dark green panels, a coral action button, badges with icons above the doors, floor buttons, white cards with green progress bars, and icons next to words. That is art direction, so it is for David and the partner: T-25 and T-26 in TASKS.md. The pictures themselves stay out of the repository.

@@ -47,7 +47,7 @@ T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 |---|---|---|---|---|
 | T-02 | Scene Fusion workaround (B-01). Written and tested alone, on branch `scene-fusion-setup`. Not on `main` yet | Claude | Review | |
 | T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
-| T-13 | Version 0.1 and the first part of 0.2, on pull request 1. Everything up to 7e17925 is tested in Unity | Claude | Review | David's playtest (T-17) |
+| T-13 | Version 0.1 and the first part of 0.2, on pull request 1. Everything up to 1846ad4 is tested in Unity | Claude | Review | David's playtest (T-17) |
 | T-28 | The brief's next parts, one at a time. The list and the suggested first one are in BRIEF_AUDIT.md | Claude | Open | David's playtest (T-17) |
 | T-24 | The joystick covers part of the PENGINAPAN sign, seen from the table. Move or shrink one of them | Claude | Open | David's playtest (T-17) |
 | T-29 | Before the phone build, make fewer small objects in every frame. Allocations for each Update call, measured in the Editor at c0cce9a: GameScreen 9 standing and 3 cleaning (it was 22 and 14), FollowCamera 1, the others 0. What is left is mostly the info panel at a door | Claude | Open | |

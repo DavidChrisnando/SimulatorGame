@@ -88,6 +88,10 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The first tax comes on a Monday, at least this many days after Kamar 2 was finished. Pak RT tells about it a week ahead.")]
         [Min(8)] public int daysBeforeTax = 14;
 
+        [Header("Hotel stars, the goal after Kamar 2")]
+        [Tooltip("What each guest pays more for a night when the hotel has a star.")]
+        [Min(0)] public int starPriceExtra = 10000;
+
         [Header("Rewarded ads (only simulated for now)")]
         [Tooltip("Off hides every offer to watch an ad.")]
         public bool offersAds = true;
@@ -254,6 +258,7 @@ namespace HotelJuragan.Gameplay
                 InterestPercent = interestPercent,
                 TaxPercent = taxPercent,
                 DaysBeforeTax = daysBeforeTax,
+                StarPriceExtra = starPriceExtra,
                 OffersAds = offersAds,
                 AdBonusPercent = adBonusPercent,
                 HighestAdBonus = highestAdBonus,

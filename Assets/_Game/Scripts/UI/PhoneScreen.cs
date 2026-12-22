@@ -292,9 +292,10 @@ namespace HotelJuragan.UI
                 rowValues[i].text = rows[i].Value;
                 rowButtons[i].interactable = rows[i].Tapped != null;
             }
-            // Money and reviews go back in time, but a shop only has pages.
-            WordsOn(newerButton).text = texts.Get(page == PhonePage.Stock ? "phone.previous" : "phone.newer");
-            WordsOn(olderButton).text = texts.Get(page == PhonePage.Stock ? "phone.next" : "phone.older");
+            // Money and reviews go back in time, but the other lists only have pages.
+            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level;
+            WordsOn(newerButton).text = texts.Get(onlyHasPages ? "phone.previous" : "phone.newer");
+            WordsOn(olderButton).text = texts.Get(onlyHasPages ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
             olderButton.gameObject.SetActive(firstRow + rowButtons.Length < rowCount);
         }
@@ -327,20 +328,57 @@ namespace HotelJuragan.UI
 
         private static string CountOf(LevelGoal goal) => Math.Min(goal.Done, goal.Needed) + "/" + goal.Needed;
 
+        /// <summary>The levels and the checklist for a star, each on its own page. What still has something to do comes first.</summary>
         private void AddLevel()
         {
+            List<Row> levels = LevelRows();
+            List<Row> star = StarRows();
+            var all = game.Level < LevelGoal.LastLevel ? levels.Concat(star) : star.Concat(levels);
+            rowCount = levels.Count + star.Count;
+            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+        }
+
+        private List<Row> LevelRows()
+        {
             int next = game.Level + 1;
-            rows.Add(new Row { Words = texts.Get("level.now", game.Level, texts.Get("level.name." + game.Level)) });
+            var list = new List<Row> { new Row { Words = texts.Get("level.now", game.Level, texts.Get("level.name." + game.Level)) } };
             if (next > LevelGoal.LastLevel)
             {
                 // What the player has achieved so far, because there is no next goal to show.
-                foreach (LevelGoal goal in game.GoalsFor(game.Level)) rows.Add(new Row { Words = NameOf(goal), Value = goal.Done.ToString() });
-                rows.Add(new Row { Words = texts.Get("level.all_done") });
-                return;
+                foreach (LevelGoal goal in game.GoalsFor(game.Level)) list.Add(new Row { Words = NameOf(goal), Value = goal.Done.ToString() });
+                list.Add(new Row { Words = texts.Get("level.all_done") });
+                if (game.Stars > 0) list.Add(new Row { Words = texts.Get("star.have", game.Stars) });
+                return list;
             }
-            rows.Add(new Row { Words = texts.Get("level.next", next, texts.Get("level.name." + next)) });
-            foreach (LevelGoal goal in game.GoalsFor(next)) rows.Add(new Row { Words = NameOf(goal), Value = CountOf(goal) });
-            rows.Add(new Row { Words = texts.Get("level.reward", texts.Get("level.reward." + next)) });
+            list.Add(new Row { Words = texts.Get("level.next", next, texts.Get("level.name." + next)) });
+            foreach (LevelGoal goal in game.GoalsFor(next)) list.Add(new Row { Words = NameOf(goal), Value = CountOf(goal) });
+            list.Add(new Row { Words = texts.Get("level.reward", texts.Get("level.reward." + next)) });
+            return list;
+        }
+
+        /// <summary>Empty before Kamar 2 and after the star.</summary>
+        private List<Row> StarRows()
+        {
+            var list = new List<Row>();
+            if (!game.IsStarAvailable) return list;
+            foreach (StarGoal goal in game.StarGoals())
+            {
+                string count = goal.Need != StarNeed.Rating ? goal.Done + "/" + goal.Needed
+                    : texts.Get("star.rating", goal.Done > 0 ? GameTexts.OneDecimal(goal.Done) : "-", GameTexts.OneDecimal(goal.Needed));
+                list.Add(new Row { Words = texts.Get("star.goal." + ((int)goal.Need + 1)), Value = count });
+            }
+            bool ready = game.CanAskForStar;
+            list.Add(new Row
+            {
+                Words = texts.Get("star.ask", game.Stars + 1, Rupiah.Format(game.StarPriceExtra)),
+                Value = texts.Get(ready ? "star.ready" : "star.not_yet"),
+                Tapped = !ready ? (Action)null : () =>
+                {
+                    Close(); // So the player sees the news.
+                    game.AskForStar();
+                }
+            });
+            return list;
         }
 
         private void AddSkills()

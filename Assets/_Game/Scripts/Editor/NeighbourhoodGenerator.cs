@@ -258,7 +258,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(SceneBuilder.Need<BusinessSignSpot>(ObjectOf(gate)), "director", director);
         }
 
-        /// <summary>What the sign gets at each business level: a gold frame at level 2, and a row of lamps at level 3.</summary>
+        /// <summary>What the sign gets at each business level: a gold frame at level 2, a row of lamps at level 3, and a star above it.</summary>
         private static void BuildLevelLooks(SceneBuilder b, Transform sign, HotelDirector director)
         {
             Material gold = Colour("Gold", 0.85f, 0.65f, 0.2f);
@@ -281,6 +281,10 @@ namespace HotelJuragan.EditorTools
             var looks = SceneBuilder.Need<LevelLooks>(ObjectOf(sign));
             b.Connect(looks, "director", director);
             b.Connect(looks, "looks", ObjectOf(frame), ObjectOf(lamps));
+
+            Transform star = b.Group("Hotel star", sign, new Vector3(0f, 3.9f, -0.06f));
+            ScreenGenerator.SignText(b, "Hotel star sign", star, new Vector2(1f, 0.8f), "★", 0.7f, new Color(1f, 0.8f, 0.2f));
+            b.Connect(looks, "star", ObjectOf(star));
         }
 
         /// <summary>Ten pots of jasmine in front of the fence. The game shows one for each milestone of the land.</summary>

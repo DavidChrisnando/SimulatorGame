@@ -894,6 +894,43 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheFirstStarIsEarnedInThePhoneAndShowsOnTheSign()
+        {
+            yield return Load();
+            game.AddTestMoney(9000000);
+            game.BuyPlot();
+            for (int i = 0; i < 4; i++)
+            {
+                if (i == 1) game.OpenBusiness();
+                Room room = game.Rooms[i == 0 ? 0 : 1];
+                game.StartBuilding(room);
+                game.FinishBuilding(room);
+            }
+            game.AddTestStays(12);
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Level);
+            phone.Tap(4);
+            Assert.AreEqual(0, game.Stars, "Something is still missing.");
+            phone.Close();
+            Assert.IsNull(GameObject.Find("Hotel star"));
+
+            foreach (Room room in game.Rooms)
+            {
+                Assert.IsTrue(game.BuyMattress(room));
+                Assert.IsTrue(game.BuyFan(room));
+            }
+            Assert.IsTrue(game.BuyBreakfastDisplay());
+            Assert.IsTrue(game.BuyCanopy());
+            phone.Open();
+            phone.OpenApp(PhonePage.Level);
+            phone.Tap(4);
+            Assert.AreEqual(1, game.Stars);
+            Assert.IsFalse(phone.IsOpen, "The player sees the sign and the news.");
+            Assert.IsNotNull(GameObject.Find("Hotel star"));
+        }
+
+        [UnityTest]
         public IEnumerator OnlyAWatchedAdBringsTheDelivery()
         {
             yield return Load();

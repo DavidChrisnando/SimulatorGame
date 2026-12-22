@@ -61,6 +61,7 @@ MonoBehaviour:
   interestPercent: 1
   taxPercent: 5
   daysBeforeTax: 14
+  starPriceExtra: 10000
   offersAds: 1
   adBonusPercent: 50
   highestAdBonus: 100000

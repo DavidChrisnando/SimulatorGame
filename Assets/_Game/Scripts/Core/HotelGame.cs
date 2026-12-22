@@ -200,6 +200,7 @@ namespace HotelJuragan.Core
             Laundry.Save(save);
             save.hasBigStorage = HasBigStorage;
             save.firstTaxDay = FirstTaxDay;
+            save.stars = Stars;
             save.adSpeedUpDay = adSpeedUpDay;
             save.adSpeedUps = adSpeedUps;
             save.hasToilet = true;
@@ -246,6 +247,7 @@ namespace HotelJuragan.Core
             Laundry.Restore(save);
             HasBigStorage = save.hasBigStorage;
             FirstTaxDay = save.firstTaxDay;
+            Stars = Math.Min(LastStar, save.stars);
             adSpeedUpDay = save.adSpeedUpDay;
             adSpeedUps = save.adSpeedUps;
             Toilet.Restore(save);
@@ -995,7 +997,9 @@ namespace HotelJuragan.Core
 
         public long RoomPrice(Room room)
         {
-            return (room.HasBetterMattress ? values.RoomPriceWithMattress : values.RoomPrice) + (!HasWorkingFan(room) ? 0 : room.HasAc ? values.AcPriceExtra : values.FanPriceExtra);
+            return (room.HasBetterMattress ? values.RoomPriceWithMattress : values.RoomPrice)
+                + (!HasWorkingFan(room) ? 0 : room.HasAc ? values.AcPriceExtra : values.FanPriceExtra)
+                + Stars * values.StarPriceExtra;
         }
 
         /// <summary>True if the mattress can be replaced now, even if the player can't pay for it yet.</summary>

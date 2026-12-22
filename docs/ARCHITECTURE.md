@@ -65,6 +65,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | The hotel's name | `UI/HotelNameScreen.cs` asks for it, `Gameplay/HotelNameSign.cs` shows it |
 | The bank | `Core/HotelGame.Bank.cs`. What is in it follows from the transactions, so nothing extra is saved |
 | What is said on the screen, and in which order | `Core/SpeechLine.cs`: news and new levels go first and are never lost |
+| The checklist for a star | `Core/HotelGame.Stars.cs` |
 | The weekly tax | `Core/HotelGame.Tax.cs` |
 | Rewarded ads | Rules in `Core/HotelGame.Ads.cs`, the pretend ad in `UI/AdScreen.cs` |
 | The phone | `UI/PhoneScreen.cs`. A new app needs a value in `PhonePage`, a picture in `UI/AppIcon.cs`, a name in Texts.txt and a place in `BuildPhoneHome` |

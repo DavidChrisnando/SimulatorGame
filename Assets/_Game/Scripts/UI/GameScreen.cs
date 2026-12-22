@@ -88,6 +88,7 @@ namespace HotelJuragan.UI
             game.EventAnnounced += ShowEvent;
             game.TaxAnnounced += ShowTaxNews;
             game.TaxPaid += ShowTax;
+            game.StarEarned += ShowStar;
             game.Opened += ShowStreet;
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
@@ -114,6 +115,7 @@ namespace HotelJuragan.UI
                 game.EventAnnounced -= ShowEvent;
                 game.TaxAnnounced -= ShowTaxNews;
                 game.TaxPaid -= ShowTax;
+                game.StarEarned -= ShowStar;
                 game.Opened -= ShowStreet;
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
@@ -208,7 +210,9 @@ namespace HotelJuragan.UI
                     ? texts.Get("goal.build_room2", stage)
                     : texts.Get("goal.save_room2", Rupiah.Format(game.BuildCost(room2)), stage);
             }
-            return texts.Get("goal.keep_going");
+            if (!game.IsStarAvailable) return texts.Get("goal.keep_going");
+            StarGoal missing = game.StarGoals().Find(goal => !goal.IsReached);
+            return texts.Get("goal.star." + (missing == null ? "ready" : ((int)missing.Need + 1).ToString()));
         }
 
         private void ShowSpeech(Guest guest, string words) => ShowWords(SpeechOf(guest.Number, words));
@@ -292,6 +296,13 @@ namespace HotelJuragan.UI
         {
             GameTexts texts = director.Texts;
             waitingWords.AddImportant(texts.Get("level.reached", level, texts.Get("level.name." + level), texts.Get("level.reward." + level)));
+        }
+
+        private void ShowStar(int stars)
+        {
+            GameTexts texts = director.Texts;
+            string name = game.HotelName == "" ? texts.Get("sign.business") : game.HotelName;
+            waitingWords.AddImportant(texts.Get("star.earned", name, stars, Rupiah.Format(game.StarPriceExtra)));
         }
 
         /// <summary>Several things can happen together, so each line waits for the one before.</summary>
