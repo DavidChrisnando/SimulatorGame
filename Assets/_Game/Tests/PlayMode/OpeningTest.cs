@@ -197,6 +197,19 @@ namespace HotelJuragan.Tests
             Assert.AreNotEqual(TowelState.Never, game.Stays[1].Towel);
         }
 
+        [UnityTest]
+        public IEnumerator MainBaruReplacesTheOldSaveStraightAway()
+        {
+            yield return Load();
+            game.BuyPlot();
+            yield return null;
+            HotelDirector.IgnoreSaveOnNextLoad(); // What Main Baru does after the question.
+            yield return TestScene.LoadAgain();
+            yield return Reopen();
+            Assert.IsFalse(game.OwnsPlot, "The old game should not come back.");
+            Assert.AreEqual(5900000, game.Wallet.Balance);
+        }
+
         /// <summary>Closes and opens the game, then taps Lanjutkan. Time runs four times faster afterwards.</summary>
         private IEnumerator Reopen()
         {

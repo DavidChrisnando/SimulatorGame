@@ -58,6 +58,8 @@ namespace HotelJuragan.Gameplay
 
             Game = new HotelGame(economy.ToValues(), new System.Random().NextDouble, save);
             Game.Changed += () => needsSaving = true;
+            // The player confirmed that the old game may go, so the new one replaces it straight away.
+            needsSaving = StartedFresh;
             Game.GuestPaid += LogPace;
             Game.TowelRequested += guest => Say(guest, "say.towel");
             Texts = new GameTexts(texts.text);
@@ -96,7 +98,7 @@ namespace HotelJuragan.Gameplay
             SaveFile.Write(Game.ToSave());
         }
 
-        /// <summary>The next scene that loads ignores the saved game. The old save stays until the new game changes something.</summary>
+        /// <summary>The next scene that loads ignores the saved game and replaces it with a new one.</summary>
         public static void IgnoreSaveOnNextLoad() => startFresh = true;
 
         public void StartNewGame()

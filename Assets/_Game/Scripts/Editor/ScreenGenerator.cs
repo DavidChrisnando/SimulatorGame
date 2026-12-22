@@ -38,6 +38,9 @@ namespace HotelJuragan.EditorTools
             GameObject knob = Rect(b, "Joystick knob", Of(stick), Centre, Vector2.zero, new Vector2(120f, 120f), () => CreateImage(Light, false));
 
             GameObject safe = Stretch(b, "Safe area", screen, CreateEmpty);
+            BackStrip(b, "Money strip", Of(safe), TopLeft, new Vector2(20f, -20f), new Vector2(460f, 146f));
+            GameObject countStrip = BackStrip(b, "Room count strip", Of(safe), TopRight, new Vector2(-140f, -20f), new Vector2(330f, 146f));
+            GameObject speechStrip = BackStrip(b, "Speech strip", Of(safe), Bottom, new Vector2(0f, 270f), new Vector2(1020f, 90f));
             Text money = Label(b, "Money", Of(safe), TopLeft, new Vector2(40f, -30f), new Vector2(500f, 80f), 52, TextAnchor.MiddleLeft);
             Text clock = Label(b, "Clock", Of(safe), TopLeft, new Vector2(40f, -110f), new Vector2(480f, 50f), 34, TextAnchor.MiddleLeft);
             Button skip = MakeButton(b, "Skip button", Of(safe), TopLeft, new Vector2(40f, -170f), new Vector2(240f, 100f), Dark);
@@ -132,6 +135,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "speechText", speech);
             b.Connect(gameScreen, "clockText", clock);
             b.Connect(gameScreen, "skipButton", skip);
+            b.Connect(gameScreen, "speechStrip", speechStrip);
+            b.Connect(gameScreen, "roomCountStrip", countStrip);
             b.Connect(gameScreen, "holdRing", ring != null ? ring.GetComponent<Image>() : null);
             b.Connect(gameScreen, "actionButton", action);
             b.Connect(gameScreen, "actionText", action != null ? action.GetComponentInChildren<Text>(true) : null);
@@ -219,6 +224,14 @@ namespace HotelJuragan.EditorTools
             rect.sizeDelta = metres * 100f;
             rect.localScale = Vector3.one * 0.01f;
             return holder;
+        }
+
+        /// <summary>A dark strip behind words. It comes first in the list, so it is drawn below everything else on the screen.</summary>
+        private static GameObject BackStrip(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            GameObject strip = Rect(b, id, parent, anchor, position, size, () => CreateImage(DarkPanel, false));
+            if (strip != null) strip.transform.SetAsFirstSibling();
+            return strip;
         }
 
         private static GameObject CreateRing()
