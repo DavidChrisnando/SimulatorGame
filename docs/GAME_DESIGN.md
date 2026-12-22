@@ -1,65 +1,77 @@
 # Game design
 
-> The first-person prototype described here is replaced by [V0_1_SPEC.md](V0_1_SPEC.md). This page is being updated to the new direction.
+**Working title:** Hotel Juragan. **Possible subtitle:** Dari Kamar Kos Jadi Hotel Bintang Lima
 
-**Working title:** Hotel Juragan – Dari Melati Jadi Bintang Lima (provisional)
+You are an ordinary person with a little savings. You buy a small plot in a kampung in a fictional Central Javanese town, build one rentable room, and turn it into a hotel. It is a third-person, single-player business game with Indonesian comedy, for Android first and entirely in Bahasa Indonesia.
 
-The player takes over a rundown Indonesian penginapan with little money, old furniture and a poor reputation, and turns it into a five-star hotel. It is a casual, single-player, first-person management game with Indonesian comedy, for Indonesian teenagers and adults.
+**The feeling to protect:** "Dulu cuma punya satu kamar, sekarang sudah punya hotel." Every purchase must be visible in the world.
 
-**The feeling to protect:** every visit leaves the hotel visibly cleaner, busier, nicer or more profitable.
+This page is the compact design. [V0_1_SPEC.md](V0_1_SPEC.md) says exactly what to build now, and [DIRECTION.md](DIRECTION.md) has David's full direction of 22 December 2026.
 
-## Core loop
-1. A guest arrives, walks to reception and asks for a room.
-2. The player checks availability, then accepts or rejects.
-3. The player assigns a room and receives payment.
-4. The guest walks to the room, stays, and may ask for something.
-5. The guest checks out and the room becomes dirty.
-6. The player cleans the room.
-7. The guest leaves a rating.
-8. The player handles income and costs, and buys upgrades.
-9. Better facilities bring better guests, and the hotel grows.
+## Loops
+**Every few minutes:** a guest arrives → talk and choose → assign a room and get paid → the guest stays → clean from the door → repeat.
 
-## States
-**Room:** Ready → Reserved → Occupied → Dirty → Ready
+**Every session:** save money → choose between a better room, another room or, later, a helper → see the place change → attract guests who pay more.
 
-**Guest:** Arriving → Waiting at reception → Walking to room → Staying → Checking out → Gone. A rejected guest goes straight to Gone.
+**Over the whole game:** do everything yourself → hire people for the jobs you're tired of → manage from above → buy land → reach the next hotel stage.
 
-## First playable prototype
-**Place:** one simple building with an entrance, a reception desk, and one bedroom with one bed and one working door.
+Work that was fun by hand gets automated just before it becomes boring. That moment is the reward.
 
-**Player:** first-person movement and one "interact" action, using keyboard and mouse for testing and a joystick and touch on phones.
+## Stages
+| Stage | Hotel | When |
+|---|---|---|
+| 1 | Penginapan Sederhana: one or two basic rooms | Version 0.1 |
+| 2 | Kos Harian: up to five rooms, laundry corner, first employee | Version 0.2 |
+| 3 | Penginapan Melati: six to twelve rooms, private bathrooms, AC, proper reception | Version 0.4 to 1.0 |
+| 4 to 8 | Budget hotel up to hotel empire | After release, if players want more |
 
-**Game:** one guest who books, pays, walks to the room, stays and checks out; a dirty room the player can clean; one upgrade to buy; a money display.
+## Review of the direction
+**Strong**
+- A clear dream everyone understands, with visible growth from one room.
+- Managing rooms from outside removes the hardest camera and navigation work.
+- Dialogue choices and neighbours are cheap to make and hard to copy. They are what will make this game different.
 
-Placeholder shapes are fine. Prices are in ECONOMY.md.
+**Weak or risky**
+- The scope is years of work for two beginners. Stages 1 to 3 alone are a full game.
+- It is close to the reference kos game in look and structure. Guests who stay one night, talk and bargain must stand out from the first five minutes. A subtitle without "Kos" would help too, for example "Dari Satu Kamar Jadi Bintang Lima".
+- With one room, the player waits while the guest sleeps. Stays must be short, and small jobs should fill the gap.
+- Many systems do the same thing: 20 room upgrades, 18 guest types, 12 employee types. Fewer that feel different are better.
 
-**Finished when** a player completes the whole cycle, from arrival to buying the upgrade, without help from a developer.
+**Recommended changes**
+| Idea | Recommendation |
+|---|---|
+| Free building on a grid | Fixed places until 0.4. Nearly the same feeling for far less work |
+| Room upgrades | Sell packages (Ekonomis, Nyaman, Modern) plus a few single items. Full decoration is optional |
+| Guest types | 3 in 0.2, about 8 at release, each with a real difference in behaviour |
+| Employees | 3 at release: cleaner, receptionist, technician |
+| Manual tasks | One simple gesture per job. No sorting or folding laundry |
+| Neighbours | Bu Sri, Pak RT and Pak Joko first. Add others only when they have something to do |
+| Group Chat Warga | Bring forward to 0.3. It gives gossip, events and jokes with only text |
+| Kamar Legendaris | Keep. Kamar 1 stays special for the whole game at almost no cost |
+| Rival hotels, specialisation, partnerships | After release |
+| Offline earnings | Only once staff exist, with a cap |
 
-## Backlog after the prototype
-Listed by area, not priority. ROADMAP.md says when each area starts.
+## Backlog
+**Prototype (0.1):** everything in V0_1_SPEC.md, and nothing else.
 
-- **Hotel:** more rooms and categories, adjustable prices, occupancy, reputation, satisfaction, simulated online booking, daily and weekly reports
-- **Housekeeping:** bedsheets, bathrooms, rubbish, supplies, towels, cleaning equipment, repairs
-- **Guests:** personalities, budgets, special requests, complaints, reviews, angry guests, VIPs, families and groups
-- **Staff:** receptionists, housekeepers, security, maintenance, salaries, shifts, efficiency
-- **Expansion:** rooms, floors, AC, TV, Wi-Fi, water heater, furniture, parking, breakfast, laundry, restaurant, luxury facilities
+**Important for release**
+- 0.2: up to five rooms, 3 guest types, ratings, day and night, electricity costs, simple laundry and repairs, first employee, basic decoration, daily summary
+- 0.3: Bu Sri's warung, Pak RT, Pak Joko, dialogue choices with consequences, Group Chat Warga, reviews, about 10 random events, short missions
+- 0.4: more land, room categories up to AC, a second floor, Mode Kelola, staff tasks
+- 0.5: tutorial, sound, balancing, optimisation, outside testing, two extra ways to earn
 
-## Humour and events
-Comedy comes from situations Indonesian players recognise. It should be warm, never mocking of a region, religion or income level.
+**Optional for release:** transformation album, returning guests with stories, decoration themes, replying to reviews, one supernatural event, a Lebaran event, offline earnings
 
-- A guest books for one and arrives with five.
-- A guest asks for a discount right after getting one.
-- The AC breaks in the middle of the night.
-- The power goes out because nobody bought token listrik.
-- A guest leaves one star because the Wi-Fi is slow.
-- A guest wants Indomie at 2 AM.
-- The hotel slippers disappear.
-- Noises come from an empty room.
-- A mysterious guest checks in at midnight.
+**Future:** stages 4 to 8, pool, restaurant, spa, weddings, rival hotels, specialisation, partnerships, more towns, iOS
 
-Folklore-inspired supernatural events are optional and come later.
-
-Indomie is a real brand. Before release, either get permission or use an invented brand.
+## Dialogue and humour
+- Conversations offer two or three answers with different results. The funniest answer is sometimes the best and sometimes a mistake.
+- Humour is warm and never mocks a region, religion or income level.
+- Conversations are written in advance and work offline.
+- Players are called "Kak" until the game lets them choose a character.
+- Use invented brands. Write "mi instan", not a real product name.
 
 ## Originality
-Juragan Kosan Kos Simulator 3D and Warung Life Simulator are references for scope, tone and market only. Don't copy their assets, maps, characters, dialogue, code or branding.
+Juragan Kosan Kos Simulator 3D and Warung Life Simulator are references for scope, camera comfort and accessibility only. Never copy their interface, buildings, characters, dialogue, code or branding.
+
+From the screenshots David shared, we keep three ideas: a camera behind and above the character, buildings that are readable from the street, and rooms seen like a doll's house. Our layout, colours, screen design and characters are our own.

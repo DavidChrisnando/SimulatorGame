@@ -58,7 +58,7 @@ namespace HotelJuragan.Gameplay
 
             focus = Vector3.SmoothDamp(focus, FocusPoint(), ref focusSpeed, config.smoothSeconds);
             distance = Mathf.SmoothDamp(distance, wantedDistance, ref distanceSpeed, config.smoothSeconds);
-            Quaternion angle = Quaternion.Euler(config.downwardAngle, Turn, 0f);
+            Quaternion angle = Quaternion.Euler(config.downwardAngle.Evaluate(distance), Turn, 0f);
             transform.SetPositionAndRotation(focus - angle * Vector3.forward * distance, angle);
             view.fieldOfView = config.fieldOfView;
 

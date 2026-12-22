@@ -63,9 +63,9 @@ Both paths take about equally long, but buying the mattress first leaves the pla
 ## Still to decide
 | Value | Needed by |
 |---|---|
-| Operating costs per day | Phase 2 |
-| Demand and rating model | Phase 2 |
-| Target payback days per tier | Phase 2 |
+| Operating costs per day | Version 0.2 |
+| Demand and rating model | Version 0.2 |
+| Target payback days per tier | Version 0.2 |
 
 ## Balance simulation
 Runs without opening a scene, and simulates many in-game days from a fixed random seed. It reports expected daily revenue, margin, occupancy, upgrade affordability and time to each tier.
@@ -75,7 +75,7 @@ It should flag these problems:
 - Mid game: one upgrade is always the best choice
 - Late game: cash piles up with nothing worth buying
 
-David sets the target ranges before Phase 2 balancing starts.
+David sets the target ranges before version 0.2 balancing starts.
 
 ## Monetisation
 Free to play. Added only after players enjoy the core loop.

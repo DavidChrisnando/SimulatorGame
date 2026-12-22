@@ -21,8 +21,8 @@ A goal line on screen always names the next step.
 | Setting | Start value |
 |---|---|
 | Type | Perspective, 40° field of view |
-| Angle | 45° downwards, fixed |
-| Distance | 14 m, zoom from 8 to 22 m |
+| Distance | 11 m, zoom from 7 to 22 m |
+| Angle | Follows the zoom: 28° downwards at 7 m, 38° at 11 m, 55° at 22 m. Close up shows the building fronts, and far away reads like a map |
 | Target | 1.2 m above the player's feet, 0.15 s smoothing |
 | Direction | Starts looking north, so doors and signs face the screen |
 | Rotation | Optional: drag on the right half of the screen. A small button turns it back north |
@@ -39,7 +39,8 @@ A goal line on screen always names the next step.
 ## Rooms are managed from outside
 - Each room has an action spot 1.5 m in front of its door. Standing there opens a small panel with the room's name, state, price and **only the actions possible now**.
 - The player never goes inside. A blocker keeps them at the door.
-- While the panel is open, the room's roof and front wall hide, so the bed, fan and dirt are visible. This is also how a new mattress is shown off.
+- While the player stands on the terrace in front of the rooms, the roofs and front walls of the whole row hide, like a doll's house. The beds, fans and dirt become visible. This is also how a new mattress is shown off.
+- Keep dividing walls thin and furniture low, so the view into each room stays clear.
 - **Bersihkan:** hold for 3 seconds while a ring fills. **Ganti Kasur:** one tap, with the price shown.
 - A marker floats above each door, with an icon as well as a colour:
 
@@ -89,7 +90,7 @@ Rooms have fixed places in 0.1. Free placement on a grid comes with version 0.4.
 - Keep text in data assets with IDs.
 
 ## Screen
-Landscape, inside the phone's safe area.
+Landscape, inside the phone's safe area. Use our own colours, shapes and arrangement, not those of the reference game.
 
 | Place | Content |
 |---|---|

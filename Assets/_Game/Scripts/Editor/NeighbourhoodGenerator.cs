@@ -241,8 +241,8 @@ namespace HotelJuragan.EditorTools
             GameObject view = b.Ensure("Follow camera", null, CreateCamera, item =>
             {
                 // Roughly where the camera starts, so the Game view looks right before pressing Play.
-                item.transform.localPosition = new Vector3(0f, 11.1f, -9.9f);
-                item.transform.localRotation = Quaternion.Euler(45f, 0f, 0f);
+                item.transform.localPosition = new Vector3(0f, 8f, -8.7f);
+                item.transform.localRotation = Quaternion.Euler(38f, 0f, 0f);
             });
 
             var config = Data<WalkAndCameraConfig>("WalkAndCameraConfig");
