@@ -137,6 +137,7 @@ namespace HotelJuragan.UI
             if (!inPlace[0] || !inPlace[1]) return;
 
             director.Game.TidySheet(room);
+            sheet.CoverBed();
             hint.text = director.Texts.Get("sheet.done");
             normalButton.gameObject.SetActive(false);
             quickButton.gameObject.SetActive(false);

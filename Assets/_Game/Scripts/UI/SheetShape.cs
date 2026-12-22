@@ -17,6 +17,13 @@ namespace HotelJuragan.UI
             SetVerticesDirty();
         }
 
+        /// <summary>Covers the whole bed, up to its right edge.</summary>
+        public void CoverBed()
+        {
+            Rect bed = rectTransform.rect;
+            SetCorners(new Vector2(bed.xMax, bed.yMax), new Vector2(bed.xMax, bed.yMin));
+        }
+
         protected override void OnPopulateMesh(VertexHelper shape)
         {
             shape.Clear();
