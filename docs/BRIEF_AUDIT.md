@@ -13,7 +13,7 @@ Most of the brief fits on top of what works. Only one thing really changes: **wo
 | Stock that limits work | Sheets, soap, toilet paper, two suppliers | Reused. One job takes one set, at its start |
 | Simple optional mini-games | Seprai Rapi, breakfast orders | Both stay optional |
 | Reviews, levels, reasons for missed guests | Yes | Reused |
-| Fans, AC, faults, guests who ask for them | Better mattress only | Next step, on the same job rule with Perbaikan |
+| Fans, AC, faults, guests who ask for them | Better mattress. A fan stood in every room as decoration | The fan is now something to buy, some guests ask for it, and it can break. The fault is on the fan, because there is no AC yet |
 | Cooking and laundry with a timer | Breakfast sells by itself, laundry doesn't exist | Later, one at a time |
 | Bookings for later days, floors, stars, bank interest, sound | No | Later. Bookings and floors are large changes and need a talk with David first |
 

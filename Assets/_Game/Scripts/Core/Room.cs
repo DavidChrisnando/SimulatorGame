@@ -12,6 +12,8 @@ namespace HotelJuragan.Core
         public RoomState State { get; internal set; } = RoomState.NotBuilt;
         public bool HasBetterMattress { get; internal set; }
 
+        public bool HasFan { get; internal set; }
+
         /// <summary>How many steps of the building work are paid for.</summary>
         public int StagesPaid { get; internal set; }
 

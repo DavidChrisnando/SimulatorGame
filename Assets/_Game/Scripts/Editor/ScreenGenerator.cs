@@ -158,6 +158,10 @@ namespace HotelJuragan.EditorTools
             b.Connect(cleaner, "director", director);
             b.Connect(cleaner, "panel", choicePanel);
 
+            var fans = SceneBuilder.Need<FanConversation>(canvas);
+            b.Connect(fans, "director", director);
+            b.Connect(fans, "panel", choicePanel);
+
             var gameScreen = SceneBuilder.Need<GameScreen>(canvas);
             b.Connect(gameScreen, "director", director);
             b.Connect(gameScreen, "interactor", owner != null ? owner.GetComponent<OwnerInteractor>() : null);

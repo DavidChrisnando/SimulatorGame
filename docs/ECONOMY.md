@@ -239,7 +239,31 @@ From David's brief of 22 December. Seconds are at normal speed, and one second i
 | 5 | 500 | 3 | 4 | 8 | 12 | 3 | 2 |
 | Experience for one | | 10 | 10 | 20 | 30 | 10 | 10 |
 
-Only cleaning exists in the game so far. The reasons for each choice are in [BRIEF_AUDIT.md](BRIEF_AUDIT.md).
+Only cleaning and the normal repair (a broken fan) exist in the game so far. The reasons for each choice are in [BRIEF_AUDIT.md](BRIEF_AUDIT.md).
+
+## Fans
+From the same brief. The numbers are Claude's proposals.
+
+| | |
+|---|---|
+| Price | Rp200.000 for each room, once it has the better mattress |
+| Effect | Rp10.000 more for every night. A guest who asked for a fan also gives one star more |
+| Guests who ask | Half of the new guests who don't bargain, once a room has the better mattress. With the others that is about one in 3 days with one room, and two in 3 days with two |
+| Without a fan | "Maaf, belum ada" costs one star, a discount of Rp10.000 costs none |
+| A fan breaks | 4 to 9 days after the last repair, by day, while a guest is in the room. Never two at once |
+| Repair | 20 seconds by the owner, or Rp25.000 for a technician who needs 60 game minutes |
+| Too late | After 2 game hours the guest gives one star less |
+| Broken and empty | The room can still be let, for the price without a fan |
+
+Simulated over 28 days from day 20, 20 games for each case, both rooms with the better mattress. "Kept" is per day after all daily costs, without the price of the fan:
+| | One room | Two rooms | Stars with two |
+|---|---|---|---|
+| No fan, "maaf" | Rp72.400 | Rp145.800 | 4,2 |
+| No fan, discount | Rp70.000 | Rp140.600 | 4,6 |
+| Fan, own repair | Rp80.400 | Rp161.800 | 4,7 |
+| Fan, technician | Rp76.600 | Rp158.200 | 4,7 |
+
+So a fan pays for itself in about 25 days, more slowly than Kamar 2. Until then it mostly buys better reviews. The electricity bill from the brief is left out, because nothing else costs electricity yet.
 
 ## Version 0.2: more to decide before Kamar 2
 Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or decide. Claude's proposals:

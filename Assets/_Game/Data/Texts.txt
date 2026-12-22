@@ -75,6 +75,8 @@ sign.toilet = TOILET
 goal.serve = Layani tamu di meja resepsionis
 goal.towel = Antar handuk ke Kamar {0} sebelum {1}
 goal.towel_late = Tamu Kamar {0} masih menunggu handuk
+goal.fan = Kipas Kamar {0} rusak, perbaiki sebelum {1}
+goal.fan_late = Kipas Kamar {0} masih rusak. Tamunya kepanasan
 goal.no_paper = Isi tisu toilet sebelum {0}
 goal.no_paper_late = Tisu toilet masih habis. Tamu mulai terganggu
 goal.toilet_dirty = Bersihkan toilet sebelum {0}
@@ -93,6 +95,9 @@ action.clean_room = Bersihkan\n{0} dtk
 action.clean_on = Lanjutkan\n{0} dtk
 action.cleaning = Dibersihkan\n{0} dtk
 action.mattress = Ganti Kasur
+action.fan = Pasang Kipas
+action.fan_check = Cek Kipas
+action.repairing = Diperbaiki\n{0} dtk
 action.towel = Antar Handuk
 action.paper = Isi Tisu
 action.breakfast = Beli Etalase
@@ -105,6 +110,12 @@ room.count = Kamar {0}/{1}
 # Rooms, once they are built
 room.offer = Tersedia, {0} per malam\nKasur empuk: {1}
 room.offer_short = Tersedia, {0} per malam\nKasur empuk: {1} (kurang {2})
+room.fan_offer = Tersedia, {0} per malam\nKipas angin: {1}
+room.fan_offer_short = Tersedia, {0} per malam\nKipas angin: {1} (kurang {2})
+room.has_fan = Tersedia, {0} per malam\nKasur empuk dan kipas terpasang
+room.fan_broken = Kipasnya rusak\nPerbaiki sebelum {0}
+room.technician = Kipasnya rusak\nTeknisi selesai jam {0}
+room.repairing = Kipasnya sedang kamu perbaiki.\nKalau pergi, pekerjaannya berhenti dulu
 room.best = Tersedia, {0} per malam\nKasur empuk terpasang
 room.dirty_no_stock = Seprai atau sabun habis. Jadi lebih lama,\ndan tamu berikutnya pakai seprai lama
 room.dirty = Perlu dibersihkan.\nKetuk sekali, lalu tunggu di dekat pintu
@@ -169,6 +180,7 @@ marker.paper = Tisu
 marker.toilet_dirty = Kotor
 marker.cleaning = Sari
 marker.seconds = {0} dtk
+marker.fan = Kipas
 
 # Guests get one of these names. Add as many as you like: guest.name.13 and so on.
 guest.name.1 = Bu Ratih
@@ -189,10 +201,10 @@ question.1 = Permisi, masih ada kamar buat semalam?
 question.1.a = Ada, silakan!
 question.1.b = Ada. Kebetulan tinggal yang terbaik.
 question.1.c = Ada, asal jangan bawa ayam.
-question.2 = Kamarnya ada kipas angin, kan?
-question.2.a = Ada, anginnya kencang.
-question.2.b = Ada, tapi jangan rebutan.
-question.2.c = Ada, sudah termasuk harga.
+question.2 = Besok check-out-nya jam berapa, ya?
+question.2.a = Paling siang jam sepuluh.
+question.2.b = Santai saja, asal pagi.
+question.2.c = Nanti dibangunin ayam tetangga.
 question.3 = Di sini kalau malam tenang nggak?
 question.3.a = Tenang, paling suara jangkrik.
 question.3.b = Tenang, kecuali ada hajatan.
@@ -220,6 +232,7 @@ return.discount = Kamar {0}, -{1}
 # Giving a room and taking payment
 assign.title = Pilih kamar
 assign.room = Kamar {0} ({1})
+assign.room_fan = Kamar {0} + kipas ({1})
 payment.title = Pembayaran
 payment.body = Kamar {0}, 1 malam\nTotal: {1}
 payment.collect = Tagih
@@ -228,6 +241,7 @@ payment.change = Ganti kamar
 # What guests say while walking away
 say.thanks = Makasih, saya langsung ke kamar ya.
 say.towel = Permisi, boleh minta handuk?
+say.fan_broken = Permisi, kipas di kamar saya mati.
 say.no_paper = Permisi, tisu di toilet habis, nih.
 say.toilet_dirty = Toiletnya agak kotor, bisa dibersihkan?
 say.full = Penuh, ya? Lain kali deh.
@@ -256,6 +270,18 @@ event.name.3 = pasar malam
 event.soon = {0} ini ada {1}. Bakal banyak tamu, siap-siap ya!
 event.today = Hari ini {0}! Pasti ramai yang cari kamar dan minum.
 event.note = {1}, Hari {2}: {0}\nLebih ramai tamu dan pembeli
+
+# Fans: guests who ask for one, and a fan that breaks.
+fan.ask = Panas banget, ya. Ada kamar yang pakai kipas?
+fan.sorry = Maaf, belum ada
+fan.discount = Belum ada, tapi -{0}
+fan.reply = Ya sudah deh, saya coba.
+fan.broken_title = Kipas Kamar {0}
+fan.broken = Kipasnya mati. Tamu bisa sabar sampai jam {0}.\nTeknisi butuh {1} menit, dan kamu bisa kerja yang lain.
+fan.repair = Perbaiki sendiri ({0} dtk)
+fan.technician = Panggil teknisi ({0})
+fan.later = Nanti saja
+fan.technician_done = Teknisi: "Kipas Kamar {0} sudah beres, Bos!"
 
 # The shared toilet. Everything happens at its door.
 toilet.name = Toilet Bersama
@@ -317,8 +343,9 @@ phone.investments_row = Mau beli apa dulu?\nBandingkan untungnya dulu
 phone.level = Level usaha
 phone.skills = Keahlian
 phone.working = Kamar {0} bersih dalam {1} dtk
+phone.repairing = Kipas Kamar {0} beres dalam {1} dtk
 
-# Skills. Only the first one is used so far.
+# Skills. Only the first two are used so far.
 worker.1 = Juragan
 worker.2 = Sari
 skill.1 = Kebersihan
@@ -332,7 +359,8 @@ skill.not_used = Belum dipakai
 skill.seconds = {0} dtk
 skill.see = Lihat keahlian {0}
 skill.gain = {0} +{1} XP
-skill.new_level = {0}: {1} naik ke Level {2}! Kamar berikutnya cuma {3} dtk.
+skill.new_level.1 = {0}: {1} naik ke Level {2}! Kamar berikutnya cuma {3} dtk.
+skill.new_level.2 = {0}: {1} naik ke Level {2}! Kipas berikutnya cuma {3} dtk.
 level.name.1 = Kamar Pertama
 level.name.2 = Mulai Dikenal
 level.name.3 = Punya Langganan
@@ -394,6 +422,8 @@ history.down_payment = Uang muka tanah
 history.instalment = Cicilan tanah
 history.build = Bangun Kamar {0}
 history.mattress = Kasur Kamar {0}
+history.fan = Kipas Kamar {0}
+history.technician = Teknisi, Kamar {0}
 history.room = Kamar {0}
 history.tip = Tip
 history.breakfast_display = Etalase sarapan
@@ -430,6 +460,7 @@ review.praise.1 = Kamar bersih
 review.praise.2 = Kasur empuk
 review.praise.3 = Handuk cepat
 review.praise.4 = Dekat toilet
+review.praise.5 = Kamar adem
 review.complaint.1 = kasur tipis
 review.complaint.2 = nunggu lama
 review.complaint.3 = handuk telat
@@ -438,6 +469,8 @@ review.complaint.5 = seprai bekas
 review.complaint.6 = tisu habis
 review.complaint.7 = toilet kotor
 review.complaint.8 = toiletnya jauh
+review.complaint.9 = tanpa kipas
+review.complaint.10 = kipas rusak
 
 # Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests, {5} food, sheets, soap and wage, {6} missed guests.
 recap.title = Rekap {0}, Hari {1}

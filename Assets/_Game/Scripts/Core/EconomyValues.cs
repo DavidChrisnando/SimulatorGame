@@ -95,6 +95,17 @@ namespace HotelJuragan.Core
         public double MostDaysBetweenToiletProblems;
         public int MinutesToFixToilet;
 
+        // Fans. A cost of 0 means that there are none.
+        public long FanCost;
+        /// <summary>What every guest pays more for a room with a fan.</summary>
+        public long FanPriceExtra;
+        public double FanWishChance;
+        public double FewestDaysBetweenFanFaults;
+        public double MostDaysBetweenFanFaults;
+        public int MinutesToRepairFan;
+        public long TechnicianCost;
+        public int TechnicianMinutes;
+
         // Work that takes time, and the skills that make it faster.
         public JobTime[] Jobs;
         /// <summary>The experience at which level 1, 2 and so on start.</summary>

@@ -88,6 +88,7 @@ namespace HotelJuragan.UI
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
             game.SkillGained += ShowSkill;
+            game.TechnicianFinished += ShowTechnician;
             speechText.text = "";
             Refresh();
         }
@@ -109,6 +110,7 @@ namespace HotelJuragan.UI
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
                 game.SkillGained -= ShowSkill;
+                game.TechnicianFinished -= ShowTechnician;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
@@ -158,6 +160,12 @@ namespace HotelJuragan.UI
                     waiting.Room.Number, GameClock.FormatTime(waiting.Stay.towelDueAt));
             }
             if (!game.HadPayingGuest) return texts.Get("goal.wait_guest");
+
+            Fans fans = game.Fans;
+            if (fans.BrokenRoom > 0 && fans.TechnicianDoneAt == 0 && game.Rooms[fans.BrokenRoom - 1].State == RoomState.Occupied)
+            {
+                return texts.Get(game.IsFanLate ? "goal.fan_late" : "goal.fan", fans.BrokenRoom, GameClock.FormatTime(fans.DueAt));
+            }
 
             ToiletProblem problem = game.Toilet.Problem;
             string toiletGoal = problem == ToiletProblem.Dirty ? "goal.toilet_dirty" : "goal.no_paper";
@@ -236,10 +244,13 @@ namespace HotelJuragan.UI
             if (gain.IsNewLevel)
             {
                 string worker = texts.Get("worker." + ((int)gain.Worker + 1));
-                ShowWords(texts.Get("skill.new_level", worker, skill, gain.Level, game.SecondsAtLevel(JobKind.CleanRoom, gain.Level)));
+                JobKind job = HotelGame.UsualJob(gain.Skill) ?? JobKind.CleanRoom;
+                ShowWords(texts.Get("skill.new_level." + ((int)gain.Skill + 1), worker, skill, gain.Level, game.SecondsAtLevel(job, gain.Level)));
             }
             else if (gain.Worker == Worker.Owner && gain.Level < game.LastSkillLevel) ShowWords(texts.Get("skill.gain", skill, gain.Xp));
         }
+
+        private void ShowTechnician(Room room) => ShowWords(director.Texts.Get("fan.technician_done", room.Number));
 
         private void SariSays(string id) => ShowWords(director.Texts.Get("sari.name") + ": \"" + director.Texts.Get(id) + "\"");
 

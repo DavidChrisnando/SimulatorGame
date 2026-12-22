@@ -136,11 +136,11 @@ namespace HotelJuragan.UI
         /// <summary>The owner's work goes on while the phone is open, so the phone counts down with it.</summary>
         private void FollowWork()
         {
-            int seconds = game.IsOwnerWorking ? Mathf.CeilToInt((float)game.CleaningSecondsLeft(game.OwnerRoom) - 0.001f) : -1;
+            int seconds = game.IsOwnerWorking ? Mathf.CeilToInt((float)game.OwnerSecondsLeft - 0.001f) : -1;
             if (seconds == shownSeconds) return;
             bool hasEnded = seconds < 0;
             shownSeconds = seconds;
-            if (!hasEnded) clockText.text = texts.Get("phone.working", game.OwnerRoom.Number, seconds);
+            if (!hasEnded) clockText.text = texts.Get(game.IsOwnerRepairing ? "phone.repairing" : "phone.working", game.OwnerRoom.Number, seconds);
             else if (page != Page.Receipt) ShowRows(page, firstRow); // The clock went on, so some numbers may be old.
             else clockText.text = texts.DayAndTime(game.Clock.Minute);
         }
@@ -328,11 +328,11 @@ namespace HotelJuragan.UI
             {
                 string name = texts.Get("skill." + ((int)skill + 1));
                 int level = game.SkillLevel(shownWorker, skill);
-                bool isUsed = skill == Skill.Cleaning; // The others wait for their jobs.
+                JobKind? job = HotelGame.UsualJob(skill); // Nothing for skills that wait for their work.
                 rows.Add(new Row
                 {
-                    Words = texts.Get("skill.row", name, level) + "\n" + (isUsed ? CleaningInShort(level) : texts.Get("skill.not_used")),
-                    Value = isUsed ? texts.Get("skill.seconds", game.SecondsAtLevel(JobKind.CleanRoom, level)) : ""
+                    Words = texts.Get("skill.row", name, level) + "\n" + (job.HasValue ? SkillInShort(skill, job.Value, level) : texts.Get("skill.not_used")),
+                    Value = job.HasValue ? texts.Get("skill.seconds", game.SecondsAtLevel(job.Value, level)) : ""
                 });
             }
             if (game.Level < LevelGoal.CleanerLevel) return;
@@ -348,11 +348,11 @@ namespace HotelJuragan.UI
             });
         }
 
-        private string CleaningInShort(int level)
+        private string SkillInShort(Skill skill, JobKind job, int level)
         {
             if (level >= game.LastSkillLevel) return texts.Get("skill.highest");
-            return texts.Get("skill.progress", game.XpOf(shownWorker, Skill.Cleaning), game.XpForLevel(level + 1),
-                game.SecondsAtLevel(JobKind.CleanRoom, level + 1));
+            return texts.Get("skill.progress", game.XpOf(shownWorker, skill), game.XpForLevel(level + 1),
+                game.SecondsAtLevel(job, level + 1));
         }
 
         // The offers fill all rows of the stock page, so the amounts are above them.
@@ -468,6 +468,8 @@ namespace HotelJuragan.UI
                 case TransactionKind.DrinkSales: return "history.drink_sales";
                 case TransactionKind.DrinkCost: return "history.drink_cost";
                 case TransactionKind.Supplies: return "history.supplies";
+                case TransactionKind.Fan: return "history.fan";
+                case TransactionKind.Technician: return "history.technician";
                 case TransactionKind.Wage: return "history.wage";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";

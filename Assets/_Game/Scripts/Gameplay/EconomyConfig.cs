@@ -110,7 +110,7 @@ namespace HotelJuragan.Gameplay
         [Header("Skills (Keahlian)")]
         [Tooltip("The experience at which level 1, 2, 3, 4 and 5 start.")]
         public int[] skillLevels = { 0, 30, 100, 250, 500 };
-        [Tooltip("Real seconds at normal speed, for level 1 up to 5. Only Clean Room is used so far.")]
+        [Tooltip("Real seconds at normal speed, for level 1 up to 5. Only Clean Room and Standard Repair are used so far.")]
         public JobTime[] jobs =
         {
             new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 8, 7, 6, 4, 3 }, xp = 10 },
@@ -132,6 +132,21 @@ namespace HotelJuragan.Gameplay
         [Min(1)] public float mostDaysBetweenToiletProblems = 6f;
         [Tooltip("Guests only mind a problem that lasts longer than this, in game minutes.")]
         [Min(0)] public int minutesToFixToilet = 120;
+
+        [Header("Fans, for rooms that have the better mattress")]
+        [Min(0)] public long fanCost = 200000;
+        [Tooltip("What every guest pays more for a room with a fan that works.")]
+        [Min(0)] public long fanPriceExtra = 10000;
+        [Tooltip("The chance that a new guest asks for a fan.")]
+        [Range(0f, 1f)] public float fanWishChance = 0.5f;
+        [Tooltip("Counted from the first fan, and then from the last repair, for all fans together.")]
+        [Min(1)] public float fewestDaysBetweenFanFaults = 4f;
+        [Min(1)] public float mostDaysBetweenFanFaults = 9f;
+        [Tooltip("The guest only minds a fan that stays broken for longer than this, in game minutes.")]
+        [Min(0)] public int minutesToRepairFan = 120;
+        [Min(0)] public long technicianCost = 25000;
+        [Tooltip("In game minutes, from the call until the fan works again.")]
+        [Min(1)] public int technicianMinutes = 60;
 
         [Header("Time, in real seconds")]
         [Min(0)] public float buildSeconds = 4f;
@@ -211,6 +226,14 @@ namespace HotelJuragan.Gameplay
                 FewestDaysBetweenToiletProblems = fewestDaysBetweenToiletProblems,
                 MostDaysBetweenToiletProblems = mostDaysBetweenToiletProblems,
                 MinutesToFixToilet = minutesToFixToilet,
+                FanCost = fanCost,
+                FanPriceExtra = fanPriceExtra,
+                FanWishChance = fanWishChance,
+                FewestDaysBetweenFanFaults = fewestDaysBetweenFanFaults,
+                MostDaysBetweenFanFaults = mostDaysBetweenFanFaults,
+                MinutesToRepairFan = minutesToRepairFan,
+                TechnicianCost = technicianCost,
+                TechnicianMinutes = technicianMinutes,
                 BargainChance = bargainChance,
                 KeepPriceStayChance = keepPriceStayChance,
                 JokeStayChance = jokeStayChance

@@ -663,7 +663,72 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Sari body"), "She is in the yard while she works.");
         }
 
-        /// <summary>Gives the next guest Kamar 1 and waits until they have left it.</summary>
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AGuestAsksForAFanAndTheOwnerRepairsOne()
+        {
+            var economy = UnityEditor.AssetDatabase.LoadAssetAtPath<EconomyConfig>("Assets/_Game/Data/EconomyConfig.asset");
+            float usualWish = economy.fanWishChance, usualBargain = economy.bargainChance;
+            economy.fanWishChance = 1f; // Only until the scene has read it.
+            economy.bargainChance = 0f;
+            try
+            {
+                IEnumerator load = Load();
+                while (load.MoveNext()) yield return load.Current;
+            }
+            finally
+            {
+                economy.fanWishChance = usualWish;
+                economy.bargainChance = usualBargain;
+            }
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.AddTestMoney(1000000);
+            game.OpenBusiness();
+            game.BuyMattress(game.Rooms[0]);
+            Assert.IsNull(GameObject.Find("Kamar 1 fan"), "Nobody has bought a fan yet.");
+
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 60f, "a guest");
+            Time.timeScale = 1f;
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(2f, 0f, 7.8f));
+            yield return WalkTo(new Vector3(4.5f, 0f, 7.8f));
+            yield return Press();
+            StringAssert.Contains("kipas", WordsOf("Choice body").text);
+            panel.Choose(1); // No fan, but a discount.
+            panel.Choose(0); // Kamar 1.
+            panel.Choose(0); // Take the payment.
+            Assert.AreEqual(90000, game.Stays[0].Total);
+
+            // The same guest, but in a room with a fan that has just broken.
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
+            SaveData save = game.ToSave();
+            save.rooms[0].hasFan = true;
+            save.brokenFanRoom = 1;
+            save.fanBrokenAt = save.minute;
+            save.stays[0].hadFan = true;
+            save.stays[0].checkOutAt = save.minute + 1000;
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().enabled = false;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            Assert.IsNotNull(GameObject.Find("Kamar 1 fan"));
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
+            yield return Press();
+            Assert.IsTrue(panel.IsOpen, "The door asks who repairs it.");
+            StringAssert.Contains("20", GameObject.Find("Choice 1").GetComponentInChildren<Text>().text);
+            panel.Choose(0); // The owner does it.
+            Assert.IsTrue(game.IsOwnerRepairing);
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.HasWorkingFan(game.Rooms[0]), 25f, "the owner to repair the fan");
+            Assert.AreEqual(20, game.XpOf(Worker.Owner, Skill.Repair));
+            Assert.IsFalse(game.Stays[0].fanFailed);
+        }
+
         /// <summary>Serves the guest at the table, and brings the towel if someone waits for it.</summary>
         private void HostGuest()
         {

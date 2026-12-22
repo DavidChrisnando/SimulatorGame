@@ -60,6 +60,7 @@ namespace HotelJuragan.Core
         public GameClock Clock { get; }
         public Stock Stock { get; }
         public Toilet Toilet { get; }
+        public Fans Fans { get; }
         public Cleaner Cleaner { get; } = new Cleaner();
         public bool OwnsPlot { get; private set; }
         public bool IsOpen { get; private set; }
@@ -123,6 +124,12 @@ namespace HotelJuragan.Core
         /// <summary>Something is wrong with the toilet. Gives the guest who says so.</summary>
         public event Action<Guest> ToiletNeedsCare;
 
+        /// <summary>A fan broke. Gives the guest in that room.</summary>
+        public event Action<Guest> FanBroke;
+
+        /// <summary>The technician repaired the fan in this room.</summary>
+        public event Action<Room> TechnicianFinished;
+
         /// <summary>Sari stays home today, because there isn't enough money for her wage.</summary>
         public event Action CleanerStayedHome;
 
@@ -173,6 +180,7 @@ namespace HotelJuragan.Core
             else Wallet = new Wallet(save.transactions, Clock);
             Stock = new Stock(values);
             Toilet = new Toilet(values, random);
+            Fans = new Fans(values, random);
             demandSeed = save != null && save.demandSeed > 0 ? save.demandSeed : 1 + (int)(random() * 1000000);
             Street = save != null ? save.street : values.StreetsDiffer ? (Street)(1 + demandSeed % 3) : Street.Ordinary;
             if (save != null) Restore(save);
@@ -198,11 +206,12 @@ namespace HotelJuragan.Core
             };
             foreach (Room room in rooms)
             {
-                save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid });
+                save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress, hasFan = room.HasFan, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid });
             }
             Stock.Save(save);
             save.hasToilet = true;
             Toilet.Save(save);
+            Fans.Save(save);
             Cleaner.Save(save);
             save.jobs.AddRange(jobs.Select(job => job.Copy()));
             save.workers.AddRange(skills.Select(worker => worker.Copy()));
@@ -241,6 +250,7 @@ namespace HotelJuragan.Core
             stays.AddRange(save.stays.Select(stay => stay.Copy()));
             Stock.Restore(save);
             Toilet.Restore(save);
+            Fans.Restore(save);
             Cleaner.Restore(save);
             BreakfastsSold = (int)(Wallet.Transactions.Where(item => item.kind == TransactionKind.BreakfastSales).Sum(item => item.amount) / Math.Max(1, values.BreakfastPrice));
             HasBreakfastDisplay = save.hasBreakfastDisplay;
@@ -256,6 +266,7 @@ namespace HotelJuragan.Core
             {
                 rooms[i].State = save.rooms[i].state;
                 rooms[i].HasBetterMattress = save.rooms[i].hasBetterMattress;
+                rooms[i].HasFan = save.rooms[i].hasFan;
                 rooms[i].HasOldSheets = save.rooms[i].hasOldSheets;
                 // At least one step is left while a room isn't built.
                 if (!rooms[i].IsBuilt) rooms[i].StagesPaid = Math.Max(0, Math.Min(save.rooms[i].stagesPaid, StageCount(rooms[i]) - 1));
@@ -357,6 +368,7 @@ namespace HotelJuragan.Core
             }
 
             CheckToilet();
+            CheckFans();
             if (Clock.MinuteOfDay == NewsTime) TellAboutEvent();
             if (Clock.MinuteOfDay == BreakfastEnds) SellBreakfast();
             if (Clock.MinuteOfDay == DrinksEnd) SellDrinks();
@@ -736,6 +748,90 @@ namespace HotelJuragan.Core
             return Done();
         }
 
+        // Fans
+
+        public long FanCost => values.FanCost;
+        public long FanPriceExtra => values.FanPriceExtra;
+        public long TechnicianCost => values.TechnicianCost;
+        public int TechnicianMinutes => values.TechnicianMinutes;
+        public bool IsFanBroken(Room room) => Fans.BrokenRoom == room.Number;
+        public bool HasWorkingFan(Room room) => room.HasFan && !IsFanBroken(room);
+
+        /// <summary>The fan comes after the mattress, so the door offers one thing at a time.</summary>
+        public bool IsFanForSale(Room room)
+        {
+            return IsOpen && values.FanCost > 0 && room.HasBetterMattress && !room.HasFan && (room.State == RoomState.Ready || room.State == RoomState.Dirty);
+        }
+
+        public bool CanBuyFan(Room room) => IsFanForSale(room) && Wallet.Balance >= values.FanCost;
+
+        public bool BuyFan(Room room)
+        {
+            if (!IsFanForSale(room) || !Wallet.TrySpend(values.FanCost, TransactionKind.Fan, room.Number)) return false;
+            room.HasFan = true;
+            Fans.StartCounting(Clock.Minute);
+            return Done();
+        }
+
+        /// <summary>True when the guest has started to mind the broken fan.</summary>
+        public bool IsFanLate => Fans.BrokenRoom > 0 && Clock.Minute > Fans.DueAt;
+
+        private void CheckFans()
+        {
+            if (Fans.IsTimeToBreak(Clock.Minute))
+            {
+                var inUse = guests.Where(guest => guest.State == GuestState.Staying && guest.Room.HasFan).ToList();
+                if (inUse.Count > 0)
+                {
+                    Guest guest = inUse[(int)(random() * inUse.Count)];
+                    Fans.Break(guest.Room.Number, Clock.Minute);
+                    IsSkipping = false;
+                    FanBroke?.Invoke(guest);
+                    Done();
+                }
+            }
+            if (Fans.TechnicianDoneAt > 0 && Clock.Minute >= Fans.TechnicianDoneAt)
+            {
+                Room room = rooms[Fans.BrokenRoom - 1];
+                Fans.Fix(Clock.Minute);
+                TechnicianFinished?.Invoke(room);
+                Done();
+            }
+            if (!IsFanLate) return;
+            // Only someone who paid for a room with a fan minds that it doesn't work.
+            Guest hot = GuestIn(rooms[Fans.BrokenRoom - 1]);
+            if (hot == null || !hot.Stay.hadFan || hot.Stay.fanFailed) return;
+            hot.Stay.fanFailed = true;
+            Done();
+        }
+
+        /// <summary>True while someone still has to choose who repairs it.</summary>
+        public bool CanRepairFan(Room room) => IsFanBroken(room) && Fans.TechnicianDoneAt == 0;
+
+        public double RepairSecondsLeft(Room room) => (1.0 - (JobIn(room, JobKind.StandardRepair)?.done ?? 0)) * RepairSeconds;
+
+        private double RepairSeconds => SecondsAtLevel(JobKind.StandardRepair, SkillLevel(Worker.Owner, Skill.Repair));
+
+        /// <summary>The owner starts or continues the repair, outside the door.</summary>
+        public bool StartRepair(Room room)
+        {
+            if (!CanRepairFan(room) || IsOwnerBusyWith(room, JobKind.StandardRepair)) return false;
+            TakeOver(room, Worker.Owner, JobKind.StandardRepair);
+            IsSkipping = false;
+            return Done();
+        }
+
+        public bool CanCallTechnician(Room room) => CanRepairFan(room) && Wallet.Balance >= values.TechnicianCost;
+
+        /// <summary>Costs money instead of time, and teaches nobody anything. The fee is paid once.</summary>
+        public bool CallTechnician(Room room)
+        {
+            if (!CanRepairFan(room) || !Wallet.TrySpend(values.TechnicianCost, TransactionKind.Technician, room.Number)) return false;
+            jobs.Remove(JobIn(room, JobKind.StandardRepair));
+            Fans.CallTechnician(Clock.Minute);
+            return Done();
+        }
+
         // Levels
 
         /// <summary>0 before opening, then 1 to LevelGoal.LastLevel. It never goes down, and is separate from the reviews.</summary>
@@ -769,7 +865,10 @@ namespace HotelJuragan.Core
             }
         }
 
-        public long RoomPrice(Room room) => room.HasBetterMattress ? values.RoomPriceWithMattress : values.RoomPrice;
+        public long RoomPrice(Room room)
+        {
+            return (room.HasBetterMattress ? values.RoomPriceWithMattress : values.RoomPrice) + (HasWorkingFan(room) ? values.FanPriceExtra : 0);
+        }
 
         /// <summary>True if the mattress can be replaced now, even if the player can't pay for it yet.</summary>
         public bool IsMattressForSale(Room room)
@@ -788,14 +887,29 @@ namespace HotelJuragan.Core
 
         // Work that takes time, and what the workers learn from it
 
-        /// <summary>The unfinished work in this room, or null.</summary>
-        public Job JobIn(Room room) => jobs.Find(job => job.roomNumber == room.Number);
+        /// <summary>The unfinished work of this kind in this room, or null.</summary>
+        public Job JobIn(Room room, JobKind kind = JobKind.CleanRoom) => jobs.Find(job => job.roomNumber == room.Number && job.kind == kind);
 
         private Job OwnerJob => jobs.Find(job => job.IsBusy(Worker.Owner));
         public bool IsOwnerWorking => OwnerJob != null;
 
         /// <summary>The room where the owner is busy, or null.</summary>
         public Room OwnerRoom => IsOwnerWorking ? rooms[OwnerJob.roomNumber - 1] : null;
+
+        /// <summary>True if the owner repairs something. Otherwise, a busy owner is cleaning.</summary>
+        public bool IsOwnerRepairing => IsOwnerWorking && OwnerJob.kind == JobKind.StandardRepair;
+
+        /// <summary>How far the owner is with the work, from 0 to 1.</summary>
+        public double OwnerProgress => OwnerJob?.done ?? 0;
+
+        /// <summary>The seconds until the owner is done, or 0 without work.</summary>
+        public double OwnerSecondsLeft => !IsOwnerWorking ? 0 : IsOwnerRepairing ? RepairSecondsLeft(OwnerRoom) : CleaningSecondsLeft(OwnerRoom);
+
+        /// <summary>The job that shows how fast a worker is in this skill, or null for a skill without work so far.</summary>
+        public static JobKind? UsualJob(Skill skill)
+        {
+            return skill == Skill.Cleaning ? JobKind.CleanRoom : skill == Skill.Repair ? JobKind.StandardRepair : (JobKind?)null;
+        }
 
         public int XpOf(Worker worker, Skill skill) => skills[(int)worker].XpOf(skill);
         public int LastSkillLevel => values.SkillLevels.Length;
@@ -845,11 +959,13 @@ namespace HotelJuragan.Core
         /// <summary>The owner starts or continues cleaning. One press is enough, and pressing again changes nothing.</summary>
         public bool StartCleaning(Room room)
         {
-            if (room.State != RoomState.Dirty || OwnerRoom == room) return false;
+            if (room.State != RoomState.Dirty || IsOwnerBusyWith(room, JobKind.CleanRoom)) return false;
             TakeOver(room, Worker.Owner);
             IsSkipping = false;
             return Done();
         }
+
+        private bool IsOwnerBusyWith(Room room, JobKind kind) => JobIn(room, kind)?.IsBusy(Worker.Owner) ?? false;
 
         /// <summary>The owner walks away. What is done stays done.</summary>
         public bool PauseOwnerWork()
@@ -860,19 +976,19 @@ namespace HotelJuragan.Core
         }
 
         /// <summary>One worker has one job, and one job has one worker. The sheet and soap are taken once for each job.</summary>
-        private Job TakeOver(Room room, Worker worker)
+        private Job TakeOver(Room room, Worker worker, JobKind kind = JobKind.CleanRoom)
         {
             jobs.Find(job => job.IsBusy(worker))?.Pause();
-            Job here = JobIn(room);
+            Job here = JobIn(room, kind);
             if (here == null)
             {
-                here = new Job { kind = JobKind.CleanRoom, roomNumber = room.Number };
+                here = new Job { kind = kind, roomNumber = room.Number };
                 jobs.Add(here);
             }
             if (worker == Worker.Sari) Cleaner.StartRoom(room.Number);
             else if (Cleaner.RoomNumber == room.Number) Cleaner.LeaveRoom();
             here.Start(worker);
-            if (!here.hasSet) here.hasSet = !UsesStock || Stock.TryUseSet();
+            if (kind == JobKind.CleanRoom && !here.hasSet) here.hasSet = !UsesStock || Stock.TryUseSet();
             return here;
         }
 
@@ -880,8 +996,11 @@ namespace HotelJuragan.Core
         {
             Job job = OwnerJob;
             if (job == null) return;
-            job.Work(minutes / values.MinutesPerSecond, CleaningSeconds(Worker.Owner, job.hasSet));
-            if (job.IsDone) FinishCleaning(job);
+            bool isRepair = job.kind == JobKind.StandardRepair;
+            job.Work(minutes / values.MinutesPerSecond, isRepair ? RepairSeconds : CleaningSeconds(Worker.Owner, job.hasSet));
+            if (!job.IsDone) return;
+            if (isRepair) FinishRepair(job);
+            else FinishCleaning(job);
         }
 
         /// <summary>The owner finishes the room at once.</summary>
@@ -905,6 +1024,14 @@ namespace HotelJuragan.Core
             return Done();
         }
 
+        private void FinishRepair(Job job)
+        {
+            jobs.Remove(job);
+            Fans.Fix(Clock.Minute);
+            Learn(job);
+            Done();
+        }
+
         private void Learn(Job job)
         {
             JobTime time = TimeOf(job.kind);
@@ -923,7 +1050,7 @@ namespace HotelJuragan.Core
         private void RestoreWork(SaveData save)
         {
             foreach (WorkerSkills saved in save.workers.Where(item => Enum.IsDefined(typeof(Worker), item.worker))) skills[(int)saved.worker] = saved.Copy();
-            foreach (Job saved in save.jobs.Where(item => item.roomNumber <= rooms.Count && rooms[item.roomNumber - 1].State == RoomState.Dirty))
+            foreach (Job saved in save.jobs.Where(item => item.roomNumber <= rooms.Count && IsStillNeeded(item)))
             {
                 Job job = saved.Copy();
                 // The owner starts the day at the gate, so they have to walk back to the door first.
@@ -932,6 +1059,12 @@ namespace HotelJuragan.Core
             }
             // In saves from before the jobs, she starts that room again.
             if (!jobs.Any(job => job.IsBusy(Worker.Sari))) Cleaner.LeaveRoom();
+        }
+
+        private bool IsStillNeeded(Job job)
+        {
+            Room room = rooms[job.roomNumber - 1];
+            return job.kind == JobKind.CleanRoom ? room.State == RoomState.Dirty : job.kind == JobKind.StandardRepair && CanRepairFan(room);
         }
 
         /// <summary>How often the player made a bed with the "Seprai rapi" mini-game.</summary>
@@ -1109,7 +1242,11 @@ namespace HotelJuragan.Core
         private Guest NewGuest()
         {
             // The first guest is always easy.
-            return new Guest(HadPayingGuest && random() < values.BargainChance, RatingEffect == RatingEffect.Fewer) { Number = (int)(random() * 1000) };
+            var guest = new Guest(HadPayingGuest && random() < values.BargainChance, RatingEffect == RatingEffect.Fewer) { Number = (int)(random() * 1000) };
+            // Nobody asks for a fan before the player can buy one.
+            bool canHaveFan = values.FanWishChance > 0 && rooms.Any(room => room.HasBetterMattress);
+            guest.WantsFan = canHaveFan && !guest.Bargains && random() < values.FanWishChance;
+            return guest;
         }
 
         /// <summary>
@@ -1146,6 +1283,20 @@ namespace HotelJuragan.Core
         public bool IsMothersRoomMissing =>
             GuestAtTable != null && GuestAtTable.BringsMother
             && rooms[Room.NearToilet - 1].State != RoomState.Ready && GuestAtTable.Room != rooms[Room.NearToilet - 1];
+
+        /// <summary>True if the guest at the table asks for a fan, and no free room has one that works.</summary>
+        public bool IsFanMissing =>
+            GuestAtTable != null && GuestAtTable.WantsFan
+            && !rooms.Any(room => (room.State == RoomState.Ready || room == GuestAtTable.Room) && HasWorkingFan(room));
+
+        /// <summary>A discount because there is no fan. Then the guest doesn't complain about it.</summary>
+        public bool SetFanDiscount(bool given)
+        {
+            Guest guest = GuestAtTable;
+            if (guest == null || !guest.WantsFan || !guest.HasAgreed) return false;
+            guest.PriceChange = given ? -values.DiscountAmount : 0;
+            return Done();
+        }
 
         /// <summary>A discount because the mother has to walk to the toilet. Then nobody minds the other room.</summary>
         public bool SetMothersDiscount(bool given)
@@ -1216,8 +1367,12 @@ namespace HotelJuragan.Core
         /// <summary>What this guest pays for a room, with the discount or extra they agreed to.</summary>
         public long PriceFor(Guest guest, Room room) => RoomPrice(room) + PriceChangeFor(guest, room);
 
-        // The mother's discount is only for a room far from the toilet.
-        private static long PriceChangeFor(Guest guest, Room room) => guest.BringsMother && room.Number == Room.NearToilet ? 0 : guest.PriceChange;
+        // A discount for something that is missing only counts in a room where it is missing.
+        private long PriceChangeFor(Guest guest, Room room)
+        {
+            bool nothingMissing = (guest.BringsMother && room.Number == Room.NearToilet) || (guest.WantsFan && HasWorkingFan(room));
+            return nothingMissing ? 0 : guest.PriceChange;
+        }
 
         public bool CollectPayment()
         {
@@ -1238,6 +1393,8 @@ namespace HotelJuragan.Core
                 roomPrice = RoomPrice(guest.Room),
                 priceChange = PriceChangeFor(guest, guest.Room),
                 withMother = guest.BringsMother,
+                wantedFan = guest.WantsFan,
+                hadFan = HasWorkingFan(guest.Room),
                 hadBetterMattress = guest.Room.HasBetterMattress,
                 hadOldSheets = guest.Room.HasOldSheets
             };

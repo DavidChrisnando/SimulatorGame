@@ -3,8 +3,8 @@ using System;
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new ones only at the end.
-    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet }
-    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet }
+    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom }
+    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan }
 
     /// <summary>What a guest thinks when leaving. It uses only what really happened during the stay.</summary>
     internal static class GuestOpinion
@@ -34,17 +34,22 @@ namespace HotelJuragan.Core
             bool nearToilet = stay.withMother && stay.roomNumber == Room.NearToilet;
             if (nearToilet) stars += 1;
             if (stay.IgnoredMother) stars -= 1;
+            bool coolRoom = stay.wantedFan && stay.hadFan && !stay.fanFailed;
+            if (coolRoom) stars += 1;
+            if (stay.IgnoredFan || stay.fanFailed) stars -= 1;
             stay.stars = Math.Max(1, Math.Min(5, stars));
 
-            stay.praise = nearToilet ? Praise.NearToilet : fastTowel ? Praise.FastTowel : stay.hadBetterMattress ? Praise.SoftMattress : Praise.Clean;
+            stay.praise = nearToilet ? Praise.NearToilet : coolRoom ? Praise.CoolRoom : fastTowel ? Praise.FastTowel : stay.hadBetterMattress ? Praise.SoftMattress : Praise.Clean;
             stay.complaint =
                 noTowel ? Complaint.NoTowel :
                 lateTowel ? Complaint.LateTowel :
+                stay.fanFailed ? Complaint.BrokenFan :
                 stay.toiletProblem == ToiletProblem.NoPaper ? Complaint.NoPaper :
                 stay.toiletProblem == ToiletProblem.Dirty ? Complaint.DirtyToilet :
                 stay.hadOldSheets ? Complaint.OldSheets :
                 slowService ? Complaint.SlowService :
                 stay.IgnoredMother ? Complaint.FarToilet :
+                stay.IgnoredFan ? Complaint.NoFan :
                 stay.hadBetterMattress ? Complaint.None : Complaint.ThinMattress;
 
             double tipChance = noTowel ? 0 : values.TipChance + (fastTowel ? values.ExtraTipChanceForFastTowel : 0)

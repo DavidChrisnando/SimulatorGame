@@ -21,6 +21,9 @@ namespace HotelJuragan.Core
         /// <summary>True if this returning guest brings their mother, who needs the room next to the toilet.</summary>
         public bool BringsMother { get; internal set; }
 
+        /// <summary>True if this guest asks for a room with a fan.</summary>
+        public bool WantsFan { get; internal set; }
+
         /// <summary>True once the player has answered and the guest wants to stay.</summary>
         public bool HasAgreed { get; internal set; }
 

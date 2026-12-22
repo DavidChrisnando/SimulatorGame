@@ -51,6 +51,12 @@ namespace HotelJuragan.Core
         public long toiletStartedAt;
         public long toiletNextAt;
 
+        // Missing in saves from before the fans. Then nobody has one.
+        public int brokenFanRoom;
+        public long fanBrokenAt;
+        public long nextFanFaultAt;
+        public long technicianDoneAt;
+
         // Missing in saves from before Sari. Then nobody is hired.
         public bool cleanerHired;
         public int cleanerPaidDay;
@@ -80,7 +86,8 @@ namespace HotelJuragan.Core
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";
             if (orders.Select(order => order.number).Distinct().Count() != orders.Count) return "an order is in it twice";
             if (jobs.Any(job => job.roomNumber < 1 || job.roomNumber > rooms.Count || !job.IsPossible())) return "half-done work doesn't fit";
-            if (jobs.Select(job => job.roomNumber).Distinct().Count() != jobs.Count) return "a room has two jobs";
+            if (jobs.Select(job => (job.roomNumber, job.kind)).Distinct().Count() != jobs.Count) return "a room has the same job twice";
+            if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";
             if (workers.Any(worker => worker.xp == null || worker.xp.Any(xp => xp < 0))) return "a worker has impossible experience";
             return null;
         }
@@ -91,6 +98,7 @@ namespace HotelJuragan.Core
     {
         public RoomState state;
         public bool hasBetterMattress;
+        public bool hasFan;
         public bool hasOldSheets;
         public int stagesPaid; // Only matters until the room is built.
     }

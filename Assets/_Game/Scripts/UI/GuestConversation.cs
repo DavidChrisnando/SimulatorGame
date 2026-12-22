@@ -34,7 +34,28 @@ namespace HotelJuragan.UI
             game.WelcomeBack(); // Does nothing for a new guest.
             if (guest.HasAgreed) ChooseRoom(Words("question.reply"));
             else if (guest.Bargains) ShowBargain();
+            else if (guest.WantsFan) AskForFan();
             else ShowQuestion();
+        }
+
+        /// <summary>A guest who wants a fan. Without one the player gives a discount or risks a star.</summary>
+        private void AskForFan()
+        {
+            if (!game.IsFanMissing)
+            {
+                if (game.AnswerQuestion()) ChooseRoom(Words("fan.ask"));
+                return;
+            }
+            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), Quoted(Words("fan.ask")),
+                new Choice(Words("fan.sorry"), () => AgreeWithoutFan(false)),
+                new Choice(Words("fan.discount", Rupiah.Format(game.DiscountAmount)), () => AgreeWithoutFan(true)));
+        }
+
+        private void AgreeWithoutFan(bool withDiscount)
+        {
+            if (!game.AnswerQuestion()) return;
+            game.SetFanDiscount(withDiscount);
+            ChooseRoom(Words(withDiscount ? "bargain.reply_discount" : "fan.reply"));
         }
 
         /// <summary>One line with what a returning guest remembers. It is always true, because it comes from the last stay.</summary>
@@ -122,7 +143,7 @@ namespace HotelJuragan.UI
                 // The room already given to this guest stays in the list, so the player can keep it.
                 bool free = room.State == RoomState.Ready || room == game.GuestAtTable.Room;
                 if (!free) continue;
-                string label = Words("assign.room", room.Number, Rupiah.Format(game.PriceFor(game.GuestAtTable, room)));
+                string label = Words(guest.WantsFan && game.HasWorkingFan(room) ? "assign.room_fan" : "assign.room", room.Number, Rupiah.Format(game.PriceFor(game.GuestAtTable, room)));
                 choices.Add(new Choice(label, () => TakePayment(room)));
             }
             panel.Show(isBack ? director.Texts.GuestName(guest.Number) : Words("assign.title"), Quoted(isBack ? Memory(guest) : reply), choices.ToArray());

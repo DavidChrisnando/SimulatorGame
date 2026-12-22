@@ -472,7 +472,7 @@ namespace HotelJuragan.EditorTools
             Transform sleeper = b.Group(name + " sleeping guest", finished);
             b.Shape(name + " sleeper body", sleeper, PrimitiveType.Capsule, new Vector3(-0.9f, 0.78f, 0.45f), new Vector3(0.6f, 0.7f, 0.35f), sheet, false, new Vector3(90f, 0f, 0f));
             b.Shape(name + " sleeper head", sleeper, PrimitiveType.Sphere, new Vector3(-0.9f, 0.86f, 1.4f), new Vector3(0.38f, 0.34f, 0.4f), Colour("Skin", 0.72f, 0.52f, 0.38f), false);
-            Fan(b, finished, name + " fan", new Vector3(1.2f, 0.05f, 1.3f));
+            GameObject fan = Fan(b, finished, name + " fan", new Vector3(1.2f, 0.05f, 1.3f));
 
             var stages = number == 1 ? new Object[0] : BuildStages(b, name, room);
             var view = SceneBuilder.Need<RoomView>(ObjectOf(room));
@@ -484,6 +484,7 @@ namespace HotelJuragan.EditorTools
             if (stages.Length > 0) b.Connect(view, "stages", stages);
             b.Connect(view, "oldMattress", oldMattress);
             b.Connect(view, "newMattress", newMattress);
+            b.Connect(view, "fan", fan);
             b.Connect(view, "mess", ObjectOf(mess));
             b.Connect(view, "sleepingGuest", ObjectOf(sleeper));
             var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f));
@@ -496,7 +497,7 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>A standing fan. The round guard and tilted blades keep it from looking like a cross.</summary>
-        private static void Fan(SceneBuilder b, Transform parent, string id, Vector3 position)
+        private static GameObject Fan(SceneBuilder b, Transform parent, string id, Vector3 position)
         {
             Material metal = Colour("Metal", 0.55f, 0.57f, 0.6f);
             Material blade = Colour("Accent", 0.15f, 0.55f, 0.65f);
@@ -513,6 +514,7 @@ namespace HotelJuragan.EditorTools
                 b.Shape($"{id} blade {i + 1}", blades, PrimitiveType.Sphere, outwards, new Vector3(0.18f, 0.3f, 0.03f), blade, false, new Vector3(0f, 0f, angle));
             }
             SceneBuilder.Need<Spin>(ObjectOf(blades));
+            return ObjectOf(fan);
         }
 
         private static void BuildNeighbours(SceneBuilder b, HotelDirector director)

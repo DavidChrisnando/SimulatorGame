@@ -45,6 +45,16 @@ namespace HotelJuragan.Core
         /// <summary>The mother slept far from the toilet, and the player gave no discount for it.</summary>
         public bool IgnoredMother => withMother && roomNumber != Room.NearToilet && priceChange >= 0;
 
+        /// <summary>The guest asked for a fan before paying.</summary>
+        public bool wantedFan;
+        /// <summary>There was a fan that worked when the guest paid.</summary>
+        public bool hadFan;
+        /// <summary>It broke, and the guest had to live with that for too long.</summary>
+        public bool fanFailed;
+
+        /// <summary>The guest asked for a fan, didn't get one and paid the normal price.</summary>
+        public bool IgnoredFan => wantedFan && !hadFan && priceChange >= 0;
+
         /// <summary>
         /// Did this guest sleep here in the night before that morning? Paying after midnight counts too.
         /// It is true for one morning only, and never for someone who only rested during the day.

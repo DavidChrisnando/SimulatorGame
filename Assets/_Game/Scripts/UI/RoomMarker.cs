@@ -19,12 +19,12 @@ namespace HotelJuragan.UI
 
         private void Update()
         {
-            // Counts down while the owner cleans. Everything else only changes together with the game.
+            // Counts down while the owner works. Everything else only changes together with the game.
             if (IsOwnerHere && SecondsLeft != shownSeconds) Refresh();
         }
 
         private bool IsOwnerHere => director.Game.OwnerRoom?.Number == roomNumber;
-        private int SecondsLeft => Mathf.CeilToInt((float)director.Game.CleaningSecondsLeft(director.Game.OwnerRoom) - 0.001f);
+        private int SecondsLeft => Mathf.CeilToInt((float)director.Game.OwnerSecondsLeft - 0.001f);
 
         protected override void Refresh()
         {
@@ -33,15 +33,21 @@ namespace HotelJuragan.UI
             Room room = game.Rooms[roomNumber - 1];
             RoomState state = room.State;
             canvas.SetActive(state != RoomState.NotBuilt);
+            if (IsOwnerHere)
+            {
+                Show("marker.seconds", taken, shownSeconds);
+                return;
+            }
             switch (state)
             {
                 case RoomState.Building: Show("marker.building", building); break;
+                case RoomState.Ready when game.IsFanBroken(room): Show("marker.fan", request); break;
                 case RoomState.Ready: Show("marker.ready", ready); break;
                 case RoomState.Dirty when game.IsCleanerCleaning && game.Cleaner.RoomNumber == roomNumber: Show("marker.cleaning", taken); break;
-                case RoomState.Dirty when IsOwnerHere: Show("marker.seconds", taken, shownSeconds); break;
                 case RoomState.Dirty: Show("marker.dirty", dirty); break;
                 default:
                     if (game.IsWaitingForTowel(game.GuestIn(room))) Show("marker.towel", request);
+                    else if (game.IsFanBroken(room)) Show("marker.fan", request);
                     else Show("marker.taken", taken);
                     break;
             }

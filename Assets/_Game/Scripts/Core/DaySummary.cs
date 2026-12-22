@@ -24,7 +24,7 @@ namespace HotelJuragan.Core
         /// <summary>What Sari got for cleaning. Never below zero.</summary>
         public long WageCost { get; }
 
-        /// <summary>What was spent on the plot, rooms, mattresses and the breakfast display. Never below zero.</summary>
+        /// <summary>What was spent on the plot, rooms, mattresses, fans and their repair, and the breakfast display. Never below zero.</summary>
         public long Purchases { get; }
 
         /// <summary>How much the balance changed.</summary>

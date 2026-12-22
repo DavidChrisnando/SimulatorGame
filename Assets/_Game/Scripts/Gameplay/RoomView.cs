@@ -17,6 +17,7 @@ namespace HotelJuragan.Gameplay
         [Header("Inside")]
         [SerializeField] private GameObject oldMattress;
         [SerializeField] private GameObject newMattress;
+        [SerializeField] private GameObject fan;
         [SerializeField] private GameObject mess;
         [SerializeField] private GameObject sleepingGuest;
 
@@ -42,6 +43,7 @@ namespace HotelJuragan.Gameplay
             finished.SetActive(room.IsBuilt);
             oldMattress.SetActive(!room.HasBetterMattress);
             newMattress.SetActive(room.HasBetterMattress);
+            if (fan != null) fan.SetActive(room.HasFan); // Null until the neighbourhood is built again.
             mess.SetActive(room.State == RoomState.Dirty);
             sleepingGuest.SetActive(room.State == RoomState.Occupied);
         }

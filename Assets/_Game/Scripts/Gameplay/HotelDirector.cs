@@ -46,6 +46,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>The player wants to talk to Sari. The screen shows the conversation.</summary>
         public event Action TalkToCleanerRequested;
 
+        /// <summary>The player looks at the broken fan of this room. The screen shows the choices.</summary>
+        public event Action<Room> CheckFanRequested;
+
         /// <summary>The player starts serving the guest at the table. The screen shows the conversation.</summary>
         public event Action ServeGuestRequested;
 
@@ -66,6 +69,7 @@ namespace HotelJuragan.Gameplay
             Game.GuestPaid += LogPace;
             Game.TowelRequested += guest => Say(guest, "say.towel");
             Game.ToiletNeedsCare += guest => Say(guest, Game.Toilet.Problem == ToiletProblem.Dirty ? "say.toilet_dirty" : "say.no_paper");
+            Game.FanBroke += guest => Say(guest, "say.fan_broken");
             Texts = new GameTexts(texts.text);
         }
 
@@ -131,6 +135,8 @@ namespace HotelJuragan.Gameplay
         public void TalkToPakRt() => TalkToPakRtRequested?.Invoke();
 
         public void TalkToCleaner() => TalkToCleanerRequested?.Invoke();
+
+        public void CheckFan(Room room) => CheckFanRequested?.Invoke(room);
 
         public void ServeGuest() => ServeGuestRequested?.Invoke();
 
