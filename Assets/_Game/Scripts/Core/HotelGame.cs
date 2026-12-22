@@ -22,7 +22,6 @@ namespace HotelJuragan.Core
         private const int LastArrival = 21 * 60;
         private const int FirstCheckOut = 7 * 60;
         private const int LastCheckOut = 10 * 60;
-        private const int NightEnds = 6 * 60;
 
         // Guests ask for a towel this many minutes after paying, and never at night.
         private const int EarliestTowel = 30;
@@ -449,7 +448,7 @@ namespace HotelJuragan.Core
         {
             if (isFirstGuest) return Clock.Minute + values.FirstStayMinutes;
             // Someone who had to wait at the table until after midnight still pays for one night only.
-            int leavingDay = Clock.MinuteOfDay < NightEnds ? Clock.Day : Clock.Day + 1;
+            int leavingDay = Clock.MinuteOfDay < GameClock.NightEnds ? Clock.Day : Clock.Day + 1;
             return GameClock.StartOfDay(leavingDay) + FirstCheckOut + (long)(random() * (LastCheckOut - FirstCheckOut));
         }
 
@@ -560,7 +559,7 @@ namespace HotelJuragan.Core
         private void SellBreakfast()
         {
             int today = Clock.Day;
-            int sleptHere = stays.Count(stay => GameClock.DayOf(stay.paidAt) < today && (!stay.HasLeft || GameClock.DayOf(stay.leftAt) == today));
+            int sleptHere = stays.Count(stay => stay.SleptUntil(today));
             int buyers = Math.Min(values.BreakfastPortions, sleptHere + Demand.MorningBuyers(today, values, demandSeed, Street));
             mornings.Add(new Morning { day = today, buyers = buyers });
             if (mornings.Count > InvestmentAdvice.Days) mornings.RemoveAt(0);
@@ -584,7 +583,7 @@ namespace HotelJuragan.Core
 
         // Guests who slept here.
         private List<Guest> GuestsForBreakfast =>
-            guests.Where(guest => guest.State == GuestState.Staying && GameClock.DayOf(guest.Stay.paidAt) < Clock.Day).Take(BreakfastOrders.Trays).ToList();
+            guests.Where(guest => guest.State == GuestState.Staying && guest.Stay.SleptUntil(Clock.Day)).Take(BreakfastOrders.Trays).ToList();
 
         /// <summary>Once a day, before breakfast is sold. It starts at level 2, so a new player learns one mini-game at a time.</summary>
         public bool CanServeOrders => IsBreakfastOut && Level >= 2 && ordersDay != Clock.Day && GuestsForBreakfast.Count > 0;

@@ -187,16 +187,25 @@ namespace HotelJuragan.Tests
                 yield return HostUntilDirty();
             }
             Assert.AreEqual(2, game.Level);
-            game.CleanRoom(game.Rooms[0]);
-            yield return WaitFor(() =>
-            {
-                HostGuest();
-                if (!game.CanServeOrders) game.StartSkipping();
-                return game.CanServeOrders;
-            }, 120f, "a guest who slept here");
+
+            // One in the morning on the next day, with a guest who paid at 00.02. Played, this would depend on chance.
             yield return null;
-            if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+            SaveData save = game.ToSave();
+            int day = game.Clock.Day + 1;
+            save.minute = GameClock.StartOfDay(day) + 60;
+            save.plannedDay = day;
+            save.visitors.Clear();
+            save.rooms[0].state = RoomState.Occupied;
+            save.stays.Add(new Stay
+            {
+                number = save.stays.Max(stay => stay.number) + 1, roomNumber = 1, guestNumber = 1, roomPrice = 75000,
+                arrivedAt = GameClock.StartOfDay(day) - 60, paidAt = GameClock.StartOfDay(day) + 2, checkOutAt = GameClock.StartOfDay(day) + 9 * 60 + 30
+            });
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().enabled = false;
+            SaveFile.Write(save);
+            yield return Reopen();
             Time.timeScale = 1f;
+            Assert.IsTrue(game.CanServeOrders);
 
             // The clock runs while walking, but the night is much longer than that.
             yield return WalkTo(new Vector3(0f, 0f, 3f));

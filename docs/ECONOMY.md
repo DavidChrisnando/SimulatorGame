@@ -85,7 +85,7 @@ Claude's proposals. The costs of the display and a portion come from David's doc
 | Guests looking for a room | 1 on weekdays, 2 at weekends, and a 40% chance of one more. The rating changes this (see "what the rating does"). They come between 10.00 and 20.00 |
 | The first 2 guests | Come 8 minutes after a room is ready, so the start stays quick |
 | Breakfast display | Rp180.000. Sells for Rp15.000 and pays Bu Sri Rp9.000, only for what is sold. At most 10 portions a day |
-| Breakfast buyers | 1 to 4 neighbours, 2 more at weekends, plus everyone who slept here |
+| Breakfast buyers | 1 to 4 neighbours, 2 more at weekends, plus everyone who slept here. Paying after midnight counts as that same night |
 
 A guest is missed when every room is taken, when a free room is dirty, or when they leave over the price.
 

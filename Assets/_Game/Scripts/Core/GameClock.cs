@@ -7,6 +7,9 @@ namespace HotelJuragan.Core
     {
         public const int MinutesPerDay = 24 * 60;
 
+        /// <summary>The minute of the day at which a night is over. Someone who comes after midnight still sleeps that night.</summary>
+        public const int NightEnds = 6 * 60;
+
         /// <summary>A new game starts on day 1 at 08.00.</summary>
         public const long StartMinute = 8 * 60;
 

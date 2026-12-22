@@ -100,6 +100,49 @@ namespace HotelJuragan.Tests
             Assert.IsFalse(new HotelGame(values, () => 0.5, save).CanServeOrders);
         }
 
+        [TestCase(-1, TestName = "PayingAt2359IsOneNight")]
+        [TestCase(2, TestName = "PayingAt0002IsTheSameNight")]
+        public void AGuestWhoPaysAroundMidnightGetsOneBreakfast(int minutesAfterMidnight)
+        {
+            // Nobody else is in, so every extra portion is for this guest.
+            SaveData save = SaveWithGuests(1);
+            Stay stay = save.stays.Last();
+            stay.paidAt = GameClock.StartOfDay(8) + minutesAfterMidnight;
+            save.plannedDay = 8;
+            game = new HotelGame(values, () => 0.5, save);
+            var empty = new HotelGame(values, () => 0.5, EmptyLike(save));
+            Assert.IsTrue(game.CanServeOrders);
+            Assert.AreEqual(1, game.TodaysOrders().Guests.Count);
+            game.PassTime(4 * 60);
+            empty.PassTime(4 * 60);
+            Assert.AreEqual(empty.BreakfastsSold + 1, game.BreakfastsSold);
+
+            // The next morning this guest is gone.
+            Assert.IsTrue(game.Stays.Last().HasLeft);
+            Assert.IsFalse(game.Stays.Last().SleptUntil(9));
+            game.PassTime(23 * 60);
+            empty.PassTime(23 * 60);
+            Assert.AreEqual(empty.BreakfastsSold + 1, game.BreakfastsSold);
+        }
+
+        private static SaveData EmptyLike(SaveData save)
+        {
+            SaveData empty = SaveWithGuests(0);
+            empty.plannedDay = save.plannedDay;
+            return empty;
+        }
+
+        [Test]
+        public void OnlyANightCountsForBreakfast()
+        {
+            long morning = GameClock.StartOfDay(8);
+            var rest = new Stay { paidAt = morning + 8 * 60, checkOutAt = morning + 10 * 60 };
+            Assert.IsFalse(rest.SleptUntil(8), "Someone who rests in the morning didn't sleep here.");
+            Assert.IsFalse(rest.SleptUntil(9));
+            var night = new Stay { paidAt = morning - 60, checkOutAt = morning + 9 * 60 };
+            CollectionAssert.AreEqual(new[] { 8 }, Enumerable.Range(6, 5).Where(night.SleptUntil));
+        }
+
         [Test]
         public void ThreeSuccessesUnlockTheQuickFinish()
         {

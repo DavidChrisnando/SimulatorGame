@@ -45,6 +45,16 @@ namespace HotelJuragan.Core
         /// <summary>The mother slept far from the toilet, and the player gave no discount for it.</summary>
         public bool IgnoredMother => withMother && roomNumber != Room.NearToilet && priceChange >= 0;
 
+        /// <summary>
+        /// Did this guest sleep here in the night before that morning? Paying after midnight counts too.
+        /// It is true for one morning only, and never for someone who only rested during the day.
+        /// </summary>
+        public bool SleptUntil(int day)
+        {
+            long nightEnds = GameClock.StartOfDay(day) + GameClock.NightEnds;
+            return paidAt < nightEnds && checkOutAt >= nightEnds && GameClock.DayOf(checkOutAt) == day;
+        }
+
         // Decided once, when the guest leaves.
         public long tip;
         /// <summary>1 to 5, or 0 before the review.</summary>
