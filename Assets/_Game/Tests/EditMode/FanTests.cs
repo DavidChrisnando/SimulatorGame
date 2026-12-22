@@ -176,6 +176,16 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void TheWiresAreGoneOnceTheTechnicianIsCalled()
+        {
+            GuestWithBrokenFan();
+            Assert.IsTrue(game.CallTechnician(Room1));
+            Assert.IsFalse(game.CanRepairFan(Room1));
+            Assert.IsFalse(game.RepairNow(Room1));
+            Assert.IsTrue(game.IsFanBroken(Room1));
+        }
+
+        [Test]
         public void HalfARepairIsStillThereAfterLoading()
         {
             GuestWithBrokenFan();

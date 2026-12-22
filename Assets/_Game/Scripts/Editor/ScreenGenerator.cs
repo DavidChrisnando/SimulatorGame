@@ -58,8 +58,10 @@ namespace HotelJuragan.EditorTools
             Text clock = Label(b, "Clock", Of(safe), TopLeft, new Vector2(32f, -108f), new Vector2(446f, 52f), WordSize, TextAnchor.MiddleLeft);
             Button skip = MakeButton(b, "Skip button", Of(safe), TopLeft, new Vector2(20f, -176f), new Vector2(270f, ButtonHeight), Dark);
             b.Retire("Goal");
-            GameObject goalStrip = Rect(b, "Goal strip", Of(safe), Top, new Vector2(0f, -20f), new Vector2(930f, 104f), () => CreateImage(Dark, false));
-            Text goal = Label(b, "Goal words", Of(goalStrip), Centre, Vector2.zero, new Vector2(910f, 100f), WordSize, TextAnchor.MiddleCenter);
+            GameObject goalStrip = Rect(b, "Goal strip", Of(safe), TopLeft, new Vector2(20f, -306f), new Vector2(460f, 154f), () => CreateImage(Dark, false));
+            // On the left, because the hotel's name on the banner is often at the top in the middle.
+            Text goal = Label(b, "Goal words", Of(goalStrip), TopLeft, new Vector2(12f, -8f), new Vector2(436f, 140f), WordSize, TextAnchor.UpperLeft);
+            if (goal != null) goal.alignment = TextAnchor.UpperLeft; // It was in the middle in older scenes.
             Text roomCount = Label(b, "Room count", Of(safe), TopRight, new Vector2(-165f, -30f), new Vector2(300f, 80f), 44, TextAnchor.MiddleRight);
             Text rating = Label(b, "Rating", Of(safe), TopRight, new Vector2(-165f, -108f), new Vector2(300f, 52f), WordSize, TextAnchor.MiddleRight);
             Text speech = Label(b, "Guest speech", Of(safe), Bottom, new Vector2(0f, 272f), new Vector2(1040f, 100f), WordSize, TextAnchor.MiddleCenter);

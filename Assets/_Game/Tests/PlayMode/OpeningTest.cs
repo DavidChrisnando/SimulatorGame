@@ -997,6 +997,69 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(owner.ControlsEnabled);
         }
 
+        [UnityTest]
+        public IEnumerator ThreeWiresRepairAPlainFan()
+        {
+            yield return StandAtABrokenFan();
+            var wires = UnityEngine.Object.FindFirstObjectByType<WireGame>();
+            Assert.IsNotNull(GameObject.Find("Wire button"));
+            long before = game.Wallet.Balance;
+            wires.Open();
+            Assert.IsTrue(wires.IsOpen);
+            yield return null; // Nothing can be tapped before it has been drawn once.
+            yield return null;
+            for (int piece = 0; piece < 3; piece++)
+            {
+                Assert.IsTrue(game.IsFanBroken(game.Rooms[0]));
+                wires.TapPiece(piece);
+                wires.TapPlace((wires.PlaceFor(piece) + 1) % 3); // The wrong colour changes nothing.
+                ClickMiddleOf("Wire place " + (wires.PlaceFor(piece) + 1));
+            }
+            Assert.IsTrue(game.HasWorkingFan(game.Rooms[0]));
+            Assert.AreEqual(before, game.Wallet.Balance);
+            yield return WaitFor(() => !wires.IsOpen, 3f, "the wires to close");
+            Assert.IsNull(GameObject.Find("Wire button"));
+            Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
+        public IEnumerator TheTechnicianTakesTheWiresAway()
+        {
+            yield return StandAtABrokenFan();
+            Assert.IsNotNull(GameObject.Find("Wire button"));
+            Assert.IsTrue(game.CallTechnician(game.Rooms[0]));
+            yield return null;
+            yield return null;
+            Assert.IsNull(GameObject.Find("Wire button"));
+        }
+
+        /// <summary>Kamar 1 is empty and has a fan, not an AC, that is broken. The owner stands at its door.</summary>
+        private IEnumerator StandAtABrokenFan()
+        {
+            yield return Load();
+            game.AddTestMoney(1000000);
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestStays(2);
+            yield return null;
+            SaveData save = game.ToSave();
+            save.rooms[0].hasBetterMattress = true;
+            save.rooms[0].hasFan = true;
+            save.brokenFanRoom = 1;
+            save.fanBrokenAt = save.minute;
+            save.visitors.Clear();
+            Assert.IsNull(save.FindProblem());
+            SaveFile.Write(save);
+            yield return TestScene.LoadAgain();
+            FindParts();
+            UnityEngine.Object.FindFirstObjectByType<TitleScreen>().PressUpper();
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
+            yield return null;
+        }
+
         /// <summary>One room, three dirty sheets and one clean sheet. The owner stands at the machine.</summary>
         private IEnumerator StandAtTheLaundry()
         {
