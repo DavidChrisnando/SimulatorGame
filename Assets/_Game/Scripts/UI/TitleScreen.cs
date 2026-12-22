@@ -14,16 +14,21 @@ namespace HotelJuragan.UI
         [SerializeField] private Text message;
         [SerializeField] private Button upperButton;
         [SerializeField] private Button lowerButton;
+        [Tooltip("Replaces the saved game. It only shows after the question, in a place where no button was before.")]
+        [SerializeField] private Button eraseButton;
         [SerializeField] private Button pauseButton;
 
         private bool asksToReplace;
+        private Color lowerColour;
 
         public bool IsOpen => overlay.activeSelf;
 
         private void Start()
         {
             title.text = director.Texts.Get("title.name");
+            lowerColour = lowerButton.image.color;
             upperButton.onClick.AddListener(PressUpper);
+            eraseButton.onClick.AddListener(PressErase);
             lowerButton.onClick.AddListener(PressLower);
             pauseButton.onClick.AddListener(Open);
             pauseButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.pause");
@@ -53,14 +58,19 @@ namespace HotelJuragan.UI
             Time.timeScale = 1f;
         }
 
-        /// <summary>Lanjutkan, or the "yes" when asked about replacing the saved game.</summary>
+        /// <summary>Lanjutkan.</summary>
         public void PressUpper()
         {
-            if (asksToReplace) director.StartNewGame();
-            else Close();
+            if (!asksToReplace) Close();
         }
 
-        /// <summary>Main Baru, or the "no" when asked about replacing the saved game.</summary>
+        /// <summary>The "yes" when asked about replacing the saved game.</summary>
+        public void PressErase()
+        {
+            if (asksToReplace) director.StartNewGame();
+        }
+
+        /// <summary>Main Baru, or the "no" when asked about replacing the saved game. So tapping twice changes nothing.</summary>
         public void PressLower() => AskToReplace(!asksToReplace);
 
         private void AskToReplace(bool ask)
@@ -69,9 +79,13 @@ namespace HotelJuragan.UI
             message.text = ask ? director.Texts.Get("title.replace") : "";
 
             // Without anything to lose, the only button starts the game that is already waiting.
-            string continueId = director.HasProgress ? "title.continue" : "title.new";
-            SetLabel(upperButton, ask ? "title.yes" : continueId);
+            SetLabel(upperButton, director.HasProgress ? "title.continue" : "title.new");
             SetLabel(lowerButton, ask ? "title.no" : "title.new");
+            SetLabel(eraseButton, "title.yes");
+            upperButton.gameObject.SetActive(!ask);
+            eraseButton.gameObject.SetActive(ask);
+            // Keeping the saved game is the safe choice, so it gets the main colour.
+            lowerButton.image.color = ask ? upperButton.image.color : lowerColour;
             lowerButton.gameObject.SetActive(director.HasProgress);
         }
 

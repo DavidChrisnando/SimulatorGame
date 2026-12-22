@@ -86,7 +86,14 @@ namespace HotelJuragan.Gameplay
         // The clock alone doesn't count as a change, so it is saved when the player puts the game away.
         private void OnApplicationPause(bool paused)
         {
-            if (paused && enabled && Game.IsOpen) SaveFile.Write(Game.ToSave());
+            if (paused) SaveTime();
+        }
+
+        private void OnApplicationQuit() => SaveTime();
+
+        private void SaveTime()
+        {
+            if (enabled && Game.IsOpen) SaveFile.Write(Game.ToSave());
         }
 
         // Every change is saved in the same frame, so closing the app never loses more than a few minutes of waiting.

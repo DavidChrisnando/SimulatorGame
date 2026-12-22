@@ -40,7 +40,7 @@ namespace HotelJuragan.EditorTools
             int undoGroup = Undo.GetCurrentGroup();
 
             var builder = new SceneBuilder(FindOrCreateRoot());
-            BuildGroundAndLight(builder);
+            GameObject sun = BuildGroundAndLight(builder);
             BuildStreet(builder);
             HotelDirector director = BuildDirector(builder);
             BuildPlot(builder, director);
@@ -50,6 +50,9 @@ namespace HotelJuragan.EditorTools
             BuildEdges(builder);
             Transform owner = BuildOwnerAndCamera(builder, director);
             BuildGuests(builder, director, owner);
+            var dayLight = SceneBuilder.Need<DayLight>(sun);
+            builder.Connect(dayLight, "director", director);
+            builder.Connect(dayLight, "view", Camera.main);
 
             var row = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace", null, new Vector3(-2f, 0f, 9.75f))));
             builder.Connect(row, "owner", owner);
@@ -114,10 +117,10 @@ namespace HotelJuragan.EditorTools
         // Measurements are in metres. X runs along the street and Z goes north.
         // The camera starts south of the owner, so nothing tall belongs south of the street.
 
-        private static void BuildGroundAndLight(SceneBuilder b)
+        private static GameObject BuildGroundAndLight(SceneBuilder b)
         {
             b.Box("Ground", null, new Vector3(0f, -1f, 0f), new Vector3(140f, 1f, 140f), Colour("Ground", 0.45f, 0.55f, 0.35f));
-            b.Ensure("Sun", null,
+            return b.Ensure("Sun", null,
                 () =>
                 {
                     var holder = new GameObject();
