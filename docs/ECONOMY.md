@@ -41,7 +41,7 @@ Provisional proposals from Claude, except the Rp75.000 room price, which David s
 | Instalments (cicilan) | 20% of every room payment, no interest | Taken automatically until the remaining Rp45.000.000 is paid |
 | Kamar 1, with bed, fan, table and sign | Rp850.000 | Always affordable after the down payment |
 | Left when the business opens | Rp50.000 | Humble start, no way to waste it |
-| Better mattress, per room | Rp350.000 | Affordable after 4 guests |
+| Better mattress, per room | Rp350.000 | Affordable after 5 guests |
 | Room price with the mattress | Rp100.000 | The player keeps Rp20.000 more per night, so it pays for itself in 18 nights |
 | Kamar 2, with bed and fan | Rp1.000.000 | The first real savings goal |
 

@@ -20,10 +20,19 @@ namespace HotelJuragan.Core
         public Wallet Wallet { get; }
         public bool OwnsPlot { get; private set; }
         public bool IsOpen { get; private set; }
-        public bool HadFirstGuest { get; private set; }
+
+        /// <summary>True once the first guest has paid.</summary>
+        public bool HadPayingGuest { get; private set; }
+
+        /// <summary>What the player still owes for the plot.</summary>
+        public long LandDebt { get; private set; }
+        public long LandPaid => OwnsPlot ? values.PlotPrice - LandDebt : 0;
+
         public IReadOnlyList<Room> Rooms => rooms;
         public IReadOnlyList<Guest> Guests => guests;
         public long PlotPrice => values.PlotPrice;
+        public long DownPayment => values.DownPayment;
+        public int InstalmentPercent => values.InstalmentPercent;
         public long MattressCost => values.MattressCost;
         public long DiscountAmount => values.DiscountAmount;
 
@@ -33,23 +42,77 @@ namespace HotelJuragan.Core
         /// <summary>Raised after every successful action, so the scene and the screen can update.</summary>
         public event Action Changed;
 
+        /// <summary>A guest paid: the full amount, and the part of it that went to the land debt.</summary>
+        public event Action<long, long> GuestPaid;
+
+        /// <param name="save">A saved game to continue, or null for a new game.</param>
         /// <param name="random">Returns a number from 0 up to 1. Tests pass their own to get a known result.</param>
-        public HotelGame(EconomyValues values, Func<double> random)
+        public HotelGame(EconomyValues values, Func<double> random, SaveData save = null)
         {
             this.values = values ?? throw new ArgumentNullException(nameof(values));
             this.random = random ?? throw new ArgumentNullException(nameof(random));
-            Wallet = new Wallet(values.StartingCash);
             for (int number = 1; number <= RoomCount; number++) rooms.Add(new Room(number));
+            Wallet = save == null ? new Wallet(values.StartingCash) : new Wallet(save.balance, "Saved game");
+            if (save != null) Restore(save);
+        }
+
+        // Saving
+
+        /// <summary>
+        /// Describes the game so it can continue later. Guests on their way are simplified:
+        /// one who has paid is in the room, and one who hasn't is gone.
+        /// </summary>
+        public SaveData ToSave()
+        {
+            var save = new SaveData
+            {
+                balance = Wallet.Balance,
+                ownsPlot = OwnsPlot,
+                landDebt = LandDebt,
+                isOpen = IsOpen,
+                hadPayingGuest = HadPayingGuest
+            };
+            foreach (Room room in rooms)
+            {
+                save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress });
+            }
+            return save;
+        }
+
+        private RoomState StateToSave(Room room)
+        {
+            if (room.State == RoomState.Building) return RoomState.Ready; // It is already paid for.
+            if (room.State != RoomState.Reserved) return room.State;
+            return guests.Any(guest => guest.Room == room && guest.HasPaid) ? RoomState.Occupied : RoomState.Ready;
+        }
+
+        private void Restore(SaveData save)
+        {
+            OwnsPlot = save.ownsPlot;
+            LandDebt = save.landDebt;
+            IsOpen = save.isOpen;
+            HadPayingGuest = save.hadPayingGuest;
+            for (int i = 0; i < rooms.Count && i < save.rooms.Count; i++)
+            {
+                rooms[i].State = save.rooms[i].state;
+                rooms[i].HasBetterMattress = save.rooms[i].hasBetterMattress;
+                if (rooms[i].State == RoomState.Occupied)
+                {
+                    guests.Add(new Guest(false) { State = GuestState.Staying, HasAgreed = true, Room = rooms[i] });
+                }
+            }
         }
 
         // Land and rooms
 
-        public bool CanBuyPlot => !OwnsPlot && Wallet.Balance >= values.PlotPrice;
+        public bool CanBuyPlot => !OwnsPlot && Wallet.Balance >= values.DownPayment;
 
+        /// <summary>Pays the down payment. The rest of the price becomes the land debt.</summary>
         public bool BuyPlot()
         {
-            if (OwnsPlot || !Wallet.TrySpend(values.PlotPrice, "Plot")) return false;
+            if (OwnsPlot || !Wallet.TrySpend(values.DownPayment, "Down payment for the plot")) return false;
             OwnsPlot = true;
+            LandDebt = values.PlotPrice - values.DownPayment;
             return Done();
         }
 
@@ -124,8 +187,7 @@ namespace HotelJuragan.Core
         {
             if (!CanGuestArrive) return null;
             // The first guest is always easy.
-            var guest = new Guest(HadFirstGuest && random() < values.BargainChance);
-            HadFirstGuest = true;
+            var guest = new Guest(HadPayingGuest && random() < values.BargainChance);
             guests.Add(guest);
             Done();
             return guest;
@@ -186,8 +248,18 @@ namespace HotelJuragan.Core
         {
             Guest guest = GuestAtTable;
             if (guest == null || guest.Room == null) return false;
-            Wallet.Earn(AmountDue(guest), "Guest in room " + guest.Room.Number);
+
+            long amount = AmountDue(guest);
+            long instalment = Math.Min(LandDebt, amount * values.InstalmentPercent / 100);
+            Wallet.Earn(amount, "Guest in room " + guest.Room.Number);
+            if (instalment > 0)
+            {
+                Wallet.TrySpend(instalment, "Land instalment");
+                LandDebt -= instalment;
+            }
+            HadPayingGuest = true;
             guest.State = GuestState.WalkingToRoom;
+            GuestPaid?.Invoke(amount, instalment);
             return Done();
         }
 

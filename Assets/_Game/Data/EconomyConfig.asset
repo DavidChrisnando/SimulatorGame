@@ -12,10 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af3aad5c4ba7476fb31812127edfddbb, type: 3}
   m_Name: EconomyConfig
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.EconomyConfig
-  startingCash: 2500000
-  plotPrice: 1600000
+  startingCash: 5900000
+  plotPrice: 50000000
+  downPayment: 5000000
+  instalmentPercent: 20
   firstRoomCost: 850000
-  secondRoomCost: 1200000
+  secondRoomCost: 1000000
   mattressCost: 350000
   roomPrice: 75000
   roomPriceWithMattress: 100000

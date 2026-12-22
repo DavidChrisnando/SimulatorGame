@@ -2,9 +2,7 @@
 using System.Collections;
 using HotelJuragan.Gameplay;
 using NUnit.Framework;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace HotelJuragan.Tests
@@ -12,18 +10,19 @@ namespace HotelJuragan.Tests
     /// <summary>Walks the owner around the real scene using the same input as the on-screen joystick.</summary>
     public sealed class OwnerWalkTest
     {
-        private const string ScenePath = "Assets/_Game/Scenes/Neighbourhood.unity";
-
         private OwnerController owner;
         private FollowCamera followCamera;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestScene.LoadNewGame();
             owner = Object.FindFirstObjectByType<OwnerController>();
             followCamera = Object.FindFirstObjectByType<FollowCamera>();
         }
+
+        [TearDown]
+        public void TearDown() => TestScene.CleanUp();
 
         private IEnumerator Walk(Vector2 direction, float seconds)
         {

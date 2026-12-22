@@ -6,6 +6,7 @@ namespace HotelJuragan.Tests
 {
     public sealed class HotelGameTests
     {
+        private EconomyValues values;
         private HotelGame game;
         private double nextRandom;
 
@@ -16,12 +17,14 @@ namespace HotelJuragan.Tests
         public void SetUp()
         {
             nextRandom = 0.99; // High numbers mean: nobody bargains.
-            game = new HotelGame(new EconomyValues
+            values = new EconomyValues
             {
-                StartingCash = 2500000,
-                PlotPrice = 1600000,
+                StartingCash = 5900000,
+                PlotPrice = 50000000,
+                DownPayment = 5000000,
+                InstalmentPercent = 20,
                 FirstRoomCost = 850000,
-                SecondRoomCost = 1200000,
+                SecondRoomCost = 1000000,
                 MattressCost = 350000,
                 RoomPrice = 75000,
                 RoomPriceWithMattress = 100000,
@@ -30,7 +33,8 @@ namespace HotelJuragan.Tests
                 BargainChance = 0.33,
                 KeepPriceStayChance = 0.85,
                 JokeStayChance = 0.75
-            }, () => nextRandom);
+            };
+            game = new HotelGame(values, () => nextRandom);
         }
 
         private void Open()
@@ -92,7 +96,9 @@ namespace HotelJuragan.Tests
         {
             Open();
             Guest guest = GuestPaysFor(Room1);
-            Assert.AreEqual(125000, game.Wallet.Balance);
+            Assert.AreEqual(110000, game.Wallet.Balance);
+            Assert.AreEqual(44985000, game.LandDebt);
+            Assert.AreEqual(5015000, game.LandPaid);
             Assert.AreEqual(RoomState.Reserved, Room1.State);
             Assert.IsFalse(game.CollectPayment());
 
@@ -112,7 +118,7 @@ namespace HotelJuragan.Tests
         public void TheBetterMattressRaisesThePrice()
         {
             Open();
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 5; i++)
             {
                 Assert.IsFalse(game.BuyMattress(Room1), "Too expensive after " + i + " guests.");
                 ServeAndClean(Room1);
@@ -121,7 +127,7 @@ namespace HotelJuragan.Tests
             Assert.IsFalse(game.BuyMattress(Room1));
             Assert.AreEqual(0, game.Wallet.Balance);
             GuestPaysFor(Room1);
-            Assert.AreEqual(100000, game.Wallet.Balance);
+            Assert.AreEqual(80000, game.Wallet.Balance);
         }
 
         [Test]
@@ -140,10 +146,10 @@ namespace HotelJuragan.Tests
             Assert.IsNull(game.GuestArrives());
         }
 
-        [TestCase(BargainAnswer.GiveDiscount, 0.99, true, 65000)]
-        [TestCase(BargainAnswer.KeepPrice, 0.84, true, 75000)]
+        [TestCase(BargainAnswer.GiveDiscount, 0.99, true, 52000)]
+        [TestCase(BargainAnswer.KeepPrice, 0.84, true, 60000)]
         [TestCase(BargainAnswer.KeepPrice, 0.86, false, 0)]
-        [TestCase(BargainAnswer.Joke, 0.74, true, 80000)]
+        [TestCase(BargainAnswer.Joke, 0.74, true, 64000)]
         [TestCase(BargainAnswer.Joke, 0.76, false, 0)]
         public void BargainingFollowsTheChances(BargainAnswer answer, double luck, bool stays, long pays)
         {
@@ -169,6 +175,85 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(stays, game.CollectPayment());
             Assert.AreEqual(before + pays, game.Wallet.Balance);
             if (!stays) Assert.IsTrue(game.GuestIsGone(guest));
+        }
+
+        [Test]
+        public void InstalmentsStopWhenTheLandIsPaidOff()
+        {
+            values.PlotPrice = values.DownPayment + 20000;
+            Open();
+            GuestStaysAndLeaves(GuestPaysFor(Room1));
+            Assert.AreEqual(5000, game.LandDebt);
+            game.CleanRoom(Room1);
+            GuestStaysAndLeaves(GuestPaysFor(Room1));
+            Assert.AreEqual(0, game.LandDebt);
+            Assert.AreEqual(50000 + 60000 + 70000, game.Wallet.Balance);
+            game.CleanRoom(Room1);
+            GuestPaysFor(Room1);
+            Assert.AreEqual(50000 + 60000 + 70000 + 75000, game.Wallet.Balance);
+        }
+
+        private void SaveAndLoad() => game = new HotelGame(values, () => nextRandom, game.ToSave());
+
+        [Test]
+        public void SavingWhileBuildingGivesAFinishedRoom()
+        {
+            game.BuyPlot();
+            game.StartBuilding(Room1);
+            SaveAndLoad();
+            Assert.AreEqual(RoomState.Ready, Room1.State);
+            Assert.AreEqual(50000, game.Wallet.Balance);
+            Assert.AreEqual(45000000, game.LandDebt);
+            Assert.IsFalse(game.IsOpen);
+            Assert.IsTrue(game.OpenBusiness());
+        }
+
+        [Test]
+        public void SavingWithAnUnpaidGuestSendsThemAwayWithoutPayment()
+        {
+            Open();
+            GuestComesToTable();
+            game.AnswerQuestion();
+            game.AssignRoom(Room1);
+            nextRandom = 0; // Everyone who may bargain does.
+            SaveAndLoad();
+            Assert.AreEqual(0, game.Guests.Count);
+            Assert.AreEqual(RoomState.Ready, Room1.State);
+            Assert.AreEqual(50000, game.Wallet.Balance);
+            Assert.IsFalse(game.GuestArrives().Bargains, "The first paying guest is still to come, and is always easy.");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SavingWithAPaidGuestContinuesTheStayWithoutASecondPayment(bool alreadyInRoom)
+        {
+            Open();
+            Guest guest = GuestPaysFor(Room1);
+            if (alreadyInRoom) game.GuestReachesRoom(guest);
+            SaveAndLoad();
+            Assert.AreEqual(RoomState.Occupied, Room1.State);
+            Assert.AreEqual(110000, game.Wallet.Balance);
+            Assert.AreEqual(44985000, game.LandDebt);
+
+            guest = game.Guests.Single();
+            Assert.IsTrue(game.GuestFinishesStay(guest));
+            Assert.AreEqual(110000, game.Wallet.Balance);
+
+            SaveAndLoad();
+            Assert.AreEqual(RoomState.Dirty, Room1.State);
+            Assert.AreEqual(0, game.Guests.Count);
+        }
+
+        [Test]
+        public void SavingKeepsTheMattress()
+        {
+            Open();
+            while (!game.CanBuyMattress(Room1)) ServeAndClean(Room1);
+            game.BuyMattress(Room1);
+            SaveAndLoad();
+            Assert.IsTrue(Room1.HasBetterMattress);
+            Assert.IsFalse(Room2.HasBetterMattress);
+            Assert.AreEqual(RoomState.NotBuilt, Room2.State);
         }
 
         [Test]

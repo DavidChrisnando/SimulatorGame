@@ -1,5 +1,6 @@
 namespace HotelJuragan.Core
 {
+    // Saved games store these as numbers, so add new states only at the end.
     public enum RoomState { NotBuilt, Building, Ready, Reserved, Occupied, Dirty }
 
     public sealed class Room

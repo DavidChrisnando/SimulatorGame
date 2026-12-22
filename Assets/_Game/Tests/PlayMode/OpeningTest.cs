@@ -5,9 +5,7 @@ using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using HotelJuragan.UI;
 using NUnit.Framework;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace HotelJuragan.Tests
@@ -15,8 +13,6 @@ namespace HotelJuragan.Tests
     /// <summary>Plays the game in the real scene: walks to each place and uses the action button and answers.</summary>
     public sealed class OpeningTest
     {
-        private const string ScenePath = "Assets/_Game/Scenes/Neighbourhood.unity";
-
         private OwnerController owner;
         private OwnerInteractor interactor;
         private ChoicePanel panel;
@@ -24,12 +20,16 @@ namespace HotelJuragan.Tests
 
         private IEnumerator Load()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestScene.LoadNewGame();
+            FindParts();
+        }
+
+        private void FindParts()
+        {
             owner = UnityEngine.Object.FindFirstObjectByType<OwnerController>();
             interactor = owner.GetComponent<OwnerInteractor>();
             panel = UnityEngine.Object.FindFirstObjectByType<ChoicePanel>();
             game = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Game;
-            yield return null;
         }
 
         [UnityTest]
@@ -76,6 +76,7 @@ namespace HotelJuragan.Tests
             director.Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
+            float openedAt = Time.time;
 
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(2f, 0f, 7.8f));
@@ -86,7 +87,7 @@ namespace HotelJuragan.Tests
             panel.Choose(0); // Kamar 1.
             Assert.AreEqual(RoomState.Reserved, game.Rooms[0].State);
             panel.Choose(0); // Tagih.
-            Assert.AreEqual(125000, game.Wallet.Balance);
+            Assert.AreEqual(110000, game.Wallet.Balance);
 
             Time.timeScale = 4f;
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
@@ -104,16 +105,58 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 5f, "the room to be cleaned");
             interactor.ReleaseButton();
 
-            Assert.AreEqual(125000, game.Wallet.Balance);
+            Assert.AreEqual(110000, game.Wallet.Balance);
             yield return WaitFor(() => game.GuestAtTable != null, 40f, "a second guest");
+            Debug.Log($"Pace: {Time.time - openedAt:0} game seconds from opening until the second guest is at the table.");
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator ClosingAndReopeningLosesNothing()
         {
-            Time.timeScale = 1f;
-            yield return null;
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return Reopen();
+            Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
+            game.OpenBusiness();
+
+            yield return WaitFor(() => game.GuestAtTable != null, 40f, "the guest to reach the table");
+            yield return Reopen();
+            Assert.AreEqual(0, game.Guests.Count);
+            Assert.AreEqual(50000, game.Wallet.Balance);
+
+            yield return WaitFor(() => game.GuestAtTable != null, 40f, "a new guest to reach the table");
+            game.AnswerQuestion();
+            game.AssignRoom(game.Rooms[0]);
+            Assert.IsTrue(game.CollectPayment());
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
+            yield return Reopen();
+            Assert.AreEqual(RoomState.Occupied, game.Rooms[0].State);
+            Assert.AreEqual(110000, game.Wallet.Balance);
+
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Dirty, 40f, "the guest to leave the room");
+            yield return Reopen();
+            Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State);
+            Assert.AreEqual(110000, game.Wallet.Balance);
+            Assert.AreEqual(44985000, game.LandDebt);
         }
+
+        /// <summary>Closes and opens the game, then taps Lanjutkan. Time runs four times faster afterwards.</summary>
+        private IEnumerator Reopen()
+        {
+            yield return null; // Saving happens at the end of the frame.
+            yield return TestScene.LoadAgain();
+            FindParts();
+            var title = UnityEngine.Object.FindFirstObjectByType<TitleScreen>();
+            Assert.IsTrue(title.IsOpen);
+            title.PressUpper();
+            Assert.IsFalse(title.IsOpen);
+            Time.timeScale = 4f;
+        }
+
+        [TearDown]
+        public void TearDown() => TestScene.CleanUp();
 
         private IEnumerator Press()
         {

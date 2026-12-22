@@ -21,14 +21,14 @@ pakrt.ask_price = Berapa harganya, Pak?
 pakrt.ask_instalments = Kalau dicicil boleh nggak?
 pakrt.ask_safe = Tanahnya aman kan, Pak?
 pakrt.reply_price = Buat warga sini, harga tetangga. Lihat dulu saja.
-pakrt.reply_instalments = Waduh, saya ini Pak RT, bukan bank. Kontan saja, ya.
+pakrt.reply_instalments = Boleh. Bayar uang muka dulu, sisanya dicicil pelan-pelan.
 pakrt.reply_safe = Aman, kok. Cuma kalau malam kadang ada yang lewat.
 pakrt.see_offer = Lihat penawaran
 
 # Buying the plot
 plot.title = Tanah Dijual
-plot.offer = Luas 14 x 11 meter, cukup untuk 3 kamar\nHarga: {0}
-plot.buy = Beli
+plot.offer = Luas 14 x 11 meter, cukup untuk 3 kamar. Harga Tanah: {0}\nUang Muka: {1}. Cicilan: {2}% dari tiap pembayaran, tanpa bunga
+plot.buy = Bayar Uang Muka
 plot.later = Nanti dulu
 
 # Rooms
@@ -111,3 +111,18 @@ payment.change = Ganti kamar
 say.thanks = Makasih, saya langsung ke kamar ya.
 say.goodbye = Makasih! Lumayan, badan jadi segar lagi.
 say.no_deal = Nggak jadi deh, saya cari tempat lain.
+
+# Paying off the land
+debt.status = Sisa Cicilan: {0}\nSudah dibayar: {1}
+debt.done = Tanahnya sudah lunas. Hebat, jadi juragan beneran!
+debt.close = Siap, Pak!
+money.instalment = Cicilan tanah -{0}
+
+# Title and pause screen
+title.name = HOTEL JURAGAN
+title.continue = Lanjutkan
+title.new = Main Baru
+title.replace = Permainan yang tersimpan akan diganti. Yakin?
+title.yes = Ya, mulai baru
+title.no = Batal
+button.pause = II

@@ -23,10 +23,10 @@ namespace HotelJuragan.Core
         public long Balance { get; private set; }
         public IReadOnlyList<WalletEntry> Entries => entries;
 
-        public Wallet(long startingCash)
+        public Wallet(long startingCash, string reason = "Starting cash")
         {
             if (startingCash < 0) throw new ArgumentOutOfRangeException(nameof(startingCash));
-            Record(startingCash, "Starting cash");
+            Record(startingCash, reason);
         }
 
         public void Earn(long amount, string reason)
