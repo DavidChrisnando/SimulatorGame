@@ -126,7 +126,7 @@ sari.no_stock = Butuh seprai dan sabun.\nPesan lewat HP
 sari.ready = Siap kalau ada kamar kotor.\nHari ini {0} kamar selesai
 sari.comes = Datang tiap hari jam 08.00,\npulang jam 16.00
 sari.say_home = Uang buat upah saya belum cukup, jadi hari ini saya libur dulu, ya.
-sari.say_stock = Seprai atau sabunnya habis. Tolong pesan lewat HP, ya.
+sari.say_stock = Seprai atau sabun habis. Pesan lewat HP, ya.
 
 # The optional mini-game for making the bed
 sheet.open = Seprai Rapi
@@ -204,7 +204,7 @@ bargain.reply_joke = Hahaha, bisa aja! Nih, saya tambahin buat kopi.
 
 # Guests who come back. They remember something true from their last stay. {0} is the room they had.
 return.towel = Saya nginap di sini lagi, ya. Waktu itu di Kamar {0} handuknya cepat diantar.
-return.breakfast = Saya nginap di sini lagi, ya. Waktu itu di Kamar {0} sarapannya disiapkan langsung.
+return.breakfast = Saya nginap di sini lagi, ya. Waktu itu sarapannya disiapkan langsung.
 return.mattress = Saya nginap di sini lagi, ya. Kasur di Kamar {0} waktu itu empuk.
 return.mother = Kali ini Ibu saya ikut. Kalau malam sering ke toilet, jadi kalau bisa di Kamar 1, yang paling dekat.
 return.after_mother = Saya nginap di sini lagi, ya. Kamar {0} waktu itu pas buat Ibu.
@@ -225,7 +225,7 @@ say.towel = Permisi, boleh minta handuk?
 say.no_paper = Permisi, tisu di toilet habis, nih.
 say.toilet_dirty = Toiletnya agak kotor, bisa dibersihkan?
 say.full = Penuh, ya? Lain kali deh.
-say.not_clean = Kamarnya belum siap? Saya cari yang lain, deh.
+say.not_clean = Kamarnya belum siap? Saya cari yang lain.
 say.goodbye = Makasih! Lumayan, badan jadi segar lagi.
 say.no_deal = Nggak jadi deh, saya cari tempat lain.
 
@@ -235,12 +235,12 @@ canopy.offer = Harga: {0}. Untung {1}/gelas\nTamu mau menunggu kamar dibersihkan
 canopy.offer_short = Harga: {0} (kurang {2})\nUntung {1} tiap gelas laku
 canopy.owned = Warga menunggu travel jam 15.00\nUntung {0} tiap gelas laku
 canopy.sold = Minuman di teras laku {0}. Untung {1}
-canopy.waiting = Tamu: "Saya tunggu di teras sampai kamarnya bersih, ya."
+canopy.waiting = Tamu: "Saya tunggu di teras sampai kamar bersih."
 
 # What Pak RT says about the street. Each new game gets 1, 2 or 3. Older saves have 0.
 street.0 = Jalan ini campur-campur. Cek HP buat lihat apa yang laku.
-street.1 = Pagi di sini sepi. Tamu lebih senang kasur empuk.
-street.2 = Tiap pagi banyak yang lewat cari sarapan di sini.
+street.1 = Pagi di sini sepi. Tamu suka kasur empuk.
+street.2 = Tiap pagi banyak yang cari sarapan di sini.
 street.3 = Banyak orang luar kota lewat sini cari kamar.
 
 # Celebrations in the neighbourhood. They take turns.

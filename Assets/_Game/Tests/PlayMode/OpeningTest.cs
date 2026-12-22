@@ -718,6 +718,37 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator LewatiWorksWhileSariCleans()
+        {
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestMoney(100000);
+
+            // Just before 08.00 on day 2, with a dirty room and Sari hired.
+            yield return null;
+            SaveData save = game.ToSave();
+            save.minute = GameClock.StartOfDay(2) + Cleaner.StartsWork - 1;
+            save.plannedDay = 2;
+            save.visitors.Clear();
+            save.cleanerHired = true;
+            save.rooms[0].state = RoomState.Dirty;
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().enabled = false;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            yield return WaitFor(() => game.IsCleanerCleaning, 5f, "Sari to start");
+            yield return null;
+            yield return null;
+            ClickMiddleOf("Skip button");
+            Assert.IsTrue(game.IsSkipping);
+            yield return WaitFor(() => game.Cleaner.RoomsCleaned == 1, 3f, "Sari to finish while the time runs fast");
+        }
+
+        [UnityTest]
         [Timeout(120000)]
         public IEnumerator AHappyGuestComesBackAndGetsARoomInTwoTaps()
         {

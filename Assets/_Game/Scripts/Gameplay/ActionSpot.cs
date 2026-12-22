@@ -21,6 +21,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>True when the button spends money. Then the player must press twice, so a stray tap buys nothing.</summary>
         public virtual bool IsPurchase => false;
 
+        /// <summary>True when someone is waiting for the owner here. Then this spot wins from a closer one.</summary>
+        public virtual bool IsUrgent => false;
+
         /// <summary>How long the player must hold the button. 0 means one press is enough.</summary>
         public virtual float HoldSeconds => 0f;
 
@@ -34,7 +37,7 @@ namespace HotelJuragan.Gameplay
 
         private void OnDisable() => Active.Remove(this);
 
-        /// <summary>The closest spot within reach that has something to show, or null.</summary>
+        /// <summary>The closest spot within reach that has something to show, or null. An urgent one comes first.</summary>
         public static ActionSpot Closest(Vector3 position)
         {
             ActionSpot best = null;
@@ -42,8 +45,10 @@ namespace HotelJuragan.Gameplay
             foreach (ActionSpot spot in Active)
             {
                 float distance = Vector3.Distance(position, spot.transform.position);
-                if (distance > spot.reach || distance >= bestDistance) continue;
+                if (distance > spot.reach) continue;
                 if (spot.ActionLabel == "" && spot.InfoTitle == "") continue;
+                bool isBetter = best == null || (spot.IsUrgent == best.IsUrgent ? distance < bestDistance : spot.IsUrgent);
+                if (!isBetter) continue;
                 best = spot;
                 bestDistance = distance;
             }

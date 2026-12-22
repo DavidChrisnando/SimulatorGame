@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
@@ -24,7 +25,7 @@ namespace HotelJuragan.Gameplay
         public void StartVisit()
         {
             IsTaken = true;
-            if (shirtChoices.Length > 0) shirt.sharedMaterial = shirtChoices[Random.Range(0, shirtChoices.Length)];
+            if (shirtChoices.Length > 0) shirt.sharedMaterial = shirtChoices[UnityEngine.Random.Range(0, shirtChoices.Length)];
         }
 
         public void EndVisit()
@@ -46,8 +47,8 @@ namespace HotelJuragan.Gameplay
             gameObject.SetActive(false);
         }
 
-        /// <summary>Walks to the target, then turns to face the same way as the target.</summary>
-        public IEnumerator WalkTo(Transform target)
+        /// <summary>Walks to the target, then turns to face the same way as the target. Stops halfway once stillWanted says no.</summary>
+        public IEnumerator WalkTo(Transform target, Func<bool> stillWanted = null)
         {
             float giveUpAt = Time.time + WalkTimeLimit;
             agent.SetDestination(target.position);
@@ -55,6 +56,7 @@ namespace HotelJuragan.Gameplay
 
             while (!HasArrived(target.position))
             {
+                if (stillWanted != null && !stillWanted()) yield break;
                 if (Time.time > giveUpAt)
                 {
                     // Keeps the game playable, but it is a bug in the scene and needs fixing.

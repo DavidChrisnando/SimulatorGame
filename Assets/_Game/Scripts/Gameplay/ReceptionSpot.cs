@@ -5,6 +5,8 @@ namespace HotelJuragan.Gameplay
     {
         public override string ActionLabel => director.Game.GuestAtTable != null ? director.Texts.Get("action.serve") : "";
 
+        public override bool IsUrgent => director.Game.GuestAtTable != null;
+
         public override void Act() => director.ServeGuest();
     }
 }

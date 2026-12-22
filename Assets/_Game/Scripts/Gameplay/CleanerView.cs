@@ -24,21 +24,28 @@ namespace HotelJuragan.Gameplay
             // The ground she walks on is ready after the first frames.
             yield return null;
             yield return null;
-            Transform place = WantedPlace;
-            if (place != null) body.Appear(place);
+            Transform reached = WantedPlace;
+            bool isOut = reached != null;
+            if (isOut) body.Appear(reached);
 
             while (true)
             {
                 Transform next = WantedPlace;
-                if (next == place)
+                if (isOut ? next != null && next == reached : next == null)
                 {
                     yield return null;
                     continue;
                 }
-                if (place == null) body.Appear(home);
-                yield return body.WalkTo(next != null ? next : home);
-                if (next == null) body.Disappear();
-                place = next;
+                if (!isOut) body.Appear(home);
+                isOut = true;
+                reached = null;
+                // When something else needs her on the way, she turns around straight away.
+                yield return body.WalkTo(next != null ? next : home, () => WantedPlace == next);
+                if (WantedPlace != next) continue;
+                reached = next;
+                if (next != null) continue;
+                body.Disappear();
+                isOut = false;
             }
         }
 
