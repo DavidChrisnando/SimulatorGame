@@ -143,7 +143,7 @@ From David's document of 22 December 2026. Where it differs from the text above,
 - **Towel.** Some guests ask for one. The player brings it to the door. After the deadline it counts as late.
 - **Review.** Exactly one per stay, from what really happened: the mattress, the towel and how long the guest waited to pay. The top right shows the average of the last 20.
 - **Tip.** Rare, decided once at check-out and saved.
-- **Midnight.** A short summary: change in money, income and purchases.
+- **Midnight.** The wrap-up of the day, described in FEEDBACK_23_DEC.md.
 - **Phone (HP).** Only the history of money with receipts, and the reviews.
 
 Accepted when a second guest stays overnight, asks for a towel, checks out and leaves a review, midnight shows the right sums, and closing the game at any point changes nothing.

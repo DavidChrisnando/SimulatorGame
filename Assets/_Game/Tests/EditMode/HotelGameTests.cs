@@ -522,6 +522,9 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(1, day.Day);
             Assert.AreEqual(75000, day.Income);
             Assert.AreEqual(50850000, day.Purchases);
+            Assert.AreEqual(75000, day.RoomIncome);
+            Assert.AreEqual(75000, day.Profit);
+            Assert.AreEqual(1, day.Reviews);
             Assert.AreEqual(1, day.GuestsPaid);
             Assert.AreEqual(game.Wallet.Balance - values.StartingCash, day.MoneyChange);
 

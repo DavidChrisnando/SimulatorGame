@@ -8,8 +8,8 @@ It comes before the rest of the brief in BRIEF_AUDIT.md. The numbers live in ECO
 | An easier start | The land is paid at once from the starting money, and Rp300.000 is left. No debt, also in older saves | Written |
 | Tax later | A proposal in ECONOMY.md, from level 4 | Not started |
 | The player names the hotel | Asked at the start with a suggestion filled in, and shown on the banner. Older saves are asked once | Written |
-| A wrap-up of each day | | Next |
-| Stock with numbers, storage, laundry, suppliers | | After that |
+| A wrap-up of each day | Its own panel at midnight: the profit in large letters, up or down since yesterday, income on the left, costs on the right, guests, missed guests, the stars of the day and what Sari did. Things bought for the hotel are listed apart, so they never make a good day look bad | Written |
+| Stock with numbers, storage, laundry, suppliers | | Next |
 | A phone that looks real, bank or e-wallet later | | Later |
 | Rewarded ads | Simulated only. A real ad service, its account and its costs need David's yes | Later |
 | More small games like the bed sheets | | Later |

@@ -80,6 +80,7 @@ namespace HotelJuragan.EditorTools
 
             BuildTidySheet(b, SceneBuilder.Need<TidySheetScreen>(canvas), Of(safe), director, owner);
             BuildBreakfastOrders(b, SceneBuilder.Need<BreakfastOrderScreen>(canvas), Of(safe), director, owner);
+            BuildRecap(b, SceneBuilder.Need<DayRecap>(canvas), Of(safe), director, owner);
 
             // Created last, so it covers everything else.
             GameObject title = Stretch(b, "Title screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
@@ -164,10 +165,6 @@ namespace HotelJuragan.EditorTools
             b.Connect(nameScreen, "startButton", nameStart);
             b.Connect(titleScreen, "nameScreen", nameScreen);
 
-            var recap = SceneBuilder.Need<DayRecap>(canvas);
-            b.Connect(recap, "director", director);
-            b.Connect(recap, "panel", choicePanel);
-
             var pakRt = SceneBuilder.Need<PakRtConversation>(canvas);
             b.Connect(pakRt, "director", director);
             b.Connect(pakRt, "panel", choicePanel);
@@ -203,6 +200,26 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "infoBody", infoBody);
             b.Connect(gameScreen, "northButton", north);
             b.Connect(gameScreen, "touchControls", touch);
+        }
+
+        /// <summary>The wrap-up of the day: the profit on top, income on the left, costs on the right.</summary>
+        private static void BuildRecap(SceneBuilder b, DayRecap recap, Transform safe, HotelDirector director, OwnerController owner)
+        {
+            GameObject panel = Rect(b, "Recap panel", safe, Centre, Vector2.zero, new Vector2(1340f, 880f), () => CreateImage(DarkPanel));
+            Transform inside = Of(panel);
+            b.Connect(recap, "director", director);
+            b.Connect(recap, "owner", owner);
+            b.Connect(recap, "overlay", panel);
+            b.Connect(recap, "title", Label(b, "Recap title", inside, Top, new Vector2(0f, -16f), new Vector2(1280f, 56f), 44, TextAnchor.MiddleCenter));
+            b.Connect(recap, "profit", Label(b, "Recap profit", inside, Top, new Vector2(0f, -78f), new Vector2(1280f, 96f), 76, TextAnchor.MiddleCenter));
+            b.Connect(recap, "comparison", Label(b, "Recap comparison", inside, Top, new Vector2(0f, -178f), new Vector2(1280f, 52f), WordSize, TextAnchor.MiddleCenter));
+            b.Connect(recap, "incomeWords", Label(b, "Recap income words", inside, TopLeft, new Vector2(40f, -256f), new Vector2(330f, 250f), WordSize, TextAnchor.UpperLeft));
+            b.Connect(recap, "incomeValues", Label(b, "Recap income values", inside, TopLeft, new Vector2(370f, -256f), new Vector2(260f, 250f), WordSize, TextAnchor.UpperRight));
+            b.Connect(recap, "costWords", Label(b, "Recap cost words", inside, TopLeft, new Vector2(710f, -256f), new Vector2(330f, 250f), WordSize, TextAnchor.UpperLeft));
+            b.Connect(recap, "costValues", Label(b, "Recap cost values", inside, TopLeft, new Vector2(1040f, -256f), new Vector2(260f, 250f), WordSize, TextAnchor.UpperRight));
+            b.Connect(recap, "guests", Label(b, "Recap guests", inside, Top, new Vector2(0f, -526f), new Vector2(1280f, 52f), WordSize, TextAnchor.MiddleCenter));
+            b.Connect(recap, "extra", Label(b, "Recap extra", inside, Top, new Vector2(0f, -584f), new Vector2(1280f, 100f), WordSize, TextAnchor.UpperCenter));
+            b.Connect(recap, "closeButton", MakeButton(b, "Recap close", inside, Bottom, new Vector2(0f, 30f), new Vector2(500f, 130f), Green));
         }
 
         /// <summary>The owner's phone: a panel on the right with a title, five rows that also hold the receipt, and buttons below.</summary>

@@ -1,14 +1,40 @@
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>Shows the summary of the day at midnight. Closing it continues skipping, if the player was doing that.</summary>
+    /// <summary>The wrap-up of the day at midnight: the profit, where it came from and how the guests felt. Closing it continues skipping, if the player was doing that.</summary>
     public sealed class DayRecap : MonoBehaviour
     {
+        private static readonly Color GoodColour = new Color(0.55f, 0.95f, 0.5f);
+        private static readonly Color BadColour = new Color(1f, 0.6f, 0.5f);
+
         [SerializeField] private HotelDirector director;
-        [SerializeField] private ChoicePanel panel;
+        [SerializeField] private OwnerController owner;
+        [SerializeField] private GameObject overlay;
+        [SerializeField] private Text title;
+        [SerializeField] private Text profit;
+        [SerializeField] private Text comparison;
+        [Tooltip("Words and amounts are separate, so the amounts line up on the right.")]
+        [SerializeField] private Text incomeWords;
+        [SerializeField] private Text incomeValues;
+        [SerializeField] private Text costWords;
+        [SerializeField] private Text costValues;
+        [SerializeField] private Text guests;
+        [SerializeField] private Text extra;
+        [SerializeField] private Button closeButton;
+
+        private bool continueSkipping;
+
+        public bool IsOpen => overlay.activeSelf;
+
+        private void Awake()
+        {
+            overlay.SetActive(false);
+            closeButton.onClick.AddListener(Close);
+        }
 
         private void Start()
         {
@@ -23,23 +49,56 @@ namespace HotelJuragan.UI
         private void Show(DaySummary day, bool wasSkipping)
         {
             GameTexts texts = director.Texts;
-            panel.Show(texts.Get("recap.title", texts.DayName(day.Day), day.Day) + CleanersDay(day.Day),
-                texts.Get("recap.body", Rupiah.Format(day.MoneyChange), Rupiah.Format(day.Income),
-                    Rupiah.Format(day.Purchases), day.GuestsPaid,
-                    Rupiah.Format(day.FoodCost + day.SupplyCost + day.WageCost), day.GuestsMissed),
-                new Choice(texts.Get("recap.close"), () =>
-                {
-                    if (wasSkipping) director.Game.StartSkipping();
-                }));
+            continueSkipping = wasSkipping;
+            title.text = texts.Get("recap.title", texts.DayName(day.Day), day.Day);
+            profit.text = texts.Get(day.Profit < 0 ? "recap.loss" : "recap.profit", Rupiah.Format(System.Math.Abs(day.Profit)));
+            profit.color = day.Profit < 0 ? BadColour : GoodColour;
+            comparison.text = Compare(day);
+
+            incomeWords.text = texts.Get("recap.income");
+            incomeValues.text = Lines(day.Income, day.RoomIncome, day.FoodSales, day.Tips);
+            costWords.text = texts.Get("recap.costs");
+            costValues.text = Lines(day.Income - day.Profit, day.FoodCost, day.SupplyCost, day.WageCost, day.RepairCost);
+
+            guests.text = texts.Get("recap.guests", day.GuestsPaid, day.GuestsMissed)
+                + (day.Reviews > 0 ? texts.Get("recap.stars", GameTexts.OneDecimal(day.Stars)) : "");
+            string bought = day.Purchases > 0 ? texts.Get("recap.purchases", Rupiah.Format(day.Purchases)) : "";
+            string sari = CleanersDay(day.Day);
+            extra.text = bought != "" && sari != "" ? bought + "\n" + sari : bought + sari;
+
+            closeButton.GetComponentInChildren<Text>(true).text = texts.Get("recap.close");
+            SetOpen(true);
         }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            SetOpen(false);
+            if (continueSkipping) director.Game.StartSkipping();
+        }
+
+        private void SetOpen(bool open)
+        {
+            overlay.SetActive(open);
+            owner.SetBlocked(this, open);
+        }
+
+        private string Compare(DaySummary day)
+        {
+            if (day.Day <= 1) return director.Texts.Get("recap.first");
+            long change = day.Profit - director.Game.SummaryOf(day.Day - 1).Profit;
+            return director.Texts.Get(change > 0 ? "recap.up" : change < 0 ? "recap.down" : "recap.same", Rupiah.Format(System.Math.Abs(change)));
+        }
+
+        private static string Lines(params long[] amounts) => string.Join("\n", System.Array.ConvertAll(amounts, Rupiah.Format));
 
         /// <summary>What Sari did that day, or nothing if she didn't have to come.</summary>
         private string CleanersDay(int day)
         {
             Cleaner sari = director.Game.Cleaner;
-            if (sari.AbsentDay == day) return " " + director.Texts.Get("recap.sari_absent");
+            if (sari.AbsentDay == day) return director.Texts.Get("recap.sari_absent");
             if (sari.PaidDay != day) return "";
-            return " " + director.Texts.Get(sari.RoomsLeft > 0 ? "recap.sari_left" : "recap.sari", sari.RoomsCleaned, sari.RoomsLeft);
+            return director.Texts.Get(sari.RoomsLeft > 0 ? "recap.sari_left" : "recap.sari", sari.RoomsCleaned, sari.RoomsLeft);
         }
     }
 }

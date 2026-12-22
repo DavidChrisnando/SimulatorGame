@@ -441,7 +441,7 @@ namespace HotelJuragan.Tests
                 yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
                 yield return WaitFor(() =>
                 {
-                    if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+                    CloseRecap();
                     game.BringTowel(game.Rooms[0]); // Only does something when the guest asked.
                     game.StartSkipping();
                     return game.Rooms[0].State == RoomState.Dirty;
@@ -502,7 +502,7 @@ namespace HotelJuragan.Tests
             Time.timeScale = 4f;
             yield return WaitFor(() =>
             {
-                if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+                CloseRecap();
                 game.CleanRoom(game.Rooms[0]);
                 if (game.GuestAtTable != null)
                 {
@@ -524,7 +524,7 @@ namespace HotelJuragan.Tests
             // The next morning the owner cooks. The display still stands next to the owner.
             yield return WaitFor(() =>
             {
-                if (panel.IsOpen) panel.Choose(0);
+                CloseRecap();
                 HostGuest();
                 game.CleanRoom(game.Rooms[0]);
                 game.StartSkipping();
@@ -532,7 +532,7 @@ namespace HotelJuragan.Tests
             }, 200f, "the third day");
             Time.timeScale = 1f;
             yield return null;
-            if (panel.IsOpen) panel.Choose(0);
+            CloseRecap();
             yield return null;
             yield return null;
             Assert.IsNotNull(GameObject.Find("Breakfast portion 1"));
@@ -775,10 +775,13 @@ namespace HotelJuragan.Tests
             Assert.Greater(game.Fans.TechnicianDoneAt, game.Clock.Minute);
         }
 
+        /// <summary>The wrap-up at midnight stops the clock until the player closes it.</summary>
+        private static void CloseRecap() => UnityEngine.Object.FindFirstObjectByType<DayRecap>().Close();
+
         /// <summary>Serves the guest at the table, and brings the towel if someone waits for it.</summary>
         private void HostGuest()
         {
-            if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+            CloseRecap();
             if (game.GuestAtTable != null)
             {
                 if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
@@ -859,6 +862,38 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(owner.ControlsEnabled);
             yield return null;
             Assert.AreEqual("Wisma Uji", WordsOf("Business sign text words").text);
+        }
+
+        [UnityTest]
+        public IEnumerator TheRecapShowsWhereTheProfitCameFrom()
+        {
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.PassTime(GameClock.MinutesPerDay);
+            yield return null;
+
+            var recap = UnityEngine.Object.FindFirstObjectByType<DayRecap>();
+            Assert.IsTrue(recap.IsOpen);
+            Assert.IsFalse(owner.ControlsEnabled);
+            DaySummary day = game.SummaryOf(1);
+            Assert.AreEqual(50850000, day.Purchases);
+            StringAssert.Contains(Rupiah.Format(day.Profit), WordsOf("Recap profit").text);
+            foreach (string column in new[] { "income", "cost" })
+            {
+                int words = WordsOf($"Recap {column} words").text.Split('\n').Length;
+                Assert.AreEqual(words, WordsOf($"Recap {column} values").text.Split('\n').Length, "Each word needs one amount.");
+            }
+            foreach (string name in new[] { "title", "profit", "comparison", "income words", "cost words", "cost values", "guests", "extra" })
+            {
+                Text text = WordsOf("Recap " + name);
+                Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height, "Recap " + name + " should fit.");
+            }
+            recap.Close();
+            Assert.IsFalse(recap.IsOpen);
+            Assert.IsTrue(owner.ControlsEnabled);
         }
 
         [UnityTest]
@@ -949,7 +984,7 @@ namespace HotelJuragan.Tests
             game.OpenBusiness();
             game.AddTestStays(1);
             game.PassTime(5 * GameClock.MinutesPerDay + 60);
-            if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+            CloseRecap();
 
             Time.timeScale = 4f;
             yield return WaitFor(() => game.GuestAtTable != null, 60f, "the guest to come back");

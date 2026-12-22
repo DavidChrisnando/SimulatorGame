@@ -12,6 +12,10 @@ namespace HotelJuragan.Core
         public long Income { get; }
         public long Tips { get; }
 
+        /// <summary>The part of the income from breakfast and drinks.</summary>
+        public long FoodSales { get; }
+        public long RoomIncome => Income - Tips - FoodSales;
+
         /// <summary>What the warung got for the breakfast and drinks that were sold. Never below zero.</summary>
         public long FoodCost { get; }
 
@@ -21,14 +25,24 @@ namespace HotelJuragan.Core
         /// <summary>What Sari got for cleaning. Never below zero.</summary>
         public long WageCost { get; }
 
-        /// <summary>What was spent on the plot, rooms, mattresses, fans and their repair, and the breakfast display. Never below zero.</summary>
+        /// <summary>What the technician got. Never below zero.</summary>
+        public long RepairCost { get; }
+
+        /// <summary>What was spent to make the hotel better, such as rooms, mattresses and fans. Never below zero.</summary>
         public long Purchases { get; }
 
+        /// <summary>What the day itself earned. Buying something for the hotel doesn't make it a bad day.</summary>
+        public long Profit => Income - FoodCost - SupplyCost - WageCost - RepairCost;
+
         /// <summary>How much the balance changed.</summary>
-        public long MoneyChange => Income - FoodCost - SupplyCost - WageCost - Purchases;
+        public long MoneyChange => Profit - Purchases;
 
         public int GuestsPaid { get; }
         public int GuestsMissed { get; }
+
+        /// <summary>The reviews of guests who left that day, and their average number of stars.</summary>
+        public int Reviews { get; }
+        public double Stars { get; }
 
         public DaySummary(int day, IEnumerable<Transaction> transactions, IEnumerable<Stay> stays, IEnumerable<MissedGuest> missed)
         {
@@ -50,6 +64,7 @@ namespace HotelJuragan.Core
                     case TransactionKind.BreakfastSales:
                     case TransactionKind.DrinkSales:
                         Income += item.amount;
+                        FoodSales += item.amount;
                         break;
                     case TransactionKind.BreakfastFood:
                     case TransactionKind.DrinkCost:
@@ -61,6 +76,9 @@ namespace HotelJuragan.Core
                     case TransactionKind.Wage:
                         WageCost -= item.amount;
                         break;
+                    case TransactionKind.Technician:
+                        RepairCost -= item.amount;
+                        break;
                     default:
                         Purchases -= item.amount;
                         break;
@@ -68,6 +86,9 @@ namespace HotelJuragan.Core
             }
             GuestsMissed = missed.Count(guest => GameClock.DayOf(guest.minute) == day);
             GuestsPaid = stays.Count(stay => GameClock.DayOf(stay.paidAt) == day);
+            List<Stay> reviewed = stays.Where(stay => stay.stars > 0 && GameClock.DayOf(stay.leftAt) == day).ToList();
+            Reviews = reviewed.Count;
+            Stars = Reviews == 0 ? 0 : reviewed.Average(stay => stay.stars);
         }
     }
 }

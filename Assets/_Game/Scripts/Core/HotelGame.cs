@@ -1281,7 +1281,7 @@ namespace HotelJuragan.Core
             int first = Math.Max(1, Clock.Day - days);
             if (first >= Clock.Day) return 0;
             var whole = Enumerable.Range(first, Clock.Day - first).Select(SummaryOf).ToList();
-            return whole.Sum(day => day.MoneyChange + day.Purchases) / whole.Count;
+            return whole.Sum(day => day.Profit) / whole.Count;
         }
 
         private void LetCleanerWork()
