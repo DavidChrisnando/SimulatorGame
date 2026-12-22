@@ -1,3 +1,4 @@
+using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using UnityEngine;
@@ -7,7 +8,7 @@ using UnityEngine.UI;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>The main screen: money, the current goal, the action button, information about a room and the phone controls.</summary>
+    /// <summary>The main screen: money, the current goal, the action button, information about a room, guests' words and the phone controls.</summary>
     public sealed class GameScreen : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
@@ -18,10 +19,14 @@ namespace HotelJuragan.UI
         [Header("Always visible")]
         [SerializeField] private Text moneyText;
         [SerializeField] private Text goalText;
+        [SerializeField] private Text roomCountText;
+        [SerializeField] private Text speechText;
 
         [Header("Near something useful")]
         [SerializeField] private Button actionButton;
         [SerializeField] private Text actionText;
+        [Tooltip("Fills up while the player holds the button.")]
+        [SerializeField] private Image holdRing;
         [SerializeField] private GameObject infoPanel;
         [SerializeField] private Text infoTitle;
         [SerializeField] private Text infoBody;
@@ -32,7 +37,10 @@ namespace HotelJuragan.UI
         [Tooltip("Shows the phone controls on a computer too, for testing with the mouse.")]
         [SerializeField] private bool alwaysShowTouchControls;
 
+        private const float SpeechSeconds = 4f;
+
         private HotelGame game;
+        private float hideSpeechAt;
 
         private void Awake()
         {
@@ -45,29 +53,61 @@ namespace HotelJuragan.UI
             game.Changed += Refresh;
             northButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.north");
             northButton.onClick.AddListener(followCamera.FaceNorth);
-            actionButton.onClick.AddListener(interactor.TryAct);
+            director.GuestSpoke += ShowSpeech;
+            speechText.text = "";
             Refresh();
         }
 
         private void OnDestroy()
         {
             if (game != null) game.Changed -= Refresh;
+            if (director != null) director.GuestSpoke -= ShowSpeech;
         }
 
         private void Refresh()
         {
             moneyText.text = Rupiah.Format(game.Wallet.Balance);
-            goalText.text = director.Texts.Get(CurrentGoal());
+            goalText.text = CurrentGoal();
+
+            int built = game.Rooms.Count(room => room.IsBuilt);
+            int inUse = game.Rooms.Count(room => room.State == RoomState.Reserved || room.State == RoomState.Occupied);
+            roomCountText.text = built == 0 ? "" : director.Texts.Get("room.count", inUse, built);
         }
 
+        // The most urgent thing comes first.
         private string CurrentGoal()
         {
-            if (!game.OwnsPlot) return "goal.talk";
-            Room firstRoom = game.Rooms[0];
-            if (firstRoom.State == RoomState.NotBuilt) return "goal.build";
-            if (firstRoom.State == RoomState.Building) return "goal.building";
-            if (!game.IsOpen) return "goal.open";
-            return "goal.wait_guest";
+            GameTexts texts = director.Texts;
+            Room room1 = game.Rooms[0];
+            Room room2 = game.Rooms[1];
+            if (!game.OwnsPlot) return texts.Get("goal.talk");
+            if (room1.State == RoomState.NotBuilt) return texts.Get("goal.build");
+            if (room1.State == RoomState.Building) return texts.Get("goal.building");
+            if (!game.IsOpen) return texts.Get("goal.open");
+            if (!game.HadFirstGuest) return texts.Get("goal.wait_guest");
+            if (game.GuestAtTable != null) return texts.Get("goal.serve");
+
+            Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
+            if (dirty != null) return texts.Get("goal.clean", dirty.Number);
+            if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
+            {
+                return game.CanBuyMattress(room1)
+                    ? texts.Get("goal.mattress")
+                    : texts.Get("goal.save_mattress", Rupiah.Format(game.MattressCost));
+            }
+            if (room2.State == RoomState.NotBuilt)
+            {
+                return game.CanBuild(room2)
+                    ? texts.Get("goal.build_room2")
+                    : texts.Get("goal.save_room2", Rupiah.Format(game.BuildCost(room2)));
+            }
+            return texts.Get("goal.keep_going");
+        }
+
+        private void ShowSpeech(string words)
+        {
+            speechText.text = director.Texts.Get("guest.name") + ": \"" + words + "\"";
+            hideSpeechAt = Time.time + SpeechSeconds;
         }
 
         private void Update()
@@ -76,6 +116,9 @@ namespace HotelJuragan.UI
             bool usesTouch = alwaysShowTouchControls || UnityEngine.Device.Application.isMobilePlatform;
             touchControls.SetActive(usesTouch && !choicePanel.IsOpen);
             northButton.gameObject.SetActive(followCamera.Turn != 0f);
+            holdRing.fillAmount = interactor.HoldProgress;
+            if (speechText.text != "" && Time.time > hideSpeechAt) speechText.text = "";
+            speechText.enabled = !choicePanel.IsOpen; // They use the same part of the screen.
             ShowSpot(choicePanel.IsOpen ? null : interactor.Current, usesTouch);
         }
 

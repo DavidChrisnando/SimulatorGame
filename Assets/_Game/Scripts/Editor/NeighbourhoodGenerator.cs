@@ -4,6 +4,7 @@ using HotelJuragan.Gameplay;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
@@ -46,6 +47,7 @@ namespace HotelJuragan.EditorTools
             BuildNeighbours(builder, director);
             BuildEdges(builder);
             Transform owner = BuildOwnerAndCamera(builder, director);
+            BuildGuests(builder, director, owner);
 
             var row = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace", null, new Vector3(-2f, 0f, 9.75f))));
             builder.Connect(row, "owner", owner);
@@ -194,6 +196,10 @@ namespace HotelJuragan.EditorTools
             b.Box("Reception table", reception, Vector3.zero, new Vector3(1.8f, 0.9f, 0.7f), fence);
             b.Box("Guest book", reception, new Vector3(-0.4f, 0.9f, 0f), new Vector3(0.4f, 0.05f, 0.3f), Colour("Accent", 0.15f, 0.55f, 0.65f), false);
 
+            // The player can serve from any side of the table, but guests stand on its south side.
+            Transform receptionSpot = b.Group("Reception spot", plot, new Vector3(4.5f, 0f, 6.7f));
+            b.Connect(SceneBuilder.Need<ReceptionSpot>(ObjectOf(receptionSpot)), "director", director);
+
             Transform sign = b.Group("Business sign", plot, new Vector3(0f, 0f, 4f));
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(sign));
             b.Box("Business sign west post", sign, new Vector3(-1.65f, 0f, 0f), new Vector3(0.14f, 2.4f, 0.14f), fence);
@@ -234,9 +240,13 @@ namespace HotelJuragan.EditorTools
             Transform scaffolding = b.Group(name + " scaffolding", room);
             for (int i = 0; i < 4; i++)
             {
-                float side = i % 2 == 0 ? -1.8f : 1.8f;
-                b.Box($"{name} pole {i + 1}", scaffolding, new Vector3(side, 0f, i < 2 ? -1.8f : 1.8f), new Vector3(0.1f, 2.8f, 0.1f), wood);
-                GameObject puff = b.Shape($"{name} dust {i + 1}", scaffolding, PrimitiveType.Sphere, new Vector3(side * 0.6f, 0.5f + i * 0.4f, i < 2 ? -1.2f : 0.8f), new Vector3(1.4f, 1.1f, 1.2f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
+                b.Box($"{name} pole {i + 1}", scaffolding, new Vector3(i % 2 == 0 ? -1.8f : 1.8f, 0f, i < 2 ? -1.8f : 1.8f), new Vector3(0.1f, 2.8f, 0.1f), wood);
+            }
+            // Many small, pale puffs along the front look like dust. A few big ones look like balls.
+            for (int i = 0; i < 10; i++)
+            {
+                float size = 0.3f + i % 3 * 0.1f;
+                GameObject puff = b.Shape($"{name} dust {i + 1}", scaffolding, PrimitiveType.Sphere, new Vector3(-1.8f + i * 0.4f, 0.2f + i * 7 % 5 * 0.25f, -1.6f + i % 2 * 0.7f), new Vector3(size * 1.3f, size, size), Colour("Dust", 0.85f, 0.79f, 0.68f), false);
                 SceneBuilder.Need<Pulse>(puff);
             }
             b.Box(name + " plank front", scaffolding, new Vector3(0f, 1.3f, -1.8f), new Vector3(3.8f, 0.08f, 0.4f), wood);
@@ -260,8 +270,20 @@ namespace HotelJuragan.EditorTools
             b.Box(name + " roof", front, new Vector3(0f, 2.5f, -0.3f), new Vector3(3.96f, 0.15f, 4.6f), roof);
 
             b.Box(name + " bed", finished, new Vector3(-0.9f, 0.05f, 0.7f), new Vector3(1.5f, 0.35f, 2.1f), wood);
-            b.Box(name + " old mattress", finished, new Vector3(-0.9f, 0.4f, 0.7f), new Vector3(1.4f, 0.12f, 2f), sheet, false);
+            GameObject oldMattress = b.Box(name + " old mattress", finished, new Vector3(-0.9f, 0.4f, 0.7f), new Vector3(1.4f, 0.12f, 2f), sheet, false);
             b.Box(name + " pillow", finished, new Vector3(-0.9f, 0.52f, 1.45f), new Vector3(0.8f, 0.12f, 0.4f), sheet, false);
+            GameObject newMattress = b.Box(name + " new mattress", finished, new Vector3(-0.9f, 0.4f, 0.7f), new Vector3(1.48f, 0.3f, 2.08f), Colour("Accent", 0.15f, 0.55f, 0.65f), false);
+
+            Transform mess = b.Group(name + " mess", finished);
+            Material rubbish = Colour("Rubbish", 0.4f, 0.36f, 0.25f);
+            b.Shape(name + " messy blanket", mess, PrimitiveType.Cube, new Vector3(-0.5f, 0.68f, 0.3f), new Vector3(1.2f, 0.12f, 1.1f), rubbish, false, new Vector3(4f, 25f, 6f));
+            b.Shape(name + " rubbish 1", mess, PrimitiveType.Cube, new Vector3(0.7f, 0.15f, -0.6f), new Vector3(0.3f, 0.2f, 0.25f), rubbish, false, new Vector3(0f, 20f, 0f));
+            b.Shape(name + " rubbish 2", mess, PrimitiveType.Sphere, new Vector3(1.2f, 0.15f, 0.1f), new Vector3(0.25f, 0.22f, 0.25f), sheet, false);
+            b.Shape(name + " rubbish 3", mess, PrimitiveType.Sphere, new Vector3(0.2f, 0.14f, -1.1f), new Vector3(0.22f, 0.2f, 0.22f), sheet, false);
+
+            Transform sleeper = b.Group(name + " sleeping guest", finished);
+            b.Shape(name + " sleeper body", sleeper, PrimitiveType.Capsule, new Vector3(-0.9f, 0.78f, 0.45f), new Vector3(0.6f, 0.7f, 0.35f), sheet, false, new Vector3(90f, 0f, 0f));
+            b.Shape(name + " sleeper head", sleeper, PrimitiveType.Sphere, new Vector3(-0.9f, 0.86f, 1.4f), new Vector3(0.38f, 0.34f, 0.4f), Colour("Skin", 0.72f, 0.52f, 0.38f), false);
             Fan(b, finished, name + " fan", new Vector3(1.2f, 0.05f, 1.3f));
 
             var view = SceneBuilder.Need<RoomView>(ObjectOf(room));
@@ -270,6 +292,11 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "site", ObjectOf(site));
             b.Connect(view, "scaffolding", ObjectOf(scaffolding));
             b.Connect(view, "finished", ObjectOf(finished));
+            b.Connect(view, "oldMattress", oldMattress);
+            b.Connect(view, "newMattress", newMattress);
+            b.Connect(view, "mess", ObjectOf(mess));
+            b.Connect(view, "sleepingGuest", ObjectOf(sleeper));
+            ScreenGenerator.DoorMarker(b, director, room, name + " marker", number, new Vector3(0f, 3.4f, -2.2f));
 
             var spot = SceneBuilder.Need<RoomSpot>(ObjectOf(b.Group(name + " spot", room, new Vector3(0f, 0f, -3.5f))));
             b.Connect(spot, "director", director);
@@ -334,6 +361,45 @@ namespace HotelJuragan.EditorTools
             }
         }
 
+        private static void BuildGuests(SceneBuilder b, HotelDirector director, Transform owner)
+        {
+            // Places guests walk to. Each one faces the way a guest should turn on arrival.
+            Transform points = b.Group("Guest points");
+            Transform arrival = b.Group("Point arrival", points, new Vector3(19f, 0f, 0f), 270f);
+            Transform table = b.Group("Point table", points, new Vector3(4.5f, 0f, 5.5f));
+            Transform door1 = b.Group("Point door 1", points, new Vector3(-4f, 0f, 10.4f));
+            Transform door2 = b.Group("Point door 2", points, new Vector3(0f, 0f, 10.4f));
+
+            GameObject guest = b.Ensure("Guest", null, CreateGuest, item => SceneBuilder.Place(item, new Vector3(19f, 0f, 0f)));
+            Person(b, guest != null ? guest.transform : null, "Guest", Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f));
+            var actor = SceneBuilder.Need<GuestActor>(guest);
+            Transform shirt = guest != null ? guest.transform.Find("Guest body") : null;
+            b.Connect(actor, "shirt", shirt != null ? shirt.GetComponent<Renderer>() : null);
+            b.Connect(actor, "shirtChoices", Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f), Colour("Guest shirt 2", 0.55f, 0.4f, 0.7f),
+                Colour("Guest shirt 3", 0.9f, 0.75f, 0.3f), Colour("Guest shirt 4", 0.35f, 0.6f, 0.4f));
+
+            var walkable = SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null);
+            b.Connect(walkable, "ignored", owner);
+            b.Connect(director, "walkableArea", walkable);
+            b.Connect(director, "guestTemplate", actor);
+            b.Connect(director, "arrivalPoint", arrival);
+            b.Connect(director, "tablePoint", table);
+            b.Connect(director, "doorPoints", door1, door2);
+        }
+
+        private static GameObject CreateGuest()
+        {
+            var guest = new GameObject();
+            guest.SetActive(false);
+            var agent = guest.AddComponent<NavMeshAgent>();
+            agent.radius = 0.3f;
+            agent.height = 1.8f;
+            agent.speed = 2f;
+            agent.angularSpeed = 480f;
+            agent.acceleration = 12f;
+            return guest;
+        }
+
         /// <summary>Invisible walls that keep the owner on the street and the plot.</summary>
         private static void BuildEdges(SceneBuilder b)
         {
@@ -383,7 +449,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(followCamera, "target", ownerBody);
 
             SceneBuilder.Need<OwnerInteractor>(owner);
-            ScreenGenerator.Build(b, director, ownerScript, followCamera);
+            ScreenGenerator.Build(b, director, ownerScript, followCamera, b.Group("Money popup spot", null, new Vector3(4.5f, 1.8f, 6.5f)));
             return ownerBody;
         }
 

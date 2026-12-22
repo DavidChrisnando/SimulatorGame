@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>The guest's body. One guest object is reused for every visit.</summary>
+    /// <summary>A guest's body. It is reused by the next guest after a visit ends.</summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class GuestActor : MonoBehaviour
     {
@@ -12,14 +12,33 @@ namespace HotelJuragan.Gameplay
         private const float WalkTimeLimit = 40f;
         private const float ArrivalDistance = 0.15f;
 
+        [SerializeField] private Renderer shirt;
+        [SerializeField] private Material[] shirtChoices;
+
         private NavMeshAgent agent;
 
-        public void Appear(Vector3 position)
+        /// <summary>True from StartVisit until EndVisit, also while the guest is out of sight in a room.</summary>
+        public bool IsTaken { get; private set; }
+
+        /// <summary>Starts a new visit with a random shirt.</summary>
+        public void StartVisit()
         {
-            transform.position = position;
+            IsTaken = true;
+            if (shirtChoices.Length > 0) shirt.sharedMaterial = shirtChoices[Random.Range(0, shirtChoices.Length)];
+        }
+
+        public void EndVisit()
+        {
+            Disappear();
+            IsTaken = false;
+        }
+
+        public void Appear(Transform place)
+        {
+            transform.SetPositionAndRotation(place.position, place.rotation);
             gameObject.SetActive(true);
             agent = GetComponent<NavMeshAgent>();
-            agent.Warp(position);
+            agent.Warp(place.position);
         }
 
         public void Disappear()
