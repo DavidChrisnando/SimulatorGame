@@ -31,6 +31,7 @@ When unsure, use your own branch. A live session is not a backup. Only Git keeps
 | Problem | Do this |
 |---|---|
 | Stuck on "Loading sessions..." | Log out in the Scene Fusion window, sign in again |
+| "Connection failed" or a timeout when David starts or rejoins | David starts a new session, and the partner joins that one |
 | Red errors keep repeating | Both leave. Take a screenshot of the first red error before reopening Unity |
 | The two screens don't match | David's version counts. Partner leaves and joins again |
 
@@ -38,4 +39,5 @@ When unsure, use your own branch. A live session is not a backup. Only Git keeps
 - **Prepare:** ask them to save and close Unity. Commit their own work on their own branch, then switch to the agreed branch and pull. Confirm that both laptops show the same `git log -1 --oneline` and no uncommitted changes. Never switch to or from a branch without Scene Fusion while Unity is open.
 - **David's side, after:** commit only the scene and files that belong to the session, then push the branch.
 - **Partner's side, after:** check with `git status` what changed. If it is only the shared scene, run `git stash -u`, then `git pull`. If there is anything else, ask her first. Then return to her own branch.
+- Scene Fusion adds an object called `Scene Fusion Guids` to each shared scene. Leave it there.
 - The workaround and its reason are B-01 in [BUGS.md](BUGS.md).

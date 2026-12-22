@@ -28,7 +28,7 @@ Severity: `Blocker`, `Major`, `Minor`. When a bug is fixed, move it to "Fixed" w
 
 **Limits seen:** a cube created while Scene Fusion was reconnecting was lost, and an empty session closes within about 20 seconds.
 
-**Two people:** tested on 22 December 2026. David reports that it works. The logs are still being checked.
+**Two people:** tested on 22 December 2026. David reports that it works. On his Mac, the main session ran about 17 minutes without errors, and neither the socket error nor "unreleased segment" appeared. Before that, rejoining a session he had just left timed out once, cause unknown, and a new session worked. The partner's logs haven't been checked.
 
 **Still open:** a report to KinematicSoup is drafted for David to review. Remove the workaround once they fix the cause.
 
