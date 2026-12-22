@@ -91,6 +91,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(20000, game.DiscountAmount);
             Assert.IsTrue(game.AnswerBargain(BargainAnswer.GiveDiscount));
             Assert.IsTrue(guest.HasAgreed);
+            Assert.AreEqual(55000, game.PriceFor(guest, game.Rooms[0]), "The room buttons show the agreed price.");
             game.AssignRoom(game.Rooms[0]);
             Assert.AreEqual(55000, game.AmountDue(guest));
 

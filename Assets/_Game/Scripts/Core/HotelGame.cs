@@ -865,7 +865,10 @@ namespace HotelJuragan.Core
         private int NextStayNumber => stays.Count == 0 ? 1 : stays[stays.Count - 1].number + 1;
 
         /// <summary>What the guest at the table will pay.</summary>
-        public long AmountDue(Guest guest) => RoomPrice(guest.Room) + guest.PriceChange;
+        public long AmountDue(Guest guest) => PriceFor(guest, guest.Room);
+
+        /// <summary>What this guest pays for a room, with the discount or extra they agreed to.</summary>
+        public long PriceFor(Guest guest, Room room) => RoomPrice(room) + guest.PriceChange;
 
         public bool CollectPayment()
         {
