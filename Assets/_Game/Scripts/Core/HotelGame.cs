@@ -63,7 +63,7 @@ namespace HotelJuragan.Core
         public Toilet Toilet { get; }
         public Fans Fans { get; }
         public Cleaner Cleaner { get; } = new Cleaner();
-        public const int LongestName = 22;
+        public const int LongestName = 24;
 
         /// <summary>The name the player gave the hotel, or empty if there is none yet.</summary>
         public string HotelName { get; private set; } = "";

@@ -388,7 +388,7 @@ namespace HotelJuragan.Tests
         }
 
         [TestCase("  Wisma   Bahagia ", "Wisma Bahagia")]
-        [TestCase("Penginapan Paling Nyaman Sedunia", "Penginapan Paling Nyam")]
+        [TestCase("Penginapan Paling Nyaman Sedunia", "Penginapan Paling Nyaman")]
         public void TheHotelKeepsItsName(string typed, string expected)
         {
             Assert.AreEqual("", game.HotelName);

@@ -600,7 +600,7 @@ title.replace = Permainan yang tersimpan akan diganti. Yakin?
 title.yes = Ya, mulai baru
 title.no = Batal
 
-# Naming the hotel. The ideas are filled in one by one, at most 22 letters each. Add more by numbering on.
+# Naming the hotel. The ideas are filled in one by one, at most 24 letters each. Add more by numbering on.
 name.title = Apa nama penginapanmu?
 name.hint = Ketuk namanya buat mengganti. Nanti tampil di papan depan.
 name.suggest = Ide lain

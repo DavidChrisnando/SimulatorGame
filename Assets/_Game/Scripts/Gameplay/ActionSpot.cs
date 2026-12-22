@@ -8,7 +8,7 @@ namespace HotelJuragan.Gameplay
     {
         private static readonly List<ActionSpot> Active = new List<ActionSpot>();
 
-        private const float ClearlyCloser = 0.5f; // In metres.
+        private const float ClearlyCloser = 0.3f; // In metres.
 
         [SerializeField] protected HotelDirector director;
         [Tooltip("The owner must be this close, in metres.")]
