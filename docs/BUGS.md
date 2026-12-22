@@ -24,9 +24,11 @@ Severity: `Blocker`, `Major`, `Minor`. When a bug is fixed, move it to "Fixed" w
 
 **Not proven:** who refuses UDP. The timing suggests the server's end, but only one server and one network were checked. The extremely large object coordinates seen on 6.7 are unexplained.
 
-**Workaround, not yet verified for two people:** an Editor script that turns `EnableUDPClientFrames` off for each session. Both laptops need it.
+**Workaround:** `Assets/Editor/SceneFusionWorkaround/SceneFusionUdpWorkaround.cs`, on branch `scene-fusion-setup`, turns `EnableUDPClientFrames` off for each connection. On David's Mac it worked after an Editor restart, with 3 objects synced and 0 errors. Both laptops need it.
 
-**Next check:** the script after an Editor restart, then two people (T-04). A report to KinematicSoup is drafted for David to review.
+**Limits seen:** a cube created while Scene Fusion was reconnecting was lost, and an empty session closes within about 20 seconds.
+
+**Next check:** two people (T-04), including mouse navigation during a session. A report to KinematicSoup is drafted for David to review.
 
 **Until then:** don't start sessions without the workaround. Failing sessions write hundreds of MB of logs.
 
