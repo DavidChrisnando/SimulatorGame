@@ -18,6 +18,7 @@ namespace HotelJuragan.Tests
             values.VisitorsOnWeekday = values.VisitorsAtWeekend = 0;
             values.ExtraVisitorChance = 0;
             values.DaysBetweenEvents = 0;
+            values.ReviewsBeforeRatingCounts = 1000; // A good rating would bring visitors.
         }
 
         /// <summary>An open hotel on day 1. Nobody comes by themselves.</summary>
@@ -105,6 +106,21 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(0, game.Wallet.Balance);
             GoTo(23, 12);
             Assert.AreEqual(0, game.Wallet.Balance, "Nothing is owed afterwards.");
+        }
+
+        [Test]
+        public void LewatiStopsForTheNewsAndCanGoOn()
+        {
+            OpenHotel();
+            foreach (int day in new[] { 15, 21 })
+            {
+                GoTo(day, 9);
+                Assert.IsTrue(game.StartSkipping());
+                game.PassTime(300);
+                Assert.AreEqual(GameClock.StartOfDay(day) + 9 * 60 + 30, game.Clock.Minute, "It stops at the news.");
+                Assert.IsFalse(game.IsSkipping);
+                Assert.IsTrue(game.CanSkip, "So the button is there again.");
+            }
         }
 
         [Test]

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
@@ -51,9 +50,8 @@ namespace HotelJuragan.UI
 
         private const float SpeechSeconds = 4f;
         private const float SpeechSecondsInLine = 2.5f;
-        private const int LongestLine = 3;
 
-        private readonly Queue<string> waitingWords = new Queue<string>();
+        private readonly SpeechLine waitingWords = new SpeechLine();
         private HotelGame game;
         private float speechStartedAt;
         private long shownMinute = -1;
@@ -213,15 +211,16 @@ namespace HotelJuragan.UI
             return texts.Get("goal.keep_going");
         }
 
-        private void ShowSpeech(Guest guest, string words) => ShowSpeech(guest.Number, words);
+        private void ShowSpeech(Guest guest, string words) => ShowWords(SpeechOf(guest.Number, words));
 
-        private void ShowSpeech(int guestNumber, string words) => ShowWords(director.Texts.GuestName(guestNumber) + ": \"" + words + "\"");
+        private string SpeechOf(int guestNumber, string words) => director.Texts.GuestName(guestNumber) + ": \"" + words + "\"";
 
         private void ShowMissed(MissedGuest guest)
         {
             // Someone who left over the price already says so while walking away.
             if (guest.reason == MissedReason.Price) return;
-            ShowSpeech(guest.guestNumber, director.Texts.Get(guest.reason == MissedReason.Full ? "say.full" : "say.not_clean"));
+            string words = director.Texts.Get(guest.reason == MissedReason.Full ? "say.full" : "say.not_clean");
+            waitingWords.AddIfQuiet(SpeechOf(guest.guestNumber, words)); // About twice a day, and the wrap-up counts them too.
         }
 
         private void ShowBreakfast(int portions, long gain)
@@ -236,7 +235,8 @@ namespace HotelJuragan.UI
                 texts.Get("stock.item." + ((int)order.item + 1))));
         }
 
-        private void PakRtSays(string words) => ShowWords(director.Texts.Get("pakrt.name") + ": \"" + words + "\"");
+        /// <summary>He only comes with news that the player can prepare for.</summary>
+        private void PakRtSays(string words) => waitingWords.AddImportant(director.Texts.Get("pakrt.name") + ": \"" + words + "\"");
 
         /// <summary>A hint about what sells well in this street.</summary>
         private void ShowStreet() => PakRtSays(director.Texts.Get("street." + (int)game.Street));
@@ -261,7 +261,7 @@ namespace HotelJuragan.UI
         /// <summary>From this guest on, cleaning needs sheets and soap. Bu Sri tells how that works.</summary>
         private void ExplainStock(long amount)
         {
-            if (game.HasJustStartedStock) ShowWords(director.Texts.Get("supplier.1") + ": \"" + director.Texts.Get("storage.start") + "\"");
+            if (game.HasJustStartedStock) waitingWords.AddImportant(director.Texts.Get("supplier.1") + ": \"" + director.Texts.Get("storage.start") + "\"");
         }
 
         private void ShowCleanerNeedsStock() => SariSays("sari.say_stock");
@@ -291,14 +291,11 @@ namespace HotelJuragan.UI
         private void ShowLevel(int level)
         {
             GameTexts texts = director.Texts;
-            ShowWords(texts.Get("level.reached", level, texts.Get("level.name." + level), texts.Get("level.reward." + level)));
+            waitingWords.AddImportant(texts.Get("level.reached", level, texts.Get("level.name." + level), texts.Get("level.reward." + level)));
         }
 
         /// <summary>Several things can happen together, so each line waits for the one before.</summary>
-        private void ShowWords(string words)
-        {
-            if (waitingWords.Count < LongestLine) waitingWords.Enqueue(words);
-        }
+        private void ShowWords(string words) => waitingWords.Add(words);
 
         private void ShowNextWords()
         {
@@ -313,7 +310,7 @@ namespace HotelJuragan.UI
             bool finished = shownFor > SpeechSeconds || (waitingWords.Count > 0 && shownFor > SpeechSecondsInLine);
             if (speechText.text != "" && !finished) return;
             showsHint = waitingWords.Count == 0 && hint != "";
-            speechText.text = waitingWords.Count > 0 ? waitingWords.Dequeue() : hint;
+            speechText.text = waitingWords.Count > 0 ? waitingWords.Next() : hint;
             speechStartedAt = Time.time;
         }
 
