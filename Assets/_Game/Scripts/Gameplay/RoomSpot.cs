@@ -68,6 +68,8 @@ namespace HotelJuragan.Gameplay
                 {
                     case RoomState.NotBuilt: return BuildOffer();
                     case RoomState.Building: return director.Texts.Get("room.building");
+                    case RoomState.Dirty when Game.IsCleanerCleaning && Game.Cleaner.RoomNumber == roomNumber:
+                        return director.Texts.Get("room.sari", GameClock.FormatTime(Game.Cleaner.DoneAt));
                     case RoomState.Dirty: return director.Texts.Get(LacksStock ? "room.hold_no_stock" : "room.hold");
                     case RoomState.Ready:
                         string price = Rupiah.Format(Game.RoomPrice(Room));

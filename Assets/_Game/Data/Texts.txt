@@ -105,6 +105,28 @@ room.offer_short = Tersedia, {0} per malam\nKasur empuk: {1} (kurang {2})
 room.best = Tersedia, {0} per malam\nKasur empuk terpasang
 room.hold_no_stock = Seprai atau sabun habis. Tahan lebih lama,\nlalu tamu berikutnya pakai seprai lama
 room.hold = Perlu Dibersihkan\nTahan tombol untuk membersihkan
+room.sari = Sari sedang membersihkan, siap jam {0}\nTahan tombol kalau mau dibantu
+
+# Sari, who can clean the rooms from level 4. {0} is her wage. In the greeting, {1} is what the hotel kept on an average day.
+sari.name = Sari
+sari.offer = Mau bantu membersihkan kamar.\nUpahnya {0} per hari
+sari.greeting = Saya bersihkan kamar jam 08.00–16.00, pakai seprai dan sabun dari stok.\nUpahnya {0} per hari. Tiga hari ini uangmu naik rata-rata {1} per hari.
+sari.hire_today = Boleh, mulai hari ini
+sari.hire_tomorrow = Boleh, mulai besok
+sari.later = Nanti dulu, ya
+sari.hired = Siap! Upah saya diambil jam 08.00 pagi. Kalau uangnya belum ada, saya libur dulu. Nggak jadi utang, kok.
+sari.status = Saya datang tiap hari jam 08.00. Upahnya {0} per hari.\nMasih mau dibantu?
+sari.keep = Lanjut, ya
+sari.end = Cukup dulu
+sari.ended_today = Oke, hari ini saya selesaikan dulu. Kalau butuh lagi, panggil saja.
+sari.ended = Oke. Kalau butuh lagi, panggil saja.
+sari.close = Sip
+sari.cleaning = Sedang membersihkan Kamar {0}.\nSiap jam {1}
+sari.no_stock = Butuh seprai dan sabun.\nPesan lewat HP
+sari.ready = Siap kalau ada kamar kotor.\nHari ini {0} kamar selesai
+sari.comes = Datang tiap hari jam 08.00,\npulang jam 16.00
+sari.say_home = Uang buat upah saya belum cukup, jadi hari ini saya libur dulu, ya.
+sari.say_stock = Seprai atau sabunnya habis. Tolong pesan lewat HP, ya.
 
 # The optional mini-game for making the bed
 sheet.open = Seprai Rapi
@@ -140,11 +162,12 @@ marker.dirty = !
 marker.towel = Handuk
 marker.paper = Tisu
 marker.toilet_dirty = Kotor
+marker.cleaning = Sari
 
 # Guests get one of these names. Add as many as you like: guest.name.13 and so on.
 guest.name.1 = Bu Ratih
 guest.name.2 = Pak Darto
-guest.name.3 = Mbak Sari
+guest.name.3 = Mbak Nia
 guest.name.4 = Mas Bagus
 guest.name.5 = Bu Endang
 guest.name.6 = Mas Yoga
@@ -280,15 +303,21 @@ phone.level = Level usaha
 level.name.1 = Kamar Pertama
 level.name.2 = Mulai Dikenal
 level.name.3 = Punya Langganan
+level.name.4 = Usaha Keluarga
 level.reward.2 = bingkai emas di papan nama
 level.reward.3 = lampu hias di papan nama
+level.reward.4 = Sari, yang bisa bantu di halaman
 level.now = Level {0}: {1}
 level.next = Berikutnya, Level {0}\n{1}
 level.goal.stays = Tamu selesai menginap
 level.goal.requests = Handuk diantar
+level.goal.rooms = Kamar siap dipakai
+level.goal.breakfasts = Sarapan terjual,\natau bangun Kamar 2
 # The same goals on the first page of the phone, where there is less space
 level.short.stays = Tamu
 level.short.requests = Handuk
+level.short.rooms = Kamar
+level.short.breakfasts = Sarapan
 level.reward = Hadiah\n{0}
 level.reached = Naik ke Level {0}: {1}! Hadiahnya {2}.
 level.all_done = Semua level sudah tercapai.\nLevel berikutnya menyusul
@@ -341,6 +370,7 @@ history.canopy = Teras tunggu
 history.drink_sales = Jual minuman
 history.drink_cost = Bahan minuman
 history.supplies = Belanja stok kamar
+history.wage = Upah Sari
 history.test = Uang uji coba
 history.other = Lain-lain
 
@@ -374,9 +404,13 @@ review.complaint.5 = seprai bekas
 review.complaint.6 = tisu habis
 review.complaint.7 = toilet kotor
 
-# Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests, {5} food, sheets and soap, {6} missed guests.
+# Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests, {5} food, sheets, soap and wage, {6} missed guests.
 recap.title = Rekap {0}, Hari {1}
 recap.body = Perubahan uang: {0}. Tamu terlewat: {6}\nPendapatan: {1} ({4} tamu menginap)\nCicilan tanah: {2}. Biaya harian: {5}. Belanja: {3}
+# Added to the title on days when Sari worked. {0} is the number of clean rooms, {1} the rooms still waiting for sheets or soap.
+recap.sari = · Sari: {0} kamar selesai
+recap.sari_left = · Sari: {0} kamar selesai, {1} menunggu stok
+recap.sari_absent = · Sari libur, uangnya kurang
 recap.close = Lanjut
 
 # Title and pause screen

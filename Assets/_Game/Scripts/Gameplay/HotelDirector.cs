@@ -43,6 +43,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>The player wants to talk to Pak RT. The screen shows the conversation.</summary>
         public event Action TalkToPakRtRequested;
 
+        /// <summary>The player wants to talk to Sari. The screen shows the conversation.</summary>
+        public event Action TalkToCleanerRequested;
+
         /// <summary>The player starts serving the guest at the table. The screen shows the conversation.</summary>
         public event Action ServeGuestRequested;
 
@@ -124,6 +127,8 @@ namespace HotelJuragan.Gameplay
         }
 
         public void TalkToPakRt() => TalkToPakRtRequested?.Invoke();
+
+        public void TalkToCleaner() => TalkToCleanerRequested?.Invoke();
 
         public void ServeGuest() => ServeGuestRequested?.Invoke();
 

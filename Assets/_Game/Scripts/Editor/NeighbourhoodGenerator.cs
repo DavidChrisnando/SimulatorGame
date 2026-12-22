@@ -52,6 +52,7 @@ namespace HotelJuragan.EditorTools
             BuildEdges(builder);
             Transform owner = BuildOwnerAndCamera(builder, director);
             BuildGuests(builder, director, owner);
+            BuildCleaner(builder, director);
             var dayLight = SceneBuilder.Need<DayLight>(sun);
             builder.Connect(dayLight, "director", director);
             builder.Connect(dayLight, "view", Camera.main);
@@ -603,6 +604,36 @@ namespace HotelJuragan.EditorTools
             b.Connect(director, "doorPoints", door1, door2);
         }
 
+        /// <summary>Sari and her corner with a broom and a bucket, against the east fence. She looks like a guest until she gets her own model.</summary>
+        private static void BuildCleaner(SceneBuilder b, HotelDirector director)
+        {
+            Transform place = b.Group("Sari place", null, new Vector3(6f, 0f, 8f));
+            Transform corner = b.Group("Sari corner", place);
+            b.Shape("Sari broom stick", corner, PrimitiveType.Cylinder, new Vector3(0.72f, 0.75f, 0.5f), new Vector3(0.05f, 0.65f, 0.05f), Colour("Wood", 0.5f, 0.33f, 0.2f), false, new Vector3(0f, 0f, -8f));
+            b.Shape("Sari broom brush", corner, PrimitiveType.Cube, new Vector3(0.62f, 0.12f, 0.5f), new Vector3(0.34f, 0.24f, 0.12f), Colour("Warung wall", 0.9f, 0.76f, 0.42f), false);
+            b.Shape("Sari bucket", corner, PrimitiveType.Cylinder, new Vector3(0.6f, 0.18f, 0f), new Vector3(0.38f, 0.18f, 0.38f), Colour("Accent", 0.15f, 0.55f, 0.65f), false);
+
+            var spot = SceneBuilder.Need<CleanerSpot>(ObjectOf(place));
+            b.Connect(spot, "director", director);
+            b.Connect(spot, "corner", ObjectOf(corner));
+
+            Transform points = b.Group("Sari points");
+            Transform home = b.Group("Point Sari home", points, new Vector3(-9f, 0f, 1f), 90f);
+            Transform waiting = b.Group("Point Sari waiting", points, new Vector3(6f, 0f, 8f), 200f);
+            Transform room1 = b.Group("Point Sari room 1", points, new Vector3(-3.1f, 0f, 10.4f));
+            Transform room2 = b.Group("Point Sari room 2", points, new Vector3(0.9f, 0f, 10.4f));
+
+            GameObject sari = b.Ensure("Sari", null, CreateGuest, item => SceneBuilder.Place(item, new Vector3(-9f, 0f, 1f)));
+            Person(b, sari != null ? sari.transform : null, "Sari", Colour("Sari shirt", 0.2f, 0.62f, 0.62f), Colour("Sari headscarf", 0.93f, 0.55f, 0.6f));
+
+            var view = SceneBuilder.Need<CleanerView>(ObjectOf(place));
+            b.Connect(view, "director", director);
+            b.Connect(view, "body", SceneBuilder.Need<GuestActor>(sari));
+            b.Connect(view, "home", home);
+            b.Connect(view, "waitingPlace", waiting);
+            b.Connect(view, "roomPlaces", room1, room2);
+        }
+
         private static GameObject CreateGuest()
         {
             var guest = new GameObject();
@@ -671,11 +702,11 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>A placeholder body until the partner's character models exist. The cap shows which way it faces.</summary>
-        private static void Person(SceneBuilder b, Transform parent, string id, Material shirt)
+        private static void Person(SceneBuilder b, Transform parent, string id, Material shirt, Material cap = null)
         {
             b.Shape(id + " body", parent, PrimitiveType.Capsule, new Vector3(0f, 0.7f, 0f), new Vector3(0.55f, 0.7f, 0.45f), shirt, false);
             b.Shape(id + " head", parent, PrimitiveType.Sphere, new Vector3(0f, 1.55f, 0f), new Vector3(0.42f, 0.46f, 0.42f), Colour("Skin", 0.72f, 0.52f, 0.38f), false);
-            b.Shape(id + " cap", parent, PrimitiveType.Cube, new Vector3(0f, 1.72f, 0.1f), new Vector3(0.36f, 0.08f, 0.5f), Colour("Asphalt", 0.35f, 0.35f, 0.37f), false);
+            b.Shape(id + " cap", parent, PrimitiveType.Cube, new Vector3(0f, 1.72f, 0.1f), new Vector3(0.36f, 0.08f, 0.5f), cap != null ? cap : Colour("Asphalt", 0.35f, 0.35f, 0.37f), false);
         }
 
         private static GameObject ObjectOf(Transform item) => item != null ? item.gameObject : null;

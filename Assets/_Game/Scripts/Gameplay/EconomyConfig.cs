@@ -95,6 +95,12 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The chance that such a guest stays without the discount.")]
         [Range(0f, 1f)] public float poorRatingStayChance = 0.7f;
 
+        [Header("Sari, the cleaner, from level 4")]
+        [Tooltip("Paid each morning at 08.00. She works until 16.00.")]
+        [Min(1)] public long cleanerWage = 15000;
+        [Tooltip("In game minutes.")]
+        [Min(1)] public int cleanerMinutesPerRoom = 30;
+
         [Header("Shared toilet")]
         [Tooltip("Nothing goes wrong until this many guests have paid.")]
         [Min(0)] public int staysBeforeToilet = 6;
@@ -169,6 +175,8 @@ namespace HotelJuragan.Gameplay
                 ReviewsBeforeRatingCounts = reviewsBeforeRatingCounts,
                 PoorRatingDiscount = poorRatingDiscount,
                 PoorRatingStayChance = poorRatingStayChance,
+                CleanerWage = cleanerWage,
+                CleanerMinutesPerRoom = cleanerMinutesPerRoom,
                 StaysBeforeToilet = staysBeforeToilet,
                 StartingPaper = startingPaper,
                 FewestDaysBetweenToiletProblems = fewestDaysBetweenToiletProblems,

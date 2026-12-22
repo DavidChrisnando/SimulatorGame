@@ -51,6 +51,16 @@ namespace HotelJuragan.Core
         public long toiletStartedAt;
         public long toiletNextAt;
 
+        // Missing in saves from before Sari. Then nobody is hired.
+        public bool cleanerHired;
+        public int cleanerPaidDay;
+        public int cleanerAbsentDay;
+        public int cleanerAskedDay;
+        public int cleanerRoom;
+        public long cleanerDoneAt;
+        public int cleanerRoomsCleaned;
+        public int cleanerRoomsLeft;
+
         /// <summary>
         /// Says what is wrong with this save, or null if it can be played. A damaged file can still look like
         /// a save, for example with no rooms or no money, and playing it would lose the hotel.

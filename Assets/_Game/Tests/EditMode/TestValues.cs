@@ -51,6 +51,8 @@ namespace HotelJuragan.Tests
                 EventDrinkers = 12,
                 StaysBeforeStock = 4,
                 StartingStock = 4,
+                CleanerWage = 15000,
+                CleanerMinutesPerRoom = 30,
                 StaysBeforeToilet = 6,
                 StartingPaper = 2,
                 MinutesToFixToilet = 120,

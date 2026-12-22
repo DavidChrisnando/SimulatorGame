@@ -74,6 +74,8 @@ MonoBehaviour:
   reviewsBeforeRatingCounts: 5
   poorRatingDiscount: 20000
   poorRatingStayChance: 0.7
+  cleanerWage: 15000
+  cleanerMinutesPerRoom: 30
   staysBeforeToilet: 6
   startingPaper: 2
   fewestDaysBetweenToiletProblems: 3

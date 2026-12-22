@@ -158,12 +158,23 @@ Simulated, 90 games: doing it every day adds about Rp16.000 of tips in 30 days, 
 ## Version 0.2: pace and land progress
 **Land milestones:** each Rp150.000 paid in instalments, Pak RT brings a pot of jasmine for the front fence, up to 10 pots. It changes no prices.
 
-**Business levels** count what already happened, never go down and lock nothing. The review score doesn't affect them.
+**Business levels** count what already happened, never go down. The review score doesn't affect them.
 | Level | Needs | Visible reward |
 |---|---|---|
 | 1 Kamar Pertama | Open the business | The business sign |
 | 2 Mulai Dikenal | 3 finished stays | Gold frame on the sign |
 | 3 Punya Langganan | 8 finished stays and 1 towel brought | Lamps on the sign |
+| 4 Usaha Keluarga | 12 finished stays, and Kamar 2 or 20 breakfasts sold | Sari in the yard, who may be hired |
+
+**Sari the cleaner** costs Rp15.000 for each day she works, taken once at 08.00. She works until 16.00 and needs 30 game minutes for a room, plus one sheet and one soap as usual. Without enough money she stays home, and nothing is owed. Hiring is optional, and the work can end on any day.
+
+Simulated over 28 days from day 20, 12 games for each case. "Kept" is what is left each day after the land share, food and supplies:
+| Rooms | The owner cleans | Sari cleans | Rooms she cleans each day |
+|---|---|---|---|
+| 1 | Rp94.000 | Rp80.000 | 1 |
+| 2 | Rp153.000 | Rp138.000 | 2 |
+
+She loses no guests, so she costs only her wage: 15% of the money with one room and 10% with two. In return the player doesn't walk to the rooms, and Lewati runs on after a check-out. If one cleaning takes about 8 seconds of play, which is a guess, she makes no difference per minute of play with one room and about 20% more with two. So she should feel unnecessary at first and useful with Kamar 2.
 
 **Simulated pace** with the 0.2 rules: 30 games of 30 days, with an attentive player who always gives the discount. Days are the middle value.
 | Order of buying | Breakfast | Mattress | Kamar 2 |

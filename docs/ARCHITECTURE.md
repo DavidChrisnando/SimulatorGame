@@ -61,6 +61,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | The two mini-games | `UI/MatchScreen.cs` and `MatchPiece.cs` hold what they share. `TidySheetScreen.cs` and `SheetShape.cs` are the sheet, `BreakfastOrderScreen.cs` and `Core/BreakfastOrders.cs` the trays. Results are `HotelGame.TidySheet` and `ServeOrders` |
 | Sheets, soap, toilet paper, suppliers and deliveries | `Core/Stock.cs` |
 | Shared toilet | `Core/Toilet.cs`, `Gameplay/ToiletSpot.cs` at its door, `UI/ToiletMarker.cs` above it. Rooms use `UI/RoomMarker.cs`; both build on `DoorMarker.cs` |
+| Sari the cleaner | `Core/Cleaner.cs` and "Sari, the cleaner" in `HotelGame`; `Gameplay/CleanerSpot.cs` is her corner, `CleanerView.cs` her body and `UI/CleanerConversation.cs` the talk |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |
 | The phone (HP) | `UI/PhoneScreen.cs` |

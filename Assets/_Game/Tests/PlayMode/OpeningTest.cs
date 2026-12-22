@@ -593,6 +593,48 @@ namespace HotelJuragan.Tests
             Assert.IsNull(GameObject.Find("Canopy site"));
         }
 
+        [UnityTest]
+        [Timeout(180000)]
+        public IEnumerator SariIsHiredInTheYardAndCleansARoom()
+        {
+            yield return Load();
+            var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
+            game.BuyPlot();
+            director.Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestMoney(1200000);
+            Assert.IsNull(GameObject.Find("Sari corner"));
+            for (int i = 0; i < 3; i++)
+            {
+                director.Build(game.Rooms[1]);
+                yield return WaitFor(() => game.Rooms[1].State != RoomState.Building, 8f, "a step of Kamar 2");
+            }
+            game.AddTestStays(12);
+            Assert.AreEqual(4, game.Level);
+            Assert.IsNotNull(GameObject.Find("Sari corner"));
+
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(2f, 0f, 8f));
+            yield return WalkTo(new Vector3(5.2f, 0f, 8f));
+            yield return Press();
+            Assert.IsTrue(panel.IsOpen);
+            panel.Choose(0); // Hire her.
+            Assert.IsTrue(game.Cleaner.IsHired);
+            panel.Choose(0); // Close her answer.
+            Assert.IsFalse(panel.IsOpen);
+
+            Time.timeScale = 4f;
+            yield return WaitFor(() =>
+            {
+                HostGuest();
+                game.StartSkipping();
+                return game.Cleaner.RoomsCleaned > 0;
+            }, 160f, "Sari to clean a room");
+            Assert.AreEqual(TransactionKind.Wage, game.Wallet.Transactions.Last(item => item.amount == -game.CleanerWage).kind);
+            Assert.IsNotNull(GameObject.Find("Sari body"), "She is in the yard while she works.");
+        }
+
         /// <summary>Gives the next guest Kamar 1 and waits until they have left it.</summary>
         /// <summary>Serves the guest at the table, and brings the towel if someone waits for it.</summary>
         private void HostGuest()
@@ -602,7 +644,7 @@ namespace HotelJuragan.Tests
             {
                 if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
                 else game.AnswerQuestion();
-                game.AssignRoom(game.Rooms[0]);
+                game.AssignRoom(game.Rooms.FirstOrDefault(room => room.State == RoomState.Ready) ?? game.Rooms[0]);
                 game.CollectPayment();
             }
             game.BringTowel(game.Rooms[0]);

@@ -25,6 +25,7 @@ namespace HotelJuragan.UI
             {
                 case RoomState.Building: Show("marker.building", building); break;
                 case RoomState.Ready: Show("marker.ready", ready); break;
+                case RoomState.Dirty when game.IsCleanerCleaning && game.Cleaner.RoomNumber == roomNumber: Show("marker.cleaning", taken); break;
                 case RoomState.Dirty: Show("marker.dirty", dirty); break;
                 default:
                     if (game.IsWaitingForTowel(game.GuestIn(room))) Show("marker.towel", request);

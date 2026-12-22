@@ -85,6 +85,8 @@ namespace HotelJuragan.UI
             game.GuestSatDown += ShowWaiting;
             game.EventAnnounced += ShowEvent;
             game.Opened += ShowStreet;
+            game.CleanerStayedHome += ShowCleanerAtHome;
+            game.CleanerNeedsStock += ShowCleanerNeedsStock;
             speechText.text = "";
             Refresh();
         }
@@ -103,6 +105,8 @@ namespace HotelJuragan.UI
                 game.GuestSatDown -= ShowWaiting;
                 game.EventAnnounced -= ShowEvent;
                 game.Opened -= ShowStreet;
+                game.CleanerStayedHome -= ShowCleanerAtHome;
+                game.CleanerNeedsStock -= ShowCleanerNeedsStock;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
@@ -158,7 +162,7 @@ namespace HotelJuragan.UI
             if (problem != ToiletProblem.None && !game.IsToiletLate) return texts.Get(toiletGoal, GameClock.FormatTime(game.Toilet.DueAt));
 
             Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
-            if (dirty != null) return texts.Get("goal.clean", dirty.Number);
+            if (dirty != null && !game.WillCleanerClean) return texts.Get("goal.clean", dirty.Number);
             if (problem != ToiletProblem.None) return texts.Get(toiletGoal + "_late");
             if (game.IsStockLow) return texts.Get("goal.stock");
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
@@ -217,6 +221,12 @@ namespace HotelJuragan.UI
             string name = texts.EventName(game.NextEventNumber);
             PakRtSays(days == 0 ? texts.Get("event.today", name) : texts.Get("event.soon", texts.DayName(game.NextEventDay), name));
         }
+
+        private void ShowCleanerAtHome() => SariSays("sari.say_home");
+
+        private void ShowCleanerNeedsStock() => SariSays("sari.say_stock");
+
+        private void SariSays(string id) => ShowWords(director.Texts.Get("sari.name") + ": \"" + director.Texts.Get(id) + "\"");
 
         private void ShowDrinks(int sold, long gain) => ShowWords(director.Texts.Get("canopy.sold", sold, Rupiah.Format(gain)));
 

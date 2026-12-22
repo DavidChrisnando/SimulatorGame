@@ -1,0 +1,59 @@
+using System.Collections;
+using HotelJuragan.Core;
+using UnityEngine;
+
+namespace HotelJuragan.Gameplay
+{
+    /// <summary>
+    /// Sari's body. It only follows what the rules say she is doing, and the rules never wait for it. So while the time
+    /// runs fast she can still be walking when a room is already clean.
+    /// </summary>
+    public sealed class CleanerView : MonoBehaviour
+    {
+        [SerializeField] private HotelDirector director;
+        [SerializeField] private GuestActor body;
+        [Tooltip("Where she comes from in the morning and goes in the afternoon.")]
+        [SerializeField] private Transform home;
+        [Tooltip("Where she waits until a room needs cleaning.")]
+        [SerializeField] private Transform waitingPlace;
+        [Tooltip("In front of Kamar 1, Kamar 2 and so on, a little beside the door.")]
+        [SerializeField] private Transform[] roomPlaces;
+
+        private IEnumerator Start()
+        {
+            // The ground she walks on is ready after the first frames.
+            yield return null;
+            yield return null;
+            Transform place = WantedPlace;
+            if (place != null) body.Appear(place);
+
+            while (true)
+            {
+                Transform next = WantedPlace;
+                if (next == place)
+                {
+                    yield return null;
+                    continue;
+                }
+                if (place == null) body.Appear(home);
+                yield return body.WalkTo(next != null ? next : home);
+                if (next == null) body.Disappear();
+                place = next;
+            }
+        }
+
+        /// <summary>Null while she is at home.</summary>
+        private Transform WantedPlace
+        {
+            get
+            {
+                HotelGame game = director.Game;
+                int minute = game.Clock.MinuteOfDay;
+                if (game.Level < LevelGoal.CleanerLevel || minute < Cleaner.StartsWork || minute >= Cleaner.EndsWork) return null;
+                if (game.IsCleanerCleaning) return roomPlaces[game.Cleaner.RoomNumber - 1];
+                // Before she is hired, she waits for an answer. Afterwards she only comes on the days she is paid for.
+                return game.IsCleanerAtWork || !game.Cleaner.IsHired ? waitingPlace : null;
+            }
+        }
+    }
+}

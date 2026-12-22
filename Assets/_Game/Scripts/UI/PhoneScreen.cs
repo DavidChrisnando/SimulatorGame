@@ -265,9 +265,9 @@ namespace HotelJuragan.UI
             return now + "\n" + string.Join(", ", game.GoalsFor(game.Level + 1).Select(goal => ShortNameOf(goal) + " " + CountOf(goal)));
         }
 
-        private string NameOf(LevelGoal goal) => texts.Get(goal.Kind == GoalKind.Stays ? "level.goal.stays" : "level.goal.requests");
+        private string NameOf(LevelGoal goal) => texts.Get("level.goal." + goal.Kind.ToString().ToLowerInvariant());
 
-        private string ShortNameOf(LevelGoal goal) => texts.Get(goal.Kind == GoalKind.Stays ? "level.short.stays" : "level.short.requests");
+        private string ShortNameOf(LevelGoal goal) => texts.Get("level.short." + goal.Kind.ToString().ToLowerInvariant());
 
         private static string CountOf(LevelGoal goal) => Math.Min(goal.Done, goal.Needed) + "/" + goal.Needed;
 
@@ -403,6 +403,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.DrinkSales: return "history.drink_sales";
                 case TransactionKind.DrinkCost: return "history.drink_cost";
                 case TransactionKind.Supplies: return "history.supplies";
+                case TransactionKind.Wage: return "history.wage";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";
             }

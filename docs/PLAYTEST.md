@@ -17,7 +17,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 5. After check-out, clean the room. Try **Seprai Rapi**, the small bed-making game.
 6. Open the phone and look at "Mau beli apa dulu?".
 
-The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. In the last timed game, the terrace came at about 10, and Kamar 2 was finished in three steps between 12 and 18. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or passes time, so don't judge the pace in that game.
+The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. In the last timed game, the terrace came at about 10, and Kamar 2 was finished in three steps between 12 and 18. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
 
 ## Watch for
 - **Day 2 to day 7:** this is the longest wait between purchases, almost 5 minutes. Towels, ratings and level 2 fall in it. Did it drag?
@@ -32,6 +32,8 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 1. Paying off the land takes about 1,400 game days, roughly 25 hours of play. Keep it as the long goal, or change the price or the 20% share?
 2. Kamar 2 comes after about 18 minutes with Lewati. Your target was 30. Is it too fast?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
+
+4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two?
 
 ## If something goes wrong
 Take a screenshot, note the game day and what you did just before, and send both to Claude. Red lines in Unity's Console help too.

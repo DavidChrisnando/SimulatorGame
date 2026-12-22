@@ -36,7 +36,7 @@ namespace HotelJuragan.Tests
 
         private void PressSomething()
         {
-            switch (luck.Next(16))
+            switch (luck.Next(17))
             {
                 case 0:
                     foreach (Guest guest in game.Guests.ToList()) game.GuestReachesTable(guest);
@@ -86,6 +86,9 @@ namespace HotelJuragan.Tests
                 case 14:
                     if (luck.Next(5) == 0) game.BuyCanopy();
                     break;
+                case 15:
+                    if (luck.Next(3) == 0 && !game.HireCleaner() && luck.Next(4) == 0) game.DismissCleaner();
+                    break;
                 default:
                     game.StartSkipping();
                     break;
@@ -120,6 +123,7 @@ namespace HotelJuragan.Tests
             }
             Assert.Greater(game.Stays.Count, 5);
             Assert.IsTrue(game.Stays.Any(stay => stay.tip > 0));
+            Assert.Less(Total(TransactionKind.Wage), 0);
             Assert.IsTrue(game.Stock.Orders.Any(order => order.HasArrived));
             CollectionAssert.AreEqual(Enumerable.Range(1, 29), endedDays, "Every day ends exactly once.");
         }
@@ -150,6 +154,7 @@ namespace HotelJuragan.Tests
         private void Reload()
         {
             SaveData save = game.ToSave();
+            save.cleanerHired |= luck.Next(2) == 0; // A careless player takes long to reach her level.
             Assert.IsNull(save.FindProblem());
             long balance = game.Wallet.Balance;
             int count = game.Wallet.Transactions.Count;
@@ -164,6 +169,9 @@ namespace HotelJuragan.Tests
         {
             IReadOnlyList<Transaction> all = game.Wallet.Transactions;
             Assert.GreaterOrEqual(game.Wallet.Balance, 0);
+            Assert.AreEqual(0, Total(TransactionKind.Wage) % values.CleanerWage, "Always a whole wage or nothing.");
+            Assert.AreEqual(Total(TransactionKind.BreakfastSales) / values.BreakfastPrice, game.BreakfastsSold);
+            if (game.Cleaner.RoomNumber > 0) Assert.AreEqual(RoomState.Dirty, game.Rooms[game.Cleaner.RoomNumber - 1].State);
             Assert.AreEqual(all.Sum(item => item.amount), game.Wallet.Balance);
             Assert.AreEqual(all.Count, all[all.Count - 1].id, "Ids count up without gaps.");
             Assert.AreEqual(game.Stays.Count, all.Count(item => item.kind == TransactionKind.RoomPayment));
@@ -171,7 +179,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(game.Stays.Sum(stay => stay.tip), Total(TransactionKind.Tip));
             Assert.AreEqual(values.PlotPrice - values.DownPayment + Total(TransactionKind.Instalment), game.LandDebt);
             Assert.LessOrEqual(all.Count(item => item.kind == TransactionKind.BreakfastDisplay), 1);
-            foreach (TransactionKind kind in new[] { TransactionKind.BreakfastSales, TransactionKind.BreakfastFood })
+            foreach (TransactionKind kind in new[] { TransactionKind.BreakfastSales, TransactionKind.BreakfastFood, TransactionKind.Wage })
             {
                 var days = all.Where(item => item.kind == kind).Select(item => GameClock.DayOf(item.minute)).ToList();
                 Assert.AreEqual(days.Count, days.Distinct().Count());

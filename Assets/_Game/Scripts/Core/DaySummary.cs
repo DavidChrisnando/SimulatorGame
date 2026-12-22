@@ -21,11 +21,14 @@ namespace HotelJuragan.Core
         /// <summary>Sheets and soap that were ordered. Never below zero.</summary>
         public long SupplyCost { get; }
 
+        /// <summary>What Sari got for cleaning. Never below zero.</summary>
+        public long WageCost { get; }
+
         /// <summary>What was spent on the plot, rooms, mattresses and the breakfast display. Never below zero.</summary>
         public long Purchases { get; }
 
         /// <summary>How much the balance changed.</summary>
-        public long MoneyChange => Income - FoodCost - SupplyCost - Instalments - Purchases;
+        public long MoneyChange => Income - FoodCost - SupplyCost - WageCost - Instalments - Purchases;
 
         public int GuestsPaid { get; }
         public int GuestsMissed { get; }
@@ -57,6 +60,9 @@ namespace HotelJuragan.Core
                         break;
                     case TransactionKind.Supplies:
                         SupplyCost -= item.amount;
+                        break;
+                    case TransactionKind.Wage:
+                        WageCost -= item.amount;
                         break;
                     case TransactionKind.Instalment:
                         Instalments -= item.amount;

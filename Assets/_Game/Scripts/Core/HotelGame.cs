@@ -58,6 +58,7 @@ namespace HotelJuragan.Core
         public GameClock Clock { get; }
         public Stock Stock { get; }
         public Toilet Toilet { get; }
+        public Cleaner Cleaner { get; } = new Cleaner();
         public bool OwnsPlot { get; private set; }
         public bool IsOpen { get; private set; }
 
@@ -119,6 +120,12 @@ namespace HotelJuragan.Core
 
         /// <summary>Something is wrong with the toilet. Gives the guest who says so.</summary>
         public event Action<Guest> ToiletNeedsCare;
+
+        /// <summary>Sari stays home today, because there isn't enough money for her wage.</summary>
+        public event Action CleanerStayedHome;
+
+        /// <summary>Sari can't clean, because there is no sheet or no soap.</summary>
+        public event Action CleanerNeedsStock;
 
         /// <summary>A guest left a tip.</summary>
         public event Action<Stay> TipGiven;
@@ -190,6 +197,7 @@ namespace HotelJuragan.Core
             Stock.Save(save);
             save.hasToilet = true;
             Toilet.Save(save);
+            Cleaner.Save(save);
             save.hasBreakfastDisplay = HasBreakfastDisplay;
             save.tidySheets = TidySheets;
             save.breakfastOrders = OrdersServed;
@@ -225,6 +233,8 @@ namespace HotelJuragan.Core
             stays.AddRange(save.stays.Select(stay => stay.Copy()));
             Stock.Restore(save);
             Toilet.Restore(save);
+            Cleaner.Restore(save);
+            BreakfastsSold = (int)(Wallet.Transactions.Where(item => item.kind == TransactionKind.BreakfastSales).Sum(item => item.amount) / Math.Max(1, values.BreakfastPrice));
             HasBreakfastDisplay = save.hasBreakfastDisplay;
             TidySheets = save.tidySheets;
             OrdersServed = save.breakfastOrders;
@@ -243,6 +253,7 @@ namespace HotelJuragan.Core
                 if (!rooms[i].IsBuilt) rooms[i].StagesPaid = Math.Max(0, Math.Min(save.rooms[i].stagesPaid, StageCount(rooms[i]) - 1));
                 if (rooms[i].State == RoomState.Occupied) guests.Add(RestoreGuest(rooms[i], save));
             }
+            if (!rooms.Any(room => room.Number == Cleaner.RoomNumber && room.State == RoomState.Dirty)) Cleaner.LeaveRoom();
         }
 
         private Guest RestoreGuest(Room room, SaveData save)
@@ -285,7 +296,7 @@ namespace HotelJuragan.Core
             && !rooms.Any(room => room.State == RoomState.Building)
             && guests.All(guest => guest.State == GuestState.Staying || guest.State == GuestState.Leaving)
             && !guests.Any(guest => IsWaitingForTowel(guest) && Clock.Minute <= guest.Stay.towelDueAt)
-            && (guests.Any(guest => guest.State == GuestState.Staying) || rooms.Any(room => room.State == RoomState.Ready));
+            && (guests.Any(guest => guest.State == GuestState.Staying) || rooms.Any(room => room.State == RoomState.Ready) || WillCleanerClean);
 
         public bool StartSkipping()
         {
@@ -320,7 +331,7 @@ namespace HotelJuragan.Core
             {
                 if (Clock.Minute >= guest.Stay.checkOutAt)
                 {
-                    IsSkipping = false;
+                    if (!WillCleanerClean) IsSkipping = false;
                     GuestFinishesStay(guest);
                 }
                 else if (guest.Stay.towelAskedAt == Clock.Minute)
@@ -344,6 +355,7 @@ namespace HotelJuragan.Core
                 SuppliesArrived?.Invoke(order);
                 Done();
             }
+            LetCleanerWork();
             if (stays.Count < GuestsBeforeDemand) PlanNextGuest();
             else ReceiveVisitors();
             if (IsGuestDue) IsSkipping = false;
@@ -380,9 +392,9 @@ namespace HotelJuragan.Core
                 benchUntil = -1;
                 guestDueAt = Clock.Minute;
             }
-            else if (guests.Any(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable))
+            else if (IsCleanerCleaning || guests.Any(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable))
             {
-                // Someone else is being served, so this visitor waits a little.
+                // Someone else is being served, or Sari is nearly done with a room, so this visitor waits a little.
                 visitors.Insert(0, Clock.Minute + MinutesToWaitInLine);
                 visitors.Sort();
             }
@@ -444,6 +456,22 @@ namespace HotelJuragan.Core
         public void AddTestMoney(long amount)
         {
             Wallet.AddTestMoney(amount);
+            Done();
+        }
+
+        /// <summary>Only for testing in the Editor: happy guests who came and left just now, to reach a level quickly. They pay nothing.</summary>
+        public void AddTestStays(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                long now = Clock.Minute;
+                stays.Add(new Stay
+                {
+                    number = NextStayNumber, roomNumber = 1, guestNumber = i, arrivedAt = now, paidAt = now, checkOutAt = now, leftAt = now,
+                    towelAskedAt = now, towelDueAt = now, towelGivenAt = now, stars = 4
+                });
+            }
+            HadPayingGuest = true;
             Done();
         }
 
@@ -539,9 +567,13 @@ namespace HotelJuragan.Core
             if (!HasBreakfastDisplay || buyers == 0) return;
             if (!Wallet.TryEarnForToday(buyers * values.BreakfastPrice, TransactionKind.BreakfastSales)) return;
             Wallet.TrySpend(buyers * values.BreakfastCost, TransactionKind.BreakfastFood);
+            BreakfastsSold += buyers;
             BreakfastSold?.Invoke(buyers, buyers * BreakfastGain);
             Done();
         }
+
+        /// <summary>All portions sold so far.</summary>
+        public int BreakfastsSold { get; private set; }
 
         /// <summary>How often the player put the orders on the trays with the mini-game.</summary>
         public int OrdersServed { get; private set; }
@@ -708,7 +740,7 @@ namespace HotelJuragan.Core
             }
         }
 
-        public List<LevelGoal> GoalsFor(int level) => LevelGoal.For(level, stays);
+        public List<LevelGoal> GoalsFor(int level) => LevelGoal.For(level, stays, rooms.Count(room => room.IsBuilt), BreakfastsSold);
 
         // Reviews
 
@@ -747,6 +779,7 @@ namespace HotelJuragan.Core
         public bool CleanRoom(Room room)
         {
             if (room.State != RoomState.Dirty) return false;
+            if (Cleaner.RoomNumber == room.Number) Cleaner.LeaveRoom(); // The owner was faster.
             room.HasOldSheets = UsesStock && !Stock.TryUseSet();
             room.State = RoomState.Ready;
             return Done();
@@ -767,6 +800,113 @@ namespace HotelJuragan.Core
             if (!CanTidySheet(room)) return false;
             TidySheets++;
             return CleanRoom(room);
+        }
+
+        // Sari, the cleaner
+
+        public long CleanerWage => values.CleanerWage;
+        public bool CanHireCleaner => Level >= LevelGoal.CleanerLevel && !Cleaner.IsHired;
+        public bool IsCleanerAtWork => Cleaner.IsAtWork(Clock.Minute);
+        private bool HasCleaningSupplies => !UsesStock || Stock.HasSet;
+
+        /// <summary>True while she cleans a room and has everything she needs.</summary>
+        public bool IsCleanerCleaning => Cleaner.RoomNumber > 0 && HasCleaningSupplies;
+
+        /// <summary>True if the player can leave a dirty room to her today.</summary>
+        public bool WillCleanerClean
+        {
+            get
+            {
+                if (!HasCleaningSupplies) return false;
+                if (Cleaner.RoomNumber > 0 || CanCleanerStartRoom) return true;
+                return Cleaner.IsHired && Clock.MinuteOfDay < Cleaner.StartsWork && Wallet.Balance >= values.CleanerWage;
+            }
+        }
+
+        private bool CanCleanerStartRoom => IsCleanerAtWork && Clock.MinuteOfDay + values.CleanerMinutesPerRoom < Cleaner.EndsWork;
+
+        /// <summary>The first day she would come if the player hired her now.</summary>
+        public int CleanerStartDay => Clock.MinuteOfDay < Cleaner.StartsWork || Cleaner.PaidDay == Clock.Day ? Clock.Day : Clock.Day + 1;
+
+        /// <summary>She comes every day from the next morning at 08.00, until the player ends it. Hiring itself costs nothing.</summary>
+        public bool HireCleaner()
+        {
+            if (!CanHireCleaner) return false;
+            Cleaner.IsHired = true;
+            return Done();
+        }
+
+        /// <summary>Ends the work. If today is already paid, she stays until the end of the day.</summary>
+        public bool DismissCleaner()
+        {
+            if (!Cleaner.IsHired) return false;
+            Cleaner.IsHired = false;
+            return Done();
+        }
+
+        /// <summary>What the hotel kept on an average day, without purchases, over the last few whole days.</summary>
+        public long AverageDailyGain(int days)
+        {
+            int first = Math.Max(1, Clock.Day - days);
+            if (first >= Clock.Day) return 0;
+            var whole = Enumerable.Range(first, Clock.Day - first).Select(SummaryOf).ToList();
+            return whole.Sum(day => day.MoneyChange + day.Purchases) / whole.Count;
+        }
+
+        private void LetCleanerWork()
+        {
+            if (Clock.MinuteOfDay == Cleaner.StartsWork && Cleaner.IsHired) StartCleanersDay();
+            if (Clock.MinuteOfDay == Cleaner.EndsWork && Cleaner.PaidDay == Clock.Day)
+            {
+                Cleaner.RoomsLeft = HasCleaningSupplies ? 0 : rooms.Count(room => room.State == RoomState.Dirty);
+                Cleaner.LeaveRoom();
+                Done();
+            }
+            if (!IsCleanerAtWork) return;
+
+            if (Cleaner.RoomNumber > 0)
+            {
+                if (Clock.Minute < Cleaner.DoneAt) return;
+                if (!HasCleaningSupplies)
+                {
+                    AskForStock();
+                    return;
+                }
+                Room room = rooms[Cleaner.RoomNumber - 1];
+                Cleaner.FinishRoom();
+                CleanRoom(room);
+            }
+            Room next = rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
+            if (next == null || !CanCleanerStartRoom) return;
+            if (!HasCleaningSupplies)
+            {
+                AskForStock();
+                return;
+            }
+            Cleaner.StartRoom(next.Number, Clock.Minute + values.CleanerMinutesPerRoom);
+            Done();
+        }
+
+        private void StartCleanersDay()
+        {
+            if (Cleaner.PaidDay == Clock.Day) return;
+            if (Wallet.TrySpend(values.CleanerWage, TransactionKind.Wage)) Cleaner.StartDay(Clock.Day);
+            else
+            {
+                Cleaner.AbsentDay = Clock.Day;
+                IsSkipping = false;
+                CleanerStayedHome?.Invoke();
+            }
+            Done();
+        }
+
+        private void AskForStock()
+        {
+            if (Cleaner.AskedDay == Clock.Day) return;
+            Cleaner.AskedDay = Clock.Day;
+            IsSkipping = false;
+            CleanerNeedsStock?.Invoke();
+            Done();
         }
 
         // Sheets, soap and paper

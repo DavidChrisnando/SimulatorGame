@@ -79,6 +79,10 @@ namespace HotelJuragan.Core
         public int StartingStock;
         public SupplierValues[] Suppliers;
 
+        // Sari, who may clean the rooms from level 4.
+        public long CleanerWage;
+        public int CleanerMinutesPerRoom;
+
         // The shared toilet. 0 for the most days means that nothing ever goes wrong.
         public int StaysBeforeToilet;
         public int StartingPaper;

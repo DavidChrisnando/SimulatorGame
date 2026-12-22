@@ -19,7 +19,11 @@ namespace HotelJuragan.EditorTools
         [MenuItem(Folder + "Pass until midnight")]
         private static void PassUntilMidnight() => Game.PassTime(GameClock.MinutesPerDay - Game.Clock.MinuteOfDay);
 
+        [MenuItem(Folder + "Add 12 finished stays")]
+        private static void AddStays() => Game.AddTestStays(12);
+
         [MenuItem(Folder + "Add Rp1.000.000", true)]
+        [MenuItem(Folder + "Add 12 finished stays", true)]
         [MenuItem(Folder + "Pass 1 hour", true)]
         [MenuItem(Folder + "Pass until midnight", true)]
         private static bool IsPlaying() => Application.isPlaying && Game != null;

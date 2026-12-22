@@ -120,3 +120,16 @@ If Claude can't control Blender directly, ask it for a Python script. Paste that
 Commit the `.meta` files too. David's Claude puts the icons in the game, and the words stay beside them.
 
 **Finished when** all 8 exist and someone who hasn't seen them names each one correctly.
+
+---
+
+## T-21 Sari the cleaner
+**Goal:** the player recognises Sari from far away. At the moment she is a guest in other colours.
+
+**Make** `Character_Sari_01`, the same way as the owner in T-16 and with the same size limits.
+1. Choose her look: clothes, hair or headscarf, and age. She is a neighbour who works in the morning and early afternoon, friendly and practical.
+2. Give her a clear shape from above and behind, because the camera sees her from there. Her colours must differ from the owner and the guests.
+3. The broom and the bucket stand against the fence. Make them as separate models if you have time.
+4. Read all lines that start with `sari.` in `Assets/_Game/Data/Texts.txt` and send David better words where they sound stiff. The longest ones just fit, so keep them about the same length. Her name is your choice too.
+
+**Finished when** she passes the checks in ART_STYLE.md and David has seen a screenshot.
