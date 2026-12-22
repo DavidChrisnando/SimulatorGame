@@ -1,13 +1,13 @@
 # Architecture
 
-This is the plan. The prototype code is written but has not run in Unity yet. Mark a section "Built" once it exists and has been tested.
+This is the plan. Version 0.1 is being built in steps, listed at T-13 in TASKS.md. Mark a section "Built" once it exists and has been tested.
 
 ## Technical choices
 | Area | Choice | Status |
 |---|---|---|
 | Unity version | 6000.3.31f1 (6.3 LTS), chosen because Scene Fusion officially supports it | Decided by David, 22 December 2026 |
 | Rendering | Universal Render Pipeline, mobile settings | Set by the brief |
-| Input | Unity Input System for keyboard and mouse. The on-screen joystick and look area call the same PlayerController | Written |
+| Input | Unity Input System for keyboard and mouse. The on-screen joystick feeds the same OwnerController, and FollowCamera handles zoom and rotation | Written |
 | Interface | Unity UI (uGUI). The prototype uses its basic Text, which needs no font setup. TextMeshPro comes with the Phase 2 interface | Written |
 | Guest movement | Unity NavMesh, built each time the game starts, so moved furniture never needs a manual bake | Written |
 | Save files | Versioned JSON on the device | Planned for Phase 2 |
@@ -64,10 +64,10 @@ Editor tools build walls, rooms and furniture so nobody places them one by one.
 - It skips generated objects that were moved, resized or given another material by hand, and never recreates ones that were deleted.
 - Generators support Undo and list what they changed.
 
-## Prototype hotel
-**Hotel Juragan > Build Prototype Hotel** in Unity's menu bar creates or updates `Assets/_Game/Scenes/HotelPrototype.unity`. It never opens or changes HotelMain. Prices and waiting times are in `Data/EconomyConfig`, and the guest's lines are in `Data/GuestDialogue`. The generator creates both files the first time.
+## The game scene
+**Hotel Juragan > Build Neighbourhood** in Unity's menu bar creates or updates `Assets/_Game/Scenes/Neighbourhood.unity`, following the layout in V0_1_SPEC.md. It never opens or changes HotelMain.
 
-Start reading the code at `HotelDirector.cs`, which lists a guest's visit in order, and `HotelGame.cs`, which holds the rules.
+Walking, camera angle and zoom are in `Data/WalkAndCameraConfig`. You can change them while the game is playing, and the new values stay. Add `HideWhenBlocking` to anything tall that may cover the owner.
 
 ## Performance
 Targets: a stable 30 FPS on affordable Android phones and 60 FPS on capable ones. These count only when measured on a real phone.

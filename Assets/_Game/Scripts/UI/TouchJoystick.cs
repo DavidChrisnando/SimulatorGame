@@ -7,7 +7,7 @@ namespace HotelJuragan.UI
     /// <summary>The on-screen walking stick for phones.</summary>
     public sealed class TouchJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
     {
-        [SerializeField] private PlayerController player;
+        [SerializeField] private OwnerController owner;
         [SerializeField] private RectTransform knob;
 
         private RectTransform area;
@@ -29,7 +29,7 @@ namespace HotelJuragan.UI
 
             float radius = area.rect.width * 0.5f;
             Vector2 value = Vector2.ClampMagnitude((point - area.rect.center) / radius, 1f);
-            player.TouchMove = value;
+            owner.TouchMove = value;
             knob.anchoredPosition = value * radius;
         }
 
@@ -37,7 +37,7 @@ namespace HotelJuragan.UI
 
         private void Release()
         {
-            if (player != null) player.TouchMove = Vector2.zero;
+            if (owner != null) owner.TouchMove = Vector2.zero;
             if (knob != null) knob.anchoredPosition = Vector2.zero;
         }
     }
