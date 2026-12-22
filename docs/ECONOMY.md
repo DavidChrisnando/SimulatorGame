@@ -75,9 +75,29 @@ Claude's proposals, based on David's document of 22 December 2026.
 | Tip | 5% chance, 15% after a towel on time, none after a forgotten towel. 3 to 8% of the room payment, rounded to Rp500, at most Rp25.000 |
 | Review | Starts at 3 stars, or 4 with the better mattress. Towel on time +1, late -1, never -2. More than 75 minutes from arriving to paying -1 |
 
-Reviews don't change the number of guests yet.
-
 The pace above was simulated before overnight stays. With Lewati a night takes about 16 real seconds, but it needs measuring again in Unity.
+
+## Version 0.2: the first investment
+Claude's proposals. The costs of the display and a portion come from David's document of 22 December 2026.
+
+| Value | Amount |
+|---|---|
+| Guests looking for a room | 1 on weekdays, 2 at weekends, and a 40% chance of one more. One more with a rating of 4 or higher after 3 reviews. They come between 10.00 and 20.00 |
+| The first 2 guests | Come 8 minutes after a room is ready, so the start stays quick |
+| Breakfast display | Rp180.000. Sells for Rp15.000 and pays Bu Sri Rp9.000, only for what is sold. At most 10 portions a day |
+| Breakfast buyers | 1 to 4 neighbours, 2 more at weekends, plus everyone who slept here |
+
+A guest is missed when every room is taken, when a free room is dirty, or when they leave over the price.
+
+**Simulated,** with a careful player who serves and cleans at once. Extra money per week, averaged over 20 games with the same guests for each choice:
+| Situation | Mattress | Breakfast | Kamar 2 |
+|---|---|---|---|
+| Normal numbers | Rp140.000 | Rp169.500 | Rp225.000 |
+| Quiet street, one guest a day | **Rp140.000** | Rp61.500 | Rp0 |
+| Busy mornings, one guest a day | Rp140.000 | **Rp334.200** | Rp0 |
+| Three or more guests a day | Rp140.000 | Rp169.500 | **Rp420.000** |
+
+With normal numbers the display pays for itself in about 1 week, the mattress in 2.5 weeks and Kamar 2 in 4.5 weeks. `InvestmentTests` repeats this simulation.
 
 ## Still to decide
 | Value | Needed by |

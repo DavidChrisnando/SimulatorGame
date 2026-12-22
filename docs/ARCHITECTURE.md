@@ -52,6 +52,8 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | The day and time | `Core/GameClock.cs`. `HotelGame.PassTime` decides what happens at each minute |
 | What a stay cost, and its receipt | `Core/Stay.cs` |
 | Reviews and tips | `Core/GuestOpinion.cs` |
+| How many guests come | `Core/Demand.cs`. The same game always gets the same guests, also after loading |
+| Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | The phone (HP) | `UI/PhoneScreen.cs` |
 | What a saved game contains | `Core/SaveData.cs` |
 | Things that take time, such as building | `Gameplay/HotelDirector.cs` |

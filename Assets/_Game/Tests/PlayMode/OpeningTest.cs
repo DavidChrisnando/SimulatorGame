@@ -1,6 +1,7 @@
 #if UNITY_EDITOR // Opening a scene by its path only works in the Editor.
 using System;
 using System.Collections;
+using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using HotelJuragan.UI;
@@ -195,6 +196,55 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(2, game.ReviewCount);
             Assert.AreEqual(2, game.Stays[1].number);
             Assert.AreNotEqual(TowelState.Never, game.Stays[1].Towel);
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheBreakfastDisplayIsBoughtAndSellsInTheMorning()
+        {
+            yield return Load();
+            game.AddTestMoney(1000000);
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            Assert.IsNull(GameObject.Find("Breakfast site"), "The display waits for the first guest.");
+
+            yield return WaitFor(() => game.GuestAtTable != null, 40f, "the guest to reach the table");
+            game.AnswerQuestion();
+            game.AssignRoom(game.Rooms[0]);
+            game.CollectPayment();
+            Assert.IsNotNull(GameObject.Find("Breakfast site"));
+
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(0f, 0f, 6.2f));
+            yield return WalkTo(new Vector3(-4.6f, 0f, 6.4f));
+            yield return Press();
+            Assert.IsTrue(game.HasBreakfastDisplay);
+            Assert.IsNotNull(GameObject.Find("Breakfast display"));
+            Assert.IsNull(GameObject.Find("Breakfast site"));
+
+            Time.timeScale = 4f;
+            yield return WaitFor(() =>
+            {
+                if (panel.IsOpen) panel.Choose(0); // The summary at midnight.
+                game.CleanRoom(game.Rooms[0]);
+                if (game.GuestAtTable != null)
+                {
+                    if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
+                    else game.AnswerQuestion();
+                    game.AssignRoom(game.Rooms[0]);
+                    game.CollectPayment();
+                }
+                game.BringTowel(game.Rooms[0]);
+                game.StartSkipping();
+                return game.Mornings.Count > 0;
+            }, 200f, "the next morning");
+            int sold = game.Mornings[0].buyers;
+            Assert.Greater(sold, 0);
+            Assert.AreEqual(sold * (15000 - 9000), game.SummaryOf(2).Income - game.SummaryOf(2).FoodCost
+                - game.Stays.Where(stay => GameClock.DayOf(stay.paidAt) == 2).Sum(stay => stay.Total)
+                - game.SummaryOf(2).Tips);
         }
 
         [UnityTest]
