@@ -19,7 +19,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 5. After check-out, clean the room. Try **Seprai Rapi**, the small bed-making game.
 6. Open the phone and look at "Mau beli apa dulu?".
 
-The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. In two timed games, the terrace came at about 10 to 12, and Kamar 2 was finished after about 18 and 22. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
+The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. In three timed games on earlier versions, the terrace came at about 10 to 13, and Kamar 2 was finished after about 18, 22 and 25. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
 
 ## Watch for
 - **Around the mattress:** the longest waits between purchases were day 2 to 7 (almost 5 minutes) in one game, and day 5 to 11 (6.5 minutes) in the other. Towels, ratings and level 2 fall in it. Did it drag?
@@ -38,7 +38,7 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 
 ## Questions only you can answer
 1. Paying off the land takes about 1,400 game days, roughly 25 hours of play. Keep it as the long goal, or change the price or the 20% share?
-2. Kamar 2 comes after about 18 to 22 minutes with Lewati. Your target was 30. Is it too fast?
+2. Kamar 2 comes after about 18 to 25 minutes with Lewati. Your target was 30. Is it too fast?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
 4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two? In a test with two rooms, she cost a fast player about 7% of the income, saved about 7 seconds in each game day and brought no extra guests. Should she become worth more as the hotel grows, with more rooms or more tasks?
 
