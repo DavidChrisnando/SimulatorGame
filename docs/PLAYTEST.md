@@ -17,9 +17,10 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 5. After check-out, clean the room. Try **Seprai Rapi**, the small bed-making game.
 6. Open the phone and look at "Mau beli apa dulu?".
 
-The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. Kamar 2 was finished after about 19 minutes when it was one payment. Now it comes in three steps. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or passes time, so don't judge the pace in that game.
+The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. In the last timed game, the terrace came at about 10, and Kamar 2 was finished in three steps between 12 and 18. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or passes time, so don't judge the pace in that game.
 
 ## Watch for
+- **Day 2 to day 7:** this is the longest wait between purchases, almost 5 minutes. Towels, ratings and level 2 fall in it. Did it drag?
 - **First five minutes:** did you ever not know where to go? Were the arrow and hints helpful, or too much?
 - **Boring moments:** note the game day at the top left whenever you only press Lewati.
 - **First purchase:** breakfast or mattress? In the simulation, the order changes your income by only about 1% on two of the three streets. Did it feel like a real choice?
@@ -29,7 +30,7 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 
 ## Questions only you can answer
 1. Paying off the land takes about 1,400 game days, roughly 25 hours of play. Keep it as the long goal, or change the price or the 20% share?
-2. Kamar 2 comes after about 19 minutes with Lewati. Your target was 30. Is it too fast?
+2. Kamar 2 comes after about 18 minutes with Lewati. Your target was 30. Is it too fast?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
 
 ## If something goes wrong

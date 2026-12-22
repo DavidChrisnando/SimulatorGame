@@ -174,7 +174,16 @@ Simulated, 90 games: doing it every day adds about Rp16.000 of tips in 30 days, 
 
 After 30 days about Rp750.000 of the Rp45.000.000 debt is paid, so at this size of hotel the land takes years of game time. Bigger rooms pay it off faster.
 
-**Measured in Unity,** always using Lewati: breakfast after 2.5 minutes, mattress after 7.3 and Kamar 2 after 19, at about 62 seconds per game day. So Kamar 2 stays at Rp1.000.000.
+**Measured in Unity,** always using Lewati: about 62 seconds per game day. So Kamar 2 stays at Rp1.000.000. The latest game ran on 277db38, in the street with busy mornings, without test money:
+
+| Bought | Minutes since Play | Game day |
+|---|---|---|
+| Breakfast display | 2.6 | 2 |
+| Mattress | 7.3 | 7 |
+| Terrace | 10.3 | 10 |
+| Kamar 2: foundation, walls, finished | 12.5, 14.5, 17.7 | 12, 14, 17 |
+
+It ended with a rating of 4,4, 2 jasmine pots and 37 missed guests, 2 to 6 a day before Kamar 2. This is one game on one street, without the toilet and the rating rules. The other two streets haven't been timed.
 
 ## Version 0.2: more to decide before Kamar 2
 Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or decide. Claude's proposals:

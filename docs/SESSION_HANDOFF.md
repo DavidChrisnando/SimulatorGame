@@ -15,7 +15,7 @@ David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Me
 - **ccdaf9d is tested in Unity:** safer saving, sheets and soap with two suppliers, jasmine pots for land progress. All automatic tests and the play-through pass.
 - **5e4ba7c is tested in Unity:** Seprai Rapi, an optional mini-game at the door of a dirty room, and "Ketuk lagi" before a button spends money. All 89 automatic tests and the hand checks pass. The scene is 1653d7f.
 - **846dab6 is tested in Unity:** business levels 1 to 3, lighter saving and phone history, a milder evening light, and an empty breakfast table after 09.00. All 92 automatic tests and the hand checks pass. The scene is ba82d00.
-- **Measured pace on ccdaf9d,** always using Lewati: breakfast 2.5 minutes, mattress 7.3, Kamar 2 at 19 (day 17). About 62 seconds per game day. Days 8 to 15 had too little to decide.
+- **Measured pace on 277db38,** always using Lewati, one game: breakfast 2.6 minutes, mattress 7.3, terrace 10.3, Kamar 2 finished at 17.7 (day 17). Details in ECONOMY.md.
 - **bfee30b is tested in Unity:** the finished sheet covers the whole bed, a terrace canopy, celebrations, three kinds of streets, Kamar 2 in three paid steps, an arrow and hints for a new player, sign lamps that glow at night. All 100 automatic tests and the hand checks pass, except that the Lewati hint showed without its button. The scene is 8bfb4a5.
 - **277db38 is the stable version to return to.** All 102 automatic tests pass in Unity. The Lewati hint shows only with its button, during the first guest's stay.
 - d502d25, not run in Unity yet: the shared toilet, which runs out of paper or gets dirty, and a rating that changes income (ECONOMY.md).
