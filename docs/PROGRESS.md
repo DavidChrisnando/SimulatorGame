@@ -2,7 +2,7 @@
 
 Lists only what has been completed and verified. For what comes next, see TASKS.md.
 
-**Current stage:** version 0.1 is built and waits for David's playtest. Version 0.2 is being built
+**Current stage:** version 0.1 and the first part of 0.2 are built and wait for David's playtest. The stable version is f51713f
 
 ## Completed
 Reported by David on 22 December 2026:
@@ -40,4 +40,5 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | Cleaning with one tap as a job that takes time, skills (Keahlian) on the phone, and work shared between the owner and Sari | 6c326ad |
 | Sari walks to a room before she cleans it | 540d344, scene 5df5c43 |
 | A fan to buy, guests who ask for one, a fan that breaks, repairing it or calling a technician | 5bc57fc, scene 5df5c43, final texts at c0cce9a |
+| Cooking breakfast before 09.00 with the Memasak skill. Not seen by hand: Lewati running through the 09.00 sale | f51713f |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |

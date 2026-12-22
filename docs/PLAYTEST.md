@@ -9,15 +9,15 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** c0cce9a is the stable one. All 193 automatic tests passed there in Unity. 8e0c3de is the last version from before your new brief.
+**Version:** f51713f is the stable one. All 198 automatic tests passed there in Unity. Later commits only change documents. 8e0c3de is the last version from before your new brief.
 
 ## The three-minute route
-1. Follow the arrow to Pak RT and buy the plot.
-2. Follow it to Kamar 1 and build. The button asks "Ketuk lagi" before it spends money.
-3. Open the business at the gate. Press **Lewati >>** to make the time run fast.
-4. Serve the first guest at the table, answer them and take the payment.
-5. After check-out, clean the room. Try **Seprai Rapi**, the small bed-making game.
-6. Open the phone and look at "Mau beli apa dulu?".
+1. Follow the arrow to Pak RT, press **Bicara**, choose an answer, then **Lihat penawaran** and **Bayar Uang Muka**.
+2. Follow it to Kamar 1 and press **Bangun**. The button asks "Ketuk lagi" before it spends money. The room is ready after about 4 seconds.
+3. Press **Buka Usaha** at the sign by the gate. Then press **Lewati >>** to make the time run fast.
+4. When a guest waits at the table, press **Layani**, answer them, choose Kamar 1 and press **Tagih**. Press Lewati again until they check out.
+5. At the door of Kamar 1, press **Bersihkan** once and stay near it for 8 seconds. Next time, try **Seprai Rapi** there, the small bed-making game that finishes the room at once.
+6. Open the phone (HP). **Mau beli apa dulu?** compares the first purchases, and **Keahlian** shows what cleaning taught you.
 
 The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. In three timed games on earlier versions, the terrace came at about 10 to 13, and Kamar 2 was finished after about 18, 22 and 25. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
 
@@ -28,6 +28,7 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 - **First purchase:** breakfast or mattress? In the simulation, the order changes your income by only about 1% on two of the three streets. Did it feel like a real choice?
 - **Cleaning:** one tap starts it, and it takes 8 seconds at first. Is that a rest or a delay? Try opening the phone meanwhile, and look at **Keahlian** there. To try another time, select `Assets/_Game/Data/EconomyConfig` in Unity before pressing Play, open **Skills (Keahlian) > Jobs > Element 0 > Seconds** and change Element 0, the time at level 1. It counts for old games too. Before, cleaning was 3 seconds of holding.
 - **The fan:** it is offered at a room's door after the better mattress. Before that nobody asks for one. Is "Maaf, belum ada" or a discount a real choice? And when a fan breaks, is it fun to choose between 20 seconds of your own time and Rp25.000? To see it sooner, use **Hotel Juragan > Test** for money, then buy the mattress and the fan. A fan breaks 4 to 9 days after that.
+- **Cooking breakfast:** once you own the breakfast display, press **Masak** there before 09.00. It takes 8 seconds and is optional. In the check, 3 portions earned Rp27.000 instead of Rp18.000. Is that worth the walk each morning?
 - **The street:** a new game gets one of three. Did Pak RT's hint about it change what you did?
 - **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
 - **The yellow arrow at the edge of the screen:** it points to a waiting guest, or to your first goals, when they are out of view. Does it help, or is it in the way?
@@ -41,7 +42,6 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 2. Kamar 2 comes after about 18 to 25 minutes with Lewati. Your target was 30. Is it too fast?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
 4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two? In a test with two rooms, she cost a fast player about 7% of the income, saved about 7 seconds in each game day and brought no extra guests. Should she become worth more as the hotel grows, with more rooms or more tasks?
-
 5. Cleaning takes 8 seconds at level 1, the number in your brief. That is most noticeable in the first minutes. Keep it, or start with 6 seconds, or make only the very first cleaning shorter, such as 4?
 
 ## If something goes wrong

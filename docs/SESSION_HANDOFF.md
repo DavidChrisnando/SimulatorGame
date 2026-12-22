@@ -2,16 +2,15 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 23 December 2026, 1:25 AM Melbourne, by Claude
+**Updated:** 23 December 2026, 2:00 AM Melbourne, by Claude
 
 ## Autonomous session
 David is away. Start 4:30 PM on 22 December, deadline 3:00 AM on 23 December, Melbourne time (David moved it from 1:30 AM). Don't restart the count. No new work after 2:15 AM. No merges, purchases, Unity installation changes or publishing.
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
-- **c0cce9a is the stable version to return to.** In Unity on David's Mac all 193 automatic tests pass, and so do the hand checks. It adds the first two parts of David's new brief to 8e0c3de: cleaning with one tap, skills (Keahlian), a fan with guests who ask for it, a fault and a technician. 8e0c3de is the version from before the brief. BRIEF_AUDIT.md explains the choices.
-- **After c0cce9a, not run in Unity yet:** the owner can cook breakfast (commit a181c5e, one commit, so it can be taken out with one revert).
-- **Not seen by hand in c0cce9a:** level 2 being reached on its own, and the action button changing from touch back to keys.
+- **f51713f is the stable version to return to.** In Unity on David's Mac all 198 automatic tests pass, and so do the hand checks. Later commits only change documents. It has these parts of David's new brief: cleaning with one tap, skills (Keahlian), a fan with guests who ask for it, a fault and a technician, and cooking breakfast. 8e0c3de is the version from before the brief.
+- **Not seen by hand:** level 2 being reached on its own, the action button changing from touch back to keys, Lewati running through the 09.00 breakfast sale (it stopped at 08.10, probably for a visitor, not checked), and Pesanan Sarapan in f51713f.
 - **Known and harmless:** after loading while Sari walks, she already stands at the door while the text says she is coming.
 - **Not seen in 8e0c3de:** whether guests come back as often as the 35% setting says (7 of 16 in normal play, too few to tell), the touch hint at 20:9, Pak RT's hints for the other two streets in their newest form, and how the OK sign's jump at the gate feels in motion.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
@@ -31,5 +30,7 @@ A real phone, an Android build, performance.
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. David playtests (T-17). PLAYTEST.md has the route, what to watch for and the open questions.
-2. The feedback decides what comes next. T-24 is a small idea that waits for it, and T-28 has the next parts of the brief.
+1. **David playtests (T-17).** PLAYTEST.md has the route, what to watch for and the open questions.
+2. **Then one step: "Otomatis" and "Prioritaskan" for Sari.** It is the next part in the brief's order that needs no new kind of equipment. Change this if the playtest shows something more urgent.
+
+What remains of the brief after that is listed in BRIEF_AUDIT.md.
