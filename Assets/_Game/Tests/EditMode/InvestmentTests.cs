@@ -205,6 +205,54 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(day.MoneyChange, game.Wallet.Transactions.Where(item => GameClock.DayOf(item.minute) == 2).Sum(item => item.amount));
         }
 
+        [TestCase(-1)]
+        [TestCase(0)]
+        [TestCase(1)]
+        public void ReloadingAroundTheSaleSellsExactlyOnce(int minutesFromSale)
+        {
+            HotelGame game = OpenHotel(3);
+            PlayUntilDay(game, 2);
+            game.BuyBreakfastDisplay();
+            while (game.Clock.MinuteOfDay < 9 * 60 + minutesFromSale) PlayMinute(game);
+            game = new HotelGame(values, new Random(1).NextDouble, game.ToSave());
+            while (game.Clock.MinuteOfDay < 12 * 60) PlayMinute(game);
+            Assert.AreEqual(1, game.Wallet.Transactions.Count(item => item.kind == TransactionKind.BreakfastSales));
+            Assert.AreEqual(1, game.Wallet.Transactions.Count(item => item.kind == TransactionKind.BreakfastFood));
+            Assert.AreEqual(1, game.Mornings.Count);
+        }
+
+        [Test]
+        public void BreakfastWorksWithoutAnyMoneyLeft()
+        {
+            var save = new SaveData { ownsPlot = true, landDebt = 1000, isOpen = true, hadPayingGuest = true, hasBreakfastDisplay = true };
+            save.rooms.Add(new RoomSave { state = RoomState.Dirty });
+            var game = new HotelGame(values, new Random(1).NextDouble, save);
+            Assert.AreEqual(0, game.Wallet.Balance);
+            Assert.IsFalse(game.BuyMattress(game.Rooms[0]));
+            game.PassTime(120);
+            Assert.AreEqual(game.Mornings.Single().buyers * 6000, game.Wallet.Balance);
+        }
+
+        [Test]
+        public void SavesFromBeforeBreakfastStillLoad()
+        {
+            HotelGame game = OpenHotel(3);
+            PlayUntilDay(game, 4);
+            SaveData old = game.ToSave();
+            old.hasBreakfastDisplay = false;
+            old.demandSeed = 0;
+            old.plannedDay = 0;
+            old.visitors.Clear();
+            old.missed.Clear();
+            old.mornings.Clear();
+            int stays = old.stays.Count;
+            game = new HotelGame(values, new Random(1).NextDouble, old);
+            Assert.IsTrue(game.IsBreakfastForSale);
+            Assert.AreEqual(3, game.CompareInvestments().Count);
+            PlayUntilDay(game, 7);
+            Assert.Greater(game.Stays.Count, stays, "Guests keep coming.");
+        }
+
         [Test]
         public void MissedGuestsSayWhy()
         {
