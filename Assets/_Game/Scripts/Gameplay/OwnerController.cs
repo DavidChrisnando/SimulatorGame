@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,6 +11,7 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private WalkAndCameraConfig config;
         [SerializeField] private FollowCamera followCamera;
 
+        private readonly HashSet<object> blockers = new HashSet<object>();
         private CharacterController body;
         private InputAction moveAction;
         private Vector3 startPosition;
@@ -18,8 +20,15 @@ namespace HotelJuragan.Gameplay
         /// <summary>Set by the on-screen joystick, from -1 to 1 on each axis.</summary>
         public Vector2 TouchMove { get; set; }
 
-        /// <summary>Turned off while a conversation or menu is open.</summary>
-        public bool ControlsEnabled { get; set; } = true;
+        /// <summary>False while a conversation, the phone or a menu is open. The game clock also stands still then.</summary>
+        public bool ControlsEnabled => blockers.Count == 0;
+
+        /// <summary>Each screen blocks and releases the controls for itself, so closing one never releases another's.</summary>
+        public void SetBlocked(object screen, bool blocked)
+        {
+            if (blocked) blockers.Add(screen);
+            else blockers.Remove(screen);
+        }
 
         private void Awake()
         {

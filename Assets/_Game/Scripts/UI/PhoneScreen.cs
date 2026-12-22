@@ -1,0 +1,297 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HotelJuragan.Core;
+using HotelJuragan.Gameplay;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace HotelJuragan.UI
+{
+    /// <summary>
+    /// The owner's phone (HP): today's numbers, the history of all money with receipts, and the reviews.
+    /// It only shows things, so nothing here can change the money. The clock stands still while it is open.
+    /// </summary>
+    public sealed class PhoneScreen : MonoBehaviour
+    {
+        private enum Page { Home, History, Reviews, Receipt }
+
+        private sealed class Row
+        {
+            public string Words;
+            public string Value = "";
+            public Action Tapped; // Null for a row that opens nothing.
+        }
+
+        private const float ReceiptOfferSeconds = 6f;
+
+        [SerializeField] private HotelDirector director;
+        [SerializeField] private OwnerController owner;
+        [SerializeField] private GameObject panel;
+        [Tooltip("The HP button on the main screen. Just after a payment it offers the receipt.")]
+        [SerializeField] private Button phoneButton;
+
+        [Header("Inside the phone")]
+        [SerializeField] private Text title;
+        [SerializeField] private Text clockText;
+        [SerializeField] private Button closeButton;
+        [SerializeField] private Button[] rowButtons;
+        [SerializeField] private Text[] rowValues;
+        [SerializeField] private Text receiptWords;
+        [SerializeField] private Text receiptValues;
+        [SerializeField] private Button backButton;
+        [SerializeField] private Button newerButton;
+        [SerializeField] private Button olderButton;
+
+        private readonly List<Row> rows = new List<Row>();
+        private HotelGame game;
+        private GameTexts texts;
+        private InputAction phoneKey;
+        private InputAction backKey;
+        private Page page;
+        private Page pageBeforeReceipt;
+        private int firstRow;
+        private float offerReceiptUntil;
+
+        public bool IsOpen => panel.activeSelf;
+
+        private void Awake()
+        {
+            phoneKey = new InputAction("Phone", InputActionType.Button, "<Keyboard>/h");
+            backKey = new InputAction("Back", InputActionType.Button, "<Keyboard>/escape"); // Also Android's back button.
+            panel.SetActive(false);
+        }
+
+        private void OnEnable()
+        {
+            phoneKey.Enable();
+            backKey.Enable();
+        }
+
+        private void OnDisable()
+        {
+            phoneKey.Disable();
+            backKey.Disable();
+        }
+
+        private void Start()
+        {
+            game = director.Game;
+            texts = director.Texts;
+            game.GuestPaid += OfferReceipt;
+
+            phoneButton.onClick.AddListener(PressPhoneButton);
+            closeButton.onClick.AddListener(Close);
+            backButton.onClick.AddListener(Back);
+            newerButton.onClick.AddListener(() => Turn(-rowButtons.Length));
+            olderButton.onClick.AddListener(() => Turn(rowButtons.Length));
+            for (int i = 0; i < rowButtons.Length; i++)
+            {
+                int index = i; // Each button needs its own copy of the number.
+                rowButtons[i].onClick.AddListener(() => Tap(index));
+                Text words = WordsOn(rowButtons[i]);
+                words.alignment = TextAnchor.MiddleLeft;
+                words.resizeTextForBestFit = true; // Long reviews get smaller letters.
+                words.resizeTextMaxSize = words.fontSize;
+            }
+            WordsOn(closeButton).text = texts.Get("phone.close");
+            WordsOn(backButton).text = texts.Get("phone.back");
+            WordsOn(newerButton).text = texts.Get("phone.newer");
+            WordsOn(olderButton).text = texts.Get("phone.older");
+        }
+
+        private void OnDestroy()
+        {
+            if (game != null) game.GuestPaid -= OfferReceipt;
+            phoneKey.Dispose();
+            backKey.Dispose();
+        }
+
+        private static Text WordsOn(Button button) => button.GetComponentInChildren<Text>(true);
+
+        private void Update()
+        {
+            bool offersReceipt = Time.time < offerReceiptUntil;
+            phoneButton.gameObject.SetActive(owner.ControlsEnabled && game.IsOpen);
+            WordsOn(phoneButton).text = texts.Get(offersReceipt ? "phone.see_receipt" : "phone.button");
+
+            if (IsOpen && backKey.WasPressedThisFrame()) Back();
+            else if (IsOpen && phoneKey.WasPressedThisFrame()) Close();
+            else if (phoneButton.gameObject.activeSelf && phoneKey.WasPressedThisFrame()) PressPhoneButton();
+        }
+
+        private void OfferReceipt(long amount, long instalment) => offerReceiptUntil = Time.time + ReceiptOfferSeconds;
+
+        private void PressPhoneButton()
+        {
+            Open();
+            if (Time.time < offerReceiptUntil) ShowReceipt(game.Stays[game.Stays.Count - 1]);
+            offerReceiptUntil = 0f;
+        }
+
+        public void Open()
+        {
+            panel.SetActive(true);
+            owner.SetBlocked(this, true);
+            clockText.text = texts.DayAndTime(game.Clock.Minute);
+            ShowHome();
+        }
+
+        public void Close()
+        {
+            panel.SetActive(false);
+            owner.SetBlocked(this, false);
+        }
+
+        /// <summary>Goes back one page. From the first page it closes the phone.</summary>
+        public void Back()
+        {
+            if (page == Page.Home) Close();
+            else if (page != Page.Receipt) ShowHome();
+            else if (pageBeforeReceipt == Page.Reviews) ShowRows(Page.Reviews, firstRow);
+            else if (pageBeforeReceipt == Page.History) ShowRows(Page.History, firstRow);
+            else ShowHome();
+        }
+
+        /// <summary>Taps one of the rows, counted from 0 at the top.</summary>
+        public void Tap(int index)
+        {
+            int position = firstRow + index;
+            if (IsOpen && page != Page.Receipt && position < rows.Count) rows[position].Tapped?.Invoke();
+        }
+
+        private void Turn(int by) => ShowRows(page, firstRow + by);
+
+        private void ShowHome() => ShowRows(Page.Home, 0);
+
+        private void ShowRows(Page newPage, int first)
+        {
+            page = newPage;
+            firstRow = first;
+            rows.Clear();
+            if (page == Page.History) AddHistory();
+            else if (page == Page.Reviews) AddReviews();
+            else AddHome();
+
+            title.text = texts.Get(page == Page.History ? "phone.history" : page == Page.Reviews ? "phone.reviews" : "phone.title");
+            receiptWords.text = rows.Count == 0 ? texts.Get("phone.empty") : "";
+            receiptValues.text = "";
+            for (int i = 0; i < rowButtons.Length; i++)
+            {
+                int position = firstRow + i;
+                rowButtons[i].gameObject.SetActive(position < rows.Count);
+                if (position >= rows.Count) continue;
+                WordsOn(rowButtons[i]).text = rows[position].Words;
+                rowValues[i].text = rows[position].Value;
+                rowButtons[i].interactable = rows[position].Tapped != null;
+            }
+            newerButton.gameObject.SetActive(firstRow > 0);
+            olderButton.gameObject.SetActive(firstRow + rowButtons.Length < rows.Count);
+        }
+
+        private void AddHome()
+        {
+            DaySummary today = game.SummaryOf(game.Clock.Day);
+            rows.Add(new Row { Words = texts.Get("phone.today", today.GuestsPaid), Value = Signed(today.MoneyChange) });
+            rows.Add(new Row
+            {
+                Words = texts.Get("phone.history_row"),
+                Tapped = () => ShowRows(Page.History, 0)
+            });
+            rows.Add(new Row
+            {
+                Words = texts.Get("phone.reviews_row", game.ReviewCount),
+                Value = game.ReviewCount == 0 ? texts.Get("rating.new") : texts.Get("rating", GameTexts.OneDecimal(game.Rating)),
+                Tapped = () => ShowRows(Page.Reviews, 0)
+            });
+        }
+
+        private void AddHistory()
+        {
+            foreach (Transaction item in game.Wallet.Transactions.Reverse())
+            {
+                Stay stay = StayOf(item.stayNumber);
+                string what = texts.Get(NameOf(item.kind), item.roomNumber);
+                rows.Add(new Row
+                {
+                    Words = (stay == null ? what : what + ", " + texts.GuestName(stay.guestNumber)) + "\n" + texts.DayAndTime(item.minute),
+                    Value = Signed(item.amount),
+                    Tapped = stay == null ? (Action)null : () => ShowReceipt(stay)
+                });
+            }
+        }
+
+        private static string NameOf(TransactionKind kind)
+        {
+            switch (kind)
+            {
+                case TransactionKind.OpeningBalance: return "history.opening";
+                case TransactionKind.DownPayment: return "history.down_payment";
+                case TransactionKind.Instalment: return "history.instalment";
+                case TransactionKind.BuildRoom: return "history.build";
+                case TransactionKind.Mattress: return "history.mattress";
+                case TransactionKind.RoomPayment: return "history.room";
+                case TransactionKind.Tip: return "history.tip";
+                default: return "history.other";
+            }
+        }
+
+        private void AddReviews()
+        {
+            foreach (Stay stay in game.Stays.Where(stay => stay.stars > 0).Reverse())
+            {
+                rows.Add(new Row
+                {
+                    Words = texts.Get("review.from", texts.GuestName(stay.guestNumber), stay.roomNumber) + "\n" + ReviewWords(stay),
+                    Value = texts.Get("rating", stay.stars),
+                    Tapped = () => ShowReceipt(stay)
+                });
+            }
+        }
+
+        private string ReviewWords(Stay stay)
+        {
+            string praise = texts.Get("review.praise." + (int)stay.praise);
+            return stay.complaint == Complaint.None
+                ? texts.Get("review.good", praise)
+                : texts.Get("review.mixed", praise, texts.Get("review.complaint." + (int)stay.complaint));
+        }
+
+        private void ShowReceipt(Stay stay)
+        {
+            pageBeforeReceipt = page;
+            page = Page.Receipt;
+            title.text = texts.Get("receipt.title", stay.ReceiptNumber);
+            foreach (Button button in rowButtons) button.gameObject.SetActive(false);
+            newerButton.gameObject.SetActive(false);
+            olderButton.gameObject.SetActive(false);
+
+            var words = new List<string>();
+            var amounts = new List<string>();
+            void Line(string id, string value)
+            {
+                words.Add(texts.Get(id));
+                amounts.Add(value);
+            }
+
+            Line("receipt.guest", texts.GuestName(stay.guestNumber));
+            Line("receipt.room", stay.roomNumber.ToString());
+            Line("receipt.in", texts.DayAndTime(stay.arrivedAt));
+            Line("receipt.out", stay.HasLeft ? texts.DayAndTime(stay.leftAt) : texts.Get("receipt.still_here"));
+            Line("receipt.night", Rupiah.Format(stay.roomPrice));
+            if (stay.priceChange < 0) Line("receipt.discount", Rupiah.Format(stay.priceChange));
+            if (stay.priceChange > 0) Line("receipt.extra", Rupiah.Format(stay.priceChange));
+            Line("receipt.total", Rupiah.Format(stay.Total));
+            if (stay.tip > 0) Line("receipt.tip", Rupiah.Format(stay.tip));
+            Line("receipt.due", Rupiah.Format(0));
+            Line("receipt.paid", texts.DayAndTime(stay.paidAt));
+            receiptWords.text = string.Join("\n", words);
+            receiptValues.text = string.Join("\n", amounts);
+        }
+
+        private Stay StayOf(int number) => number == 0 ? null : game.Stays.FirstOrDefault(stay => stay.number == number);
+
+        private static string Signed(long amount) => (amount > 0 ? "+" : "") + Rupiah.Format(amount);
+    }
+}

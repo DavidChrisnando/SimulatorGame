@@ -13,6 +13,7 @@ namespace HotelJuragan.UI
     {
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerInteractor interactor;
+        [SerializeField] private OwnerController owner;
         [SerializeField] private FollowCamera followCamera;
         [SerializeField] private ChoicePanel choicePanel;
 
@@ -131,18 +132,18 @@ namespace HotelJuragan.UI
         {
             // The Device version of Application also answers for the phone in Unity's Device Simulator.
             bool usesTouch = alwaysShowTouchControls || UnityEngine.Device.Application.isMobilePlatform;
-            touchControls.SetActive(usesTouch && !choicePanel.IsOpen);
+            touchControls.SetActive(usesTouch && owner.ControlsEnabled);
             northButton.gameObject.SetActive(followCamera.Turn != 0f);
             ShowClock();
             holdRing.fillAmount = interactor.HoldProgress;
             if (speechText.text != "" && Time.time > hideSpeechAt) speechText.text = "";
             speechText.enabled = !choicePanel.IsOpen; // They use the same part of the screen.
-            ShowSpot(choicePanel.IsOpen ? null : interactor.Current, usesTouch);
+            ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);
         }
 
         private void ShowClock()
         {
-            skipButton.gameObject.SetActive(game.CanSkip && !game.IsSkipping && !choicePanel.IsOpen);
+            skipButton.gameObject.SetActive(game.CanSkip && !game.IsSkipping && owner.ControlsEnabled);
             if (shownMinute == game.Clock.Minute) return;
             shownMinute = game.Clock.Minute;
             clockText.text = director.Texts.DayAndTime(shownMinute);

@@ -13,6 +13,8 @@ namespace HotelJuragan.EditorTools
         private static readonly Color Light = new Color(1f, 1f, 1f, 0.35f);
         private static readonly Color DarkPanel = new Color(0f, 0f, 0f, 0.8f);
         private static readonly Color Grey = new Color(0.35f, 0.38f, 0.4f);
+        private static readonly Color PhoneBack = new Color(0.12f, 0.16f, 0.19f, 0.97f);
+        private static readonly Color PhoneRow = new Color(0.22f, 0.28f, 0.32f);
         private static readonly Color Green = new Color(0.2f, 0.6f, 0.3f);
 
         private static readonly Vector2 Centre = new Vector2(0.5f, 0.5f);
@@ -64,6 +66,8 @@ namespace HotelJuragan.EditorTools
 
             Button pause = MakeButton(b, "Pause button", Of(safe), TopRight, new Vector2(-40f, -30f), new Vector2(90f, 80f), Dark);
 
+            BuildPhone(b, SceneBuilder.Need<PhoneScreen>(canvas), Of(safe), director, owner);
+
             // Created last, so it covers everything else.
             GameObject title = Stretch(b, "Title screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
             Text titleName = Label(b, "Title name", Of(title), Centre, new Vector2(0f, 260f), new Vector2(1500f, 160f), 110, TextAnchor.MiddleCenter);
@@ -100,7 +104,6 @@ namespace HotelJuragan.EditorTools
             var titleScreen = SceneBuilder.Need<TitleScreen>(canvas);
             b.Connect(titleScreen, "director", director);
             b.Connect(titleScreen, "owner", owner);
-            b.Connect(titleScreen, "choicePanel", choicePanel);
             b.Connect(titleScreen, "overlay", title);
             b.Connect(titleScreen, "title", titleName);
             b.Connect(titleScreen, "message", titleMessage);
@@ -119,6 +122,7 @@ namespace HotelJuragan.EditorTools
             var gameScreen = SceneBuilder.Need<GameScreen>(canvas);
             b.Connect(gameScreen, "director", director);
             b.Connect(gameScreen, "interactor", owner != null ? owner.GetComponent<OwnerInteractor>() : null);
+            b.Connect(gameScreen, "owner", owner);
             b.Connect(gameScreen, "followCamera", followCamera);
             b.Connect(gameScreen, "choicePanel", choicePanel);
             b.Connect(gameScreen, "moneyText", money);
@@ -136,6 +140,57 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "infoBody", infoBody);
             b.Connect(gameScreen, "northButton", north);
             b.Connect(gameScreen, "touchControls", touch);
+        }
+
+        /// <summary>The owner's phone: a panel on the right with a title, five rows that also hold the receipt, and buttons below.</summary>
+        private static void BuildPhone(SceneBuilder b, PhoneScreen phone, Transform safe, HotelDirector director, OwnerController owner)
+        {
+            const int rowCount = 5;
+            Button open = MakeButton(b, "Phone button", safe, BottomRight, new Vector2(-420f, 90f), new Vector2(150f, 150f), Dark);
+            GameObject panel = Rect(b, "Phone", safe, new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(880f, 900f), () => CreateImage(PhoneBack));
+            Transform inside = Of(panel);
+            Text title = Label(b, "Phone title", inside, TopLeft, new Vector2(30f, -20f), new Vector2(660f, 60f), 44, TextAnchor.MiddleLeft);
+            Text clock = Label(b, "Phone clock", inside, TopLeft, new Vector2(30f, -78f), new Vector2(660f, 42f), 32, TextAnchor.MiddleLeft);
+            Button close = MakeButton(b, "Phone close", inside, TopRight, new Vector2(-20f, -20f), new Vector2(150f, 100f), Grey);
+
+            var rows = new Object[rowCount];
+            var values = new Object[rowCount];
+            for (int i = 0; i < rowCount; i++)
+            {
+                string id = "Phone row " + (i + 1);
+                rows[i] = PhoneRowButton(b, id, inside, new Vector2(0f, -135f - 122f * i));
+                values[i] = Label(b, id + " value", Of(((Button)rows[i])?.gameObject), new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(260f, 100f), 36, TextAnchor.MiddleRight);
+            }
+            Text words = Label(b, "Phone receipt words", inside, TopLeft, new Vector2(40f, -150f), new Vector2(380f, 600f), 36, TextAnchor.UpperLeft);
+            Text amounts = Label(b, "Phone receipt values", inside, TopRight, new Vector2(-40f, -150f), new Vector2(520f, 600f), 36, TextAnchor.UpperRight);
+
+            Button back = MakeButton(b, "Phone back", inside, BottomLeft, new Vector2(20f, 20f), new Vector2(270f, 110f), Grey);
+            Button newer = MakeButton(b, "Phone newer", inside, Bottom, new Vector2(20f, 20f), new Vector2(260f, 110f), Grey);
+            Button older = MakeButton(b, "Phone older", inside, BottomRight, new Vector2(-20f, 20f), new Vector2(260f, 110f), Grey);
+
+            b.Connect(phone, "director", director);
+            b.Connect(phone, "owner", owner);
+            b.Connect(phone, "panel", panel);
+            b.Connect(phone, "phoneButton", open);
+            b.Connect(phone, "title", title);
+            b.Connect(phone, "clockText", clock);
+            b.Connect(phone, "closeButton", close);
+            b.Connect(phone, "rowButtons", rows);
+            b.Connect(phone, "rowValues", values);
+            b.Connect(phone, "receiptWords", words);
+            b.Connect(phone, "receiptValues", amounts);
+            b.Connect(phone, "backButton", back);
+            b.Connect(phone, "newerButton", newer);
+            b.Connect(phone, "olderButton", older);
+        }
+
+        /// <summary>A wide button with its words on the left, so an amount fits on the right.</summary>
+        private static Button PhoneRowButton(SceneBuilder b, string id, Transform parent, Vector2 position)
+        {
+            GameObject made = Rect(b, id, parent, Top, position, new Vector2(840f, 112f), () => CreateImage(PhoneRow));
+            Rect(b, id + " words", Of(made), new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(560f, 104f),
+                () => CreateShadowedText(TextAnchor.MiddleLeft), item => StyleText(item, "", 34, Color.white));
+            return SceneBuilder.Need<Button>(made);
         }
 
         /// <summary>The coloured sign above a door. RoomMarker chooses its colour and words.</summary>

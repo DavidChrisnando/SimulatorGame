@@ -9,7 +9,6 @@ namespace HotelJuragan.UI
     {
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerController owner;
-        [SerializeField] private ChoicePanel choicePanel;
         [SerializeField] private GameObject overlay;
         [SerializeField] private Text title;
         [SerializeField] private Text message;
@@ -42,7 +41,7 @@ namespace HotelJuragan.UI
         public void Open()
         {
             overlay.SetActive(true);
-            owner.ControlsEnabled = false;
+            owner.SetBlocked(this, true);
             Time.timeScale = 0f;
             AskToReplace(false);
         }
@@ -50,7 +49,7 @@ namespace HotelJuragan.UI
         private void Close()
         {
             overlay.SetActive(false);
-            owner.ControlsEnabled = !choicePanel.IsOpen;
+            owner.SetBlocked(this, false);
             Time.timeScale = 1f;
         }
 

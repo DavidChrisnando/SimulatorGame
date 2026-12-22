@@ -173,6 +173,24 @@ namespace HotelJuragan.Tests
                 game.CleanRoom(game.Rooms[0]);
             }
 
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            long balance = game.Wallet.Balance;
+            long minute = game.Clock.Minute;
+            phone.Tap(1); // The history.
+            for (int i = 0; i < 5; i++)
+            {
+                phone.Tap(i); // Opens a receipt, if this row has one.
+                phone.Back();
+                if (!phone.IsOpen) phone.Open();
+                phone.Tap(1);
+            }
+            yield return new WaitForSeconds(1f);
+            Assert.AreEqual(minute, game.Clock.Minute, "The clock stands still while the phone is open.");
+            Assert.AreEqual(balance, game.Wallet.Balance);
+            phone.Close();
+            Assert.IsTrue(owner.ControlsEnabled);
+
             Assert.AreEqual(2, game.Clock.Day);
             Assert.AreEqual(2, game.ReviewCount);
             Assert.AreEqual(2, game.Stays[1].number);
