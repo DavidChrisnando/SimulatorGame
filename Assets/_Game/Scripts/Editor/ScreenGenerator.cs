@@ -265,7 +265,7 @@ namespace HotelJuragan.EditorTools
             for (int i = 0; i < 4; i++)
             {
                 string id = "Order piece " + (i + 1);
-                GameObject piece = Rect(b, id, inside, Centre, new Vector2(-427f + 285f * i, -190f), new Vector2(250f, ButtonHeight), () => CreateImage(Green));
+                GameObject piece = Rect(b, id, inside, Centre, new Vector2(-427f + 285f * i, -190f), new Vector2(230f, ButtonHeight), () => CreateImage(Green));
                 Stretch(b, id + " words", Of(piece), () => CreateShadowedText(TextAnchor.MiddleCenter), item => StyleText(item, "", WordSize, Color.white));
                 var handle = SceneBuilder.Need<MatchPiece>(piece);
                 b.Connect(handle, "screen", screen);
@@ -313,11 +313,12 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>The coloured sign above a door. The marker chooses its colour and words.</summary>
-        public static T DoorSign<T>(SceneBuilder b, HotelDirector director, Transform building, string id, Vector3 position) where T : DoorMarker
+        public static T DoorSign<T>(SceneBuilder b, HotelDirector director, Transform building, string id, Vector3 position, float height = 0.75f) where T : DoorMarker
         {
             // The holder keeps the position, because Unity controls the values of a canvas itself.
             Transform holder = b.Group(id, building, position);
-            GameObject canvas = b.Ensure(id + " canvas", holder, () => CreateWorldCanvas(new Vector2(1.3f, 0.75f)), item => { });
+            GameObject canvas = b.Ensure(id + " canvas", holder, () => CreateWorldCanvas(new Vector2(1.3f, height)),
+                item => ((RectTransform)item.transform).sizeDelta = new Vector2(1.3f, height) * 100f);
             GameObject back = Stretch(b, id + " colour", Of(canvas), () => CreateImage(Color.white, false));
             GameObject words = Stretch(b, id + " words", Of(back), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "", 60, Color.white));
 

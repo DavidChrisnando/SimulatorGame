@@ -2,7 +2,7 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 22 December 2026, 7:29 PM Melbourne, by Claude
+**Updated:** 22 December 2026, 7:49 PM Melbourne, by Claude
 
 ## Autonomous session
 David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Melbourne time. Don't restart the count. At the deadline, stop new work and write one report. No merges, purchases, Unity changes or publishing.
@@ -19,8 +19,8 @@ David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Me
 - **bfee30b is tested in Unity:** the finished sheet covers the whole bed, a terrace canopy, celebrations, three kinds of streets, Kamar 2 in three paid steps, an arrow and hints for a new player, sign lamps that glow at night. All 100 automatic tests and the hand checks pass, except that the Lewati hint showed without its button. The scene is 8bfb4a5.
 - **277db38 is the stable version to return to.** All 102 automatic tests pass in Unity. The Lewati hint shows only with its button, during the first guest's stay.
 - **d502d25 is tested in Unity:** the shared toilet, which runs out of paper or gets dirty, and a rating that changes income (ECONOMY.md). All 117 automatic tests and the hand checks pass. The scene is a5ca71b. "Rating naik" on the screen was not seen.
-- Newer commits, not run in Unity yet: agreed prices on the room buttons, a visible TOILET sign, door markers clear of the table and Lewati, larger words and buttons for a phone screen (sizes in ARCHITECTURE.md), and Pesanan Sarapan, a second optional mini-game at the breakfast display.
-- Newest fixes, not run in Unity yet: a guest who pays after midnight stays one night instead of two and asks for no towel at night, nobody waits on the bench at night, and building stops the fast time. 104 rule tests pass outside Unity.
+- **a707f6b passes all 124 automatic tests in Unity,** scene 80c8a75: agreed prices on the room buttons, a visible TOILET sign, words and buttons for a phone screen, and Pesanan Sarapan, a second optional mini-game at the breakfast display. The hand checks found five problems, fixed in the next version.
+- Not run in Unity yet: taps on a tray that already holds something, separate pieces on a tray, and door markers that keep clear of the words on signs. Also: a guest who pays after midnight stays one night instead of two and asks for no towel at night, nobody waits on the bench at night, and building stops the fast time. 104 rule tests pass outside Unity.
 - **Cash or wallet payment is left out on purpose.** With free instant transfers and one number, "Bisa dipakai", it only adds a tap. It becomes a real choice when a wallet has a cost or a benefit, such as a fee, a delay or guests who only pay by QR. The direction document unlocks it at level 3, together with a bank account and deposits.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
 - The partner's colours and dialogue are on pull requests 2 and 3, waiting for the updates in PARTNER_TASKS.md.

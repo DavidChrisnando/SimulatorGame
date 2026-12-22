@@ -57,6 +57,9 @@ namespace HotelJuragan.UI
         protected virtual bool IsCloseEnough(int piece) => Vector2.Distance(pieces[piece].anchoredPosition, TargetOf(piece)) <= CloseEnough;
         protected virtual void AfterMoving() { }
 
+        /// <summary>True if a piece dropped in the wrong place goes back to where it started, so it can't cover a place.</summary>
+        protected virtual bool ReturnsWhenWrong => false;
+
         private void Awake()
         {
             starts = new Vector2[pieces.Length];
@@ -94,6 +97,7 @@ namespace HotelJuragan.UI
             for (int i = 0; i < pieces.Length; i++)
             {
                 inPlace[i] = false;
+                CatchTaps(i, true);
                 MovePiece(i, starts[i]);
             }
             Choose(-1);
@@ -110,10 +114,11 @@ namespace HotelJuragan.UI
             AfterMoving();
         }
 
-        /// <summary>The player let go. Missing the place costs nothing: the piece stays there to try again.</summary>
+        /// <summary>The player let go. Missing the place costs nothing: the player can try again.</summary>
         public void DropPiece(int index)
         {
             if (IsCloseEnough(index)) PutInPlace(index);
+            else if (ReturnsWhenWrong) MovePiece(index, starts[index]);
         }
 
         public void TapPiece(int index)
@@ -145,6 +150,7 @@ namespace HotelJuragan.UI
             if (!IsOpen || inPlace[index]) return;
             MovePiece(index, TargetOf(index));
             inPlace[index] = true;
+            CatchTaps(index, false);
             Choose(-1);
             if (System.Array.IndexOf(inPlace, false) >= 0) return;
 
@@ -153,6 +159,9 @@ namespace HotelJuragan.UI
             quickButton.gameObject.SetActive(false);
             closeAt = Time.time + SecondsToAdmire;
         }
+
+        // A piece in its place lets taps through to the place below it.
+        private void CatchTaps(int index, bool value) => pieces[index].GetComponent<Graphic>().raycastTarget = value;
 
         // The chosen piece is drawn larger, so it doesn't depend on seeing colours.
         private void Choose(int index)

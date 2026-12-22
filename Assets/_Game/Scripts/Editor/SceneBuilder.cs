@@ -70,6 +70,9 @@ namespace HotelJuragan.EditorTools
             return made;
         }
 
+        /// <summary>An object with this ID, or null if it was deleted.</summary>
+        public GameObject Find(string id) => existing.TryGetValue(id, out Generated marker) ? marker.gameObject : null;
+
         private void UpdateExisting(Generated marker, Action<GameObject> place)
         {
             string before = FingerprintOf(marker.gameObject);

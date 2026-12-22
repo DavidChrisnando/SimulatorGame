@@ -1,12 +1,14 @@
 #if UNITY_EDITOR // Opening a scene by its path only works in the Editor.
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using HotelJuragan.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -203,13 +205,16 @@ namespace HotelJuragan.Tests
             var orders = UnityEngine.Object.FindFirstObjectByType<BreakfastOrderScreen>();
             orders.Open();
             Assert.IsTrue(orders.IsOpen);
+            yield return null; // Nothing can be tapped before it has been drawn once.
+            yield return null;
             long balance = game.Wallet.Balance;
             for (int piece = 0; piece < 4; piece++)
             {
                 Assert.AreEqual(0, game.OrdersServed);
                 orders.TapPiece(piece);
                 orders.TapPlace(1 - orders.PlaceFor(piece)); // The wrong tray changes nothing.
-                orders.TapPlace(orders.PlaceFor(piece));
+                // A tap in the middle of a tray reaches it, also when it already holds something.
+                ClickMiddleOf("Order tray " + (orders.PlaceFor(piece) + 1));
             }
             Assert.AreEqual(1, game.OrdersServed);
             Assert.IsFalse(game.CanServeOrders, "Only once a day.");
@@ -217,6 +222,22 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(balance, game.Wallet.Balance, "It earns nothing by itself.");
             yield return WaitFor(() => !orders.IsOpen, 3f, "the trays to close");
             Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        /// <summary>Clicks where a finger would, so anything on top gets the click instead.</summary>
+        private static void ClickMiddleOf(string name)
+        {
+            var place = (RectTransform)GameObject.Find(name).transform;
+            var tap = new PointerEventData(EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(null, place.TransformPoint(place.rect.center))
+            };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(tap, hits);
+            Assert.IsNotEmpty(hits, name);
+            GameObject hit = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+            Assert.AreEqual(place.gameObject, hit, "The tap landed on " + hits[0].gameObject.name);
+            ExecuteEvents.Execute(hit, tap, ExecuteEvents.pointerClickHandler);
         }
 
         [UnityTest]

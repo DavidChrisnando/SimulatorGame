@@ -12,7 +12,7 @@ namespace HotelJuragan.UI
     public sealed class BreakfastOrderScreen : MatchScreen
     {
         // Where the food and the drink stand on a tray, and how far from its middle a piece may be dropped.
-        private const float SideOfTray = 118f;
+        private const float SideOfTray = 122f;
         private static readonly Vector2 HalfTray = new Vector2(250f, 120f);
 
         [Tooltip("Who gets each tray, and what they ordered.")]
@@ -23,6 +23,7 @@ namespace HotelJuragan.UI
         protected override bool IsWorkHere => interactor.Current is BreakfastSpot && director.Game.CanServeOrders;
         protected override bool CanFinishQuickly => director.Game.CanServeOrdersQuickly;
         protected override string OpenWords => director.Texts.Get("order.open");
+        protected override bool ReturnsWhenWrong => true;
 
         public override int PlaceFor(int piece) => orders.TrayOf(piece);
 
