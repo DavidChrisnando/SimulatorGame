@@ -19,21 +19,22 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 5. After check-out, clean the room. Try **Seprai Rapi**, the small bed-making game.
 6. Open the phone and look at "Mau beli apa dulu?".
 
-The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. In the last timed game, the terrace came at about 10, and Kamar 2 was finished in three steps between 12 and 18. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
+The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. In two timed games, the terrace came at about 10 to 12, and Kamar 2 was finished after about 18 and 22. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
 
 ## Watch for
-- **Day 2 to day 7:** this is the longest wait between purchases, almost 5 minutes. Towels, ratings and level 2 fall in it. Did it drag?
+- **Around the mattress:** the longest waits between purchases were day 2 to 7 (almost 5 minutes) in one game, and day 5 to 11 (6.5 minutes) in the other. Towels, ratings and level 2 fall in it. Did it drag?
 - **First five minutes:** did you ever not know where to go? Were the arrow and hints helpful, or too much?
 - **Boring moments:** note the game day at the top left whenever you only press Lewati.
 - **First purchase:** breakfast or mattress? In the simulation, the order changes your income by only about 1% on two of the three streets. Did it feel like a real choice?
 - **The street:** a new game gets one of three. Did Pak RT's hint about it change what you did?
 - **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
 - **The OK sign of Kamar 2:** walk from the street through the gate. The sign jumps from below the word PENGINAPAN to above it. Does that look odd?
+- **Guests who come back:** do you notice that they remember you? Is the mother who needs Kamar 1 an interesting choice?
 - **Words:** is any Indonesian sentence stiff, unclear or cut off?
 
 ## Questions only you can answer
 1. Paying off the land takes about 1,400 game days, roughly 25 hours of play. Keep it as the long goal, or change the price or the 20% share?
-2. Kamar 2 comes after about 18 minutes with Lewati. Your target was 30. Is it too fast?
+2. Kamar 2 comes after about 18 to 22 minutes with Lewati. Your target was 30. Is it too fast?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
 
 4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two?

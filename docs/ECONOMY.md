@@ -158,6 +158,14 @@ Simulated, 90 games: doing it every day adds about Rp16.000 of tips in 30 days, 
 ## Version 0.2: pace and land progress
 **Land milestones:** each Rp150.000 paid in instalments, Pak RT brings a pot of jasmine for the front fence, up to 10 pots. It changes no prices.
 
+**Guests who come back:** about a third of the people who come for a room are earlier guests, if someone gave 4 or 5 stars 5 to 30 days ago. They take the place of a new guest, never bargain, and remember one true thing. In the simulation this adds about 1% to the income. An unhappy guest simply doesn't return. With two rooms, about once every 8 days one of them brings their mother, who needs Kamar 1, next to the toilet:
+| What the player does | Effect |
+|---|---|
+| Gives Kamar 1 | One star more |
+| Cleans Kamar 1 first, if it is dirty | Takes time, then one star more |
+| Gives Kamar 2 for Rp10.000 less | Nothing else changes |
+| Gives Kamar 2 for the normal price | One star less |
+
 **Business levels** count what already happened, never go down. The review score doesn't affect them.
 | Level | Needs | Visible reward |
 |---|---|---|
@@ -194,7 +202,18 @@ After 30 days about Rp750.000 of the Rp45.000.000 debt is paid, so at this size 
 | Terrace | 10.3 | 10 |
 | Kamar 2: foundation, walls, finished | 12.5, 14.5, 17.7 | 12, 14, 17 |
 
-It ended with a rating of 4,4, 2 jasmine pots and 37 missed guests, 2 to 6 a day before Kamar 2. This is one game on one street, without the toilet and the rating rules. The other two streets haven't been timed.
+It ended with a rating of 4,4, 2 jasmine pots and 37 missed guests, 2 to 6 a day before Kamar 2. This is one game on one street, without the toilet and the rating rules.
+
+A second game ran on 7f45fd0, in the street with quiet mornings, also with Lewati and without test money. It bought the mattress first and never the breakfast display:
+| Purchase | Minutes | Game day |
+|---|---|---|
+| Mattress | 5.0 | 5 |
+| Terrace | 11.5 | 11 |
+| Foundation of Kamar 2 | about 13.7 | 13 |
+| Walls | about 18.4 | 17 |
+| Kamar 2 finished | about 22.5 | 21 |
+
+The last three are estimates, because the test player got stuck on a panel and about 165 seconds were taken off. It ended with a rating of 4,6 and 44 missed guests. It took about 5 minutes longer than the first game, but the street and the purchases both differed, so this doesn't show which one caused it. The longest wait was 6.5 minutes, from the mattress to the terrace. The street with many travellers hasn't been timed.
 
 ## Version 0.2: more to decide before Kamar 2
 Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or decide. Claude's proposals:

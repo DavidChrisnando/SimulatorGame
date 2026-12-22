@@ -2,16 +2,17 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 22 December 2026, 8:20 PM Melbourne, by Claude
+**Updated:** 22 December 2026, 8:49 PM Melbourne, by Claude
 
 ## Autonomous session
 David is away. Start 4:30 PM on 22 December, deadline 1:30 AM on 23 December, Melbourne time. Don't restart the count. At the deadline, stop new work and write one report. No merges, purchases, Unity changes or publishing.
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
-- **7f45fd0 is the stable version to return to.** Its scripts are 08d623b plus the scene Unity made from them. In Unity on David's Mac, all 132 automatic tests and the hand checks pass. Not seen by hand: a room button with an ordinary discount, and how the OK sign's jump at the gate feels in motion.
-- **Newer, not run in Unity yet: level 4 "Usaha Keluarga" and Sari,** who cleans rooms for Rp15.000 a day (ECONOMY.md). 113 rule tests pass outside Unity. No other new feature starts until this passes.
-- **Measured pace on 277db38,** always using Lewati, one game: breakfast 2.6 minutes, mattress 7.3, terrace 10.3, Kamar 2 finished at 17.7 (day 17). Details in ECONOMY.md.
+- **7f45fd0 is the stable version to return to.** Its scripts are 08d623b plus the scene Unity made from them. In Unity on David's Mac, all 132 automatic tests and the hand checks pass. Not seen by hand: how the OK sign's jump at the gate feels in motion.
+- **Newer, not run in Unity yet: level 4 "Usaha Keluarga" and Sari,** who cleans rooms for Rp15.000 a day (ECONOMY.md). 113 rule tests pass outside Unity.
+- **Newest, not run in Unity yet: guests who come back** and remember their last stay (ECONOMY.md). 119 rule tests pass outside Unity. It is the last new feature of this session.
+- **Measured pace,** two games, always using Lewati: Kamar 2 was finished after 17.7 minutes (day 17) and about 22.5 (day 21). Details in ECONOMY.md. No price changes before David has played.
 - **Cash or wallet payment is left out on purpose.** With free instant transfers and one number, "Bisa dipakai", it only adds a tap. It becomes a real choice when a wallet has a cost or a benefit, such as a fee, a delay or guests who only pay by QR. The direction document unlocks it at level 3, together with a bank account and deposits.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
 - The partner's colours and dialogue are on pull requests 2 and 3, waiting for the updates in PARTNER_TASKS.md.

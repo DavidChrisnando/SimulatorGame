@@ -52,6 +52,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | The day and time | `Core/GameClock.cs`. `HotelGame.PassTime` decides what happens at each minute |
 | What a stay cost, and its receipt | `Core/Stay.cs` |
 | Reviews and tips | `Core/GuestOpinion.cs` |
+| Guests who come back, and the mother who needs Kamar 1 | "ReturningGuest" in `HotelGame.cs`; the words are chosen in `UI/GuestConversation.cs` |
 | How many guests come | `Core/Demand.cs`. The same game always gets the same guests, also after loading |
 | The jasmine pots for land progress | `Gameplay/LandGarden.cs` |
 | The terrace canopy, its bench and drinks | `Gameplay/CanopySpot.cs`; the rules are in `HotelGame` |
