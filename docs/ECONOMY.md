@@ -213,7 +213,21 @@ A second game ran on 7f45fd0, in the street with quiet mornings, also with Lewat
 | Walls | about 18.4 | 17 |
 | Kamar 2 finished | about 22.5 | 21 |
 
-The last three are estimates, because the test player got stuck on a panel and about 165 seconds were taken off. It ended with a rating of 4,6 and 44 missed guests. It took about 5 minutes longer than the first game, but the street and the purchases both differed, so this doesn't show which one caused it. The longest wait was 6.5 minutes, from the mattress to the terrace. The street with many travellers hasn't been timed.
+The last three are estimates, because the test player got stuck on a panel and about 165 seconds were taken off. It ended with a rating of 4,6 and 44 missed guests. It took about 5 minutes longer than the first game, but the street and the purchases both differed, so this doesn't show which one caused it. The longest wait was 6.5 minutes, from the mattress to the terrace. The street with many travellers was timed later, see below.
+
+A third game ran on 8e0c3de, in the street with many travellers, always with Lewati and mattress first:
+| Purchase | Minutes | Game day |
+|---|---|---|
+| Mattress | 7.4 | 7 |
+| Terrace | 12.9 | 12 |
+| Foundation of Kamar 2 | 15.9 | 15 |
+| Walls | 20.1 | 19 |
+| Roof | 24.3 | 23 |
+| Kamar 2 finished | 24.5 | |
+
+Most days had one guest, and 2 or 3 were missed. It is the slowest of the three, but each is one run, on another version and with another order of buying.
+
+**Time spent cleaning** in that game, days 9 to 23 with one room: 3 seconds of holding for each cleaning, and 6 seconds on the three days that also had the toilet. So the new 8 seconds at level 1 add about 5 seconds to a game day at first.
 
 **Measured in Unity** at c99556a, one run each from the same save: days 22 to 25, the street with quiet mornings, two rooms, the terrace, no breakfast display. The player was automatic, always used Lewati and cleaned at once.
 | Four days | Without Sari | With Sari |
