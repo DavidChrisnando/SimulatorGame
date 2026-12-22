@@ -33,7 +33,6 @@ T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 ## David
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
-| T-06 | Invite the partner to the GitHub repository | Open | Partner's GitHub username |
 | T-10 | Review the version 0.1 values in ECONOMY.md. The prototype uses them unless changed | Review | |
 | T-05 | Review these documents | Review | |
 | T-17 | Playtest version 0.1 and note what is confusing or boring | Blocked | T-13 running in Unity |
