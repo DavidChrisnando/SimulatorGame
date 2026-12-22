@@ -3,28 +3,41 @@ using UnityEngine.UI;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>Draws a triangle that points up, with a dark edge so it can be seen in front of anything.</summary>
+    /// <summary>Draws an arrowhead that points up, with a dark edge so it can be seen in front of anything.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ArrowShape : MaskableGraphic
     {
         private static readonly Color Edge = new Color(0.1f, 0.1f, 0.1f, 0.9f);
 
+        // Parts of the box. The notch in the back and the narrow wings show which end is the front.
+        private const float WingWidth = 0.4f;
+        private const float Notch = 0.3f;
+        private const float InnerSize = 0.68f;
+        private const float ShrinksTowards = 0.52f;
+
         protected override void OnPopulateMesh(VertexHelper shape)
         {
             shape.Clear();
-            Rect box = rectTransform.rect;
-            AddTriangle(shape, 0, box, 1f, Edge);
-            AddTriangle(shape, 3, box, 0.7f, color);
+            AddArrow(shape, 0, 1f, Edge);
+            AddArrow(shape, 4, InnerSize, color);
         }
 
-        private static void AddTriangle(VertexHelper shape, int first, Rect box, float size, Color colour)
+        private void AddArrow(VertexHelper shape, int first, float size, Color colour)
         {
-            // Both triangles shrink towards the same point, so the edge is equally wide on every side.
-            var middle = new Vector2(box.center.x, box.yMin + box.height * 0.36f);
-            shape.AddVert(middle + (new Vector2(box.xMin, box.yMin) - middle) * size, colour, Vector2.zero);
-            shape.AddVert(middle + (new Vector2(box.center.x, box.yMax) - middle) * size, colour, Vector2.zero);
-            shape.AddVert(middle + (new Vector2(box.xMax, box.yMin) - middle) * size, colour, Vector2.zero);
+            AddCorner(shape, 0f, 1f, size, colour);
+            AddCorner(shape, WingWidth, 0f, size, colour);
+            AddCorner(shape, 0f, Notch, size, colour);
+            AddCorner(shape, -WingWidth, 0f, size, colour);
             shape.AddTriangle(first, first + 1, first + 2);
+            shape.AddTriangle(first, first + 2, first + 3);
+        }
+
+        /// <summary>Sideways counts from the middle of the box, and up from its bottom.</summary>
+        private void AddCorner(VertexHelper shape, float sideways, float up, float size, Color colour)
+        {
+            Rect box = rectTransform.rect;
+            float height = Mathf.Lerp(ShrinksTowards, up, size);
+            shape.AddVert(new Vector3(box.center.x + sideways * size * box.width, box.yMin + height * box.height), colour, Vector2.zero);
         }
     }
 }
