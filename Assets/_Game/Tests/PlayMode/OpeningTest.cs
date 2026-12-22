@@ -51,7 +51,7 @@ namespace HotelJuragan.Tests
 
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
-            yield return Press();
+            yield return Buy();
             Assert.AreEqual(RoomState.Building, game.Rooms[0].State);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             Assert.IsNotNull(GameObject.Find("Kamar 1 finished"));
@@ -219,7 +219,7 @@ namespace HotelJuragan.Tests
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(0f, 0f, 6.2f));
             yield return WalkTo(new Vector3(-4.6f, 0f, 6.4f));
-            yield return Press();
+            yield return Buy();
             Assert.IsTrue(game.HasBreakfastDisplay);
             Assert.IsNotNull(GameObject.Find("Breakfast display"));
             Assert.IsNull(GameObject.Find("Breakfast site"));
@@ -356,6 +356,19 @@ namespace HotelJuragan.Tests
 
         [TearDown]
         public void TearDown() => TestScene.CleanUp();
+
+        /// <summary>Spending money takes two separate presses.</summary>
+        private IEnumerator Buy()
+        {
+            long before = game.Wallet.Balance;
+            yield return Press();
+            yield return Press();
+            Assert.AreEqual(before, game.Wallet.Balance, "One quick double tap should not buy anything.");
+            Assert.IsTrue(interactor.IsAskingAgain);
+            yield return new WaitForSeconds(0.5f);
+            yield return Press();
+            Assert.Less(game.Wallet.Balance, before);
+        }
 
         private IEnumerator Press()
         {

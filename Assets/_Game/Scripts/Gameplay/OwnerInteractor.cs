@@ -7,15 +7,24 @@ namespace HotelJuragan.Gameplay
     [RequireComponent(typeof(OwnerController))]
     public sealed class OwnerInteractor : MonoBehaviour
     {
+        // The second press must not be part of the same quick double tap, and must come while the question is fresh.
+        private const float ShortestThought = 0.4f;
+        private const float LongestThought = 5f;
+
         private OwnerController owner;
         private InputAction actAction;
         private bool buttonHeld;
         private bool buttonPressed;
         private bool holdStarted;
         private bool holdsByItself;
+        private string askedAbout = "";
+        private float askedAt;
 
         /// <summary>The spot the owner is standing at, or null.</summary>
         public ActionSpot Current { get; private set; }
+
+        /// <summary>True after the first press on something that costs money. The next press buys it.</summary>
+        public bool IsAskingAgain => askedAbout != "";
 
         /// <summary>From 0 to 1 while the player holds the button for something that takes time.</summary>
         public float HoldProgress { get; private set; }
@@ -58,11 +67,13 @@ namespace HotelJuragan.Gameplay
             bool walkedAway = spot == null || (Current != null && spot != Current);
             if (walkedAway || !held) StopHolding();
             Current = spot;
-            if (spot == null || spot.ActionLabel == "" || !spot.CanAct) return;
+            bool canAct = spot != null && spot.ActionLabel != "" && spot.CanAct;
+            if (walkedAway || !canAct || spot.ActionLabel != askedAbout || Time.time > askedAt + LongestThought) askedAbout = "";
+            if (!canAct) return;
 
             if (spot.HoldSeconds <= 0f)
             {
-                if (pressed) spot.Act();
+                if (pressed && (!spot.IsPurchase || IsPurchaseConfirmed(spot))) spot.Act();
                 return;
             }
 
@@ -73,6 +84,19 @@ namespace HotelJuragan.Gameplay
             if (HoldProgress < 1f) return;
             StopHolding();
             spot.Act();
+        }
+
+        private bool IsPurchaseConfirmed(ActionSpot spot)
+        {
+            if (IsAskingAgain)
+            {
+                if (Time.time < askedAt + ShortestThought) return false;
+                askedAbout = "";
+                return true;
+            }
+            askedAbout = spot.ActionLabel;
+            askedAt = Time.time;
+            return false;
         }
 
         private void StopHolding()

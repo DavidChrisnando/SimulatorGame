@@ -18,6 +18,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>False shows the button greyed out, for example when there isn't enough money.</summary>
         public virtual bool CanAct => true;
 
+        /// <summary>True when the button spends money. Then the player must press twice, so a stray tap buys nothing.</summary>
+        public virtual bool IsPurchase => false;
+
         /// <summary>How long the player must hold the button. 0 means one press is enough.</summary>
         public virtual float HoldSeconds => 0f;
 

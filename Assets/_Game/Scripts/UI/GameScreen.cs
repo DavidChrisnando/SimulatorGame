@@ -211,7 +211,7 @@ namespace HotelJuragan.UI
 
         private void ShowSpot(ActionSpot spot, bool usesTouch)
         {
-            string label = spot != null ? spot.ActionLabel : "";
+            string label = spot == null ? "" : interactor.IsAskingAgain ? director.Texts.Get("action.again") : spot.ActionLabel;
             actionButton.gameObject.SetActive(label != "");
             if (label != "")
             {

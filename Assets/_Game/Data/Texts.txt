@@ -78,6 +78,7 @@ action.clean = Bersihkan
 action.mattress = Ganti Kasur
 action.towel = Antar Handuk
 action.breakfast = Beli Etalase
+action.again = Ketuk lagi
 
 # Top right corner: rooms in use, then rooms built
 room.count = Kamar {0}/{1}

@@ -39,6 +39,8 @@ namespace HotelJuragan.Gameplay
             }
         }
 
+        public override bool IsPurchase => Game.IsForSale(Room) || (!NeedsTowel && Game.IsMattressForSale(Room));
+
         public override float HoldSeconds => Room.State != RoomState.Dirty ? 0f : LacksStock ? CleanSecondsWithoutStock : CleanSeconds;
 
         public override void Act()

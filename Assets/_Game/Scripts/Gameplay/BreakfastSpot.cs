@@ -33,6 +33,8 @@ namespace HotelJuragan.Gameplay
 
         public override bool CanAct => Game.CanBuyBreakfast;
 
+        public override bool IsPurchase => Game.IsBreakfastForSale;
+
         public override void Act() => director.BuyBreakfastDisplay();
 
         public override string InfoTitle =>
