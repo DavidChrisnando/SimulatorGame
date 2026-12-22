@@ -158,7 +158,8 @@ breakfast.owned = Titipan Bu Sri, laku sampai 09.00\nUntung {0} tiap porsi laku
 breakfast.sold = Sarapan laku {0} porsi. Untung {1}
 
 # Paying off the land
-debt.status = Sisa Cicilan: {0}\nSudah dibayar: {1}
+debt.status = Sisa Cicilan: {0}. Sudah dibayar: {1}\nPot melati: {2}. Berikutnya setelah {3} lagi
+debt.milestone = Cicilan sudah {0}! Nih, melati buat depan penginapan.
 debt.done = Tanahnya sudah lunas. Hebat, jadi juragan beneran!
 debt.close = Siap, Pak!
 money.instalment = Cicilan tanah -{0}

@@ -13,6 +13,7 @@ namespace HotelJuragan.Tests
                 PlotPrice = 50000000,
                 DownPayment = 5000000,
                 InstalmentPercent = 20,
+                LandMilestone = 150000,
                 FirstRoomCost = 850000,
                 SecondRoomCost = 1000000,
                 MattressCost = 350000,

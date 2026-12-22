@@ -14,6 +14,8 @@ namespace HotelJuragan.Gameplay
         public long downPayment = 5000000;
         [Tooltip("The part of every guest's payment that goes to the debt.")]
         [Range(0, 100)] public int instalmentPercent = 20;
+        [Tooltip("Pak RT brings a pot of jasmine each time this much more has been paid in instalments.")]
+        [Min(1)] public long landMilestone = 150000;
         public long firstRoomCost = 850000;
         public long secondRoomCost = 1000000;
         public long mattressCost = 350000;
@@ -82,6 +84,7 @@ namespace HotelJuragan.Gameplay
                 PlotPrice = plotPrice,
                 DownPayment = downPayment,
                 InstalmentPercent = instalmentPercent,
+                LandMilestone = landMilestone,
                 FirstRoomCost = firstRoomCost,
                 SecondRoomCost = secondRoomCost,
                 MattressCost = mattressCost,

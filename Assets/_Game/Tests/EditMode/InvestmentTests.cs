@@ -226,6 +226,23 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void LandMilestonesComeOnceEach()
+        {
+            values.PlotPrice = values.DownPayment + 400000;
+            HotelGame game = OpenHotel(1);
+            var reached = new System.Collections.Generic.List<long>();
+            game.LandMilestoneReached += reached.Add;
+            PlayUntilDay(game, 15);
+            game = new HotelGame(values, new Random(1).NextDouble, game.ToSave());
+            game.LandMilestoneReached += reached.Add;
+            PlayUntilDay(game, 60);
+            Assert.AreEqual(0, game.LandDebt);
+            CollectionAssert.AreEqual(new long[] { 150000, 300000, 400000 }, reached);
+            Assert.AreEqual(2, game.LandMilestones);
+            Assert.AreEqual(0, game.UntilNextMilestone);
+        }
+
+        [Test]
         public void MissedGuestsSayWhy()
         {
             values.VisitorsOnWeekday = values.VisitorsAtWeekend = 3;

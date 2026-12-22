@@ -7,6 +7,7 @@ namespace HotelJuragan.Core
         public long PlotPrice;
         public long DownPayment;
         public int InstalmentPercent;
+        public long LandMilestone;
         public long FirstRoomCost;
         public long SecondRoomCost;
         public long MattressCost;

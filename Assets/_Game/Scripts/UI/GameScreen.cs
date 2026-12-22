@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
@@ -46,9 +47,12 @@ namespace HotelJuragan.UI
         [SerializeField] private bool alwaysShowTouchControls;
 
         private const float SpeechSeconds = 4f;
+        private const float SpeechSecondsInLine = 2.5f;
+        private const int LongestLine = 3;
 
+        private readonly Queue<string> waitingWords = new Queue<string>();
         private HotelGame game;
-        private float hideSpeechAt;
+        private float speechStartedAt;
         private long shownMinute = -1;
 
         private void Awake()
@@ -68,6 +72,7 @@ namespace HotelJuragan.UI
             game.GuestMissed += ShowMissed;
             game.BreakfastSold += ShowBreakfast;
             game.SuppliesArrived += ShowDelivery;
+            game.LandMilestoneReached += ShowMilestone;
             speechText.text = "";
             Refresh();
         }
@@ -80,6 +85,7 @@ namespace HotelJuragan.UI
                 game.GuestMissed -= ShowMissed;
                 game.BreakfastSold -= ShowBreakfast;
                 game.SuppliesArrived -= ShowDelivery;
+                game.LandMilestoneReached -= ShowMilestone;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
@@ -159,10 +165,25 @@ namespace HotelJuragan.UI
                 texts.Get("stock.item." + ((int)order.item + 1))));
         }
 
+        private void ShowMilestone(long paid)
+        {
+            GameTexts texts = director.Texts;
+            ShowWords(texts.Get("pakrt.name") + ": \"" + (game.LandDebt == 0 ? texts.Get("debt.done") : texts.Get("debt.milestone", Rupiah.Format(paid))) + "\"");
+        }
+
+        /// <summary>Several things can happen together, so each line waits for the one before.</summary>
         private void ShowWords(string words)
         {
-            speechText.text = words;
-            hideSpeechAt = Time.time + SpeechSeconds;
+            if (waitingWords.Count < LongestLine) waitingWords.Enqueue(words);
+        }
+
+        private void ShowNextWords()
+        {
+            float shownFor = Time.time - speechStartedAt;
+            bool finished = shownFor > SpeechSeconds || (waitingWords.Count > 0 && shownFor > SpeechSecondsInLine);
+            if (speechText.text != "" && !finished) return;
+            speechText.text = waitingWords.Count > 0 ? waitingWords.Dequeue() : "";
+            speechStartedAt = Time.time;
         }
 
         private void Update()
@@ -173,7 +194,7 @@ namespace HotelJuragan.UI
             northButton.gameObject.SetActive(followCamera.Turn != 0f);
             ShowClock();
             holdRing.fillAmount = interactor.HoldProgress;
-            if (speechText.text != "" && Time.time > hideSpeechAt) speechText.text = "";
+            if (!choicePanel.IsOpen) ShowNextWords();
             speechText.enabled = !choicePanel.IsOpen; // They use the same part of the screen.
             speechStrip.SetActive(speechText.enabled && speechText.text != "");
             followCamera.PanelIsOpen = choicePanel.IsOpen;

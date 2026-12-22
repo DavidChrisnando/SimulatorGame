@@ -234,8 +234,33 @@ namespace HotelJuragan.EditorTools
             b.Connect(plotView, "reception", ObjectOf(reception));
             b.Connect(plotView, "businessSign", ObjectOf(sign));
 
+            BuildGarden(b, plot, director);
+
             Transform gate = b.Group("Gate spot", null, new Vector3(0f, 0f, 4f));
             b.Connect(SceneBuilder.Need<BusinessSignSpot>(ObjectOf(gate)), "director", director);
+        }
+
+        /// <summary>Ten pots of jasmine in front of the fence. The game shows one for each milestone of the land.</summary>
+        private static void BuildGarden(SceneBuilder b, Transform plot, HotelDirector director)
+        {
+            Transform garden = b.Group("Land garden", plot, new Vector3(0f, 0f, 3.7f));
+            // From the gate outwards, leaving the front of the breakfast table free.
+            var places = new[] { -2.1f, 3f, -2.8f, 3.7f, 4.4f, 5.1f, 5.8f, 6.5f, -6.2f, -6.8f };
+            var pots = new Object[places.Length];
+            for (int i = 0; i < places.Length; i++)
+            {
+                string id = "Jasmine " + (i + 1);
+                Transform pot = b.Group(id, garden, new Vector3(places[i], 0f, 0f));
+                b.Shape(id + " pot", pot, PrimitiveType.Cylinder, new Vector3(0f, 0.16f, 0f), new Vector3(0.36f, 0.16f, 0.36f), Colour("Brick", 0.66f, 0.33f, 0.24f), false);
+                b.Shape(id + " leaves", pot, PrimitiveType.Sphere, new Vector3(0f, 0.5f, 0f), new Vector3(0.5f, 0.45f, 0.5f), Colour("Leaves", 0.25f, 0.45f, 0.22f), false);
+                b.Shape(id + " flower 1", pot, PrimitiveType.Sphere, new Vector3(-0.12f, 0.66f, -0.14f), new Vector3(0.12f, 0.1f, 0.12f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+                b.Shape(id + " flower 2", pot, PrimitiveType.Sphere, new Vector3(0.14f, 0.58f, -0.18f), new Vector3(0.12f, 0.1f, 0.12f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+                b.Shape(id + " flower 3", pot, PrimitiveType.Sphere, new Vector3(0.02f, 0.72f, 0.05f), new Vector3(0.12f, 0.1f, 0.12f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+                pots[i] = ObjectOf(pot);
+            }
+            var view = SceneBuilder.Need<LandGarden>(ObjectOf(garden));
+            b.Connect(view, "director", director);
+            b.Connect(view, "pots", pots);
         }
 
         /// <summary>A table with a glass case, west of the gate, where neighbours can reach it from the street.</summary>

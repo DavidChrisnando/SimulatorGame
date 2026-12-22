@@ -109,6 +109,20 @@ Claude's proposals. Each cleaning uses one clean sheet and one soap, starting af
 
 A stay costs Rp8.000 or Rp5.200 in supplies. **The player can't get stuck:** without stock the room can still be cleaned, but it takes 6 seconds instead of 3 and the next review loses a star. The weekly comparison above was measured without this cost.
 
+## Version 0.2: pace and land progress
+**Land milestones:** each Rp150.000 paid in instalments, Pak RT brings a pot of jasmine for the front fence, up to 10 pots. It changes no prices.
+
+**Simulated pace** with the 0.2 rules: 30 games of 30 days, with an attentive player who always gives the discount. Days are the middle value.
+| Order of buying | Breakfast | Mattress | Kamar 2 |
+|---|---|---|---|
+| Breakfast, mattress, Kamar 2 | Day 2 | Day 7 | Day 17 |
+| Breakfast, Kamar 2 | Day 2 | | Day 16 |
+| Mattress, Kamar 2 | | Day 7 | Day 19 |
+
+After 30 days about Rp750.000 of the Rp45.000.000 debt is paid, so at this size of hotel the land takes years of game time. Bigger rooms pay it off faster.
+
+**Proposal, not applied:** Kamar 2 for Rp700.000 instead of Rp1.000.000 brings it to day 14. More guests don't help, because one room is already full most nights. The setting is Second Room Cost in Data/EconomyConfig.
+
 ## Still to decide
 | Value | Needed by |
 |---|---|

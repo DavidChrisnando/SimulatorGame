@@ -57,6 +57,15 @@ namespace HotelJuragan.Core
         public long LandDebt { get; private set; }
         public long LandPaid => OwnsPlot ? values.PlotPrice - LandDebt : 0;
 
+        /// <summary>What was paid in instalments, without the down payment.</summary>
+        public long InstalmentsPaid => OwnsPlot ? values.PlotPrice - values.DownPayment - LandDebt : 0;
+
+        /// <summary>How many times the instalments passed another milestone. The game celebrates each one.</summary>
+        public int LandMilestones => values.LandMilestone > 0 ? (int)(InstalmentsPaid / values.LandMilestone) : 0;
+
+        /// <summary>What still has to be paid until the next milestone.</summary>
+        public long UntilNextMilestone => Math.Min(LandDebt, values.LandMilestone - InstalmentsPaid % values.LandMilestone);
+
         public IReadOnlyList<Room> Rooms => rooms;
         public IReadOnlyList<Guest> Guests => guests;
 
@@ -82,6 +91,9 @@ namespace HotelJuragan.Core
 
         /// <summary>A guest paid: the full amount, and the part of it that went to the land debt.</summary>
         public event Action<long, long> GuestPaid;
+
+        /// <summary>The instalments passed a milestone, or the land is paid off. Gives the total of all instalments.</summary>
+        public event Action<long> LandMilestoneReached;
 
         /// <summary>A guest in a room asks for a towel.</summary>
         public event Action<Guest> TowelRequested;
@@ -631,6 +643,7 @@ namespace HotelJuragan.Core
             stays.Add(guest.Stay);
 
             long instalment = Math.Min(LandDebt, amount * values.InstalmentPercent / 100);
+            int milestonesBefore = LandMilestones;
             if (instalment > 0)
             {
                 Wallet.TrySpend(instalment, TransactionKind.Instalment, 0, number);
@@ -639,6 +652,8 @@ namespace HotelJuragan.Core
             HadPayingGuest = true;
             guest.State = GuestState.WalkingToRoom;
             GuestPaid?.Invoke(amount, instalment);
+            bool paidOff = instalment > 0 && LandDebt == 0;
+            if (LandMilestones > milestonesBefore || paidOff) LandMilestoneReached?.Invoke(InstalmentsPaid);
             return Done();
         }
 

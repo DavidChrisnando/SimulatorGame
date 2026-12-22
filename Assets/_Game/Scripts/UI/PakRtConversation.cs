@@ -39,7 +39,8 @@ namespace HotelJuragan.UI
         {
             HotelGame game = director.Game;
             string words = game.LandDebt > 0
-                ? director.Texts.Get("debt.status", Rupiah.Format(game.LandDebt), Rupiah.Format(game.LandPaid))
+                ? director.Texts.Get("debt.status", Rupiah.Format(game.LandDebt), Rupiah.Format(game.LandPaid),
+                    game.LandMilestones, Rupiah.Format(game.UntilNextMilestone))
                 : Words("debt.done");
             panel.Show(Words("pakrt.name"), words, new Choice(Words("debt.close"), null));
         }
