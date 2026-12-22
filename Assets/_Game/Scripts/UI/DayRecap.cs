@@ -69,6 +69,11 @@ namespace HotelJuragan.UI
             costWords.text = texts.Get("recap.costs");
             costValues.text = Lines(day.Income - day.Profit, day.FoodCost, day.SupplyCost, day.WageCost, day.RepairCost);
 
+            if (day.TaxCost > 0)
+            {
+                costWords.text += "\n" + texts.Get("history.tax");
+                costValues.text += "\n" + Rupiah.Format(day.TaxCost);
+            }
             BoldFirstLine(incomeWords, incomeValues, costWords, costValues); // The totals.
 
             guests.text = texts.Get("recap.guests", day.GuestsPaid, day.GuestsMissed)

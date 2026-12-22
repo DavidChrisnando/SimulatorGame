@@ -577,6 +577,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.Storage: return "history.storage";
                 case TransactionKind.BankDeposit: return "history.bank_deposit";
                 case TransactionKind.BankWithdrawal: return "history.bank_withdrawal";
+                case TransactionKind.Tax: return "history.tax";
                 case TransactionKind.AdBonus: return "history.ad_bonus";
                 case TransactionKind.BankInterest: return "history.bank_interest";
                 case TransactionKind.Fan: return "history.fan";

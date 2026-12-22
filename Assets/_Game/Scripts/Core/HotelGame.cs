@@ -199,6 +199,7 @@ namespace HotelJuragan.Core
             Stock.Save(save);
             Laundry.Save(save);
             save.hasBigStorage = HasBigStorage;
+            save.firstTaxDay = FirstTaxDay;
             save.adSpeedUpDay = adSpeedUpDay;
             save.adSpeedUps = adSpeedUps;
             save.hasToilet = true;
@@ -244,6 +245,7 @@ namespace HotelJuragan.Core
             Stock.Restore(save);
             Laundry.Restore(save);
             HasBigStorage = save.hasBigStorage;
+            FirstTaxDay = save.firstTaxDay;
             adSpeedUpDay = save.adSpeedUpDay;
             adSpeedUps = save.adSpeedUps;
             Toilet.Restore(save);
@@ -369,6 +371,8 @@ namespace HotelJuragan.Core
             CheckToilet();
             CheckFans();
             if (Clock.MinuteOfDay == NewsTime) TellAboutEvent();
+            if (Clock.MinuteOfDay == TaxNewsTime) TellAboutTax();
+            if (Clock.MinuteOfDay == TaxTime) PayTax();
             if (Clock.MinuteOfDay == BreakfastEnds) SellBreakfast();
             if (Clock.MinuteOfDay == DrinksEnd) SellDrinks();
             ReceiveSupplies();
@@ -382,6 +386,7 @@ namespace HotelJuragan.Core
             bool wasSkipping = IsSkipping;
             IsSkipping = false;
             PayInterest();
+            PlanTax();
             DayEnded?.Invoke(SummaryOf(Clock.Day - 1), wasSkipping);
             Done();
         }

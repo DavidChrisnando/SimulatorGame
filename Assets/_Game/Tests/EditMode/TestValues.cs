@@ -72,6 +72,8 @@ namespace HotelJuragan.Tests
                 SavingsStep = 100000,
                 MostSavings = 2000000,
                 InterestPercent = 1,
+                TaxPercent = 5,
+                DaysBeforeTax = 14,
                 OffersAds = true,
                 AdBonusPercent = 50,
                 HighestAdBonus = 100000,

@@ -26,7 +26,7 @@ In a simulation, the first purchase comes on day 1, the mattress on day 4, the t
 ## Watch for
 - **The storage and laundry:** is washing after each guest a nice routine or a chore? Are the numbers on the shelf and in the phone clear? Is 30 game minutes for the machine right?
 - **The small games:** Seprai Rapi, Pesanan Sarapan, Pilah Cucian at the washing machine and Sambung Kabel at a broken fan. They are optional. Which would you play again, and which feel like work?
-- **Suppliers:** Bu Sri is quick, the wholesaler is cheaper but comes the next morning. Do you ever choose, or always take the same one?
+- **Suppliers:** Bu Sri is quick, the wholesaler is cheaper but comes the next morning. Do you ever choose, or always take the same one? From level 4 you can become a regular of one of them. Is that a real choice?
 - **The wrap-up of the day:** does it make you want to play one more day? It opens every midnight, also while you skip. Too often?
 - **The phone:** is it clear what each picture opens? Does it feel right that an open app turns the phone sideways?
 - **The bank, from level 3:** 1% for each whole day, at most Rp2.000.000. Would you use it, or is it one task too many?
@@ -50,7 +50,8 @@ In a simulation, the first purchase comes on day 1, the mattress on day 4, the t
 2. Kamar 2 came after about 18 to 25 minutes with Lewati. With the easier start it should be day 13 to 15, roughly 13 to 15 minutes, and about day 9 to 11 for someone who watches every ad (simulated). Your earlier target was 30 minutes. Is it too fast now?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
 4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two? In a test with two rooms, she cost a fast player about 7% of the income, saved about 7 seconds in each game day and brought no extra guests. Should she become worth more as the hotel grows, with more rooms or more tasks?
-5. Cleaning takes 8 seconds at level 1, the number in your brief. That is most noticeable in the first minutes. Keep it, or start with 6 seconds, or make only the very first cleaning shorter, such as 4?
+5. Two weeks after Kamar 2 a weekly tax starts, 5% of what guests paid for rooms. You wrote "maybe". Keep it, change it or drop it? One number turns it off.
+6. Cleaning takes 8 seconds at level 1, the number in your brief. That is most noticeable in the first minutes. Keep it, or start with 6 seconds, or make only the very first cleaning shorter, such as 4?
 
 ## If something goes wrong
 Take a screenshot, note the game day and what you did just before, and send both to Claude. Red lines in Unity's Console help too.

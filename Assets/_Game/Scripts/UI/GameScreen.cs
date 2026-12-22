@@ -88,6 +88,8 @@ namespace HotelJuragan.UI
             game.DrinksSold += ShowDrinks;
             game.GuestSatDown += ShowWaiting;
             game.EventAnnounced += ShowEvent;
+            game.TaxAnnounced += ShowTaxNews;
+            game.TaxPaid += ShowTax;
             game.Opened += ShowStreet;
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
@@ -112,6 +114,8 @@ namespace HotelJuragan.UI
                 game.DrinksSold -= ShowDrinks;
                 game.GuestSatDown -= ShowWaiting;
                 game.EventAnnounced -= ShowEvent;
+                game.TaxAnnounced -= ShowTaxNews;
+                game.TaxPaid -= ShowTax;
                 game.Opened -= ShowStreet;
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
@@ -243,6 +247,10 @@ namespace HotelJuragan.UI
             string name = texts.EventName(game.NextEventNumber);
             PakRtSays(days == 0 ? texts.Get("event.today", name) : texts.Get("event.soon", texts.DayName(game.NextEventDay), name));
         }
+
+        private void ShowTaxNews(int days) => PakRtSays(director.Texts.Get(days > 1 ? "tax.soon" : "tax.tomorrow", game.TaxPercent));
+
+        private void ShowTax(long amount) => ShowWords(director.Texts.Get("tax.paid", Rupiah.Format(amount)));
 
         private void ShowCleanerAtHome() => SariSays("sari.say_home");
 

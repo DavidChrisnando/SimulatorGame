@@ -96,6 +96,11 @@ namespace HotelJuragan.Core
         public long MostSavings;
         public int InterestPercent;
 
+        /// <summary>The part of the room income that the weekly tax takes. 0 means there is no tax.</summary>
+        public int TaxPercent;
+        /// <summary>The first tax comes on a Monday, at least this many days after Kamar 2 was finished.</summary>
+        public int DaysBeforeTax;
+
         // Rewarded ads
         public bool OffersAds;
         public int AdBonusPercent;

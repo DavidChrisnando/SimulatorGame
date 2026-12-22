@@ -31,11 +31,14 @@ namespace HotelJuragan.Core
         /// <summary>What the technician got. Never below zero.</summary>
         public long RepairCost { get; }
 
+        /// <summary>The weekly tax. Never below zero.</summary>
+        public long TaxCost { get; }
+
         /// <summary>What was spent to make the hotel better, such as rooms, mattresses and fans. Never below zero.</summary>
         public long Purchases { get; }
 
         /// <summary>What the day itself earned. Buying something for the hotel doesn't make it a bad day.</summary>
-        public long Profit => Income - FoodCost - SupplyCost - WageCost - RepairCost;
+        public long Profit => Income - FoodCost - SupplyCost - WageCost - RepairCost - TaxCost;
 
         /// <summary>The thanks for watching an ad about the day before. It isn't earned by the hotel, so it isn't profit.</summary>
         public long AdBonus { get; }
@@ -90,6 +93,9 @@ namespace HotelJuragan.Core
                         break;
                     case TransactionKind.Wage:
                         WageCost -= item.amount;
+                        break;
+                    case TransactionKind.Tax:
+                        TaxCost -= item.amount;
                         break;
                     case TransactionKind.Technician:
                         RepairCost -= item.amount;

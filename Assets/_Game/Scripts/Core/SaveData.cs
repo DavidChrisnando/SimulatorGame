@@ -72,6 +72,8 @@ namespace HotelJuragan.Core
         public int regularSupplier;
         public int regularSince;
 
+        public int firstTaxDay; // 0 while no tax is planned, also in older saves.
+
         // Missing in saves from before the ads.
         public int adSpeedUpDay;
         public int adSpeedUps;

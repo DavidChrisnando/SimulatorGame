@@ -45,7 +45,7 @@ Provisional proposals from Claude, except the Rp75.000 room price, which David s
 
 **Everything a guest pays is the player's.** There is no debt and nothing is held back. A saved game from the time of the instalments loads with the land paid off, and its old instalments stay in the history. Simulated, 30 games of up to 40 days: breakfast on day 1, the mattress on day 3 and Kamar 2 on day 13. With Rp50.000 left instead of Rp300.000 those are days 1, 7 and 17.
 
-**Tax comes later.** David wants the game to get harder later and not at the start. The proposal, not built: from level 4 a hotel tax of 5% of the room income, shown in the summary of the day and paid once a week. Nothing is due before level 4, and the player hears about it a week ahead.
+**Tax comes later,** see "Weekly tax" below.
 
 **Bargaining,** from the second guest on, 1 in 3 guests:
 | Answer | Result |
@@ -139,6 +139,14 @@ The amounts per day are estimates from 3 to 4 breakfasts a day, not measured. La
 - The first purchase now comes on day 1, and there is something new to buy every 3 to 4 days. Before, the mattress came on day 7 and Kamar 2 on day 17.
 - Watching every ad brings Kamar 2 about 30% sooner. Cooking breakfast barely matters for the pace.
 - **Kamar 2 may now come too early** for David's target of 30 minutes. Its price is the simplest thing to change, after David has played. The tables further down are from before this change.
+
+## Weekly tax
+David wrote "maybe add tax at later game", so it is small and easy to turn off: set `taxPercent` in EconomyConfig to 0. Claude's proposal:
+- 5% of what guests paid for rooms in the seven days before, rounded down to whole thousands. Food, drinks, tips and interest are free of it.
+- The first one comes on a Monday, at least 14 days after Kamar 2 was finished. In the simulated pace that is around day 29 to 36. Pak RT tells about it a week before and again the day before. Older saves hear about it first too.
+- It is paid every Monday at 10.00 and is a cost in that day's wrap-up.
+- Someone with too little money pays only what is there and owes nothing afterwards. Money in the bank doesn't count, which is a small way around it.
+- **Estimate:** two rooms that are nearly always full earn about Rp1.300.000 a week, so the tax is about Rp65.000, or Rp9.000 a day. That is about the wage of Sari for half a day.
 
 ## Rewarded ads
 **Only simulated.** There is no ad service, account or internet use, and nothing is earned. `UI/AdScreen.cs` shows a page marked "IKLAN SIMULASI" for 5 seconds. Real ads need David's yes.

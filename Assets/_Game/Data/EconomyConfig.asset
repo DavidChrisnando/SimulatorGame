@@ -59,6 +59,8 @@ MonoBehaviour:
   savingsStep: 100000
   mostSavings: 2000000
   interestPercent: 1
+  taxPercent: 5
+  daysBeforeTax: 14
   offersAds: 1
   adBonusPercent: 50
   highestAdBonus: 100000

@@ -234,12 +234,12 @@ namespace HotelJuragan.EditorTools
             b.Connect(recap, "title", Label(b, "Recap title", inside, Top, new Vector2(0f, -16f), new Vector2(1280f, 56f), 44, TextAnchor.MiddleCenter));
             b.Connect(recap, "profit", Label(b, "Recap profit", inside, Top, new Vector2(0f, -78f), new Vector2(1280f, 96f), 76, TextAnchor.MiddleCenter));
             b.Connect(recap, "comparison", Label(b, "Recap comparison", inside, Top, new Vector2(0f, -178f), new Vector2(1280f, 52f), WordSize, TextAnchor.MiddleCenter));
-            b.Connect(recap, "incomeWords", Label(b, "Recap income words", inside, TopLeft, new Vector2(40f, -256f), new Vector2(330f, 250f), WordSize, TextAnchor.UpperLeft));
-            b.Connect(recap, "incomeValues", Label(b, "Recap income values", inside, TopLeft, new Vector2(370f, -256f), new Vector2(260f, 250f), WordSize, TextAnchor.UpperRight));
-            b.Connect(recap, "costWords", Label(b, "Recap cost words", inside, TopLeft, new Vector2(710f, -256f), new Vector2(330f, 250f), WordSize, TextAnchor.UpperLeft));
-            b.Connect(recap, "costValues", Label(b, "Recap cost values", inside, TopLeft, new Vector2(1040f, -256f), new Vector2(260f, 250f), WordSize, TextAnchor.UpperRight));
-            b.Connect(recap, "guests", Label(b, "Recap guests", inside, Top, new Vector2(0f, -526f), new Vector2(1280f, 52f), WordSize, TextAnchor.MiddleCenter));
-            b.Connect(recap, "extra", Label(b, "Recap extra", inside, Top, new Vector2(0f, -584f), new Vector2(1280f, 100f), WordSize, TextAnchor.UpperCenter));
+            b.Connect(recap, "incomeWords", Label(b, "Recap income words", inside, TopLeft, new Vector2(40f, -250f), new Vector2(330f, 282f), WordSize, TextAnchor.UpperLeft));
+            b.Connect(recap, "incomeValues", Label(b, "Recap income values", inside, TopLeft, new Vector2(370f, -250f), new Vector2(260f, 282f), WordSize, TextAnchor.UpperRight));
+            b.Connect(recap, "costWords", Label(b, "Recap cost words", inside, TopLeft, new Vector2(710f, -250f), new Vector2(330f, 282f), WordSize, TextAnchor.UpperLeft));
+            b.Connect(recap, "costValues", Label(b, "Recap cost values", inside, TopLeft, new Vector2(1040f, -250f), new Vector2(260f, 282f), WordSize, TextAnchor.UpperRight));
+            b.Connect(recap, "guests", Label(b, "Recap guests", inside, Top, new Vector2(0f, -540f), new Vector2(1280f, 52f), WordSize, TextAnchor.MiddleCenter));
+            b.Connect(recap, "extra", Label(b, "Recap extra", inside, Top, new Vector2(0f, -598f), new Vector2(1280f, 100f), WordSize, TextAnchor.UpperCenter));
             b.Connect(recap, "closeButton", MakeButton(b, "Recap close", inside, Bottom, new Vector2(290f, 30f), new Vector2(500f, 130f), Green));
             b.Connect(recap, "adButton", MakeButton(b, "Recap ad button", inside, Bottom, new Vector2(-290f, 30f), new Vector2(500f, 130f), AdColour));
             b.Connect(recap, "ads", recap.GetComponent<AdScreen>());

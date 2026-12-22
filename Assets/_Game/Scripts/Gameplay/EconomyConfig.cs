@@ -82,6 +82,12 @@ namespace HotelJuragan.Gameplay
         [Tooltip("For each whole day in the bank, in percent.")]
         [Min(0)] public int interestPercent = 1;
 
+        [Header("Weekly tax, late in the game")]
+        [Tooltip("The part of the room income of the last seven days, in percent. 0 turns the tax off.")]
+        [Range(0, 50)] public int taxPercent = 5;
+        [Tooltip("The first tax comes on a Monday, at least this many days after Kamar 2 was finished. Pak RT tells about it a week ahead.")]
+        [Min(8)] public int daysBeforeTax = 14;
+
         [Header("Rewarded ads (only simulated for now)")]
         [Tooltip("Off hides every offer to watch an ad.")]
         public bool offersAds = true;
@@ -246,6 +252,8 @@ namespace HotelJuragan.Gameplay
                 SavingsStep = savingsStep,
                 MostSavings = mostSavings,
                 InterestPercent = interestPercent,
+                TaxPercent = taxPercent,
+                DaysBeforeTax = daysBeforeTax,
                 OffersAds = offersAds,
                 AdBonusPercent = adBonusPercent,
                 HighestAdBonus = highestAdBonus,
