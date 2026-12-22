@@ -29,12 +29,13 @@ Most of the brief fits on top of what works. Only one thing really changes: **wo
 7. **8 seconds instead of 3** feels longer only next to the door. Simulated with one and two rooms, it costs no guest and no money. Over the first 17 rooms it adds about a minute, or 6% of the time to Kamar 2. That is a calculation, not a timed game.
 
 8. **Cooking is optional.** Bu Sri's food still sells by itself at 09.00, so nobody loses anything with Lewati. Cooking makes that morning's portions cheaper.
+9. **Sari's priority is a standing choice,** made by talking to her once two rooms are built. "Otomatis" takes the room that has waited longest. Earliest arrival doesn't exist yet, because guests can't book. With "Kamar 1 dulu" or "Kamar 2 dulu" she goes there at once if it is dirty, and later finishes what she left. A room that gets dirty later never interrupts her.
 
 ## What remains of the brief
 In the brief's own order:
 1. Step 1: a sound when a job is finished, and one tap for the toilet too.
-2. Step 2: AC and its fault. The fan's fault tests the same rules. Moving a guest to another room when something breaks is also missing.
-3. Step 3: **the suggested next step.** "Otomatis" and "Prioritaskan" for Sari, choosing rooms by earliest arrival and then longest wait. The rush with five rooms has to wait, because only two rooms can be built so far.
+2. Step 2: **being worked on now.** AC and its fault. The fan's fault tests the same rules. Moving a guest to another room when something breaks is also missing.
+3. Step 3: "Otomatis" and "Prioritaskan" for Sari are written, but not yet run in Unity. The rush with five rooms has to wait, because only two rooms can be built so far.
 4. Step 4: "Siapkan" and "Sajikan" with nasi goreng, es teh and a tip for quick service, building upstairs, and the star checklist.
 5. Without a step: laundry, bookings by phone for later nights, minor and major repairs, fixed places for furniture, the electricity bill, guest problems such as noise, savings interest.
 

@@ -64,6 +64,7 @@ namespace HotelJuragan.Core
         public int cleanerAbsentDay;
         public int cleanerAskedDay;
         public int cleanerRoom;
+        public int cleanerFirstRoom; // 0 in older saves: then she chooses herself.
         public long cleanerArrivesAt; // 0 in saves from before her walks: then she is already at the door.
         public long cleanerLeftRoomAt;
         public int cleanerRoomsCleaned;
@@ -90,6 +91,7 @@ namespace HotelJuragan.Core
             if (orders.Select(order => order.number).Distinct().Count() != orders.Count) return "an order is in it twice";
             if (jobs.Any(job => job.roomNumber < (job.kind == JobKind.Breakfast ? 0 : 1) || job.roomNumber > rooms.Count || !job.IsPossible())) return "half-done work doesn't fit";
             if (jobs.Select(job => (job.roomNumber, job.kind)).Distinct().Count() != jobs.Count) return "a room has the same job twice";
+            if (cleanerFirstRoom < 0 || cleanerFirstRoom > rooms.Count) return "the cleaner should start in a room that doesn't exist";
             if (technicianDoneAt != 0 && brokenFanRoom == 0) return "a technician is coming for nothing";
             if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";
             if (workers.Any(worker => worker.xp == null || worker.xp.Any(xp => xp < 0))) return "a worker has impossible experience";

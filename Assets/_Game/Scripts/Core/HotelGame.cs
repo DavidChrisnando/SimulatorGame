@@ -1185,9 +1185,35 @@ namespace HotelJuragan.Core
         /// <summary>True if she wants to clean but has no sheet or no soap.</summary>
         public bool IsCleanerWithoutStock => IsCleanerAtWork && !IsCleanerCleaning && NextRoomForCleaner != null && !HasSetFor(NextRoomForCleaner);
 
-        // A room that already has its sheet and soap comes first, because she can always finish that one.
+        // A room she can finish comes first: without stock, only one that already has its sheet and soap.
+        // Then the player's choice, and then the room that has waited longest.
         private Room NextRoomForCleaner => rooms.Where(room => room.State == RoomState.Dirty && room != OwnerRoom)
-            .OrderByDescending(HasSetFor).FirstOrDefault();
+            .OrderByDescending(HasSetFor)
+            .ThenByDescending(room => room.Number == Cleaner.FirstRoom)
+            .ThenBy(DirtySince)
+            .FirstOrDefault();
+
+        // Very old saves don't say who was in the room. Then it comes last.
+        private long DirtySince(Room room) => stays.FindLast(stay => stay.roomNumber == room.Number)?.leftAt ?? long.MaxValue;
+
+        /// <summary>With one room there is no order to choose.</summary>
+        public bool CanChooseCleanersOrder => rooms.Count(room => room.IsBuilt) > 1;
+
+        /// <summary>
+        /// The room Sari cleans first from now on, or 0 to let her choose. If that room is dirty she goes there at once,
+        /// and what she did in the other room stays done.
+        /// </summary>
+        public bool PutRoomFirst(int roomNumber)
+        {
+            if (roomNumber < 0 || roomNumber > rooms.Count || (roomNumber > 0 && !rooms[roomNumber - 1].IsBuilt)) return false;
+            Cleaner.FirstRoom = roomNumber;
+            if (IsCleanerCleaning && roomNumber > 0 && roomNumber != Cleaner.RoomNumber)
+            {
+                Room first = rooms[roomNumber - 1];
+                if (first.State == RoomState.Dirty && first != OwnerRoom && HasSetFor(first) && CanCleanerFinish(first)) TakeOver(first, Worker.Sari);
+            }
+            return Done();
+        }
 
         /// <summary>True if the player can leave a dirty room to her today.</summary>
         public bool WillCleanerClean

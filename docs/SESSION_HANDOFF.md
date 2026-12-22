@@ -2,14 +2,15 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 23 December 2026, 2:00 AM Melbourne, by Claude
+**Updated:** 23 December 2026, 2:55 AM Melbourne, by Claude
 
 ## Autonomous session
-David is away. Start 4:30 PM on 22 December, deadline 3:00 AM on 23 December, Melbourne time (David moved it from 1:30 AM). Don't restart the count. No new work after 2:15 AM. No merges, purchases, Unity installation changes or publishing.
+A second session runs until 11:30 AM on 23 December, Melbourne time. No merges, purchases, Unity installation changes or publishing. David may be playing on the Mac first, so Unity waits for that.
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
-- **f51713f is the stable version to return to.** In Unity on David's Mac all 198 automatic tests pass, and so do the hand checks. Later commits only change documents. It has these parts of David's new brief: cleaning with one tap, skills (Keahlian), a fan with guests who ask for it, a fault and a technician, and cooking breakfast. 8e0c3de is the version from before the brief.
+- **f51713f is the stable version to return to.** In Unity on David's Mac all 198 automatic tests pass, and so do the hand checks. It has these parts of David's new brief: cleaning with one tap, skills (Keahlian), a fan with guests who ask for it, a fault and a technician, and cooking breakfast. 8e0c3de is the version from before the brief.
+- **After f51713f, not run in Unity yet:** the player chooses which room Sari cleans first.
 - **Not seen by hand:** level 2 being reached on its own, the action button changing from touch back to keys, Lewati running through the 09.00 breakfast sale (it stopped at 08.10, probably for a visitor, not checked), and Pesanan Sarapan in f51713f.
 - **Known and harmless:** after loading while Sari walks, she already stands at the door while the text says she is coming.
 - **Not seen in 8e0c3de:** whether guests come back as often as the 35% setting says (7 of 16 in normal play, too few to tell), the touch hint at 20:9, Pak RT's hints for the other two streets in their newest form, and how the OK sign's jump at the gate feels in motion.
@@ -31,6 +32,7 @@ A real phone, an Android build, performance.
 
 ## Next actions
 1. **David playtests (T-17).** PLAYTEST.md has the route, what to watch for and the open questions.
-2. **Then one step: "Otomatis" and "Prioritaskan" for Sari.** It is the next part in the brief's order that needs no new kind of equipment. Change this if the playtest shows something more urgent.
+2. Check Sari's priorities in Unity.
+3. AC with its own fault, the rest of the brief's step 2.
 
 What remains of the brief after that is listed in BRIEF_AUDIT.md.

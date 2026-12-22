@@ -160,6 +160,108 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(sheets - 1, game.Stock.AmountOf(StockItem.Sheet), "She had already taken the sheet for the first room.");
         }
 
+        /// <summary>Both rooms are dirty. Kamar 2 has waited longer.</summary>
+        private void MakeBothDirty()
+        {
+            Reload(2, save =>
+            {
+                long now = save.minute;
+                int number = save.stays[save.stays.Count - 1].number;
+                save.stays.Add(new Stay { number = number + 1, roomNumber = 2, stars = 4, arrivedAt = now - 90, paidAt = now - 80, checkOutAt = now - 60, leftAt = now - 60 });
+                save.stays.Add(new Stay { number = number + 2, roomNumber = 1, stars = 4, arrivedAt = now - 90, paidAt = now - 80, checkOutAt = now - 30, leftAt = now - 30 });
+            });
+        }
+
+        [Test]
+        public void SheStartsWithTheRoomThatWaitedLongestOrThePlayersChoice()
+        {
+            OpenHotel();
+            game.HireCleaner();
+            PassUntil(3, 7);
+            MakeBothDirty();
+            PassUntil(3, 8, 1);
+            Assert.AreEqual(2, game.Cleaner.RoomNumber);
+        }
+
+        [Test]
+        public void ThePlayersChoiceComesFirstAndIsSaved()
+        {
+            OpenHotel();
+            game.HireCleaner();
+            PassUntil(3, 7);
+            Assert.IsFalse(game.PutRoomFirst(3));
+            Assert.IsFalse(game.PutRoomFirst(-1));
+            Assert.IsTrue(game.PutRoomFirst(1));
+            MakeBothDirty();
+            Assert.AreEqual(1, game.Cleaner.FirstRoom);
+            PassUntil(3, 8, 1);
+            Assert.AreEqual(1, game.Cleaner.RoomNumber);
+            Assert.IsTrue(game.PutRoomFirst(0));
+            Assert.AreEqual(1, game.Cleaner.RoomNumber, "She finishes what she started.");
+        }
+
+        [Test]
+        public void ANewChoiceMovesHerAtOnceAndNothingIsLostOrPaidTwice()
+        {
+            OpenHotel();
+            game.HireCleaner();
+            PassUntil(3, 7);
+            MakeBothDirty();
+            int sheets = game.Stock.AmountOf(StockItem.Sheet);
+            PassUntil(3, 8, 24);
+            Assert.AreEqual(0.5, game.CleaningProgress(game.Rooms[1]), 0.001);
+            Assert.IsTrue(game.PutRoomFirst(1));
+            Assert.AreEqual(1, game.Cleaner.RoomNumber);
+            Assert.AreEqual(0.5, game.CleaningProgress(game.Rooms[1]), 0.001);
+            Reload(0);
+            // The walk between the rooms (5) and the work (16), and then the walk back and the other half.
+            PassUntil(3, 8, 44);
+            Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State);
+            PassUntil(3, 8, 45);
+            Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
+            PassUntil(3, 8, 57);
+            Assert.AreEqual(RoomState.Dirty, game.Rooms[1].State);
+            PassUntil(3, 8, 59);
+            Assert.AreEqual(RoomState.Ready, game.Rooms[1].State);
+            Assert.AreEqual(2, game.Cleaner.RoomsCleaned);
+            Assert.AreEqual(20, game.XpOf(Worker.Sari, Skill.Cleaning));
+            Assert.AreEqual(sheets - 2, game.Stock.AmountOf(StockItem.Sheet));
+            Assert.AreEqual(1, Wages.Count);
+        }
+
+        [Test]
+        public void SheStaysWhenTheOtherRoomHasNoSheetOrIsTheOwners()
+        {
+            OpenHotel();
+            game.HireCleaner();
+            PassUntil(3, 7);
+            MakeBothDirty();
+            Reload(0, save => { save.sheets = 1; save.soaps = 1; });
+            PassUntil(3, 8, 24);
+            Assert.IsTrue(game.PutRoomFirst(1));
+            Assert.AreEqual(2, game.Cleaner.RoomNumber, "There is no sheet for Kamar 1.");
+            game.PutRoomFirst(0);
+            game.StartCleaning(game.Rooms[0]);
+            Assert.IsTrue(game.PutRoomFirst(1));
+            Assert.AreEqual(2, game.Cleaner.RoomNumber);
+            Assert.AreEqual(game.Rooms[0], game.OwnerRoom);
+        }
+
+        [Test]
+        public void SheDoesNotMoveToARoomSheCannotFinishToday()
+        {
+            OpenHotel();
+            game.HireCleaner();
+            PassUntil(3, 15, 25);
+            MakeBothDirty();
+            PassUntil(3, 15, 40);
+            Assert.AreEqual(2, game.Cleaner.RoomNumber);
+            game.PutRoomFirst(1);
+            Assert.AreEqual(2, game.Cleaner.RoomNumber);
+            PassUntil(3, 15, 59);
+            Assert.AreEqual(RoomState.Ready, game.Rooms[1].State);
+        }
+
         [Test]
         public void WithoutMoneySheStaysHomeAndNothingIsOwed()
         {

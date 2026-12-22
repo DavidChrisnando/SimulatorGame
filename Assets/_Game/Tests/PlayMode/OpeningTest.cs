@@ -673,6 +673,15 @@ namespace HotelJuragan.Tests
             panel.Choose(0); // Close her answer.
             Assert.IsFalse(panel.IsOpen);
 
+            // Talk again and put Kamar 2 first.
+            yield return Press();
+            panel.Choose(1);
+            Assert.IsTrue(panel.IsOpen);
+            panel.Choose(2);
+            Assert.AreEqual(2, game.Cleaner.FirstRoom);
+            panel.Choose(0);
+            Assert.IsFalse(panel.IsOpen);
+
             Time.timeScale = 4f;
             yield return WaitFor(() =>
             {

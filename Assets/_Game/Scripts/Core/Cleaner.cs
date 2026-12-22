@@ -32,6 +32,9 @@ namespace HotelJuragan.Core
         /// <summary>When she reaches the door of that room and starts to work.</summary>
         public long ArrivesAt { get; private set; }
 
+        /// <summary>The room the player wants her to clean first, or 0 when she chooses herself.</summary>
+        public int FirstRoom { get; internal set; }
+
         // When she last left a room, to know where she is now.
         private long leftRoomAt;
 
@@ -57,11 +60,11 @@ namespace HotelJuragan.Core
             RoomsLeft = 0;
         }
 
-        /// <summary>How long she walks to a room that needs her now.</summary>
+        /// <summary>How long she walks to another room that needs her now, also if she still has to leave the one she is in.</summary>
         internal long WalkMinutes(long now)
         {
             long dayStart = now - GameClock.MinuteOfDayOf(now) + StartsWork;
-            bool leftJustNow = leftRoomAt >= dayStart && now - leftRoomAt < WalkBetweenRooms;
+            bool leftJustNow = RoomNumber > 0 || leftRoomAt >= dayStart && now - leftRoomAt < WalkBetweenRooms;
             // If the owner took over her room while she was still walking to it, the rest of that walk comes first.
             if (leftJustNow) return WalkBetweenRooms + Math.Max(0, ArrivesAt - now);
             return leftRoomAt < dayStart && now - dayStart < WalkFromGate ? WalkFromGate : WalkFromCorner;
@@ -91,6 +94,7 @@ namespace HotelJuragan.Core
             PaidDay = save.cleanerPaidDay;
             AbsentDay = save.cleanerAbsentDay;
             RoomNumber = save.cleanerRoom;
+            FirstRoom = save.cleanerFirstRoom;
             ArrivesAt = save.cleanerArrivesAt;
             leftRoomAt = save.cleanerLeftRoomAt;
             RoomsCleaned = save.cleanerRoomsCleaned;
@@ -104,6 +108,7 @@ namespace HotelJuragan.Core
             save.cleanerPaidDay = PaidDay;
             save.cleanerAbsentDay = AbsentDay;
             save.cleanerRoom = RoomNumber;
+            save.cleanerFirstRoom = FirstRoom;
             save.cleanerArrivesAt = ArrivesAt;
             save.cleanerLeftRoomAt = leftRoomAt;
             save.cleanerRoomsCleaned = RoomsCleaned;

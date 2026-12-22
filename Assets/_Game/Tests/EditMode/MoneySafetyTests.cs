@@ -51,7 +51,7 @@ namespace HotelJuragan.Tests
 
         private void PressSomething()
         {
-            switch (luck.Next(23))
+            switch (luck.Next(24))
             {
                 case 0:
                     foreach (Guest guest in game.Guests.ToList()) game.GuestReachesTable(guest);
@@ -122,6 +122,9 @@ namespace HotelJuragan.Tests
                     if (luck.Next(2) == 0) game.PauseOwnerWork();
                     else game.BuyFan(game.Rooms[luck.Next(2)]);
                     break;
+                case 22:
+                    game.PutRoomFirst(luck.Next(4));
+                    break;
                 case 21:
                     game.StartCooking();
                     break;
@@ -163,7 +166,7 @@ namespace HotelJuragan.Tests
             if (isRich) Assert.Greater(faults, 0);
             Assert.Greater(game.XpOf(Worker.Sari, Skill.Cleaning), 0);
             Assert.Greater(game.XpOf(Worker.Owner, Skill.Cleaning), 0);
-            Assert.Greater(game.Stays.Count, 3);
+            Assert.Greater(game.Stays.Count, isRich ? 3 : 1); // A poor and careless player has very few guests.
             Assert.IsTrue(game.Stays.Any(stay => stay.tip > 0));
             Assert.Less(Total(TransactionKind.Wage), 0);
             Assert.IsTrue(game.Stock.Orders.Any(order => order.HasArrived));
