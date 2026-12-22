@@ -42,7 +42,8 @@ namespace HotelJuragan.Gameplay
             }
         }
 
-        public override bool IsPurchase => Game.IsForSale(Room) || (!NeedsTowel && Game.IsMattressForSale(Room));
+        // A dirty room can also get a new mattress, but its button cleans, and cleaning never asks twice.
+        public override bool IsPurchase => Game.IsForSale(Room) || (Room.State != RoomState.Dirty && !NeedsTowel && Game.IsMattressForSale(Room));
 
         public override bool IsOwnerWorkingHere => Game.OwnerRoom == Room;
         public override float WorkProgress => IsOwnerWorkingHere ? (float)Game.CleaningProgress(Room) : 0f;

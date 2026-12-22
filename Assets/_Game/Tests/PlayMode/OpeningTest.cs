@@ -371,6 +371,7 @@ namespace HotelJuragan.Tests
 
             yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
             yield return Press();
+            Assert.IsTrue(game.IsOwnerWorking, "One tap also continues.");
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             phone.Open();
             Assert.IsFalse(owner.ControlsEnabled);
