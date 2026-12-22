@@ -152,14 +152,21 @@ namespace HotelJuragan.EditorTools
                 {
                     var holder = new GameObject();
                     var bulb = holder.AddComponent<Light>();
-                    bulb.type = LightType.Point;
+                    // Shines down only. A light that shines in all directions burns a bright patch into the ceiling.
+                    bulb.type = LightType.Spot;
+                    bulb.spotAngle = 150f;
+                    bulb.innerSpotAngle = 60f;
                     bulb.range = 8f;
                     bulb.intensity = 4f;
                     bulb.color = new Color(1f, 0.93f, 0.8f);
                     bulb.shadows = LightShadows.None;
                     return holder;
                 },
-                item => SceneBuilder.Place(item, position));
+                item =>
+                {
+                    item.transform.localPosition = position;
+                    item.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                });
         }
 
         private static void BuildGame(SceneBuilder b)
@@ -202,7 +209,7 @@ namespace HotelJuragan.EditorTools
             // The door turns around its hinge, so the hinge sits at one side of the opening.
             Transform door = b.Group("Bedroom door", null, new Vector3(1f, 0f, 3f));
             Transform hinge = b.Group("Door hinge", door, new Vector3(0f, 0f, -0.58f));
-            b.Box("Door panel", hinge, new Vector3(0f, 0.02f, 0.58f), new Vector3(0.06f, DoorHeight - 0.05f, 1.14f), wood);
+            b.Box("Door panel", hinge, new Vector3(0f, 0.02f, 0.58f), new Vector3(0.06f, DoorHeight - 0.02f, 1.14f), wood);
             b.Shape("Door handle", hinge, PrimitiveType.Sphere, new Vector3(0f, 1f, 1.02f), new Vector3(0.2f, 0.08f, 0.08f), metal, false);
 
             // The player starts behind the desk, looking at the entrance.

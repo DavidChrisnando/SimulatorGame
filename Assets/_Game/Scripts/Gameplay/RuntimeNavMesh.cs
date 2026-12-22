@@ -13,6 +13,7 @@ namespace HotelJuragan.Gameplay
     {
         [SerializeField] private Vector3 areaSize = new Vector3(40f, 10f, 40f);
         [SerializeField] private float guestRadius = 0.3f;
+        [SerializeField] private float guestHeight = 1.8f;
         [Tooltip("Things that move, or that guests can pass through, such as doors and people.")]
         [SerializeField] private Transform[] ignored;
 
@@ -32,6 +33,7 @@ namespace HotelJuragan.Gameplay
 
             NavMeshBuildSettings settings = NavMesh.GetSettingsByIndex(0);
             settings.agentRadius = guestRadius;
+            settings.agentHeight = guestHeight; // Unity's default of 2 m is too tall for our doorways.
             settings.agentClimb = 0.3f; // Lower than a bed, so guests walk around furniture.
             NavMeshData data = NavMeshBuilder.BuildNavMeshData(settings, sources, area, Vector3.zero, Quaternion.identity);
             instance = NavMesh.AddNavMeshData(data);
