@@ -12,9 +12,6 @@ namespace HotelJuragan.Core
         public long Income { get; }
         public long Tips { get; }
 
-        /// <summary>What went to the seller of the land that day, without the down payment. Never below zero.</summary>
-        public long Instalments { get; }
-
         /// <summary>What the warung got for the breakfast and drinks that were sold. Never below zero.</summary>
         public long FoodCost { get; }
 
@@ -28,7 +25,7 @@ namespace HotelJuragan.Core
         public long Purchases { get; }
 
         /// <summary>How much the balance changed.</summary>
-        public long MoneyChange => Income - FoodCost - SupplyCost - WageCost - Instalments - Purchases;
+        public long MoneyChange => Income - FoodCost - SupplyCost - WageCost - Purchases;
 
         public int GuestsPaid { get; }
         public int GuestsMissed { get; }
@@ -63,9 +60,6 @@ namespace HotelJuragan.Core
                         break;
                     case TransactionKind.Wage:
                         WageCost -= item.amount;
-                        break;
-                    case TransactionKind.Instalment:
-                        Instalments -= item.amount;
                         break;
                     default:
                         Purchases -= item.amount;

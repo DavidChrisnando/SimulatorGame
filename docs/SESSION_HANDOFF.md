@@ -2,21 +2,19 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 23 December 2026, 2:45 AM Melbourne, by Claude
+**Updated:** 23 December 2026, 3:30 AM Melbourne, by Claude
 
 ## Autonomous session
-A second session runs until 11:30 AM on 23 December, Melbourne time. No merges, purchases, Unity installation changes or publishing. David may be playing on the Mac first, so Unity waits for that.
+A second session runs until 1:00 PM on 23 December, Melbourne time. No merges, purchases, Unity installation changes or publishing. Ads are only simulated.
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
-- **f51713f is the stable version to return to.** In Unity on David's Mac all 198 automatic tests pass, and so do the hand checks. It has these parts of David's new brief: cleaning with one tap, skills (Keahlian), a fan with guests who ask for it, a fault and a technician, and cooking breakfast. 8e0c3de is the version from before the brief.
-- **After f51713f, not run in Unity yet:** the player chooses which room Sari cleans first.
-- **Not seen by hand:** level 2 being reached on its own, the action button changing from touch back to keys, Lewati running through the 09.00 breakfast sale (it stopped at 08.10, probably for a visitor, not checked), and Pesanan Sarapan in f51713f.
-- **Known and harmless:** after loading while Sari walks, she already stands at the door while the text says she is coming.
-- **Not seen in 8e0c3de:** whether guests come back as often as the 35% setting says (7 of 16 in normal play, too few to tell), the touch hint at 20:9, Pak RT's hints for the other two streets in their newest form, and how the OK sign's jump at the gate feels in motion.
+- **f51713f is the stable version to return to.** In Unity on David's Mac all 198 automatic tests pass, and so do the hand checks.
+- **David gave new feedback at 2:44 AM.** FEEDBACK_23_DEC.md has the list, the choices and the state of each part. It comes before the rest of the brief.
+- **Written, not run in Unity yet:** Sari's priorities, the AC, the easier start without instalments, the shorter conversations and the hotel's name. The scene must be rebuilt for the AC and the name. Rule tests outside Unity pass.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
 - **Limits of the arrow's test:** 20:9, the panels and a new game facing south were checked with its old shape, and the camera was turned in 12 steps. In one direction it overlaps the OK sign of a room but stays readable.
-- **Measured pace,** three games on earlier versions, always using Lewati: Kamar 2 was finished after 17.7, about 22.5 and 24.5 minutes. Cleaning now takes 8 seconds instead of 3, which adds about 5 seconds to a day with one room. Details in ECONOMY.md. No price changes before David has played.
+- **Measured pace,** three games on earlier versions, always using Lewati: Kamar 2 was finished after 17.7, about 22.5 and 24.5 minutes. Cleaning now takes 8 seconds instead of 3, which adds about 5 seconds to a day with one room. Details in ECONOMY.md. Those games had the old, harder start.
 - **Sari costs a fast player about 7% of the income** and brings no extra guests (ECONOMY.md). The wage stays until David has played.
 - **Cash or wallet payment is left out on purpose.** With free instant transfers and one number, "Bisa dipakai", it only adds a tap. It becomes a real choice when a wallet has a cost or a benefit, such as a fee, a delay or guests who only pay by QR. The direction document unlocks it at level 3, together with a bank account and deposits.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
@@ -31,8 +29,6 @@ A real phone, an Android build, performance.
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. **David playtests (T-17).** PLAYTEST.md has the route, what to watch for and the open questions.
-2. Check Sari's priorities in Unity.
-3. AC with its own fault, the rest of the brief's step 2.
-
-What remains of the brief after that is listed in BRIEF_AUDIT.md.
+1. Run the written parts in Unity (list above).
+2. The next open row in FEEDBACK_23_DEC.md.
+3. David playtests (T-17). PLAYTEST.md has the route and the questions.

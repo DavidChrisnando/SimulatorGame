@@ -5,12 +5,12 @@ The first playable version of the new direction David set on 22 December 2026: t
 Sizes, speeds and times here are starting values to tune in Unity. Keep them in data assets, not in code.
 
 ## The first 20 minutes
-1. **Main Baru.** The player stands on the street. Pak RT waits beside a "TANAH DIJUAL" sign.
-2. **Talk to Pak RT.** One short exchange with three answers. All lead to the offer.
-3. **Buy the plot in instalments.** A panel shows the price, the down payment, the instalments, the size and what fits on it. The player pays only the down payment. Rubbish clears away as the plot becomes the player's.
+1. **Main Baru.** The player names the hotel. A suggestion is filled in already, so one tap is enough. The name appears on the banner at the gate. Then the player stands on the street. Pak RT waits beside a "TANAH DIJUAL" sign.
+2. **Talk to Pak RT.** He makes the offer at once, with the price, the size and what fits on it.
+3. **Buy the plot.** The player has enough to pay for it at once. Rubbish clears away as the plot becomes the player's.
 4. **Build Kamar 1.** About 4 seconds of scaffolding and dust. The bed, fan, reception table and sign are included.
 5. **Buka Usaha.** The player uses the sign. The first guest comes a few seconds later.
-6. **Serve the guest** at the table: choose an answer, choose a room, tap **Tagih**.
+6. **Serve the guest** at the table: choose a room, and the guest pays.
 7. The guest walks to the room, stays about 25 seconds, comes out, says goodbye and leaves. The room is now dirty.
 8. **Clean from outside the door.** The next guest comes once a room is ready.
 9. Save for the better mattress, then for Kamar 2.
@@ -18,10 +18,7 @@ Sizes, speeds and times here are starting values to tune in Unity. Keep them in 
 A goal line on screen always names the next step.
 
 ## Paying for the land
-- The offer shows **Harga Tanah**, **Uang Muka** and **Cicilan** ("20% dari tiap pembayaran, tanpa bunga"). The button is **Bayar Uang Muka**. Amounts are in ECONOMY.md.
-- After that, 20% of every room payment goes to the seller automatically. The guest still pays the full price. The screen shows it in full, such as `+Rp75.000`, then `Cicilan tanah -Rp15.000`.
-- Talking to Pak RT after buying shows **Sisa Cicilan** and how much is already paid. The debt isn't always on screen.
-- There are no due dates, penalties or extra payments in 0.1, and the land can't be lost. When the debt reaches zero, the instalments stop.
+The plot is paid at once with **Beli Tanah**, and there is no debt. Amounts are in ECONOMY.md.
 
 ## Camera
 | Setting | Start value |
@@ -90,8 +87,8 @@ Rooms have fixed places in 0.1. Free placement on a grid comes with version 0.4.
 
 ## Guest and dialogue
 - One guest type, one guest at the table at a time, one per room. A new guest comes only when a room is ready, so nobody is turned away for lack of rooms.
-- The first guest asks a simple question. Every answer leads to the normal price.
-- Later, about 1 guest in 3 bargains. The player can **give a discount**, **keep the price** or **joke**. The results are in ECONOMY.md.
+- An ordinary guest says one line, and the player chooses a room. An answer is only asked for when it changes something: money, a star, time or whether the guest stays.
+- Later, about 1 guest in 3 bargains. The player can **give a discount** or **keep the price**. The results are in ECONOMY.md.
 - Lines come from the partner's `docs/dialogue/prototype.md` once it is merged. Skip lines marked as fancy or unfinished hotel. Bargaining and Pak RT lines are new, and she writes the final versions. Until then use David's examples.
 - Keep text in data assets with IDs.
 
@@ -104,33 +101,33 @@ Landscape, inside the phone's safe area. Use our own colours, shapes and arrange
 | Top centre | Current goal |
 | Top right | Rooms in use, such as `Kamar 1/2`, and a pause button |
 | Bottom left | Joystick |
-| Bottom right | One action button. Its word changes: Bicara, Beli, Bangun, Tagih, Bersihkan |
+| Bottom right | One action button. Its word changes: Bicara, Beli, Bangun, Layani, Bersihkan |
 
 Panels cover at most a third of the screen. Money floats up from the table when a guest pays. Rating and clock come with 0.2, when they do something.
 
 ## Saving
 - Versioned JSON on the device. Save after every payment, purchase, building, cleaning and checkout, and when the app goes to the background.
 - Write to a temporary file first, then replace the old one, and keep one backup.
-- Save: version, money, plot owned, remaining land debt, business open, each room's state and mattress, and which goals are done.
+- Save: version, money, plot owned, hotel name, business open, each room's state and mattress, and which goals are done.
 - On loading: a building in progress is finished. A guest who hasn't paid is gone, and a new one comes. A guest who has paid is placed in their room, and the stay starts again **without a second payment**. A guest who was leaving is gone and the room is dirty.
 - The title screen has **Lanjutkan** and **Main Baru**. Main Baru asks before replacing a save.
 
 ## Reusing the first-person prototype
 - **Keep:** money, Rupiah format, economy data, generator tools, guest walking and the test setup.
-- **Change:** `HotelGame` needs a list of rooms, and steps for buying the plot with a down payment, building and opening. Each room payment also pays off part of the land. Checkout becomes automatic. The generator needs the new layout.
+- **Change:** `HotelGame` needs a list of rooms, and steps for buying the plot, building and opening. Checkout becomes automatic. The generator needs the new layout.
 - **Replace:** the first-person camera and player control, and walking into the bedroom to clean.
 
 ## Accepted when
 A person plays this on David's Mac without touching the Inspector:
 
 1. Start a new game and walk along the street
-2. Pay the down payment, build Kamar 1 and open
+2. Buy the plot, build Kamar 1 and open
 3. Receive a guest, choose an answer, assign the room. The guest pays Rp75.000, Rp15.000 of it goes to the land, and Pak RT shows Rp44.985.000 left
 4. The guest stays and leaves, and the room is cleaned from outside
 5. A second guest arrives
 6. Buy the mattress, and the next guest pays the higher price
 7. Build Kamar 2, and both rooms can be occupied together
-8. Close the game and reopen it at each of these points: before opening, with a guest at the table, during a stay, with a dirty room. Nothing is lost or paid twice, and the land debt is the same as before
+8. Close the game and reopen it at each of these points: before opening, with a guest at the table, during a stay, with a dirty room. Nothing is lost or paid twice
 
 Then the same on an Android phone, when builds work (T-09).
 
@@ -146,7 +143,7 @@ From David's document of 22 December 2026. Where it differs from the text above,
 - **Towel.** Some guests ask for one. The player brings it to the door. After the deadline it counts as late.
 - **Review.** Exactly one per stay, from what really happened: the mattress, the towel and how long the guest waited to pay. The top right shows the average of the last 20.
 - **Tip.** Rare, decided once at check-out and saved.
-- **Midnight.** A short summary: change in money, income, instalments and purchases.
+- **Midnight.** A short summary: change in money, income and purchases.
 - **Phone (HP).** Only the history of money with receipts, and the reviews.
 
 Accepted when a second guest stays overnight, asks for a towel, checks out and leaves a review, midnight shows the right sums, and closing the game at any point changes nothing.

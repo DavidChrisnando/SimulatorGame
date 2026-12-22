@@ -160,7 +160,7 @@ namespace HotelJuragan.UI
             ShowRows(Page.Skills, 0);
         }
 
-        private void OfferReceipt(long amount, long instalment) => offerReceiptUntil = Time.time + ReceiptOfferSeconds;
+        private void OfferReceipt(long amount) => offerReceiptUntil = Time.time + ReceiptOfferSeconds;
 
         private void PressPhoneButton()
         {
@@ -458,8 +458,8 @@ namespace HotelJuragan.UI
             switch (kind)
             {
                 case TransactionKind.OpeningBalance: return "history.opening";
-                case TransactionKind.DownPayment: return "history.down_payment";
-                case TransactionKind.Instalment: return "history.instalment";
+                case TransactionKind.Land: return "history.land";
+                case TransactionKind.OldInstalment: return "history.instalment";
                 case TransactionKind.BuildRoom: return "history.build";
                 case TransactionKind.Mattress: return "history.mattress";
                 case TransactionKind.RoomPayment: return "history.room";

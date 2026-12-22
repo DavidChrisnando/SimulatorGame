@@ -8,14 +8,8 @@ namespace HotelJuragan.Gameplay
     public sealed class EconomyConfig : ScriptableObject
     {
         [Header("Money, in whole rupiah")]
-        public long startingCash = 5900000;
+        public long startingCash = 51150000;
         public long plotPrice = 50000000;
-        [Tooltip("Paid when buying the plot. The rest becomes a debt without interest.")]
-        public long downPayment = 5000000;
-        [Tooltip("The part of every guest's payment that goes to the debt.")]
-        [Range(0, 100)] public int instalmentPercent = 20;
-        [Tooltip("Pak RT brings a pot of jasmine each time this much more has been paid in instalments.")]
-        [Min(1)] public long landMilestone = 150000;
         public long firstRoomCost = 850000;
         [Tooltip("Foundation, walls, then roof and furniture. Each step needs a name in Texts.txt and a look in the scene.")]
         public long[] secondRoomStages = { 300000, 350000, 350000 };
@@ -25,10 +19,8 @@ namespace HotelJuragan.Gameplay
 
         [Header("Bargaining")]
         public long discountAmount = 10000;
-        public long jokeBonus = 5000;
         [Range(0f, 1f)] public float bargainChance = 0.33f;
         [Range(0f, 1f)] public float keepPriceStayChance = 0.85f;
-        [Range(0f, 1f)] public float jokeStayChance = 0.75f;
 
         [Header("Service")]
         [Tooltip("How often a guest asks for a towel. The first guest never does.")]
@@ -176,16 +168,12 @@ namespace HotelJuragan.Gameplay
             {
                 StartingCash = startingCash,
                 PlotPrice = plotPrice,
-                DownPayment = downPayment,
-                InstalmentPercent = instalmentPercent,
-                LandMilestone = landMilestone,
                 FirstRoomCost = firstRoomCost,
                 SecondRoomStages = secondRoomStages,
                 MattressCost = mattressCost,
                 RoomPrice = roomPrice,
                 RoomPriceWithMattress = roomPriceWithMattress,
                 DiscountAmount = discountAmount,
-                JokeBonus = jokeBonus,
                 MinutesBeforeGuestArrives = minutesBeforeGuestArrives,
                 FirstStayMinutes = firstStayMinutes,
                 TowelChance = towelChance,
@@ -251,7 +239,6 @@ namespace HotelJuragan.Gameplay
                 AcTechnicianMinutes = acTechnicianMinutes,
                 BargainChance = bargainChance,
                 KeepPriceStayChance = keepPriceStayChance,
-                JokeStayChance = jokeStayChance
             };
         }
     }

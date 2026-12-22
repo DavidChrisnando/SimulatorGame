@@ -205,7 +205,7 @@ namespace HotelJuragan.Tests
         [Test]
         public void BreakfastWorksWithoutAnyMoneyLeft()
         {
-            var save = new SaveData { ownsPlot = true, landDebt = 1000, isOpen = true, hadPayingGuest = true, hasBreakfastDisplay = true };
+            var save = new SaveData { ownsPlot = true, isOpen = true, hadPayingGuest = true, hasBreakfastDisplay = true };
             save.rooms.Add(new RoomSave { state = RoomState.Dirty });
             var game = new HotelGame(values, new Random(1).NextDouble, save);
             Assert.AreEqual(0, game.Wallet.Balance);
@@ -232,23 +232,6 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(4, game.CompareInvestments().Count);
             PlayUntilDay(game, 7);
             Assert.Greater(game.Stays.Count, stays, "Guests keep coming.");
-        }
-
-        [Test]
-        public void LandMilestonesComeOnceEach()
-        {
-            values.PlotPrice = values.DownPayment + 400000;
-            HotelGame game = OpenHotel(1);
-            var reached = new System.Collections.Generic.List<long>();
-            game.LandMilestoneReached += reached.Add;
-            PlayUntilDay(game, 15);
-            game = new HotelGame(values, new Random(1).NextDouble, game.ToSave());
-            game.LandMilestoneReached += reached.Add;
-            PlayUntilDay(game, 60);
-            Assert.AreEqual(0, game.LandDebt);
-            CollectionAssert.AreEqual(new long[] { 150000, 300000, 400000 }, reached);
-            Assert.AreEqual(2, game.LandMilestones);
-            Assert.AreEqual(0, game.UntilNextMilestone);
         }
 
         [Test]
@@ -422,10 +405,10 @@ namespace HotelJuragan.Tests
             PlayUntilDay(game, 5);
             var advice = game.CompareInvestments();
             InvestmentAdvice mattress = advice.Single(item => item.Investment == Investment.Mattress);
-            Assert.AreEqual(20000, mattress.GainEach, "Rp25.000 more, minus 20% for the land.");
+            Assert.AreEqual(25000, mattress.GainEach);
             Assert.AreEqual(game.Stays.Count, mattress.Count);
             InvestmentAdvice room = advice.Single(item => item.Investment == Investment.SecondRoom);
-            Assert.AreEqual(52000, room.GainEach, "Rp60.000 after the land, minus sheets and soap.");
+            Assert.AreEqual(67000, room.GainEach, "Rp75.000 minus sheets and soap.");
             Assert.AreEqual(game.Missed.Count, room.Count);
             InvestmentAdvice breakfast = advice.Single(item => item.Investment == Investment.Breakfast);
             Assert.AreEqual(6000 * game.Mornings.Sum(item => item.buyers), breakfast.Gain);

@@ -17,6 +17,7 @@ namespace HotelJuragan.UI
         [Tooltip("Replaces the saved game. It only shows after the question, in a place where no button was before.")]
         [SerializeField] private Button eraseButton;
         [SerializeField] private Button pauseButton;
+        [SerializeField] private HotelNameScreen nameScreen;
 
         private bool asksToReplace;
         private Color lowerColour;
@@ -56,6 +57,7 @@ namespace HotelJuragan.UI
             overlay.SetActive(false);
             owner.SetBlocked(this, false);
             Time.timeScale = 1f;
+            nameScreen.OpenIfNeeded();
         }
 
         /// <summary>Lanjutkan.</summary>

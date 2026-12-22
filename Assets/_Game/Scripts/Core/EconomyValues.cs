@@ -5,9 +5,6 @@ namespace HotelJuragan.Core
     {
         public long StartingCash;
         public long PlotPrice;
-        public long DownPayment;
-        public int InstalmentPercent;
-        public long LandMilestone;
         public long FirstRoomCost;
         /// <summary>Kamar 2 is built and paid for in steps, so the player sees it grow while saving.</summary>
         public long[] SecondRoomStages;
@@ -15,7 +12,6 @@ namespace HotelJuragan.Core
         public long RoomPrice;
         public long RoomPriceWithMattress;
         public long DiscountAmount;
-        public long JokeBonus;
 
         // Times, in minutes of the game clock.
         public int MinutesBeforeGuestArrives;
@@ -24,7 +20,6 @@ namespace HotelJuragan.Core
         // Chances from 0 to 1.
         public double BargainChance;
         public double KeepPriceStayChance;
-        public double JokeStayChance;
         public double TowelChance;
         public double TipChance;
         public double ExtraTipChanceForFastTowel;

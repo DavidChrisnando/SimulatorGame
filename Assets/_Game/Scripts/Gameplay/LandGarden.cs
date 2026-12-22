@@ -3,12 +3,13 @@ using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>Shows how much of the land is paid off: Pak RT brings a pot of jasmine for every milestone.</summary>
+    /// <summary>The garden grows with the business: a new pot of jasmine after every few guests.</summary>
     public sealed class LandGarden : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
-        [Tooltip("They appear in this order. After the last one, milestones only bring a message.")]
+        [Tooltip("They appear in this order. After the last one, nothing more is added.")]
         [SerializeField] private GameObject[] pots;
+        [SerializeField, Min(1)] private int guestsPerPot = 5;
 
         private void Start()
         {
@@ -23,7 +24,7 @@ namespace HotelJuragan.Gameplay
 
         private void Refresh()
         {
-            for (int i = 0; i < pots.Length; i++) pots[i].SetActive(i < director.Game.LandMilestones);
+            for (int i = 0; i < pots.Length; i++) pots[i].SetActive(i < director.Game.Stays.Count / guestsPerPot);
         }
     }
 }

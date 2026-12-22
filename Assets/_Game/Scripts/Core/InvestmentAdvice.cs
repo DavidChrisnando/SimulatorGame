@@ -17,7 +17,7 @@ namespace HotelJuragan.Core
         public long Cost { get; private set; }
         public bool IsOwned { get; private set; }
 
-        /// <summary>What the player keeps for each night or portion, after instalments, food, sheets and soap.</summary>
+        /// <summary>What the player keeps for each night or portion, after food, sheets and soap.</summary>
         public long GainEach { get; private set; }
 
         /// <summary>Nights sold in Kamar 1, breakfast buyers, neighbours on the bench, or guests missed because the hotel was full.</summary>
@@ -39,7 +39,7 @@ namespace HotelJuragan.Core
                     Investment = Investment.Mattress,
                     Cost = values.MattressCost,
                     IsOwned = room1.HasBetterMattress,
-                    GainEach = game.AfterInstalment(values.RoomPriceWithMattress - values.RoomPrice),
+                    GainEach = values.RoomPriceWithMattress - values.RoomPrice,
                     Count = game.Stays.Count(stay => stay.roomNumber == room1.Number && stay.paidAt > since)
                 },
                 new InvestmentAdvice
@@ -63,7 +63,7 @@ namespace HotelJuragan.Core
                     Investment = Investment.SecondRoom,
                     Cost = game.SecondRoomCostLeft,
                     IsOwned = game.Rooms[1].IsBuilt,
-                    GainEach = game.AfterInstalment(values.RoomPrice) - suppliesPerStay,
+                    GainEach = values.RoomPrice - suppliesPerStay,
                     Count = game.Missed.Count(missed => missed.reason == MissedReason.Full && missed.minute > since)
                 }
             };

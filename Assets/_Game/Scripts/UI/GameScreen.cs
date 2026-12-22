@@ -81,7 +81,6 @@ namespace HotelJuragan.UI
             game.GuestMissed += ShowMissed;
             game.BreakfastSold += ShowBreakfast;
             game.SuppliesArrived += ShowDelivery;
-            game.LandMilestoneReached += ShowMilestone;
             game.LevelReached += ShowLevel;
             game.DrinksSold += ShowDrinks;
             game.GuestSatDown += ShowWaiting;
@@ -103,7 +102,6 @@ namespace HotelJuragan.UI
                 game.GuestMissed -= ShowMissed;
                 game.BreakfastSold -= ShowBreakfast;
                 game.SuppliesArrived -= ShowDelivery;
-                game.LandMilestoneReached -= ShowMilestone;
                 game.LevelReached -= ShowLevel;
                 game.DrinksSold -= ShowDrinks;
                 game.GuestSatDown -= ShowWaiting;
@@ -214,12 +212,6 @@ namespace HotelJuragan.UI
             GameTexts texts = director.Texts;
             ShowWords(texts.Get("stock.arrived", texts.Get("supplier." + (order.supplier + 1)), order.quantity,
                 texts.Get("stock.item." + ((int)order.item + 1))));
-        }
-
-        private void ShowMilestone(long paid)
-        {
-            GameTexts texts = director.Texts;
-            PakRtSays(game.LandDebt == 0 ? texts.Get("debt.done") : texts.Get("debt.milestone", Rupiah.Format(paid)));
         }
 
         private void PakRtSays(string words) => ShowWords(director.Texts.Get("pakrt.name") + ": \"" + words + "\"");

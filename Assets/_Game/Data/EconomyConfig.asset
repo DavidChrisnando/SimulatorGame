@@ -12,11 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af3aad5c4ba7476fb31812127edfddbb, type: 3}
   m_Name: EconomyConfig
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.EconomyConfig
-  startingCash: 5900000
+  startingCash: 51150000
   plotPrice: 50000000
-  downPayment: 5000000
-  instalmentPercent: 20
-  landMilestone: 150000
   firstRoomCost: 850000
   secondRoomStages:
   - 300000
@@ -26,10 +23,8 @@ MonoBehaviour:
   roomPrice: 75000
   roomPriceWithMattress: 100000
   discountAmount: 10000
-  jokeBonus: 5000
   bargainChance: 0.33
   keepPriceStayChance: 0.85
-  jokeStayChance: 0.75
   towelChance: 0.6
   minutesToBringTowel: 60
   tipChance: 0.05

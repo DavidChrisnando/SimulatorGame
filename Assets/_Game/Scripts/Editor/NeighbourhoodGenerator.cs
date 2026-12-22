@@ -239,6 +239,10 @@ namespace HotelJuragan.EditorTools
             BuildLevelLooks(b, sign, director);
             Transform signFace = b.Group("Business sign face", sign, new Vector3(0f, 2.8f, -0.06f));
             ScreenGenerator.SignText(b, "Business sign text", signFace, new Vector2(3.5f, 0.75f), Words("sign.business"), 0.5f, Color.white);
+            GameObject signText = b.Find("Business sign text");
+            var nameSign = SceneBuilder.Need<HotelNameSign>(signText);
+            b.Connect(nameSign, "director", director);
+            b.Connect(nameSign, "words", signText != null ? signText.GetComponentInChildren<UnityEngine.UI.Text>(true) : null);
 
             var plotView = SceneBuilder.Need<PlotView>(ObjectOf(plot));
             b.Connect(plotView, "director", director);

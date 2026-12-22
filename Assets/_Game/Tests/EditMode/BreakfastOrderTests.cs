@@ -23,7 +23,7 @@ namespace HotelJuragan.Tests
         {
             var save = new SaveData
             {
-                minute = GameClock.StartOfDay(8) + 6 * 60, balance = 100000, ownsPlot = true, landDebt = 1000000,
+                minute = GameClock.StartOfDay(8) + 6 * 60, balance = 100000, ownsPlot = true, 
                 isOpen = true, hadPayingGuest = true, hasBreakfastDisplay = true, demandSeed = 5
             };
             for (int i = 1; i <= 4; i++) save.stays.Add(new Stay { number = i, roomNumber = 1, paidAt = i, leftAt = i + 1, stars = 3 });

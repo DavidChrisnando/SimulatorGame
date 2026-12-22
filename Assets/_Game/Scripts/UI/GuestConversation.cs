@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>Serving a guest at the table: answer them, choose a room, then take the payment.</summary>
+    /// <summary>Serving a guest at the table: choose a room, which also takes the payment. Only a wish or a bargain asks for an answer first.</summary>
     public sealed class GuestConversation : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
@@ -35,7 +35,7 @@ namespace HotelJuragan.UI
             if (guest.HasAgreed) ChooseRoom(Words("question.reply"));
             else if (guest.Bargains) ShowBargain();
             else if (guest.WantsFan) AskForFan();
-            else ShowQuestion();
+            else if (game.AnswerQuestion()) ChooseRoom(Words(RandomLine("question")));
         }
 
         /// <summary>A guest who wants a fan. Without one the player gives a discount or risks a star.</summary>
@@ -98,27 +98,12 @@ namespace HotelJuragan.UI
             return $"{id}.{Random.Range(1, director.Texts.CountLines(id) + 1)}";
         }
 
-        private void ShowQuestion()
-        {
-            string id = RandomLine("question");
-            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), Words(id),
-                new Choice(Words(id + ".a"), AnswerQuestion),
-                new Choice(Words(id + ".b"), AnswerQuestion),
-                new Choice(Words(id + ".c"), AnswerQuestion));
-        }
-
-        private void AnswerQuestion()
-        {
-            if (game.AnswerQuestion()) ChooseRoom(Words("question.reply"));
-        }
-
         private void ShowBargain()
         {
             string discount = Rupiah.Format(game.DiscountAmount);
             panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), game.GuestAtTable.MindsRating ? Words("rating.bargain", GameTexts.OneDecimal(game.Rating)) : Words(RandomLine("bargain")),
                 new Choice(Words("bargain.discount", discount), () => AnswerBargain(BargainAnswer.GiveDiscount, "bargain.reply_discount")),
-                new Choice(Words("bargain.keep"), () => AnswerBargain(BargainAnswer.KeepPrice, "bargain.reply_keep")),
-                new Choice(Words("bargain.joke"), () => AnswerBargain(BargainAnswer.Joke, "bargain.reply_joke")));
+                new Choice(Words("bargain.keep"), () => AnswerBargain(BargainAnswer.KeepPrice, "bargain.reply_keep")));
         }
 
         private void AnswerBargain(BargainAnswer answer, string replyId)
@@ -153,10 +138,7 @@ namespace HotelJuragan.UI
         private void TakePayment(Room room)
         {
             game.AssignRoom(room);
-            Guest guest = game.GuestAtTable;
-            panel.Show(Words("payment.title"), Words("payment.body", guest.Room.Number, Rupiah.Format(game.AmountDue(guest))),
-                new Choice(Words("payment.collect"), () => game.CollectPayment()),
-                new Choice(Words("payment.change"), () => ChooseRoom(Words("question.reply"))));
+            game.CollectPayment();
         }
     }
 }

@@ -23,7 +23,6 @@ namespace HotelJuragan.Tests
             values = TestValues.LikeTheGame();
             values.BargainChance = 0.33;
             values.KeepPriceStayChance = 0.85;
-            values.JokeStayChance = 0.75;
             values.TowelChance = 0.6;
             values.ReturnChance = 0.35;
             values.TipChance = 0.5; // More often than in the game, to test tips well.
@@ -75,7 +74,7 @@ namespace HotelJuragan.Tests
                     if (luck.Next(2) == 0) game.SetMothersDiscount(luck.Next(2) == 0);
                     break;
                 case 3:
-                    game.AnswerBargain((BargainAnswer)luck.Next(3));
+                    game.AnswerBargain((BargainAnswer)luck.Next(2));
                     break;
                 case 4:
                     game.AssignRoom(game.Rooms[luck.Next(2)]);
@@ -285,7 +284,6 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(game.Stays.Count, all.Count(item => item.kind == TransactionKind.RoomPayment));
             Assert.AreEqual(game.Stays.Sum(stay => stay.Total), Total(TransactionKind.RoomPayment));
             Assert.AreEqual(game.Stays.Sum(stay => stay.tip), Total(TransactionKind.Tip));
-            Assert.AreEqual(values.PlotPrice - values.DownPayment + Total(TransactionKind.Instalment), game.LandDebt);
             Assert.LessOrEqual(all.Count(item => item.kind == TransactionKind.BreakfastDisplay), 1);
             foreach (TransactionKind kind in new[] { TransactionKind.BreakfastSales, TransactionKind.BreakfastFood, TransactionKind.Wage })
             {
@@ -320,7 +318,7 @@ namespace HotelJuragan.Tests
             game.PassTime(100 * GameClock.MinutesPerDay);
             Assert.AreEqual(101, game.Clock.Day);
             CollectionAssert.AreEqual(Enumerable.Range(1, 100), endedDays);
-            Assert.AreEqual(50000, game.Wallet.Balance, "Nobody was served, so nothing was paid.");
+            Assert.AreEqual(300000, game.Wallet.Balance, "Nobody was served, so nothing was paid.");
         }
 
         [Test]

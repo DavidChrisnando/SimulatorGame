@@ -54,7 +54,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Reviews and tips | `Core/GuestOpinion.cs` |
 | Guests who come back, and the mother who needs Kamar 1 | "ReturningGuest" in `HotelGame.cs`; the words are chosen in `UI/GuestConversation.cs` |
 | How many guests come | `Core/Demand.cs`. The same game always gets the same guests, also after loading |
-| The jasmine pots for land progress | `Gameplay/LandGarden.cs` |
+| The jasmine pots that grow with the number of guests | `Gameplay/LandGarden.cs` |
 | The terrace canopy, its bench and drinks | `Gameplay/CanopySpot.cs`; the rules are in `HotelGame` |
 | Kinds of streets, visitors, buyers and celebrations | `Core/Demand.cs` |
 | Business levels and what they need | `Core/LevelGoal.cs`; their look is `Gameplay/LevelLooks.cs`, and `NightLamps.cs` lights the lamps |

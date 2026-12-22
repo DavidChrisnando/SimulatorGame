@@ -2,7 +2,7 @@ namespace HotelJuragan.Core
 {
     public enum GuestState { Arriving, AtTable, WalkingToRoom, Staying, Leaving }
 
-    public enum BargainAnswer { GiveDiscount, KeepPrice, Joke }
+    public enum BargainAnswer { GiveDiscount, KeepPrice }
 
     /// <summary>One visit. The guest is removed from the game after leaving.</summary>
     public sealed class Guest

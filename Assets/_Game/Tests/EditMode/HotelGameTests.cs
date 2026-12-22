@@ -25,17 +25,14 @@ namespace HotelJuragan.Tests
                 MinutesPerSecond = 2,
                 ReviewsInRating = 10,
                 ReviewsBeforeRatingCounts = 5,
-                StartingCash = 5900000,
+                StartingCash = 50900000,
                 PlotPrice = 50000000,
-                DownPayment = 5000000,
-                InstalmentPercent = 20,
                 FirstRoomCost = 850000,
                 SecondRoomStages = new long[] { 300000, 350000, 350000 },
                 MattressCost = 350000,
                 RoomPrice = 75000,
                 RoomPriceWithMattress = 100000,
                 DiscountAmount = 10000,
-                JokeBonus = 5000,
                 MinutesBeforeGuestArrives = 8,
                 FirstStayMinutes = 50,
                 TowelChance = 0, // Tests about towels change these.
@@ -57,7 +54,6 @@ namespace HotelJuragan.Tests
                 Suppliers = new SupplierValues[0],
                 BargainChance = 0.33,
                 KeepPriceStayChance = 0.85,
-                JokeStayChance = 0.75
             };
             game = new HotelGame(values, () => nextRandom);
         }
@@ -121,9 +117,7 @@ namespace HotelJuragan.Tests
         {
             Open();
             Guest guest = GuestPaysFor(Room1);
-            Assert.AreEqual(110000, game.Wallet.Balance);
-            Assert.AreEqual(44985000, game.LandDebt);
-            Assert.AreEqual(5015000, game.LandPaid);
+            Assert.AreEqual(125000, game.Wallet.Balance);
             Assert.AreEqual(RoomState.Reserved, Room1.State);
             Assert.IsFalse(game.CollectPayment());
 
@@ -143,7 +137,7 @@ namespace HotelJuragan.Tests
         public void TheBetterMattressRaisesThePrice()
         {
             Open();
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 4; i++)
             {
                 Assert.IsFalse(game.BuyMattress(Room1), "Too expensive after " + i + " guests.");
                 ServeAndClean(Room1);
@@ -152,7 +146,7 @@ namespace HotelJuragan.Tests
             Assert.IsFalse(game.BuyMattress(Room1));
             Assert.AreEqual(0, game.Wallet.Balance);
             GuestPaysFor(Room1);
-            Assert.AreEqual(80000, game.Wallet.Balance);
+            Assert.AreEqual(100000, game.Wallet.Balance);
         }
 
         [Test]
@@ -181,11 +175,9 @@ namespace HotelJuragan.Tests
             Assert.IsNull(game.GuestArrives());
         }
 
-        [TestCase(BargainAnswer.GiveDiscount, 0.99, true, 52000)]
-        [TestCase(BargainAnswer.KeepPrice, 0.84, true, 60000)]
+        [TestCase(BargainAnswer.GiveDiscount, 0.99, true, 65000)]
+        [TestCase(BargainAnswer.KeepPrice, 0.84, true, 75000)]
         [TestCase(BargainAnswer.KeepPrice, 0.86, false, 0)]
-        [TestCase(BargainAnswer.Joke, 0.74, true, 64000)]
-        [TestCase(BargainAnswer.Joke, 0.76, false, 0)]
         public void BargainingFollowsTheChances(BargainAnswer answer, double luck, bool stays, long pays)
         {
             Open();
@@ -212,22 +204,6 @@ namespace HotelJuragan.Tests
             if (!stays) Assert.IsTrue(game.GuestIsGone(guest));
         }
 
-        [Test]
-        public void InstalmentsStopWhenTheLandIsPaidOff()
-        {
-            values.PlotPrice = values.DownPayment + 20000;
-            Open();
-            GuestStaysAndLeaves(GuestPaysFor(Room1));
-            Assert.AreEqual(5000, game.LandDebt);
-            game.CleanRoom(Room1);
-            GuestStaysAndLeaves(GuestPaysFor(Room1));
-            Assert.AreEqual(0, game.LandDebt);
-            Assert.AreEqual(50000 + 60000 + 70000, game.Wallet.Balance);
-            game.CleanRoom(Room1);
-            GuestPaysFor(Room1);
-            Assert.AreEqual(50000 + 60000 + 70000 + 75000, game.Wallet.Balance);
-        }
-
         private void SaveAndLoad() => game = new HotelGame(values, () => nextRandom, game.ToSave());
 
         [Test]
@@ -238,7 +214,6 @@ namespace HotelJuragan.Tests
             SaveAndLoad();
             Assert.AreEqual(RoomState.Ready, Room1.State);
             Assert.AreEqual(50000, game.Wallet.Balance);
-            Assert.AreEqual(45000000, game.LandDebt);
             Assert.IsFalse(game.IsOpen);
             Assert.IsTrue(game.OpenBusiness());
         }
@@ -267,12 +242,11 @@ namespace HotelJuragan.Tests
             if (alreadyInRoom) game.GuestReachesRoom(guest);
             SaveAndLoad();
             Assert.AreEqual(RoomState.Occupied, Room1.State);
-            Assert.AreEqual(110000, game.Wallet.Balance);
-            Assert.AreEqual(44985000, game.LandDebt);
+            Assert.AreEqual(125000, game.Wallet.Balance);
 
             guest = game.Guests.Single();
             Assert.IsTrue(game.GuestFinishesStay(guest));
-            Assert.AreEqual(110000, game.Wallet.Balance);
+            Assert.AreEqual(125000, game.Wallet.Balance);
 
             SaveAndLoad();
             Assert.AreEqual(RoomState.Dirty, Room1.State);
@@ -413,10 +387,26 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(guest.Stay.checkOutAt, game.Guests.Single().Stay.checkOutAt);
         }
 
+        [TestCase("  Wisma   Bahagia ", "Wisma Bahagia")]
+        [TestCase("Penginapan Paling Nyaman Sedunia", "Penginapan Paling Nyam")]
+        public void TheHotelKeepsItsName(string typed, string expected)
+        {
+            Assert.AreEqual("", game.HotelName);
+            Assert.IsFalse(game.Rename("   "));
+            Assert.IsFalse(game.Rename(null));
+            Assert.IsTrue(game.Rename(typed));
+            SaveAndLoad();
+            Assert.AreEqual(expected, game.HotelName);
+            SaveData old = game.ToSave();
+            old.hotelName = null;
+            Assert.IsNull(old.FindProblem());
+            Assert.AreEqual("", new HotelGame(values, () => nextRandom, old).HotelName);
+        }
+
         [Test]
         public void SavesFromBeforeTheClockStillLoad()
         {
-            var old = new SaveData { balance = 110000, ownsPlot = true, landDebt = 44985000, isOpen = true, hadPayingGuest = true };
+            var old = new SaveData { balance = 110000, ownsPlot = true, isOpen = true, hadPayingGuest = true };
             old.rooms.Add(new RoomSave { state = RoomState.Occupied, hasBetterMattress = true });
             old.rooms.Add(new RoomSave { state = RoomState.Ready });
             game = new HotelGame(values, () => nextRandom, old);
@@ -531,8 +521,7 @@ namespace HotelJuragan.Tests
             DaySummary day = summaries.Single();
             Assert.AreEqual(1, day.Day);
             Assert.AreEqual(75000, day.Income);
-            Assert.AreEqual(15000, day.Instalments);
-            Assert.AreEqual(5850000, day.Purchases);
+            Assert.AreEqual(50850000, day.Purchases);
             Assert.AreEqual(1, day.GuestsPaid);
             Assert.AreEqual(game.Wallet.Balance - values.StartingCash, day.MoneyChange);
 

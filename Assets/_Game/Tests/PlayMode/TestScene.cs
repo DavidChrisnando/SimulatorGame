@@ -2,6 +2,7 @@
 using System.Collections;
 using System.IO;
 using HotelJuragan.Gameplay;
+using HotelJuragan.UI;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -24,11 +25,12 @@ namespace HotelJuragan.Tests
             yield return LoadAgain();
         }
 
-        /// <summary>The same as closing the game and opening it again.</summary>
+        /// <summary>The same as closing the game and opening it again. A new game gets the first suggested name.</summary>
         public static IEnumerator LoadAgain()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
+            Object.FindFirstObjectByType<HotelNameScreen>().Confirm(); // Does nothing if it isn't open.
         }
 
         public static void CleanUp()

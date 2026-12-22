@@ -35,28 +35,25 @@ Provisional proposals from Claude, except the Rp75.000 room price, which David s
 
 | Value | Amount | Reason |
 |---|---|---|
-| Starting cash | Rp5.900.000 | Pays the down payment and first room, with almost nothing left |
-| First plot | Rp50.000.000 | A guess at a believable village price, not researched. Far more than the player has |
-| Down payment (uang muka) | Rp5.000.000 | 10% of the price, due when buying |
-| Instalments (cicilan) | 20% of every room payment, no interest | Taken automatically until the remaining Rp45.000.000 is paid |
-| Kamar 1, with bed, fan, table and sign | Rp850.000 | Always affordable after the down payment |
-| Left when the business opens | Rp50.000 | Humble start, no way to waste it |
-| Better mattress, per room | Rp350.000 | Affordable after 5 guests |
-| Room price with the mattress | Rp100.000 | The player keeps Rp20.000 more per night, so it pays for itself in 18 nights |
+| Starting cash | Rp51.150.000 | Pays the whole plot and the first room, and leaves enough for a first purchase |
+| First plot | Rp50.000.000 | A guess at a believable village price, not researched. Paid at once, because David found paying it off too hard at the start (23 December) |
+| Kamar 1, with bed, fan, table and sign | Rp850.000 | Always affordable after the plot |
+| Left when the business opens | Rp300.000 | The breakfast display is affordable straight away, the mattress after one guest |
+| Better mattress, per room | Rp350.000 | Affordable after 1 guest |
+| Room price with the mattress | Rp100.000 | Rp25.000 more per night, so it pays for itself in 14 nights |
 | Kamar 2, with bed and fan | Rp1.000.000 | The first real savings goal |
 
-**Instalments:** a Rp75.000 payment sends Rp15.000 to the seller and leaves Rp60.000. With the mattress, Rp100.000 sends Rp20.000 and leaves Rp80.000. The share is taken from what the guest really pays, and never more than the remaining debt. There are no due dates, because 0.1 has no days. The debt is still about Rp44.700.000 when Kamar 2 is built, so paying it off is a long-term goal. Version 0.2 can add due dates, extra payments and a reward for finishing.
+**Everything a guest pays is the player's.** There is no debt and nothing is held back. A saved game from the time of the instalments loads with the land paid off, and its old instalments stay in the history. Simulated, 30 games of up to 40 days: breakfast on day 1, the mattress on day 3 and Kamar 2 on day 13. With Rp50.000 left instead of Rp300.000 those are days 1, 7 and 17.
 
-**Alternative, not chosen:** a smaller, rented start. It is cheaper to begin, but the player wouldn't own the land, and buying it is the first big moment of the story.
+**Tax comes later.** David wants the game to get harder later and not at the start. The proposal, not built: from level 4 a hotel tax of 5% of the room income, shown in the summary of the day and paid once a week. Nothing is due before level 4, and the player hears about it a week ahead.
 
 **Bargaining,** from the second guest on, 1 in 3 guests:
 | Answer | Result |
 |---|---|
 | Give a discount | Guest stays and pays Rp10.000 less |
 | Keep the price | 85% stay at the normal price, 15% leave |
-| Joke | 75% stay and pay Rp5.000 extra, 25% leave |
 
-**Check:** the player can't get stuck. The down payment and Kamar 1 are the only things to pay for before opening, and together they cost less than the starting cash. After that there are no running costs, instalments only take part of money that just came in, and guests keep coming. The land can't be taken back.
+**Check:** the player can't get stuck. The plot and Kamar 1 are the only things to pay for before opening, and together they cost less than the starting cash. After that there are no running costs, and guests keep coming. The land can't be taken back.
 
 **Simulated pace,** assuming 3 minutes of setup and 63 seconds per guest. These times are guesses until measured in Unity.
 | Path | Mattress | Kamar 2 |
@@ -156,7 +153,7 @@ From level 2, the player can match two orders on trays at the display. It is off
 Simulated, 90 games: doing it every day adds about Rp16.000 of tips in 30 days, or 0.5% of the income. So nobody has to do it.
 
 ## Version 0.2: pace and land progress
-**Land milestones:** each Rp150.000 paid in instalments, Pak RT brings a pot of jasmine for the front fence, up to 10 pots. It changes no prices.
+**The garden:** after every 5 guests there is one more pot of jasmine at the front fence, up to 10 pots. It changes no prices.
 
 **Guests who come back:** about a third of the people who come for a room are earlier guests, if someone gave 4 or 5 stars 5 to 30 days ago. They take the place of a new guest, never bargain, and remember one true thing. In the simulation this adds about 1% to the income. An unhappy guest simply doesn't return. With two rooms, about once every 8 days one of them brings their mother, who needs Kamar 1, next to the toilet:
 | What the player does | Effect |
@@ -191,7 +188,7 @@ She loses no guests, so she costs only her wage: 15% of the money with one room 
 | Breakfast, Kamar 2 | Day 2 | | Day 16 |
 | Mattress, Kamar 2 | | Day 7 | Day 19 |
 
-After 30 days about Rp750.000 of the Rp45.000.000 debt is paid, so at this size of hotel the land takes years of game time. Bigger rooms pay it off faster.
+The tables above and below are from before 23 December, when 20% of each payment went to the land and only Rp50.000 was left at the opening. The game is faster now.
 
 **Measured in Unity,** always using Lewati: about 62 seconds per game day. So Kamar 2 stays at Rp1.000.000. The latest game ran on 277db38, in the street with busy mornings, without test money:
 

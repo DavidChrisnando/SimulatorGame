@@ -142,7 +142,7 @@ namespace HotelJuragan.Tests
         [Test]
         public void AnEmptyWalletCanStillServeGuests()
         {
-            var save = new SaveData { ownsPlot = true, landDebt = 1000000, isOpen = true, hadPayingGuest = true, hasStock = true };
+            var save = new SaveData { ownsPlot = true, isOpen = true, hadPayingGuest = true, hasStock = true };
             save.rooms.Add(new RoomSave { state = RoomState.Dirty });
             game = new HotelGame(TestValues.LikeTheGame(), () => 0.99, save);
             Assert.AreEqual(0, game.Wallet.Balance);
@@ -150,7 +150,7 @@ namespace HotelJuragan.Tests
             ServeGuests(5);
             Assert.IsTrue(game.UsesStock);
             Assert.AreEqual(0, Sheets);
-            Assert.AreEqual(5 * 60000, game.Wallet.Balance);
+            Assert.AreEqual(5 * 75000, game.Wallet.Balance);
         }
 
         [Test]

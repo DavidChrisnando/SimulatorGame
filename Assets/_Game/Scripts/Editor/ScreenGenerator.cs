@@ -90,6 +90,13 @@ namespace HotelJuragan.EditorTools
 
             Button erase = MakeButton(b, "Title erase button", Of(title), Centre, new Vector2(0f, -360f), new Vector2(560f, 130f), Red);
 
+            GameObject naming = Stretch(b, "Name screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
+            Text nameTitle = Label(b, "Name title", Of(naming), Centre, new Vector2(0f, 330f), new Vector2(1500f, 90f), 64, TextAnchor.MiddleCenter);
+            Text nameHint = Label(b, "Name hint", Of(naming), Centre, new Vector2(0f, 240f), new Vector2(1500f, 60f), WordSize, TextAnchor.MiddleCenter);
+            InputField nameField = MakeInputField(b, "Name field", Of(naming), Centre, new Vector2(0f, 120f), new Vector2(900f, 130f));
+            Button nameIdea = MakeButton(b, "Name suggest button", Of(naming), Centre, new Vector2(-300f, -50f), new Vector2(560f, 130f), Grey);
+            Button nameStart = MakeButton(b, "Name start button", Of(naming), Centre, new Vector2(300f, -50f), new Vector2(560f, 130f), Green);
+
             // Money that floats up is drawn below the phone and the other panels.
             if (popup != null && safe != null && popup.transform.GetSiblingIndex() > safe.transform.GetSiblingIndex())
             {
@@ -145,6 +152,17 @@ namespace HotelJuragan.EditorTools
             b.Connect(titleScreen, "lowerButton", lower);
             b.Connect(titleScreen, "eraseButton", erase);
             b.Connect(titleScreen, "pauseButton", pause);
+
+            var nameScreen = SceneBuilder.Need<HotelNameScreen>(canvas);
+            b.Connect(nameScreen, "director", director);
+            b.Connect(nameScreen, "owner", owner);
+            b.Connect(nameScreen, "overlay", naming);
+            b.Connect(nameScreen, "title", nameTitle);
+            b.Connect(nameScreen, "hint", nameHint);
+            b.Connect(nameScreen, "nameField", nameField);
+            b.Connect(nameScreen, "suggestButton", nameIdea);
+            b.Connect(nameScreen, "startButton", nameStart);
+            b.Connect(titleScreen, "nameScreen", nameScreen);
 
             var recap = SceneBuilder.Need<DayRecap>(canvas);
             b.Connect(recap, "director", director);
@@ -485,6 +503,17 @@ namespace HotelJuragan.EditorTools
             GameObject made = Rect(b, id, parent, anchor, position, size, () => CreateShadowedText(alignment),
                 item => StyleText(item, "", fontSize, Color.white));
             return made != null ? made.GetComponent<Text>() : null;
+        }
+
+        /// <summary>A white box to type in. On a phone, tapping it opens the keyboard.</summary>
+        private static InputField MakeInputField(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            GameObject made = Rect(b, id, parent, anchor, position, size, () => CreateImage(Color.white));
+            GameObject words = Stretch(b, id + " text", Of(made), () => CreateText(TextAnchor.MiddleCenter),
+                item => StyleText(item, "", 56, new Color(0.1f, 0.12f, 0.15f)));
+            var field = SceneBuilder.Need<InputField>(made);
+            b.Connect(field, "m_TextComponent", words != null ? words.GetComponent<Text>() : null);
+            return field;
         }
 
         private static Button MakeButton(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position,

@@ -125,7 +125,7 @@ namespace HotelJuragan.Gameplay
         }
 
         // Real numbers for balancing. docs/ECONOMY.md assumes a time per guest.
-        private void LogPace(long amount, long instalment)
+        private void LogPace(long amount)
         {
             if (!Application.isEditor) return;
             if (lastPaymentAt > 0f) Debug.Log($"Pace: {Time.time - lastPaymentAt:0} seconds since the previous payment.");

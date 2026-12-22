@@ -63,24 +63,15 @@ namespace HotelJuragan.Core
         public Toilet Toilet { get; }
         public Fans Fans { get; }
         public Cleaner Cleaner { get; } = new Cleaner();
+        public const int LongestName = 22;
+
+        /// <summary>The name the player gave the hotel, or empty if there is none yet.</summary>
+        public string HotelName { get; private set; } = "";
         public bool OwnsPlot { get; private set; }
         public bool IsOpen { get; private set; }
 
         /// <summary>True once the first guest has paid.</summary>
         public bool HadPayingGuest { get; private set; }
-
-        /// <summary>What the player still owes for the plot.</summary>
-        public long LandDebt { get; private set; }
-        public long LandPaid => OwnsPlot ? values.PlotPrice - LandDebt : 0;
-
-        /// <summary>What was paid in instalments, without the down payment.</summary>
-        public long InstalmentsPaid => OwnsPlot ? values.PlotPrice - values.DownPayment - LandDebt : 0;
-
-        /// <summary>How many times the instalments passed another milestone. The game celebrates each one.</summary>
-        public int LandMilestones => values.LandMilestone > 0 ? (int)(InstalmentsPaid / values.LandMilestone) : 0;
-
-        /// <summary>What still has to be paid until the next milestone.</summary>
-        public long UntilNextMilestone => Math.Min(LandDebt, values.LandMilestone - InstalmentsPaid % values.LandMilestone);
 
         public IReadOnlyList<Room> Rooms => rooms;
         public IReadOnlyList<Guest> Guests => guests;
@@ -98,8 +89,6 @@ namespace HotelJuragan.Core
 
 
         public long PlotPrice => values.PlotPrice;
-        public long DownPayment => values.DownPayment;
-        public int InstalmentPercent => values.InstalmentPercent;
         public long MattressCost => values.MattressCost;
         /// <summary>What the guest at the table asks for.</summary>
         public long DiscountAmount => GuestAtTable != null && GuestAtTable.MindsRating ? values.PoorRatingDiscount : values.DiscountAmount;
@@ -110,11 +99,8 @@ namespace HotelJuragan.Core
         /// <summary>Raised after every successful action, so the scene and the screen can update.</summary>
         public event Action Changed;
 
-        /// <summary>A guest paid: the full amount, and the part of it that went to the land debt.</summary>
-        public event Action<long, long> GuestPaid;
-
-        /// <summary>The instalments passed a milestone, or the land is paid off. Gives the total of all instalments.</summary>
-        public event Action<long> LandMilestoneReached;
+        /// <summary>A guest paid for the room. Gives the amount.</summary>
+        public event Action<long> GuestPaid;
 
         /// <summary>The business reached level 2 or higher. Gives the new level.</summary>
         public event Action<int> LevelReached;
@@ -200,8 +186,8 @@ namespace HotelJuragan.Core
             {
                 minute = Clock.Minute,
                 balance = Wallet.Balance,
+                hotelName = HotelName,
                 ownsPlot = OwnsPlot,
-                landDebt = LandDebt,
                 isOpen = IsOpen,
                 hadPayingGuest = HadPayingGuest
             };
@@ -245,8 +231,8 @@ namespace HotelJuragan.Core
 
         private void Restore(SaveData save)
         {
+            HotelName = CleanName(save.hotelName);
             OwnsPlot = save.ownsPlot;
-            LandDebt = save.landDebt;
             IsOpen = save.isOpen;
             HadPayingGuest = save.hadPayingGuest;
             stays.AddRange(save.stays.Select(stay => stay.Copy()));
@@ -501,16 +487,32 @@ namespace HotelJuragan.Core
             Done();
         }
 
+        // The name
+
+        /// <summary>What a typed name looks like on the banner: without extra spaces, and not too long.</summary>
+        public static string CleanName(string typed)
+        {
+            string name = string.Join(" ", (typed ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+            return name.Length > LongestName ? name.Substring(0, LongestName).TrimEnd() : name;
+        }
+
+        public bool Rename(string typed)
+        {
+            string name = CleanName(typed);
+            if (name == "" || name == HotelName) return false;
+            HotelName = name;
+            return Done();
+        }
+
         // Land and rooms
 
-        public bool CanBuyPlot => !OwnsPlot && Wallet.Balance >= values.DownPayment;
+        public bool CanBuyPlot => !OwnsPlot && Wallet.Balance >= values.PlotPrice;
 
-        /// <summary>Pays the down payment. The rest of the price becomes the land debt.</summary>
+        /// <summary>Pays for the whole plot at once.</summary>
         public bool BuyPlot()
         {
-            if (OwnsPlot || !Wallet.TrySpend(values.DownPayment, TransactionKind.DownPayment)) return false;
+            if (OwnsPlot || !Wallet.TrySpend(values.PlotPrice, TransactionKind.Land)) return false;
             OwnsPlot = true;
-            LandDebt = values.PlotPrice - values.DownPayment;
             return Done();
         }
 
@@ -738,9 +740,6 @@ namespace HotelJuragan.Core
 
         /// <summary>The mattress, the breakfast display, the canopy and Kamar 2, compared over the last seven days.</summary>
         public List<InvestmentAdvice> CompareInvestments() => InvestmentAdvice.Compare(this, values);
-
-        /// <summary>What is left of a room payment after the part for the land.</summary>
-        internal long AfterInstalment(long amount) => LandDebt > 0 ? amount - amount * values.InstalmentPercent / 100 : amount;
 
         // Service during a stay
 
@@ -1473,14 +1472,9 @@ namespace HotelJuragan.Core
             {
                 guest.PriceChange = -DiscountAmount;
             }
-            else if (answer == BargainAnswer.KeepPrice)
-            {
-                stayChance = guest.MindsRating ? values.PoorRatingStayChance : values.KeepPriceStayChance;
-            }
             else
             {
-                stayChance = guest.MindsRating ? values.PoorRatingStayChance : values.JokeStayChance;
-                guest.PriceChange = values.JokeBonus;
+                stayChance = guest.MindsRating ? values.PoorRatingStayChance : values.KeepPriceStayChance;
             }
 
             if (random() < stayChance) guest.HasAgreed = true;
@@ -1546,18 +1540,9 @@ namespace HotelJuragan.Core
             if (HadPayingGuest) PlanTowelRequest(guest.Stay);
             stays.Add(guest.Stay);
 
-            long instalment = Math.Min(LandDebt, amount * values.InstalmentPercent / 100);
-            int milestonesBefore = LandMilestones;
-            if (instalment > 0)
-            {
-                Wallet.TrySpend(instalment, TransactionKind.Instalment, 0, number);
-                LandDebt -= instalment;
-            }
             HadPayingGuest = true;
             guest.State = GuestState.WalkingToRoom;
-            GuestPaid?.Invoke(amount, instalment);
-            bool paidOff = instalment > 0 && LandDebt == 0;
-            if (LandMilestones > milestonesBefore || paidOff) LandMilestoneReached?.Invoke(InstalmentsPaid);
+            GuestPaid?.Invoke(amount);
             return Done();
         }
 

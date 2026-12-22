@@ -21,19 +21,12 @@ action.open = Buka Usaha
 
 # Talking to Pak RT
 pakrt.name = Pak RT
-pakrt.greeting = Katanya mau buka penginapan? Kebetulan tanah sebelah warung itu lagi dijual.
-pakrt.ask_price = Berapa harganya, Pak?
-pakrt.ask_instalments = Kalau dicicil boleh nggak?
-pakrt.ask_safe = Tanahnya aman kan, Pak?
-pakrt.reply_price = Buat warga sini, harga tetangga. Lihat dulu saja.
-pakrt.reply_instalments = Boleh. Bayar uang muka dulu, sisanya dicicil pelan-pelan.
-pakrt.reply_safe = Aman, kok. Cuma kalau malam kadang ada yang lewat.
-pakrt.see_offer = Lihat penawaran
+pakrt.build_first = Tanahnya sudah jadi milikmu. Sekarang bangun Kamar 1 dulu, terus buka usahanya.
+pakrt.close = Siap, Pak!
 
 # Buying the plot
-plot.title = Tanah Dijual
-plot.offer = Luas 14 x 11 meter, cukup untuk 3 kamar. Harga Tanah: {0}\nUang Muka: {1}. Cicilan: {2}% dari tiap pembayaran, tanpa bunga
-plot.buy = Bayar Uang Muka
+plot.offer = Mau buka penginapan? Tanah sebelah warung ini dijual {0}. Luasnya 14 x 11 meter, cukup buat 3 kamar.
+plot.buy = Beli Tanah
 plot.later = Nanti dulu
 
 # Rooms
@@ -214,29 +207,18 @@ guest.name.10 = Bu Yanti
 guest.name.11 = Mbak Putri
 guest.name.12 = Pak Agus
 
-# Guests who only ask a question. Every answer is fine, and they pay the normal price.
+# What an ordinary guest says at the table. The player only chooses the room.
 question.1 = Permisi, masih ada kamar buat semalam?
-question.1.a = Ada, silakan!
-question.1.b = Ada. Kebetulan tinggal yang terbaik.
-question.1.c = Ada, asal jangan bawa ayam.
-question.2 = Besok check-out-nya jam berapa, ya?
-question.2.a = Paling siang jam sepuluh.
-question.2.b = Santai saja, asal pagi.
-question.2.c = Nanti dibangunin ayam tetangga.
-question.3 = Di sini kalau malam tenang nggak?
-question.3.a = Tenang, paling suara jangkrik.
-question.3.b = Tenang, kecuali ada hajatan.
-question.3.c = Tenang, saya jamin.
+question.2 = Saya cari kamar buat semalam. Besok pagi sudah jalan lagi.
+question.3 = Capek banget di jalan. Ada kamar buat istirahat?
 question.reply = Oke deh, saya ambil.
 
 # Guests who bargain
 bargain.1 = Permisi, kalau cuma tidur empat jam bisa setengah harga nggak?
 bargain.discount = Boleh, asal keluar tepat waktu. (-{0})
 bargain.keep = Maaf, harga kamar tetap dihitung semalam.
-bargain.joke = Kalau tidur dua jam, mau seperempat harga juga?
 bargain.reply_discount = Wah, makasih! Jadi enak nih.
 bargain.reply_keep = Ya sudah, nggak apa-apa. Saya ambil.
-bargain.reply_joke = Hahaha, bisa aja! Nih, saya tambahin buat kopi.
 
 # Guests who come back. They remember something true from their last stay. {0} is the room they had.
 return.towel = Saya nginap di sini lagi, ya. Waktu itu di Kamar {0} handuknya cepat diantar.
@@ -252,10 +234,6 @@ assign.title = Pilih kamar
 assign.room = Kamar {0} ({1})
 assign.room_ac = Kamar {0} + AC ({1})
 assign.room_fan = Kamar {0} + kipas ({1})
-payment.title = Pembayaran
-payment.body = Kamar {0}, 1 malam\nTotal: {1}
-payment.collect = Tagih
-payment.change = Ganti kamar
 
 # What guests say while walking away
 say.thanks = Makasih, saya langsung ke kamar ya.
@@ -327,11 +305,6 @@ breakfast.orders = Tamu memesan sarapan\nLayani sendiri, siapa tahu dapat tip
 breakfast.sold = Sarapan laku {0} porsi. Untung {1}
 
 # Paying off the land
-debt.status = Sisa Cicilan: {0}. Sudah dibayar: {1}\nPot melati: {2}. Berikutnya setelah {3} lagi
-debt.milestone = Cicilan sudah {0}! Nih, melati buat depan penginapan.
-debt.done = Tanahnya sudah lunas. Hebat, jadi juragan beneran!
-debt.close = Siap, Pak!
-money.instalment = Cicilan tanah -{0}
 money.tip = +{0} · Tip
 
 # Rating at the top right
@@ -448,7 +421,7 @@ invest.note = Tambahan uang kalau kamu sudah\npunya ini selama {0} hari terakhir
 
 # Every kind of money in the history. {0} is the room number.
 history.opening = Saldo awal
-history.down_payment = Uang muka tanah
+history.land = Tanah
 history.instalment = Cicilan tanah
 history.build = Bangun Kamar {0}
 history.mattress = Kasur Kamar {0}
@@ -504,9 +477,9 @@ review.complaint.9 = tanpa kipas
 review.complaint.10 = kipas rusak
 review.complaint.11 = AC rusak
 
-# Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests, {5} food, sheets, soap and wage, {6} missed guests.
+# Summary at midnight. {0} is the change in money, {1} income, {2} purchases, {3} guests, {4} food, sheets, soap and wage, {5} missed guests.
 recap.title = Rekap {0}, Hari {1}
-recap.body = Perubahan uang: {0}. Tamu terlewat: {6}\nPendapatan: {1} ({4} tamu menginap)\nCicilan tanah: {2}. Biaya harian: {5}. Belanja: {3}
+recap.body = Perubahan uang: {0}. Tamu terlewat: {5}\nPendapatan: {1} ({3} tamu menginap)\nBiaya harian: {4}. Belanja: {2}
 # Added to the title on days when Sari worked. {0} is the number of clean rooms, {1} the rooms still waiting for sheets or soap.
 recap.sari = · Sari: {0} kamar selesai
 recap.sari_left = · Sari: {0} kamar selesai, {1} menunggu stok
@@ -520,4 +493,15 @@ title.new = Main Baru
 title.replace = Permainan yang tersimpan akan diganti. Yakin?
 title.yes = Ya, mulai baru
 title.no = Batal
+
+# Naming the hotel. The ideas are filled in one by one, at most 22 letters each. Add more by numbering on.
+name.title = Apa nama penginapanmu?
+name.hint = Ketuk namanya buat mengganti. Nanti tampil di papan depan.
+name.suggest = Ide lain
+name.start = Pakai nama ini
+name.idea.1 = Penginapan Melati
+name.idea.2 = Wisma Bahagia
+name.idea.3 = Omah Santai
+name.idea.4 = Griya Juragan
+name.idea.5 = Losmen Pak Bos
 button.pause = II

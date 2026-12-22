@@ -1,0 +1,21 @@
+# David's feedback of 23 December, and what was chosen
+
+It comes before the rest of the brief in BRIEF_AUDIT.md. The numbers live in ECONOMY.md. Tested versions are in PROGRESS.md. "Written" means it has not run in Unity yet.
+
+| David asked for | What was chosen | State |
+|---|---|---|
+| No joke answers, no needless choices | Ordinary guests say one line, and choosing a room also takes the payment. An answer stays only where it changes money, stars, time or whether the guest stays: bargaining, a missing fan, the returning mother, repairs, Sari | Written |
+| An easier start | The land is paid at once from the starting money, and Rp300.000 is left. No debt, also in older saves | Written |
+| Tax later | A proposal in ECONOMY.md, from level 4 | Not started |
+| The player names the hotel | Asked at the start with a suggestion filled in, and shown on the banner. Older saves are asked once | Written |
+| A wrap-up of each day | | Next |
+| Stock with numbers, storage, laundry, suppliers | | After that |
+| A phone that looks real, bank or e-wallet later | | Later |
+| Rewarded ads | Simulated only. A real ad service, its account and its costs need David's yes | Later |
+| More small games like the bed sheets | | Later |
+
+## Removed on purpose
+- The instalments, the milestones and Pak RT's pots for them. The pots of jasmine now come with the number of guests.
+- The joke in bargaining, the three answers to a simple question, Pak RT's questions and the separate **Tagih** step.
+
+The old code is in Git at 1b032dd.

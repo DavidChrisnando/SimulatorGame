@@ -9,17 +9,17 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** f51713f is the stable one. All 198 automatic tests passed there in Unity. Later commits only change documents. 8e0c3de is the last version from before your new brief.
+**Version:** this guide describes the newest version. f51713f is the last one that passed every check in Unity, but it still has the instalments and the longer conversations. SESSION_HANDOFF.md says what has been checked since. 8e0c3de is the last version from before your new brief.
 
 ## The three-minute route
-1. Follow the arrow to Pak RT, press **Bicara**, choose an answer, then **Lihat penawaran** and **Bayar Uang Muka**.
+1. Choose a name for the hotel or type your own. Follow the arrow to Pak RT, press **Bicara**, then **Beli Tanah**.
 2. Follow it to Kamar 1 and press **Bangun**. The button asks "Ketuk lagi" before it spends money. The room is ready after about 4 seconds.
 3. Press **Buka Usaha** at the sign by the gate. Then press **Lewati >>** to make the time run fast.
-4. When a guest waits at the table, press **Layani**, answer them, choose Kamar 1 and press **Tagih**. Press Lewati again until they check out.
+4. When a guest waits at the table, press **Layani** and choose Kamar 1. They pay at once. Press Lewati again until they check out.
 5. At the door of Kamar 1, press **Bersihkan** once and stay near it for 8 seconds. Next time, try **Seprai Rapi** there, the small bed-making game that finishes the room at once.
 6. Open the phone (HP). **Mau beli apa dulu?** compares the first purchases, and **Keahlian** shows what cleaning taught you.
 
-The first purchase comes at about 2.5 minutes and the mattress at about 7, if you always use Lewati. In three timed games on earlier versions, the terrace came at about 10 to 13, and Kamar 2 was finished after about 18, 22 and 25. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
+These times are from before the easier start, so expect to be faster. In three timed games on earlier versions, the terrace came at about 10 to 13, and Kamar 2 was finished after about 18, 22 and 25. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
 
 ## Watch for
 - **Around the mattress:** the longest waits between purchases were day 2 to 7 (almost 5 minutes) in one game, and day 5 to 11 (6.5 minutes) in the other. Towels, ratings and level 2 fall in it. Did it drag?
@@ -32,14 +32,14 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 - **The street:** a new game gets one of three. Did Pak RT's hint about it change what you did?
 - **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
 - **The yellow arrow at the edge of the screen:** it points to a waiting guest, or to your first goals, when they are out of view. Does it help, or is it in the way?
-- **The joystick:** from the table, it covers part of the PENGINAPAN sign. Does that bother you (T-24)?
-- **The OK sign of Kamar 2:** walk from the street through the gate. The sign jumps from below the word PENGINAPAN to above it. Does that look odd?
+- **The joystick:** from the table, it covers part of the sign with your hotel's name. Does that bother you (T-24)?
+- **The OK sign of Kamar 2:** walk from the street through the gate. The sign jumps from below the hotel's name to above it. Does that look odd?
 - **Guests who come back:** do you notice that they remember you? Is the mother who needs Kamar 1 an interesting choice?
 - **Words:** is any Indonesian sentence stiff, unclear or cut off?
 
 ## Questions only you can answer
-1. Paying off the land takes about 1,400 game days, roughly 25 hours of play. Keep it as the long goal, or change the price or the 20% share?
-2. Kamar 2 comes after about 18 to 25 minutes with Lewati. Your target was 30. Is it too fast?
+1. You now start with Rp51.150.000, enough for the land, Kamar 1 and a first purchase. Is the start easy enough, or too easy?
+2. Kamar 2 came after about 18 to 25 minutes with Lewati. With the easier start it should be about 13 game days, roughly 13 minutes (simulated). Your earlier target was 30 minutes. Is it too fast now?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
 4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two? In a test with two rooms, she cost a fast player about 7% of the income, saved about 7 seconds in each game day and brought no extra guests. Should she become worth more as the hotel grows, with more rooms or more tasks?
 5. Cleaning takes 8 seconds at level 1, the number in your brief. That is most noticeable in the first minutes. Keep it, or start with 6 seconds, or make only the very first cleaning shorter, such as 4?
