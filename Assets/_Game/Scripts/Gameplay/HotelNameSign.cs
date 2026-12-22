@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>Shows the hotel's own name on the banner at the gate. A long name gets smaller letters.</summary>
+    /// <summary>Shows the hotel's own name on the banner at the gate. A long name gets smaller letters. A star the hotel earned stands before it.</summary>
     public sealed class HotelNameSign : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
@@ -25,7 +25,9 @@ namespace HotelJuragan.Gameplay
         private void Refresh()
         {
             string name = director.Game.HotelName;
-            words.text = name == "" ? director.Texts.Get("sign.business") : name;
+            if (name == "") name = director.Texts.Get("sign.business");
+            string stars = new string('★', director.Game.Stars);
+            words.text = stars == "" ? name : "<color=#FFCC33>" + stars + "</color> " + name;
         }
     }
 }

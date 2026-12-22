@@ -144,7 +144,7 @@ The amounts per day are estimates from 3 to 4 breakfasts a day, not measured. La
 ## The first star
 The goal after Kamar 2, from the star checklist in David's brief. Numbers by Claude.
 - **Needs:** a soft mattress and a fan or AC in both rooms, the breakfast table and the terrace, and an average of at least 4 in the latest reviews, counted from 5 reviews. The inspection is free and can't fail once all of that is there.
-- **Reward:** a star above the sign, and Rp10.000 more for every night (`starPriceExtra`). It stays, also when the rating drops later.
+- **Reward:** a star before the name on the sign, and Rp10.000 more for every night (`starPriceExtra`). It stays, also when the rating drops later.
 - **Simulated,** 30 games with an attentive player: 5 to 6 days after Kamar 2, on about day 19 or 20, or day 13 or 14 with every ad. The rating never held that player up, so it only matters for someone who neglects the guests.
 - **Why this one:** the purchases, reviews and the sign already exist, so it gives them a purpose without new systems. Building upstairs is the bigger step after it, but that is a large change to discuss with David first.
 - **Left out:** the staff part of the brief's checklist. Sari costs a fast player money without bringing guests, so nobody should be forced to hire her. A missing requirement says where to buy it but doesn't open it.

@@ -913,7 +913,8 @@ namespace HotelJuragan.Tests
             phone.Tap(4);
             Assert.AreEqual(0, game.Stars, "Something is still missing.");
             phone.Close();
-            Assert.IsNull(GameObject.Find("Hotel star"));
+            yield return null;
+            StringAssert.DoesNotContain("★", WordsOf("Business sign text words").text);
 
             foreach (Room room in game.Rooms)
             {
@@ -927,7 +928,7 @@ namespace HotelJuragan.Tests
             phone.Tap(4);
             Assert.AreEqual(1, game.Stars);
             Assert.IsFalse(phone.IsOpen, "The player sees the sign and the news.");
-            Assert.IsNotNull(GameObject.Find("Hotel star"));
+            StringAssert.Contains("★", WordsOf("Business sign text words").text);
         }
 
         [UnityTest]
