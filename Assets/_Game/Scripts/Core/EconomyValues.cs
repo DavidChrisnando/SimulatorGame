@@ -4,8 +4,18 @@ namespace HotelJuragan.Core
     public sealed class EconomyValues
     {
         public long StartingCash;
+        public long PlotPrice;
+        public long FirstRoomCost;
+        public long SecondRoomCost;
+        public long MattressCost;
         public long RoomPrice;
-        public long UpgradeCost;
-        public long RoomPriceAfterUpgrade;
+        public long RoomPriceWithMattress;
+        public long DiscountAmount;
+        public long JokeBonus;
+
+        // Chances from 0 to 1.
+        public double BargainChance;
+        public double KeepPriceStayChance;
+        public double JokeStayChance;
     }
 }

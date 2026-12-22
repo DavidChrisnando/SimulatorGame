@@ -15,9 +15,8 @@ MonoBehaviour:
   walkSpeed: 4
   turnDegreesPerSecond: 720
   fieldOfView: 40
-  downwardAngle: 45
-  startDistance: 14
-  closestDistance: 8
+  startDistance: 11
+  closestDistance: 7
   farthestDistance: 22
   targetHeight: 1.2
   smoothSeconds: 0.15

@@ -4,6 +4,7 @@
     "references": [
         "HotelJuragan.Core",
         "HotelJuragan.Gameplay",
+        "HotelJuragan.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

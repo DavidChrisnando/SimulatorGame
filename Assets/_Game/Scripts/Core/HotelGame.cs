@@ -1,113 +1,217 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    public enum RoomState { Ready, Reserved, Occupied, Dirty }
-
-    public enum GuestState { Gone, Arriving, WaitingAtReception, WalkingToRoom, Staying, CheckingOut }
-
     /// <summary>
-    /// The rules of the prototype: one room, one guest at a time and one upgrade.
-    /// Each action returns true if it was allowed, or false if it changed nothing.
+    /// The rules of version 0.1, from buying the plot to running two rooms.
+    /// Actions return true if they were allowed, or false if they changed nothing.
     /// </summary>
     public sealed class HotelGame
     {
+        private const int RoomCount = 2;
+
         private readonly EconomyValues values;
+        private readonly Func<double> random;
+        private readonly List<Room> rooms = new List<Room>();
+        private readonly List<Guest> guests = new List<Guest>();
+        private bool hadFirstGuest;
 
         public Wallet Wallet { get; }
-        public RoomState Room { get; private set; } = RoomState.Ready;
-        public GuestState Guest { get; private set; } = GuestState.Gone;
-        public bool UpgradeOwned { get; private set; }
+        public bool OwnsPlot { get; private set; }
+        public bool IsOpen { get; private set; }
+        public IReadOnlyList<Room> Rooms => rooms;
+        public IReadOnlyList<Guest> Guests => guests;
+        public long PlotPrice => values.PlotPrice;
+        public long MattressCost => values.MattressCost;
 
-        /// <summary>True once a guest who is checking out has walked back to the desk.</summary>
-        public bool GuestReadyToCheckOut { get; private set; }
-
-        public long RoomPrice => UpgradeOwned ? values.RoomPriceAfterUpgrade : values.RoomPrice;
-        public long UpgradeCost => values.UpgradeCost;
-        public long RoomPriceAfterUpgrade => values.RoomPriceAfterUpgrade;
-
-        public bool CanAcceptBooking => Guest == GuestState.WaitingAtReception && Room == RoomState.Ready;
-        public bool CanBuyUpgrade => !UpgradeOwned && Wallet.Balance >= values.UpgradeCost;
+        /// <summary>The guest standing at the reception table, or null.</summary>
+        public Guest GuestAtTable => guests.FirstOrDefault(guest => guest.State == GuestState.AtTable);
 
         /// <summary>Raised after every successful action, so the scene and the screen can update.</summary>
         public event Action Changed;
 
-        public HotelGame(EconomyValues values)
+        /// <param name="random">Returns a number from 0 up to 1. Tests pass their own to get a known result.</param>
+        public HotelGame(EconomyValues values, Func<double> random)
         {
             this.values = values ?? throw new ArgumentNullException(nameof(values));
+            this.random = random ?? throw new ArgumentNullException(nameof(random));
             Wallet = new Wallet(values.StartingCash);
+            for (int number = 1; number <= RoomCount; number++) rooms.Add(new Room(number));
         }
 
-        // Things the guest does
+        // Land and rooms
 
-        public bool GuestArrives()
+        public bool CanBuyPlot => !OwnsPlot && Wallet.Balance >= values.PlotPrice;
+
+        public bool BuyPlot()
         {
-            if (Guest != GuestState.Gone) return false;
-            Guest = GuestState.Arriving;
+            if (OwnsPlot || !Wallet.TrySpend(values.PlotPrice, "Plot")) return false;
+            OwnsPlot = true;
             return Done();
         }
 
-        public bool GuestReachesReception()
+        public long BuildCost(Room room) => room.Number == 1 ? values.FirstRoomCost : values.SecondRoomCost;
+
+        /// <summary>True if this room is for sale, even if the player can't pay for it yet.</summary>
+        public bool IsForSale(Room room)
         {
-            if (Guest == GuestState.Arriving) Guest = GuestState.WaitingAtReception;
-            else if (Guest == GuestState.CheckingOut && !GuestReadyToCheckOut) GuestReadyToCheckOut = true;
-            else return false;
+            // Kamar 2 waits until the business is open, so the player can't run out of money before that.
+            return room.State == RoomState.NotBuilt && (room.Number == 1 ? OwnsPlot : IsOpen);
+        }
+
+        public bool CanBuild(Room room) => IsForSale(room) && Wallet.Balance >= BuildCost(room);
+
+        public bool StartBuilding(Room room)
+        {
+            if (!IsForSale(room) || !Wallet.TrySpend(BuildCost(room), "Build room " + room.Number)) return false;
+            room.State = RoomState.Building;
             return Done();
         }
 
-        public bool GuestReachesRoom()
+        public bool FinishBuilding(Room room)
         {
-            if (Guest != GuestState.WalkingToRoom) return false;
-            Guest = GuestState.Staying;
-            Room = RoomState.Occupied;
+            if (room.State != RoomState.Building) return false;
+            room.State = RoomState.Ready;
             return Done();
         }
 
-        public bool GuestFinishesStay()
+        public bool CanOpenBusiness => !IsOpen && rooms[0].IsBuilt;
+
+        public bool OpenBusiness()
         {
-            if (Guest != GuestState.Staying) return false;
-            Guest = GuestState.CheckingOut;
+            if (!CanOpenBusiness) return false;
+            IsOpen = true;
             return Done();
         }
 
-        // Things the player does
+        public long RoomPrice(Room room) => room.HasBetterMattress ? values.RoomPriceWithMattress : values.RoomPrice;
 
-        public bool AcceptBooking()
+        /// <summary>True if the mattress can be replaced now, even if the player can't pay for it yet.</summary>
+        public bool IsMattressForSale(Room room)
         {
-            if (!CanAcceptBooking) return false;
-            Wallet.Earn(RoomPrice, "Room payment");
-            Room = RoomState.Reserved;
-            Guest = GuestState.WalkingToRoom;
+            return IsOpen && !room.HasBetterMattress && (room.State == RoomState.Ready || room.State == RoomState.Dirty);
+        }
+
+        public bool BuyMattress(Room room)
+        {
+            if (!IsMattressForSale(room) || !Wallet.TrySpend(values.MattressCost, "Mattress room " + room.Number)) return false;
+            room.HasBetterMattress = true;
             return Done();
         }
 
-        public bool RejectBooking()
+        public bool CleanRoom(Room room)
         {
-            if (Guest != GuestState.WaitingAtReception) return false;
-            Guest = GuestState.Gone;
+            if (room.State != RoomState.Dirty) return false;
+            room.State = RoomState.Ready;
             return Done();
         }
 
-        public bool CompleteCheckout()
+        // Guests
+
+        /// <summary>Guests come one at a time, and only when a room is ready for them.</summary>
+        public bool CanGuestArrive =>
+            IsOpen
+            && rooms.Any(room => room.State == RoomState.Ready)
+            && !guests.Any(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable);
+
+        /// <summary>Returns the new guest, or null if nobody can come now.</summary>
+        public Guest GuestArrives()
         {
-            if (!GuestReadyToCheckOut) return false;
-            GuestReadyToCheckOut = false;
-            Guest = GuestState.Gone;
-            Room = RoomState.Dirty;
+            if (!CanGuestArrive) return null;
+            // The first guest is always easy.
+            var guest = new Guest(hadFirstGuest && random() < values.BargainChance);
+            hadFirstGuest = true;
+            guests.Add(guest);
+            Done();
+            return guest;
+        }
+
+        public bool GuestReachesTable(Guest guest) => Move(guest, GuestState.Arriving, GuestState.AtTable);
+
+        /// <summary>Answers a guest who only asked a question. They always agree to the normal price.</summary>
+        public bool AnswerQuestion()
+        {
+            Guest guest = GuestAtTable;
+            if (guest == null || guest.Bargains || guest.HasAgreed) return false;
+            guest.HasAgreed = true;
             return Done();
         }
 
-        public bool CleanRoom()
+        /// <summary>Answers a guest who bargains. Afterwards the guest has either agreed or is leaving.</summary>
+        public bool AnswerBargain(BargainAnswer answer)
         {
-            if (Room != RoomState.Dirty) return false;
-            Room = RoomState.Ready;
+            Guest guest = GuestAtTable;
+            if (guest == null || !guest.Bargains || guest.HasAgreed) return false;
+
+            double stayChance = 1;
+            if (answer == BargainAnswer.GiveDiscount)
+            {
+                guest.PriceChange = -values.DiscountAmount;
+            }
+            else if (answer == BargainAnswer.KeepPrice)
+            {
+                stayChance = values.KeepPriceStayChance;
+            }
+            else
+            {
+                stayChance = values.JokeStayChance;
+                guest.PriceChange = values.JokeBonus;
+            }
+
+            if (random() < stayChance) guest.HasAgreed = true;
+            else guest.State = GuestState.Leaving;
             return Done();
         }
 
-        public bool BuyUpgrade()
+        /// <summary>Gives the guest at the table a room. The player can still change it before payment.</summary>
+        public bool AssignRoom(Room room)
         {
-            if (UpgradeOwned || !Wallet.TrySpend(values.UpgradeCost, "Upgrade: new fan")) return false;
-            UpgradeOwned = true;
+            Guest guest = GuestAtTable;
+            if (guest == null || !guest.HasAgreed || room.State != RoomState.Ready) return false;
+            if (guest.Room != null) guest.Room.State = RoomState.Ready;
+            guest.Room = room;
+            room.State = RoomState.Reserved;
+            return Done();
+        }
+
+        /// <summary>What the guest at the table will pay.</summary>
+        public long AmountDue(Guest guest) => RoomPrice(guest.Room) + guest.PriceChange;
+
+        public bool CollectPayment()
+        {
+            Guest guest = GuestAtTable;
+            if (guest == null || guest.Room == null) return false;
+            Wallet.Earn(AmountDue(guest), "Guest in room " + guest.Room.Number);
+            guest.State = GuestState.WalkingToRoom;
+            return Done();
+        }
+
+        public bool GuestReachesRoom(Guest guest)
+        {
+            if (guest.State != GuestState.WalkingToRoom) return false;
+            guest.Room.State = RoomState.Occupied;
+            return Move(guest, GuestState.WalkingToRoom, GuestState.Staying);
+        }
+
+        public bool GuestFinishesStay(Guest guest)
+        {
+            if (guest.State != GuestState.Staying) return false;
+            guest.Room.State = RoomState.Dirty;
+            return Move(guest, GuestState.Staying, GuestState.Leaving);
+        }
+
+        public bool GuestIsGone(Guest guest)
+        {
+            if (guest.State != GuestState.Leaving || !guests.Remove(guest)) return false;
+            return Done();
+        }
+
+        private bool Move(Guest guest, GuestState from, GuestState to)
+        {
+            if (guest.State != from) return false;
+            guest.State = to;
             return Done();
         }
 

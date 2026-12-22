@@ -1,0 +1,49 @@
+# Every word the player reads. Change the words after "=" and leave the id before it.
+# \n starts a new line. {0} and {1} are filled in by the game, so keep them.
+# These are placeholders until David's partner writes the final versions.
+
+# Current goal, at the top of the screen
+goal.talk = Temui Pak RT di dekat tanah kosong
+goal.build = Bangun Kamar 1 di tanahmu
+goal.building = Tunggu tukang menyelesaikan kamar
+goal.open = Buka usahamu di papan nama dekat gerbang
+goal.wait_guest = Tunggu tamu datang
+
+# Action button
+action.talk = Bicara
+action.build = Bangun
+action.open = Buka Usaha
+
+# Talking to Pak RT
+pakrt.name = Pak RT
+pakrt.greeting = Katanya mau buka penginapan? Kebetulan tanah sebelah warung itu lagi dijual.
+pakrt.ask_price = Berapa harganya, Pak?
+pakrt.ask_instalments = Kalau dicicil boleh nggak?
+pakrt.ask_safe = Tanahnya aman kan, Pak?
+pakrt.reply_price = Buat warga sini, harga tetangga. Lihat dulu saja.
+pakrt.reply_instalments = Waduh, saya ini Pak RT, bukan bank. Kontan saja, ya.
+pakrt.reply_safe = Aman, kok. Cuma kalau malam kadang ada yang lewat.
+pakrt.see_offer = Lihat penawaran
+
+# Buying the plot
+plot.title = Tanah Dijual
+plot.offer = Luas 14 x 11 meter, cukup untuk 3 kamar\nHarga: {0}
+plot.buy = Beli
+plot.later = Nanti dulu
+
+# Rooms
+room.name = Kamar {0}
+room.empty = Lahan kosong\nBiaya bangun: {0}
+room.empty_short = Lahan kosong\nBiaya bangun: {0} (kurang {1})
+room.building = Sedang Dibangun
+room.ready = Tersedia\n{0} per malam
+room.taken = Terisi
+room.dirty = Perlu Dibersihkan
+
+# Small button that turns the camera back
+button.north = Utara
+
+# Signs in the world. Run "Hotel Juragan > Build Neighbourhood" to update them.
+sign.sale = TANAH\nDIJUAL
+sign.warung = WARUNG BU SRI
+sign.business = PENGINAPAN

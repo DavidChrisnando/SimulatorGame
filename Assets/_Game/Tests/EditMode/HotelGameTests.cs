@@ -7,97 +7,168 @@ namespace HotelJuragan.Tests
     public sealed class HotelGameTests
     {
         private HotelGame game;
+        private double nextRandom;
+
+        private Room Room1 => game.Rooms[0];
+        private Room Room2 => game.Rooms[1];
 
         [SetUp]
         public void SetUp()
         {
+            nextRandom = 0.99; // High numbers mean: nobody bargains.
             game = new HotelGame(new EconomyValues
             {
-                StartingCash = 100000,
+                StartingCash = 2500000,
+                PlotPrice = 1600000,
+                FirstRoomCost = 850000,
+                SecondRoomCost = 1200000,
+                MattressCost = 350000,
                 RoomPrice = 75000,
-                UpgradeCost = 150000,
-                RoomPriceAfterUpgrade = 90000
-            });
+                RoomPriceWithMattress = 100000,
+                DiscountAmount = 10000,
+                JokeBonus = 5000,
+                BargainChance = 0.33,
+                KeepPriceStayChance = 0.85,
+                JokeStayChance = 0.75
+            }, () => nextRandom);
         }
 
-        private void GuestComesToDesk()
+        private void Open()
         {
-            Assert.IsTrue(game.GuestArrives());
-            Assert.IsTrue(game.GuestReachesReception());
+            Assert.IsTrue(game.BuyPlot());
+            Assert.IsTrue(game.StartBuilding(Room1));
+            Assert.IsTrue(game.FinishBuilding(Room1));
+            Assert.IsTrue(game.OpenBusiness());
         }
 
-        private void GuestStaysAndChecksOut()
+        private Guest GuestComesToTable()
         {
-            Assert.IsTrue(game.GuestReachesRoom());
-            Assert.AreEqual(RoomState.Occupied, game.Room);
-            Assert.IsTrue(game.GuestFinishesStay());
-            Assert.IsFalse(game.CompleteCheckout(), "The guest must walk back to the desk first.");
-            Assert.IsTrue(game.GuestReachesReception());
-            Assert.IsTrue(game.CompleteCheckout());
+            Guest guest = game.GuestArrives();
+            Assert.IsNotNull(guest);
+            Assert.IsTrue(game.GuestReachesTable(guest));
+            return guest;
         }
 
-        [Test]
-        public void WholeCycleEndsWithTheUpgradeAndAHigherPrice()
+        private Guest GuestPaysFor(Room room)
         {
-            Assert.IsFalse(game.BuyUpgrade(), "The upgrade must be too expensive before the first guest.");
-
-            GuestComesToDesk();
-            Assert.IsTrue(game.AcceptBooking());
-            Assert.AreEqual(175000, game.Wallet.Balance);
-            Assert.AreEqual(RoomState.Reserved, game.Room);
-
-            GuestStaysAndChecksOut();
-            Assert.AreEqual(RoomState.Dirty, game.Room);
-            Assert.IsTrue(game.CleanRoom());
-            Assert.AreEqual(RoomState.Ready, game.Room);
-
-            Assert.IsTrue(game.BuyUpgrade());
-            Assert.AreEqual(25000, game.Wallet.Balance);
-            Assert.IsFalse(game.BuyUpgrade(), "The upgrade can be bought only once.");
-
-            GuestComesToDesk();
-            Assert.IsTrue(game.AcceptBooking());
-            Assert.AreEqual(115000, game.Wallet.Balance);
+            Guest guest = GuestComesToTable();
+            Assert.IsTrue(game.AnswerQuestion());
+            Assert.IsTrue(game.AssignRoom(room));
+            Assert.IsTrue(game.CollectPayment());
+            return guest;
         }
 
-        [Test]
-        public void ADirtyRoomCannotBeBookedUntilItIsClean()
+        private void GuestStaysAndLeaves(Guest guest)
         {
-            GuestComesToDesk();
-            game.AcceptBooking();
-            GuestStaysAndChecksOut();
+            Assert.IsTrue(game.GuestReachesRoom(guest));
+            Assert.IsTrue(game.GuestFinishesStay(guest));
+            Assert.IsTrue(game.GuestIsGone(guest));
+        }
 
-            GuestComesToDesk();
-            Assert.IsFalse(game.AcceptBooking());
-            Assert.AreEqual(175000, game.Wallet.Balance);
-
-            Assert.IsTrue(game.CleanRoom());
-            Assert.IsTrue(game.AcceptBooking());
+        private void ServeAndClean(Room room)
+        {
+            GuestStaysAndLeaves(GuestPaysFor(room));
+            Assert.IsTrue(game.CleanRoom(room));
         }
 
         [Test]
-        public void ARejectedGuestLeavesWithoutPaying()
+        public void OpeningHappensInOrderAndLeaves50000()
         {
-            GuestComesToDesk();
-            Assert.IsTrue(game.RejectBooking());
-            Assert.AreEqual(GuestState.Gone, game.Guest);
-            Assert.AreEqual(RoomState.Ready, game.Room);
+            Assert.IsFalse(game.StartBuilding(Room1), "The plot comes first.");
+            Assert.IsTrue(game.BuyPlot());
+            Assert.IsFalse(game.BuyPlot());
+            Assert.IsFalse(game.OpenBusiness(), "There is no room yet.");
+            Assert.IsFalse(game.IsForSale(Room2), "Room 2 waits until the business is open.");
+            Assert.IsTrue(game.StartBuilding(Room1));
+            Assert.IsFalse(game.OpenBusiness(), "The room is not finished.");
+            Assert.IsTrue(game.FinishBuilding(Room1));
+            Assert.IsNull(game.GuestArrives(), "Guests wait for the opening.");
+            Assert.IsTrue(game.OpenBusiness());
+            Assert.AreEqual(50000, game.Wallet.Balance);
+        }
+
+        [Test]
+        public void AVisitPaysOnceAndLeavesADirtyRoom()
+        {
+            Open();
+            Guest guest = GuestPaysFor(Room1);
+            Assert.AreEqual(125000, game.Wallet.Balance);
+            Assert.AreEqual(RoomState.Reserved, Room1.State);
+            Assert.IsFalse(game.CollectPayment());
+
+            Assert.IsTrue(game.GuestReachesRoom(guest));
+            Assert.AreEqual(RoomState.Occupied, Room1.State);
+            Assert.IsTrue(game.GuestFinishesStay(guest));
+            Assert.AreEqual(RoomState.Dirty, Room1.State);
+            Assert.IsTrue(game.GuestIsGone(guest));
+            Assert.AreEqual(0, game.Guests.Count);
+
+            Assert.IsNull(game.GuestArrives(), "Nobody comes while the only room is dirty.");
+            Assert.IsTrue(game.CleanRoom(Room1));
+            Assert.IsNotNull(game.GuestArrives());
+        }
+
+        [Test]
+        public void TheBetterMattressRaisesThePrice()
+        {
+            Open();
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.IsFalse(game.BuyMattress(Room1), "Too expensive after " + i + " guests.");
+                ServeAndClean(Room1);
+            }
+            Assert.IsTrue(game.BuyMattress(Room1));
+            Assert.IsFalse(game.BuyMattress(Room1));
+            Assert.AreEqual(0, game.Wallet.Balance);
+            GuestPaysFor(Room1);
             Assert.AreEqual(100000, game.Wallet.Balance);
-            Assert.IsTrue(game.GuestArrives(), "Another guest can come afterwards.");
         }
 
         [Test]
-        public void ActionsAtTheWrongTimeChangeNothing()
+        public void TwoRoomsCanBeOccupiedTogether()
         {
-            int changes = 0;
-            game.Changed += () => changes++;
+            Open();
+            while (!game.CanBuild(Room2)) ServeAndClean(Room1);
+            Assert.IsTrue(game.StartBuilding(Room2));
+            Assert.IsTrue(game.FinishBuilding(Room2));
 
-            Assert.IsFalse(game.AcceptBooking());
-            Assert.IsFalse(game.RejectBooking());
-            Assert.IsFalse(game.CleanRoom());
-            Assert.IsFalse(game.CompleteCheckout());
-            Assert.IsFalse(game.GuestReachesRoom());
-            Assert.AreEqual(0, changes);
+            Guest first = GuestPaysFor(Room1);
+            Guest second = GuestPaysFor(Room2);
+            Assert.IsTrue(game.GuestReachesRoom(first));
+            Assert.IsTrue(game.GuestReachesRoom(second));
+            Assert.IsTrue(game.Rooms.All(room => room.State == RoomState.Occupied));
+            Assert.IsNull(game.GuestArrives());
+        }
+
+        [TestCase(BargainAnswer.GiveDiscount, 0.99, true, 65000)]
+        [TestCase(BargainAnswer.KeepPrice, 0.84, true, 75000)]
+        [TestCase(BargainAnswer.KeepPrice, 0.86, false, 0)]
+        [TestCase(BargainAnswer.Joke, 0.74, true, 80000)]
+        [TestCase(BargainAnswer.Joke, 0.76, false, 0)]
+        public void BargainingFollowsTheChances(BargainAnswer answer, double luck, bool stays, long pays)
+        {
+            Open();
+            nextRandom = 0;
+            Guest first = GuestComesToTable();
+            Assert.IsFalse(first.Bargains, "The first guest is always easy.");
+            game.AnswerQuestion();
+            game.AssignRoom(Room1);
+            game.CollectPayment();
+            GuestStaysAndLeaves(first);
+            game.CleanRoom(Room1);
+
+            Guest guest = GuestComesToTable();
+            Assert.IsTrue(guest.Bargains);
+            Assert.IsFalse(game.AssignRoom(Room1), "The guest has not agreed yet.");
+            nextRandom = luck;
+            Assert.IsTrue(game.AnswerBargain(answer));
+            Assert.AreEqual(stays, guest.HasAgreed);
+
+            long before = game.Wallet.Balance;
+            Assert.AreEqual(stays, game.AssignRoom(Room1));
+            Assert.AreEqual(stays, game.CollectPayment());
+            Assert.AreEqual(before + pays, game.Wallet.Balance);
+            if (!stays) Assert.IsTrue(game.GuestIsGone(guest));
         }
 
         [Test]
@@ -119,6 +190,15 @@ namespace HotelJuragan.Tests
         public void RupiahUsesDots(long amount, string expected)
         {
             Assert.AreEqual(expected, Rupiah.Format(amount));
+        }
+
+        [Test]
+        public void TextsReadIdsNewLinesAndValues()
+        {
+            var texts = new GameTexts("# note\n\nroom.name = Kamar {0}\nplot.offer = A = B\\nC\n");
+            Assert.AreEqual("Kamar 2", texts.Get("room.name", 2));
+            Assert.AreEqual("A = B\nC", texts.Get("plot.offer"));
+            Assert.AreEqual("[nothing]", texts.Get("nothing"));
         }
     }
 }

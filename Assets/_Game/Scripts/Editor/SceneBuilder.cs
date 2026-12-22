@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HotelJuragan.Gameplay;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace HotelJuragan.EditorTools
@@ -159,6 +160,22 @@ namespace HotelJuragan.EditorTools
             serialized.ApplyModifiedProperties();
         }
 
+        /// <summary>Sets a number in the Inspector, but only while it is still 0.</summary>
+        public void SetNumber(Component owner, string field, int value)
+        {
+            if (owner == null) return;
+            var serialized = new SerializedObject(owner);
+            SerializedProperty property = serialized.FindProperty(field);
+            if (property == null)
+            {
+                missing.Add($"{owner.GetType().Name}.{field} (no such field)");
+                return;
+            }
+            if (property.intValue != 0) return;
+            property.intValue = value;
+            serialized.ApplyModifiedProperties();
+        }
+
         /// <summary>Writes what happened to the Console. Returns false if something the game needs is missing.</summary>
         public bool Report()
         {
@@ -176,7 +193,7 @@ namespace HotelJuragan.EditorTools
             return ids.Count == 0 ? "" : $"\n{title}: {string.Join(", ", ids)}";
         }
 
-        /// <summary>A short text describing position, size and material, used to notice changes made by hand.</summary>
+        /// <summary>A short text describing position, size, material and words, used to notice changes made by hand.</summary>
         private static string FingerprintOf(GameObject item)
         {
             // Unity itself controls the size of a canvas, so its values mean nothing here.
@@ -200,6 +217,8 @@ namespace HotelJuragan.EditorTools
 
             var renderer = item.GetComponent<Renderer>();
             if (renderer != null) text += AssetDatabase.GetAssetPath(renderer.sharedMaterial);
+            var words = item.GetComponent<Text>();
+            if (words != null) text += $"{words.text}|{words.fontSize}|{ColorUtility.ToHtmlStringRGBA(words.color)}";
             return text;
         }
 

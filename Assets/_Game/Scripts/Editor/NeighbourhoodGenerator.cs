@@ -1,4 +1,5 @@
 using System.IO;
+using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -18,6 +19,8 @@ namespace HotelJuragan.EditorTools
         private const string MaterialFolder = "Assets/_Game/Art/Placeholder";
         private const string DataFolder = "Assets/_Game/Data";
 
+        private static readonly Color DarkInk = new Color(0.12f, 0.1f, 0.1f);
+
 
         [MenuItem("Hotel Juragan/Build Neighbourhood")]
         public static void Build()
@@ -36,10 +39,17 @@ namespace HotelJuragan.EditorTools
             var builder = new SceneBuilder(FindOrCreateRoot());
             BuildGroundAndLight(builder);
             BuildStreet(builder);
-            BuildPlot(builder);
-            BuildNeighbours(builder);
+            HotelDirector director = BuildDirector(builder);
+            BuildPlot(builder, director);
+            HideWhenBlocking front1 = BuildRoom(builder, director, 1, -4f);
+            HideWhenBlocking front2 = BuildRoom(builder, director, 2, 0f);
+            BuildNeighbours(builder, director);
             BuildEdges(builder);
-            BuildOwnerAndCamera(builder);
+            Transform owner = BuildOwnerAndCamera(builder, director);
+
+            var row = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace", null, new Vector3(-2f, 0f, 9.75f))));
+            builder.Connect(row, "owner", owner);
+            builder.Connect(row, "fronts", front1, front2);
             builder.Report();
 
             Undo.CollapseUndoOperations(undoGroup);
@@ -104,6 +114,18 @@ namespace HotelJuragan.EditorTools
                 item => item.transform.localRotation = Quaternion.Euler(50f, 30f, 0f));
         }
 
+        private static HotelDirector BuildDirector(SceneBuilder b)
+        {
+            var director = SceneBuilder.Need<HotelDirector>(ObjectOf(b.Group("Game systems")));
+            b.Connect(director, "economy", Data<EconomyConfig>("EconomyConfig"));
+            b.Connect(director, "texts", TextFile());
+            return director;
+        }
+
+        private static TextAsset TextFile() => AssetDatabase.LoadAssetAtPath<TextAsset>(DataFolder + "/Texts.txt");
+
+        private static string Words(string id) => new GameTexts(TextFile().text).Get(id);
+
         private static void BuildStreet(SceneBuilder b)
         {
             Transform street = b.Group("Street");
@@ -130,7 +152,7 @@ namespace HotelJuragan.EditorTools
             b.Box(id + " beam", gate, new Vector3(0f, 3.4f, 0f), new Vector3(0.8f, 0.4f, 7f), brick);
         }
 
-        private static void BuildPlot(SceneBuilder b)
+        private static void BuildPlot(SceneBuilder b, HotelDirector director)
         {
             Material fence = Colour("Wood", 0.5f, 0.33f, 0.2f);
             Material weeds = Colour("Weeds", 0.42f, 0.5f, 0.18f);
@@ -163,13 +185,119 @@ namespace HotelJuragan.EditorTools
             b.Shape("Old tyre", mess, PrimitiveType.Cylinder, new Vector3(-4f, 0.1f, 7.5f), new Vector3(0.8f, 0.1f, 0.8f), Colour("Asphalt", 0.35f, 0.35f, 0.37f), false);
 
             Transform sale = b.Group("Sale sign", plot, new Vector3(-2.6f, 0f, 3.7f));
-            b.Box("Sale sign post", sale, Vector3.zero, new Vector3(0.12f, 1.2f, 0.12f), fence, false);
-            b.Box("Sale sign board", sale, new Vector3(0f, 1.1f, 0f), new Vector3(2f, 0.9f, 0.08f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
-            Transform face = b.Group("Sale sign face", sale, new Vector3(0f, 1.55f, -0.06f));
-            ScreenGenerator.SignText(b, "Sale sign text", face, new Vector2(1.9f, 0.85f), "TANAH\nDIJUAL", 0.34f);
+            b.Box("Sale sign post", sale, Vector3.zero, new Vector3(0.12f, 1.1f, 0.12f), fence, false);
+            b.Box("Sale sign board", sale, new Vector3(0f, 1f, 0f), new Vector3(2.6f, 1.4f, 0.08f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+            Transform face = b.Group("Sale sign face", sale, new Vector3(0f, 1.7f, -0.06f));
+            ScreenGenerator.SignText(b, "Sale sign text", face, new Vector2(2.5f, 1.35f), Words("sign.sale"), 0.55f, DarkInk);
+
+            Transform reception = b.Group("Reception", plot, new Vector3(4.5f, 0f, 6.5f));
+            b.Box("Reception table", reception, Vector3.zero, new Vector3(1.8f, 0.9f, 0.7f), fence);
+            b.Box("Guest book", reception, new Vector3(-0.4f, 0.9f, 0f), new Vector3(0.4f, 0.05f, 0.3f), Colour("Accent", 0.15f, 0.55f, 0.65f), false);
+
+            Transform sign = b.Group("Business sign", plot, new Vector3(0f, 0f, 4f));
+            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(sign));
+            b.Box("Business sign west post", sign, new Vector3(-1.65f, 0f, 0f), new Vector3(0.14f, 2.4f, 0.14f), fence);
+            b.Box("Business sign east post", sign, new Vector3(1.65f, 0f, 0f), new Vector3(0.14f, 2.4f, 0.14f), fence);
+            b.Box("Business sign board", sign, new Vector3(0f, 2.4f, 0f), new Vector3(3.6f, 0.8f, 0.08f), Colour("Accent", 0.15f, 0.55f, 0.65f));
+            Transform signFace = b.Group("Business sign face", sign, new Vector3(0f, 2.8f, -0.06f));
+            ScreenGenerator.SignText(b, "Business sign text", signFace, new Vector2(3.5f, 0.75f), Words("sign.business"), 0.5f, Color.white);
+
+            var plotView = SceneBuilder.Need<PlotView>(ObjectOf(plot));
+            b.Connect(plotView, "director", director);
+            b.Connect(plotView, "rubbish", ObjectOf(mess));
+            b.Connect(plotView, "saleSign", ObjectOf(sale));
+            b.Connect(plotView, "reception", ObjectOf(reception));
+            b.Connect(plotView, "businessSign", ObjectOf(sign));
+
+            Transform gate = b.Group("Gate spot", null, new Vector3(0f, 0f, 4f));
+            b.Connect(SceneBuilder.Need<BusinessSignSpot>(ObjectOf(gate)), "director", director);
         }
 
-        private static void BuildNeighbours(SceneBuilder b)
+        /// <summary>One room of 4 by 4 metres with its door facing the street. Returns the part that hides to show the inside.</summary>
+        private static HideWhenBlocking BuildRoom(SceneBuilder b, HotelDirector director, int number, float x)
+        {
+            Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
+            Material wall = Colour("Wall", 0.72f, 0.82f, 0.76f);
+            Material sheet = Colour("Sheet", 0.93f, 0.92f, 0.88f);
+            Material roof = Colour("Roof", 0.62f, 0.29f, 0.2f);
+            string name = "Kamar " + number;
+            Transform room = b.Group(name, null, new Vector3(x, 0f, 13f));
+
+            // A marked piece of ground, shown while the room is for sale.
+            Transform site = b.Group(name + " site", room);
+            b.Box(name + " site ground", site, Vector3.zero, new Vector3(3.8f, 0.04f, 3.8f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
+            for (int i = 0; i < 4; i++)
+            {
+                b.Box($"{name} peg {i + 1}", site, new Vector3(i % 2 == 0 ? -1.9f : 1.9f, 0f, i < 2 ? -1.9f : 1.9f), new Vector3(0.1f, 0.5f, 0.1f), wood, false);
+            }
+
+            Transform scaffolding = b.Group(name + " scaffolding", room);
+            for (int i = 0; i < 4; i++)
+            {
+                float side = i % 2 == 0 ? -1.8f : 1.8f;
+                b.Box($"{name} pole {i + 1}", scaffolding, new Vector3(side, 0f, i < 2 ? -1.8f : 1.8f), new Vector3(0.1f, 2.8f, 0.1f), wood);
+                GameObject puff = b.Shape($"{name} dust {i + 1}", scaffolding, PrimitiveType.Sphere, new Vector3(side * 0.6f, 0.5f + i * 0.4f, i < 2 ? -1.2f : 0.8f), new Vector3(1.4f, 1.1f, 1.2f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
+                SceneBuilder.Need<Pulse>(puff);
+            }
+            b.Box(name + " plank front", scaffolding, new Vector3(0f, 1.3f, -1.8f), new Vector3(3.8f, 0.08f, 0.4f), wood);
+            b.Box(name + " plank back", scaffolding, new Vector3(0f, 2.1f, 1.8f), new Vector3(3.8f, 0.08f, 0.4f), wood);
+
+            // Slightly narrower than 4 metres, so the walls of two rooms don't overlap and flicker.
+            Transform finished = b.Group(name + " finished", room);
+            b.Box(name + " floor", finished, Vector3.zero, new Vector3(3.9f, 0.05f, 3.9f), Colour("Floor", 0.78f, 0.72f, 0.62f));
+            Transform walls = b.Group(name + " walls", finished);
+            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(walls));
+            b.Box(name + " wall west", walls, new Vector3(-1.9f, 0f, 0f), new Vector3(0.1f, 2.5f, 3.9f), wall);
+            b.Box(name + " wall east", walls, new Vector3(1.9f, 0f, 0f), new Vector3(0.1f, 2.5f, 3.9f), wall);
+            b.Box(name + " wall back", walls, new Vector3(0f, 0f, 1.9f), new Vector3(3.7f, 2.5f, 0.1f), wall);
+
+            Transform front = b.Group(name + " roof and front", finished);
+            var frontHides = SceneBuilder.Need<HideWhenBlocking>(ObjectOf(front));
+            b.Box(name + " front west", front, new Vector3(-1.175f, 0f, -1.9f), new Vector3(1.35f, 2.5f, 0.1f), wall);
+            b.Box(name + " front east", front, new Vector3(1.175f, 0f, -1.9f), new Vector3(1.35f, 2.5f, 0.1f), wall);
+            b.Box(name + " above door", front, new Vector3(0f, 2.1f, -1.9f), new Vector3(1f, 0.4f, 0.1f), wall);
+            b.Box(name + " door", front, new Vector3(0f, 0f, -1.9f), new Vector3(1f, 2.1f, 0.06f), wood);
+            b.Box(name + " roof", front, new Vector3(0f, 2.5f, -0.3f), new Vector3(3.96f, 0.15f, 4.6f), roof);
+
+            b.Box(name + " bed", finished, new Vector3(-0.9f, 0.05f, 0.7f), new Vector3(1.5f, 0.35f, 2.1f), wood);
+            b.Box(name + " old mattress", finished, new Vector3(-0.9f, 0.4f, 0.7f), new Vector3(1.4f, 0.12f, 2f), sheet, false);
+            b.Box(name + " pillow", finished, new Vector3(-0.9f, 0.52f, 1.45f), new Vector3(0.8f, 0.12f, 0.4f), sheet, false);
+            Fan(b, finished, name + " fan", new Vector3(1.2f, 0.05f, 1.3f));
+
+            var view = SceneBuilder.Need<RoomView>(ObjectOf(room));
+            b.Connect(view, "director", director);
+            b.SetNumber(view, "roomNumber", number);
+            b.Connect(view, "site", ObjectOf(site));
+            b.Connect(view, "scaffolding", ObjectOf(scaffolding));
+            b.Connect(view, "finished", ObjectOf(finished));
+
+            var spot = SceneBuilder.Need<RoomSpot>(ObjectOf(b.Group(name + " spot", room, new Vector3(0f, 0f, -3.5f))));
+            b.Connect(spot, "director", director);
+            b.SetNumber(spot, "roomNumber", number);
+            return frontHides;
+        }
+
+        /// <summary>A standing fan. The round guard and tilted blades keep it from looking like a cross.</summary>
+        private static void Fan(SceneBuilder b, Transform parent, string id, Vector3 position)
+        {
+            Material metal = Colour("Metal", 0.55f, 0.57f, 0.6f);
+            Material blade = Colour("Accent", 0.15f, 0.55f, 0.65f);
+            Transform fan = b.Group(id, parent, position);
+            b.Box(id + " base", fan, Vector3.zero, new Vector3(0.45f, 0.06f, 0.45f), metal, false);
+            b.Box(id + " pole", fan, Vector3.zero, new Vector3(0.06f, 1f, 0.06f), metal, false);
+            b.Shape(id + " guard", fan, PrimitiveType.Cylinder, new Vector3(0f, 1.1f, 0f), new Vector3(0.75f, 0.03f, 0.75f), metal, false, new Vector3(90f, 0f, 0f));
+            Transform blades = b.Group(id + " blades", fan, new Vector3(0f, 1.1f, -0.06f));
+            for (int i = 0; i < 3; i++)
+            {
+                // Three blades, a third of a circle apart.
+                float angle = i * 120f;
+                Vector3 outwards = Quaternion.Euler(0f, 0f, angle) * Vector3.up * 0.17f;
+                b.Shape($"{id} blade {i + 1}", blades, PrimitiveType.Sphere, outwards, new Vector3(0.18f, 0.3f, 0.03f), blade, false, new Vector3(0f, 0f, angle));
+            }
+            SceneBuilder.Need<Spin>(ObjectOf(blades));
+        }
+
+        private static void BuildNeighbours(SceneBuilder b, HotelDirector director)
         {
             Material wall = Colour("Wall", 0.72f, 0.82f, 0.76f);
             Material roof = Colour("Roof", 0.62f, 0.29f, 0.2f);
@@ -183,7 +311,7 @@ namespace HotelJuragan.EditorTools
             b.Box("Warung counter", warung, new Vector3(0f, 0f, -1.5f), new Vector3(3.4f, 1f, 0.6f), wood);
             b.Box("Warung board", warung, new Vector3(0f, 2.8f, -2.1f), new Vector3(4.4f, 0.8f, 0.08f), accent);
             Transform warungFace = b.Group("Warung board face", warung, new Vector3(0f, 3.2f, -2.16f));
-            ScreenGenerator.SignText(b, "Warung text", warungFace, new Vector2(4.3f, 0.75f), "WARUNG BU SRI", 0.45f);
+            ScreenGenerator.SignText(b, "Warung text", warungFace, new Vector2(4.3f, 0.75f), Words("sign.warung"), 0.5f, Color.white);
 
             Transform house = b.Group("Pak RT house", null, new Vector3(13f, 0f, 7f));
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(house));
@@ -194,8 +322,9 @@ namespace HotelJuragan.EditorTools
             b.Box("House window", house, new Vector3(1.2f, 1f, -3.02f), new Vector3(1.4f, 1f, 0.06f), accent, false);
 
             Transform pakRt = b.Group("Pak RT", null, new Vector3(2f, 0f, 3f), 180f);
-            Person(b, pakRt, "Pak RT", Colour("Pak RT shirt", 0.55f, 0.35f, 0.2f));
+            Person(b, pakRt, "Pak RT", Colour("Pak RT white shirt", 0.95f, 0.94f, 0.9f));
             GameObject pakRtObject = ObjectOf(pakRt);
+            b.Connect(SceneBuilder.Need<PakRtSpot>(pakRtObject), "director", director);
             if (pakRtObject != null && pakRtObject.GetComponent<CapsuleCollider>() == null)
             {
                 var body = SceneBuilder.Need<CapsuleCollider>(pakRtObject);
@@ -232,7 +361,7 @@ namespace HotelJuragan.EditorTools
                 });
         }
 
-        private static void BuildOwnerAndCamera(SceneBuilder b)
+        private static Transform BuildOwnerAndCamera(SceneBuilder b, HotelDirector director)
         {
             GameObject owner = b.Ensure("Owner", null, CreateOwner, item => SceneBuilder.Place(item, new Vector3(0f, 0.05f, 0f)));
             Transform ownerBody = owner != null ? owner.transform : null;
@@ -253,7 +382,9 @@ namespace HotelJuragan.EditorTools
             b.Connect(followCamera, "config", config);
             b.Connect(followCamera, "target", ownerBody);
 
-            ScreenGenerator.Build(b, ownerScript, followCamera);
+            SceneBuilder.Need<OwnerInteractor>(owner);
+            ScreenGenerator.Build(b, director, ownerScript, followCamera);
+            return ownerBody;
         }
 
         /// <summary>A placeholder body until the partner's character models exist. The cap shows which way it faces.</summary>

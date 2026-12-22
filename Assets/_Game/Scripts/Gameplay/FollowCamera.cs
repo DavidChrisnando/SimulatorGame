@@ -89,11 +89,11 @@ namespace HotelJuragan.Gameplay
 
             foreach (HideWhenBlocking item in hidden)
             {
-                if (item != null && !blocking.Contains(item)) item.SetHidden(false);
+                if (item != null && !blocking.Contains(item)) item.SetBlocksCamera(false);
             }
             foreach (HideWhenBlocking item in blocking)
             {
-                if (!hidden.Contains(item)) item.SetHidden(true);
+                if (!hidden.Contains(item)) item.SetBlocksCamera(true);
             }
             hidden.Clear();
             hidden.UnionWith(blocking);

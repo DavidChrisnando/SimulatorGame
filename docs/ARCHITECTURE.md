@@ -1,6 +1,6 @@
 # Architecture
 
-This is the plan. Version 0.1 is being built in steps, listed at T-13 in TASKS.md. Mark a section "Built" once it exists and has been tested.
+This is the plan. Version 0.1 is being built in steps, tracked in pull request 1. Mark a section "Built" once it exists and has been tested.
 
 ## Technical choices
 | Area | Choice | Status |
@@ -8,7 +8,7 @@ This is the plan. Version 0.1 is being built in steps, listed at T-13 in TASKS.m
 | Unity version | 6000.3.31f1 (6.3 LTS), chosen because Scene Fusion officially supports it | Decided by David, 22 December 2026 |
 | Rendering | Universal Render Pipeline, mobile settings | Set by the brief |
 | Input | Unity Input System for keyboard and mouse. The on-screen joystick feeds the same OwnerController, and FollowCamera handles zoom and rotation | Written |
-| Interface | Unity UI (uGUI). The prototype uses its basic Text, which needs no font setup. TextMeshPro comes with the Phase 2 interface | Written |
+| Interface | Unity UI (uGUI). Version 0.1 uses its basic Text, which needs no font setup. TextMeshPro comes with the Phase 2 interface | Written |
 | Guest movement | Unity NavMesh, built each time the game starts, so moved furniture never needs a manual bake | Written |
 | Save files | Versioned JSON on the device | Planned for Phase 2 |
 | Online services | None | Planned |
@@ -44,24 +44,24 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 - **Gameplay** handles movement, doors, guests walking and interactions.
 - **UI** shows state and passes on button presses. It contains no rules.
 
-## Core systems for the prototype
-| System | Responsible for |
+## Where to find things
+| To change | Open |
 |---|---|
-| Wallet | Balance and the record of every change |
-| Rooms | Room state changes |
-| Booking | Accept, reject, assign, pay, check out |
-| Guests | Guest state changes |
-| Upgrades | Cost, ownership and effect |
-| Interaction | What the player is looking at and can do |
+| Rules for the plot, rooms, guests and bargaining | `Core/HotelGame.cs`, with `Room.cs` and `Guest.cs` for their states |
+| Money and its record of changes | `Core/Wallet.cs` |
+| Things that take time, such as building | `Gameplay/HotelDirector.cs` |
+| What the owner can do at a place | A script based on `Gameplay/ActionSpot.cs`, such as `RoomSpot` or `PakRtSpot` |
+| Prices, chances and waiting times | `Data/EconomyConfig` in the Inspector |
+| Any words the player reads | `Data/Texts.txt` |
 
-Room and guest states are defined in GAME_DESIGN.md.
+The scene and the screen listen to `HotelGame.Changed` and redraw themselves, so a rule never needs to know what is on the screen.
 
 ## Rules for generators
 Editor tools build walls, rooms and furniture so nobody places them one by one.
 - Everything a generator makes sits under one parent object and carries a `Generated` marker component with a stable ID.
 - Running it again updates objects by ID. It never creates duplicates.
 - It never changes objects without the marker. To protect a generated object from later runs, remove its marker.
-- It skips generated objects that were moved, resized or given another material by hand, and never recreates ones that were deleted.
+- It skips generated objects that were moved, resized, reworded or given another material by hand, and never recreates ones that were deleted.
 - Generators support Undo and list what they changed.
 
 ## The game scene

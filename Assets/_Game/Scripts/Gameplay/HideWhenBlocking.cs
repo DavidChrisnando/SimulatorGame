@@ -11,15 +11,33 @@ namespace HotelJuragan.Gameplay
     {
         private Renderer[] renderers;
         private Canvas[] signs;
+        private bool blocksCamera;
+        private bool openedUp;
 
-        private void Awake()
+        /// <summary>Used by the camera.</summary>
+        public void SetBlocksCamera(bool value)
         {
-            renderers = GetComponentsInChildren<Renderer>(true);
-            signs = GetComponentsInChildren<Canvas>(true);
+            blocksCamera = value;
+            Apply();
         }
 
-        public void SetHidden(bool hidden)
+        /// <summary>Used by the row of rooms, to show the inside like a doll's house.</summary>
+        public void SetOpenedUp(bool value)
         {
+            openedUp = value;
+            Apply();
+        }
+
+        private void Apply()
+        {
+            // Looked up here and not in Awake, because Awake doesn't run while the object is switched off.
+            if (renderers == null)
+            {
+                renderers = GetComponentsInChildren<Renderer>(true);
+                signs = GetComponentsInChildren<Canvas>(true);
+            }
+
+            bool hidden = blocksCamera || openedUp;
             foreach (Renderer item in renderers)
             {
                 item.shadowCastingMode = hidden ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;

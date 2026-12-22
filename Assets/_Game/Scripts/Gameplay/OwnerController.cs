@@ -18,6 +18,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>Set by the on-screen joystick, from -1 to 1 on each axis.</summary>
         public Vector2 TouchMove { get; set; }
 
+        /// <summary>Turned off while a conversation or menu is open.</summary>
+        public bool ControlsEnabled { get; set; } = true;
+
         private void Awake()
         {
             body = GetComponent<CharacterController>();
@@ -44,7 +47,9 @@ namespace HotelJuragan.Gameplay
 
         private void Update()
         {
-            Vector2 input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>() + TouchMove, 1f);
+            Vector2 input = ControlsEnabled
+                ? Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>() + TouchMove, 1f)
+                : Vector2.zero;
             Vector3 direction = Quaternion.Euler(0f, followCamera.Turn, 0f) * new Vector3(input.x, 0f, input.y);
 
             if (direction.sqrMagnitude > 0.001f)
