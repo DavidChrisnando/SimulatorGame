@@ -57,6 +57,8 @@ namespace HotelJuragan.Core
         public long BreakfastDisplayCost;
         public long BreakfastPrice;
         public long BreakfastCost;
+        /// <summary>What a portion costs when the owner cooks it. 0 means that cooking isn't possible.</summary>
+        public long CookedBreakfastCost;
         public int BreakfastPortions;
         public int FewestMorningBuyers;
         public int MostMorningBuyers;

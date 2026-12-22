@@ -91,6 +91,8 @@ goal.keep_going = Layani tamu dan jaga kamar tetap bersih
 
 action.serve = Layani
 action.clean = Bersihkan
+action.cook = Masak\n{0} dtk
+action.cooking = Memasak\n{0} dtk
 action.clean_room = Bersihkan\n{0} dtk
 action.clean_on = Lanjutkan\n{0} dtk
 action.cleaning = Dibersihkan\n{0} dtk
@@ -298,6 +300,10 @@ breakfast.name = Etalase Sarapan
 breakfast.offer = Titipan Bu Sri. Harga etalase: {0}\nUntung {1} tiap porsi laku
 breakfast.offer_short = Harga etalase: {0} (kurang {2})\nUntung {1} tiap porsi laku
 breakfast.owned = Titipan Bu Sri, laku sampai 09.00\nUntung {0} tiap porsi laku
+breakfast.can_cook = Untung {0} tiap porsi laku.\nMasak sendiri sebelum 09.00: untung {1}
+breakfast.cooking = Sarapan sedang kamu masak.\nKalau pergi, pekerjaannya berhenti dulu
+breakfast.cooked = Masakanmu siap, laku sampai 09.00\nUntung {0} tiap porsi laku
+breakfast.cooked_sold = Hari ini kamu masak sendiri\nUntung {0} tiap porsi laku
 breakfast.orders = Tamu memesan sarapan\nLayani sendiri, siapa tahu dapat tip
 breakfast.sold = Sarapan laku {0} porsi. Untung {1}
 
@@ -346,9 +352,10 @@ phone.investments_row = Mau beli apa dulu?\nBandingkan untungnya dulu
 phone.level = Level usaha
 phone.skills = Keahlian
 phone.working = Kamar {0} bersih dalam {1} dtk
+phone.cooking = Sarapan matang dalam {0} dtk
 phone.repairing = Kipas Kamar {0} beres dalam {1} dtk
 
-# Skills. Only the first two are used so far.
+# Skills. The last one isn't used yet.
 worker.1 = Juragan
 worker.2 = Sari
 skill.1 = Kebersihan
@@ -363,6 +370,7 @@ skill.seconds = {0} dtk
 skill.see = Lihat keahlian {0}
 skill.gain = {0} +{1} XP
 skill.new_level.1 = {0}: {1} naik ke Level {2}! Kamar berikutnya cuma {3} dtk.
+skill.new_level.3 = {0}: {1} naik ke Level {2}! Sarapan berikutnya cuma {3} dtk.
 skill.new_level.2 = {0}: {1} naik ke Level {2}! Kipas berikutnya cuma {3} dtk.
 level.name.1 = Kamar Pertama
 level.name.2 = Mulai Dikenal

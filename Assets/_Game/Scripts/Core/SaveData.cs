@@ -37,6 +37,7 @@ namespace HotelJuragan.Core
         public int tidySheets;
         public int breakfastOrders;
         public int ordersDay;
+        public int cookedDay; // The last day the owner cooked breakfast.
         public bool hasCanopy;
         public Street street;
         public bool hasStock;
@@ -87,7 +88,7 @@ namespace HotelJuragan.Core
             if (transactions.Select(item => item.id).Distinct().Count() != transactions.Count) return "a transaction is in it twice";
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";
             if (orders.Select(order => order.number).Distinct().Count() != orders.Count) return "an order is in it twice";
-            if (jobs.Any(job => job.roomNumber < 1 || job.roomNumber > rooms.Count || !job.IsPossible())) return "half-done work doesn't fit";
+            if (jobs.Any(job => job.roomNumber < (job.kind == JobKind.Breakfast ? 0 : 1) || job.roomNumber > rooms.Count || !job.IsPossible())) return "half-done work doesn't fit";
             if (jobs.Select(job => (job.roomNumber, job.kind)).Distinct().Count() != jobs.Count) return "a room has the same job twice";
             if (technicianDoneAt != 0 && brokenFanRoom == 0) return "a technician is coming for nothing";
             if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";

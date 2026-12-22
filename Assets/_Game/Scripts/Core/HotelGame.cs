@@ -50,6 +50,7 @@ namespace HotelJuragan.Core
         private List<long> visitors = new List<long>();
         private int plannedDay;
         private int ordersDay;
+        private int cookedDay;
         private readonly int demandSeed;
         private long benchUntil = -1;
 
@@ -219,6 +220,7 @@ namespace HotelJuragan.Core
             save.tidySheets = TidySheets;
             save.breakfastOrders = OrdersServed;
             save.ordersDay = ordersDay;
+            save.cookedDay = cookedDay;
             save.hasCanopy = HasCanopy;
             save.street = Street;
             save.demandSeed = demandSeed;
@@ -257,6 +259,7 @@ namespace HotelJuragan.Core
             TidySheets = save.tidySheets;
             OrdersServed = save.breakfastOrders;
             ordersDay = save.ordersDay;
+            cookedDay = save.cookedDay;
             HasCanopy = save.hasCanopy;
             plannedDay = save.plannedDay;
             visitors.AddRange(save.visitors);
@@ -580,6 +583,9 @@ namespace HotelJuragan.Core
         /// </summary>
         private void SellBreakfast()
         {
+            // What isn't ready by now is too late, and Bu Sri's food is sold as usual.
+            if (jobs.RemoveAll(job => job.kind == JobKind.Breakfast) > 0) Done();
+
             int today = Clock.Day;
             int sleptHere = stays.Count(stay => stay.SleptUntil(today));
             int buyers = Math.Min(values.BreakfastPortions, sleptHere + Demand.MorningBuyers(today, values, demandSeed, Street));
@@ -588,9 +594,46 @@ namespace HotelJuragan.Core
 
             if (!HasBreakfastDisplay || buyers == 0) return;
             if (!Wallet.TryEarnForToday(buyers * values.BreakfastPrice, TransactionKind.BreakfastSales)) return;
-            Wallet.TrySpend(buyers * values.BreakfastCost, TransactionKind.BreakfastFood);
+            long gainEach = IsBreakfastCooked ? CookedBreakfastGain : BreakfastGain;
+            Wallet.TrySpend(buyers * (values.BreakfastPrice - gainEach), TransactionKind.BreakfastFood);
             BreakfastsSold += buyers;
-            BreakfastSold?.Invoke(buyers, buyers * BreakfastGain);
+            BreakfastSold?.Invoke(buyers, buyers * gainEach);
+            Done();
+        }
+
+        /// <summary>What a portion earns when the owner cooked it.</summary>
+        public long CookedBreakfastGain => values.BreakfastPrice - values.CookedBreakfastCost;
+        public bool IsBreakfastCooked => cookedDay == Clock.Day;
+
+        /// <summary>Once a day, before the sale. Without it Bu Sri's food is sold, so nobody has to cook.</summary>
+        public bool CanCookBreakfast => IsBreakfastOut && !IsBreakfastCooked && values.CookedBreakfastCost > 0;
+
+        private Job CookingJob => jobs.Find(job => job.kind == JobKind.Breakfast);
+        public double CookingProgress => CookingJob?.done ?? 0;
+        public double CookingSecondsLeft => (1.0 - CookingProgress) * CookingSeconds;
+        private double CookingSeconds => SecondsAtLevel(JobKind.Breakfast, SkillLevel(Worker.Owner, Skill.Cooking));
+
+        /// <summary>The owner starts or continues cooking at the display.</summary>
+        public bool StartCooking()
+        {
+            if (!CanCookBreakfast || IsOwnerCooking) return false;
+            OwnerJob?.Pause();
+            Job job = CookingJob;
+            if (job == null)
+            {
+                job = new Job { kind = JobKind.Breakfast };
+                jobs.Add(job);
+            }
+            job.Start(Worker.Owner);
+            IsSkipping = false;
+            return Done();
+        }
+
+        private void FinishCooking(Job job)
+        {
+            jobs.Remove(job);
+            cookedDay = Clock.Day;
+            Learn(job);
             Done();
         }
 
@@ -911,22 +954,30 @@ namespace HotelJuragan.Core
         private Job OwnerJob => jobs.Find(job => job.IsBusy(Worker.Owner));
         public bool IsOwnerWorking => OwnerJob != null;
 
-        /// <summary>The room where the owner is busy, or null.</summary>
-        public Room OwnerRoom => IsOwnerWorking ? rooms[OwnerJob.roomNumber - 1] : null;
+        /// <summary>The room where the owner is busy, or null. Cooking isn't in a room.</summary>
+        public Room OwnerRoom => IsOwnerWorking && !IsOwnerCooking ? rooms[OwnerJob.roomNumber - 1] : null;
 
-        /// <summary>True if the owner repairs something. Otherwise, a busy owner is cleaning.</summary>
+        public bool IsOwnerCooking => IsOwnerWorking && OwnerJob.kind == JobKind.Breakfast;
+
+        /// <summary>A busy owner who doesn't cook or repair is cleaning.</summary>
         public bool IsOwnerRepairing => IsOwnerWorking && OwnerJob.kind == JobKind.StandardRepair;
 
         /// <summary>How far the owner is with the work, from 0 to 1.</summary>
         public double OwnerProgress => OwnerJob?.done ?? 0;
 
         /// <summary>The seconds until the owner is done, or 0 without work.</summary>
-        public double OwnerSecondsLeft => !IsOwnerWorking ? 0 : IsOwnerRepairing ? RepairSecondsLeft(OwnerRoom) : CleaningSecondsLeft(OwnerRoom);
+        public double OwnerSecondsLeft => !IsOwnerWorking ? 0 : IsOwnerCooking ? CookingSecondsLeft : IsOwnerRepairing ? RepairSecondsLeft(OwnerRoom) : CleaningSecondsLeft(OwnerRoom);
 
         /// <summary>The job that shows how fast a worker is in this skill, or null for a skill without work so far.</summary>
         public static JobKind? UsualJob(Skill skill)
         {
-            return skill == Skill.Cleaning ? JobKind.CleanRoom : skill == Skill.Repair ? JobKind.StandardRepair : (JobKind?)null;
+            switch (skill)
+            {
+                case Skill.Cleaning: return JobKind.CleanRoom;
+                case Skill.Repair: return JobKind.StandardRepair;
+                case Skill.Cooking: return JobKind.Breakfast;
+                default: return null;
+            }
         }
 
         public int XpOf(Worker worker, Skill skill) => skills[(int)worker].XpOf(skill);
@@ -1029,9 +1080,11 @@ namespace HotelJuragan.Core
             Job job = OwnerJob;
             if (job == null) return;
             bool isRepair = job.kind == JobKind.StandardRepair;
-            job.Work(minutes / values.MinutesPerSecond, isRepair ? RepairSeconds : CleaningSeconds(Worker.Owner, job.hasSet));
+            bool isCooking = job.kind == JobKind.Breakfast;
+            job.Work(minutes / values.MinutesPerSecond, isCooking ? CookingSeconds : isRepair ? RepairSeconds : CleaningSeconds(Worker.Owner, job.hasSet));
             if (!job.IsDone) return;
-            if (isRepair) FinishRepair(job);
+            if (isCooking) FinishCooking(job);
+            else if (isRepair) FinishRepair(job);
             else FinishCleaning(job);
         }
 
@@ -1095,6 +1148,7 @@ namespace HotelJuragan.Core
 
         private bool IsStillNeeded(Job job)
         {
+            if (job.kind == JobKind.Breakfast) return CanCookBreakfast;
             Room room = rooms[job.roomNumber - 1];
             return job.kind == JobKind.CleanRoom ? room.State == RoomState.Dirty : job.kind == JobKind.StandardRepair && CanRepairFan(room);
         }

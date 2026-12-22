@@ -525,6 +525,26 @@ namespace HotelJuragan.Tests
             Assert.Greater(sold, 0);
             Assert.AreEqual(sold * 15000, game.Wallet.Transactions.Last(item => item.kind == TransactionKind.BreakfastSales).amount);
             Assert.AreEqual(sold * 9000, game.SummaryOf(2).FoodCost);
+
+            // The next morning the owner cooks. The display still stands next to the owner.
+            yield return WaitFor(() =>
+            {
+                if (panel.IsOpen) panel.Choose(0);
+                HostGuest();
+                game.CleanRoom(game.Rooms[0]);
+                game.StartSkipping();
+                return game.CanCookBreakfast;
+            }, 200f, "the third day");
+            Time.timeScale = 1f;
+            yield return null;
+            if (panel.IsOpen) panel.Choose(0);
+            yield return null;
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Breakfast portion 1"));
+            yield return Press();
+            Assert.IsTrue(game.IsOwnerCooking, "One tap is enough.");
+            yield return WaitFor(() => game.IsBreakfastCooked, 12f, "the breakfast to be ready");
+            Assert.AreEqual(10, game.XpOf(Worker.Owner, Skill.Cooking));
         }
 
         [UnityTest]

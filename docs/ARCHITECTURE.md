@@ -66,6 +66,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Work that takes time | `Core/Job.cs` is one piece of work, "Work that takes time" in `HotelGame` holds the rules. A new kind of work needs a `JobKind`, a row in the `jobs` table of `Data/EconomyConfig` and its own ending, like `FinishCleaning` |
 | Skills and experience | `Core/Skills.cs`; the page is `AddSkills` in `UI/PhoneScreen.cs` |
 | Sari's walk | `WalkMinutes` in `Core/Cleaner.cs`. The rules count it on the game clock, and her body only follows |
+| Cooking breakfast | "Breakfast" in `HotelGame`, and `Gameplay/BreakfastSpot.cs`. Its job has room number 0 |
 | Fans, guests who ask for one, and the technician | `Core/Fans.cs` and "Fans" in `HotelGame`; the choice at the door is `UI/FanConversation.cs` |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |

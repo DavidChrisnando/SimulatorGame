@@ -58,6 +58,8 @@ namespace HotelJuragan.Gameplay
         public long breakfastPrice = 15000;
         [Tooltip("Paid to the warung for each portion that is sold.")]
         public long breakfastCost = 9000;
+        [Tooltip("The same portion when the owner cooks it that morning.")]
+        public long cookedBreakfastCost = 6000;
         [Min(1)] public int breakfastPortions = 10;
         [Min(0)] public int fewestMorningBuyers = 1;
         [Min(0)] public int mostMorningBuyers = 4;
@@ -110,7 +112,7 @@ namespace HotelJuragan.Gameplay
         [Header("Skills (Keahlian)")]
         [Tooltip("The experience at which level 1, 2, 3, 4 and 5 start.")]
         public int[] skillLevels = { 0, 30, 100, 250, 500 };
-        [Tooltip("Real seconds at normal speed, for level 1 up to 5. Only Clean Room and Standard Repair are used so far.")]
+        [Tooltip("Real seconds at normal speed, for level 1 up to 5. Clean Room, Standard Repair and Breakfast are used so far.")]
         public JobTime[] jobs =
         {
             new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 8, 7, 6, 4, 3 }, xp = 10 },
@@ -194,6 +196,7 @@ namespace HotelJuragan.Gameplay
                 BreakfastDisplayCost = breakfastDisplayCost,
                 BreakfastPrice = breakfastPrice,
                 BreakfastCost = breakfastCost,
+                CookedBreakfastCost = cookedBreakfastCost,
                 BreakfastPortions = breakfastPortions,
                 FewestMorningBuyers = fewestMorningBuyers,
                 MostMorningBuyers = mostMorningBuyers,

@@ -50,6 +50,7 @@ namespace HotelJuragan.Tests
                 BreakfastDisplayCost = 180000,
                 BreakfastPrice = 15000,
                 BreakfastCost = 9000,
+                CookedBreakfastCost = 6000,
                 BreakfastPortions = 10,
                 FewestMorningBuyers = 1,
                 MostMorningBuyers = 4,

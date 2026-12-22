@@ -13,6 +13,7 @@ namespace HotelJuragan.Core
         private const double AlmostNothing = 0.000001;
 
         public JobKind kind;
+        /// <summary>0 for breakfast, which isn't made in a room.</summary>
         public int roomNumber;
         /// <summary>From 0 to 1.</summary>
         public double done;

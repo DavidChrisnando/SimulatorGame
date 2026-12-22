@@ -140,7 +140,8 @@ namespace HotelJuragan.UI
             if (seconds == shownSeconds) return;
             bool hasEnded = seconds < 0;
             shownSeconds = seconds;
-            if (!hasEnded) clockText.text = texts.Get(game.IsOwnerRepairing ? "phone.repairing" : "phone.working", game.OwnerRoom.Number, seconds);
+            if (!hasEnded && game.IsOwnerCooking) clockText.text = texts.Get("phone.cooking", seconds);
+            else if (!hasEnded) clockText.text = texts.Get(game.IsOwnerRepairing ? "phone.repairing" : "phone.working", game.OwnerRoom.Number, seconds);
             else if (page != Page.Receipt) ShowRows(page, firstRow); // The clock went on, so some numbers may be old.
             else clockText.text = texts.DayAndTime(game.Clock.Minute);
         }
@@ -328,7 +329,8 @@ namespace HotelJuragan.UI
             {
                 string name = texts.Get("skill." + ((int)skill + 1));
                 int level = game.SkillLevel(shownWorker, skill);
-                JobKind? job = HotelGame.UsualJob(skill); // Nothing for skills that wait for their work.
+                // Nothing for skills that wait for their work. Sari only cleans.
+                JobKind? job = shownWorker == Worker.Owner || skill == Skill.Cleaning ? HotelGame.UsualJob(skill) : null;
                 rows.Add(new Row
                 {
                     Words = texts.Get("skill.row", name, level) + "\n" + (job.HasValue ? SkillInShort(skill, job.Value, level) : texts.Get("skill.not_used")),

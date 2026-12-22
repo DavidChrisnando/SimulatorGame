@@ -253,7 +253,7 @@ From David's brief of 22 December. Seconds are at normal speed, and one second i
 | 5 | 500 | 3 | 4 | 8 | 12 | 3 | 2 |
 | Experience for one | | 10 | 10 | 20 | 30 | 10 | 10 |
 
-Only cleaning and the normal repair (a broken fan) exist in the game so far. The reasons for each choice are in [BRIEF_AUDIT.md](BRIEF_AUDIT.md).
+Cleaning, the normal repair (a broken fan) and breakfast exist in the game so far. The reasons for each choice are in [BRIEF_AUDIT.md](BRIEF_AUDIT.md).
 
 ## Fans
 From the same brief. The numbers are Claude's proposals.
@@ -278,6 +278,9 @@ Simulated over 28 days from day 20, 20 games for each case, both rooms with the 
 | Fan, technician | Rp76.600 | Rp158.200 | 4,7 |
 
 So a fan pays for itself in about 25 days, more slowly than Kamar 2. Until then it mostly buys better reviews. The electricity bill from the brief is left out, because nothing else costs electricity yet.
+
+## Cooking breakfast
+Claude's proposal. The food in the display comes from Bu Sri at Rp9.000 a portion. Once a day, from midnight until the sale at 09.00, the owner can cook instead: one tap, 8 seconds at level 1, and each portion of that morning costs Rp6.000. So a portion earns Rp9.000 instead of Rp6.000. With 3 to 4 buyers that is about Rp10.000 a day. Not cooking, or not being ready at 09.00, costs nothing. Lewati doesn't stop for it.
 
 ## Version 0.2: more to decide before Kamar 2
 Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or decide. Claude's proposals:

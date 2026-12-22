@@ -14,6 +14,7 @@ namespace HotelJuragan.Tests
         private Random luck;
         private List<int> endedDays;
         private int faults;
+        private HashSet<int> cookedMornings;
 
         [SetUp]
         public void SetUp()
@@ -37,6 +38,7 @@ namespace HotelJuragan.Tests
             values.TechnicianMinutes = 60;
             values.SkillLevels = new[] { 0, 30, 100, 250, 100000 }; // Nobody reaches the end, so all experience can be counted.
             endedDays = new List<int>();
+            cookedMornings = new HashSet<int>();
             faults = 0;
         }
 
@@ -49,7 +51,7 @@ namespace HotelJuragan.Tests
 
         private void PressSomething()
         {
-            switch (luck.Next(22))
+            switch (luck.Next(23))
             {
                 case 0:
                     foreach (Guest guest in game.Guests.ToList()) game.GuestReachesTable(guest);
@@ -119,6 +121,9 @@ namespace HotelJuragan.Tests
                 case 20:
                     if (luck.Next(2) == 0) game.PauseOwnerWork();
                     else game.BuyFan(game.Rooms[luck.Next(2)]);
+                    break;
+                case 21:
+                    game.StartCooking();
                     break;
                 default:
                     game.StartSkipping();
@@ -203,6 +208,15 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(-calls * values.TechnicianCost, Total(TransactionKind.Technician));
             Assert.AreEqual(-game.Rooms.Count(room => room.HasFan) * values.FanCost, Total(TransactionKind.Fan));
 
+            if (game.IsBreakfastCooked) cookedMornings.Add(game.Clock.Day);
+            Assert.AreEqual(10 * cookedMornings.Count, game.XpOf(Worker.Owner, Skill.Cooking), "Cooking counts once a day.");
+            foreach (Transaction sale in game.Wallet.Transactions.Where(item => item.kind == TransactionKind.BreakfastSales))
+            {
+                int day = GameClock.DayOf(sale.minute);
+                long costEach = cookedMornings.Contains(day) ? values.CookedBreakfastCost : values.BreakfastCost;
+                Assert.AreEqual(sale.amount / values.BreakfastPrice * costEach, game.SummaryOf(day).FoodCost - DrinkCostOf(day));
+            }
+
             int openJobs = game.Rooms.Count(room => game.JobIn(room) != null);
             int setsUsed = values.StartingStock + Delivered(StockItem.Sheet) - game.Stock.AmountOf(StockItem.Sheet);
             Assert.LessOrEqual(setsUsed, cleaned + openJobs, "One room never takes two sheets.");
@@ -212,6 +226,11 @@ namespace HotelJuragan.Tests
                 if (game.JobIn(room, JobKind.StandardRepair) != null) Assert.IsTrue(game.CanRepairFan(room));
             }
             if (game.OwnerRoom != null) Assert.AreNotEqual(game.OwnerRoom.Number, game.Cleaner.RoomNumber, "Two workers are never in one room.");
+        }
+
+        private long DrinkCostOf(int day)
+        {
+            return -game.Wallet.Transactions.Where(item => item.kind == TransactionKind.DrinkCost && GameClock.DayOf(item.minute) == day).Sum(item => item.amount);
         }
 
         private void Reload()

@@ -13,6 +13,10 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The food, which is gone after the morning's sale.")]
         [SerializeField] private GameObject[] portions;
 
+        private string cookingWords = "";
+        private string cookingId;
+        private int cookingSeconds;
+
         private HotelGame Game => director.Game;
 
         private void Start()
@@ -33,13 +37,35 @@ namespace HotelJuragan.Gameplay
             foreach (GameObject portion in portions) portion.SetActive(Game.IsBreakfastOut);
         }
 
-        public override string ActionLabel => Game.IsBreakfastForSale ? director.Texts.Get("action.breakfast") : "";
+        public override string ActionLabel =>
+            Game.IsBreakfastForSale ? director.Texts.Get("action.breakfast") : Game.CanCookBreakfast ? CookingLabel() : "";
 
-        public override bool CanAct => Game.CanBuyBreakfast;
+        // Cooking goes on by itself, so there is nothing to press meanwhile.
+        public override bool CanAct => Game.CanBuyBreakfast || (Game.CanCookBreakfast && !Game.IsOwnerCooking);
+
+        public override bool IsOwnerWorkingHere => Game.IsOwnerCooking;
+        public override float WorkProgress => IsOwnerWorkingHere ? (float)Game.OwnerProgress : 0f;
+        public override void StopWork() => Game.PauseOwnerWork();
 
         public override bool IsPurchase => Game.IsBreakfastForSale;
 
-        public override void Act() => director.BuyBreakfastDisplay();
+        public override void Act()
+        {
+            if (Game.IsBreakfastForSale) director.BuyBreakfastDisplay();
+            else Game.StartCooking();
+        }
+
+        /// <summary>The words only change once a second, but the screen asks for them in every frame.</summary>
+        private string CookingLabel()
+        {
+            string id = Game.IsOwnerCooking ? "action.cooking" : Game.CookingProgress > 0 ? "action.clean_on" : "action.cook";
+            int seconds = Mathf.CeilToInt((float)Game.CookingSecondsLeft - 0.001f);
+            if (id == cookingId && seconds == cookingSeconds) return cookingWords;
+            cookingId = id;
+            cookingSeconds = seconds;
+            cookingWords = director.Texts.Get(id, seconds);
+            return cookingWords;
+        }
 
         public override string InfoTitle =>
             Game.IsBreakfastForSale || Game.HasBreakfastDisplay ? director.Texts.Get("breakfast.name") : "";
@@ -49,6 +75,12 @@ namespace HotelJuragan.Gameplay
             get
             {
                 string gain = Rupiah.Format(Game.BreakfastGain);
+                if (Game.IsOwnerCooking) return director.Texts.Get("breakfast.cooking");
+                if (Game.HasBreakfastDisplay && Game.IsBreakfastCooked)
+                {
+                    return director.Texts.Get(Game.IsBreakfastOut ? "breakfast.cooked" : "breakfast.cooked_sold", Rupiah.Format(Game.CookedBreakfastGain));
+                }
+                if (Game.CanCookBreakfast) return director.Texts.Get("breakfast.can_cook", gain, Rupiah.Format(Game.CookedBreakfastGain));
                 if (Game.CanServeOrders) return director.Texts.Get("breakfast.orders");
                 if (Game.HasBreakfastDisplay) return director.Texts.Get("breakfast.owned", gain);
                 long missing = Game.BreakfastDisplayCost - Game.Wallet.Balance;
