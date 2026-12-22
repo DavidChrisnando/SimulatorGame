@@ -206,10 +206,10 @@ bargain.reply_joke = Hahaha, bisa aja! Nih, saya tambahin buat kopi.
 return.towel = Saya nginap di sini lagi, ya. Waktu itu di Kamar {0} handuknya cepat diantar.
 return.breakfast = Saya nginap di sini lagi, ya. Waktu itu sarapannya disiapkan langsung.
 return.mattress = Saya nginap di sini lagi, ya. Kasur di Kamar {0} waktu itu empuk.
-return.mother = Kali ini Ibu saya ikut. Kalau malam sering ke toilet, jadi kalau bisa di Kamar 1, yang paling dekat.
+return.mother = Kali ini Ibu saya ikut. Kalau bisa di Kamar 1, ya, biar dekat ke toilet.
 return.after_mother = Saya nginap di sini lagi, ya. Kamar {0} waktu itu pas buat Ibu.
 return.clean_first = Saya bersihkan Kamar {0} dulu
-return.discount = Kamar {0}, potong {1}
+return.discount = Kamar {0}, -{1}
 
 # Giving a room and taking payment
 assign.title = Pilih kamar
