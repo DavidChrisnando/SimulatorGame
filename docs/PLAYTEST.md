@@ -9,7 +9,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons work with the mouse. Hold E to clean. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** 7f45fd0 is the stable one, where every check passed.
+**Version:** 71d4873 is the stable one. All 153 automatic tests passed there in Unity.
 
 ## The three-minute route
 1. Follow the arrow to Pak RT and buy the plot.
@@ -30,13 +30,12 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 - **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
 - **The OK sign of Kamar 2:** walk from the street through the gate. The sign jumps from below the word PENGINAPAN to above it. Does that look odd?
 - **Guests who come back:** do you notice that they remember you? Is the mother who needs Kamar 1 an interesting choice?
-- **Words:** is any Indonesian sentence stiff, unclear or cut off?
+- **Words:** is any Indonesian sentence stiff, unclear or cut off? Nobody has looked at three of them on screen in their newest form: what a guest says who came before with their mother, the guest waiting on the terrace, and Pak RT's hint about the street.
 
 ## Questions only you can answer
 1. Paying off the land takes about 1,400 game days, roughly 25 hours of play. Keep it as the long goal, or change the price or the 20% share?
 2. Kamar 2 comes after about 18 to 22 minutes with Lewati. Your target was 30. Is it too fast?
 3. A rating below 3 stars now costs money: one visitor a day, and every guest asks for Rp20.000 off. Constant neglect costs about 18% of the income in 30 days, and a week of good service repairs it. Is that fair, too harsh or too mild?
-
 4. From level 4 you can hire Sari to clean, for Rp15.000 a day. Is she worth it to you with one room, and with two?
 
 ## If something goes wrong

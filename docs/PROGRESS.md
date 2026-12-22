@@ -33,5 +33,6 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | Business levels 1 to 3 | 846dab6 |
 | Terrace canopy, celebrations, three kinds of streets, Kamar 2 in three paid steps, an arrow and hints for a new player | bfee30b |
 | Shared toilet, and a rating that changes visitors and prices | d502d25 |
-| Level 4 and Sari the cleaner. Small fixes after this test have not run yet | 0a72b7d, scene f7b0e27 |
+| Level 4 and Sari the cleaner | 0a72b7d, scene f7b0e27 |
+| Guests who come back and remember their last stay, and a mother who needs Kamar 1. Tried on edited saves where every guest came back, so the real chance of about one in three was not measured in Unity | 71d4873 |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |
