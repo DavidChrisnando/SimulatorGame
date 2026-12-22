@@ -15,6 +15,7 @@ namespace HotelJuragan.EditorTools
         private static readonly Color Grey = new Color(0.35f, 0.38f, 0.4f);
         private static readonly Color PhoneBack = new Color(0.12f, 0.16f, 0.19f, 0.97f);
         private static readonly Color PhoneRow = new Color(0.22f, 0.28f, 0.32f);
+        private static readonly Color Red = new Color(0.55f, 0.2f, 0.2f);
         private static readonly Color Green = new Color(0.2f, 0.6f, 0.3f);
 
         private static readonly Vector2 Centre = new Vector2(0.5f, 0.5f);
@@ -78,6 +79,14 @@ namespace HotelJuragan.EditorTools
             Button upper = MakeButton(b, "Title upper button", Of(title), Centre, new Vector2(0f, -40f), new Vector2(560f, 130f), Green);
             Button lower = MakeButton(b, "Title lower button", Of(title), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Grey);
 
+            Button erase = MakeButton(b, "Title erase button", Of(title), Centre, new Vector2(0f, -360f), new Vector2(560f, 110f), Red);
+
+            // Money that floats up is drawn below the phone and the other panels.
+            if (popup != null && safe != null && popup.transform.GetSiblingIndex() > safe.transform.GetSiblingIndex())
+            {
+                popup.transform.SetSiblingIndex(safe.transform.GetSiblingIndex());
+            }
+
             SceneBuilder.Need<SafeArea>(touchSafe);
             SceneBuilder.Need<SafeArea>(safe);
             b.Connect(SceneBuilder.Need<TouchCameraArea>(cameraArea), "followCamera", followCamera);
@@ -112,6 +121,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(titleScreen, "message", titleMessage);
             b.Connect(titleScreen, "upperButton", upper);
             b.Connect(titleScreen, "lowerButton", lower);
+            b.Connect(titleScreen, "eraseButton", erase);
             b.Connect(titleScreen, "pauseButton", pause);
 
             var recap = SceneBuilder.Need<DayRecap>(canvas);

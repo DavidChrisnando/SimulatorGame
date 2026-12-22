@@ -252,7 +252,16 @@ namespace HotelJuragan.Tests
             yield return Load();
             game.BuyPlot();
             yield return null;
-            HotelDirector.IgnoreSaveOnNextLoad(); // What Main Baru does after the question.
+            yield return TestScene.LoadAgain();
+            FindParts();
+            var title = UnityEngine.Object.FindFirstObjectByType<TitleScreen>();
+            title.PressLower();
+            title.PressLower(); // Tapping twice asks and then cancels.
+            title.PressErase();
+            yield return null;
+            Assert.IsTrue(game.OwnsPlot, "Nothing was confirmed yet.");
+
+            HotelDirector.IgnoreSaveOnNextLoad(); // What the last button does after the question.
             yield return TestScene.LoadAgain();
             yield return Reopen();
             Assert.IsFalse(game.OwnsPlot, "The old game should not come back.");
