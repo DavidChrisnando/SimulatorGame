@@ -5632,6 +5632,7 @@ RectTransform:
   - {fileID: 1496860921}
   - {fileID: 2075028975}
   - {fileID: 485714790}
+  - {fileID: 2003241948}
   m_Father: {fileID: 528277008}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.0050000004, y: 0}
@@ -12345,6 +12346,7 @@ GameObject:
   - component: {fileID: 528277021}
   - component: {fileID: 528277022}
   - component: {fileID: 528277023}
+  - component: {fileID: 528277024}
   m_Layer: 0
   m_Name: Screen
   m_TagString: Untagged
@@ -12697,6 +12699,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: HotelJuragan.UI::HotelJuragan.UI.CleanerConversation
   director: {fileID: 1960385998}
   panel: {fileID: 528277011}
+--- !u!114 &528277024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528277007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 177058db4fd442c99691c567db031e22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HotelJuragan.UI::HotelJuragan.UI.EdgeArrow
+  director: {fileID: 1960385998}
+  owner: {fileID: 993759205}
+  goal: {fileID: 1371179226}
+  view: {fileID: 1243566824}
+  arrow: {fileID: 2003241948}
+  keepClear:
+  - {fileID: 2021143833}
+  - {fileID: 1672800754}
+  - {fileID: 816816853}
+  - {fileID: 970337451}
+  - {fileID: 39817272}
+  - {fileID: 559635181}
+  - {fileID: 1808930488}
+  - {fileID: 1646924549}
+  - {fileID: 828175707}
+  - {fileID: 1034826134}
+  - {fileID: 607561316}
+  - {fileID: 2099027038}
+  - {fileID: 1664460183}
+  - {fileID: 2075028975}
 --- !u!1 &529110486
 GameObject:
   m_ObjectHideFlags: 0
@@ -18550,6 +18584,7 @@ MonoBehaviour:
   - Sari body
   - Sari head
   - Sari cap
+  - Edge arrow
 --- !u!4 &733709423
 Transform:
   m_ObjectHideFlags: 0
@@ -47944,6 +47979,86 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1998490283}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &2003241947
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2003241948}
+  - component: {fileID: 2003241951}
+  - component: {fileID: 2003241950}
+  - component: {fileID: 2003241949}
+  m_Layer: 0
+  m_Name: Edge arrow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2003241948
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2003241947}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 232751443}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 80, y: 80}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2003241949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2003241947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbc21c8c6cb045a291280d66fe36f1fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
+  id: Edge arrow
+  fingerprint: '500 500 500 500 500 500 0 0 80000 80000 '
+--- !u!114 &2003241950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2003241947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c79e0bff4fc4960bd2f1caa5901c589, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HotelJuragan.UI::HotelJuragan.UI.ArrowShape
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 0.8, b: 0.15, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!222 &2003241951
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2003241947}
+  m_CullTransparentMesh: 1
 --- !u!1 &2004524671
 GameObject:
   m_ObjectHideFlags: 0
