@@ -9,7 +9,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. The hotel's name can be typed on the keyboard. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** this guide describes the newest version. a20ebd8 is the last one checked in Unity. SESSION_HANDOFF.md says what has been checked since.
+**Version:** this guide describes the newest version. 539ed98 is the last one fully checked in Unity. SESSION_HANDOFF.md says what has changed since.
 
 ## The three-minute route
 1. Choose a name for the hotel or type your own. Follow the arrow to Pak RT, press **Bicara**, then **Beli Tanah**.
@@ -23,6 +23,13 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 In a simulation, the first purchase comes on day 1, the mattress on day 4, the terrace on day 7 and Kamar 2 on day 13 to 15. A day takes about a minute with Lewati. If you have time, play until Kamar 2 is finished. To see later parts sooner, use the test menu in Unity's top bar: **Hotel Juragan > Test**. It adds money or finished stays, or passes time. Twelve finished stays and Kamar 2 bring level 4 and Sari, so don't judge the pace in that game.
 
+## If you only have ten minutes
+Play the route above, then answer these:
+1. Did you ever not know where to go?
+2. Did the start feel easy enough, or too easy?
+3. At which game day did you get bored?
+4. Did the wrap-up at midnight make you want one more day?
+
 ## Watch for
 - **The storage and laundry:** is washing after each guest a nice routine or a chore? Are the numbers on the shelf and in the phone clear? Is 30 game minutes for the machine right?
 - **The small games:** Seprai Rapi, Pesanan Sarapan, Pilah Cucian at the washing machine and Sambung Kabel at a broken fan. They are optional. Which would you play again, and which feel like work?
@@ -30,7 +37,7 @@ In a simulation, the first purchase comes on day 1, the mattress on day 4, the t
 - **The wrap-up of the day:** does it make you want to play one more day? It opens every midnight, also while you skip. Too often?
 - **The phone:** is it clear what each picture opens? Does it feel right that an open app turns the phone sideways?
 - **The first star, after Kamar 2:** the goal line and **Usaha** on the phone show what it needs. Does it make you want to go on playing? What should a second star ask for?
-- **Kamar 3, after the first star:** the fence beside Kamar 1 moves and the land can be built on in three steps. To see it quickly, use **Hotel Juragan > Test > Buy everything for the first star** once Kamar 2 is finished, then ask for the inspection in **Usaha**.
+- **Kamar 3, after the first star:** the fence beside Kamar 1 moves and the land can be built on in three steps. To see it quickly, use **Hotel Juragan > Test > Buy everything for the first star** once Kamar 2 is finished, then ask for the inspection in **Usaha**. It also needs a rating of at least 4 from 5 reviews, and **Add 12 finished stays** in the same menu gives those. Does more land make you want the next room, and are three rooms still fun to look after?
 - **The bank, from level 3:** 1% for each whole day, at most Rp2.000.000. Would you use it, or is it one task too many?
 - **The pretend ads:** 50% more profit after a day, and deliveries or laundry finished now. Would you tap them as a player, and does the game feel fair without them?
 - **First five minutes:** did you ever not know where to go? Were the arrow and hints helpful, or too much?

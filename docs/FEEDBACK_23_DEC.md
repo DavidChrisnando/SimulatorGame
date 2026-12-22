@@ -1,6 +1,6 @@
 # David's feedback of 23 December, and what was chosen
 
-It comes before the rest of the brief in BRIEF_AUDIT.md. The numbers live in ECONOMY.md. Tested versions are in PROGRESS.md. A smaller round of polish after 43574a9 is written too. "Written" means it has not run in Unity yet.
+It comes before the rest of the brief in BRIEF_AUDIT.md. The numbers live in ECONOMY.md. Tested versions are in PROGRESS.md. Everything in the table has run in Unity.
 
 | David asked for | What was chosen | State |
 |---|---|---|

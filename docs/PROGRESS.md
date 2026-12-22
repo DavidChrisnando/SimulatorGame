@@ -2,7 +2,7 @@
 
 Lists only what has been completed and verified. For what comes next, see TASKS.md.
 
-**Current stage:** version 0.1 and the first part of 0.2 are built and wait for David's playtest. The stable version is a20ebd8
+**Current stage:** version 0.1 and the first part of 0.2 are built and wait for David's playtest. The stable version is 539ed98
 
 ## Completed
 Reported by David on 22 December 2026:
@@ -44,5 +44,6 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | Pilah Cucian, Sambung Kabel, a solid wrap-up, the goal on the left | 7e17925 |
 | Being a regular customer of a supplier, and the weekly tax | 6173f22, scene 1846ad4 |
 | The first star as the goal after Kamar 2, important news that always shows, clearer goals and longer reading time in the first ten minutes | a20ebd8 |
+| Kamar 3 in three steps on land that opens with the first star, with Sari cleaning it and old saves. Lewati stopping for the tax news. The mother choosing between Kamar 1 and 3, and furnishing Kamar 3, are not tried by hand | a553e2f, scene 539ed98 |
 | Cooking breakfast before 09.00 with the Memasak skill. Not seen by hand: Lewati running through the 09.00 sale | f51713f |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |
