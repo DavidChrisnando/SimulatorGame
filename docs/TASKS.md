@@ -37,7 +37,7 @@ T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 |---|---|---|---|
 | T-10 | Review the version 0.1 values in ECONOMY.md. The prototype uses them unless changed | Review | |
 | T-05 | Review these documents | Review | |
-| T-17 | Playtest the game with PLAYTEST.md and note what is confusing or boring | Blocked | The newest version passing in Unity |
+| T-17 | Playtest the game with PLAYTEST.md and note what is confusing or boring | Open | |
 | T-18 | Choose the first three guest types, together with the partner | Open | |
 
 ## Claude and technical work
@@ -45,8 +45,8 @@ T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 |---|---|---|---|---|
 | T-02 | Scene Fusion workaround (B-01). Written and tested alone, on branch `scene-fusion-setup`. Not on `main` yet | Claude | Review | |
 | T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
-| T-13 | Build version 0.1 from V0_1_SPEC.md, reusing the first-person prototype where it says so | Claude | Doing | |
-| T-08 | Verify C# scripting, compiling and error reading through Claude Code | Claude | Open | |
+| T-13 | Version 0.1 and the first part of 0.2, on pull request 1. Everything up to 7f45fd0 is tested in Unity | Claude | Review | David's playtest (T-17) |
+| T-22 | Level 4 and Sari the cleaner. Written, not run in Unity yet | Claude | Doing | A test on the Mac |
 | T-09 | Free disk space on the Mac, add Android Build Support, and run an empty test build on a phone | Claude, David | Open | |
 
 ## Open decisions

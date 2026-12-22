@@ -2,7 +2,7 @@
 
 Lists only what has been completed and verified. For what comes next, see TASKS.md.
 
-**Current stage:** setup, and building version 0.1
+**Current stage:** version 0.1 is built and waits for David's playtest. Version 0.2 is being built
 
 ## Completed
 Reported by David on 22 December 2026:
@@ -17,8 +17,20 @@ Verified by Claude on 22 December 2026:
 - Claude Code controls Unity on David's Mac. In the 6.7 project it created, renamed, moved, scaled and removed a test cube.
 - Unity 6000.3.31f1 is installed on David's Mac, with a clean project that opens and responds to Claude.
 - The private GitHub repository `SimulatorGame` holds that project, these documents and the Git settings.
+- Claude Code compiles C#, reads the Console, runs the automatic tests and plays the game in Unity on that Mac.
 
 Live collaboration is not working yet. Scene Fusion ran for about 2 minutes alone on David's Mac, but only with a temporary workaround (B-01 in BUGS.md).
 
 ## Playable features
-None yet.
+Tested in Unity on David's Mac, with automatic tests and by playing. All of it is in 7f45fd0, on pull request 1. Nothing has run on a phone yet.
+| Feature | First tested at |
+|---|---|
+| Buying the plot with instalments, building Kamar 1, guests, bargaining, payment, cleaning, a better mattress, Kamar 2, saving and the title screen | b2159ba |
+| Clock with Lewati, transactions and receipts, towels, tips, reviews, the summary at midnight and the phone | 69ea072 |
+| Breakfast display, missed guests, comparing the first investments, day and night light | a27c5ff |
+| Sheets and soap from two suppliers, jasmine pots for land progress, safer saving | ccdaf9d |
+| Seprai Rapi, and a second press before spending money | 5e4ba7c |
+| Business levels 1 to 3 | 846dab6 |
+| Terrace canopy, celebrations, three kinds of streets, Kamar 2 in three paid steps, an arrow and hints for a new player | bfee30b |
+| Shared toilet, and a rating that changes visitors and prices | d502d25 |
+| Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |

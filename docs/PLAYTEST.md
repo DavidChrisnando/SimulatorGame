@@ -9,6 +9,8 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons work with the mouse. Hold E to clean. Hold the right mouse button to turn the camera, and scroll to zoom.
 
+**Version:** 7f45fd0 is the stable one, where every check passed.
+
 ## The three-minute route
 1. Follow the arrow to Pak RT and buy the plot.
 2. Follow it to Kamar 1 and build. The button asks "Ketuk lagi" before it spends money.
@@ -26,6 +28,7 @@ The first purchase comes at about 2.5 minutes and the mattress at about 7, if yo
 - **First purchase:** breakfast or mattress? In the simulation, the order changes your income by only about 1% on two of the three streets. Did it feel like a real choice?
 - **The street:** a new game gets one of three. Did Pak RT's hint about it change what you did?
 - **Kamar 2 in steps:** does each step feel like progress, or like waiting for the real thing?
+- **The OK sign of Kamar 2:** walk from the street through the gate. The sign jumps from below the word PENGINAPAN to above it. Does that look odd?
 - **Words:** is any Indonesian sentence stiff, unclear or cut off?
 
 ## Questions only you can answer

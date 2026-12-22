@@ -1,16 +1,16 @@
 # Architecture
 
-This is the plan. Version 0.1 is being built in steps, tracked in pull request 1. Mark a section "Built" once it exists and has been tested.
+How the game is built. PROGRESS.md says which features have been tested. "Tested" below means in Unity on David's Mac, not on a phone.
 
 ## Technical choices
 | Area | Choice | Status |
 |---|---|---|
 | Unity version | 6000.3.31f1 (6.3 LTS), chosen because Scene Fusion officially supports it | Decided by David, 22 December 2026 |
 | Rendering | Universal Render Pipeline, mobile settings | Set by the brief |
-| Input | Unity Input System for keyboard and mouse. The on-screen joystick feeds the same OwnerController, and FollowCamera handles zoom and rotation | Written |
-| Interface | Unity UI (uGUI). Version 0.1 uses its basic Text, which needs no font setup. TextMeshPro comes with the Phase 2 interface | Written |
-| Guest movement | Unity NavMesh, built each time the game starts, so moved furniture never needs a manual bake | Written |
-| Save files | Versioned JSON on the device, with one backup. New fields are optional, so older saves keep loading | Written |
+| Input | Unity Input System for keyboard and mouse. The on-screen joystick feeds the same OwnerController, and FollowCamera handles zoom and rotation | Tested, except pinch zoom |
+| Interface | Unity UI (uGUI). Version 0.1 uses its basic Text, which needs no font setup. TextMeshPro comes with the Phase 2 interface | Tested |
+| Guest movement | Unity NavMesh, built each time the game starts, so moved furniture never needs a manual bake | Tested |
+| Save files | Versioned JSON on the device, with one backup. New fields are optional, so older saves keep loading | Tested |
 | Online services | None | Planned |
 
 Once the project is in the repository, `ProjectSettings/ProjectVersion.txt` is the record of the version in use.
@@ -22,7 +22,7 @@ The repository root is the Unity project root.
 CLAUDE.md, AGENTS.md      AI instructions
 docs/                     These documents
 Assets/_Game/
-  Scenes/                 HotelMain and test scenes
+  Scenes/                 Neighbourhood, the game. HotelMain is outside, in Assets/Scenes/
   Scripts/Core/           Rules with no Unity scene code: money, rooms, guests, time
   Scripts/Gameplay/       Components that connect the rules to the scene
   Scripts/UI/
@@ -86,7 +86,7 @@ Editor tools build walls, rooms and furniture so nobody places them one by one.
 ## The game scene
 **Hotel Juragan > Build Neighbourhood** in Unity's menu bar creates or updates `Assets/_Game/Scenes/Neighbourhood.unity`, following the layout in V0_1_SPEC.md. It never opens or changes HotelMain.
 
-**Trying things out quickly:** in Play mode, **Hotel Juragan > Test** adds money or passes time. The Lewati button does the same for a player, but stops when something happens.
+**Trying things out quickly:** in Play mode, **Hotel Juragan > Test** adds money or finished stays, or passes time. The Lewati button does the same for a player, but stops when something happens.
 
 Walking, camera angle and zoom are in `Data/WalkAndCameraConfig`. You can change them while the game is playing, and the new values stay. Add `HideWhenBlocking` to anything tall that may cover the owner.
 
@@ -106,7 +106,7 @@ Targets: a stable 30 FPS on affordable Android phones and 60 FPS on capable ones
 It is written about 24 times per game day. If a phone stutters when saving, add up transactions older than about 60 days into one total per kind, and keep counts for stays that are removed.
 
 **Only a phone can answer:**
-- FPS with shadows and two guests, and whether 60 is possible (`Application.targetFrameRate`)
+- FPS with shadows, two guests and Sari, and whether 60 is possible (`Application.targetFrameRate`)
 - Heat and battery after 20 minutes
 - A stutter when saving, with an old save, and when the walkable area is rebuilt after building
 - Loading time and memory
