@@ -66,6 +66,7 @@ goal.serve = Layani tamu di meja resepsionis
 goal.towel = Antar handuk ke Kamar {0} sebelum {1}
 goal.towel_late = Tamu Kamar {0} masih menunggu handuk
 goal.clean = Bersihkan Kamar {0} dari depan pintunya
+goal.stock = Stok seprai atau sabun menipis. Pesan lewat HP
 goal.save_mattress = Kumpulkan {0} buat kasur empuk di Kamar 1
 goal.mattress = Uangmu cukup! Ganti kasur Kamar 1
 goal.save_room2 = Kumpulkan {0} buat bangun Kamar 2
@@ -85,6 +86,7 @@ room.count = Kamar {0}/{1}
 room.offer = Tersedia, {0} per malam\nKasur empuk: {1}
 room.offer_short = Tersedia, {0} per malam\nKasur empuk: {1} (kurang {2})
 room.best = Tersedia, {0} per malam\nKasur empuk terpasang
+room.hold_no_stock = Seprai atau sabun habis. Tahan lebih lama,\nlalu tamu berikutnya pakai seprai lama
 room.hold = Perlu Dibersihkan\nTahan tombol untuk membersihkan
 
 # Small markers above the doors. Keep these very short.
@@ -179,11 +181,23 @@ phone.reviews = Ulasan tamu
 phone.missed = Tamu terlewat
 phone.investments = Mau beli apa dulu?
 phone.empty = Belum ada apa-apa di sini.
-phone.today = Hari ini\n{0} tamu membayar
-phone.history_row = Riwayat uang\nSemua uang masuk, keluar, dan struk
+phone.history_row = Riwayat uang dan struk\nHari ini {0} tamu membayar
 phone.reviews_row = Ulasan tamu\n{0} ulasan
+phone.stock = Stok kamar
+phone.stock_row = Stok kamar\nSeprai dan sabun
 phone.missed_row = Tamu terlewat\n{0} hari terakhir
 phone.investments_row = Mau beli apa dulu?\nBandingkan kasur, sarapan, dan Kamar 2
+
+# Sheets and soap. The first tap on an offer chooses it, the second one pays.
+stock.item.1 = seprai bersih
+stock.item.2 = sabun
+supplier.1 = Bu Sri
+supplier.2 = Grosir Pasar
+stock.amounts = {0} seprai\n{1} sabun
+stock.now = Stok sekarang\nDalam perjalanan: {0}
+stock.offer = {0} {1} dari {2}\nTiba {3}
+stock.confirm = {0}\nKetuk lagi
+stock.arrived = {0}: {1} {2} sudah sampai
 
 # Why a guest didn't stay
 missed.reason.1 = Kamar penuh
@@ -211,6 +225,7 @@ history.tip = Tip
 history.breakfast_display = Etalase sarapan
 history.breakfast_sales = Jual sarapan
 history.breakfast_food = Bahan sarapan
+history.supplies = Belanja seprai dan sabun
 history.test = Uang uji coba
 history.other = Lain-lain
 
@@ -240,10 +255,11 @@ review.complaint.1 = kasurnya tipis
 review.complaint.2 = nunggu lama di meja
 review.complaint.3 = handuknya telat
 review.complaint.4 = handuknya nggak pernah datang
+review.complaint.5 = seprainya belum diganti
 
-# Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests, {5} food, {6} missed guests.
+# Summary at midnight. {0} is the change in money, {1} income, {2} instalments, {3} purchases, {4} guests, {5} food, sheets and soap, {6} missed guests.
 recap.title = Rekap {0}, Hari {1}
-recap.body = Perubahan uang: {0}. Tamu terlewat: {6}\nPendapatan: {1} ({4} tamu menginap)\nCicilan tanah: {2}. Bahan sarapan: {5}. Belanja: {3}
+recap.body = Perubahan uang: {0}. Tamu terlewat: {6}\nPendapatan: {1} ({4} tamu menginap)\nCicilan tanah: {2}. Biaya harian: {5}. Belanja: {3}
 recap.close = Lanjut
 
 # Title and pause screen

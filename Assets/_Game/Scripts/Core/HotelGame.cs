@@ -46,6 +46,7 @@ namespace HotelJuragan.Core
 
         public Wallet Wallet { get; }
         public GameClock Clock { get; }
+        public Stock Stock { get; }
         public bool OwnsPlot { get; private set; }
         public bool IsOpen { get; private set; }
 
@@ -94,6 +95,9 @@ namespace HotelJuragan.Core
         /// <summary>The morning is over: portions sold, and what the player keeps.</summary>
         public event Action<int, long> BreakfastSold;
 
+        /// <summary>Ordered sheets or soap are now in the stock.</summary>
+        public event Action<SupplyOrder> SuppliesArrived;
+
         /// <summary>It is midnight. Gives the day that ended, and true if the player was skipping the waiting.</summary>
         public event Action<DaySummary, bool> DayEnded;
 
@@ -108,6 +112,7 @@ namespace HotelJuragan.Core
             if (save == null) Wallet = new Wallet(values.StartingCash, Clock);
             else if (save.transactions.Count == 0) Wallet = new Wallet(save.balance, Clock);
             else Wallet = new Wallet(save.transactions, Clock);
+            Stock = new Stock(values);
             demandSeed = save != null && save.demandSeed > 0 ? save.demandSeed : 1 + (int)(random() * 1000000);
             if (save != null) Restore(save);
         }
@@ -131,8 +136,9 @@ namespace HotelJuragan.Core
             };
             foreach (Room room in rooms)
             {
-                save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress });
+                save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress, hasOldSheets = room.HasOldSheets });
             }
+            Stock.Save(save);
             save.hasBreakfastDisplay = HasBreakfastDisplay;
             save.demandSeed = demandSeed;
             save.plannedDay = plannedDay;
@@ -161,6 +167,7 @@ namespace HotelJuragan.Core
             IsOpen = save.isOpen;
             HadPayingGuest = save.hadPayingGuest;
             stays.AddRange(save.stays.Select(stay => stay.Copy()));
+            Stock.Restore(save);
             HasBreakfastDisplay = save.hasBreakfastDisplay;
             plannedDay = save.plannedDay;
             visitors.AddRange(save.visitors);
@@ -170,6 +177,7 @@ namespace HotelJuragan.Core
             {
                 rooms[i].State = save.rooms[i].state;
                 rooms[i].HasBetterMattress = save.rooms[i].hasBetterMattress;
+                rooms[i].HasOldSheets = save.rooms[i].hasOldSheets;
                 if (rooms[i].State == RoomState.Occupied) guests.Add(RestoreGuest(rooms[i], save));
             }
         }
@@ -265,6 +273,11 @@ namespace HotelJuragan.Core
             }
 
             if (Clock.MinuteOfDay == BreakfastEnds) SellBreakfast();
+            foreach (SupplyOrder order in Stock.Receive(Clock.Minute))
+            {
+                SuppliesArrived?.Invoke(order);
+                Done();
+            }
             if (stays.Count < GuestsBeforeDemand) PlanNextGuest();
             else ReceiveVisitors();
             if (IsGuestDue) IsSkipping = false;
@@ -483,7 +496,32 @@ namespace HotelJuragan.Core
         public bool CleanRoom(Room room)
         {
             if (room.State != RoomState.Dirty) return false;
+            room.HasOldSheets = UsesStock && !Stock.TryUseSet();
             room.State = RoomState.Ready;
+            return Done();
+        }
+
+        // Sheets and soap
+
+        /// <summary>False during the first stays, when cleaning needs nothing.</summary>
+        public bool UsesStock => stays.Count >= values.StaysBeforeStock;
+
+        /// <summary>True if something is nearly gone and no more is on the way.</summary>
+        public bool IsStockLow =>
+            UsesStock && new[] { StockItem.Sheet, StockItem.Soap }.Any(item => Stock.AmountOf(item) + Stock.OnTheWay(item) <= 1);
+
+        public bool CanOrder(StockItem item, int supplier)
+        {
+            return UsesStock && supplier >= 0 && supplier < Stock.Suppliers.Count
+                && Wallet.Balance >= Stock.Suppliers[supplier].OrderCost(item);
+        }
+
+        /// <summary>Pays for one order now. It arrives later.</summary>
+        public bool OrderSupplies(StockItem item, int supplier)
+        {
+            if (!CanOrder(item, supplier)) return false;
+            if (!Wallet.TrySpend(Stock.Suppliers[supplier].OrderCost(item), TransactionKind.Supplies)) return false;
+            Stock.Add(item, supplier, Clock.Minute);
             return Done();
         }
 
@@ -586,7 +624,8 @@ namespace HotelJuragan.Core
                 checkOutAt = ChooseCheckOut(!HadPayingGuest),
                 roomPrice = RoomPrice(guest.Room),
                 priceChange = guest.PriceChange,
-                hadBetterMattress = guest.Room.HasBetterMattress
+                hadBetterMattress = guest.Room.HasBetterMattress,
+                hadOldSheets = guest.Room.HasOldSheets
             };
             if (HadPayingGuest) PlanTowelRequest(guest.Stay);
             stays.Add(guest.Stay);

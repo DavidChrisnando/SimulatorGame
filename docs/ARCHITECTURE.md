@@ -53,6 +53,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | What a stay cost, and its receipt | `Core/Stay.cs` |
 | Reviews and tips | `Core/GuestOpinion.cs` |
 | How many guests come | `Core/Demand.cs`. The same game always gets the same guests, also after loading |
+| Sheets, soap, suppliers and deliveries | `Core/Stock.cs` |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |
 | The phone (HP) | `UI/PhoneScreen.cs` |

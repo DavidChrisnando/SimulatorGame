@@ -1,0 +1,145 @@
+using System;
+using System.Linq;
+using HotelJuragan.Core;
+using NUnit.Framework;
+
+namespace HotelJuragan.Tests
+{
+    public sealed class StockTests
+    {
+        private EconomyValues values;
+        private HotelGame game;
+
+        private Room Room1 => game.Rooms[0];
+
+        [SetUp]
+        public void SetUp()
+        {
+            values = TestValues.LikeTheGame();
+            game = new HotelGame(values, () => 0.99);
+            game.BuyPlot();
+            game.StartBuilding(Room1);
+            game.FinishBuilding(Room1);
+            game.OpenBusiness();
+        }
+
+        private Stay ServeOneGuest()
+        {
+            Guest guest = game.GuestArrives();
+            game.GuestReachesTable(guest);
+            game.AnswerQuestion();
+            game.AssignRoom(Room1);
+            Assert.IsTrue(game.CollectPayment());
+            game.GuestReachesRoom(guest);
+            Assert.IsTrue(game.GuestFinishesStay(guest));
+            game.GuestIsGone(guest);
+            Assert.IsTrue(game.CleanRoom(Room1));
+            return guest.Stay;
+        }
+
+        private void ServeGuests(int count)
+        {
+            for (int i = 0; i < count; i++) ServeOneGuest();
+        }
+
+        private int Sheets => game.Stock.AmountOf(StockItem.Sheet);
+
+        [Test]
+        public void TheFirstStaysNeedNoStock()
+        {
+            ServeGuests(3);
+            Assert.IsFalse(game.UsesStock);
+            Assert.IsFalse(game.OrderSupplies(StockItem.Sheet, 0));
+            Assert.AreEqual(4, Sheets);
+            ServeOneGuest();
+            Assert.IsTrue(game.UsesStock);
+            Assert.AreEqual(3, Sheets);
+            Assert.IsFalse(game.IsStockLow);
+            ServeGuests(2);
+            Assert.IsTrue(game.IsStockLow);
+        }
+
+        [Test]
+        public void WithoutStockTheHotelKeepsRunningButGuestsNotice()
+        {
+            ServeGuests(7);
+            Assert.AreEqual(0, Sheets);
+            Assert.IsFalse(Room1.HasOldSheets);
+            Assert.AreEqual(3, ServeOneGuest().stars);
+            Assert.IsTrue(Room1.HasOldSheets);
+            Stay stay = ServeOneGuest();
+            Assert.AreEqual(2, stay.stars);
+            Assert.AreEqual(Complaint.OldSheets, stay.complaint);
+            Assert.AreEqual(0, Sheets);
+        }
+
+        [Test]
+        public void AnEmptyWalletCanStillServeGuests()
+        {
+            var save = new SaveData { ownsPlot = true, landDebt = 1000000, isOpen = true, hadPayingGuest = true, hasStock = true };
+            save.rooms.Add(new RoomSave { state = RoomState.Dirty });
+            game = new HotelGame(TestValues.LikeTheGame(), () => 0.99, save);
+            Assert.AreEqual(0, game.Wallet.Balance);
+            Assert.IsTrue(game.CleanRoom(Room1));
+            ServeGuests(5);
+            Assert.IsTrue(game.UsesStock);
+            Assert.AreEqual(0, Sheets);
+            Assert.AreEqual(5 * 60000, game.Wallet.Balance);
+        }
+
+        [Test]
+        public void TheTwoSuppliersDifferInPriceSizeAndTime()
+        {
+            ServeGuests(4);
+            long before = game.Wallet.Balance;
+            Assert.IsTrue(game.OrderSupplies(StockItem.Sheet, 0));
+            Assert.AreEqual(before - 12000, game.Wallet.Balance);
+            Assert.IsTrue(game.OrderSupplies(StockItem.Soap, 1));
+            Assert.AreEqual(before - 24000, game.Wallet.Balance);
+
+            SupplyOrder near = game.Stock.Orders[0];
+            SupplyOrder market = game.Stock.Orders[1];
+            Assert.AreEqual(2, near.quantity);
+            Assert.AreEqual(game.Clock.Minute + 60, near.dueAt);
+            Assert.AreEqual(10, market.quantity);
+            Assert.AreEqual(GameClock.StartOfDay(2) + 10 * 60, market.dueAt);
+            Assert.AreEqual(24000, game.SummaryOf(1).SupplyCost);
+            Assert.IsFalse(game.OrderSupplies(StockItem.Soap, 5), "There is no such supplier.");
+        }
+
+        [Test]
+        public void ADeliveryEntersTheStockOnceAlsoWhileSkippingAndReloading()
+        {
+            ServeGuests(4);
+            int arrivals = 0;
+            game.SuppliesArrived += order => arrivals++;
+            game.OrderSupplies(StockItem.Sheet, 0);
+            game.PassTime(59);
+            Assert.AreEqual(3, Sheets);
+            Assert.AreEqual(2, game.Stock.OnTheWay(StockItem.Sheet));
+
+            game = new HotelGame(values, () => 0.99, game.ToSave());
+            game.SuppliesArrived += order => arrivals++;
+            Assert.IsTrue(game.StartSkipping());
+            game.PassTime(5);
+            Assert.AreEqual(5, Sheets);
+            Assert.AreEqual(0, game.Stock.OnTheWay(StockItem.Sheet));
+
+            game = new HotelGame(values, () => 0.99, game.ToSave());
+            game.PassTime(3 * GameClock.MinutesPerDay);
+            Assert.AreEqual(5, Sheets);
+            Assert.AreEqual(1, arrivals);
+        }
+
+        [Test]
+        public void OlderSavesStartWithTheFirstStock()
+        {
+            ServeGuests(6);
+            SaveData old = game.ToSave();
+            old.hasStock = false;
+            old.sheets = old.soaps = 0;
+            game = new HotelGame(values, () => 0.99, old);
+            Assert.AreEqual(4, Sheets);
+        }
+    }
+}

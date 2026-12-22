@@ -10,12 +10,12 @@ using UnityEngine.UI;
 namespace HotelJuragan.UI
 {
     /// <summary>
-    /// The owner's phone (HP): today's numbers, the history of all money with receipts, and the reviews.
-    /// It only shows things, so nothing here can change the money. The clock stands still while it is open.
+    /// The owner's phone (HP): today's numbers, the history of all money with receipts, reviews, missed guests,
+    /// a comparison of what to buy first, and ordering sheets and soap. Ordering is the only thing here that costs money. The clock stands still while it is open.
     /// </summary>
     public sealed class PhoneScreen : MonoBehaviour
     {
-        private enum Page { Home, History, Reviews, Missed, Investments, Receipt }
+        private enum Page { Home, History, Reviews, Missed, Investments, Stock, Receipt }
 
         private sealed class Row
         {
@@ -52,6 +52,7 @@ namespace HotelJuragan.UI
         private Page page;
         private Page pageBeforeReceipt;
         private int firstRow;
+        private int chosenOrder = -1;
         private float offerReceiptUntil;
 
         public bool IsOpen => panel.activeSelf;
@@ -172,6 +173,7 @@ namespace HotelJuragan.UI
             else if (page == Page.Reviews) AddReviews();
             else if (page == Page.Missed) AddMissed();
             else if (page == Page.Investments) AddInvestments();
+            else if (page == Page.Stock) AddStock();
             else AddHome();
 
             title.text = texts.Get(TitleOf(page));
@@ -197,6 +199,7 @@ namespace HotelJuragan.UI
                 case Page.History: return "phone.history";
                 case Page.Reviews: return "phone.reviews";
                 case Page.Missed: return "phone.missed";
+                case Page.Stock: return "phone.stock";
                 case Page.Investments: return "phone.investments";
                 default: return "phone.title";
             }
@@ -205,10 +208,10 @@ namespace HotelJuragan.UI
         private void AddHome()
         {
             DaySummary today = game.SummaryOf(game.Clock.Day);
-            rows.Add(new Row { Words = texts.Get("phone.today", today.GuestsPaid), Value = Signed(today.MoneyChange) });
             rows.Add(new Row
             {
-                Words = texts.Get("phone.history_row"),
+                Words = texts.Get("phone.history_row", today.GuestsPaid),
+                Value = Signed(today.MoneyChange),
                 Tapped = () => ShowRows(Page.History, 0)
             });
             rows.Add(new Row
@@ -225,6 +228,53 @@ namespace HotelJuragan.UI
                 Tapped = () => ShowRows(Page.Missed, 0)
             });
             rows.Add(new Row { Words = texts.Get("phone.investments_row"), Tapped = () => ShowRows(Page.Investments, 0) });
+            if (!game.UsesStock) return;
+            rows.Add(new Row
+            {
+                Words = texts.Get("phone.stock_row"),
+                Value = texts.Get("stock.amounts", game.Stock.AmountOf(StockItem.Sheet), game.Stock.AmountOf(StockItem.Soap)),
+                Tapped = OpenStock
+            });
+        }
+
+        private void OpenStock()
+        {
+            chosenOrder = -1;
+            ShowRows(Page.Stock, 0);
+        }
+
+        /// <summary>One row for each item and supplier. The first tap chooses, and the second one pays.</summary>
+        private void AddStock()
+        {
+            Stock stock = game.Stock;
+            string amounts = texts.Get("stock.amounts", stock.AmountOf(StockItem.Sheet), stock.AmountOf(StockItem.Soap));
+            int onTheWay = stock.OnTheWay(StockItem.Sheet) + stock.OnTheWay(StockItem.Soap);
+            rows.Add(new Row { Words = texts.Get("stock.now", onTheWay), Value = amounts });
+            foreach (StockItem item in new[] { StockItem.Sheet, StockItem.Soap })
+            {
+                for (int i = 0; i < stock.Suppliers.Count; i++)
+                {
+                    int supplier = i; // Each row needs its own copy of the number.
+                    int position = rows.Count;
+                    long cost = stock.Suppliers[supplier].OrderCost(item);
+                    bool chosen = chosenOrder == position;
+                    rows.Add(new Row
+                    {
+                        Words = texts.Get("stock.offer", stock.Suppliers[supplier].orderSize, texts.Get("stock.item." + ((int)item + 1)),
+                            texts.Get("supplier." + (supplier + 1)), texts.DayAndTime(stock.DueAt(supplier, game.Clock.Minute))),
+                        Value = chosen ? texts.Get("stock.confirm", Rupiah.Format(cost)) : Rupiah.Format(cost),
+                        Tapped = !game.CanOrder(item, supplier) ? (Action)null : () => TapOffer(position, item, supplier)
+                    });
+                }
+            }
+        }
+
+        private void TapOffer(int position, StockItem item, int supplier)
+        {
+            bool confirmed = chosenOrder == position;
+            if (confirmed) game.OrderSupplies(item, supplier);
+            chosenOrder = confirmed ? -1 : position;
+            ShowRows(Page.Stock, 0);
         }
 
         private void AddMissed()
@@ -286,6 +336,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.BreakfastDisplay: return "history.breakfast_display";
                 case TransactionKind.BreakfastSales: return "history.breakfast_sales";
                 case TransactionKind.BreakfastFood: return "history.breakfast_food";
+                case TransactionKind.Supplies: return "history.supplies";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";
             }

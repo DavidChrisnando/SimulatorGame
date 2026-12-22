@@ -51,6 +51,17 @@ namespace HotelJuragan.Gameplay
         [Min(0)] public int mostMorningBuyers = 4;
         [Min(0)] public int extraWeekendBuyers = 2;
 
+        [Header("Sheets and soap")]
+        [Tooltip("Cleaning needs nothing until this many guests have paid.")]
+        [Min(0)] public int staysBeforeStock = 4;
+        [Min(0)] public int startingStock = 4;
+        [Tooltip("In the same order as supplier.1, supplier.2 in Texts.txt. Delivery Minutes 0 means the next morning at 10.00.")]
+        public SupplierValues[] suppliers =
+        {
+            new SupplierValues { sheetPrice = 6000, soapPrice = 2000, orderSize = 2, deliveryMinutes = 60 },
+            new SupplierValues { sheetPrice = 4000, soapPrice = 1200, orderSize = 10, deliveryMinutes = 0 }
+        };
+
         [Header("Time, in real seconds")]
         [Min(0)] public float buildSeconds = 4f;
 
@@ -95,6 +106,9 @@ namespace HotelJuragan.Gameplay
                 FewestMorningBuyers = fewestMorningBuyers,
                 MostMorningBuyers = mostMorningBuyers,
                 ExtraWeekendBuyers = extraWeekendBuyers,
+                StaysBeforeStock = staysBeforeStock,
+                StartingStock = startingStock,
+                Suppliers = suppliers,
                 BargainChance = bargainChance,
                 KeepPriceStayChance = keepPriceStayChance,
                 JokeStayChance = jokeStayChance

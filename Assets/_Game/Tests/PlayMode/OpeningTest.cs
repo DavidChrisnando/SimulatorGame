@@ -178,13 +178,13 @@ namespace HotelJuragan.Tests
             phone.Open();
             long balance = game.Wallet.Balance;
             long minute = game.Clock.Minute;
-            phone.Tap(1); // The history.
+            phone.Tap(0); // The history.
             for (int i = 0; i < 5; i++)
             {
                 phone.Tap(i); // Opens a receipt, if this row has one.
                 phone.Back();
                 if (!phone.IsOpen) phone.Open();
-                phone.Tap(1);
+                phone.Tap(0);
             }
             yield return new WaitForSeconds(1f);
             Assert.AreEqual(minute, game.Clock.Minute, "The clock stands still while the phone is open.");

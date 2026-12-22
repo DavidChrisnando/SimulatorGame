@@ -67,6 +67,7 @@ namespace HotelJuragan.UI
             director.GuestSpoke += ShowSpeech;
             game.GuestMissed += ShowMissed;
             game.BreakfastSold += ShowBreakfast;
+            game.SuppliesArrived += ShowDelivery;
             speechText.text = "";
             Refresh();
         }
@@ -78,6 +79,7 @@ namespace HotelJuragan.UI
                 game.Changed -= Refresh;
                 game.GuestMissed -= ShowMissed;
                 game.BreakfastSold -= ShowBreakfast;
+                game.SuppliesArrived -= ShowDelivery;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
@@ -118,6 +120,7 @@ namespace HotelJuragan.UI
 
             Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
             if (dirty != null) return texts.Get("goal.clean", dirty.Number);
+            if (game.IsStockLow) return texts.Get("goal.stock");
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
             {
                 return game.CanBuyMattress(room1)
@@ -147,6 +150,13 @@ namespace HotelJuragan.UI
         private void ShowBreakfast(int portions, long gain)
         {
             ShowWords(director.Texts.Get("breakfast.sold", portions, Rupiah.Format(gain)));
+        }
+
+        private void ShowDelivery(SupplyOrder order)
+        {
+            GameTexts texts = director.Texts;
+            ShowWords(texts.Get("stock.arrived", texts.Get("supplier." + (order.supplier + 1)), order.quantity,
+                texts.Get("stock.item." + ((int)order.item + 1))));
         }
 
         private void ShowWords(string words)

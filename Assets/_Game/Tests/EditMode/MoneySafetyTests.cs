@@ -34,7 +34,7 @@ namespace HotelJuragan.Tests
 
         private void PressSomething()
         {
-            switch (luck.Next(13))
+            switch (luck.Next(14))
             {
                 case 0:
                     foreach (Guest guest in game.Guests.ToList()) game.GuestReachesTable(guest);
@@ -73,6 +73,9 @@ namespace HotelJuragan.Tests
                 case 11:
                     if (game.StartBuilding(game.Rooms[1])) game.FinishBuilding(game.Rooms[1]);
                     break;
+                case 12:
+                    if (luck.Next(4) == 0) game.OrderSupplies((StockItem)luck.Next(2), luck.Next(2));
+                    break;
                 default:
                     game.StartSkipping();
                     break;
@@ -102,6 +105,7 @@ namespace HotelJuragan.Tests
             }
             Assert.Greater(game.Stays.Count, 10);
             Assert.IsTrue(game.Stays.Any(stay => stay.tip > 0));
+            Assert.IsTrue(game.Stock.Orders.Any(order => order.HasArrived));
             CollectionAssert.AreEqual(Enumerable.Range(1, 29), endedDays, "Every day ends exactly once.");
         }
 
@@ -134,8 +138,19 @@ namespace HotelJuragan.Tests
                 var days = all.Where(item => item.kind == kind).Select(item => GameClock.DayOf(item.minute)).ToList();
                 Assert.AreEqual(days.Count, days.Distinct().Count());
             }
+            Assert.AreEqual(-game.Stock.Orders.Sum(order => values.Suppliers[order.supplier].OrderCost(order.item)), Total(TransactionKind.Supplies));
+            foreach (StockItem item in new[] { StockItem.Sheet, StockItem.Soap })
+            {
+                Assert.GreaterOrEqual(game.Stock.AmountOf(item), 0);
+                Assert.LessOrEqual(game.Stock.AmountOf(item), values.StartingStock + Delivered(item));
+            }
+            // Sheets and soap are always used together, so the difference comes only from deliveries.
+            Assert.AreEqual(Delivered(StockItem.Sheet) - Delivered(StockItem.Soap),
+                game.Stock.AmountOf(StockItem.Sheet) - game.Stock.AmountOf(StockItem.Soap));
             Assert.IsTrue(game.Stays.All(stay => stay.HasLeft == stay.stars > 0), "One review for every guest who left.");
         }
+
+        private int Delivered(StockItem item) => game.Stock.Orders.Where(order => order.item == item && order.HasArrived).Sum(order => order.quantity);
 
         private long Total(TransactionKind kind) => game.Wallet.Transactions.Where(item => item.kind == kind).Sum(item => item.amount);
 

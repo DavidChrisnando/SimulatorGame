@@ -43,5 +43,10 @@ namespace HotelJuragan.Core
         public int FewestMorningBuyers;
         public int MostMorningBuyers;
         public int ExtraWeekendBuyers;
+
+        // Sheets and soap. They only matter after the first stays, so the start of the game stays simple.
+        public int StaysBeforeStock;
+        public int StartingStock;
+        public SupplierValues[] Suppliers;
     }
 }

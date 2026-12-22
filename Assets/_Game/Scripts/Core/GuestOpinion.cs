@@ -4,7 +4,7 @@ namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new ones only at the end.
     public enum Praise { None, Clean, SoftMattress, FastTowel }
-    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel }
+    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets }
 
     /// <summary>What a guest thinks when leaving. It uses only what really happened during the stay.</summary>
     internal static class GuestOpinion
@@ -29,12 +29,14 @@ namespace HotelJuragan.Core
             if (lateTowel) stars -= 1;
             if (noTowel) stars -= 2;
             if (slowService) stars -= 1;
+            if (stay.hadOldSheets) stars -= 1;
             stay.stars = Math.Max(1, Math.Min(5, stars));
 
             stay.praise = fastTowel ? Praise.FastTowel : stay.hadBetterMattress ? Praise.SoftMattress : Praise.Clean;
             stay.complaint =
                 noTowel ? Complaint.NoTowel :
                 lateTowel ? Complaint.LateTowel :
+                stay.hadOldSheets ? Complaint.OldSheets :
                 slowService ? Complaint.SlowService :
                 stay.hadBetterMattress ? Complaint.None : Complaint.ThinMattress;
 

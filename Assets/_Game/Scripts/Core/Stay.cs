@@ -27,6 +27,7 @@ namespace HotelJuragan.Core
         /// <summary>What the conversation added to the price, or took off it.</summary>
         public long priceChange;
         public bool hadBetterMattress;
+        public bool hadOldSheets;
 
         // The towel request. Minutes on the game clock, or 0 when it doesn't happen.
         public long towelAskedAt;

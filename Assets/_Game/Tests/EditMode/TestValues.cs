@@ -33,7 +33,14 @@ namespace HotelJuragan.Tests
                 BreakfastPortions = 10,
                 FewestMorningBuyers = 1,
                 MostMorningBuyers = 4,
-                ExtraWeekendBuyers = 2
+                ExtraWeekendBuyers = 2,
+                StaysBeforeStock = 4,
+                StartingStock = 4,
+                Suppliers = new[]
+                {
+                    new SupplierValues { sheetPrice = 6000, soapPrice = 2000, orderSize = 2, deliveryMinutes = 60 },
+                    new SupplierValues { sheetPrice = 4000, soapPrice = 1200, orderSize = 10, deliveryMinutes = 0 }
+                }
             };
         }
     }

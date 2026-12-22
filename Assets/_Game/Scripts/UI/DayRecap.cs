@@ -26,7 +26,7 @@ namespace HotelJuragan.UI
             panel.Show(texts.Get("recap.title", texts.DayName(day.Day), day.Day),
                 texts.Get("recap.body", Rupiah.Format(day.MoneyChange), Rupiah.Format(day.Income),
                     Rupiah.Format(day.Instalments), Rupiah.Format(day.Purchases), day.GuestsPaid,
-                    Rupiah.Format(day.FoodCost), day.GuestsMissed),
+                    Rupiah.Format(day.FoodCost + day.SupplyCost), day.GuestsMissed),
                 new Choice(texts.Get("recap.close"), () =>
                 {
                     if (wasSkipping) director.Game.StartSkipping();

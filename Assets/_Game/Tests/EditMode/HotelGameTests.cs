@@ -47,6 +47,8 @@ namespace HotelJuragan.Tests
                 FewestMorningBuyers = 1,
                 MostMorningBuyers = 4,
                 ExtraWeekendBuyers = 2,
+                StaysBeforeStock = 1000, // StockTests covers sheets and soap.
+                Suppliers = new SupplierValues[0],
                 BargainChance = 0.33,
                 KeepPriceStayChance = 0.85,
                 JokeStayChance = 0.75

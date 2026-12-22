@@ -34,6 +34,11 @@ namespace HotelJuragan.Core
         public List<MissedGuest> missed = new List<MissedGuest>();
         public List<Morning> mornings = new List<Morning>();
 
+        public bool hasStock;
+        public int sheets;
+        public int soaps;
+        public List<SupplyOrder> orders = new List<SupplyOrder>();
+
         /// <summary>
         /// Says what is wrong with this save, or null if it can be played. A damaged file can still look like
         /// a save, for example with no rooms or no money, and playing it would lose the hotel.
@@ -43,10 +48,11 @@ namespace HotelJuragan.Core
             if (version != CurrentVersion) return "it has version " + version;
             if (rooms == null || rooms.Count == 0) return "it has no rooms";
             if (rooms.Any(room => !Enum.IsDefined(typeof(RoomState), room.state))) return "a room has an unknown state";
-            if (minute < 0 || balance < 0 || landDebt < 0) return "a number is below zero";
+            if (minute < 0 || balance < 0 || landDebt < 0 || sheets < 0 || soaps < 0) return "a number is below zero";
             if (transactions.Count > 0 && transactions.Sum(item => item.amount) != balance) return "the transactions don't add up to the balance";
             if (transactions.Select(item => item.id).Distinct().Count() != transactions.Count) return "a transaction is in it twice";
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";
+            if (orders.Select(order => order.number).Distinct().Count() != orders.Count) return "an order is in it twice";
             return null;
         }
     }
@@ -56,5 +62,6 @@ namespace HotelJuragan.Core
     {
         public RoomState state;
         public bool hasBetterMattress;
+        public bool hasOldSheets;
     }
 }

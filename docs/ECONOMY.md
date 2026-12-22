@@ -99,6 +99,16 @@ A guest is missed when every room is taken, when a free room is dirty, or when t
 
 With normal numbers the display pays for itself in about 1 week, the mattress in 2.5 weeks and Kamar 2 in 4.5 weeks. `InvestmentTests` repeats this simulation.
 
+## Version 0.2: sheets and soap
+Claude's proposals. Each cleaning uses one clean sheet and one soap, starting after the fourth guest has paid. The hotel starts with 4 of each.
+
+| Supplier | Sheet | Soap | One order | Delivery |
+|---|---|---|---|---|
+| Bu Sri | Rp6.000 | Rp2.000 | 2 | 60 game minutes |
+| Grosir Pasar | Rp4.000 | Rp1.200 | 10 | The next morning at 10.00 |
+
+A stay costs Rp8.000 or Rp5.200 in supplies. **The player can't get stuck:** without stock the room can still be cleaned, but it takes 6 seconds instead of 3 and the next review loses a star. The weekly comparison above was measured without this cost.
+
 ## Still to decide
 | Value | Needed by |
 |---|---|

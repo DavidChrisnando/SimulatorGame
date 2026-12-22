@@ -7,11 +7,13 @@ namespace HotelJuragan.Gameplay
     public sealed class RoomSpot : ActionSpot
     {
         private const float CleanSeconds = 3f;
+        private const float CleanSecondsWithoutStock = 6f;
 
         [SerializeField] private int roomNumber;
 
         private HotelGame Game => director.Game;
         private Room Room => Game.Rooms[roomNumber - 1];
+        private bool LacksStock => Game.UsesStock && !Game.Stock.HasSet;
         private bool NeedsTowel => Game.IsWaitingForTowel(Game.GuestIn(Room));
 
         public override string ActionLabel
@@ -34,7 +36,7 @@ namespace HotelJuragan.Gameplay
             }
         }
 
-        public override float HoldSeconds => Room.State == RoomState.Dirty ? CleanSeconds : 0f;
+        public override float HoldSeconds => Room.State != RoomState.Dirty ? 0f : LacksStock ? CleanSecondsWithoutStock : CleanSeconds;
 
         public override void Act()
         {
@@ -61,7 +63,7 @@ namespace HotelJuragan.Gameplay
                 {
                     case RoomState.NotBuilt: return Offer("room.empty", "room.empty_short", Game.BuildCost(Room));
                     case RoomState.Building: return director.Texts.Get("room.building");
-                    case RoomState.Dirty: return director.Texts.Get("room.hold");
+                    case RoomState.Dirty: return director.Texts.Get(LacksStock ? "room.hold_no_stock" : "room.hold");
                     case RoomState.Ready:
                         string price = Rupiah.Format(Game.RoomPrice(Room));
                         return Room.HasBetterMattress
