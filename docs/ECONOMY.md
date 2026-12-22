@@ -138,6 +138,7 @@ The amounts per day are estimates from 3 to 4 breakfasts a day, not measured. La
 - **Measured in Unity** on 92a9e1b, busy street, an efficient player without ads: mattress 3.5 minutes (day 3), terrace 6.2 (day 5), Kamar 2 steps 1 and 2 at 8.5 and 10.8, and the money for step 3 at about 12.8 (day 11, an estimate because the run stopped there).
 - The first purchase now comes on day 1, and there is something new to buy every 3 to 4 days. Before, the mattress came on day 7 and Kamar 2 on day 17.
 - Watching every ad brings Kamar 2 about 30% sooner. Cooking breakfast barely matters for the pace.
+- **A slower player, measured in Unity** on 7e17925: quiet street, about 2.5 seconds' pause before every action, Lewati, no ads and no breakfast display before Kamar 2. Mattress 1.3 minutes (day 1), terrace 7.6 (day 5), the steps of Kamar 2 at 11.0, 14.7 and 18.9, finished at 19.1 (day 13). Daily profit was Rp84.000 to Rp129.000. The day matches the simulation.
 - **Kamar 2 may now come too early** for David's target of 30 minutes. Its price is the simplest thing to change, after David has played. The tables further down are from before this change.
 
 ## Weekly tax

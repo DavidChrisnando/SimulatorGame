@@ -14,7 +14,7 @@ A second session runs until 1:00 PM on 23 December, Melbourne time. No merges, p
 - **Written, not run in Unity yet:** being a regular customer of a supplier from level 4, and a weekly tax long after Kamar 2. The scene must be rebuilt for the wrap-up.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
 - **Limits of the arrow's test:** 20:9, the panels and a new game facing south were checked with its old shape, and the camera was turned in 12 steps. In one direction it overlaps the OK sign of a room but stays readable.
-- **Pace,** measured in Unity on 92a9e1b in the busy street, always using Lewati and no ads: mattress after 3.5 minutes, terrace after 6.2, the money for the last step of Kamar 2 after about 12.8. David's target was 30. The price stays until David has played. Details in ECONOMY.md.
+- **Pace,** measured in Unity on 92a9e1b in the busy street, always using Lewati and no ads: mattress after 3.5 minutes, terrace after 6.2, the money for the last step of Kamar 2 after about 12.8. A slower player in a quiet street finished Kamar 2 after 19.1 (7e17925). David's target was 30. The price stays until David has played. Details in ECONOMY.md.
 - **Sari costs a fast player about 7% of the income** and brings no extra guests (ECONOMY.md). The wage stays until David has played.
 - **An e-wallet is left out on purpose,** see "Bank account" in ECONOMY.md.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
