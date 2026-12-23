@@ -1959,7 +1959,7 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.BuyCanopy());
             phone.Open();
             phone.OpenApp(PhonePage.Level);
-            phone.Tap(4);
+            phone.Tap(0); // It comes first now that it can be asked for.
             Assert.AreEqual(1, game.Stars);
             Assert.IsFalse(phone.IsOpen, "The player sees the sign and the news.");
             StringAssert.Contains("★", WordsOf("Business sign text words").text);
