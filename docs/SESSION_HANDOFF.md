@@ -7,6 +7,7 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 ## Where things stand
 - **aab65c5 with scene 4bbb34b is the stable version.** In Unity on David's Mac 350 Edit Mode and 93 Play Mode tests pass, with a clean Console. It has phases 0 to 8 and the batch David approved on 23 December: the start on family land, icons above the doors, a calmer screen, a goal line with two choices, rounder prices, faster cleaning and settings for a phone. The remaining hand checks passed too; only the desk of the eight-room hotel wasn't looked at. David played it on 24 December up to day 7, without errors.
 - **David asked to continue overnight** (24 December, 1:35 AM). The list and what is finished are in AUTONOMOUS_PROGRESS.md under "Tonight". Every step is one commit that is tested in Unity before it counts as done.
+- **Written but not yet stable: 019a99b** with all six steps of that list. 374 rule tests pass outside Unity. In Unity only the first two were tested (7a7fe86: 358 Edit Mode tests pass; two Play Mode tests failed and are corrected in 019a99b). The scene has to be rebuilt with Build Neighbourhood, or the phone gives errors.
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. Merging, installing Android support, buying and publishing still need David's yes.
 - Old saves keep their money, rooms and stars (five were checked).
 - **Pace:** ECONOMY.md starts with the present prices, the simulation and what was measured.
@@ -31,7 +32,7 @@ A real phone, an Android build, performance. How the sounds really sound to a pe
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. Finish the list for tonight, one tested commit at a time.
+1. Run all tests in Unity on 019a99b or newer (374 Edit Mode, 96 Play Mode) and correct what they find. No new features before David has played.
 2. David plays the new version (T-17, PLAYTEST.md).
 3. A phone build, once David has made space, said yes to Android support, and chosen a package name.
 4. The next larger batch needs David's approval. The review has the proposals.

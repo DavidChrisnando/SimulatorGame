@@ -21,15 +21,18 @@ Choose **Main Baru**, then **Ya, mulai baru**. This replaces the saved game, so 
 2. Serve the first guests, clean, and buy the first thing you can afford. **Lewati >>** makes the time run fast.
 3. Stop after the second wrap-up at midnight.
 
+4. Open the phone (HP) now and then. A new game starts with two apps, and the others come with a red dot.
+
 **Notice:** did you ever not know where to go? Do the small icons above the rooms help? A room that needs nothing only shows its icon from close by.
 
 ## Part B: four rooms, 12 minutes
 A hotel with four rooms, the first star and a rating of 4,7, before the second floor. It opens at midnight on day 43, and a noisy guest needs you straight away. The second star is close.
 1. Walk along the terrace and look into the rooms. At a room's door, look at the choice between an AC and **Kamar mandi dalam**.
 2. On the phone, open **Hias** and buy one place. Then change its style.
-3. Open **Tim** and hire Dimas or Pak Joko. Watch one day of their work.
+3. Open **Tim** and hire Dimas or Pak Joko. Watch one day of their work: Dimas also brings towels, and Sari sweeps the leaves once her Kebersihan is level 2.
 4. Follow the goal line to the stairs. Pay for both steps, then climb up with **Naik** and walk along the gallery.
 5. Look at **Usaha** for the second star.
+6. On the phone, open **Uang** and tap **Keuangan**, then open **Ulasan** and tap **Keluhan minggu ini**. In **Belanja**, turn on **Belanja otomatis**.
 
 **Notice:** are four rooms still fun to look after, or too much running? Is a trouble such as electricity or a noisy guest a nice surprise or a nuisance? Do you always see yourself, upstairs and on the terrace below?
 
@@ -46,13 +49,15 @@ Nearly the complete hotel, from an older test game: day 44, about 11.00, Rp5.000
 1. In which part did you want to go on, and in which did you want to stop?
 2. **Pace:** in simulations a normal player reaches the third star after about 5 hours, and you wrote 8 to 12. I left the prices alone, because you asked not to stretch the game. Is that right?
 3. **What comes after the third star?** Nothing is left to buy. More to do in this hotel, a second place, or first a version on your phone?
-4. **Staff** cost a little more than they bring in, and save you work. Is that a fair deal?
+4. **Staff** cost a little more than they bring in, and save you work. Is that a fair deal? They now also sweep and bring towels. Does it still feel like your own hotel, or is too little left to do?
 5. **The weekly tax,** 5% from two weeks after Kamar 2. Keep it, change it or drop it?
 6. **Cleaning** takes 6 seconds at level 1. Too long in the first minutes?
 7. **The pretend ads:** 50% more profit after a day, and deliveries finished now. Would you tap them, and does the game feel fair without them?
 
 ## If you have more time
 Everything here is optional. Answer only what you noticed.
+- **Sounds:** coins, the bell, the broom, birds and crickets. All of them are calculated and nobody has listened to them yet. Which one annoys you? The pause screen has a volume button.
+- **Kamar 2:** three equal steps now. Would you rather pay more for the first and less for the others (Rp800.000, Rp500.000, Rp500.000)? In simulations the longest wait is then about 10 minutes instead of 12.
 - **The start:** you begin with Rp5.000.000, and Kamar 1 costs Rp4.000.000. In simulations Kamar 2 comes after about 34 minutes.
 - **Laundry and storage:** nice routine or chore? Are the numbers on the shelf and in the phone clear?
 - **Small games:** making the bed, Pesanan Sarapan, Pilah Cucian and Sambung Kabel. Which would you play again?
