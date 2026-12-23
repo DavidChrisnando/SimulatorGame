@@ -32,6 +32,11 @@ Middle value of 12 simulated games, in minutes. The walking and reading times ar
 - With Rp3.000.000 for Kamar 2 it took 45 to 54 minutes, because a night brings only Rp75.000. Prices closer to real building costs would need higher room rates too.
 - **A ninth and tenth room do find guests** in a complete hotel. An older remark further down said they wouldn't. An eleventh and twelfth would need 3 to 4 more visitors a day.
 
+### First timing with the new prices
+A fast script in Unity on 77fac08: step 1 of Kamar 2 at 0.3 minutes, breakfast 2.5, step 2 at 9.1, and the money for step 3 at about 16.8 (day 12). So Kamar 2 comes at 17 to 18 minutes for the script, as with the old prices, against 34 simulated for an ordinary player. One room earned about Rp116.000 a day after costs.
+
+**Idea for David, not built:** step 1 can be paid at once, and then come two waits of 8 to 9 minutes. Steps of Rp800.000, Rp500.000 and Rp500.000 cost the same together. By a rough calculation the waits would be about 2, 7 and 7 minutes.
+
 ### Measured with the old prices
 One natural game in Unity on 5a514d5, played by a script without ads or test money, up to day 47 in 80 minutes. It skips time on most days, so a person is slower. No errors and no wrong sums.
 
