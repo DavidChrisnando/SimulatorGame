@@ -21,6 +21,30 @@ namespace HotelJuragan.Core
 
         public int TaxPercent => values.TaxPercent;
 
+        /// <summary>The day of the next payment, or 0 while no tax is planned.</summary>
+        public int NextTaxDay
+        {
+            get
+            {
+                if (values.TaxPercent <= 0 || FirstTaxDay == 0) return 0;
+                int from = Clock.MinuteOfDay < TaxTime ? Clock.Day : Clock.Day + 1;
+                if (from <= FirstTaxDay) return FirstTaxDay;
+                return from + (DaysInWeek - (from - FirstTaxDay) % DaysInWeek) % DaysInWeek;
+            }
+        }
+
+        /// <summary>The next tax, for the rooms that are paid so far.</summary>
+        public long ExpectedTax => NextTaxDay == 0 ? 0 : TaxOn(NextTaxDay);
+
+        /// <summary>The tax of a Monday is for the rooms of the seven days before. Whole thousands are easier to read.</summary>
+        private long TaxOn(int day)
+        {
+            long income = Wallet.Transactions
+                .Where(item => item.kind == TransactionKind.RoomPayment && GameClock.DayOf(item.minute) >= day - DaysInWeek && GameClock.DayOf(item.minute) < day)
+                .Sum(item => item.amount);
+            return income * values.TaxPercent / 100 / 1000 * 1000;
+        }
+
         /// <summary>
         /// At midnight. The first tax is planned when Kamar 2 is there, so a saved game that already had it also hears
         /// about it in time. Turning the tax off forgets the plan.
@@ -48,10 +72,7 @@ namespace HotelJuragan.Core
         private void PayTax()
         {
             if (values.TaxPercent <= 0 || FirstTaxDay == 0 || Clock.Day < FirstTaxDay || (Clock.Day - FirstTaxDay) % DaysInWeek != 0) return;
-            long income = Wallet.Transactions
-                .Where(item => item.kind == TransactionKind.RoomPayment && GameClock.DayOf(item.minute) >= Clock.Day - DaysInWeek && GameClock.DayOf(item.minute) < Clock.Day)
-                .Sum(item => item.amount);
-            long tax = Math.Min(Wallet.Balance, income * values.TaxPercent / 100 / 1000 * 1000); // Whole thousands are easier to read.
+            long tax = Math.Min(Wallet.Balance, TaxOn(Clock.Day));
             if (tax <= 0 || !Wallet.TrySpend(tax, TransactionKind.Tax)) return;
             TaxPaid?.Invoke(tax);
             Done();

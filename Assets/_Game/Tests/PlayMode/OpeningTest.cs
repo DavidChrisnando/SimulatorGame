@@ -1253,7 +1253,12 @@ namespace HotelJuragan.Tests
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             phone.Open();
             phone.OpenApp(PhonePage.History);
-            phone.Tap(0); // The payment that just came in.
+            StringAssert.StartsWith("Keuangan", WordsInRow(1));
+            phone.Tap(0);
+            StringAssert.StartsWith("Untung bersih", WordsInRow(1));
+            Assert.IsNotNull(GameObject.Find("Phone older"), "The details are on the second page.");
+            phone.Back();
+            phone.Tap(1); // The payment that just came in.
             StringAssert.Contains(Rupiah.Format(game.RoomPrice(fourth)), WordsOf("Phone receipt values").text);
             phone.Close();
         }
@@ -1507,7 +1512,7 @@ namespace HotelJuragan.Tests
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             phone.Open();
             phone.OpenApp(PhonePage.History);
-            Assert.IsTrue(Enumerable.Range(1, 2).Any(row => WordsInRow(row).StartsWith("Kamar 3")), "The history names the new room, like the receipt.");
+            Assert.IsTrue(Enumerable.Range(1, 3).Any(row => WordsInRow(row).StartsWith("Kamar 3")), "The history names the new room, like the receipt.");
             phone.Close();
             var inside = GameObject.Find("Kamar 3").GetComponent<RoomGuest>();
             var oldInside = GameObject.Find("Kamar " + old).GetComponent<RoomGuest>();

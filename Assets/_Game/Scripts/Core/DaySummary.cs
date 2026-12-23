@@ -3,9 +3,10 @@ using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    /// <summary>One day in numbers, added up from the transactions and the stays.</summary>
+    /// <summary>One day or several days in numbers, added up from the transactions and the stays.</summary>
     public sealed class DaySummary
     {
+        /// <summary>The last day of the period.</summary>
         public int Day { get; }
 
         /// <summary>What came in that day: rooms, tips, food, drinks and interest. Loans, purchases and starting money don't count.</summary>
@@ -43,6 +44,9 @@ namespace HotelJuragan.Core
         /// <summary>The thanks for watching an ad about the day before. It isn't earned by the hotel, so it isn't profit.</summary>
         public long AdBonus { get; }
 
+        /// <summary>All costs of the days themselves apart from the wages. Never below zero.</summary>
+        public long OtherCosts => FoodCost + SupplyCost + RepairCost + TaxCost;
+
         /// <summary>How much the balance changed. Moving money to or from the bank doesn't count.</summary>
         public long MoneyChange => Profit + AdBonus - Purchases;
 
@@ -54,9 +58,13 @@ namespace HotelJuragan.Core
         public double Stars { get; }
 
         public DaySummary(int day, IEnumerable<Transaction> transactions, IEnumerable<Stay> stays, IEnumerable<MissedGuest> missed)
+            : this(day, day, transactions, stays, missed) { }
+
+        public DaySummary(int firstDay, int lastDay, IEnumerable<Transaction> transactions, IEnumerable<Stay> stays, IEnumerable<MissedGuest> missed)
         {
-            Day = day;
-            foreach (Transaction item in transactions.Where(item => GameClock.DayOf(item.minute) == day))
+            bool IsInside(long minute) => GameClock.DayOf(minute) >= firstDay && GameClock.DayOf(minute) <= lastDay;
+            Day = lastDay;
+            foreach (Transaction item in transactions.Where(item => IsInside(item.minute)))
             {
                 switch (item.kind)
                 {
@@ -111,9 +119,9 @@ namespace HotelJuragan.Core
                         break;
                 }
             }
-            GuestsMissed = missed.Count(guest => GameClock.DayOf(guest.minute) == day);
-            GuestsPaid = stays.Count(stay => GameClock.DayOf(stay.paidAt) == day);
-            List<Stay> reviewed = stays.Where(stay => stay.stars > 0 && GameClock.DayOf(stay.leftAt) == day).ToList();
+            GuestsMissed = missed.Count(guest => IsInside(guest.minute));
+            GuestsPaid = stays.Count(stay => IsInside(stay.paidAt));
+            List<Stay> reviewed = stays.Where(stay => stay.stars > 0 && IsInside(stay.leftAt)).ToList();
             Reviews = reviewed.Count;
             Stars = Reviews == 0 ? 0 : reviewed.Average(stay => stay.stars);
         }
