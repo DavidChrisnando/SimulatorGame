@@ -501,6 +501,12 @@ namespace HotelJuragan.Core
 
         public DaySummary SummaryOf(int day) => new DaySummary(day, Wallet.Transactions, stays, missed);
 
+        /// <summary>The last days together, with today as far as it is.</summary>
+        public DaySummary LastDays(int days) => new DaySummary(Math.Max(1, Clock.Day - days + 1), Clock.Day, Wallet.Transactions, stays, missed);
+
+        /// <summary>What everyone who is hired costs on a day.</summary>
+        public long DailyWages => (Cleaner.IsHired ? CleanerWage : 0) + helpers.Where(helper => helper.isHired).Sum(helper => WageOf(helper.role));
+
         /// <summary>True when it is time for the next guest to appear on the street.</summary>
         public bool IsGuestDue =>
             IsBookedGuestDue

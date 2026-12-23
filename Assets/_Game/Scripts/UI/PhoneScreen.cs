@@ -23,6 +23,7 @@ namespace HotelJuragan.UI
             public Action Tapped; // Null for a row that opens nothing.
         }
 
+        private const int DaysOfFinance = 7;
         private const float ReceiptOfferSeconds = 6f;
         private static readonly Color LockedColour = new Color(0.45f, 0.45f, 0.45f);
 
@@ -238,6 +239,7 @@ namespace HotelJuragan.UI
             if (page == PhonePage.Home) Close();
             else if (page == PhonePage.Receipt) ShowRows(pageBeforeReceipt, pageBeforeReceipt == PhonePage.Home ? 0 : firstRow);
             else if (page == PhonePage.Review) ShowRows(PhonePage.Reviews, firstReview);
+            else if (page == PhonePage.Finance) ShowRows(PhonePage.History, 0);
             else if (page == PhonePage.Prices && pricedRoom != null)
             {
                 pricedRoom = null;
@@ -301,11 +303,12 @@ namespace HotelJuragan.UI
             }
             page = newPage;
             ShowPanel();
-            appIcon.Show(page == PhonePage.Review ? PhonePage.Reviews : page);
+            appIcon.Show(page == PhonePage.Review ? PhonePage.Reviews : page == PhonePage.Finance ? PhonePage.History : page);
             firstRow = first;
             rows.Clear();
             rowCount = 0;
             if (page == PhonePage.History) AddHistory();
+            else if (page == PhonePage.Finance) AddFinance();
             else if (page == PhonePage.Reviews) AddReviews();
             else if (page == PhonePage.Review) AddReview();
             else if (page == PhonePage.Prices) AddPrices();
@@ -339,7 +342,7 @@ namespace HotelJuragan.UI
                 rowButtons[i].interactable = rows[i].Tapped != null;
             }
             // Money and reviews go back in time, but the other lists only have pages.
-            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Decor;
+            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Decor;
             WordsOn(newerButton).text = texts.Get(onlyHasPages ? "phone.previous" : "phone.newer");
             WordsOn(olderButton).text = texts.Get(onlyHasPages ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
@@ -359,6 +362,7 @@ namespace HotelJuragan.UI
             switch (page)
             {
                 case PhonePage.History: return "phone.history";
+                case PhonePage.Finance: return "finance.title";
                 case PhonePage.Reviews: return "phone.reviews";
                 case PhonePage.Review: return "phone.review";
                 case PhonePage.Prices: return "price.title";
@@ -865,8 +869,24 @@ namespace HotelJuragan.UI
 
         private void AddHistory()
         {
-            foreach (Transaction item in OnThisPage(game.Wallet.Transactions))
+            // The finance page is the first row, once there is something to add up.
+            int extra = game.Stays.Count > 0 ? 1 : 0;
+            IReadOnlyList<Transaction> all = game.Wallet.Transactions;
+            rowCount = all.Count + extra;
+            int end = Math.Min(rowCount, firstRow + rowButtons.Length);
+            for (int i = firstRow; i < end; i++)
             {
+                if (i < extra)
+                {
+                    rows.Add(new Row
+                    {
+                        Words = texts.Get("finance.open"),
+                        Value = Signed(game.LastDays(DaysOfFinance).Profit),
+                        Tapped = () => ShowRows(PhonePage.Finance, 0)
+                    });
+                    continue;
+                }
+                Transaction item = all[rowCount - 1 - i];
                 Stay stay = StayOf(item.stayNumber);
                 // A guest who was moved belongs to the new room, just as on the receipt.
                 string what = texts.Get(NameOf(item.kind), stay == null ? item.roomNumber : stay.roomNumber);
@@ -877,6 +897,29 @@ namespace HotelJuragan.UI
                     Tapped = stay == null ? (Action)null : () => ShowReceipt(stay)
                 });
             }
+        }
+
+        /// <summary>First the week in five rows, and on the next page what is behind them.</summary>
+        private void AddFinance()
+        {
+            DaySummary week = game.LastDays(DaysOfFinance);
+            int taxDay = game.NextTaxDay;
+            var all = new List<Row>
+            {
+                new Row { Words = texts.Get("finance.profit"), Value = Signed(week.Profit) },
+                new Row { Words = texts.Get("finance.income"), Value = Signed(week.Income) },
+                new Row { Words = game.DailyWages > 0 ? texts.Get("finance.wages", Rupiah.Format(game.DailyWages)) : texts.Get("finance.no_wages"), Value = Signed(-week.WageCost) },
+                new Row { Words = texts.Get("finance.other"), Value = Signed(-week.OtherCosts) },
+                taxDay == 0 ? new Row { Words = texts.Get("finance.no_tax") }
+                    : new Row { Words = texts.Get("finance.tax", texts.DayName(taxDay), taxDay), Value = Signed(-game.ExpectedTax) },
+                new Row { Words = texts.Get("finance.food"), Value = Signed(-week.FoodCost) },
+                new Row { Words = texts.Get("finance.supplies"), Value = Signed(-week.SupplyCost) },
+                new Row { Words = texts.Get("finance.repairs"), Value = Signed(-week.RepairCost) },
+                new Row { Words = texts.Get("finance.tax_paid"), Value = Signed(-week.TaxCost) },
+                new Row { Words = texts.Get("finance.purchases"), Value = Signed(-week.Purchases) }
+            };
+            rowCount = all.Count;
+            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
         }
 
         private static string NameOf(TransactionKind kind)

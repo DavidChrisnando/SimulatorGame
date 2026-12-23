@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: The Uang app starts with Keuangan: net profit, income, wages, other costs of the last seven days, and the next tax with its day and the amount so far.
 - 2026-12-24: Staff take over small jobs. Sari sweeps the yard from level 2 of Kebersihan and brings towels from level 3. Dimas brings towels while he works.
 - 2026-12-24: Sounds for payments, the reception bell, requests, bookings, stars, buttons, the broom, and the street by day and night. The pause screen has a volume button.
 - 2026-12-23: The start is on the family's own land with Rp5.000.000: tidy it, build Kamar 1, choose one of three signs and open. Pak RT visits after the first payment. Rounder and higher room prices, and faster cleaning.
