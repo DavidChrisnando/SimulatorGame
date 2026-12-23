@@ -1251,7 +1251,7 @@ Transform:
   m_GameObject: {fileID: 28445936}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28, y: 0, z: -1.35}
+  m_LocalPosition: {x: -28, y: 0, z: 1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1270,7 +1270,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Point delivery start
-  fingerprint: '28000 0 -1350 0 0 0 1000 1000 1000 1000 '
+  fingerprint: '-28000 0 1600 0 0 0 1000 1000 1000 1000 '
 --- !u!1 &29098311
 GameObject:
   m_ObjectHideFlags: 0
@@ -4392,7 +4392,7 @@ Transform:
   m_GameObject: {fileID: 111870623}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -28, y: 0, z: -1.35}
+  m_LocalPosition: {x: 28, y: 0, z: 1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4411,7 +4411,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Point delivery end
-  fingerprint: '-28000 0 -1350 0 0 0 1000 1000 1000 1000 '
+  fingerprint: '28000 0 1600 0 0 0 1000 1000 1000 1000 '
 --- !u!1 &114014266
 GameObject:
   m_ObjectHideFlags: 0
@@ -10156,7 +10156,7 @@ Transform:
   m_GameObject: {fileID: 260627904}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.5, y: 0, z: -1.35}
+  m_LocalPosition: {x: -3.4, y: 0, z: 1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10175,7 +10175,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Point delivery gate
-  fingerprint: '-500 0 -1350 0 0 0 1000 1000 1000 1000 '
+  fingerprint: '-3400 0 1600 0 0 0 1000 1000 1000 1000 '
 --- !u!1 &267292459
 GameObject:
   m_ObjectHideFlags: 0
@@ -20433,7 +20433,7 @@ Transform:
   m_GameObject: {fileID: 514448640}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 19, y: 0, z: 0.8}
+  m_LocalPosition: {x: 19, y: 0, z: -0.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -20452,7 +20452,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Point street east
-  fingerprint: '19000 0 800 0 707 0 707 1000 1000 1000 '
+  fingerprint: '19000 0 -800 0 707 0 707 1000 1000 1000 '
 --- !u!1 &518761210
 GameObject:
   m_ObjectHideFlags: 0
@@ -45237,7 +45237,7 @@ Transform:
   m_GameObject: {fileID: 1145543619}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28, y: 0, z: -1.35}
+  m_LocalPosition: {x: -28, y: 0, z: 1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -45264,7 +45264,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Delivery car
-  fingerprint: '28000 0 -1350 0 0 0 1000 1000 1000 1000 '
+  fingerprint: '-28000 0 1600 0 0 0 1000 1000 1000 1000 '
 --- !u!1 &1146858883
 GameObject:
   m_ObjectHideFlags: 0
@@ -46054,6 +46054,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.PakRtSpot
   director: {fileID: 1960385998}
   reach: 1.8
+  home: {x: 11.8, y: 0, z: 3.4}
 --- !u!114 &1172267455
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -55950,7 +55951,7 @@ Transform:
   m_GameObject: {fileID: 1413476975}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28, y: 0, z: -1.35}
+  m_LocalPosition: {x: -28, y: 0, z: 1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -55977,7 +55978,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Delivery truck
-  fingerprint: '28000 0 -1350 0 0 0 1000 1000 1000 1000 '
+  fingerprint: '-28000 0 1600 0 0 0 1000 1000 1000 1000 '
 --- !u!1 &1413768686
 GameObject:
   m_ObjectHideFlags: 0
@@ -61719,7 +61720,7 @@ Transform:
   m_GameObject: {fileID: 1561127688}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: -0.7071068}
-  m_LocalPosition: {x: -19, y: 0, z: 0.8}
+  m_LocalPosition: {x: -19, y: 0, z: -0.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -61738,7 +61739,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Point street west
-  fingerprint: '-19000 0 800 0 707 0 -707 1000 1000 1000 '
+  fingerprint: '-19000 0 -800 0 707 0 -707 1000 1000 1000 '
 --- !u!1 &1562913449
 GameObject:
   m_ObjectHideFlags: 0
@@ -76687,7 +76688,7 @@ Transform:
   m_GameObject: {fileID: 1957254272}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28, y: 0, z: -1.35}
+  m_LocalPosition: {x: -28, y: 0, z: 1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -76712,7 +76713,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Delivery motorbike
-  fingerprint: '28000 0 -1350 0 0 0 1000 1000 1000 1000 '
+  fingerprint: '-28000 0 1600 0 0 0 1000 1000 1000 1000 '
 --- !u!1 &1959902602
 GameObject:
   m_ObjectHideFlags: 0
