@@ -105,7 +105,7 @@ sign.parking = P
 # Goals once the business is open
 goal.serve = Layani tamu di meja resepsionis
 goal.serve_before = Layani tamu di resepsionis sebelum {0}
-goal.serve_late = Tamu sudah lama menunggu di resepsionis!
+goal.serve_late = Tamu di resepsionis sudah lama menunggu
 goal.more = (+{0} lagi)
 goal.more_upstairs = (juga Kamar {0})
 goal.booking_late = Siapkan Kamar {0} untuk tamu pesanan sebelum {1}
@@ -113,7 +113,7 @@ goal.booking = Kamar {0} disimpan. Tamu pesanan datang {1}
 goal.towel = Antar handuk ke Kamar {0} sebelum {1}
 goal.towel_late = Tamu Kamar {0} masih menunggu handuk
 goal.fan = {2} Kamar {0} rusak, perbaiki sebelum {1}
-goal.fan_late = {1} Kamar {0} masih rusak. Tamunya kepanasan
+goal.fan_late = {1} Kamar {0} masih rusak. Tamu kepanasan
 goal.no_paper = Isi tisu toilet sebelum {0}
 goal.no_paper_late = Tisu toilet masih habis. Tamu mulai terganggu
 goal.trouble = {0}. Atasi lewat HP sebelum {1}
