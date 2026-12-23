@@ -58,6 +58,7 @@ namespace HotelJuragan.EditorTools
             Transform owner = BuildOwnerAndCamera(builder, director);
             BuildGuests(builder, director, owner);
             BuildCleaner(builder, director);
+            BuildTeam(builder, director);
             BuildDeliveries(builder, director);
             var dayLight = SceneBuilder.Need<DayLight>(sun);
             builder.Connect(dayLight, "director", director);
@@ -1033,6 +1034,23 @@ namespace HotelJuragan.EditorTools
             b.Connect(life, "warung", warung);
             b.Connect(life, "town", arrival);
             b.Connect(director, "guestLife", life);
+        }
+
+        /// <summary>The receptionist and the technician. They look like guests until they get their own models.</summary>
+        private static void BuildTeam(SceneBuilder b, HotelDirector director)
+        {
+            Transform team = b.Group("Team");
+            Transform receptionist = b.Group("Receptionist", team, new Vector3(5f, 0f, 7.15f), 180f);
+            Person(b, receptionist, "Receptionist", Colour("Receptionist shirt", 0.55f, 0.16f, 0.22f));
+            Transform technician = b.Group("Technician", team, new Vector3(-3.2f, 0f, 10.4f));
+            Person(b, technician, "Technician", Colour("Technician shirt", 0.2f, 0.32f, 0.55f), Colour("Technician cap", 0.95f, 0.65f, 0.12f));
+            b.Shape("Technician toolbox", technician, PrimitiveType.Cube, new Vector3(0.42f, 0.14f, 0.1f), new Vector3(0.24f, 0.26f, 0.44f), Colour("Technician cap", 0.95f, 0.65f, 0.12f), false);
+
+            var view = SceneBuilder.Need<TeamView>(ObjectOf(team));
+            b.Connect(view, "director", director);
+            b.Connect(view, "receptionist", ObjectOf(receptionist));
+            b.Connect(view, "technician", technician);
+            b.Connect(view, "doors", Enumerable.Range(1, RoomPlan.Count).Select(number => (Object)TransformOf("Point Sari room " + number)).ToArray());
         }
 
         /// <summary>Sari and her corner with a broom and a bucket, against the east fence. She looks like a guest until she gets her own model.</summary>

@@ -103,6 +103,8 @@ namespace HotelJuragan.Core
         public int cleanerRoomsCleaned;
         public int cleanerRoomsLeft;
 
+        public List<Helper> helpers = new List<Helper>(); // Nobody in saves from before phase 6.
+
         // Missing in saves from before the skills. Then everyone starts with no experience, and no work is half done.
         public List<Job> jobs = new List<Job>();
         public List<WorkerSkills> workers = new List<WorkerSkills>();
@@ -126,6 +128,7 @@ namespace HotelJuragan.Core
             if (jobs.Select(job => (job.roomNumber, job.kind)).Distinct().Count() != jobs.Count) return "a room has the same job twice";
             if (cleanerFirstRoom < 0 || cleanerFirstRoom > rooms.Count) return "the cleaner should start in a room that doesn't exist";
             if (cleanerLeftRoom < 0 || cleanerLeftRoom > rooms.Count) return "the cleaner left a room that doesn't exist";
+            if (helpers != null && helpers.Select(helper => helper.role).Distinct().Count() != helpers.Count) return "a helper is in it twice";
             if (technicianDoneAt != 0 && brokenFanRoom == 0) return "a technician is coming for nothing";
             if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";
             if (!hasWestLand && HasRoomAt(Site.WestLand)) return "a room stands on land that isn't bought";

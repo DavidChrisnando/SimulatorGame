@@ -25,7 +25,7 @@ namespace HotelJuragan.Core
         /// <summary>Sheets and soap that were ordered. Never below zero.</summary>
         public long SupplyCost { get; }
 
-        /// <summary>What Sari got for cleaning. Never below zero.</summary>
+        /// <summary>What Sari and the other helpers got. Never below zero.</summary>
         public long WageCost { get; }
 
         /// <summary>What the technician got. Never below zero.</summary>
@@ -92,6 +92,8 @@ namespace HotelJuragan.Core
                         SupplyCost -= item.amount;
                         break;
                     case TransactionKind.Wage:
+                    case TransactionKind.ReceptionistWage:
+                    case TransactionKind.TechnicianWage:
                         WageCost -= item.amount;
                         break;
                     case TransactionKind.Tax:

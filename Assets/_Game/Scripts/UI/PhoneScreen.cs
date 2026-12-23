@@ -72,7 +72,7 @@ namespace HotelJuragan.UI
         private PhonePage pageBeforeReceipt;
         private int firstRow;
         private int chosenOrder = -1;
-        private Worker shownWorker;
+        private Worker? shownWorker; // Null while the list of people is shown.
         private Room pricedRoom; // Null while the list of rooms is shown.
         private StockItem? orderedItem; // Null while the list of items is shown.
         private Stay reviewedStay;
@@ -191,7 +191,7 @@ namespace HotelJuragan.UI
         /// <summary>Opens one of the apps on the first screen.</summary>
         public void OpenApp(PhonePage app)
         {
-            shownWorker = Worker.Owner;
+            shownWorker = game.HasTeam ? (Worker?)null : Worker.Owner;
             chosenOrder = -1;
             pricedRoom = null;
             orderedItem = null;
@@ -237,6 +237,11 @@ namespace HotelJuragan.UI
                 orderedItem = null;
                 chosenOrder = -1;
                 ShowRows(PhonePage.Stock, 0);
+            }
+            else if (page == PhonePage.Skills && shownWorker.HasValue && game.HasTeam)
+            {
+                shownWorker = null;
+                ShowRows(PhonePage.Skills, 0);
             }
             else ShowHome();
         }
@@ -298,7 +303,7 @@ namespace HotelJuragan.UI
             clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty, game.Laundry.InMachine)
                 : page == PhonePage.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
                 : page == PhonePage.Message && game.HasBookingToAnswer ? texts.Get("booking.risk")
-                : page == PhonePage.Skills ? texts.Get("worker." + ((int)shownWorker + 1))
+                : page == PhonePage.Skills && shownWorker.HasValue ? texts.Get("worker." + ((int)shownWorker.Value + 1))
                 : texts.DayAndTime(game.Clock.Minute);
             shownSeconds = -1;
             receiptWords.text = rows.Count == 0 ? texts.Get("phone.empty") : "";
@@ -411,37 +416,81 @@ namespace HotelJuragan.UI
             return list;
         }
 
+        /// <summary>Everyone who works here. Before there is anyone to hire, the app only shows what the owner can do.</summary>
+        private void AddTeam()
+        {
+            foreach (Worker worker in Enum.GetValues(typeof(Worker)))
+            {
+                string line = worker == Worker.Owner ? "team.owner" : !game.Cleaner.IsHired ? "team.sari_free" : "team.sari";
+                rows.Add(new Row
+                {
+                    Words = texts.Get("worker." + ((int)worker + 1)) + "\n" + texts.Get(line, Rupiah.Format(game.CleanerWage)),
+                    Value = texts.Get("team.skills"),
+                    Tapped = () =>
+                    {
+                        shownWorker = worker;
+                        ShowRows(PhonePage.Skills, 0);
+                    }
+                });
+            }
+            foreach (HelperRole role in Enum.GetValues(typeof(HelperRole)))
+            {
+                if (game.HasHelper(role)) rows.Add(HelperRow(role));
+            }
+        }
+
+        /// <summary>The first tap asks, and the second one hires or ends the work.</summary>
+        private Row HelperRow(HelperRole role)
+        {
+            int position = (int)role;
+            string number = (position + 1).ToString();
+            bool isHired = game.IsHired(role);
+            bool canTap = isHired || game.CanHire(role);
+            bool chosen = chosenOrder == position;
+            string value = !canTap ? texts.Get("team.rooms_needed", game.RoomsNeededFor(role))
+                : texts.Get(chosen ? "team.sure" : isHired ? "team.end" : "team.hire");
+            return new Row
+            {
+                Words = texts.Get("helper.name." + number) + "\n" + (isHired && game.IsPaidToday(role)
+                    ? texts.Get("helper.today." + number, game.DoneToday(role))
+                    : texts.Get("helper.offer." + number, Rupiah.Format(game.WageOf(role)))),
+                Value = value,
+                Tapped = !canTap ? (Action)null : () =>
+                {
+                    if (chosen && isHired) game.Dismiss(role);
+                    else if (chosen) game.Hire(role);
+                    chosenOrder = chosen ? -1 : position;
+                    ShowRows(PhonePage.Skills, 0);
+                }
+            };
+        }
+
         private void AddSkills()
         {
+            if (!shownWorker.HasValue)
+            {
+                AddTeam();
+                return;
+            }
+            Worker worker = shownWorker.Value;
             foreach (Skill skill in Enum.GetValues(typeof(Skill)))
             {
                 string name = texts.Get("skill." + ((int)skill + 1));
-                int level = game.SkillLevel(shownWorker, skill);
+                int level = game.SkillLevel(worker, skill);
                 // Sari only cleans.
-                JobKind? job = shownWorker == Worker.Owner || skill == Skill.Cleaning ? HotelGame.UsualJob(skill) : null;
+                JobKind? job = worker == Worker.Owner || skill == Skill.Cleaning ? HotelGame.UsualJob(skill) : null;
                 rows.Add(new Row
                 {
-                    Words = texts.Get("skill.row", name, level) + "\n" + (job.HasValue ? SkillInShort(skill, job.Value, level) : texts.Get("skill.not_used")),
+                    Words = texts.Get("skill.row", name, level) + "\n" + (job.HasValue ? SkillInShort(worker, skill, job.Value, level) : texts.Get("skill.not_used")),
                     Value = job.HasValue ? texts.Get("skill.seconds", game.SecondsAtLevel(job.Value, level)) : ""
                 });
             }
-            if (game.Level < LevelGoal.CleanerLevel) return;
-            Worker other = shownWorker == Worker.Owner ? Worker.Sari : Worker.Owner;
-            rows.Add(new Row
-            {
-                Words = texts.Get("skill.see", texts.Get("worker." + ((int)other + 1))),
-                Tapped = () =>
-                {
-                    shownWorker = other;
-                    ShowRows(PhonePage.Skills, 0);
-                }
-            });
         }
 
-        private string SkillInShort(Skill skill, JobKind job, int level)
+        private string SkillInShort(Worker worker, Skill skill, JobKind job, int level)
         {
             if (level >= game.LastSkillLevel) return texts.Get("skill.highest");
-            return texts.Get("skill.progress", game.XpOf(shownWorker, skill), game.XpForLevel(level + 1),
+            return texts.Get("skill.progress", game.XpOf(worker, skill), game.XpForLevel(level + 1),
                 game.SecondsAtLevel(job, level + 1));
         }
 
@@ -725,6 +774,8 @@ namespace HotelJuragan.UI
                 case TransactionKind.Ac: return "history.ac";
                 case TransactionKind.Technician: return "history.technician";
                 case TransactionKind.Wage: return "history.wage";
+                case TransactionKind.ReceptionistWage: return "history.wage_receptionist";
+                case TransactionKind.TechnicianWage: return "history.wage_technician";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";
             }
@@ -795,7 +846,7 @@ namespace HotelJuragan.UI
             {
                 all.Add(new Row
                 {
-                    Words = texts.Get("price.room", room.Number, Rupiah.Format(game.UsualPrice(room))) + "\n" + FeelingAbout(room),
+                    Words = texts.Get("rooms.row", room.Number, StateOf(room)) + "\n" + FeelingAbout(room),
                     Value = Rupiah.Format(game.RoomPrice(room)),
                     Tapped = !game.CanSetPrices ? (Action)null : () =>
                     {
@@ -817,16 +868,51 @@ namespace HotelJuragan.UI
             rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
         }
 
+        /// <summary>What the player would see when walking past the door.</summary>
+        private string StateOf(Room room)
+        {
+            if (game.IsFanBroken(room)) return texts.Get(game.CanRepairFan(room) ? "rooms.broken" : "rooms.repairing", texts.Cooling(room));
+            switch (room.State)
+            {
+                case RoomState.Occupied:
+                    Stay stay = game.GuestIn(room)?.Stay;
+                    return stay == null ? texts.Get("rooms.taken") : texts.Get("rooms.until", texts.GuestName(stay.guestNumber), Until(stay.checkOutAt));
+                case RoomState.Reserved: return texts.Get("rooms.taken");
+                case RoomState.Dirty: return texts.Get(game.Cleaner.RoomNumber == room.Number ? "rooms.sari" : game.CanTidySheet(room) ? "rooms.sheet" : "rooms.dirty");
+                case RoomState.Building: return texts.Get("rooms.building");
+                default: return texts.Get(game.IsKeptForBooking(room) ? "rooms.booked" : "rooms.ready");
+            }
+        }
+
+        private string Until(long minute)
+        {
+            int days = GameClock.DayOf(minute) - game.Clock.Day;
+            return days <= 1 ? When(minute) : texts.Get("rooms.day", texts.DayName(GameClock.DayOf(minute)), GameClock.FormatTime(minute));
+        }
+
         private string FeelingAbout(Room room) => texts.Get(game.CanSetPrices ? "price.feeling." + ((int)game.FeelingAbout(room) + 1) : "price.locked");
 
         private void AddPriceButtons(Room room)
         {
-            rows.Add(new Row { Words = texts.Get("price.room", room.Number, Rupiah.Format(game.UsualPrice(room))) + "\n" + FeelingAbout(room), Value = Rupiah.Format(game.RoomPrice(room)) });
+            var all = new List<Row>();
+            all.Add(new Row { Words = texts.Get("price.room", room.Number, Rupiah.Format(game.UsualPrice(room))) + "\n" + FeelingAbout(room), Value = Rupiah.Format(game.RoomPrice(room)) });
             string step = Rupiah.Format(game.PriceStep);
-            rows.Add(PriceRow("price.up", "+" + step, game.CanChangePrice(room, 1), () => game.ChangePrice(room, 1)));
-            rows.Add(PriceRow("price.down", "-" + step, game.CanChangePrice(room, -1), () => game.ChangePrice(room, -1)));
-            rows.Add(PriceRow("price.reset", Rupiah.Format(game.UsualPrice(room)), room.PriceChange != 0, () => game.UseUsualPrice(room)));
-            rows.Add(new Row { Words = texts.Get("price.lengths", Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.Rest)), Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.TwoNights))) });
+            all.Add(PriceRow("price.up", "+" + step, game.CanChangePrice(room, 1), () => game.ChangePrice(room, 1)));
+            all.Add(PriceRow("price.down", "-" + step, game.CanChangePrice(room, -1), () => game.ChangePrice(room, -1)));
+            all.Add(PriceRow("price.reset", Rupiah.Format(game.UsualPrice(room)), room.PriceChange != 0, () => game.UseUsualPrice(room)));
+            // What the room needs now can be arranged from here, without walking to the door.
+            if (game.CanRepairFan(room))
+            {
+                all.Add(PriceRow("rooms.call", "-" + Rupiah.Format(game.TechnicianCost(room)), game.CanCallTechnician(room), () => game.CallTechnician(room)));
+            }
+            else if (room.State == RoomState.Dirty && game.Cleaner.IsHired && game.CanChooseCleanersOrder)
+            {
+                bool isFirst = game.Cleaner.FirstRoom == room.Number;
+                all.Add(PriceRow("rooms.sari_first", isFirst ? texts.Get("rooms.chosen") : "", !isFirst, () => game.PutRoomFirst(room.Number)));
+            }
+            all.Add(new Row { Words = texts.Get("price.lengths", Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.Rest)), Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.TwoNights))) });
+            rowCount = all.Count;
+            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
         }
 
         private Row PriceRow(string id, string value, bool canTap, Action change)

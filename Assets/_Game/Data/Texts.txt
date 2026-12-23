@@ -527,8 +527,8 @@ phone.app.2 = Ulasan
 phone.app.3 = Terlewat
 phone.app.4 = Saran
 phone.app.5 = Usaha
-phone.app.6 = Keahlian
-phone.app.7 = Harga
+phone.app.6 = Tim
+phone.app.7 = Kamar
 phone.app.8 = Belanja
 phone.app.9 = Bank
 phone.back = Kembali
@@ -549,7 +549,7 @@ phone.empty = Belum ada apa-apa di sini.
 
 # Business levels. The names and rewards are numbered by level.
 phone.level = Level usaha
-phone.skills = Keahlian
+phone.skills = Tim
 phone.working = Kamar {0} bersih dalam {1} dtk
 phone.washing = Mesin cuci terisi dalam {0} dtk
 phone.cooking = Sarapan matang dalam {0} dtk
@@ -567,7 +567,27 @@ skill.progress = {0}/{1} XP, nanti {2} dtk
 skill.highest = Maksimal
 skill.not_used = Belum dipakai
 skill.seconds = {0} dtk
-skill.see = Lihat keahlian {0}
+
+# Orang yang bekerja di penginapan, di HP
+team.owner = Pemilik
+team.sari = Bersih-bersih, {0} per hari
+team.sari_free = Belum kerja. Ajak bicara di halaman
+team.skills = Keahlian
+team.hire = Ajak kerja
+team.end = Berhenti
+team.sure = Yakin?
+team.rooms_needed = Butuh {0} kamar
+helper.name.1 = Dimas, resepsionis
+helper.name.2 = Pak Joko, teknisi
+helper.short.1 = Dimas
+helper.short.2 = Pak Joko
+helper.offer.1 = Melayani tamu 08.00–20.00, {0} per hari
+helper.offer.2 = Perbaikan gratis 08.00–20.00, {0} per hari
+helper.today.1 = Hari ini melayani {0} tamu
+helper.today.2 = Hari ini {0} perbaikan
+helper.home = {0} libur hari ini. Uang buat upahnya belum cukup.
+helper.served = Tamu sudah saya antar ke Kamar {0}.
+
 skill.gain = {0} +{1} XP
 skill.new_level.1 = {0}: {1} naik ke Level {2}! Kamar berikutnya cuma {3} dtk.
 skill.new_level.3 = {0}: {1} naik ke Level {2}! Sarapan berikutnya cuma {3} dtk.
@@ -720,6 +740,8 @@ history.tax = Pajak kamar
 history.ad_bonus = Bonus iklan
 history.bank_interest = Bunga bank
 history.wage = Upah Sari
+history.wage_receptionist = Upah Dimas, resepsionis
+history.wage_technician = Upah Pak Joko, teknisi
 history.test = Uang uji coba
 history.other = Lain-lain
 
@@ -792,7 +814,22 @@ review.advice.14 = Beli etalase sarapan, atau beri diskon
 review.advice.15 = Pasang kamar mandi dalam, atau beri diskon
 
 # Room prices on the phone. {1} is the usual price.
-price.title = Harga kamar
+price.title = Kamar dan harga
+rooms.row = Kamar {0} · {1}
+rooms.until = {0} sampai {1}
+rooms.day = {0} {1}
+rooms.taken = ada tamu
+rooms.ready = siap
+rooms.booked = sudah dipesan
+rooms.dirty = kotor
+rooms.sheet = tinggal pasang seprai
+rooms.sari = Sari sedang bersih-bersih
+rooms.building = sedang dibangun
+rooms.broken = {0} rusak
+rooms.repairing = {0} sedang diperbaiki
+rooms.call = Panggil teknisi
+rooms.sari_first = Minta Sari ke kamar ini dulu
+rooms.chosen = Sudah
 price.room = Kamar {0} · harga biasa {1}
 price.up = Naikkan
 price.down = Turunkan

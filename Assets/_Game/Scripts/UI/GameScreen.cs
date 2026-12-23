@@ -98,6 +98,8 @@ namespace HotelJuragan.UI
             game.Opened += ShowStreet;
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
+            game.HelperStayedHome += ShowHelperAtHome;
+            game.ReceptionistServed += ShowServed;
             game.SkillGained += ShowSkill;
             game.LaundryDone += ShowLaundry;
             game.CleanerWashed += ShowCleanerWashed;
@@ -133,6 +135,8 @@ namespace HotelJuragan.UI
                 game.Opened -= ShowStreet;
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
+                game.HelperStayedHome -= ShowHelperAtHome;
+                game.ReceptionistServed -= ShowServed;
                 game.SkillGained -= ShowSkill;
                 game.LaundryDone -= ShowLaundry;
                 game.CleanerWashed -= ShowCleanerWashed;
@@ -370,6 +374,13 @@ namespace HotelJuragan.UI
         private void ShowCleanerAtHome() => SariSays("sari.say_home");
 
         private void ShowCleanerWashed() => SariSays("sari.say_washed");
+
+        private void ShowHelperAtHome(HelperRole role) => ShowWords(director.Texts.Get("helper.home", NameOf(role)));
+
+        private void ShowServed(Guest guest) =>
+            ShowIfQuiet(NameOf(HelperRole.Receptionist) + ": \"" + director.Texts.Get("helper.served", guest.Room.Number) + "\"");
+
+        private string NameOf(HelperRole role) => director.Texts.Get("helper.short." + ((int)role + 1));
 
         private void ShowLaundry(int sheets) => ShowWords(director.Texts.Get("storage.washed", sheets));
 

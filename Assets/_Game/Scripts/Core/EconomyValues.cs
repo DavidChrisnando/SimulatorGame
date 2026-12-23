@@ -17,6 +17,8 @@ namespace HotelJuragan.Core
         public long[] UpstairsStages;
         /// <summary>What can be added to a room, such as a bathroom. Null means nothing.</summary>
         public IReadOnlyList<RoomExtraValues> RoomExtras;
+        /// <summary>Who the player can hire next to Sari. Null means nobody.</summary>
+        public IReadOnlyList<HelperValues> Helpers;
         public long MattressCost;
         public long RoomPrice;
         public long RoomPriceWithMattress;

@@ -204,6 +204,7 @@ namespace HotelJuragan.Core
             save.stars = Stars;
             save.hasWestLand = HasWestLand;
             SaveUpstairs(save);
+            SaveTeam(save);
             save.adSpeedUpDay = adSpeedUpDay;
             save.adSpeedUps = adSpeedUps;
             save.hasToilet = true;
@@ -255,6 +256,7 @@ namespace HotelJuragan.Core
             Stars = Math.Min(LastStar, save.stars);
             HasWestLand = save.hasWestLand;
             RestoreUpstairs(save);
+            RestoreTeam(save);
             adSpeedUpDay = save.adSpeedUpDay;
             adSpeedUps = save.adSpeedUps;
             Toilet.Restore(save);
@@ -392,6 +394,7 @@ namespace HotelJuragan.Core
             ReceiveSupplies();
             EmptyTheMachine();
             LetCleanerWork();
+            LetHelpersWork();
             if (stays.Count < GuestsBeforeDemand) PlanNextGuest();
             else ReceiveVisitors();
             CheckBooking();

@@ -162,6 +162,13 @@ MonoBehaviour:
   poorRatingDiscount: 20000
   poorRatingStayChance: 0.7
   cleanerWage: 15000
+  helpers:
+  - role: 0
+    wage: 25000
+    roomsNeeded: 4
+  - role: 1
+    wage: 10000
+    roomsNeeded: 3
   staysBeforeToilet: 6
   startingPaper: 2
   fewestDaysBetweenToiletProblems: 3

@@ -166,6 +166,14 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Paid each morning at 08.00. She works until 16.00.")]
         [Min(1)] public long cleanerWage = 15000;
 
+        [Header("Other helpers, hired with the phone")]
+        [Tooltip("The wage is paid each morning at 08.00. They work until 20.00. The technician then repairs without a fee for each visit.")]
+        public HelperValues[] helpers =
+        {
+            new HelperValues { role = HelperRole.Receptionist, wage = 25000, roomsNeeded = 4 },
+            new HelperValues { role = HelperRole.Technician, wage = 10000, roomsNeeded = 3 }
+        };
+
         [Header("Skills (Keahlian)")]
         [Tooltip("The experience at which level 1, 2, 3, 4 and 5 start.")]
         public int[] skillLevels = { 0, 30, 100, 250, 500 };
@@ -387,6 +395,7 @@ namespace HotelJuragan.Gameplay
                 TechnicianCost = technicianCost,
                 TechnicianMinutes = technicianMinutes,
                 RoomExtras = roomExtras,
+                Helpers = helpers,
                 AcCost = acCost,
                 AcPriceExtra = acPriceExtra,
                 AcTechnicianCost = acTechnicianCost,
