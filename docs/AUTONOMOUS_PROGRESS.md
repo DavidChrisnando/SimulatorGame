@@ -37,7 +37,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | phase 7 | Edit 330/330 | inside d023133 |
 | phase 8 | Edit 341/341 | inside d023133 |
 | d023133 (phases 7 and 8, scene 2ecf96f) | Edit 341/341 | Edit 341/341, Play 78/78 |
-| later corrections, signs and shadows | compiles | waiting, Edit 341 and Play 84 expected |
+| 691f7b7 (signs and shadows, scene bf290c4) | compiles | Edit 341/341, Play 83/84. The one failure was the test, which tapped the old row; corrected in 12f61b7 |
 | joined parts | compiles | waiting, Edit 341 and Play 88 expected |
 
 ## Outstanding
