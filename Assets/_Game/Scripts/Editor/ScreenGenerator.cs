@@ -59,7 +59,6 @@ namespace HotelJuragan.EditorTools
             b.Retire("Room count strip");
             b.Retire("Goal");
             GameObject speechStrip = NoteBox(b, "Speech strip", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 160f));
-            if (speechStrip != null) speechStrip.transform.SetAsFirstSibling();
             Text money = Information(b, "Money", Of(safe), TopLeft, new Vector2(28f, -18f), new Vector2(446f, 74f), 56);
             Text clock = Information(b, "Clock", Of(safe), TopLeft, new Vector2(30f, -90f), new Vector2(446f, 52f), WordSize);
             Button skip = MakeButton(b, "Skip button", Of(safe), TopLeft, new Vector2(20f, -160f), new Vector2(270f, ButtonHeight), Teal);
@@ -69,6 +68,11 @@ namespace HotelJuragan.EditorTools
             Text roomCount = Information(b, "Room count", Of(safe), TopRight, new Vector2(-155f, -20f), new Vector2(130f, 70f), 48);
             GameObject ratingIcon = Icon(b, "Rating icon", Of(safe), TopRight, new Vector2(-300f, -96f), 58f, Symbol.Review);
             Text rating = Information(b, "Rating", Of(safe), TopRight, new Vector2(-155f, -90f), new Vector2(130f, 70f), 48);
+            // New objects come last, on top of the phone and the other panels. These belong below them.
+            foreach (GameObject item in new[] { ratingIcon, countIcon, speechStrip })
+            {
+                if (item != null) item.transform.SetAsFirstSibling();
+            }
             Text speech = Label(b, "Guest speech", Of(safe), Bottom, new Vector2(-85f, 46f), new Vector2(840f, 148f), WordSize, TextAnchor.MiddleCenter, Ink);
             Button north = MakeButton(b, "North button", Of(safe), TopRight, new Vector2(-20f, -160f), new Vector2(120f, ButtonHeight), Teal);
             IconOn(b, north, Symbol.North);
@@ -131,6 +135,11 @@ namespace HotelJuragan.EditorTools
             InputField nameField = MakeInputField(b, "Name field", Of(naming), Centre, new Vector2(0f, 120f), new Vector2(900f, 130f));
             Button nameIdea = MakeButton(b, "Name suggest button", Of(naming), Centre, new Vector2(-300f, -50f), new Vector2(560f, 130f), Grey);
             Button nameStart = MakeButton(b, "Name start button", Of(naming), Centre, new Vector2(300f, -50f), new Vector2(560f, 130f), Green);
+
+            if (frameRateWords != null && safe != null && frameRateWords.transform.parent != safe.transform)
+            {
+                frameRateWords.transform.SetSiblingIndex(safe.transform.GetSiblingIndex()); // It was on top of everything at first.
+            }
 
             // Money that floats up is drawn below the phone and the other panels.
             if (popup != null && safe != null && popup.transform.GetSiblingIndex() > safe.transform.GetSiblingIndex())

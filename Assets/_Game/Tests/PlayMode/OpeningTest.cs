@@ -282,6 +282,28 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator ThePhoneCoversTheInformationAndTheGoalLeavesTheHotelsNameFree()
+        {
+            yield return Load();
+            Transform safe = GameObject.Find("Safe area").transform;
+            int phone = safe.Find("Phone").GetSiblingIndex();
+            foreach (string item in new[] { "Money", "Clock", "Room count", "Room count icon", "Rating", "Rating icon", "Goal strip", "Speech strip", "Pause button" })
+            {
+                Assert.Less(safe.Find(item).GetSiblingIndex(), phone, item + " would be drawn on top of the phone.");
+            }
+
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            MoveTo(new Vector3(0f, 0.1f, 0f));
+            yield return new WaitForSeconds(1.5f); // Until the camera stands still.
+            Transform name = GameObject.Find("Business sign face").transform;
+            float top = Camera.main.WorldToViewportPoint(name.position + Vector3.up * 0.2f).y;
+            const float threeLines = 1f - (18f + 158f) / 1080f; // Where a goal of three lines ends at 16:9.
+            Assert.Less(top, threeLines, "The goal covers the name of the hotel at the gate.");
+        }
+
+        [UnityTest]
         public IEnumerator HintsAndStreetLinesFit()
         {
             yield return Load();

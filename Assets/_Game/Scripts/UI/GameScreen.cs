@@ -16,6 +16,8 @@ namespace HotelJuragan.UI
         private const int DishCount = 6; // As many as there are in Texts.txt.
         private const float GoalMargin = 20f;
         private const float GoalSideMargin = 56f;
+        private const float NarrowestGoal = 360f;
+        private const float GoalStep = 20f;
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerInteractor interactor;
@@ -59,6 +61,7 @@ namespace HotelJuragan.UI
         private readonly SpeechLine waitingWords = new SpeechLine();
         private HotelGame game;
         private float speechStartedAt;
+        private float widestGoal;
         private long shownMinute = -1;
         private Vector3 startedAt;
         private RatingEffect knownEffect = RatingEffect.None;
@@ -117,6 +120,7 @@ namespace HotelJuragan.UI
             game.BookingAsked += ShowBooking;
             game.BookedGuestWaits += ShowBookedGuest;
             speechText.text = "";
+            widestGoal = goalText.rectTransform.sizeDelta.x;
             Refresh();
         }
 
@@ -164,9 +168,22 @@ namespace HotelJuragan.UI
         private void FitGoalStrip()
         {
             var strip = (RectTransform)goalText.transform.parent;
-            float width = Mathf.Min(goalText.preferredWidth, goalText.rectTransform.rect.width) + GoalSideMargin;
-            strip.sizeDelta = new Vector2(width, goalText.preferredHeight + GoalMargin);
+            RectTransform words = goalText.rectTransform;
+            float width = Mathf.Min(goalText.preferredWidth + 1f, widestGoal);
+            SetWidth(words, width);
+            float height = goalText.preferredHeight;
+            // Narrower until it would need one more line. So the lines are about as long, and no single word stands alone below.
+            while (width - GoalStep > NarrowestGoal)
+            {
+                SetWidth(words, width - GoalStep);
+                if (goalText.preferredHeight > height + 1f) break;
+                width -= GoalStep;
+            }
+            SetWidth(words, width);
+            strip.sizeDelta = new Vector2(width + GoalSideMargin, height + GoalMargin);
         }
+
+        private static void SetWidth(RectTransform item, float width) => item.sizeDelta = new Vector2(width, item.sizeDelta.y);
 
         private void ShowGoal()
         {
@@ -226,6 +243,8 @@ namespace HotelJuragan.UI
             if (game.HasBookedGuest && game.Clock.Day == game.Booking.day) return texts.Get("goal.booking", game.Booking.roomNumber, GameClock.FormatTime(game.BookedArrival));
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
+            string bothNow = texts.Get("goal.first_choice_now", Rupiah.Format(game.MattressCost), Rupiah.Format(game.BreakfastDisplayCost));
+            if (canBuyMattress && !game.IsStockLow && !game.HasBreakfastDisplay) return bothNow;
             if (canBuyMattress) return texts.Get(game.IsStockLow ? "goal.mattress_or_stock" : "goal.mattress");
             if (game.Stock.HasBoxesAtGate) return texts.Get("goal.boxes");
             if (game.ShouldWash) return texts.Get("goal.wash");
@@ -235,6 +254,7 @@ namespace HotelJuragan.UI
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
             {
                 string price = Rupiah.Format(game.MattressCost);
+                if (game.Wallet.Balance >= game.MattressCost) return game.HasBreakfastDisplay ? texts.Get("goal.mattress_later") : bothNow; // Only the room isn't free now.
                 return game.HasBreakfastDisplay
                     ? texts.Get("goal.save_mattress", price)
                     : texts.Get("goal.first_choice", price, Rupiah.Format(game.BreakfastDisplayCost));
@@ -610,7 +630,7 @@ namespace HotelJuragan.UI
             // They use the same part of the screen, so there is one message at a time.
             speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || (waitingWords.IsImportant && !showsHint));
             speechStrip.SetActive(speechText.enabled && speechText.text != "");
-            followCamera.PanelIsOpen = choicePanel.IsOpen;
+            followCamera.PanelIsOpen = choicePanel.IsOpen && game.IsOpen; // Before that the player chooses a sign, which has to stay in view.
             ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);
         }
 
