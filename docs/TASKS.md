@@ -21,7 +21,7 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
-| ART-01 | [Model Kamar 1 and compare the starter, dirty and upgraded room](PARTNER_TASKS.md#art-01-kamar-1-in-blender) | Open | Start in Blender with the T-11 palette from PR #2. Unity checks follow the prototype in main. |
+| ART-01 | [Jelly’s first playtest and Kamar 1 in Blender](art/kamar-01/README.md) | Open | Read [progress](art/kamar-01/notes.md) first. Compare starter, messy and upgraded views with the T-11 palette from PR #2. |
 | T-03 | Install Unity 6000.3.31f1, clone the repository and open HotelMain without errors (SETUP.md, steps 1 and 2) | Open | T-06 |
 | T-11 | Colour palette and mood board for the rundown penginapan | Open | |
 | T-12 | First dialogue for the receptionist and the first guest | Open | |
