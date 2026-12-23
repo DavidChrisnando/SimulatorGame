@@ -363,6 +363,7 @@ namespace HotelJuragan.EditorTools
 
             var apps = new Object[appCount];
             var names = new Object[appCount];
+            var marks = new Object[appCount];
             for (int i = 0; i < appCount; i++)
             {
                 string id = "Phone app " + (i + 1);
@@ -371,9 +372,12 @@ namespace HotelJuragan.EditorTools
                 if (app != null) app.GetComponent<AppIcon>().Show((PhonePage)i);
                 apps[i] = SceneBuilder.Need<Button>(app);
                 names[i] = Label(b, id + " name", Of(app), Bottom, new Vector2(0f, -50f), new Vector2(178f, 48f), WordSize, TextAnchor.MiddleCenter);
+                marks[i] = Rounded(b, id + " new", Of(app), TopLeft, new Vector2(-10f, 10f), new Vector2(36f, 36f), Red, 18f);
             }
             b.Connect(phone, "appButtons", apps);
             b.Connect(phone, "appNames", names);
+            b.Connect(phone, "newMarks", marks);
+            b.Connect(phone, "newMarkOnButton", Rounded(b, "Phone button new", Of(b.Find("Phone button")), TopLeft, new Vector2(-10f, 10f), new Vector2(36f, 36f), Red, 18f));
 
             GameObject badge = Rounded(b, "Phone stock badge", Of(b.Find("Phone app " + ((int)PhonePage.Stock + 1))), TopRight, new Vector2(16f, 16f), new Vector2(52f, 52f), Red, 26f);
             Stretch(b, "Phone stock badge text", Of(badge), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "!", WordSize, Color.white));

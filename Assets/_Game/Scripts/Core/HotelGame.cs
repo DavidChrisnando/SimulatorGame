@@ -182,6 +182,7 @@ namespace HotelJuragan.Core
             Street = save != null ? save.street : values.StreetsDiffer ? (Street)(1 + demandSeed % 3) : Street.Ordinary;
             if (save != null) Restore(save);
             knownLevel = Level = LevelNow;
+            StartApps(save);
         }
 
         // Saving
@@ -214,6 +215,7 @@ namespace HotelJuragan.Core
             save.hasWestLand = HasWestLand;
             SaveUpstairs(save);
             SaveTeam(save);
+            SaveApps(save);
             save.trouble = Trouble.ToSave();
             save.decor.AddRange(decorStyles);
             save.restaurantLevel = RestaurantLevel;
@@ -1721,6 +1723,7 @@ namespace HotelJuragan.Core
                 knownLevel = level;
                 if (level > 1) LevelReached?.Invoke(level);
             }
+            AddApps();
             return true;
         }
     }

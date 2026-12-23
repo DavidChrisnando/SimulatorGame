@@ -2147,6 +2147,11 @@ namespace HotelJuragan.Tests
         public IEnumerator EveryPictureOnThePhoneOpensItsApp()
         {
             yield return Load();
+            SaveData save = game.ToSave();
+            save.apps = Enum.GetValues(typeof(PhoneApp)).Cast<PhoneApp>().ToList();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().enabled = false;
+            SaveFile.Write(save);
+            yield return Reopen();
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             phone.Open();
             yield return null;
@@ -2171,6 +2176,40 @@ namespace HotelJuragan.Tests
             names.Confirm();
             Assert.AreEqual(before, game.HotelName, "Without typing, the name stays the same.");
             Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
+        public IEnumerator NewAppsAppearOnThePhoneOneAfterTheOther()
+        {
+            yield return Load();
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Phone app 1"));
+            Assert.IsNotNull(GameObject.Find("Phone app 5"));
+            foreach (int other in new[] { 2, 3, 4, 6, 7, 8, 9 }) Assert.IsNull(GameObject.Find("Phone app " + other));
+            var second = (RectTransform)GameObject.Find("Phone app 5").transform;
+            Vector2 place = second.anchoredPosition;
+            phone.Close();
+
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            game.AddTestStays(1);
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Phone button new"));
+            phone.Open();
+            yield return null;
+            Assert.AreEqual(place, second.anchoredPosition, "The apps that were there don't move.");
+            Assert.IsNotNull(GameObject.Find("Phone app 2 new"));
+            Assert.IsNotNull(GameObject.Find("Phone app 7 new"));
+            GameObject.Find("Phone app 2").GetComponent<Button>().onClick.Invoke();
+            phone.Back();
+            Assert.IsNull(GameObject.Find("Phone app 2 new"));
+            GameObject.Find("Phone app 7").GetComponent<Button>().onClick.Invoke();
+            phone.Close();
+            yield return null;
+            Assert.IsNull(GameObject.Find("Phone button new"));
         }
 
         [UnityTest]

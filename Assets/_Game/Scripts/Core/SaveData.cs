@@ -105,6 +105,8 @@ namespace HotelJuragan.Core
         public int cleanerRoomsLeft;
 
         public List<Helper> helpers = new List<Helper>(); // Nobody in saves from before phase 6.
+        public List<PhoneApp> apps = new List<PhoneApp>(); // Empty in older saves: every app is there.
+        public List<PhoneApp> unseenApps = new List<PhoneApp>();
 
         public int restaurantLevel; // 0 in older saves: no food stall yet.
         public List<int> decor = new List<int>(); // The style in each place. Empty in saves from before the decoration.

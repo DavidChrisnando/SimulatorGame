@@ -25,7 +25,6 @@ namespace HotelJuragan.UI
 
         private const int DaysInWeek = 7;
         private const float ReceiptOfferSeconds = 6f;
-        private static readonly Color LockedColour = new Color(0.45f, 0.45f, 0.45f);
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerController owner;
@@ -42,9 +41,13 @@ namespace HotelJuragan.UI
         [SerializeField] private Text homeClock;
         [Tooltip("The day, or what the owner is working on.")]
         [SerializeField] private Text homeLine;
-        [Tooltip("In the order of PhonePage.")]
+        [Tooltip("In the order of PhonePage, which is also the order of PhoneApp.")]
         [SerializeField] private Button[] appButtons;
         [SerializeField] private Text[] appNames;
+        [Tooltip("The red dots on apps that are new.")]
+        [SerializeField] private GameObject[] newMarks;
+        [Tooltip("The red dot on the HP button while there is a new app.")]
+        [SerializeField] private GameObject newMarkOnButton;
         [Tooltip("The red mark on the shop when something is nearly gone.")]
         [SerializeField] private GameObject stockBadge;
         [SerializeField] private Button homeCloseButton;
@@ -68,7 +71,7 @@ namespace HotelJuragan.UI
         private readonly List<Row> rows = new List<Row>();
         private int rowCount;
         private Text phoneButtonWords;
-        private AppIcon[] appIcons;
+        private Vector2[] appPlaces;
         private HotelGame game;
         private GameTexts texts;
         private InputAction phoneKey;
@@ -114,7 +117,7 @@ namespace HotelJuragan.UI
             texts = director.Texts;
             game.GuestPaid += OfferReceipt;
             phoneButtonWords = WordsOn(phoneButton);
-            appIcons = appButtons.Select(button => button.GetComponent<AppIcon>()).ToArray();
+            appPlaces = appButtons.Select(button => ((RectTransform)button.transform).anchoredPosition).ToArray();
 
             phoneButton.onClick.AddListener(PressPhoneButton);
             closeButton.onClick.AddListener(Close);
@@ -126,7 +129,11 @@ namespace HotelJuragan.UI
             for (int i = 0; i < appButtons.Length; i++)
             {
                 var app = (PhonePage)i;
-                appButtons[i].onClick.AddListener(() => OpenApp(app));
+                appButtons[i].onClick.AddListener(() =>
+                {
+                    game.SeeApp((PhoneApp)app);
+                    OpenApp(app);
+                });
                 appNames[i].text = texts.Get("phone.app." + (i + 1));
             }
             backButton.onClick.AddListener(Back);
@@ -160,6 +167,7 @@ namespace HotelJuragan.UI
             string news = offersReceipt ? "phone.see_receipt" : game.DoesTroubleNeedOwner ? "phone.see_trouble" : game.HasBookingToAnswer ? "phone.see_message" : "";
             phoneButtonWords.text = news == "" ? "" : texts.Get(news);
             phoneIcon.SetActive(news == "");
+            newMarkOnButton.SetActive(news == "" && game.HasNewApp);
 
             if (ads.IsOpen) return;
             if (IsOpen) FollowWork();
@@ -283,9 +291,26 @@ namespace HotelJuragan.UI
                     : game.Stock.NextDueAt > 0 ? "\n" + texts.Get("phone.delivery", When(game.Stock.NextDueAt)) : "");
             stockBadge.SetActive(game.IsStockLow);
             decorButton.gameObject.SetActive(game.HasDecor);
-            appIcons[(int)PhonePage.Stock].color = game.UsesStock ? Color.white : LockedColour;
-            appIcons[(int)PhonePage.Bank].color = game.HasBank ? Color.white : LockedColour;
+            ShowApps();
             shownSeconds = -1; // The next frame shows the work again, if there is any.
+        }
+
+        /// <summary>The apps that are there, without holes between them. A new one comes after the others, so nothing moves.</summary>
+        private void ShowApps()
+        {
+            for (int i = 0; i < appButtons.Length; i++)
+            {
+                int place = IndexOf(game.Apps, (PhoneApp)i);
+                appButtons[i].gameObject.SetActive(place >= 0);
+                if (place >= 0) ((RectTransform)appButtons[i].transform).anchoredPosition = appPlaces[place];
+                newMarks[i].SetActive(game.IsNewApp((PhoneApp)i));
+            }
+        }
+
+        private static int IndexOf(IReadOnlyList<PhoneApp> apps, PhoneApp app)
+        {
+            for (int i = 0; i < apps.Count; i++) if (apps[i] == app) return i;
+            return -1;
         }
 
         /// <summary>Upright for the first screen, and sideways for an app.</summary>

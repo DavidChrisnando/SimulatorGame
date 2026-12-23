@@ -115,6 +115,7 @@ namespace HotelJuragan.UI
             game.LeavesFell += ShowLeaves;
             game.SuppliesDelivered += ShowBoxes;
             game.YardTidied += ShowTidyYard;
+            game.AppAdded += ShowNewApp;
             game.CleanerSwept += ShowCleanerSwept;
             game.TowelBrought += ShowTowelBrought;
             game.QuickNightStarted += ShowQuickNight;
@@ -158,6 +159,7 @@ namespace HotelJuragan.UI
                 game.LeavesFell -= ShowLeaves;
                 game.SuppliesDelivered -= ShowBoxes;
                 game.YardTidied -= ShowTidyYard;
+                game.AppAdded -= ShowNewApp;
                 game.CleanerSwept -= ShowCleanerSwept;
                 game.TowelBrought -= ShowTowelBrought;
                 game.QuickNightStarted -= ShowQuickNight;
@@ -484,6 +486,9 @@ namespace HotelJuragan.UI
         private void ShowTax(long amount) => waitingWords.AddImportant(director.Texts.Get("tax.paid", Rupiah.Format(amount)));
 
         private void ShowCleanerAtHome() => SariSays("sari.say_home");
+
+        // The red dot on the HP button stays, so this may be skipped when there is something else to say.
+        private void ShowNewApp(PhoneApp app) => ShowIfQuiet(director.Texts.Get("phone.new_app", director.Texts.Get("phone.app." + ((int)app + 1))));
 
         private void ShowCleanerSwept() => ShowIfQuiet(director.Texts.Get("sari.name") + ": \"" + director.Texts.Get("sari.say_swept") + "\"");
 
