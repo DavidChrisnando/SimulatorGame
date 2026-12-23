@@ -31,6 +31,8 @@ namespace HotelJuragan.UI
         [SerializeField] private GameObject panel;
         [Tooltip("The HP button on the main screen. Just after a payment it offers the receipt.")]
         [SerializeField] private Button phoneButton;
+        [Tooltip("The picture on the button. It makes room for words when there is news.")]
+        [SerializeField] private GameObject phoneIcon;
         [SerializeField] private HotelNameScreen nameScreen;
         [SerializeField] private AdScreen ads;
 
@@ -154,7 +156,9 @@ namespace HotelJuragan.UI
         {
             bool offersReceipt = Time.time < offerReceiptUntil;
             phoneButton.gameObject.SetActive(owner.ControlsEnabled && game.IsOpen);
-            phoneButtonWords.text = texts.Get(offersReceipt ? "phone.see_receipt" : game.DoesTroubleNeedOwner ? "phone.see_trouble" : game.HasBookingToAnswer ? "phone.see_message" : "phone.button");
+            string news = offersReceipt ? "phone.see_receipt" : game.DoesTroubleNeedOwner ? "phone.see_trouble" : game.HasBookingToAnswer ? "phone.see_message" : "";
+            phoneButtonWords.text = news == "" ? "" : texts.Get(news);
+            phoneIcon.SetActive(news == "");
 
             if (ads.IsOpen) return;
             if (IsOpen) FollowWork();
@@ -930,7 +934,7 @@ namespace HotelJuragan.UI
             return new Row
             {
                 Words = texts.Get("review.from", texts.GuestName(stay.guestNumber), stay.roomNumber) + "\n" + ReviewWords(stay),
-                Value = Stars(stay.stars),
+                Value = Score(stay),
                 Tapped = () =>
                 {
                     reviewedStay = stay;
@@ -940,21 +944,22 @@ namespace HotelJuragan.UI
             };
         }
 
-        private static string Stars(int count) => new string('★', count);
+        // A number, because stars are only for the class of the hotel.
+        private string Score(Stay stay) => texts.Get("review.score", stay.stars);
 
-        /// <summary>One review: everything this guest liked and minded, and what it did to the stars.</summary>
+        /// <summary>One review: everything this guest liked and minded, and what it did to the score.</summary>
         private void AddReview()
         {
             Stay stay = reviewedStay;
             var all = new List<Row>
             {
-                new Row { Words = texts.Get("review.from", texts.GuestName(stay.guestNumber), stay.roomNumber) + "\n" + texts.DayAndTime(stay.leftAt), Value = Stars(stay.stars) }
+                new Row { Words = texts.Get("review.from", texts.GuestName(stay.guestNumber), stay.roomNumber) + "\n" + texts.DayAndTime(stay.leftAt), Value = Score(stay) }
             };
             foreach (OpinionPoint point in GuestOpinion.PointsOf(stay))
             {
                 string words = point.IsPraise ? texts.Get("review.liked", texts.Get("review.praise." + (int)point.Praise))
                     : texts.Get("review.minded", texts.Get("review.complaint." + (int)point.Complaint)) + "\n" + texts.Get("review.advice." + (int)point.Complaint);
-                all.Add(new Row { Words = words, Value = point.Stars == 0 ? "" : (point.Stars > 0 ? "+" : "-") + Math.Abs(point.Stars) + " ★" });
+                all.Add(new Row { Words = words, Value = point.Stars == 0 ? "" : (point.Stars > 0 ? "+" : "-") + Math.Abs(point.Stars) });
             }
             all.Add(new Row { Words = texts.Get("review.receipt"), Tapped = () => ShowReceipt(stay) });
             rowCount = all.Count;

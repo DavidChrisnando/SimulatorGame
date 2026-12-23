@@ -23,6 +23,10 @@ namespace HotelJuragan.EditorTools
         private static readonly Color AdBack = new Color(0.16f, 0.1f, 0.25f);
         private static readonly Color Clear = new Color(1f, 1f, 1f, 0.18f);
         private static readonly Color Red = new Color(0.55f, 0.2f, 0.2f);
+        // Words that need a box stand on a light note with dark letters. Money, time and other information needs no box.
+        private static readonly Color Note = new Color(1f, 0.97f, 0.9f, 0.96f);
+        private static readonly Color Ink = new Color(0.16f, 0.2f, 0.24f);
+        private static readonly Color Teal = new Color(0.08f, 0.31f, 0.35f, 0.9f);
         private static readonly Color Green = new Color(0.2f, 0.6f, 0.3f);
 
         private static readonly Vector2 Centre = new Vector2(0.5f, 0.5f);
@@ -51,33 +55,35 @@ namespace HotelJuragan.EditorTools
             GameObject knob = Rect(b, "Joystick knob", Of(stick), Centre, Vector2.zero, new Vector2(120f, 120f), () => CreateImage(Light, false));
 
             GameObject safe = Stretch(b, "Safe area", screen, CreateEmpty);
-            BackStrip(b, "Money strip", Of(safe), TopLeft, new Vector2(20f, -20f), new Vector2(460f, 146f));
-            GameObject countStrip = BackStrip(b, "Room count strip", Of(safe), TopRight, new Vector2(-150f, -20f), new Vector2(330f, 146f));
-            GameObject speechStrip = BackStrip(b, "Speech strip", Of(safe), Bottom, new Vector2(0f, 270f), new Vector2(1060f, 104f));
-            Text money = Label(b, "Money", Of(safe), TopLeft, new Vector2(32f, -30f), new Vector2(446f, 80f), 52, TextAnchor.MiddleLeft);
-            Text clock = Label(b, "Clock", Of(safe), TopLeft, new Vector2(32f, -108f), new Vector2(446f, 52f), WordSize, TextAnchor.MiddleLeft);
-            Button skip = MakeButton(b, "Skip button", Of(safe), TopLeft, new Vector2(20f, -176f), new Vector2(270f, ButtonHeight), Dark);
+            b.Retire("Money strip");
+            b.Retire("Room count strip");
             b.Retire("Goal");
-            GameObject goalStrip = Rect(b, "Goal strip", Of(safe), TopLeft, new Vector2(20f, -306f), new Vector2(460f, 154f), () => CreateImage(Dark, false));
-            // On the left, because the hotel's name on the banner is often at the top in the middle.
-            Text goal = Label(b, "Goal words", Of(goalStrip), TopLeft, new Vector2(12f, -8f), new Vector2(436f, 140f), WordSize, TextAnchor.UpperLeft);
-            if (goal != null) goal.alignment = TextAnchor.UpperLeft; // It was in the middle in older scenes.
-            Text roomCount = Label(b, "Room count", Of(safe), TopRight, new Vector2(-165f, -30f), new Vector2(300f, 80f), 44, TextAnchor.MiddleRight);
-            Text rating = Label(b, "Rating", Of(safe), TopRight, new Vector2(-165f, -108f), new Vector2(300f, 52f), WordSize, TextAnchor.MiddleRight);
-            Text speech = Label(b, "Guest speech", Of(safe), Bottom, new Vector2(0f, 272f), new Vector2(1040f, 100f), WordSize, TextAnchor.MiddleCenter);
-            Button north = MakeButton(b, "North button", Of(safe), TopRight, new Vector2(-20f, -150f), new Vector2(120f, ButtonHeight), Dark);
+            GameObject speechStrip = NoteBox(b, "Speech strip", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 160f));
+            if (speechStrip != null) speechStrip.transform.SetAsFirstSibling();
+            Text money = Information(b, "Money", Of(safe), TopLeft, new Vector2(28f, -18f), new Vector2(446f, 74f), 56);
+            Text clock = Information(b, "Clock", Of(safe), TopLeft, new Vector2(30f, -90f), new Vector2(446f, 52f), WordSize);
+            Button skip = MakeButton(b, "Skip button", Of(safe), TopLeft, new Vector2(20f, -160f), new Vector2(270f, ButtonHeight), Teal);
+            GameObject goalStrip = NoteBox(b, "Goal strip", Of(safe), Top, new Vector2(0f, -18f), new Vector2(820f, 154f));
+            Text goal = Label(b, "Goal words", Of(goalStrip), Top, new Vector2(0f, -10f), new Vector2(780f, 140f), WordSize, TextAnchor.UpperCenter, Ink);
+            GameObject countIcon = Icon(b, "Room count icon", Of(safe), TopRight, new Vector2(-300f, -26f), 58f, Symbol.Occupied);
+            Text roomCount = Information(b, "Room count", Of(safe), TopRight, new Vector2(-155f, -20f), new Vector2(130f, 70f), 48);
+            GameObject ratingIcon = Icon(b, "Rating icon", Of(safe), TopRight, new Vector2(-300f, -96f), 58f, Symbol.Review);
+            Text rating = Information(b, "Rating", Of(safe), TopRight, new Vector2(-155f, -90f), new Vector2(130f, 70f), 48);
+            Text speech = Label(b, "Guest speech", Of(safe), Bottom, new Vector2(-85f, 46f), new Vector2(840f, 148f), WordSize, TextAnchor.MiddleCenter, Ink);
+            Button north = MakeButton(b, "North button", Of(safe), TopRight, new Vector2(-20f, -160f), new Vector2(120f, ButtonHeight), Teal);
+            IconOn(b, north, Symbol.North);
             Button action = MakeButton(b, "Action button", Of(safe), BottomRight, new Vector2(-60f, 90f), new Vector2(360f, 150f), Green);
             GameObject ring = Rect(b, "Hold ring", Of(action != null ? action.gameObject : null), Top, new Vector2(0f, 130f), new Vector2(110f, 110f), CreateRing);
             GameObject popup = Rect(b, "Money popup", screen, Centre, Vector2.zero, new Vector2(700f, 130f), () => CreateShadowedText(TextAnchor.MiddleCenter),
                 item => StyleText(item, "", 50, new Color(0.6f, 1f, 0.5f)));
 
-            GameObject info = Rect(b, "Info panel", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 200f), () => CreateImage(Dark, false));
-            Text infoTitle = Label(b, "Info title", Of(info), Top, new Vector2(0f, -15f), new Vector2(860f, 55f), 40, TextAnchor.MiddleCenter);
-            Text infoBody = Label(b, "Info body", Of(info), Top, new Vector2(0f, -75f), new Vector2(860f, 115f), WordSize, TextAnchor.UpperCenter);
+            GameObject info = NoteBox(b, "Info panel", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 200f));
+            Text infoTitle = Label(b, "Info title", Of(info), Top, new Vector2(0f, -15f), new Vector2(860f, 55f), 44, TextAnchor.MiddleCenter, Ink);
+            Text infoBody = Label(b, "Info body", Of(info), Top, new Vector2(0f, -75f), new Vector2(860f, 115f), WordSize, TextAnchor.UpperCenter, Ink);
 
-            GameObject choices = Rect(b, "Choice panel", Of(safe), Bottom, new Vector2(0f, 20f), new Vector2(1600f, 390f), () => CreateImage(DarkPanel));
-            Text choiceTitle = Label(b, "Choice title", Of(choices), Top, new Vector2(0f, -12f), new Vector2(1560f, 54f), 44, TextAnchor.MiddleCenter);
-            Text choiceBody = Label(b, "Choice body", Of(choices), Top, new Vector2(0f, -68f), new Vector2(1560f, 150f), WordSize, TextAnchor.MiddleCenter);
+            GameObject choices = NoteBox(b, "Choice panel", Of(safe), Bottom, new Vector2(0f, 20f), new Vector2(1600f, 390f), true);
+            Text choiceTitle = Label(b, "Choice title", Of(choices), Top, new Vector2(0f, -12f), new Vector2(1560f, 54f), 44, TextAnchor.MiddleCenter, Ink);
+            Text choiceBody = Label(b, "Choice body", Of(choices), Top, new Vector2(0f, -68f), new Vector2(1560f, 150f), WordSize, TextAnchor.MiddleCenter, Ink);
             Button choice1 = MakeButton(b, "Choice 1", Of(choices), Bottom, new Vector2(-530f, 20f), new Vector2(500f, 130f), Green);
             Button choice2 = MakeButton(b, "Choice 2", Of(choices), Bottom, new Vector2(0f, 20f), new Vector2(500f, 130f), Green);
             Button choice3 = MakeButton(b, "Choice 3", Of(choices), Bottom, new Vector2(530f, 20f), new Vector2(500f, 130f), Green);
@@ -86,7 +92,8 @@ namespace HotelJuragan.EditorTools
             Button[] moreChoices = Enumerable.Range(5, ChoicePanel.MostChoices - 4)
                 .Select(i => MakeButton(b, "Choice " + i, Of(choices), Bottom, new Vector2(-594f + (i - 5) * 396f, 20f), new Vector2(385f, 130f), Green)).ToArray();
 
-            Button pause = MakeButton(b, "Pause button", Of(safe), TopRight, new Vector2(-20f, -20f), new Vector2(120f, ButtonHeight), Dark);
+            Button pause = MakeButton(b, "Pause button", Of(safe), TopRight, new Vector2(-20f, -20f), new Vector2(120f, ButtonHeight), Teal);
+            IconOn(b, pause, Symbol.Pause);
 
             var ads = SceneBuilder.Need<AdScreen>(canvas);
             BuildPhone(b, SceneBuilder.Need<PhoneScreen>(canvas), Of(safe), director, owner);
@@ -113,6 +120,8 @@ namespace HotelJuragan.EditorTools
             Button upper = MakeButton(b, "Title upper button", Of(title), Centre, new Vector2(0f, -40f), new Vector2(560f, 130f), Green);
             Button lower = MakeButton(b, "Title lower button", Of(title), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Grey);
 
+            Button smooth = MakeButton(b, "Frame rate button", Of(title), TopRight, new Vector2(-40f, -40f), new Vector2(560f, ButtonHeight), Grey);
+            Text frameRateWords = Information(b, "Frame rate words", screen, Bottom, new Vector2(0f, 0f), new Vector2(560f, 40f), 28);
             Button erase = MakeButton(b, "Title erase button", Of(title), Centre, new Vector2(0f, -360f), new Vector2(560f, 130f), Red);
 
             GameObject naming = Stretch(b, "Name screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
@@ -162,9 +171,9 @@ namespace HotelJuragan.EditorTools
             b.Connect(edgeArrow, "goal", goalArrow);
             b.Connect(edgeArrow, "view", followCamera != null ? followCamera.GetComponent<Camera>() : null);
             b.Connect(edgeArrow, "arrow", Of(pointer));
-            b.Connect(edgeArrow, "keepClear", new[]
+            b.Connect(edgeArrow, "obstacles", new[]
             {
-                "Money strip", "Goal strip", "Room count strip", "Pause button", "North button", "Skip button", "Joystick", "Speech strip",
+                "Money", "Clock", "Goal strip", "Room count icon", "Room count", "Rating icon", "Rating", "Pause button", "North button", "Skip button", "Joystick", "Speech strip",
                 "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button"
             }.Select(b.Find).Where(item => item != null).Select(item => (Object)item.transform).ToArray());
 
@@ -178,6 +187,11 @@ namespace HotelJuragan.EditorTools
             b.Connect(titleScreen, "lowerButton", lower);
             b.Connect(titleScreen, "eraseButton", erase);
             b.Connect(titleScreen, "pauseButton", pause);
+
+            var frameRate = SceneBuilder.Need<FrameRate>(canvas);
+            b.Connect(frameRate, "director", director);
+            b.Connect(frameRate, "button", smooth);
+            b.Connect(frameRate, "measured", frameRateWords);
 
             var nameScreen = SceneBuilder.Need<HotelNameScreen>(canvas);
             b.Connect(nameScreen, "director", director);
@@ -224,7 +238,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "clockText", clock);
             b.Connect(gameScreen, "skipButton", skip);
             b.Connect(gameScreen, "speechStrip", speechStrip);
-            b.Connect(gameScreen, "roomCountStrip", countStrip);
+            b.Connect(gameScreen, "roomCountIcon", countIcon);
+            b.Connect(gameScreen, "ratingIcon", ratingIcon);
             b.Connect(gameScreen, "holdRing", ring != null ? ring.GetComponent<Image>() : null);
             b.Connect(gameScreen, "actionButton", action);
             b.Connect(gameScreen, "actionText", action != null ? action.GetComponentInChildren<Text>(true) : null);
@@ -262,7 +277,8 @@ namespace HotelJuragan.EditorTools
         private static void BuildPhone(SceneBuilder b, PhoneScreen phone, Transform safe, HotelDirector director, OwnerController owner)
         {
             const int rowCount = 5;
-            Button open = MakeButton(b, "Phone button", safe, BottomRight, new Vector2(-440f, 90f), new Vector2(150f, 150f), Dark);
+            Button open = MakeButton(b, "Phone button", safe, BottomRight, new Vector2(-440f, 90f), new Vector2(150f, 150f), Teal);
+            b.Connect(phone, "phoneIcon", IconOn(b, open, Symbol.Phone));
             BuildPhoneHome(b, phone, safe);
 
             // An open app: the same phone, turned sideways. The frame is drawn around the screen.
@@ -374,7 +390,7 @@ namespace HotelJuragan.EditorTools
         /// <summary>The "Seprai rapi" mini-game: a bed from above, a sheet with two loose corners, and the places they belong.</summary>
         private static void BuildTidySheet(SceneBuilder b, TidySheetScreen tidy, Transform safe, HotelDirector director, OwnerController owner)
         {
-            Button open = MakeButton(b, "Sheet button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(360f, ButtonHeight), Dark);
+            Button open = MakeButton(b, "Sheet button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(360f, ButtonHeight), Teal);
             GameObject panel = Rect(b, "Sheet game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
             Transform inside = Of(panel);
             Text title = Label(b, "Sheet title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
@@ -410,7 +426,7 @@ namespace HotelJuragan.EditorTools
         /// <summary>The breakfast orders: two trays with an order above each, and four things to put on them.</summary>
         private static void BuildBreakfastOrders(SceneBuilder b, BreakfastOrderScreen screen, Transform safe, HotelDirector director, OwnerController owner)
         {
-            Button open = MakeButton(b, "Order button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(360f, ButtonHeight), Dark);
+            Button open = MakeButton(b, "Order button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(360f, ButtonHeight), Teal);
             GameObject panel = Rect(b, "Order game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
             Transform inside = Of(panel);
             Text title = Label(b, "Order title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
@@ -444,7 +460,7 @@ namespace HotelJuragan.EditorTools
             Transform safe, HotelDirector director, OwnerController owner)
         {
             const float width = 1160f;
-            Button open = MakeButton(b, id + " button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(360f, ButtonHeight), Dark);
+            Button open = MakeButton(b, id + " button", safe, BottomRight, new Vector2(-60f, 385f), new Vector2(360f, ButtonHeight), Teal);
             GameObject panel = Rect(b, id + " game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
             Transform inside = Of(panel);
             Text title = Label(b, id + " title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
@@ -518,21 +534,28 @@ namespace HotelJuragan.EditorTools
             return SceneBuilder.Need<Button>(made);
         }
 
-        /// <summary>The coloured sign above a door. The marker chooses its colour and words.</summary>
-        public static T DoorSign<T>(SceneBuilder b, HotelDirector director, Transform building, string id, Vector3 position, float height = 0.75f, float width = 1.3f) where T : DoorMarker
+        /// <summary>The small sign above a door: an icon and a room number. The marker chooses its colours.</summary>
+        public static T DoorSign<T>(SceneBuilder b, HotelDirector director, Transform building, string id, Vector3 position, float width = 0.95f) where T : DoorMarker
         {
+            const float height = 0.5f;
+            const float picture = 36f;
             // The holder keeps the position, because Unity controls the values of a canvas itself.
             Transform holder = b.Group(id, building, position);
-            GameObject canvas = b.Ensure(id + " canvas", holder, () => CreateWorldCanvas(new Vector2(width, height)),
-                item => ((RectTransform)item.transform).sizeDelta = new Vector2(width, height) * 100f);
-            GameObject back = Stretch(b, id + " colour", Of(canvas), () => CreateImage(Color.white, false));
-            GameObject words = Stretch(b, id + " words", Of(back), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "", 60, Color.white));
+            var size = new Vector2(width, height);
+            GameObject canvas = b.Ensure(id + " canvas", holder, () => CreateWorldCanvas(size), item => ((RectTransform)item.transform).sizeDelta = size * 100f);
+            b.Retire(id + " colour"); // The large signs of older versions.
+            GameObject back = Rounded(b, id + " back", Of(canvas), Centre, Vector2.zero, size * 100f, Color.white, 25f);
+            GameObject icon = Icon(b, id + " icon", Of(canvas), new Vector2(0f, 0.5f), new Vector2(10f, 0f), picture, Symbol.Free, false);
+            var room = new Vector2(width * 100f - picture - 20f, height * 100f);
+            GameObject label = Rect(b, id + " label", Of(canvas), new Vector2(1f, 0.5f), new Vector2(-6f, 0f), room,
+                () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "", 38, Ink));
 
             var marker = SceneBuilder.Need<T>(holder != null ? holder.gameObject : null);
             b.Connect(marker, "director", director);
             b.Connect(marker, "canvas", canvas);
-            b.Connect(marker, "background", back != null ? back.GetComponent<Image>() : null);
-            b.Connect(marker, "words", words != null ? words.GetComponent<Text>() : null);
+            b.Connect(marker, "back", back != null ? back.GetComponent<RoundedShape>() : null);
+            b.Connect(marker, "icon", icon != null ? icon.GetComponent<GameIcon>() : null);
+            b.Connect(marker, "label", label != null ? label.GetComponent<Text>() : null);
             return marker;
         }
 
@@ -547,12 +570,58 @@ namespace HotelJuragan.EditorTools
             return holder;
         }
 
-        /// <summary>A dark strip behind words. It comes first in the list, so it is drawn below everything else on the screen.</summary>
-        private static GameObject BackStrip(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
+        /// <summary>A light box with round corners behind words.</summary>
+        private static GameObject NoteBox(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, bool touchable = false)
         {
-            GameObject strip = Rect(b, id, parent, anchor, position, size, () => CreateImage(DarkPanel, false));
-            if (strip != null) strip.transform.SetAsFirstSibling();
-            return strip;
+            return Rect(b, id, parent, anchor, position, size, () => CreateImage(Note, touchable), item => Recolour(item, Note));
+        }
+
+        /// <summary>Round corners, and a new colour for a box that still has one of the dark colours of older versions.</summary>
+        private static void Recolour(GameObject item, Color colour)
+        {
+            var image = item.GetComponent<Image>();
+            if (image.color == Dark || image.color == DarkPanel) image.color = colour;
+            if (image.sprite != null) return;
+            image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 0.35f; // The corners of this small picture are three times as large then.
+        }
+
+        /// <summary>Letters without a box. A dark edge keeps them readable in front of the sky and of a white wall.</summary>
+        private static Text Information(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
+        {
+            Text made = Label(b, id, parent, anchor, position, size, fontSize, TextAnchor.MiddleLeft);
+            if (made == null) return null;
+            made.alignment = TextAnchor.MiddleLeft; // Some were on the other side in older scenes.
+            AddEdge(made.gameObject);
+            return made;
+        }
+
+        private static void AddEdge(GameObject item)
+        {
+            if (item.GetComponent<Outline>() != null) return;
+            var edge = SceneBuilder.Need<Outline>(item);
+            edge.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            edge.effectDistance = new Vector2(2.5f, -2.5f);
+        }
+
+        private static GameObject Icon(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, float size, Symbol kind, bool hasEdge = true)
+        {
+            GameObject made = Rect(b, id, parent, anchor, position, new Vector2(size, size), () => CreateShape<GameIcon>(false));
+            if (made == null) return null;
+            var icon = made.GetComponent<GameIcon>();
+            icon.Show(kind);
+            b.Connect(icon, "replacements", NeighbourhoodGenerator.Data<IconSet>("IconSet"));
+            if (hasEdge) AddEdge(made);
+            return made;
+        }
+
+        /// <summary>A picture in the middle of a button instead of words.</summary>
+        private static GameObject IconOn(SceneBuilder b, Button button, Symbol kind)
+        {
+            if (button == null) return null;
+            float size = 0.6f * ((RectTransform)button.transform).sizeDelta.y;
+            return Icon(b, button.name + " icon", button.transform, Centre, Vector2.zero, size, kind, false);
         }
 
         private static GameObject CreateRing()
@@ -655,11 +724,15 @@ namespace HotelJuragan.EditorTools
 
         /// <summary>Text on the screen. The game fills in the words.</summary>
         private static Text Label(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position,
-            Vector2 size, int fontSize, TextAnchor alignment)
+            Vector2 size, int fontSize, TextAnchor alignment, Color? colour = null)
         {
-            GameObject made = Rect(b, id, parent, anchor, position, size, () => CreateShadowedText(alignment),
-                item => StyleText(item, "", fontSize, Color.white));
-            return made != null ? made.GetComponent<Text>() : null;
+            GameObject made = Rect(b, id, parent, anchor, position, size, () => CreateShadowedText(alignment), item => StyleText(item, "", fontSize, colour ?? Color.white));
+            if (made == null) return null;
+            var text = made.GetComponent<Text>();
+            if (!colour.HasValue) return text;
+            text.alignment = alignment;
+            made.GetComponent<Shadow>().enabled = false; // It is only for white letters.
+            return text;
         }
 
         /// <summary>A white box to type in. On a phone, tapping it opens the keyboard.</summary>
@@ -676,7 +749,7 @@ namespace HotelJuragan.EditorTools
         private static Button MakeButton(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position,
             Vector2 size, Color colour)
         {
-            GameObject made = Rect(b, id, parent, anchor, position, size, () => CreateImage(colour));
+            GameObject made = Rect(b, id, parent, anchor, position, size, () => CreateImage(colour), item => Recolour(item, colour));
             Stretch(b, id + " text", Of(made), () => CreateShadowedText(TextAnchor.MiddleCenter),
                 item => StyleText(item, "", WordSize, Color.white));
             return SceneBuilder.Need<Button>(made);

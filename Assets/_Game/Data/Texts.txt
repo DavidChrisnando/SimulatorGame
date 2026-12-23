@@ -62,7 +62,7 @@ room.building = Sedang Dibangun
 room.taken = Terisi
 room.taken_by = Terisi: {0}
 room.asleep = {0} lagi tidur
-# Where the guest is: the toilet, outside, the warung, in town. marker.away has the same order.
+# Where the guest is: the toilet, outside, the warung, in town.
 room.away.1 = {0} ke toilet, sebentar lagi balik
 room.away.2 = {0} cari angin, nanti balik lagi
 room.away.3 = {0} ngopi di warung, nanti balik lagi
@@ -83,9 +83,6 @@ day.7 = Minggu
 
 # Makes the time run fast until something happens
 button.skip = Lewati >>
-
-# Small button that turns the camera back
-button.north = Utara
 
 # The sign the player chooses when the hotel opens
 sign.choose = Pilih papan nama
@@ -170,7 +167,6 @@ goal.decorate = Percantik hotelmu: {0}. Buka Hias di HP
 goal.or = Atau {0}, {1}
 goal.or_restaurant = Atau beli {0} di belakang teras
 goal.or_decor = Atau pasang {0} lewat Hias
-goal.keep_going = Layani tamu dan jaga kamar tetap bersih
 
 action.serve = Layani
 action.clean = Bersihkan
@@ -199,7 +195,7 @@ action.down = Turun
 action.again = Ketuk lagi
 
 # Top right corner: rooms in use, then rooms built
-room.count = Kamar {0}/{1}
+room.count = {0}/{1}
 
 # Rooms, once they are built
 room.offer = Tersedia, {0} per malam\nKasur empuk: {1}
@@ -301,28 +297,6 @@ wire.colour.3 = Biru
 game.normal = Kerjakan Biasa
 game.later = Nanti Saja
 game.quick = Selesaikan Cepat
-
-# Small markers above the doors. Keep these very short.
-marker.room = {0}: {1}
-marker.building = ...
-marker.ready = OK
-# The guest is still on the way in, or awake in the room. Then asleep, and outside.
-marker.taken = Terisi
-marker.booked = Dipesan
-marker.asleep = Zz
-marker.away.1 = Toilet
-marker.away.2 = Di luar
-marker.away.3 = Warung
-marker.away.4 = Ke kota
-marker.dirty = !
-marker.sheet = Seprai
-marker.towel = Handuk
-marker.paper = Tisu
-marker.toilet_dirty = Kotor
-marker.cleaning = Sari
-marker.seconds = {0} dtk
-marker.fan = Kipas
-marker.ac = AC
 
 # Guests get one of these names. Add as many as you like: guest.name.13 and so on.
 guest.name.1 = Bu Ratih
@@ -561,7 +535,6 @@ breakfast.sold = Sarapan laku {0} porsi. Untung {1}
 money.tip = +{0} · Tip
 
 # Rating at the top right
-rating = ★ {0}
 rating.new = Baru
 
 # What the rating does. {0} is the rating.
@@ -575,7 +548,6 @@ rating.effect.3 = Rating bagus: tamu lebih banyak
 rating.effect.4 = Rating istimewa: tamu paling banyak
 
 # The owner's phone (HP)
-phone.button = HP
 phone.see_receipt = Lihat\nstruk
 phone.see_trouble = Cek\nHP!
 phone.see_message = Pesan\nbaru
@@ -913,6 +885,7 @@ receipt.due = Sisa tagihan
 receipt.paid = LUNAS
 
 # Reviews: something good, and something bad if there was anything. Keep the numbers in order, and the words short: each line must fit in the phone.
+review.score = {0} dari 5
 review.from = {0}, Kamar {1}
 review.good = {0}!
 review.mixed = {0}, tapi {1}.
@@ -1011,10 +984,10 @@ recap.income = Pemasukan\nKamar\nMakan, minum\nTip
 recap.interest = Bunga bank
 recap.costs = Pengeluaran\nBahan makanan\nBelanja stok\nUpah staf\nTeknisi
 recap.guests = Tamu menginap: {0}. Terlewat: {1}
-recap.stars = . Ulasan hari ini: ★ {0}
+recap.stars = . Nilai ulasan hari ini: {0}
 recap.booking_soon = Besok ada pesanan! {0} datang jam {1} ke Kamar {2}
 recap.booking_kept = Pesanan beres: {0}, {1}
-recap.booking_broken = {0} batal, kamarnya belum siap: ★ 1
+recap.booking_broken = {0} batal, kamarnya belum siap: nilai 1
 recap.purchases = Belanja buat usaha: {0}
 # {0} is the number of rooms Sari finished, {1} the rooms still waiting for sheets or soap.
 recap.sari = Sari menyelesaikan {0} kamar
@@ -1041,6 +1014,11 @@ title.new = Main Baru
 title.replace = Permainan yang tersimpan akan diganti. Yakin?
 title.yes = Ya, mulai baru
 title.no = Batal
+# How smoothly a phone moves. Tapping the button changes it.
+title.save_battery = Gerakan: hemat baterai
+title.smooth = Gerakan: lebih halus
+# Only in a test version on a phone: pictures per second, and the longest wait between two of them.
+test.frame_rate = {0} fps, paling lambat {1} ms
 
 # Naming the hotel. The ideas are filled in one by one, at most 24 letters each. Add more by numbering on.
 name.story = Tanah kosong milik keluargamu sudah lama tidak dipakai.\nDengan modal seadanya, kamu mau membangun penginapan kecil di sana.
@@ -1053,4 +1031,3 @@ name.idea.2 = Wisma Bahagia
 name.idea.3 = Omah Santai
 name.idea.4 = Griya Juragan
 name.idea.5 = Losmen Pak Bos
-button.pause = II

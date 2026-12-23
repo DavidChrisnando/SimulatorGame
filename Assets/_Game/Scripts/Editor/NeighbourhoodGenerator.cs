@@ -112,7 +112,8 @@ namespace HotelJuragan.EditorTools
             EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
             if (scenes.Length > 0 && scenes[0].path == ScenePath && scenes[0].enabled) return;
             var ordered = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(ScenePath, true) };
-            ordered.AddRange(scenes.Where(item => item.path != ScenePath));
+            // The others stay in the list but are switched off, so test scenes don't end up on a phone.
+            ordered.AddRange(scenes.Where(item => item.path != ScenePath).Select(item => new EditorBuildSettingsScene(item.path, false)));
             EditorBuildSettings.scenes = ordered.ToArray();
             Debug.Log("Neighbourhood is now the first scene in the build.");
         }
@@ -641,7 +642,7 @@ namespace HotelJuragan.EditorTools
             Transform face = b.Group("Toilet sign face", building, new Vector3(0f, 1.84f, -0.78f));
             ScreenGenerator.SignText(b, "Toilet sign text", face, new Vector2(1.3f, 0.35f), Words("sign.toilet"), 0.28f, DarkInk);
             // Lower than a room's marker, so there is space between it and the word on the wall.
-            ScreenGenerator.DoorSign<ToiletMarker>(b, director, place, "Toilet marker", new Vector3(0f, 2.9f, -0.8f), 0.55f);
+            ScreenGenerator.DoorSign<ToiletMarker>(b, director, place, "Toilet marker", new Vector3(0f, 2.9f, -0.8f), 1.2f);
 
             var spot = SceneBuilder.Need<ToiletSpot>(ObjectOf(b.Group("Toilet spot", place, new Vector3(0f, 0f, -1.3f))));
             b.Connect(spot, "director", director);
@@ -1004,7 +1005,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "bathroom", Bathroom(b, finished, name), WaterTank(b, front, name));
             b.Connect(view, "mess", ObjectOf(mess));
             BuildRoomGuest(b, name, room, sleeper);
-            var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f), width: 1.7f);
+            var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f));
             b.SetNumber(marker, "roomNumber", number);
 
             var spot = SceneBuilder.Need<RoomSpot>(ObjectOf(b.Group(name + " spot", room, new Vector3(0f, 0f, -3.5f))));
@@ -1704,7 +1705,7 @@ namespace HotelJuragan.EditorTools
             return material;
         }
 
-        private static T Data<T>(string name) where T : ScriptableObject
+        internal static T Data<T>(string name) where T : ScriptableObject
         {
             string path = $"{DataFolder}/{name}.asset";
             var data = AssetDatabase.LoadAssetAtPath<T>(path);

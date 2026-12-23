@@ -14,7 +14,8 @@ namespace HotelJuragan.UI
     {
         // Above and below the words in the goal strip together.
         private const int DishCount = 6; // As many as there are in Texts.txt.
-        private const float GoalMargin = 16f;
+        private const float GoalMargin = 20f;
+        private const float GoalSideMargin = 56f;
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerInteractor interactor;
@@ -28,9 +29,10 @@ namespace HotelJuragan.UI
         [SerializeField] private Text roomCountText;
         [SerializeField] private Text ratingText;
         [SerializeField] private Text speechText;
-        [Tooltip("Dark strips that keep words readable. They only show when there are words.")]
+        [Tooltip("The note behind the words. It only shows when there are words.")]
         [SerializeField] private GameObject speechStrip;
-        [SerializeField] private GameObject roomCountStrip;
+        [SerializeField] private GameObject roomCountIcon;
+        [SerializeField] private GameObject ratingIcon;
         [SerializeField] private Text clockText;
         [Tooltip("Makes the time run fast until something needs the player.")]
         [SerializeField] private Button skipButton;
@@ -79,7 +81,6 @@ namespace HotelJuragan.UI
             startedAt = owner.transform.position;
             knownEffect = game.RatingEffect;
             game.Changed += Refresh;
-            northButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.north");
             northButton.onClick.AddListener(followCamera.FaceNorth);
             skipButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.skip");
             skipButton.onClick.AddListener(() => game.StartSkipping());
@@ -159,11 +160,12 @@ namespace HotelJuragan.UI
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
 
-        /// <summary>The strip is only as high as its words, so it covers less of the hotel.</summary>
+        /// <summary>The note is only as large as its words, so it covers less of the hotel.</summary>
         private void FitGoalStrip()
         {
             var strip = (RectTransform)goalText.transform.parent;
-            strip.sizeDelta = new Vector2(strip.sizeDelta.x, goalText.preferredHeight + GoalMargin);
+            float width = Mathf.Min(goalText.preferredWidth, goalText.rectTransform.rect.width) + GoalSideMargin;
+            strip.sizeDelta = new Vector2(width, goalText.preferredHeight + GoalMargin);
         }
 
         private void ShowGoal()
@@ -171,6 +173,7 @@ namespace HotelJuragan.UI
             string goal = CurrentGoal();
             if (goal == goalText.text) return;
             goalText.text = goal;
+            goalText.transform.parent.gameObject.SetActive(goal != "");
             FitGoalStrip();
         }
 
@@ -182,10 +185,11 @@ namespace HotelJuragan.UI
             int built = game.Rooms.Count(room => room.IsBuilt);
             int inUse = game.Rooms.Count(room => room.State == RoomState.Reserved || room.State == RoomState.Occupied);
             roomCountText.text = built == 0 ? "" : director.Texts.Get("room.count", inUse, built);
-            roomCountStrip.SetActive(built > 0);
+            roomCountIcon.SetActive(built > 0);
+            ratingIcon.SetActive(game.IsOpen);
             ratingText.text = !game.IsOpen ? ""
                 : game.ReviewCount == 0 ? director.Texts.Get("rating.new")
-                : director.Texts.Get("rating", GameTexts.OneDecimal(game.Rating));
+                : GameTexts.OneDecimal(game.Rating);
             TellAboutRating();
         }
 
@@ -287,7 +291,7 @@ namespace HotelJuragan.UI
             if (!game.IsStarAvailable)
             {
                 if (game.IsRestaurantForSale) return RestaurantGoal();
-                return game.NextDecor == null ? texts.Get("goal.keep_going") : texts.Get("goal.decorate", texts.Get("decor.place." + ((int)game.NextDecor.slot + 1)));
+                return game.NextDecor == null ? "" : texts.Get("goal.decorate", texts.Get("decor.place." + ((int)game.NextDecor.slot + 1)));
             }
             if (missing.Need == StarNeed.Restaurant && game.IsRestaurantForSale) return RestaurantGoal();
             if (missing.Need == StarNeed.Rating)
@@ -306,8 +310,8 @@ namespace HotelJuragan.UI
             if (!plan.HasValue) return "";
             DecorSlot? decor = plan.Value.Decor;
             string name = decor.HasValue ? texts.Get("decor.place." + ((int)decor.Value + 1)) : texts.Get("restaurant.name." + (game.RestaurantLevel + 1));
-            if (game.Wallet.Balance < plan.Value.Cost) return ". " + texts.Get("goal.or", name, Rupiah.Format(plan.Value.Cost));
-            return ". " + texts.Get(decor.HasValue ? "goal.or_decor" : "goal.or_restaurant", name);
+            if (game.Wallet.Balance < plan.Value.Cost) return "\n" + texts.Get("goal.or", name, Rupiah.Format(plan.Value.Cost));
+            return "\n" + texts.Get(decor.HasValue ? "goal.or_decor" : "goal.or_restaurant", name);
         }
 
         /// <summary>Money doesn't help here, so the goal also says what the guests mind most.</summary>
@@ -569,6 +573,12 @@ namespace HotelJuragan.UI
             float shownFor = Time.time - speechStartedAt;
             bool finished = shownFor > Mathf.Max(SpeechSeconds, showsHint ? 0f : (float)waitingWords.SecondsToRead) || (waitingWords.Count > 0 && shownFor > waitingWords.SecondsToRead);
             if (speechText.text != "" && !finished) return;
+            // Someone who stands at a door reads about that room. Only urgent words come in between, and the others wait.
+            if (IsAtInformation && !waitingWords.HasImportant)
+            {
+                speechText.text = "";
+                return;
+            }
             showsHint = waitingWords.Count == 0 && hint != "";
             speechText.text = waitingWords.Count > 0 ? waitingWords.Next() : hint;
             speechStartedAt = Time.time;
@@ -597,11 +607,14 @@ namespace HotelJuragan.UI
             float work = interactor.Current != null ? interactor.Current.WorkProgress : 0f;
             holdRing.fillAmount = work > 0f ? work : interactor.HoldProgress;
             if (!choicePanel.IsOpen) ShowNextWords();
-            speechText.enabled = !choicePanel.IsOpen; // They use the same part of the screen.
+            // They use the same part of the screen, so there is one message at a time.
+            speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || waitingWords.IsImportant);
             speechStrip.SetActive(speechText.enabled && speechText.text != "");
             followCamera.PanelIsOpen = choicePanel.IsOpen;
             ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);
         }
+
+        private bool IsAtInformation => owner.ControlsEnabled && interactor.Current != null && interactor.Current.InfoTitle != "";
 
         private void ShowClock()
         {
@@ -628,7 +641,7 @@ namespace HotelJuragan.UI
             }
 
             string title = spot != null ? spot.InfoTitle : "";
-            infoPanel.SetActive(title != "");
+            infoPanel.SetActive(title != "" && !(speechText.enabled && speechText.text != ""));
             if (title != "")
             {
                 infoTitle.text = title;

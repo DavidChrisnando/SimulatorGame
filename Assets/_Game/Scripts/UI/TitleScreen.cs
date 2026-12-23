@@ -32,7 +32,6 @@ namespace HotelJuragan.UI
             eraseButton.onClick.AddListener(PressErase);
             lowerButton.onClick.AddListener(PressLower);
             pauseButton.onClick.AddListener(Open);
-            pauseButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.pause");
 
             // The player already chose Main Baru, so there is nothing left to ask.
             if (director.StartedFresh) Close();

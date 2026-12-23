@@ -488,6 +488,11 @@ namespace HotelJuragan.Tests
             yield return WalkTo(new Vector3(-4f, 0f, 9.9f));
             yield return WalkTo(new Vector3(-8f, 0f, 9.7f));
 
+            SaveData save = game.ToSave();
+            save.rooms[2].state = RoomState.Dirty; // A room that needs the player shows its sign from far away too.
+            SaveFile.Write(save);
+            yield return Reopen();
+
             // From every side, the sign of the room stays out from under the goal. It may fade out instead, which takes a moment.
             var turning = UnityEngine.Object.FindFirstObjectByType<FollowCamera>();
             var goal = (RectTransform)GameObject.Find("Goal strip").transform;
@@ -837,7 +842,7 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(180000)]
-        public IEnumerator SignsOfRoomsNeverCoverEachOtherOnTheStreet()
+        public IEnumerator SignsOfRoomsNeverCoverEachOther()
         {
             yield return OpenWithSixRooms();
             while (!game.HasLongFloor)
@@ -847,32 +852,50 @@ namespace HotelJuragan.Tests
             }
             FinishRoom(7);
             FinishRoom(8);
-            yield return WalkTo(new Vector3(0f, 0f, 3f));
-            foreach (var place in new[] { new Vector3(0f, 0f, 0.5f), new Vector3(-9f, 0f, 0.5f), new Vector3(6f, 0f, 0.5f), new Vector3(0f, 0f, 3f), new Vector3(0f, 0f, 5.5f), new Vector3(4.5f, 0f, 5.4f) })
-            {
-                yield return WalkTo(place);
-                yield return new WaitForSeconds(1f); // Until the camera stands still.
-                yield return null;
-                var seen = UnityEngine.Object.FindObjectsByType<RoomMarker>(FindObjectsSortMode.None).Select(marker => marker.GetComponentInChildren<Canvas>())
-                    .Where(IsShown).ToDictionary(sign => sign.name, OnScreen);
-                foreach (var one in seen)
-                {
-                    foreach (var other in seen.Where(item => string.CompareOrdinal(item.Key, one.Key) > 0))
-                    {
-                        Assert.IsFalse(one.Value.Overlaps(other.Value), $"{one.Key} and {other.Key}, with the owner at {place}: {one.Value} and {other.Value}");
-                    }
-                }
-                CollectionAssert.IsNotEmpty(seen);
-                Assert.IsTrue(seen.Keys.All(name => name[6] < '5'), "Nobody needs anything upstairs, so only the ground floor has signs.");
-            }
+            // Rooms on both floors that need the player, because only those show from far away.
+            yield return null;
+            SaveData save = game.ToSave();
+            foreach (int number in new[] { 1, 3, 4, 5, 7, 8 }) save.rooms[number - 1].state = RoomState.Dirty;
+            SaveFile.Write(save);
+            yield return Reopen();
 
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            foreach (float shape in new[] { 16f / 9f, 20f / 9f })
+            {
+                Camera.main.aspect = shape;
+                foreach (var place in new[] { new Vector3(0f, 0f, 0.5f), new Vector3(-9f, 0f, 0.5f), new Vector3(6f, 0f, 0.5f), new Vector3(0f, 0f, 3f), new Vector3(0f, 0f, 5.5f), new Vector3(4.5f, 0f, 5.4f) })
+                {
+                    yield return WalkTo(place);
+                    yield return new WaitForSeconds(1f); // Until the camera stands still.
+                    yield return null;
+                    Dictionary<string, Rect> seen = SignsOnScreen();
+                    foreach (var one in seen)
+                    {
+                        foreach (var other in seen.Where(item => string.CompareOrdinal(item.Key, one.Key) > 0))
+                        {
+                            Assert.IsFalse(one.Value.Overlaps(other.Value), $"{one.Key} and {other.Key}, with the owner at {place}: {one.Value} and {other.Value}");
+                        }
+                    }
+                    Assert.IsTrue(seen.Count >= 2, $"Only {seen.Count} signs from {place}.");
+                }
+            }
+            Camera.main.ResetAspect();
+
+            // Everything is fine again, so the signs far away disappear.
+            foreach (Room room in game.Rooms) game.CleanRoom(room);
             Time.timeScale = 1f;
+            MoveTo(new Vector3(0f, 0.1f, 0f));
+            yield return new WaitForSeconds(2f);
+            CollectionAssert.IsEmpty(SignsOnScreen(), "Rooms without a problem are quiet from the street.");
             MoveTo(new Vector3(-4f, 2.95f, 10.2f));
             yield return new WaitForSeconds(2f);
-            string[] upstairs = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(sign => sign.name.StartsWith("Kamar ") && sign.name.EndsWith(" marker canvas") && IsShown(sign)).Select(sign => sign.name).ToArray();
+            var upstairs = SignsOnScreen().Keys.ToList();
             CollectionAssert.Contains(upstairs, "Kamar 5 marker canvas", "The room in front of the owner.");
             Assert.IsTrue(upstairs.All(name => name[6] > '4'), "The rooms below are quiet now.");
         }
+
+        private static Dictionary<string, Rect> SignsOnScreen() => UnityEngine.Object.FindObjectsByType<RoomMarker>(FindObjectsSortMode.None)
+            .Select(marker => marker.GetComponentInChildren<Canvas>()).Where(IsShown).ToDictionary(sign => sign.name, OnScreen);
 
         private static bool IsShown(Canvas sign) => sign != null && sign.enabled && sign.GetComponent<CanvasGroup>().alpha > 0.5f;
 
@@ -931,14 +954,48 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
-        public IEnumerator TheSignOfTheFirstRoomShowsFromTheStreet()
+        public IEnumerator AFreeRoomOnlyShowsItsSignFromCloseByAndADirtyOneFromTheStreet()
         {
             yield return Load();
             game.TidyLand();
             FinishRoom(1);
             game.OpenBusiness();
+            var sign = GameObject.Find("Kamar 1 marker canvas").GetComponent<Canvas>();
+            Assert.AreEqual(Symbol.Free, SignOfRoom1());
             yield return new WaitForSeconds(1.5f);
+            Assert.IsFalse(IsShown(sign), "Nothing has to be done there.");
+            MoveTo(new Vector3(-2.5f, 0.1f, 7f));
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsTrue(IsShown(sign));
+
+            SaveData save = game.ToSave();
+            save.rooms[0].state = RoomState.Dirty;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            MoveTo(new Vector3(0f, 0.1f, 0f));
+            yield return new WaitForSeconds(1.5f);
+            Assert.AreEqual(Symbol.Dirty, SignOfRoom1());
             Assert.IsTrue(IsShown(GameObject.Find("Kamar 1 marker canvas").GetComponent<Canvas>()));
+        }
+
+        /// <summary>Two states with the same shape would only differ in colour, and not everyone sees colours well.</summary>
+        [Test]
+        public void EverySymbolHasItsOwnShape()
+        {
+            var drawings = new Dictionary<string, Symbol>();
+            var holder = new GameObject("Icon", typeof(RectTransform));
+            var icon = holder.AddComponent<GameIcon>();
+            foreach (Symbol symbol in System.Enum.GetValues(typeof(Symbol)))
+            {
+                if (symbol == Symbol.None) continue;
+                icon.Show(symbol);
+                string shape = icon.Outline();
+                Assert.IsNotEmpty(shape, symbol + " has no drawing.");
+                Assert.IsFalse(drawings.ContainsKey(shape), $"{symbol} looks like {(drawings.TryGetValue(shape, out Symbol other) ? other : symbol)}.");
+                drawings.Add(shape, symbol);
+            }
+            UnityEngine.Object.DestroyImmediate(holder);
         }
 
         private static Rect OnScreen(Canvas sign)
@@ -1077,10 +1134,10 @@ namespace HotelJuragan.Tests
         {
             yield return OpenWithPlainKamarFour(save => save.visitors.Add(save.minute + 90));
             Time.timeScale = 1f;
-            Assert.AreEqual("Kumpulkan Rp350.000 buat kasur empuk Kamar 4. Atau Bangku tunggu, Rp150.000", Plain(WordsOf("Goal words").text));
+            Assert.AreEqual("Kumpulkan Rp350.000 buat kasur empuk Kamar 4\nAtau Bangku tunggu, Rp150.000", Plain(WordsOf("Goal words").text));
             game.AddTestMoney(5000000);
             yield return null;
-            Assert.AreEqual("Uangmu cukup! Pasang kasur empuk di Kamar 4. Atau pasang Bangku tunggu lewat Hias", Plain(WordsOf("Goal words").text));
+            Assert.AreEqual("Uangmu cukup! Pasang kasur empuk di Kamar 4\nAtau pasang Bangku tunggu lewat Hias", Plain(WordsOf("Goal words").text));
 
             Room fourth = game.Rooms[3];
             Assert.IsTrue(game.BuyMattress(fourth) && game.BuyFan(fourth) && game.Buy(fourth, UpgradeKind.Bathroom));
@@ -2215,7 +2272,7 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
             yield return null;
             Assert.IsNotNull(GameObject.Find("Kamar 1 sleeping guest"), "Everyone goes to bed first.");
-            StringAssert.Contains("Zz", SignOfRoom1());
+            Assert.AreEqual(Symbol.Occupied, SignOfRoom1());
 
             Guest guest = game.GuestIn(game.Rooms[0]);
             yield return WaitFor(() =>
@@ -2226,7 +2283,7 @@ namespace HotelJuragan.Tests
             Assert.IsNull(GameObject.Find("Kamar 1 awake guest"), "One guest is in one place.");
             yield return null;
             Assert.IsNull(GameObject.Find("Kamar 1 sleeping guest"));
-            Assert.IsFalse(SignOfRoom1().Contains("Zz") || SignOfRoom1().Contains("Terisi"), "The sign says where the guest went.");
+            Assert.AreEqual(Symbol.Occupied, SignOfRoom1(), "The room is still taken.");
             ChatSpot chat = UnityEngine.Object.FindObjectsByType<ChatSpot>(FindObjectsSortMode.None).First(spot => spot.ActionLabel == "Ngobrol");
             StringAssert.Contains("Kamar 1", chat.InfoBody);
             chat.Act();
@@ -2268,6 +2325,7 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.HasBookingToAnswer);
             yield return null;
             Button phoneButton = GameObject.Find("Phone button").GetComponent<Button>();
+            Assert.IsNull(GameObject.Find("Phone button icon"), "The words need its place.");
             StringAssert.StartsWith("Pesan", phoneButton.GetComponentInChildren<Text>().text);
             phoneButton.onClick.Invoke();
             Assert.AreEqual("Pesan", WordsOf("Phone title").text);
@@ -2282,7 +2340,7 @@ namespace HotelJuragan.Tests
             phone.Close();
 
             yield return ContinueOnQuietDay(wedding, 14 * 60 - 1);
-            StringAssert.Contains("Dipesan", SignOfRoom1());
+            Assert.AreEqual(Symbol.Reserved, SignOfRoom1());
             StringAssert.Contains("disimpan", WordsOf("Goal words").text);
             yield return WaitFor(() => game.GuestAtTable != null, 40f, "the booked guest");
             Assert.IsTrue(game.GuestAtTable.IsBooked);
@@ -2347,8 +2405,9 @@ namespace HotelJuragan.Tests
             yield return Reopen();
         }
 
-        // The signs use spaces that never break a line.
-        private static string SignOfRoom1() => WordsOf("Kamar 1 marker words").text.Replace('\u00A0', ' ');
+        private static Symbol SignOfRoom1() => SignOf(1).Icon;
+
+        private static RoomMarker SignOf(int number) => GameObject.Find($"Kamar {number} marker").GetComponent<RoomMarker>();
 
         [UnityTest]
         [Timeout(120000)]
@@ -2504,13 +2563,12 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Kamar 1 sleeping guest"));
 
             var inside = GameObject.Find("Kamar 1").GetComponent<RoomGuest>();
-            string[] signs = { "Toilet", "Di luar", "Warung", "Ke kota" };
-            for (int i = 0; i < signs.Length; i++)
+            for (int i = 0; i < 4; i++)
             {
                 inside.GoOut((Outing)(i + 1));
                 yield return null;
                 yield return null;
-                StringAssert.Contains(signs[i], SignOfRoom1());
+                Assert.AreEqual(Symbol.Occupied, SignOfRoom1());
             }
             inside.Sleep();
 

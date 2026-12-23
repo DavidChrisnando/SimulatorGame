@@ -19,6 +19,21 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void TheScreenKnowsWhetherALineIsUrgent()
+        {
+            var line = new SpeechLine();
+            line.Add("breakfast");
+            Assert.IsFalse(line.HasImportant);
+            line.AddImportant("tax");
+            Assert.IsTrue(line.HasImportant);
+            line.Next();
+            Assert.IsTrue(line.IsImportant);
+            Assert.IsFalse(line.HasImportant);
+            line.Next();
+            Assert.IsFalse(line.IsImportant);
+        }
+
+        [Test]
         public void LongAndImportantLinesStayLonger()
         {
             var line = new SpeechLine();

@@ -19,6 +19,11 @@ namespace HotelJuragan.Core
 
         public int Count => important.Count + ordinary.Count;
 
+        public bool HasImportant => important.Count > 0;
+
+        /// <summary>True if the line that Next gave last is important.</summary>
+        public bool IsImportant { get; private set; }
+
         public void AddImportant(string words) => important.Enqueue(words);
 
         public void Add(string words)
@@ -38,9 +43,9 @@ namespace HotelJuragan.Core
         /// <summary>Only call this when Count is more than 0.</summary>
         public string Next()
         {
-            bool isImportant = important.Count > 0;
-            string words = isImportant ? important.Dequeue() : ordinary.Dequeue();
-            SecondsToRead = Math.Max(isImportant ? ShortestImportantTime : ShortestTime, words.Split(' ').Length * SecondsPerWord);
+            IsImportant = HasImportant;
+            string words = IsImportant ? important.Dequeue() : ordinary.Dequeue();
+            SecondsToRead = Math.Max(IsImportant ? ShortestImportantTime : ShortestTime, words.Split(' ').Length * SecondsPerWord);
             return words;
         }
     }

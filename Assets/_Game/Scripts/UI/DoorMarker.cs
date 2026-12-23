@@ -7,14 +7,15 @@ using UnityEngine.UI;
 namespace HotelJuragan.UI
 {
     /// <summary>
-    /// A coloured sign above a door that can be read from far away. Rooms and the toilet each decide what it says.
+    /// A small sign above a door with an icon. Rooms and the toilet each decide what it shows.
     /// It moves down when something on the screen is in its way, and fades out where that isn't possible.
-    /// Signs of the other floor only show if they ask the player for something.
+    /// A sign that asks the player for something is coloured and shows from far away and from the other floor. The others
+    /// are white, and only show while the owner is close.
     /// </summary>
     public abstract class DoorMarker : MonoBehaviour
     {
         // All of these are parts of the screen's height or width.
-        private const float HighestOnScreen = 0.81f; // The money and the goal are above it.
+        private const float HighestOnScreen = 0.86f; // The money is above it.
         private const float HighestAtLeft = 0.69f; // Lewati is near the left edge.
         private const float LeftEnds = 0.18f;
         private const float MiddleStarts = 0.24f;
@@ -22,18 +23,29 @@ namespace HotelJuragan.UI
         // Whatever moved or faded only comes back once it is clearly free, so it never goes back and forth.
         private const float ClearlyFree = 0.02f;
         private const float ComesBackAt = 0.9f; // Times the farthest move.
+        private const float CloseToOwner = 7f; // In metres. This is about the room itself and the ones beside it.
+        private const float NoLongerClose = 8f;
         private const float SecondsBeforeShowing = 0.4f; // Something that is free for a moment only would blink.
 
         private const float GlideSpeed = 1f; // Screen heights in a second.
         private const float FadeSeconds = 0.2f;
         // A marker that moved is also drawn closer to the camera, so a table or a roof can't cover it.
         private const float Closer = 0.3f;
-        private const float SideMargin = 8f;
 
         [SerializeField] protected HotelDirector director;
         [SerializeField] protected GameObject canvas;
-        [SerializeField] private Image background;
-        [SerializeField] private Text words;
+        [SerializeField] private RoundedShape back;
+        [SerializeField] private GameIcon icon;
+        [SerializeField] private Text label;
+
+        [Header("Colours")]
+        [SerializeField] private Color calm = new Color(1f, 1f, 1f, 0.95f);
+        [SerializeField] private Color ink = new Color(0.16f, 0.2f, 0.24f);
+        [SerializeField] private Color free = new Color(0.12f, 0.55f, 0.25f);
+        [SerializeField] private Color dirty = new Color(0.85f, 0.38f, 0.02f);
+        [SerializeField] private Color request = new Color(0.8f, 0.15f, 0.3f);
+        [SerializeField] private Color work = new Color(0.12f, 0.38f, 0.78f);
+
         [Tooltip("Words on buildings. A marker moves out of their way.")]
         [SerializeField] private RectTransform[] signs = new RectTransform[0];
 
@@ -59,10 +71,13 @@ namespace HotelJuragan.UI
         private bool isTooFar;
         private bool isCovered;
         private bool isOnOtherFloor;
+        private bool isFarAway;
         private float freeSince;
 
-        /// <summary>True while the sign asks the player for something. Set before Show.</summary>
-        protected bool NeedsPlayer { private get; set; }
+        /// <summary>True while the sign asks the player for something.</summary>
+        private bool NeedsPlayer { get; set; }
+
+        public Symbol Icon => canvas.activeSelf ? icon.Kind : Symbol.None;
 
         private void Start()
         {
@@ -72,10 +87,6 @@ namespace HotelJuragan.UI
             fade.alpha = 0f;
             usualPosition = transform.position;
             halfSize = HalfSizeOf((RectTransform)canvas.transform);
-            words.rectTransform.offsetMin = new Vector2(SideMargin, 0f);
-            words.rectTransform.offsetMax = new Vector2(-SideMargin, 0f);
-            words.resizeTextForBestFit = true; // Longer words get smaller letters.
-            words.resizeTextMaxSize = words.fontSize;
             director.Game.Changed += Refresh;
             Refresh();
         }
@@ -95,7 +106,7 @@ namespace HotelJuragan.UI
             if (placedInFrame != Time.frameCount) PlaceAll();
             if (view == null) return; // Switched on in this frame.
 
-            bool isFree = IsUsed && !isOnOtherFloor && !isTooFar && !isCovered;
+            bool isFree = IsUsed && !isOnOtherFloor && !isFarAway && !isTooFar && !isCovered;
             if (!isFree) freeSince = Time.time;
             bool show = isFree && (fade.alpha > 0f || Time.time - freeSince >= SecondsBeforeShowing);
             // Nobody sees where an invisible sign is, so it starts in the right place.
@@ -128,11 +139,10 @@ namespace HotelJuragan.UI
                 if (marker.view == null) continue;
                 marker.FindPlace();
                 if (!marker.IsUsed) marker.isCovered = false;
-                else if (!marker.isTooFar && !marker.isOnOtherFloor) Placed.Add(marker);
+                else if (!marker.isTooFar && !marker.isOnOtherFloor && !marker.isFarAway) Placed.Add(marker);
             }
 
-            // Where a sign that moved would cover another one, only the more important of the two is shown. Signs above their own
-            // doors all stay, even if one is in front of another, because then the doors are too.
+            // Where two signs would cover each other, only the more important one is shown.
             Placed.Sort(Order);
             for (int i = 0; i < Placed.Count; i++)
             {
@@ -143,7 +153,7 @@ namespace HotelJuragan.UI
                 for (int j = 0; j < i && !marker.isCovered; j++)
                 {
                     DoorMarker other = Placed[j];
-                    marker.isCovered = !other.isCovered && (marker.IsMoved || other.IsMoved) && other.Place.Overlaps(place);
+                    marker.isCovered = !other.isCovered && other.Place.Overlaps(place);
                 }
             }
         }
@@ -184,7 +194,9 @@ namespace HotelJuragan.UI
             }
             wantedMove = height - onScreen.y;
             isTooFar = -wantedMove > (isTooFar ? FarthestMove * ComesBackAt : FarthestMove);
-            isOnOtherFloor = !NeedsPlayer && Floors.Of(director.OwnerPosition) != Floors.Of(transform.parent.position);
+            Vector3 door = transform.parent.position;
+            isOnOtherFloor = !NeedsPlayer && Floors.Of(director.OwnerPosition) != Floors.Of(door);
+            isFarAway = !NeedsPlayer && Vector3.Distance(director.OwnerPosition, door) > (isFarAway ? CloseToOwner : NoLongerClose);
         }
 
         private float Below(Rect other, Rect place, float height)
@@ -218,11 +230,29 @@ namespace HotelJuragan.UI
 
         protected abstract void Refresh();
 
-        protected void Show(string id, Color colour, params object[] values)
+        /// <summary>Without an icon the sign disappears.</summary>
+        protected void Show(Symbol kind, string words, bool needsPlayer)
         {
-            // These spaces never start a new line, so long words get smaller letters instead.
-            words.text = director.Texts.Get(id, values).Replace(' ', '\u00A0');
-            background.color = colour;
+            NeedsPlayer = needsPlayer;
+            canvas.SetActive(kind != Symbol.None);
+            if (kind == Symbol.None) return;
+            Color colour = ColourOf(kind);
+            back.color = needsPlayer ? colour : calm;
+            icon.color = needsPlayer ? Color.white : colour;
+            label.color = needsPlayer ? Color.white : ink;
+            icon.Show(kind);
+            label.text = words;
+        }
+
+        private Color ColourOf(Symbol kind)
+        {
+            switch (kind)
+            {
+                case Symbol.Free: return free;
+                case Symbol.Dirty: case Symbol.Sheet: case Symbol.Paper: return dirty;
+                case Symbol.Broken: case Symbol.Request: return request;
+                default: return work;
+            }
         }
     }
 }
