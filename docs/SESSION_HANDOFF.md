@@ -8,6 +8,7 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 - David authorised autonomous development without a deadline, phases 0 to 8. **AUTONOMOUS_PROGRESS.md is the checkpoint: phases, tests and how to continue.**
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged.
 - **3c18c65 with scene ed9c5ed is the stable version to return to.** In Unity on David's Mac all 287 Edit Mode and 68 Play Mode tests pass, and so do the checks by hand. It has phases 0 to 3: bookings with extra pay, deadlines, Kamar 4 and private bathrooms.
+- **4b682e6 with scene cf7c8eb passes all automatic tests** (321 and 72) and adds phases 4 to 6. It becomes the stable version once its checks by hand are finished.
 - **Newer:** phases 4 to 8, from the second floor to the third star. AUTONOMOUS_PROGRESS.md says what of it has run in Unity.
 - Ads are only simulated.
 - **Known and left alone:** a thin line between Kamar 3 and Kamar 1 while the walls are hidden, and the signs of Kamar 2 and 3 that each jump once near the gate.
