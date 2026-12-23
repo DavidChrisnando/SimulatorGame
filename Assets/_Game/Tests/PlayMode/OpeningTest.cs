@@ -810,6 +810,17 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator PartsOfTheHotelAreJoinedToDrawLess()
+        {
+            yield return Load();
+            var joined = UnityEngine.Object.FindFirstObjectByType<JoinedParts>();
+            Assert.IsNotNull(joined, "Build Neighbourhood adds it.");
+            Renderer[] drawn = joined.GetComponentsInChildren<Renderer>(true);
+            Assert.Less(drawn.Length, 850, "There are more than 1,300 parts in the scene.");
+            Assert.IsTrue(drawn.All(item => item.sharedMaterial != null && item.GetComponent<MeshFilter>().sharedMesh != null));
+        }
+
+        [UnityTest]
         [Timeout(180000)]
         public IEnumerator SignsOfRoomsNeverCoverEachOtherOnTheStreet()
         {
@@ -1022,7 +1033,8 @@ namespace HotelJuragan.Tests
             for (int number = 1; number <= 4; number++)
             {
                 string name = "Kamar " + number;
-                Bounds tiles = GameObject.Find(name + " bathroom tiles").GetComponent<Renderer>().bounds;
+                Transform floor = GameObject.Find(name + " bathroom tiles").transform;
+                var tiles = new Bounds(floor.position, floor.lossyScale);
                 tiles.Expand(new Vector3(0.4f, 5f, 0.4f)); // Half a person around the walls.
                 Vector3[] places = new[] { "bed", "back", "door" }.Select(place => GameObject.Find(name + " place " + place).transform.position).ToArray();
                 for (int i = 0; i < places.Length; i++)
@@ -1203,7 +1215,19 @@ namespace HotelJuragan.Tests
             StringAssert.StartsWith("Taman depan", WordsInRow(1));
             phone.Close();
 
-            Material Wall(string id) => GameObject.Find(id).GetComponent<Renderer>().sharedMaterial;
+            // The walls of a room are joined into one when the game starts.
+            Material Wall(string id)
+            {
+                Transform part = GameObject.Find(id).transform;
+                if (part.TryGetComponent(out Renderer own)) return own.sharedMaterial;
+                Transform joined = null;
+                while (joined == null)
+                {
+                    part = part.parent;
+                    joined = part.Find("Joined Wall");
+                }
+                return joined.GetComponent<Renderer>().sharedMaterial;
+            }
             Material before = Wall("Kamar 1 wall west");
             Material neighbour = Wall("House walls");
             Assert.IsTrue(game.Decorate(DecorSlot.Paint, 2));

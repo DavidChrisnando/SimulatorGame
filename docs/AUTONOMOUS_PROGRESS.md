@@ -38,6 +38,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | phase 8 | Edit 341/341 | inside d023133 |
 | d023133 (phases 7 and 8, scene 2ecf96f) | Edit 341/341 | Edit 341/341, Play 78/78 |
 | later corrections, signs and shadows | compiles | waiting, Edit 341 and Play 84 expected |
+| joined parts | compiles | waiting, Edit 341 and Play 88 expected |
 
 ## Outstanding
 - Not tested: a real phone, an Android build, performance.

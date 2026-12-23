@@ -27,6 +27,7 @@ Do this together with David's side, because the scene has one owner at a time (P
 | Triangles | About 300 for small things, 1.500 for furniture and a room, up to 5.000 for a person. ART_STYLE.md has the limits |
 | Colliders | Only simple boxes. Never a Mesh Collider |
 | Scripts, lights, cameras | None. The game adds what it needs |
+| Fast on a phone | Use one material for as much of a model as you can. Turn on Read/Write in the import settings of a model that is used many times, such as a flower pot, because then the game can join the copies |
 | Parts that move or change | A separate object with its own pivot: a fan's blades turn around their middle, a lamp's bulb is apart from its post, and a guest's shirt has its own material |
 
 ## Where to start

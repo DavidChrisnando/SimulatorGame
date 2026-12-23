@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HotelJuragan.Gameplay;
 using UnityEditor;
 using UnityEngine;
@@ -212,6 +213,57 @@ namespace HotelJuragan.EditorTools
             if (property.intValue != 0) return;
             property.intValue = value;
             serialized.ApplyModifiedProperties();
+        }
+
+        /// <summary>
+        /// Lists which parts the game may join into one mesh when it starts. A part is left out if a script knows it, because that
+        /// script may hide, move or colour it, and so is everything directly inside the exceptions.
+        /// </summary>
+        public void ListJoinedParts(params Transform[] exceptions)
+        {
+            JoinedParts joined = Need<JoinedParts>(root.gameObject);
+            HashSet<Transform> known = KnownToScripts();
+            var sets = new Dictionary<Transform, List<MeshRenderer>>();
+            foreach (MeshRenderer part in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Transform owner = part.transform;
+                if (known.Contains(owner) || !JoinedParts.IsPlain(owner)) continue;
+                do owner = owner.parent;
+                while (owner != root.transform && !known.Contains(owner) && JoinedParts.IsPlain(owner));
+                if (exceptions.Contains(owner)) continue;
+                if (!sets.TryGetValue(owner, out List<MeshRenderer> parts)) sets.Add(owner, parts = new List<MeshRenderer>());
+                parts.Add(part);
+            }
+
+            var before = joined.Sets.Select(set => (set.owner, set.parts)).ToList();
+            var after = sets.Where(set => set.Value.Count > 1).ToList();
+            if (before.Count == after.Count && !before.Where((set, i) => set.owner != after[i].Key || !set.parts.SequenceEqual(after[i].Value)).Any()) return;
+            Undo.RecordObject(joined, "Build hotel");
+            joined.Sets.Clear();
+            joined.Sets.AddRange(after.Select(set => new JoinedParts.Set { owner = set.Key, parts = set.Value.ToArray() }));
+            EditorUtility.SetDirty(joined);
+            updated.Add($"list of joined parts ({after.Sum(set => set.Value.Count)} in {after.Count} sets)");
+        }
+
+        /// <summary>Every object in the scene that a script has a reference to, or to something on it.</summary>
+        private HashSet<Transform> KnownToScripts()
+        {
+            var known = new HashSet<Transform>();
+            foreach (GameObject top in root.gameObject.scene.GetRootGameObjects())
+            {
+                foreach (MonoBehaviour script in top.GetComponentsInChildren<MonoBehaviour>(true))
+                {
+                    if (script == null || script is Generated || script is GeneratedRoot || script is JoinedParts) continue;
+                    SerializedProperty property = new SerializedObject(script).GetIterator();
+                    while (property.Next(true))
+                    {
+                        if (property.propertyType != SerializedPropertyType.ObjectReference || property.name == "m_GameObject") continue;
+                        if (property.objectReferenceValue is GameObject item) known.Add(item.transform);
+                        else if (property.objectReferenceValue is Component component) known.Add(component.transform);
+                    }
+                }
+            }
+            return known;
         }
 
         /// <summary>Writes what happened to the Console. Returns false if something the game needs is missing.</summary>

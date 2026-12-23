@@ -95,6 +95,8 @@ namespace HotelJuragan.EditorTools
                 builder.Connect(marker, "signs", signs);
                 if (goalStrip != null) builder.Connect(marker, "goalStrip", goalStrip.transform);
             }
+            GameObject rubbish = builder.Find("Plot rubbish"); // Each piece shrinks on its own.
+            builder.ListJoinedParts(rubbish != null ? rubbish.transform : null);
             builder.Report();
 
             Undo.CollapseUndoOperations(undoGroup);

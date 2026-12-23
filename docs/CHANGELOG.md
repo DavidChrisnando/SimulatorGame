@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-23: Parts with the same material that belong together are joined when the game starts, so a phone has fewer things to draw.
 - 2026-12-23: Signs of rooms no longer cover each other when several have to move, the road sign stands closer to the gate, KEDAI goes when RUMAH MAKAN comes, and "Minta dinilai" is on the first page as soon as it can be tapped.
 - 2026-12-23: Small, thin and flat things no longer cast a shadow, so a phone has less to draw.
 - 2026-12-23: The money history names the new room of a guest who was moved, like the receipt.
