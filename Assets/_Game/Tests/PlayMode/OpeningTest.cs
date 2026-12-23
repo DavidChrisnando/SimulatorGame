@@ -479,10 +479,11 @@ namespace HotelJuragan.Tests
             yield return WalkTo(new Vector3(-4f, 0f, 9.9f));
             yield return WalkTo(new Vector3(-8f, 0f, 9.7f));
 
-            // From every side, the sign of the room stays out from under the goal.
+            // From every side, the sign of the room stays out from under the goal. It may fade out instead, which takes a moment.
             var turning = UnityEngine.Object.FindFirstObjectByType<FollowCamera>();
             var goal = (RectTransform)GameObject.Find("Goal strip").transform;
             var sign = (RectTransform)GameObject.Find("Kamar 3 marker canvas").transform;
+            int timesShown = 0;
             foreach (Vector3 place in new[] { new Vector3(-4f, 0f, 9.9f), new Vector3(-2.5f, 0f, 7f), new Vector3(0f, 0f, 3f), Vector3.zero })
             {
                 yield return WalkTo(place);
@@ -491,10 +492,14 @@ namespace HotelJuragan.Tests
                 for (int i = 0; i < 24; i++)
                 {
                     turning.Rotate(15f);
-                    yield return new WaitForSeconds(0.1f);
+                    yield return new WaitForSeconds(0.35f);
+                    if (!IsShown(sign.GetComponent<Canvas>())) continue;
+                    timesShown++;
                     Assert.IsFalse(OnScreen(goal, null).Overlaps(OnScreen(sign, Camera.main)), $"The goal covers the sign from {place}, turned {turning.Turn}.");
                 }
             }
+
+            Assert.Greater(timesShown, 10, "The sign only fades out when something is in its way.");
 
             // Where a new player starts, looking at the hotel, every room can be told apart. Most telling at 16:9.
             turning.FaceNorth();
@@ -502,6 +507,7 @@ namespace HotelJuragan.Tests
             foreach (int number in new[] { 1, 2 })
             {
                 var other = (RectTransform)GameObject.Find($"Kamar {number} marker canvas").transform;
+                if (!IsShown(sign.GetComponent<Canvas>()) || !IsShown(other.GetComponent<Canvas>())) continue;
                 Assert.IsFalse(OnScreen(other, Camera.main).Overlaps(OnScreen(sign, Camera.main)), $"The signs of Kamar {number} and Kamar 3 overlap.");
             }
         }
