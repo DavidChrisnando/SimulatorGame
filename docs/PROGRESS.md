@@ -49,5 +49,6 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | The words about a paid tax always show. Two long games without mistakes in the money | 25aad29. The games ran on 8b66879 |
 | David's feedback after playing: room prices, choosy guests, lengths of stay, reviews that open, livelier guests who mostly sleep, sweeping and inviting, the bed after cleaning, deliveries by vehicle, Pak RT going home. FEEDBACK_AFTER_PLAYING.md says what was chosen and what wasn't seen by hand | d0d6780, scene 0c7c0bd |
 | One room booked by phone for the hajatan: accepting, declining, saving, a ready room and a dirty one. Vehicles that stop at the gate where the player sees them | 64cded7, scene 9e9583e |
+| Bookings with 20% extra and their risk, deadlines in the goal line, quick beds, the land in the west with Kamar 4, and private bathrooms. Not seen by hand: a guest leaving Kamar 4 and coming back, the bathroom's price on a receipt | 3c18c65, scene ed9c5ed |
 | Cooking breakfast before 09.00 with the Memasak skill. Not seen by hand: Lewati running through the 09.00 sale | f51713f |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |

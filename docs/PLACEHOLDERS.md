@@ -59,6 +59,12 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | `Stairs` | Ten steps with handrails, rising north. Keep `Stairs slope` and the `wall` objects: people walk on and between them | 1.4 wide, 3.6 long, 2.85 high | Its pieces have scene positions |
 | `Upper floor` | Slab, gallery and rails above Kamar 1 and 2, with Kamar 5 and 6 in it. Keep the `wall` objects of the rails | 8 x 5.85, top at 2.85, rails 0.9 high | On the floor, at x 0, z 0 |
 | `Upstairs columns`, `Upstairs beams` | The stronger building. The beams disappear under the floor | Columns 0.2 x 0.2, 2.65 high | Scene positions |
+| `Long floor` | The same floor above Kamar 3 and 4, with Kamar 7 and 8. Keep the `wall` objects of the rails | 8 x 5.85, from x -14 to -6 | On the upper floor, at x 0, z 0 |
+| `Restaurant level 1` | Gerobak Makan: counter, pot, plates, striped roof and a cook. The counter needs a box collider. The word on the board is a text of the game | 2.9 x 1.5, 2.7 high | Middle, on the ground |
+| `Restaurant level 2` | Two tables with stools under the terrace roof. The tables need a collider | Table 0.85 x 0.6, 0.73 high, stools 0.4 high | Of `Restaurant place`, 3.3 behind the tables |
+| `Restaurant level 3` | Big sign, five lanterns and a fridge. Everything in `Restaurant lanterns` lights up in the evening | Sign 3.4 x 0.8, 3 above the ground | Of `Restaurant place` |
+| `Restaurant diners 1` to `3` | Two people for each level, there from 18.00 to 20.00. No collider | As a guest | On the floor, between the feet |
+| `Star 3 look` | Dark desk around the reception table, a wall with keys and RESEPSI, a bell and flowers. The wall needs a collider | Desk 2.1 x 0.86, wall 2.4 wide and 2.1 high, 1.35 behind the desk | Middle of the table, on the ground |
 | `Star 2 look` | Red carpet behind the gate and two palms in golden pots. No collider | Carpet 1.4 x 2.5 | At the gate, on the ground |
 | `Reception` | Table with the guest book | 1.8 x 0.7, 0.9 high | Middle of the table, on the ground |
 | `Breakfast display` | Table with a shelf. Keep the eight `Breakfast portion` objects, because the game hides each one that is sold | 2 x 0.8, 1.3 high | Middle of the table, on the ground |
@@ -86,6 +92,7 @@ Each place has three styles, and the group of a style is empty except for its lo
 | `Lights style 1`, `2`, `3` | Garden lamps, red lanterns, bamboo torches, five of each. Everything in `Lights N bulbs` lights up in the evening, the rest does not. No collider | 0.4 wide, up to 1.8 high | Scene positions |
 | `Terrace style 1`, `2`, `3` | Patterned tiles, wooden boards, stone. Flat, no collider | 7.4 x 1.6 before Kamar 1 and 2, and 3.24 x 2.64 under the canopy, 0.06 thick at most | Scene positions |
 | `Road sign style 1`, `2`, `3` | Wooden, blue and red board. The words are a text of the game. No collider | Board 1.7 x 0.8, 2.1 high in all | Foot of the post |
+| `Parking style 1`, `2`, `3` | Asphalt, red bricks, grass with stones. A car, two motorbikes and a sign with P. Nobody can walk there, so no collider | 2.3 x 8.2 | Middle, on the ground |
 | `Decor paint` | Not a model: three materials `Wall cream`, `Wall blue` and `Wall pink` that take the place of `Wall`. **A new model with walls must use the material `Wall`,** or it won't be painted | | |
 | `Kamar N window` | A window beside the door, with two curtains. The curtains must use the material `Curtain`, which changes to `Curtain cream` or `Curtain red`. No collider | 0.9 x 0.9, 0.1 deep | Middle of the lower edge |
 

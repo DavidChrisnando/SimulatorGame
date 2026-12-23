@@ -564,3 +564,40 @@ Seven fixed places, bought in the phone's page Hias from the first star on, the 
 - More visitors alone are worth nothing while the hotel is full, so the roadside sign sells drinks as well.
 - Garden and paint pay back in about 14 and 20 days with 4 rooms. Buying them right after the first star moves Kamar 3 from minute 69 to about 81 for a casual player, but Kamar 6 stays at about minute 216.
 - All seven cost Rp2.850.000 and add about 10 to 20 minutes to a complete hotel.
+| Tempat parkir (phase 8, from the second star) | Rp1.200.000 | Every room Rp10.000 a night more | Rp58.000 with 6 complete rooms, Rp75.000 with 8 |
+
+## Kamar 7 and 8, the food stall and the third star (phase 8)
+| What | Cost | Needs |
+|---|---|---|
+| Longer second floor | Rp3.000.000 | 6 rooms, second star |
+| Kamar 7, Kamar 8 | Rp2.500.000 each, in two steps | The longer floor |
+| Gerobak Makan, Warung Tenda, Rumah Makan | Rp1.500.000, Rp2.200.000, Rp3.200.000 | Second star, second star, third star, and the breakfast table and the terrace before them |
+
+- **Food stall:** opens each evening by itself. A guest of the hotel eats there with a chance of 50, 70 or 90%, and 4, 8 or 14 others come (1 more or less, more on a celebration). A meal costs Rp25.000, of which Rp12.000 is for the food.
+- **Third star:** 8 rooms, an AC and a bathroom in all of them, the Warung Tenda, parking, and 4,5 from the latest 10 reviews. It brings one more visitor a day, the usual Rp10.000 a night more, and opens the Rumah Makan.
+- **Bookings:** from the second star on also every 4 days for a trip, not only before a wedding. `daysBetweenBookings` changes it.
+
+Simulated with 12 games of 56 days, a casual player and complete rooms, without decoration:
+
+| Rooms | Income a day | Turned away because full | Gerobak | Warung Tenda | Rumah Makan | Third star |
+|---|---|---|---|---|---|---|
+| 6 | Rp1.117.000 | 2,7 | +Rp106.000 | +Rp175.000 | +Rp268.000 | |
+| 7 | Rp1.283.000 | 1,8 | +Rp109.000 | +Rp178.000 | +Rp274.000 | |
+| 8 | Rp1.432.000 | 1,1 | +Rp116.000 | +Rp188.000 | +Rp286.000 | +Rp99.000 |
+
+The columns of the food stall count from no stall at all. A room more pays back in about 37 days with its part of the floor, the Gerobak in 14, and the next two levels in about 33 each.
+
+Pace of 8 games with Sari and Dimas from Kamar 4 on, in minutes of play:
+
+| Reached | Quick | Casual | David's casual target |
+|---|---|---|---|
+| Gerobak Makan | 141 | 214 | 300 to 420 |
+| Warung Tenda | 178 | 263 | 300 to 420 |
+| Kamar 7 | 193 | 282 | |
+| Kamar 8 | 202 | 296 | |
+| Third star | 216 | 312 | 480 to 720 |
+| Everything | 225 | 328 | |
+
+The end is faster than the targets, because income grows with every room. Prices stay as they are: David asked not to raise them or add waiting only to stretch the game. More to build after the third star is the better answer.
+
+**No more rooms for now.** With 8 rooms only about one guest a day is turned away, so a ninth room would mostly stand empty without a new source of guests.
