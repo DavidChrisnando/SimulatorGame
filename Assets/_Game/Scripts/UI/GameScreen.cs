@@ -608,7 +608,7 @@ namespace HotelJuragan.UI
             holdRing.fillAmount = work > 0f ? work : interactor.HoldProgress;
             if (!choicePanel.IsOpen) ShowNextWords();
             // They use the same part of the screen, so there is one message at a time.
-            speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || waitingWords.IsImportant);
+            speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || (waitingWords.IsImportant && !showsHint));
             speechStrip.SetActive(speechText.enabled && speechText.text != "");
             followCamera.PanelIsOpen = choicePanel.IsOpen;
             ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);

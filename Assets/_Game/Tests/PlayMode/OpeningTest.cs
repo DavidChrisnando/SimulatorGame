@@ -261,6 +261,27 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheScreenShowsOneMessageAtATime()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            MoveTo(new Vector3(-2.5f, 0.1f, 7f)); // At the door of Kamar 1, where its panel shows.
+            bool sawPanel = false;
+            for (float time = 0f; time < 12f; time += Time.deltaTime)
+            {
+                yield return null;
+                bool panelShows = GameObject.Find("Info panel") != null;
+                sawPanel |= panelShows;
+                int messages = new[] { "Speech strip", "Info panel", "Choice panel" }.Count(name => GameObject.Find(name) != null);
+                Assert.LessOrEqual(messages, 1, "Two messages are on the screen.");
+            }
+            Assert.IsTrue(sawPanel, "The door tells about its room.");
+        }
+
+        [UnityTest]
         public IEnumerator HintsAndStreetLinesFit()
         {
             yield return Load();
