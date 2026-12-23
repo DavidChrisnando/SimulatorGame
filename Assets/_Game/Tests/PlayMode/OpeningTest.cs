@@ -906,6 +906,28 @@ namespace HotelJuragan.Tests
             yield return null;
         }
 
+        /// <summary>Letters that don't fit on a board disappear without an error. This also covers signs that are still switched off.</summary>
+        [UnityTest]
+        public IEnumerator TheWordsOnEverySignFitOnItsBoard()
+        {
+            yield return Load();
+            int signs = 0;
+            foreach (Text words in UnityEngine.Object.FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Transform board = words.transform.parent;
+                if (board == null || words.name != board.name + " words" || !board.TryGetComponent(out Canvas canvas) || canvas.renderMode != RenderMode.WorldSpace || words.resizeTextForBestFit) continue;
+                signs++;
+                Vector2 size = ((RectTransform)board).sizeDelta;
+                TextGenerationSettings settings = words.GetGenerationSettings(size);
+                settings.scaleFactor = 1f; // A sign that is switched off has no scale of its own yet.
+                settings.updateBounds = false;
+                Assert.LessOrEqual(words.cachedTextGeneratorForLayout.GetPreferredHeight(words.text, settings), size.y, $"{words.name}: \"{words.text}\" is too high.");
+                settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+                Assert.LessOrEqual(words.cachedTextGeneratorForLayout.GetPreferredWidth(words.text, settings), size.x, $"{words.name}: \"{words.text}\" is too wide.");
+            }
+            Assert.GreaterOrEqual(signs, 12, "All signs were looked at.");
+        }
+
         private static string Plain(string words) => words.Replace('\u00A0', ' ');
 
         [UnityTest]

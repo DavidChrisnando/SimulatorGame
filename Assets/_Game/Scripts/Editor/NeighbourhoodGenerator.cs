@@ -723,7 +723,7 @@ namespace HotelJuragan.EditorTools
             b.Box("Stairs sign post", sign, Vector3.zero, new Vector3(0.1f, 0.9f, 0.1f), wood, false);
             b.Box("Stairs sign board", sign, new Vector3(0f, 0.8f, 0f), new Vector3(1.3f, 0.75f, 0.07f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
             Transform face = b.Group("Stairs sign face", sign, new Vector3(0f, 1.17f, -0.05f));
-            ScreenGenerator.SignText(b, "Stairs sign text", face, new Vector2(1.2f, 0.7f), Words("sign.upstairs"), 0.3f, DarkInk);
+            ScreenGenerator.SignText(b, "Stairs sign text", face, new Vector2(1.2f, 0.7f), Words("sign.upstairs"), 0.26f, DarkInk);
 
             Transform scaffolding = b.Group("Stairs scaffolding", place);
             for (int i = 0; i < 4; i++)
@@ -817,7 +817,7 @@ namespace HotelJuragan.EditorTools
             b.Box("Long floor sign board", site, new Vector3(0.05f, 0.95f, 0f), new Vector3(1.2f, 0.7f, 0.07f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
             b.Box("Long floor sign post", site, new Vector3(0.05f, 0f, 0.02f), new Vector3(0.1f, 1f, 0.1f), wood, false);
             Transform face = b.Group("Long floor sign face", site, new Vector3(0.05f, 1.3f, -0.05f));
-            ScreenGenerator.SignText(b, "Long floor sign text", face, new Vector2(1.1f, 0.65f), Words("sign.long_floor"), 0.24f, DarkInk);
+            ScreenGenerator.SignText(b, "Long floor sign text", face, new Vector2(1.1f, 0.65f), Words("sign.long_floor"), 0.22f, DarkInk);
 
             scaffolding = b.Group("Long floor scaffolding", place);
             for (int i = 0; i < 6; i++)
@@ -1277,7 +1277,7 @@ namespace HotelJuragan.EditorTools
                 b.Box(id + " post", looks[style], Vector3.zero, new Vector3(0.12f, 1.4f, 0.12f), style == 0 ? Colour("Wood", 0.5f, 0.33f, 0.2f) : Colour("Metal", 0.55f, 0.57f, 0.6f), false);
                 b.Box(id + " board", looks[style], new Vector3(0f, 1.3f, 0f), new Vector3(1.7f, 0.8f, 0.08f), boards[style], false);
                 Transform face = b.Group(id + " face", looks[style], new Vector3(0f, 1.7f, -0.06f));
-                ScreenGenerator.SignText(b, id + " text", face, new Vector2(1.6f, 0.75f), Words("sign.road"), 0.32f, Color.white);
+                ScreenGenerator.SignText(b, id + " text", face, new Vector2(1.6f, 0.75f), Words("sign.road"), 0.3f, Color.white);
             }
             Looks(b, director, DecorSlot.RoadSign, place, looks);
         }
@@ -1306,7 +1306,7 @@ namespace HotelJuragan.EditorTools
                 b.Box(id + " post", look, new Vector3(0.95f, 0f, -3.95f), new Vector3(0.08f, 1.7f, 0.08f), Colour("Metal", 0.55f, 0.57f, 0.6f), false);
                 b.Box(id + " board", look, new Vector3(0.95f, 1.55f, -3.98f), new Vector3(0.55f, 0.55f, 0.06f), Colour("Parking blue", 0.12f, 0.35f, 0.75f), false);
                 Transform face = b.Group(id + " face", look, new Vector3(0.95f, 1.83f, -4.03f));
-                ScreenGenerator.SignText(b, id + " text", face, new Vector2(0.5f, 0.5f), Words("sign.parking"), 0.42f, Color.white);
+                ScreenGenerator.SignText(b, id + " text", face, new Vector2(0.5f, 0.5f), Words("sign.parking"), 0.4f, Color.white);
                 Transform car = b.Group(id + " car", look, new Vector3(0f, 0.03f, 0.9f), 270f); // Its front points to the street.
                 Vehicle(b, car, id + " car", new Vector3(2.5f, 1.05f, 1.3f), 0.9f, 1.15f, cars[style], cars[style]);
                 for (int i = 0; i < 2; i++)
