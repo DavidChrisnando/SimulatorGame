@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using HotelJuragan.Gameplay;
@@ -35,6 +36,7 @@ namespace HotelJuragan.UI
 
         private static readonly List<DoorMarker> All = new List<DoorMarker>();
         private static readonly List<DoorMarker> Placed = new List<DoorMarker>();
+        private static readonly Comparison<DoorMarker> Order = InOrder; // Kept, so that no frame makes a new one.
         private static int placedInFrame = -1;
 
         private readonly Vector3[] corners = new Vector3[4];
@@ -107,7 +109,7 @@ namespace HotelJuragan.UI
                 if (marker.IsVisible) Placed.Add(marker);
                 else marker.shownAt = Rect.zero;
             }
-            Placed.Sort(InOrder);
+            Placed.Sort(Order);
             for (int i = 0; i < Placed.Count; i++) Placed[i].MakeWay(i);
         }
 
