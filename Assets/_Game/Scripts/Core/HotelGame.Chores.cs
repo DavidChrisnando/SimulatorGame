@@ -23,10 +23,16 @@ namespace HotelJuragan.Core
         public event Action CleanerSwept;
 
         /// <summary>The pile of leaves that Sari sweeps now, counted from 0, or -1.</summary>
-        public int PileOfCleaner =>
-            IsCleanerAtWork && !IsCleanerCleaning && SkillLevel(Worker.Sari, Skill.Cleaning) >= LevelForSweeping && !CanCleanerStart
-                ? Array.IndexOf(leaves, true)
-                : -1;
+        public int PileOfCleaner
+        {
+            get
+            {
+                // Her body asks this in every frame, so the quick questions come first.
+                int pile = Array.IndexOf(leaves, true);
+                bool canSweep = pile >= 0 && IsCleanerAtWork && !IsCleanerCleaning && SkillLevel(Worker.Sari, Skill.Cleaning) >= LevelForSweeping;
+                return canSweep && !CanCleanerStart ? pile : -1;
+            }
+        }
 
         private bool CanCleanerStart => NextRoomForCleaner != null && CanCleanerFinish(NextRoomForCleaner);
 
@@ -34,7 +40,8 @@ namespace HotelJuragan.Core
         public bool WillStaffBringTowel(Guest guest)
         {
             if (!IsWaitingForTowel(guest)) return false;
-            return IsSomeoneFreeForTowels(Clock.Minute) && IsSomeoneFreeForTowels(Math.Max(Clock.Minute, guest.Stay.towelAskedAt + MinutesForStaffTowel));
+            long broughtAt = Math.Max(Clock.Minute, guest.Stay.towelAskedAt + MinutesForStaffTowel);
+            return broughtAt < guest.Stay.checkOutAt && IsSomeoneFreeForTowels(Clock.Minute) && IsSomeoneFreeForTowels(broughtAt);
         }
 
         private bool IsSomeoneFreeForTowels(long minute) => BringsReceptionistTowels(minute) || BringsCleanerTowels(minute);

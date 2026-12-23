@@ -58,7 +58,7 @@ namespace HotelJuragan.UI
                 case RoomState.Building: return Symbol.Building;
                 case RoomState.Dirty when game.IsCleanerCleaning && game.Cleaner.RoomNumber == room.Number: return Symbol.Working;
                 case RoomState.Dirty: return game.CanTidySheet(room) ? Symbol.Sheet : Symbol.Dirty;
-                case RoomState.Occupied when game.IsWaitingForTowel(game.GuestIn(room)): return Symbol.Request;
+                case RoomState.Occupied when game.IsWaitingForTowel(game.GuestIn(room)) && !game.WillStaffBringTowel(game.GuestIn(room)): return Symbol.Request;
             }
             if (game.IsFanBroken(room)) return Symbol.Broken;
             if (room.State != RoomState.Ready) return Symbol.Occupied;

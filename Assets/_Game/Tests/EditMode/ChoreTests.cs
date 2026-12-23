@@ -60,7 +60,11 @@ namespace HotelJuragan.Tests
         private Guest GuestAsksAt(int hour, int minute = 0)
         {
             Guest guest = game.GuestArrives();
+            int bells = 0;
+            game.GuestCameToTable += () => bells++;
             Assert.IsTrue(game.GuestReachesTable(guest));
+            Assert.IsFalse(game.GuestReachesTable(guest));
+            Assert.AreEqual(1, bells);
             game.AnswerQuestion();
             Assert.IsTrue(game.AssignRoom(game.Rooms[0]));
             Assert.IsTrue(game.CollectPayment());
@@ -167,6 +171,32 @@ namespace HotelJuragan.Tests
             PassUntil(3, 18, 30);
             Assert.AreEqual(TowelState.OnTime, guest.Stay.Towel);
             CollectionAssert.AreEqual(new HelperRole?[] { HelperRole.Receptionist }, brought);
+        }
+
+        [Test]
+        public void SomeoneWhoLeavesTooSoonIsLeftToTheOwner()
+        {
+            Assert.IsTrue(game.Hire(HelperRole.Receptionist));
+            PassUntil(3, 9);
+            Guest guest = GuestAsksAt(15);
+            guest.Stay.checkOutAt = guest.Stay.towelAskedAt + 20;
+            PassUntil(3, 15, 5);
+            Assert.IsTrue(game.IsWaitingForTowel(guest));
+            Assert.IsFalse(game.WillStaffBringTowel(guest));
+        }
+
+        [Test]
+        public void TheReceptionistKeepsAPromiseOnTheLastDay()
+        {
+            Assert.IsTrue(game.Hire(HelperRole.Receptionist));
+            PassUntil(3, 9);
+            Guest guest = GuestAsksAt(10);
+            PassUntil(3, 10, 5);
+            Assert.IsTrue(game.WillStaffBringTowel(guest));
+            Assert.IsTrue(game.Dismiss(HelperRole.Receptionist));
+            Assert.IsTrue(game.WillStaffBringTowel(guest), "Today is paid.");
+            PassUntil(3, 10, 30);
+            Assert.AreEqual(TowelState.OnTime, guest.Stay.Towel);
         }
 
         [Test]

@@ -154,6 +154,9 @@ namespace HotelJuragan.Core
         /// <summary>The business has just opened.</summary>
         public event Action Opened;
 
+        /// <summary>A guest stands at the reception desk and wants to be served.</summary>
+        public event Action GuestCameToTable;
+
         /// <summary>A guest waits on the bench until a dirty room is clean.</summary>
         public event Action GuestSatDown;
 
@@ -1561,7 +1564,12 @@ namespace HotelJuragan.Core
             return Done();
         }
 
-        public bool GuestReachesTable(Guest guest) => Move(guest, GuestState.Arriving, GuestState.AtTable);
+        public bool GuestReachesTable(Guest guest)
+        {
+            if (!Move(guest, GuestState.Arriving, GuestState.AtTable)) return false;
+            GuestCameToTable?.Invoke();
+            return true;
+        }
 
         /// <summary>Answers a guest who only asked a question. They always agree to the normal price.</summary>
         public bool AnswerQuestion()

@@ -64,7 +64,7 @@ namespace HotelJuragan.UI
             game.BreakfastSold += PlaySale;
             game.DrinksSold += PlaySale;
             game.MealsSold += PlaySale;
-            game.GuestSatDown += PlayBell;
+            game.GuestCameToTable += PlayBell;
             game.TowelRequested += PlayTowelRequest;
             game.ToiletNeedsCare += PlayRequest;
             game.FanBroke += PlayRequest;
@@ -85,7 +85,7 @@ namespace HotelJuragan.UI
             game.BreakfastSold -= PlaySale;
             game.DrinksSold -= PlaySale;
             game.MealsSold -= PlaySale;
-            game.GuestSatDown -= PlayBell;
+            game.GuestCameToTable -= PlayBell;
             game.TowelRequested -= PlayTowelRequest;
             game.ToiletNeedsCare -= PlayRequest;
             game.FanBroke -= PlayRequest;

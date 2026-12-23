@@ -3037,6 +3037,7 @@ namespace HotelJuragan.Tests
             SaveFile.Write(save);
             yield return Reopen();
             Time.timeScale = 1f;
+            yield return WaitFor(() => GameObject.Find("Sari") != null, 10f, "Sari to come at 08.00");
             Transform sari = GameObject.Find("Sari").transform;
             bool wasBesidePile = false;
             float limit = Time.time + 40f;

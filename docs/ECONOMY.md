@@ -35,7 +35,36 @@ Middle value of 12 simulated games, in minutes. The walking and reading times ar
 ### First timing with the new prices
 A fast script in Unity on 77fac08: step 1 of Kamar 2 at 0.3 minutes, breakfast 2.5, step 2 at 9.1, and the money for step 3 at about 16.8 (day 12). So Kamar 2 comes at 17 to 18 minutes for the script, as with the old prices, against 34 simulated for an ordinary player. One room earned about Rp116.000 a day after costs.
 
-**Idea for David, not built:** step 1 can be paid at once, and then come two waits of 8 to 9 minutes. Steps of Rp800.000, Rp500.000 and Rp500.000 cost the same together. By a rough calculation the waits would be about 2, 7 and 7 minutes.
+**Idea for David, not built: first step dearer.** Same total for Kamar 2, 40 simulated games each. The longest wait is the longest time between two purchases up to Kamar 2.
+| Steps (thousands) | Longest wait, ordinary player | Quick player | Kamar 2 finished |
+|---|---|---|---|
+| 600, 600, 600 (now) | 12,0 min | 7,2 min | 33,8 / 21,8 min |
+| 500, 600, 700 | 12,5 | 7,7 | 33,8 / 21,4 |
+| 700, 600, 500 | 10,8 | 6,7 | 33,9 / 21,7 |
+| **800, 500, 500** | **10,3** | **6,4** | 33,2 / 20,8 |
+| 900, 450, 450 | 11,3 | 7,1 | 33,3 / 20,9 |
+
+With 800, 500, 500 the player buys the breakfast display and the terrace before the first step, so something new comes sooner. The gain is small: under 2 minutes less waiting.
+
+### With staff who sweep and bring towels, and automatic orders (24 December)
+Simulated with the present prices, 12 games, a casual player who leaves these jobs to the staff:
+| | Without the new help | With it |
+|---|---|---|
+| Kamar 2 / first star | 34 / 50 min | 34 / 50 min |
+| Kamar 4 | 126 | 125 |
+| Second star | 153 | 150 |
+| Kamar 8 | 278 | 262 |
+| Third star | 371 | 348 |
+| Part of the time spent working | 62% | 52% |
+
+So the first two hours stay the same and the end comes about 6% sooner. Staff still cost more than they bring in, with 4 basic rooms:
+| Hired | Income a day | Work a day before | Work a day now |
+|---|---|---|---|
+| Sari | -Rp19.000 | -41 seconds | -86 seconds |
+| Dimas | -Rp30.000 | -82 seconds | -113 seconds |
+| All three | -Rp53.000 | -125 seconds | -178 seconds |
+
+They save clearly more work for the same wage, about 3 of the 4,5 minutes a day with all three. **Worth watching in a playtest:** does it still feel like the player's own hotel? If not, a higher level for the towels is the easiest change.
 
 ### Measured with the old prices
 One natural game in Unity on 5a514d5, played by a script without ads or test money, up to day 47 in 80 minutes. It skips time on most days, so a person is slower. No errors and no wrong sums.
