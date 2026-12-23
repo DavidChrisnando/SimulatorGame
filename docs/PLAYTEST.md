@@ -9,7 +9,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 
 **Controls:** W A S D or the arrow keys to walk, E for the action button, H for the phone (HP), Esc to go back. The other buttons, and the answers in a conversation, need the mouse. Tap E once to clean and stay near the door. Hold E for the toilet. The hotel's name can be typed on the keyboard. Hold the right mouse button to turn the camera, and scroll to zoom.
 
-**Version:** this guide describes the newest version. 8b66879 is the last one checked in Unity. SESSION_HANDOFF.md says what has changed since.
+**Version:** this guide describes the newest version. 25aad29 is the last one checked in Unity. SESSION_HANDOFF.md says what has changed since.
 
 ## The three-minute route
 1. Choose a name for the hotel or type your own. Follow the arrow to Pak RT, press **Bicara**, then **Beli Tanah**.
