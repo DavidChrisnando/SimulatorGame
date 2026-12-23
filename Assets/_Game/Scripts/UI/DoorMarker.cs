@@ -8,7 +8,8 @@ namespace HotelJuragan.UI
 {
     /// <summary>
     /// A coloured sign above a door that can be read from far away. Rooms and the toilet each decide what it says.
-    /// When something on the screen is in its way, a sign that asks for something moves down, and any other sign fades out.
+    /// It moves down when something on the screen is in its way, and fades out where that isn't possible.
+    /// Signs of the other floor only show if they ask the player for something.
     /// </summary>
     public abstract class DoorMarker : MonoBehaviour
     {
@@ -17,11 +18,11 @@ namespace HotelJuragan.UI
         private const float HighestAtLeft = 0.69f; // Lewati is near the left edge.
         private const float LeftEnds = 0.18f;
         private const float MiddleStarts = 0.24f;
-        private const float FarthestMove = 0.3f; // A sign further away from its door would only confuse.
-        private const float FarthestCalmMove = 0.03f;
+        private const float FarthestMove = 0.5f; // Enough for a room on the ground, seen from the street, but not for one upstairs.
         // Whatever moved or faded only comes back once it is clearly free, so it never goes back and forth.
         private const float ClearlyFree = 0.02f;
-        private const float ComesBackAt = 0.7f; // Times the farthest move.
+        private const float ComesBackAt = 0.9f; // Times the farthest move.
+        private const float SecondsBeforeShowing = 0.4f; // Something that is free for a moment only would blink.
 
         private const float GlideSpeed = 1f; // Screen heights in a second.
         private const float FadeSeconds = 0.2f;
@@ -57,6 +58,8 @@ namespace HotelJuragan.UI
         private float move;
         private bool isTooFar;
         private bool isCovered;
+        private bool isOnOtherFloor;
+        private float freeSince;
 
         /// <summary>True while the sign asks the player for something. Set before Show.</summary>
         protected bool NeedsPlayer { private get; set; }
@@ -92,7 +95,9 @@ namespace HotelJuragan.UI
             if (placedInFrame != Time.frameCount) PlaceAll();
             if (view == null) return; // Switched on in this frame.
 
-            bool show = IsUsed && !isTooFar && !isCovered;
+            bool isFree = IsUsed && !isOnOtherFloor && !isTooFar && !isCovered;
+            if (!isFree) freeSince = Time.time;
+            bool show = isFree && (fade.alpha > 0f || Time.time - freeSince >= SecondsBeforeShowing);
             // Nobody sees where an invisible sign is, so it starts in the right place.
             if (show) move = fade.alpha <= 0f ? wantedMove : Mathf.MoveTowards(move, wantedMove, GlideSpeed * Time.deltaTime);
             fade.alpha = !IsUsed ? 0f : Mathf.MoveTowards(fade.alpha, show ? 1f : 0f, Time.deltaTime / FadeSeconds);
@@ -123,7 +128,7 @@ namespace HotelJuragan.UI
                 if (marker.view == null) continue;
                 marker.FindPlace();
                 if (!marker.IsUsed) marker.isCovered = false;
-                else if (!marker.isTooFar) Placed.Add(marker);
+                else if (!marker.isTooFar && !marker.isOnOtherFloor) Placed.Add(marker);
             }
 
             // Where a sign that moved would cover another one, only the more important of the two is shown. Signs above their own
@@ -178,8 +183,8 @@ namespace HotelJuragan.UI
                 }
             }
             wantedMove = height - onScreen.y;
-            float farthest = NeedsPlayer ? FarthestMove : FarthestCalmMove;
-            isTooFar = -wantedMove > (isTooFar ? farthest * ComesBackAt : farthest);
+            isTooFar = -wantedMove > (isTooFar ? FarthestMove * ComesBackAt : FarthestMove);
+            isOnOtherFloor = !NeedsPlayer && Floors.Of(director.OwnerPosition) != Floors.Of(transform.parent.position);
         }
 
         private float Below(Rect other, Rect place, float height)

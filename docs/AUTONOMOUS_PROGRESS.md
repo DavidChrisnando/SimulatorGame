@@ -39,7 +39,8 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | d023133 (phases 7 and 8, scene 2ecf96f) | Edit 341/341 | Edit 341/341, Play 78/78 |
 | 691f7b7 (signs and shadows, scene bf290c4) | compiles | Edit 341/341, Play 83/84. The one failure was the test, which tapped the old row; corrected in 12f61b7 |
 | fa6e36a (joined parts) | compiles | tested together with the next one |
-| f255015 (calmer room signs, scene 7f6efd7) | compiles | Edit 341/341, Play 88/89. The one failure was a test that counted signs that had faded out; corrected after it |
+| f255015 (calmer room signs, scene 7f6efd7) | compiles | Edit 341/341, Play 88/89. The one failure was a test that counted signs that had faded out; corrected in b81624b |
+| signs for each floor | compiles | waiting, Edit 341 and Play 90 expected |
 
 ## Outstanding
 - Not tested: a real phone, an Android build, performance.

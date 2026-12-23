@@ -220,7 +220,7 @@ namespace HotelJuragan.UI
             }
 
             List<HotelTask> tasks = game.Tasks();
-            if (tasks.Count > 0) return WordsFor(tasks[0]) + (tasks.Count > 1 ? " " + texts.Get("goal.more", tasks.Count - 1) : "");
+            if (tasks.Count > 0) return tasks.Count > 1 ? WordsFor(tasks[0]) + " " + WordsForMore(tasks) : WordsFor(tasks[0]);
             if (game.HasBookedGuest && game.Clock.Day == game.Booking.day) return texts.Get("goal.booking", game.Booking.roomNumber, GameClock.FormatTime(game.BookedArrival));
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
@@ -298,6 +298,17 @@ namespace HotelJuragan.UI
                 ? texts.Get("goal.upgrade", name, room.Number)
                 : texts.Get("goal.save_room", Rupiah.Format(upgrade.Cost), name, room.Number);
         }
+
+        /// <summary>From below, nobody sees which room upstairs needs something, so its number replaces the count.</summary>
+        private string WordsForMore(List<HotelTask> tasks)
+        {
+            HotelTask upstairs = tasks.Skip(1).FirstOrDefault(IsUpstairs);
+            return IsUpstairs(tasks[0]) || !IsUpstairs(upstairs)
+                ? director.Texts.Get("goal.more", tasks.Count - 1)
+                : director.Texts.Get("goal.more_upstairs", upstairs.RoomNumber);
+        }
+
+        private static bool IsUpstairs(HotelTask task) => task.RoomNumber > 0 && RoomPlan.Of(task.RoomNumber).Floor > 0;
 
         private string WordsFor(HotelTask task)
         {

@@ -853,7 +853,16 @@ namespace HotelJuragan.Tests
                         Assert.IsFalse(one.Value.Overlaps(other.Value), $"{one.Key} and {other.Key}, with the owner at {place}: {one.Value} and {other.Value}");
                     }
                 }
+                CollectionAssert.IsNotEmpty(seen);
+                Assert.IsTrue(seen.Keys.All(name => name[6] < '5'), "Nobody needs anything upstairs, so only the ground floor has signs.");
             }
+
+            Time.timeScale = 1f;
+            MoveTo(new Vector3(-4f, 2.95f, 10.2f));
+            yield return new WaitForSeconds(2f);
+            string[] upstairs = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(sign => sign.name.StartsWith("Kamar ") && sign.name.EndsWith(" marker canvas") && IsShown(sign)).Select(sign => sign.name).ToArray();
+            CollectionAssert.Contains(upstairs, "Kamar 5 marker canvas", "The room in front of the owner.");
+            Assert.IsTrue(upstairs.All(name => name[6] > '4'), "The rooms below are quiet now.");
         }
 
         private static bool IsShown(Canvas sign) => sign != null && sign.enabled && sign.GetComponent<CanvasGroup>().alpha > 0.5f;
@@ -871,7 +880,7 @@ namespace HotelJuragan.Tests
             SaveFile.Write(save);
             yield return Reopen();
             Time.timeScale = 1f;
-            var body = owner.GetComponent<CharacterController>();
+            StringAssert.Contains("(juga Kamar 5)", WordsOf("Goal words").text);
             RoomMarker[] markers = UnityEngine.Object.FindObjectsByType<RoomMarker>(FindObjectsSortMode.None);
             // The two places where signs went back and forth before, and the way between them.
             foreach (var place in new[] { new Vector3(-0.1f, 0.1f, 6.9f), new Vector3(-2.2f, 0.1f, -2f), new Vector3(-0.1f, 0.1f, 3f), new Vector3(0f, 0.1f, -0.8f) })
@@ -902,13 +911,25 @@ namespace HotelJuragan.Tests
                 }
                 foreach (RoomMarker marker in markers) Assert.LessOrEqual(changes[marker], 1, $"{marker.name} came and went near {place}.");
             }
+        }
 
-            void MoveTo(Vector3 place)
-            {
-                body.enabled = false; // Otherwise it ignores a new position.
-                owner.transform.position = place;
-                body.enabled = true;
-            }
+        private void MoveTo(Vector3 place)
+        {
+            var body = owner.GetComponent<CharacterController>();
+            body.enabled = false; // Otherwise it ignores a new position.
+            owner.transform.position = place;
+            body.enabled = true;
+        }
+
+        [UnityTest]
+        public IEnumerator TheSignOfTheFirstRoomShowsFromTheStreet()
+        {
+            yield return Load();
+            game.BuyPlot();
+            FinishRoom(1);
+            game.OpenBusiness();
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsTrue(IsShown(GameObject.Find("Kamar 1 marker canvas").GetComponent<Canvas>()));
         }
 
         private static Rect OnScreen(Canvas sign)
