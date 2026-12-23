@@ -23,7 +23,7 @@ namespace HotelJuragan.UI
             public Action Tapped; // Null for a row that opens nothing.
         }
 
-        private const int DaysOfFinance = 7;
+        private const int DaysInWeek = 7;
         private const float ReceiptOfferSeconds = 6f;
         private static readonly Color LockedColour = new Color(0.45f, 0.45f, 0.45f);
 
@@ -240,6 +240,7 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Receipt) ShowRows(pageBeforeReceipt, pageBeforeReceipt == PhonePage.Home ? 0 : firstRow);
             else if (page == PhonePage.Review) ShowRows(PhonePage.Reviews, firstReview);
             else if (page == PhonePage.Finance) ShowRows(PhonePage.History, 0);
+            else if (page == PhonePage.Complaints) ShowRows(PhonePage.Reviews, 0);
             else if (page == PhonePage.Prices && pricedRoom != null)
             {
                 pricedRoom = null;
@@ -303,13 +304,14 @@ namespace HotelJuragan.UI
             }
             page = newPage;
             ShowPanel();
-            appIcon.Show(page == PhonePage.Review ? PhonePage.Reviews : page == PhonePage.Finance ? PhonePage.History : page);
+            appIcon.Show(page == PhonePage.Review || page == PhonePage.Complaints ? PhonePage.Reviews : page == PhonePage.Finance ? PhonePage.History : page);
             firstRow = first;
             rows.Clear();
             rowCount = 0;
             if (page == PhonePage.History) AddHistory();
             else if (page == PhonePage.Finance) AddFinance();
             else if (page == PhonePage.Reviews) AddReviews();
+            else if (page == PhonePage.Complaints) AddComplaints();
             else if (page == PhonePage.Review) AddReview();
             else if (page == PhonePage.Prices) AddPrices();
             else if (page == PhonePage.Missed) AddMissed();
@@ -342,7 +344,7 @@ namespace HotelJuragan.UI
                 rowButtons[i].interactable = rows[i].Tapped != null;
             }
             // Money and reviews go back in time, but the other lists only have pages.
-            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Decor;
+            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Complaints || page == PhonePage.Decor;
             WordsOn(newerButton).text = texts.Get(onlyHasPages ? "phone.previous" : "phone.newer");
             WordsOn(olderButton).text = texts.Get(onlyHasPages ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
@@ -365,6 +367,7 @@ namespace HotelJuragan.UI
                 case PhonePage.Finance: return "finance.title";
                 case PhonePage.Reviews: return "phone.reviews";
                 case PhonePage.Review: return "phone.review";
+                case PhonePage.Complaints: return "complaints.title";
                 case PhonePage.Prices: return "price.title";
                 case PhonePage.Missed: return "phone.missed";
                 case PhonePage.Level: return "phone.level";
@@ -881,7 +884,7 @@ namespace HotelJuragan.UI
                     rows.Add(new Row
                     {
                         Words = texts.Get("finance.open"),
-                        Value = Signed(game.LastDays(DaysOfFinance).Profit),
+                        Value = Signed(game.LastDays(DaysInWeek).Profit),
                         Tapped = () => ShowRows(PhonePage.Finance, 0)
                     });
                     continue;
@@ -902,7 +905,7 @@ namespace HotelJuragan.UI
         /// <summary>First the week in five rows, and on the next page what is behind them.</summary>
         private void AddFinance()
         {
-            DaySummary week = game.LastDays(DaysOfFinance);
+            DaySummary week = game.LastDays(DaysInWeek);
             int taxDay = game.NextTaxDay;
             var all = new List<Row>
             {
@@ -966,20 +969,51 @@ namespace HotelJuragan.UI
             }
         }
 
-        /// <summary>First what guests mind most often, and then every review. A tap opens it.</summary>
+        /// <summary>First the complaints of this week, and then every review. A tap opens it.</summary>
         private void AddReviews()
         {
             var reviews = game.Stays.Where(stay => stay.stars > 0).ToList();
             if (reviews.Count == 0) return;
             rowCount = reviews.Count + 1;
             int end = Math.Min(rowCount, firstRow + rowButtons.Length);
-            for (int i = firstRow; i < end; i++) rows.Add(i == 0 ? CommonComplaintRow() : ReviewRow(reviews[reviews.Count - i]));
+            for (int i = firstRow; i < end; i++) rows.Add(i == 0 ? ComplaintsRow() : ReviewRow(reviews[reviews.Count - i]));
         }
 
-        private Row CommonComplaintRow()
+        /// <summary>A tap opens the list, if there is anything on it.</summary>
+        private Row ComplaintsRow()
         {
-            Complaint complaint = game.CommonComplaint(out int count);
-            return new Row { Words = complaint == Complaint.None ? texts.Get("review.no_complaints") : texts.Get("review.common", texts.Get("review.complaint." + (int)complaint), count) };
+            List<ComplaintCount> complaints = game.Complaints(DaysInWeek);
+            bool isEmpty = complaints.Count == 0;
+            return new Row
+            {
+                Words = texts.Get("complaints.title") + "\n" + (isEmpty ? texts.Get("complaints.none") : texts.Get("complaints.most", NameOf(complaints[0].Complaint))),
+                Value = isEmpty ? "" : texts.Get("complaints.open"),
+                Tapped = isEmpty ? (Action)null : () => ShowRows(PhonePage.Complaints, 0)
+            };
+        }
+
+        /// <summary>What to improve first: every complaint of this week, how many guests had it, and what helps.</summary>
+        private void AddComplaints()
+        {
+            DaySummary week = game.LastDays(DaysInWeek);
+            var all = new List<Row> { new Row { Words = texts.Get("complaints.about", week.Reviews, GameTexts.OneDecimal(week.Stars)) } };
+            foreach (ComplaintCount item in game.Complaints(DaysInWeek))
+            {
+                all.Add(new Row
+                {
+                    Words = texts.Get("complaints.row", NameOf(item.Complaint), item.Guests) + "\n" + texts.Get("review.advice." + (int)item.Complaint),
+                    Value = item.StarsLost > 0 ? texts.Get("complaints.lost", item.StarsLost) : ""
+                });
+            }
+            rowCount = all.Count;
+            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+        }
+
+        // Inside a review these words stand in the middle of a sentence. Here they come first.
+        private string NameOf(Complaint complaint)
+        {
+            string words = texts.Get("review.complaint." + (int)complaint);
+            return char.ToUpperInvariant(words[0]) + words.Substring(1);
         }
 
         private Row ReviewRow(Stay stay)

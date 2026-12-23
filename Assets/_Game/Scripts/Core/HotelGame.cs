@@ -1026,6 +1026,16 @@ namespace HotelJuragan.Core
             return most?.Key ?? Complaint.None;
         }
 
+        /// <summary>What the guests who left in these last days minded. What lowered the reviews most comes first.</summary>
+        public List<ComplaintCount> Complaints(int days)
+        {
+            return stays.Where(stay => stay.stars > 0 && GameClock.DayOf(stay.leftAt) > Clock.Day - days)
+                .SelectMany(GuestOpinion.PointsOf).Where(point => !point.IsPraise)
+                .GroupBy(point => point.Complaint)
+                .Select(group => new ComplaintCount(group.Key, group.Count(), -group.Sum(point => point.Stars)))
+                .OrderByDescending(item => item.StarsLost).ThenByDescending(item => item.Guests).ToList();
+        }
+
         /// <summary>What the player asks for one night.</summary>
         public long RoomPrice(Room room) => UsualPrice(room) + room.PriceChange;
 

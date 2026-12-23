@@ -13,8 +13,8 @@ David, 24 December, 1:35 AM: "continue development overnight see you in the morn
 |---|---|---|
 | 1 | Sounds for money, bell, requests, broom and street, with a volume button on the pause screen. Calculated by `Core/SoundMaker.cs`, so there is no licence to check | 0021c97, rule tests pass, Unity is testing |
 | 2 | Staff bring towels and sweep, depending on their level | 7a7fe86, rule tests pass, Unity not yet |
-| 3 | Finance page: tax and its date, wages, other costs, net profit | Written, rule tests pass, Unity not yet |
-| 4 | "Keluhan minggu ini" on the phone | |
+| 3 | Finance page: tax and its date, wages, other costs, net profit | 430acfc, rule tests pass, Unity not yet |
+| 4 | "Keluhan minggu ini" on the phone | Written, rule tests pass, Unity not yet |
 | 5 | Phone apps that open step by step, without hiding anything in old saves | |
 | 6 | Automatic ordering of supplies | |
 

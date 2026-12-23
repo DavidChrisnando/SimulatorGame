@@ -2326,7 +2326,13 @@ namespace HotelJuragan.Tests
             Assert.AreEqual("Rp70.000", ValueInRow(1));
             phone.Back();
             phone.OpenApp(PhonePage.Reviews);
-            phone.Tap(1); // The only review, below what guests mind most often.
+            StringAssert.StartsWith("Keluhan minggu ini", WordsInRow(1));
+            Assert.AreEqual("Lihat", ValueInRow(1));
+            phone.Tap(0);
+            StringAssert.StartsWith("1 ulasan", WordsInRow(1));
+            StringAssert.StartsWith("Kasur tipis: 1 tamu", WordsInRow(2));
+            phone.Back();
+            phone.Tap(1); // The only review, below the complaints.
             StringAssert.Contains("Suka: ", GameObject.Find("Phone row 2").GetComponentInChildren<Text>().text);
             phone.Back();
             phone.Close();

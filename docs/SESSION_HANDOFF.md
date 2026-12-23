@@ -5,7 +5,7 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 **Updated:** 24 December 2026, night Melbourne time, by Claude
 
 ## Where things stand
-- **aab65c5 with scene 4bbb34b is the stable version.** In Unity on David's Mac 350 Edit Mode and 93 Play Mode tests pass, with a clean Console. It has phases 0 to 8 and the batch David approved on 23 December: the start on family land, icons above the doors, a calmer screen, a goal line with two choices, rounder prices, faster cleaning and settings for a phone.
+- **aab65c5 with scene 4bbb34b is the stable version.** In Unity on David's Mac 350 Edit Mode and 93 Play Mode tests pass, with a clean Console. It has phases 0 to 8 and the batch David approved on 23 December: the start on family land, icons above the doors, a calmer screen, a goal line with two choices, rounder prices, faster cleaning and settings for a phone. The remaining hand checks passed too; only the desk of the eight-room hotel wasn't looked at. David played it on 24 December up to day 7, without errors.
 - **David asked to continue overnight** (24 December, 1:35 AM). The list and what is finished are in AUTONOMOUS_PROGRESS.md under "Tonight". Every step is one commit that is tested in Unity before it counts as done.
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. Merging, installing Android support, buying and publishing still need David's yes.
 - Old saves keep their money, rooms and stars (five were checked).
@@ -15,6 +15,7 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch. The partner's colours and dialogue are on pull requests 2 and 3.
 
 ## Known and left alone
+- While the player chooses a sign, the panel covers the owner (everything but the cap at 20:9). The sign itself is fully visible, which matters more there.
 - From the far side of the street a goal of three lines can still touch the hotel's name.
 - Two icons above doors can touch for a moment while the owner walks (about 1% of the pictures).
 - A thin line between Kamar 3 and Kamar 1 while the walls are hidden.

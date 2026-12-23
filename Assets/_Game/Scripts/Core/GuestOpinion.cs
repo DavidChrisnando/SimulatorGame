@@ -26,6 +26,22 @@ namespace HotelJuragan.Core
         }
     }
 
+    /// <summary>One complaint, added up over several guests.</summary>
+    public readonly struct ComplaintCount
+    {
+        public readonly Complaint Complaint;
+        public readonly int Guests;
+        /// <summary>How much lower the reviews of these guests are together because of it. 0 if it didn't matter to the score.</summary>
+        public readonly int StarsLost;
+
+        internal ComplaintCount(Complaint complaint, int guests, int starsLost)
+        {
+            Complaint = complaint;
+            Guests = guests;
+            StarsLost = starsLost;
+        }
+    }
+
     /// <summary>What a guest thinks when leaving. It uses only what really happened during the stay.</summary>
     public static class GuestOpinion
     {

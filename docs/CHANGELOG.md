@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: "Keluhan minggu ini" in the reviews app: what guests minded in the last seven days, how many, what it cost in the reviews and what helps.
 - 2026-12-24: The Uang app starts with Keuangan: net profit, income, wages, other costs of the last seven days, and the next tax with its day and the amount so far.
 - 2026-12-24: Staff take over small jobs. Sari sweeps the yard from level 2 of Kebersihan and brings towels from level 3. Dimas brings towels while he works.
 - 2026-12-24: Sounds for payments, the reception bell, requests, bookings, stars, buttons, the broom, and the street by day and night. The pause screen has a volume button.
