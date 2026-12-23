@@ -11,6 +11,7 @@ namespace HotelJuragan.UI
         protected override void Refresh()
         {
             ToiletProblem problem = director.Game.Toilet.Problem;
+            NeedsPlayer = true;
             canvas.SetActive(problem != ToiletProblem.None);
             if (problem != ToiletProblem.None) Show(problem == ToiletProblem.Dirty ? "marker.toilet_dirty" : "marker.paper", colour);
         }

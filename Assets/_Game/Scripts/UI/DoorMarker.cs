@@ -1,28 +1,33 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using HotelJuragan.Gameplay;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>A coloured sign above a door that can be read from far away. Rooms and the toilet each decide what it says.</summary>
+    /// <summary>
+    /// A coloured sign above a door that can be read from far away. Rooms and the toilet each decide what it says.
+    /// When something on the screen is in its way, a sign that asks for something moves down, and any other sign fades out.
+    /// </summary>
     public abstract class DoorMarker : MonoBehaviour
     {
-        // Markers stay below this part of the screen's height, because the money and the goal are above it.
-        private const float HighestOnScreen = 0.81f;
-        // Near the left edge they stay lower, because Lewati is there.
-        private const float HighestAtLeft = 0.69f;
+        // All of these are parts of the screen's height or width.
+        private const float HighestOnScreen = 0.81f; // The money and the goal are above it.
+        private const float HighestAtLeft = 0.69f; // Lewati is near the left edge.
         private const float LeftEnds = 0.18f;
         private const float MiddleStarts = 0.24f;
-        // A marker that moved down is also drawn closer to the camera, so a table or a roof can't cover it.
+        private const float FarthestMove = 0.3f; // A sign further away from its door would only confuse.
+        private const float FarthestCalmMove = 0.03f;
+        // Whatever moved or faded only comes back once it is clearly free, so it never goes back and forth.
+        private const float ClearlyFree = 0.02f;
+        private const float ComesBackAt = 0.7f; // Times the farthest move.
+
+        private const float GlideSpeed = 1f; // Screen heights in a second.
+        private const float FadeSeconds = 0.2f;
+        // A marker that moved is also drawn closer to the camera, so a table or a roof can't cover it.
         private const float Closer = 0.3f;
         private const float SideMargin = 8f;
-        private const float SecondLine = 2.2f; // Times half the height of a marker.
-        private const float LowestOnScreen = 0.3f; // A marker never makes way for another one below this.
-
-        private const float SmallGap = 0.004f; // Between two markers, and it also hides rounding.
 
         [SerializeField] protected HotelDirector director;
         [SerializeField] protected GameObject canvas;
@@ -31,27 +36,37 @@ namespace HotelJuragan.UI
         [Tooltip("Words on buildings. A marker moves out of their way.")]
         [SerializeField] private RectTransform[] signs = new RectTransform[0];
 
-        [Tooltip("The goal on the screen. A marker moves below it or to its right.")]
+        [Tooltip("The goal on the screen. A marker moves below it.")]
         [SerializeField] private RectTransform goalStrip;
 
         private static readonly List<DoorMarker> All = new List<DoorMarker>();
         private static readonly List<DoorMarker> Placed = new List<DoorMarker>();
-        private static readonly Comparison<DoorMarker> Order = InOrder; // Kept, so that no frame makes a new one.
+        private static readonly Comparison<DoorMarker> Order = MostImportantFirst; // Kept, so that no frame makes a new one.
         private static int placedInFrame = -1;
 
         private readonly Vector3[] corners = new Vector3[4];
-        private Rect shownAt; // As parts of the screen.
         private Camera view;
         private Canvas canvasPart;
-        private Vector3 onScreen; // Where its usual place is, and how far away.
-        private Vector2 place; // Where it is drawn. Both are parts of the screen.
+        private CanvasGroup fade;
         private Vector2 halfSize;
         private Vector3 usualPosition;
+
+        private Vector3 onScreen; // Where its usual place is, and how far away.
+        private Vector2 half; // Half its size on the screen.
+        private float wantedMove; // Down is below zero.
+        private float move;
+        private bool isTooFar;
+        private bool isCovered;
+
+        /// <summary>True while the sign asks the player for something. Set before Show.</summary>
+        protected bool NeedsPlayer { private get; set; }
 
         private void Start()
         {
             view = Camera.main;
             canvasPart = canvas.GetComponent<Canvas>();
+            fade = canvas.AddComponent<CanvasGroup>();
+            fade.alpha = 0f;
             usualPosition = transform.position;
             halfSize = HalfSizeOf((RectTransform)canvas.transform);
             words.rectTransform.offsetMin = new Vector2(SideMargin, 0f);
@@ -73,30 +88,32 @@ namespace HotelJuragan.UI
 
         private void LateUpdate()
         {
-            // The first one finds a place for all of them, because they have to make way for each other.
+            // The first one finds a place for all of them, because they have to look at each other.
             if (placedInFrame != Time.frameCount) PlaceAll();
             if (view == null) return; // Switched on in this frame.
+
+            bool show = IsUsed && !isTooFar && !isCovered;
+            // Nobody sees where an invisible sign is, so it starts in the right place.
+            if (show) move = fade.alpha <= 0f ? wantedMove : Mathf.MoveTowards(move, wantedMove, GlideSpeed * Time.deltaTime);
+            fade.alpha = !IsUsed ? 0f : Mathf.MoveTowards(fade.alpha, show ? 1f : 0f, Time.deltaTime / FadeSeconds);
 
             // Always turned to the camera, so it can be read from every side.
             Transform eye = view.transform;
             transform.rotation = eye.rotation;
-            Vector3 usual = usualPosition + Shift;
-            Vector2 move = place - (Vector2)onScreen;
-            Vector3 moved = usual + (eye.up * move.y + eye.right * (move.x * view.aspect)) * MetresOnScreen(onScreen.z);
+            Vector3 moved = usualPosition + Shift + eye.up * (move * MetresOnScreen(onScreen.z));
             // Closer and smaller by the same amount looks the same size on the screen.
-            float scale = move != Vector2.zero ? Closer : 1f;
+            float scale = move != 0f && onScreen.z > 0f ? Closer : 1f;
             transform.position = eye.position + (moved - eye.position) * scale;
             transform.localScale = Vector3.one * scale;
         }
 
-        private bool IsMoved => place != (Vector2)onScreen;
+        /// <summary>True if there is something to say, and the floor or wall it belongs to isn't hidden.</summary>
+        private bool IsUsed => canvas.activeSelf && canvasPart.enabled && onScreen.z > 0f;
 
-        private bool IsVisible => canvas.activeSelf && canvasPart.enabled && onScreen.z > 0f;
+        private bool IsMoved => wantedMove != 0f;
 
-        /// <summary>
-        /// A marker that moved, for example away from the hotel's name, makes way for all others. Markers above their own doors
-        /// stay there, even if one is in front of another, because then the doors are too.
-        /// </summary>
+        private Rect Place => new Rect((Vector2)onScreen + Vector2.up * wantedMove - half, half * 2f);
+
         private static void PlaceAll()
         {
             placedInFrame = Time.frameCount;
@@ -104,101 +121,83 @@ namespace HotelJuragan.UI
             foreach (DoorMarker marker in All)
             {
                 if (marker.view == null) continue;
-                marker.onScreen = marker.view.WorldToViewportPoint(marker.usualPosition + marker.Shift);
-                marker.place = marker.onScreen.z > 0f ? marker.PlaceFor(marker.onScreen) : (Vector2)marker.onScreen;
-                if (marker.IsVisible) Placed.Add(marker);
-                else marker.shownAt = Rect.zero;
+                marker.FindPlace();
+                if (!marker.IsUsed) marker.isCovered = false;
+                else if (!marker.isTooFar) Placed.Add(marker);
             }
+
+            // Where a sign that moved would cover another one, only the more important of the two is shown. Signs above their own
+            // doors all stay, even if one is in front of another, because then the doors are too.
             Placed.Sort(Order);
-            for (int i = 0; i < Placed.Count; i++) Placed[i].MakeWay(i);
-        }
-
-        /// <summary>First those that didn't move, and then the upper floor. The order never depends on the camera, so markers don't swap places.</summary>
-        private static int InOrder(DoorMarker one, DoorMarker other)
-        {
-            if (one.IsMoved != other.IsMoved) return one.IsMoved ? 1 : -1;
-            int height = other.usualPosition.y.CompareTo(one.usualPosition.y);
-            return height != 0 ? height : one.usualPosition.x.CompareTo(other.usualPosition.x);
-        }
-
-        /// <summary>Moves down until none of the markers before it, and no words on a building, are behind it.</summary>
-        private void MakeWay(int before)
-        {
-            Vector2 half = OnScreen(halfSize, onScreen.z);
-            shownAt = Around(place, half);
-            if (!IsMoved) return;
-            Rect found = shownAt;
-            for (int tries = 0; tries <= before + signs.Length; tries++)
+            for (int i = 0; i < Placed.Count; i++)
             {
-                float lower = found.yMin;
-                for (int i = 0; i < before; i++)
+                DoorMarker marker = Placed[i];
+                Rect place = marker.Place;
+                if (marker.isCovered) place = Larger(place);
+                marker.isCovered = false;
+                for (int j = 0; j < i && !marker.isCovered; j++)
                 {
-                    if (Placed[i].shownAt.Overlaps(found)) lower = Mathf.Min(lower, Placed[i].shownAt.yMin - half.y * 2f);
+                    DoorMarker other = Placed[j];
+                    marker.isCovered = !other.isCovered && (marker.IsMoved || other.IsMoved) && other.Place.Overlaps(place);
                 }
+            }
+        }
+
+        // The end of the order never depends on the camera, so two signs don't take turns.
+        private static int MostImportantFirst(DoorMarker one, DoorMarker other)
+        {
+            if (one.NeedsPlayer != other.NeedsPlayer) return one.NeedsPlayer ? -1 : 1;
+            if (one.IsMoved != other.IsMoved) return one.IsMoved ? 1 : -1;
+            int height = one.usualPosition.y.CompareTo(other.usualPosition.y);
+            return height != 0 ? height : other.usualPosition.x.CompareTo(one.usualPosition.x);
+        }
+
+        /// <summary>How far down the marker has to go until nothing on the screen covers it, and if that is too far.</summary>
+        private void FindPlace()
+        {
+            onScreen = view.WorldToViewportPoint(usualPosition + Shift);
+            if (onScreen.z <= 0f) return;
+            half = OnScreen(halfSize, onScreen.z);
+            Rect goal = GoalOnScreen();
+            Rect place = new Rect((Vector2)onScreen - half, half * 2f);
+            if (IsMoved) place = Larger(place);
+
+            float highest = Mathf.Lerp(HighestAtLeft, HighestOnScreen, Mathf.InverseLerp(LeftEnds, MiddleStarts, onScreen.x - half.x));
+            float height = Mathf.Min(onScreen.y, highest - half.y);
+            // Twice, because below one thing there can be another.
+            for (int round = 0; round < 2; round++)
+            {
+                height = Below(goal, place, height);
                 foreach (RectTransform item in signs)
                 {
                     if (item == null || !item.gameObject.activeInHierarchy) continue;
-                    Vector3 sign = view.WorldToViewportPoint(item.position);
-                    if (sign.z <= 0f) continue;
-                    Rect words = Around(sign, OnScreen(HalfSizeOf(item), sign.z));
-                    if (words.Overlaps(found)) lower = Mathf.Min(lower, words.yMin - half.y * 2f);
+                    Vector3 middle = view.WorldToViewportPoint(item.position);
+                    if (middle.z <= 0f) continue;
+                    Vector2 size = OnScreen(HalfSizeOf(item), middle.z);
+                    height = Below(new Rect((Vector2)middle - size, size * 2f), place, height);
                 }
-                if (lower >= found.yMin - SmallGap) break;
-                found.y = lower - SmallGap;
             }
-            if (found.yMin < LowestOnScreen) return;
-            shownAt = found;
-            place = found.center;
+            wantedMove = height - onScreen.y;
+            float farthest = NeedsPlayer ? FarthestMove : FarthestCalmMove;
+            isTooFar = -wantedMove > (isTooFar ? farthest * ComesBackAt : farthest);
         }
 
-        /// <summary>
-        /// Where the middle of the marker goes, as parts of the screen's width and height.
-        /// The goal is drawn over everything, so a marker behind it takes the shortest way out.
-        /// It only goes to the right if no other marker is there.
-        /// </summary>
-        private Vector2 PlaceFor(Vector3 onScreen)
+        private float Below(Rect other, Rect place, float height)
         {
-            var place = new Vector2(onScreen.x, HeightFor(onScreen));
-            if (goalStrip == null || !goalStrip.gameObject.activeInHierarchy || onScreen.x < 0f) return place;
+            place.y += height - onScreen.y;
+            return place.Overlaps(other) ? Mathf.Min(height, other.yMin - half.y) : height;
+        }
+
+        private Rect GoalOnScreen()
+        {
+            if (goalStrip == null || !goalStrip.gameObject.activeInHierarchy) return Rect.zero;
             goalStrip.GetWorldCorners(corners); // In pixels: the first is the lower left one, the third the upper right one.
             Vector2 low = view.ScreenToViewportPoint(corners[0]);
             Vector2 high = view.ScreenToViewportPoint(corners[2]);
-            Vector2 half = OnScreen(halfSize, onScreen.z);
-            if (place.x - half.x >= high.x || place.x + half.x <= low.x || place.y - half.y >= high.y || place.y + half.y <= low.y) return place;
-
-            // To the right the hotel's name may be in the way, which can move the marker up or down once more.
-            var right = new Vector3(high.x + half.x, onScreen.y, onScreen.z);
-            right.y = HeightFor(right);
-            var below = new Vector3(onScreen.x, low.y - half.y, onScreen.z);
-            below.y = HeightFor(below, true);
-            return Distance(right) < Distance(below) && !IsBehindAnother(Around(right, half)) ? right : below;
-
-            float Distance(Vector3 other) => new Vector2((other.x - onScreen.x) * view.aspect, other.y - onScreen.y).magnitude;
+            return new Rect(low, high - low);
         }
 
-        private bool IsBehindAnother(Rect place) => All.Any(other => other != this && other.shownAt.Overlaps(place));
-
-        private static Rect Around(Vector2 middle, Vector2 half) => new Rect(middle - half, half * 2f);
-
-        /// <summary>Where the middle of the marker goes: 0 is the bottom of the screen and 1 is the top.</summary>
-        private float HeightFor(Vector3 onScreen, bool onlyDown = false)
-        {
-            Vector2 half = OnScreen(halfSize, onScreen.z);
-            float highest = Mathf.Lerp(HighestAtLeft, HighestOnScreen, Mathf.InverseLerp(LeftEnds, MiddleStarts, onScreen.x - half.x));
-            if (HasMarkerAbove) highest -= half.y * SecondLine;
-            float height = Mathf.Min(onScreen.y, highest - half.y);
-            foreach (RectTransform item in signs)
-            {
-                if (item == null || !item.gameObject.activeInHierarchy) continue;
-                Vector3 sign = view.WorldToViewportPoint(item.position);
-                if (sign.z <= 0f) continue;
-                Vector2 distance = half + OnScreen(HalfSizeOf(item), sign.z);
-                if (Mathf.Abs(onScreen.x - sign.x) >= distance.x || Mathf.Abs(height - sign.y) >= distance.y) continue;
-                float above = sign.y + distance.y;
-                height = !onlyDown && above + half.y <= highest ? above : sign.y - distance.y;
-            }
-            return height;
-        }
+        private static Rect Larger(Rect place) => new Rect(place.position - Vector2.one * ClearlyFree, place.size + Vector2.one * (ClearlyFree * 2f));
 
         private static Vector2 HalfSizeOf(RectTransform board) => Vector2.Scale(board.sizeDelta, board.localScale) * 0.5f;
 
@@ -211,9 +210,6 @@ namespace HotelJuragan.UI
 
         /// <summary>Moves the marker while something else is in its usual place.</summary>
         protected virtual Vector3 Shift => Vector3.zero;
-
-        /// <summary>True while another marker is straight above. At the top of the screen this one then takes the second line.</summary>
-        protected virtual bool HasMarkerAbove => false;
 
         protected abstract void Refresh();
 

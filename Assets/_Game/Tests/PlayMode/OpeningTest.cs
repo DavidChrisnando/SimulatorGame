@@ -839,7 +839,7 @@ namespace HotelJuragan.Tests
                 yield return new WaitForSeconds(1f); // Until the camera stands still.
                 yield return null;
                 var seen = UnityEngine.Object.FindObjectsByType<RoomMarker>(FindObjectsSortMode.None).Select(marker => marker.GetComponentInChildren<Canvas>())
-                    .Where(sign => sign != null && sign.enabled).ToDictionary(sign => sign.name, OnScreen);
+                    .Where(IsShown).ToDictionary(sign => sign.name, OnScreen);
                 foreach (var one in seen)
                 {
                     foreach (var other in seen.Where(item => string.CompareOrdinal(item.Key, one.Key) > 0))
@@ -847,6 +847,61 @@ namespace HotelJuragan.Tests
                         Assert.IsFalse(one.Value.Overlaps(other.Value), $"{one.Key} and {other.Key}, with the owner at {place}: {one.Value} and {other.Value}");
                     }
                 }
+            }
+        }
+
+        private static bool IsShown(Canvas sign) => sign != null && sign.enabled && sign.GetComponent<CanvasGroup>().alpha > 0.5f;
+
+        [UnityTest]
+        [Timeout(180000)]
+        public IEnumerator SignsOfRoomsStayCalmWhileTheOwnerTakesSmallSteps()
+        {
+            yield return OpenWithSixRooms();
+            // One room needs the player, because those signs move the furthest.
+            SaveData save = game.ToSave();
+            save.rooms[2].state = RoomState.Dirty;
+            save.rooms[4].state = RoomState.Dirty;
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            var body = owner.GetComponent<CharacterController>();
+            RoomMarker[] markers = UnityEngine.Object.FindObjectsByType<RoomMarker>(FindObjectsSortMode.None);
+            // The two places where signs went back and forth before, and the way between them.
+            foreach (var place in new[] { new Vector3(-0.1f, 0.1f, 6.9f), new Vector3(-2.2f, 0.1f, -2f), new Vector3(-0.1f, 0.1f, 3f), new Vector3(0f, 0.1f, -0.8f) })
+            {
+                MoveTo(place);
+                yield return new WaitForSeconds(1.5f);
+                var shown = markers.ToDictionary(marker => marker, _ => false);
+                var changes = markers.ToDictionary(marker => marker, _ => -1); // The first look isn't a change.
+                var before = new Dictionary<RoomMarker, Vector2>();
+                for (float time = 0f; time < 4f; time += Time.deltaTime)
+                {
+                    MoveTo(place + Vector3.forward * (0.05f * Mathf.Sin(time * 6f)));
+                    yield return null;
+                    foreach (RoomMarker marker in markers)
+                    {
+                        Canvas sign = marker.GetComponentInChildren<Canvas>();
+                        bool isShown = IsShown(sign);
+                        if (changes[marker] < 0 || isShown != shown[marker]) changes[marker]++;
+                        shown[marker] = isShown;
+                        Vector2 at = isShown ? (Vector2)Camera.main.WorldToViewportPoint(marker.transform.position) : Vector2.zero;
+                        if (isShown && before.TryGetValue(marker, out Vector2 last))
+                        {
+                            Assert.Less(Vector2.Distance(at, last), 0.03f + 1.2f * Time.deltaTime, $"{marker.name} jumped near {place}.");
+                        }
+                        if (isShown) before[marker] = at;
+                        else before.Remove(marker);
+                    }
+                }
+                foreach (RoomMarker marker in markers) Assert.LessOrEqual(changes[marker], 1, $"{marker.name} came and went near {place}.");
+            }
+
+            void MoveTo(Vector3 place)
+            {
+                body.enabled = false; // Otherwise it ignores a new position.
+                owner.transform.position = place;
+                body.enabled = true;
             }
         }
 

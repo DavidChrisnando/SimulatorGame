@@ -45,7 +45,6 @@ namespace HotelJuragan.UI
         // The floor above would cover the usual place. While the owner is on the terrace, that floor is out of sight.
         private bool IsBelowFloor => director.Game.HasFloorAbove(roomNumber) && !row.IsOpen;
         protected override Vector3 Shift => IsBelowFloor ? BelowFloor : Vector3.zero;
-        protected override bool HasMarkerAbove => IsBelowFloor && director.Game.Rooms[RoomPlan.RoomAbove(roomNumber) - 1].State != RoomState.NotBuilt;
 
         private bool IsOwnerHere => director.Game.OwnerRoom?.Number == roomNumber;
         private static string BrokenSign(Room room) => room.HasAc ? "marker.ac" : "marker.fan";
@@ -62,6 +61,8 @@ namespace HotelJuragan.UI
             Room room = game.Rooms[roomNumber - 1];
             RoomState state = room.State;
             canvas.SetActive(state != RoomState.NotBuilt);
+            bool isBeingCleaned = game.IsCleanerCleaning && game.Cleaner.RoomNumber == roomNumber;
+            NeedsPlayer = IsOwnerHere || game.IsFanBroken(room) || (state == RoomState.Dirty && !isBeingCleaned) || (state == RoomState.Occupied && game.IsWaitingForTowel(game.GuestIn(room)));
             if (IsOwnerHere)
             {
                 Show("marker.seconds", taken, shownSeconds);
@@ -73,7 +74,7 @@ namespace HotelJuragan.UI
                 case RoomState.Ready when game.IsFanBroken(room): ShowRoom(BrokenSign(room), request); break;
                 case RoomState.Ready when game.IsKeptForBooking(room): Show("marker.booked", taken); break; // Without the number, so the word is larger. Only one room is held.
                 case RoomState.Ready: ShowRoom("marker.ready", ready); break;
-                case RoomState.Dirty when game.IsCleanerCleaning && game.Cleaner.RoomNumber == roomNumber: ShowRoom("marker.cleaning", taken); break;
+                case RoomState.Dirty when isBeingCleaned: ShowRoom("marker.cleaning", taken); break;
                 case RoomState.Dirty when game.CanTidySheet(room): ShowRoom("marker.sheet", dirty); break;
                 case RoomState.Dirty: ShowRoom("marker.dirty", dirty); break;
                 default:
