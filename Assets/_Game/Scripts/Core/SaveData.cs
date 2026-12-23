@@ -81,6 +81,7 @@ namespace HotelJuragan.Core
         public Booking booking = new Booking(); // Day 0 means that there is none, also in older saves.
 
         public int firstTaxDay; // 0 while no tax is planned, also in older saves.
+        public bool hasWestLand; // The land beyond Kamar 3. Nobody has it in older saves.
         public int stars; // The stars of the hotel, not of a review. 0 in older saves.
 
         // Missing in saves from before the ads.
@@ -96,6 +97,7 @@ namespace HotelJuragan.Core
         public int cleanerFirstRoom; // 0 in older saves: then she chooses herself.
         public long cleanerArrivesAt; // 0 in saves from before her walks: then she is already at the door.
         public long cleanerLeftRoomAt;
+        public int cleanerLeftRoom; // 0 in saves from before Kamar 4.
         public int cleanerRoomsCleaned;
         public int cleanerRoomsLeft;
 
@@ -121,8 +123,10 @@ namespace HotelJuragan.Core
             if (jobs.Any(job => job.roomNumber < (job.kind == JobKind.Breakfast || job.kind == JobKind.Laundry ? 0 : 1) || job.roomNumber > rooms.Count || !job.IsPossible())) return "half-done work doesn't fit";
             if (jobs.Select(job => (job.roomNumber, job.kind)).Distinct().Count() != jobs.Count) return "a room has the same job twice";
             if (cleanerFirstRoom < 0 || cleanerFirstRoom > rooms.Count) return "the cleaner should start in a room that doesn't exist";
+            if (cleanerLeftRoom < 0 || cleanerLeftRoom > rooms.Count) return "the cleaner left a room that doesn't exist";
             if (technicianDoneAt != 0 && brokenFanRoom == 0) return "a technician is coming for nothing";
             if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";
+            if (!hasWestLand && rooms.Where((room, i) => i < RoomPlan.Count && RoomPlan.Of(i + 1).Site == Site.WestLand).Any(room => room.stagesPaid > 0 || room.state != RoomState.NotBuilt)) return "a room stands on land that isn't bought";
             if (rooms.Any(room => room.hasAc && !room.hasFan)) return "a room has an AC in place of a fan it never had";
             if (!IsBookingPossible()) return "the booking doesn't fit";
             if (workers.Any(worker => worker.xp == null || worker.xp.Any(xp => xp < 0))) return "a worker has impossible experience";

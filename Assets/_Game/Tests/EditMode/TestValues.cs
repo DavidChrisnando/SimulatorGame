@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HotelJuragan.Core;
 
 namespace HotelJuragan.Tests
@@ -26,6 +27,8 @@ namespace HotelJuragan.Tests
                 FirstRoomCost = 850000,
                 SecondRoomStages = new long[] { 300000, 350000, 350000 },
                 ThirdRoomStages = new long[] { 500000, 600000, 700000 },
+                MoreRoomStages = new List<long[]> { new long[] { 500000, 600000, 700000 } },
+                WestLandCost = 1200000,
                 MattressCost = 350000,
                 RoomPrice = 75000,
                 RoomPriceWithMattress = 100000,

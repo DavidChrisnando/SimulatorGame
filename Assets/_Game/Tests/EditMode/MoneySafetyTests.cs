@@ -91,7 +91,7 @@ namespace HotelJuragan.Tests
             switch (luck.Next(32))
             {
                 case 31:
-                    if (luck.Next(4) > 0) game.AcceptBooking(game.Rooms[luck.Next(3)]);
+                    if (luck.Next(4) > 0) game.AcceptBooking(game.Rooms[luck.Next(game.Rooms.Count)]);
                     else if (luck.Next(4) == 0) game.DeclineBooking();
                     break;
                 case 30:
@@ -100,8 +100,8 @@ namespace HotelJuragan.Tests
                     game.Sweep(luck.Next(3));
                     break;
                 case 27:
-                    if (luck.Next(4) == 0) game.ChangePrice(game.Rooms[luck.Next(3)], luck.Next(3) - 1);
-                    if (luck.Next(10) == 0) game.UseUsualPrice(game.Rooms[luck.Next(3)]);
+                    if (luck.Next(4) == 0) game.ChangePrice(game.Rooms[luck.Next(game.Rooms.Count)], luck.Next(3) - 1);
+                    if (luck.Next(10) == 0) game.UseUsualPrice(game.Rooms[luck.Next(game.Rooms.Count)]);
                     break;
                 case 28:
                     game.LeavesBecauseOfPrice();
@@ -109,7 +109,7 @@ namespace HotelJuragan.Tests
                     if (luck.Next(25) == 0) game.DeclineGuest();
                     break;
                 case 29:
-                    if (game.GuestAtTable != null && game.MindsPriceOf(game.Rooms[luck.Next(3)])) game.AnswerPrice(luck.Next(2) == 0);
+                    if (game.GuestAtTable != null && game.MindsPriceOf(game.Rooms[luck.Next(game.Rooms.Count)])) game.AnswerPrice(luck.Next(2) == 0);
                     break;
                 case 25:
                     game.StartWashing();
@@ -133,7 +133,7 @@ namespace HotelJuragan.Tests
                     game.AnswerBargain((BargainAnswer)luck.Next(2));
                     break;
                 case 4:
-                    game.AssignRoom(game.Rooms[luck.Next(3)]);
+                    game.AssignRoom(game.Rooms[luck.Next(game.Rooms.Count)]);
                     break;
                 case 5:
                     game.CollectPayment();
@@ -145,22 +145,23 @@ namespace HotelJuragan.Tests
                     foreach (Guest guest in game.Guests.ToList()) game.GuestIsGone(guest);
                     break;
                 case 8:
-                    game.TidySheet(game.Rooms[luck.Next(3)]);
+                    game.TidySheet(game.Rooms[luck.Next(game.Rooms.Count)]);
                     if (luck.Next(4) > 0) break; // Mostly with one tap, below.
-                    game.CleanRoom(game.Rooms[luck.Next(3)]);
+                    game.CleanRoom(game.Rooms[luck.Next(game.Rooms.Count)]);
                     break;
                 case 9:
-                    game.BringTowel(game.Rooms[luck.Next(3)]);
+                    game.BringTowel(game.Rooms[luck.Next(game.Rooms.Count)]);
                     if (luck.Next(10) == 0) game.FixToilet();
                     break;
                 case 10:
-                    if (luck.Next(5) == 0) game.BuyMattress(game.Rooms[luck.Next(3)]);
+                    if (luck.Next(5) == 0) game.BuyMattress(game.Rooms[luck.Next(game.Rooms.Count)]);
                     else game.BuyBreakfastDisplay();
                     break;
                 case 11:
-                    Room site = game.Rooms[1 + luck.Next(2)];
+                    Room site = game.Rooms[luck.Next(1, game.Rooms.Count)];
                     if (!game.FinishBuilding(site)) game.StartBuilding(site);
                     game.AskForStar();
+                    game.BuyWestLand();
                     break;
                 case 12:
                     if (luck.Next(4) == 0) game.OrderSupplies((StockItem)luck.Next(5), luck.Next(2));
@@ -176,23 +177,23 @@ namespace HotelJuragan.Tests
                     break;
                 case 16:
                 case 17:
-                    game.StartCleaning(game.Rooms[luck.Next(3)]);
+                    game.StartCleaning(game.Rooms[luck.Next(game.Rooms.Count)]);
                     break;
                 case 18:
-                    game.StartRepair(game.Rooms[luck.Next(3)]);
+                    game.StartRepair(game.Rooms[luck.Next(game.Rooms.Count)]);
                     break;
                 case 19:
-                    if (luck.Next(3) == 0) game.CallTechnician(game.Rooms[luck.Next(3)]);
+                    if (luck.Next(3) == 0) game.CallTechnician(game.Rooms[luck.Next(game.Rooms.Count)]);
                     break;
                 case 20:
                     if (luck.Next(2) == 0) game.PauseOwnerWork();
-                    else game.BuyFan(game.Rooms[luck.Next(3)]);
+                    else game.BuyFan(game.Rooms[luck.Next(game.Rooms.Count)]);
                     break;
                 case 23:
-                    game.BuyAc(game.Rooms[luck.Next(3)]);
+                    game.BuyAc(game.Rooms[luck.Next(game.Rooms.Count)]);
                     break;
                 case 22:
-                    game.PutRoomFirst(luck.Next(5));
+                    game.PutRoomFirst(luck.Next(6));
                     break;
                 case 21:
                     game.StartCooking();
@@ -223,6 +224,8 @@ namespace HotelJuragan.Tests
             bool isRich = seed % 4 != 0; // A poor player never gets a fan, but has to manage without money.
             if (isRich) game.AddTestMoney(6000000);
 
+            if (seed == 6 || seed == 7) OpenFourRooms();
+
             int lastDay = isRich ? 60 : 120; // A poor and careless player has few guests, so that game runs longer.
             while (game.Clock.Day < lastDay)
             {
@@ -234,6 +237,7 @@ namespace HotelJuragan.Tests
                 CheckWork();
                 CheckBooking();
             }
+            if (seed == 6 || seed == 7) Assert.IsTrue(game.Stays.Any(stay => stay.roomNumber == game.Rooms.Count));
             Assert.Greater(kept.Count, 0, "Some booked guests came.");
             if (isRich) Assert.Greater(faults, 0);
             if (isRich) Assert.IsTrue(game.Rooms.Any(room => room.HasAc));
@@ -244,6 +248,21 @@ namespace HotelJuragan.Tests
             Assert.Less(Total(TransactionKind.Wage), 0);
             Assert.IsTrue(game.Stock.Orders.Any(order => order.HasArrived));
             CollectionAssert.AreEqual(Enumerable.Range(1, lastDay - 1), endedDays, "Every day ends exactly once.");
+        }
+
+        private void OpenFourRooms()
+        {
+            game.AddTestMoney(10000000);
+            SaveData save = game.ToSave();
+            save.stars = 1;
+            Use(new HotelGame(values, luck.NextDouble, save));
+            while (game.BuiltRooms < game.Rooms.Count)
+            {
+                game.BuyWestLand();
+                Room next = game.Rooms.First(room => !room.IsBuilt);
+                Assert.IsTrue(game.StartBuilding(next));
+                game.FinishBuilding(next);
+            }
         }
 
         /// <summary>Each booking ends in one way only: one payment, one missed guest, or nothing.</summary>

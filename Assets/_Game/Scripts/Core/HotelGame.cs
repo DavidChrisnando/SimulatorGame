@@ -15,8 +15,6 @@ namespace HotelJuragan.Core
 
         private int knownLevel;
 
-        private const int RoomCount = 3;
-
         // Guests arrive between these times, and leave in the morning.
         private const int FirstArrival = 8 * 60;
         private const int LastArrival = 21 * 60;
@@ -204,6 +202,7 @@ namespace HotelJuragan.Core
             save.hasBigStorage = HasBigStorage;
             save.firstTaxDay = FirstTaxDay;
             save.stars = Stars;
+            save.hasWestLand = HasWestLand;
             save.adSpeedUpDay = adSpeedUpDay;
             save.adSpeedUps = adSpeedUps;
             save.hasToilet = true;
@@ -253,6 +252,7 @@ namespace HotelJuragan.Core
             HasBigStorage = save.hasBigStorage;
             FirstTaxDay = save.firstTaxDay;
             Stars = Math.Min(LastStar, save.stars);
+            HasWestLand = save.hasWestLand;
             adSpeedUpDay = save.adSpeedUpDay;
             adSpeedUps = save.adSpeedUps;
             Toilet.Restore(save);
@@ -535,62 +535,6 @@ namespace HotelJuragan.Core
             if (name == "") return false;
             if (name == HotelName) return true;
             HotelName = name;
-            return Done();
-        }
-
-        // Land and rooms
-
-        public bool CanBuyPlot => !OwnsPlot && Wallet.Balance >= values.PlotPrice;
-
-        /// <summary>Pays for the whole plot at once.</summary>
-        public bool BuyPlot()
-        {
-            if (OwnsPlot || !Wallet.TrySpend(values.PlotPrice, TransactionKind.Land)) return false;
-            OwnsPlot = true;
-            return Done();
-        }
-
-        // Kamar 1 is built in one step, and the others in several.
-        private long[] StageCosts(Room room)
-        {
-            return room.Number == 1 ? new[] { values.FirstRoomCost } : room.Number == 2 ? values.SecondRoomStages : values.ThirdRoomStages;
-        }
-
-        public int StageCount(Room room) => StageCosts(room).Length;
-
-        /// <summary>The price of the next step.</summary>
-        public long BuildCost(Room room) => StageCosts(room)[Math.Min(room.StagesPaid, StageCount(room) - 1)];
-
-        /// <summary>What a room still costs until guests can use it.</summary>
-        public long BuildCostLeft(Room room) => StageCosts(room).Skip(room.StagesPaid).Sum();
-
-        private RoomState StateAfterBuilding(Room room) => room.StagesPaid >= StageCount(room) ? RoomState.Ready : RoomState.NotBuilt;
-
-        /// <summary>True if this room is for sale, even if the player can't pay for it yet.</summary>
-        public bool IsForSale(Room room)
-        {
-            // Kamar 2 waits until the business is open, so the player can't run out of money before that.
-            // Kamar 3 needs the land beside the hotel, which opens with the first star.
-            return room.State == RoomState.NotBuilt && (room.Number == 1 ? OwnsPlot : room.Number == 2 ? IsOpen : HasSideLand);
-        }
-
-        public bool CanBuild(Room room) => IsForSale(room) && Wallet.Balance >= BuildCost(room);
-
-        /// <summary>Pays for the next step. The player can wait as long as they like between two steps.</summary>
-        public bool StartBuilding(Room room)
-        {
-            if (!IsForSale(room) || !Wallet.TrySpend(BuildCost(room), TransactionKind.BuildRoom, room.Number)) return false;
-            room.StagesPaid++;
-            room.State = RoomState.Building;
-            IsSkipping = false; // Otherwise hours would pass while the workers are busy.
-            return Done();
-        }
-
-        /// <summary>The workers finish one step. After the last one the room is ready for guests.</summary>
-        public bool FinishBuilding(Room room)
-        {
-            if (room.State != RoomState.Building) return false;
-            room.State = StateAfterBuilding(room);
             return Done();
         }
 

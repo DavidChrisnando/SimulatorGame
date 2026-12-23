@@ -183,6 +183,12 @@ namespace HotelJuragan.Gameplay
             if (Game.BuyCanopy()) walkableArea.Refresh();
         }
 
+        public void BuyWestLand()
+        {
+            // The fence between the old and the new land is gone.
+            if (Game.BuyWestLand()) walkableArea.Refresh();
+        }
+
         private IEnumerator FinishBuildingLater(Room room)
         {
             yield return new WaitForSeconds(economy.buildSeconds);

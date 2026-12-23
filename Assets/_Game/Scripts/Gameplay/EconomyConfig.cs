@@ -1,8 +1,17 @@
+using System;
+using System.Linq;
 using HotelJuragan.Core;
 using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
+    /// <summary>What each step of building one room costs.</summary>
+    [Serializable]
+    public sealed class RoomSteps
+    {
+        public long[] costs;
+    }
+
     /// <summary>Balancing values, edited in the Inspector. docs/ECONOMY.md explains them.</summary>
     [CreateAssetMenu(menuName = "Hotel Juragan/Economy Config")]
     public sealed class EconomyConfig : ScriptableObject
@@ -15,6 +24,10 @@ namespace HotelJuragan.Gameplay
         public long[] secondRoomStages = { 300000, 350000, 350000 };
         [Tooltip("The steps of Kamar 3, which is offered after the first star.")]
         public long[] thirdRoomStages = { 500000, 600000, 700000 };
+        [Tooltip("The land beyond Kamar 3, for sale once three rooms are open.")]
+        public long westLandCost = 1200000;
+        [Tooltip("Kamar 4 and every room after it. Each one also needs a line in RoomPlan and a place in the scene.")]
+        public RoomSteps[] moreRooms = { new RoomSteps { costs = new long[] { 500000, 600000, 700000 } } };
         public long mattressCost = 350000;
         public long roomPrice = 75000;
         public long roomPriceWithMattress = 100000;
@@ -254,6 +267,8 @@ namespace HotelJuragan.Gameplay
                 FirstRoomCost = firstRoomCost,
                 SecondRoomStages = secondRoomStages,
                 ThirdRoomStages = thirdRoomStages,
+                WestLandCost = westLandCost,
+                MoreRoomStages = moreRooms.Select(room => room.costs).ToList(),
                 MattressCost = mattressCost,
                 RoomPrice = roomPrice,
                 RoomPriceWithMattress = roomPriceWithMattress,

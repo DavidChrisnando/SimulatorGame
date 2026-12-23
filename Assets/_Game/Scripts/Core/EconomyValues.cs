@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 namespace HotelJuragan.Core
 {
     /// <summary>The numbers the rules need. In Unity they come from the EconomyConfig asset.</summary>
@@ -9,6 +10,9 @@ namespace HotelJuragan.Core
         /// <summary>Kamar 2 is built and paid for in steps, so the player sees it grow while saving.</summary>
         public long[] SecondRoomStages;
         public long[] ThirdRoomStages;
+        /// <summary>The steps of Kamar 4 and every room after it. The game has as many rooms as there are steps for.</summary>
+        public List<long[]> MoreRoomStages;
+        public long WestLandCost;
         public long MattressCost;
         public long RoomPrice;
         public long RoomPriceWithMattress;

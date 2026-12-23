@@ -16,7 +16,6 @@ namespace HotelJuragan.Core
         private const int WalkFromGate = 16;
         private const int WalkFromCorner = 11;
         private const int WalkBetweenRooms = 5;
-        private const int ExtraToRoom3 = 4; // It is the furthest from her corner and the gate.
 
         /// <summary>True while the player wants her to come every day.</summary>
         public bool IsHired { get; internal set; }
@@ -38,6 +37,7 @@ namespace HotelJuragan.Core
 
         // When she last left a room, to know where she is now.
         private long leftRoomAt;
+        private int leftRoom; // 0 in saves from before Kamar 4.
 
         /// <summary>What she did on PaidDay.</summary>
         public int RoomsCleaned { get; private set; }
@@ -64,16 +64,12 @@ namespace HotelJuragan.Core
         /// <summary>How long she walks to another room that needs her now, also if she still has to leave the one she is in.</summary>
         internal long WalkMinutes(long now, int toRoom)
         {
-            return WalkToTheOthers(now) + (toRoom == 3 ? ExtraToRoom3 : 0);
-        }
-
-        private long WalkToTheOthers(long now)
-        {
             long dayStart = now - GameClock.MinuteOfDayOf(now) + StartsWork;
             bool leftJustNow = RoomNumber > 0 || leftRoomAt >= dayStart && now - leftRoomAt < WalkBetweenRooms;
             // If the owner took over her room while she was still walking to it, the rest of that walk comes first.
-            if (leftJustNow) return WalkBetweenRooms + Math.Max(0, ArrivesAt - now);
-            return leftRoomAt < dayStart && now - dayStart < WalkFromGate ? WalkFromGate : WalkFromCorner;
+            int from = RoomNumber > 0 ? RoomNumber : leftRoom;
+            if (leftJustNow) return WalkBetweenRooms + (from > 0 ? RoomPlan.ExtraMinutesBetween(from, toRoom) : RoomPlan.ExtraMinutesTo(toRoom)) + Math.Max(0, ArrivesAt - now);
+            return (leftRoomAt < dayStart && now - dayStart < WalkFromGate ? WalkFromGate : WalkFromCorner) + RoomPlan.ExtraMinutesTo(toRoom);
         }
 
         internal void StartRoom(int roomNumber, long now)
@@ -84,7 +80,11 @@ namespace HotelJuragan.Core
 
         internal void LeaveRoom(long now)
         {
-            if (RoomNumber > 0) leftRoomAt = now;
+            if (RoomNumber > 0)
+            {
+                leftRoomAt = now;
+                leftRoom = RoomNumber;
+            }
             RoomNumber = 0;
         }
 
@@ -103,6 +103,7 @@ namespace HotelJuragan.Core
             FirstRoom = save.cleanerFirstRoom;
             ArrivesAt = save.cleanerArrivesAt;
             leftRoomAt = save.cleanerLeftRoomAt;
+            leftRoom = save.cleanerLeftRoom;
             RoomsCleaned = save.cleanerRoomsCleaned;
             RoomsLeft = save.cleanerRoomsLeft;
             AskedDay = save.cleanerAskedDay;
@@ -117,6 +118,7 @@ namespace HotelJuragan.Core
             save.cleanerFirstRoom = FirstRoom;
             save.cleanerArrivesAt = ArrivesAt;
             save.cleanerLeftRoomAt = leftRoomAt;
+            save.cleanerLeftRoom = leftRoom;
             save.cleanerRoomsCleaned = RoomsCleaned;
             save.cleanerRoomsLeft = RoomsLeft;
             save.cleanerAskedDay = AskedDay;

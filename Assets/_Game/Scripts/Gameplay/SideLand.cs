@@ -1,14 +1,17 @@
+using HotelJuragan.Core;
 using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>The empty land beside the hotel. With the first star the old fence goes, and a new one stands around Kamar 3's place.</summary>
+    /// <summary>Empty land beside the hotel. When it becomes part of the hotel the old fence goes, and a new one stands around it.</summary>
     public sealed class SideLand : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
+        [Tooltip("The land that this room needs. 0 means Kamar 3.")]
+        [SerializeField] private int roomNumber;
         [Tooltip("Shown while the land isn't part of the hotel.")]
         [SerializeField] private GameObject closed;
-        [Tooltip("Shown from the first star.")]
+        [Tooltip("Shown once it is.")]
         [SerializeField] private GameObject open;
 
         private void Start()
@@ -24,8 +27,9 @@ namespace HotelJuragan.Gameplay
 
         private void Refresh()
         {
-            closed.SetActive(!director.Game.HasSideLand);
-            open.SetActive(director.Game.HasSideLand);
+            bool isOurs = director.Game.HasSite(RoomPlan.Of(roomNumber == 0 ? 3 : roomNumber).Site);
+            closed.SetActive(!isOurs);
+            open.SetActive(isOurs);
         }
     }
 }

@@ -93,6 +93,7 @@ namespace HotelJuragan.UI
             game.TaxAnnounced += ShowTaxNews;
             game.TaxPaid += ShowTax;
             game.StarEarned += ShowStar;
+            game.LandBought += ShowLand;
             game.Opened += ShowStreet;
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
@@ -126,6 +127,7 @@ namespace HotelJuragan.UI
                 game.TaxAnnounced -= ShowTaxNews;
                 game.TaxPaid -= ShowTax;
                 game.StarEarned -= ShowStar;
+                game.LandBought -= ShowLand;
                 game.Opened -= ShowStreet;
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
@@ -228,6 +230,7 @@ namespace HotelJuragan.UI
                     ? texts.Get("goal.build_room", stage, next.Number)
                     : texts.Get("goal.save_room", Rupiah.Format(game.BuildCost(next)), stage, next.Number);
             }
+            if (game.IsWestLandForSale) return game.CanBuyWestLand ? texts.Get("goal.buy_land") : texts.Get("goal.save_land", Rupiah.Format(game.WestLandCost));
             if (!game.IsStarAvailable) return texts.Get("goal.keep_going");
             StarGoal missing = game.StarGoals().Find(goal => !goal.IsReached);
             return texts.Get("goal.star." + (missing == null ? "ready" : ((int)missing.Need + 1).ToString()));
@@ -390,6 +393,8 @@ namespace HotelJuragan.UI
             waitingWords.AddImportant(texts.Get("star.earned", name, stars, Rupiah.Format(game.StarPriceExtra)));
             PakRtSays(texts.Get("star.land"));
         }
+
+        private void ShowLand() => PakRtSays(director.Texts.Get("land.bought"));
 
         /// <summary>Several things can happen together, so each line waits for the one before.</summary>
         private void ShowWords(string words) => waitingWords.Add(words);

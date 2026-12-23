@@ -32,7 +32,7 @@ namespace HotelJuragan.Core
             long since = game.Clock.Minute - Days * GameClock.MinutesPerDay;
             int firstDay = game.Clock.Day - Days + 1;
             Room room1 = game.Rooms[0];
-            Room nextRoom = game.Rooms[game.HasSideLand ? 2 : 1];
+            Room nextRoom = game.NextRoom;
             // An extra guest also needs soap: one for the room, and a part of the one for the laundry. This uses the first supplier, who is the dearest.
             long suppliesPerStay = game.UsesStock ? values.Suppliers[0].soapPrice + values.Suppliers[0].soapPrice / game.MachineSize : 0;
             return new List<InvestmentAdvice>

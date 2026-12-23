@@ -39,6 +39,7 @@ Play the route above, then answer these:
 - **The phone:** is it clear what each picture opens? Does it feel right that an open app turns the phone sideways?
 - **The first star, after Kamar 2:** the goal line and **Usaha** on the phone show what it needs. Does it make you want to go on playing? What should a second star ask for?
 - **Kamar 3, after the first star:** the fence beside Kamar 1 moves and the land can be built on in three steps. To see it quickly, use **Hotel Juragan > Test > Buy everything for the first star** once Kamar 2 is finished, then ask for the inspection in **Usaha**. It also needs a rating of at least 4 from 5 reviews, and **Add 12 finished stays** in the same menu gives those. Does more land make you want the next room, and are three rooms still fun to look after?
+- **Land and Kamar 4, after Kamar 3:** walk to the fence west of Kamar 3 and buy the land there. Does more land feel like a big step? Can you still keep four rooms clean, with and without Sari?
 - **The bank, from level 3:** 1% for each whole day, at most Rp2.000.000. Would you use it, or is it one task too many?
 - **The pretend ads:** 50% more profit after a day, and deliveries or laundry finished now. Would you tap them as a player, and does the game feel fair without them?
 - **First five minutes:** did you ever not know where to go? Were the arrow and hints helpful, or too much?

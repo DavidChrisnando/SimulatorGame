@@ -55,7 +55,7 @@ namespace HotelJuragan.Tests
 
         private static void MakeDirty(SaveData save)
         {
-            foreach (RoomSave room in save.rooms) room.state = RoomState.Dirty;
+            foreach (RoomSave room in save.rooms.Take(2)) room.state = RoomState.Dirty;
             save.sheets = save.soaps = 4;
         }
 

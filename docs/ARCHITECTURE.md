@@ -65,6 +65,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | The hotel's name | `UI/HotelNameScreen.cs` asks for it, `Gameplay/HotelNameSign.cs` shows it |
 | The bank | `Core/HotelGame.Bank.cs`. What is in it follows from the transactions, so nothing extra is saved |
 | What is said on the screen, and in which order | `Core/SpeechLine.cs`: news and new levels go first and are never lost |
+| What needs the player first | `Tasks()` in `Core/HotelGame.Tasks.cs` sorts everything that waits, and the goal line shows the first |
 | The checklist for a star | `Core/HotelGame.Stars.cs` |
 | The weekly tax | `Core/HotelGame.Tax.cs` |
 | Rewarded ads | Rules in `Core/HotelGame.Ads.cs`, the pretend ad in `UI/AdScreen.cs` |
@@ -74,9 +75,9 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Sari the cleaner | `Core/Cleaner.cs` and "Sari, the cleaner" in `HotelGame`; `Gameplay/CleanerSpot.cs` is her corner, `CleanerView.cs` her body and `UI/CleanerConversation.cs` the talk |
 | Work that takes time | `Core/Job.cs` is one piece of work, "Work that takes time" in `HotelGame` holds the rules. A new kind of work needs a `JobKind`, a row in the `jobs` table of `Data/EconomyConfig` and its own ending, like `FinishCleaning` |
 | Skills and experience | `Core/Skills.cs`; the page is `AddSkills` in `UI/PhoneScreen.cs` |
-| Which room Sari cleans first | `NextRoomForCleaner` and `PutRoomFirst` in `HotelGame`, chosen in `UI/CleanerConversation.cs`. That panel has three buttons, so with three rooms two of them are on a second page |
-| The land for Kamar 3 | `Gameplay/SideLand.cs` changes the fences, `BuildSideLand` in the generator makes them. The rule is `HasSideLand` in `Core/HotelGame.Stars.cs` |
-| Another room | `RoomCount` and `StageCosts` in `HotelGame`, `BuildRoom` in the generator with a door point and a place for Sari. With a fourth room the choice for a guest needs more than three buttons |
+| Which room Sari cleans first | `NextRoomForCleaner` and `PutRoomFirst` in `HotelGame`, chosen in `UI/CleanerConversation.cs` |
+| Land beside the hotel | `Core/HotelGame.Rooms.cs` has the rules, `Gameplay/SideLand.cs` changes the fences and `LandSpot.cs` sells the land beyond Kamar 3. The land for Kamar 3 comes with the first star (`HotelGame.Stars.cs`) |
+| Another room | A line in `Core/RoomPlan.cs` (its land, its place in the row, near the toilet or not), its steps under `moreRooms` in `Data/EconomyConfig`, and `BuildRoom`, a door point and a place for Sari in the generator. The game has as many rooms as both lists allow. A conversation has eight buttons (`ChoicePanel`), so it holds seven rooms and a no |
 | Sari's walk | `WalkMinutes` in `Core/Cleaner.cs`. The rules count it on the game clock, and her body only follows |
 | Cooking breakfast | "Breakfast" in `HotelGame`, and `Gameplay/BreakfastSpot.cs`. Its job has room number 0 |
 | Fans, ACs, guests who ask for a fan, and the technician | `Core/Fans.cs` and "Fans" in `HotelGame`; the choice at the door is `UI/FanConversation.cs`. An AC takes the place of the fan (`Room.HasAc`) and uses the same fault with a longer repair |

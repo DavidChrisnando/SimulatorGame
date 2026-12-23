@@ -312,7 +312,7 @@ namespace HotelJuragan.UI
                 rowButtons[i].interactable = rows[i].Tapped != null;
             }
             // Money and reviews go back in time, but the other lists only have pages.
-            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review;
+            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message;
             WordsOn(newerButton).text = texts.Get(onlyHasPages ? "phone.previous" : "phone.newer");
             WordsOn(olderButton).text = texts.Get(onlyHasPages ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
@@ -610,8 +610,11 @@ namespace HotelJuragan.UI
             }
             if (!game.HasBookingToAnswer) return;
 
-            var built = game.Rooms.Where(room => room.IsBuilt).ToList();
-            foreach (Room room in built)
+            // Saying no stays on every page. With more rooms than fit, the buttons below turn the page.
+            int roomsOnPage = rowButtons.Length - 2;
+            List<Room> built = game.Rooms.Where(room => room.IsBuilt).ToList();
+            rowCount = (built.Count + roomsOnPage - 1) / roomsOnPage * rowButtons.Length;
+            foreach (Room room in built.Skip(firstRow / rowButtons.Length * roomsOnPage).Take(roomsOnPage))
             {
                 bool canBook = game.CanBook(room);
                 rows.Add(new Row
@@ -651,7 +654,8 @@ namespace HotelJuragan.UI
                 string id = advice.Investment == Investment.Mattress ? "invest.mattress"
                     : advice.Investment == Investment.Breakfast ? "invest.breakfast"
                     : advice.Investment == Investment.Canopy ? "invest.canopy" : "invest.room";
-                string name = advice.IsOwned ? texts.Get(id + ".owned", advice.RoomNumber) : texts.Get(id, Rupiah.Format(advice.Cost), advice.RoomNumber);
+                bool needsLand = advice.Investment == Investment.NextRoom && !game.HasSiteOf(game.Rooms[advice.RoomNumber - 1]);
+                string name = advice.IsOwned ? texts.Get(id + ".owned", advice.RoomNumber) : texts.Get(needsLand ? "invest.room_land" : id, Rupiah.Format(advice.Cost), advice.RoomNumber);
                 rows.Add(new Row
                 {
                     Words = name + "\n" + texts.Get(id + ".why", Rupiah.Format(advice.GainEach), advice.Count),
@@ -687,6 +691,7 @@ namespace HotelJuragan.UI
             {
                 case TransactionKind.OpeningBalance: return "history.opening";
                 case TransactionKind.Land: return "history.land";
+                case TransactionKind.WestLand: return "history.more_land";
                 case TransactionKind.OldInstalment: return "history.instalment";
                 case TransactionKind.BuildRoom: return "history.build";
                 case TransactionKind.Mattress: return "history.mattress";
@@ -774,9 +779,10 @@ namespace HotelJuragan.UI
                 AddPriceButtons(pricedRoom);
                 return;
             }
+            var all = new List<Row>();
             foreach (Room room in game.Rooms.Where(room => room.IsBuilt))
             {
-                rows.Add(new Row
+                all.Add(new Row
                 {
                     Words = texts.Get("price.room", room.Number, Rupiah.Format(game.UsualPrice(room))) + "\n" + FeelingAbout(room),
                     Value = Rupiah.Format(game.RoomPrice(room)),
@@ -787,7 +793,7 @@ namespace HotelJuragan.UI
                     }
                 });
             }
-            rows.Add(new Row
+            all.Add(new Row
             {
                 Words = texts.Get("price.hotel_name"),
                 Tapped = () =>
@@ -796,6 +802,8 @@ namespace HotelJuragan.UI
                     nameScreen.Open();
                 }
             });
+            rowCount = all.Count;
+            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
         }
 
         private string FeelingAbout(Room room) => texts.Get(game.CanSetPrices ? "price.feeling." + ((int)game.FeelingAbout(room) + 1) : "price.locked");

@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-23: With three rooms the land beyond Kamar 3 is for sale, for Rp1.200.000, and Kamar 4 can be built on it in three steps.
 - 2026-12-23: Bookings pay 20% more and always show their risk, the goal line puts the most urgent task first with its time, and beds can be made quickly from cleaning level 4.
 - 2026-12-23: Someone books a room by phone for the hajatan on day 13.
 - 2026-12-23: David's feedback after playing: room prices, choosy guests, longer and shorter stays, reviews that open, livelier guests, sweeping and inviting, making the bed, and deliveries by vehicle.

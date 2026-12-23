@@ -450,23 +450,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
-            game.AddTestMoney(9000000);
-            game.BuyPlot();
-            for (int i = 0; i < 4; i++)
-            {
-                if (i == 1) game.OpenBusiness();
-                Room next = game.Rooms[i == 0 ? 0 : 1];
-                game.StartBuilding(next);
-                game.FinishBuilding(next);
-            }
-            game.AddTestStays(12);
-            foreach (Room room in game.Rooms.Take(2))
-            {
-                game.BuyMattress(room);
-                game.BuyFan(room);
-            }
-            game.BuyBreakfastDisplay();
-            game.BuyCanopy();
+            PrepareForStar();
             yield return null;
             Assert.IsNotNull(GameObject.Find("Fence west"));
             Assert.IsNull(GameObject.Find("Side land open"));
@@ -519,6 +503,155 @@ namespace HotelJuragan.Tests
             {
                 var other = (RectTransform)GameObject.Find($"Kamar {number} marker canvas").transform;
                 Assert.IsFalse(OnScreen(other, Camera.main).Overlaps(OnScreen(sign, Camera.main)), $"The signs of Kamar {number} and Kamar 3 overlap.");
+            }
+        }
+
+        /// <summary>Two rooms with everything that the first star asks for.</summary>
+        private void PrepareForStar()
+        {
+            game.AddTestMoney(12000000);
+            game.BuyPlot();
+            FinishRoom(1);
+            game.OpenBusiness();
+            FinishRoom(2);
+            game.AddTestStays(12);
+            foreach (Room room in game.Rooms.Take(2))
+            {
+                game.BuyMattress(room);
+                game.BuyFan(room);
+            }
+            game.BuyBreakfastDisplay();
+            game.BuyCanopy();
+        }
+
+        private void FinishRoom(int number)
+        {
+            Room room = game.Rooms[number - 1];
+            while (!room.IsBuilt)
+            {
+                Assert.IsTrue(game.StartBuilding(room), "Kamar " + number);
+                game.FinishBuilding(room);
+            }
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator KamarFourStandsOnLandThatThePlayerBuysAtTheFence()
+        {
+            yield return Load();
+            var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
+            PrepareForStar();
+            game.AskForStar();
+            yield return null;
+            Assert.IsNull(GameObject.Find("West land sign"), "Not before three rooms are open.");
+            FinishRoom(3);
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("West land sign"));
+            Assert.IsNotNull(GameObject.Find("Side fence west"));
+            Assert.IsNull(GameObject.Find("Kamar 4 site"));
+
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
+            yield return WalkTo(new Vector3(-4f, 0f, 9.9f));
+            yield return WalkTo(new Vector3(-9.6f, 0f, 9.6f));
+            yield return Buy();
+            Assert.IsTrue(game.HasWestLand);
+            yield return null;
+            Assert.IsNull(GameObject.Find("Side fence west"));
+            Assert.IsNull(GameObject.Find("West land sign"));
+            Assert.IsNotNull(GameObject.Find("West land open"));
+            Assert.IsNotNull(GameObject.Find("Kamar 4 site"));
+
+            Room fourth = game.Rooms[3];
+            yield return BuildStage(director, fourth);
+            Assert.IsNotNull(GameObject.Find("Kamar 4 foundation"));
+            yield return BuildStage(director, fourth);
+            yield return BuildStage(director, fourth);
+            Assert.IsTrue(fourth.IsBuilt);
+            Assert.IsNotNull(GameObject.Find("Kamar 4 finished"));
+            yield return null;
+            var path = new UnityEngine.AI.NavMeshPath();
+            foreach (string[] walk in new[] { new[] { "Point table", "Point door 4" }, new[] { "Point Sari waiting", "Point Sari room 4" } })
+            {
+                UnityEngine.AI.NavMesh.CalculatePath(GameObject.Find(walk[0]).transform.position, GameObject.Find(walk[1]).transform.position, UnityEngine.AI.NavMesh.AllAreas, path);
+                Assert.AreEqual(UnityEngine.AI.NavMeshPathStatus.PathComplete, path.status, "Nothing blocks the way to " + walk[1]);
+            }
+            yield return WalkTo(new Vector3(-12f, 0f, 9.7f));
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator WithFourRoomsEveryAnswerStillHasAPlace()
+        {
+            TestScene.TakesBookings = true;
+            yield return Load();
+            PrepareForStar();
+            game.AskForStar();
+            FinishRoom(3);
+            game.BuyWestLand();
+            FinishRoom(4);
+            yield return ContinueOnQuietDay(12, 9 * 60 - 1);
+            game.PassTime(1.5);
+            Assert.IsTrue(game.HasBookingToAnswer);
+
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Message);
+            StringAssert.Contains("Kamar 3", WordsInRow(4));
+            StringAssert.StartsWith("Tolak", WordsInRow(5));
+            GameObject.Find("Phone older").GetComponent<Button>().onClick.Invoke();
+            StringAssert.Contains("Kamar 4", WordsInRow(2));
+            StringAssert.StartsWith("Tolak", WordsInRow(3));
+            StringAssert.Contains("bintang 1", WordsOf("Phone clock").text);
+            phone.OpenApp(PhonePage.Prices);
+            StringAssert.Contains("Kamar 4", WordsInRow(4));
+            phone.Close();
+            game.DeclineBooking();
+
+            Assert.IsTrue(game.HireCleaner());
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().TalkToCleaner();
+            panel.Choose(1); // The order.
+            StringAssert.Contains("Kamar 4", WordsOnChoice(5));
+            Assert.IsNull(GameObject.Find("Choice 6"));
+            AssertChoicesDontOverlap();
+            panel.Choose(4);
+            Assert.AreEqual(4, game.Cleaner.FirstRoom);
+            panel.Choose(0);
+
+            SaveData save = game.ToSave();
+            save.visitors.Add(save.minute + 5);
+            yield return null; // Saving happens at the end of the frame.
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 60f, "a guest");
+            Time.timeScale = 1f;
+            Guest guest = game.GuestAtTable;
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().ServeGuest();
+            if (!guest.HasAgreed) panel.Choose(0);
+            StringAssert.Contains("Kamar 4", WordsOnChoice(4));
+            StringAssert.StartsWith("Maaf", WordsOnChoice(5));
+            AssertChoicesDontOverlap();
+            panel.Choose(3);
+            Assert.AreEqual(4, guest.Room.Number);
+            yield return WaitFor(() => guest.State == GuestState.Staying, 60f, "the guest to reach Kamar 4");
+        }
+
+        private static string WordsInRow(int row) => GameObject.Find("Phone row " + row).GetComponentInChildren<Text>().text;
+
+        private static string WordsOnChoice(int number) => GameObject.Find("Choice " + number).GetComponentInChildren<Text>().text;
+
+        /// <summary>Every answer has its own place, inside the panel and below the words.</summary>
+        private static void AssertChoicesDontOverlap()
+        {
+            Canvas.ForceUpdateCanvases();
+            Rect frame = OnScreen((RectTransform)GameObject.Find("Choice panel").transform, null);
+            var places = Enumerable.Range(1, 8).Select(i => GameObject.Find("Choice " + i)).Where(item => item != null).Select(item => OnScreen((RectTransform)item.transform, null)).ToList();
+            places.Add(OnScreen(WordsOf("Choice body").rectTransform, null));
+            for (int i = 0; i < places.Count; i++)
+            {
+                Assert.IsTrue(frame.Contains(places[i].min) && frame.Contains(places[i].max), "Place " + i + " is outside the panel.");
+                for (int other = 0; other < i; other++) Assert.IsFalse(places[i].Overlaps(places[other]), $"Places {other} and {i} overlap.");
             }
         }
 
@@ -1293,7 +1426,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             RoomRow[] rows = UnityEngine.Object.FindObjectsByType<RoomRow>(FindObjectsSortMode.None);
-            for (int i = 1; i <= 3; i++)
+            for (int i = 1; i <= game.Rooms.Count; i++)
             {
                 Transform room = GameObject.Find("Kamar " + i).transform;
                 Assert.AreEqual(1, rows.Count(row => row.Has(room)), room.name);

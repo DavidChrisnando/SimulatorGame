@@ -20,10 +20,12 @@ namespace HotelJuragan.UI
         }
     }
 
-    /// <summary>The panel for conversations and offers: a title, some words and up to four answers.</summary>
+    /// <summary>The panel for conversations and offers: a title, some words and up to eight answers, in rows of four.</summary>
     public sealed class ChoicePanel : MonoBehaviour
     {
         private const int WideButtons = 3;
+        private const int ButtonsInRow = 4;
+        private const float RowHeight = 140f;
 
         [SerializeField] private OwnerController owner;
         [SerializeField] private GameObject panel;
@@ -32,6 +34,8 @@ namespace HotelJuragan.UI
         [SerializeField] private Button[] buttons;
 
         private Choice[] choices = new Choice[0];
+        private float usualHeight;
+        private float lowestRow;
 
         public bool IsOpen => panel.activeSelf;
 
@@ -42,6 +46,8 @@ namespace HotelJuragan.UI
                 int index = i; // Each button needs its own copy of the number.
                 buttons[i].onClick.AddListener(() => Choose(index));
             }
+            usualHeight = ((RectTransform)panel.transform).sizeDelta.y;
+            lowestRow = ((RectTransform)buttons[0].transform).anchoredPosition.y;
             body.resizeTextForBestFit = true; // Three lines get smaller letters, instead of losing the last line.
             body.resizeTextMaxSize = body.fontSize;
             SetOpen(false);
@@ -73,17 +79,21 @@ namespace HotelJuragan.UI
             chosen?.Invoke();
         }
 
-        /// <summary>Three answers have room for wide buttons. A fourth one makes all of them narrower.</summary>
+        /// <summary>Three answers have room for wide buttons. More make all of them narrower, and a fifth one starts a second row in a higher panel.</summary>
         private void PlaceButtons(int count)
         {
             bool narrow = count > WideButtons;
             float width = narrow ? 385f : 500f;
             float step = narrow ? 396f : 530f;
+            int inRow = narrow ? ButtonsInRow : WideButtons;
+            int rows = Mathf.Max(1, (count + inRow - 1) / inRow);
+            var frame = (RectTransform)panel.transform;
+            frame.sizeDelta = new Vector2(frame.sizeDelta.x, usualHeight + (rows - 1) * RowHeight);
             for (int i = 0; i < buttons.Length; i++)
             {
                 var place = (RectTransform)buttons[i].transform;
                 place.sizeDelta = new Vector2(width, place.sizeDelta.y);
-                place.anchoredPosition = new Vector2((i - ((narrow ? buttons.Length : WideButtons) - 1) * 0.5f) * step, place.anchoredPosition.y);
+                place.anchoredPosition = new Vector2((i % inRow - (inRow - 1) * 0.5f) * step, lowestRow + (rows - 1 - i / inRow) * RowHeight);
             }
         }
 

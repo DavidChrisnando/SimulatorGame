@@ -190,6 +190,16 @@ The goal after the first star, on the empty land west of Kamar 1. Numbers by Cla
 - It is also near the toilet, so a guest's mother likes it as much as Kamar 1. Sari needs 4 game minutes longer to walk there.
 - **The star checklist still asks for two rooms,** because Kamar 3 only comes with that star.
 
+## Land and Kamar 4
+Approved by David on 23 December 2026. With three rooms open, a sign appears behind the fence west of Kamar 3.
+
+| | |
+|---|---|
+| Land | Rp1.200.000, bought at that fence (`westLandCost`). Unlike the land for Kamar 3 it costs money, because that land was the reward of the first star |
+| Kamar 4 | Rp1.800.000 in the steps 500.000, 600.000 and 700.000 (`moreRooms`) |
+| Place | Far from the shared toilet, like Kamar 2, so a guest with their mother prefers Kamar 1 or 3 |
+| Pace | Simulated: open after 71 minutes for a fast player and 113 for an unhurried one |
+
 ## Weekly tax
 David wrote "maybe add tax at later game", so it is small and easy to turn off: set `taxPercent` in EconomyConfig to 0. Claude's proposal:
 - 5% of what guests paid for rooms in the seven days before, rounded down to whole thousands. Food, drinks, tips and interest are free of it.

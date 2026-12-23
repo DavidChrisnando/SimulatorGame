@@ -48,6 +48,7 @@ namespace HotelJuragan.EditorTools
             HideWhenBlocking front1 = BuildRoom(builder, director, 1, -4f);
             HideWhenBlocking front2 = BuildRoom(builder, director, 2, 0f);
             HideWhenBlocking front3 = BuildRoom(builder, director, 3, -8f);
+            HideWhenBlocking front4 = BuildRoom(builder, director, 4, -12f);
             BuildNeighbours(builder, director);
             BuildGoalArrow(builder, director);
             BuildEdges(builder);
@@ -62,10 +63,10 @@ namespace HotelJuragan.EditorTools
             var row = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace", null, new Vector3(-2f, 0f, 9.75f))));
             builder.Connect(row, "owner", owner);
             builder.Connect(row, "fronts", front1, front2);
-            // Kamar 3 opens on its own, because it is far from Kamar 2.
-            var westRow = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace west", null, new Vector3(-9f, 0f, 9.75f))));
+            // The rooms on the land in the west open together, because they are far from Kamar 2.
+            var westRow = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace west", null, new Vector3(-9.5f, 0f, 9.75f))));
             builder.Connect(westRow, "owner", owner);
-            builder.Connect(westRow, "fronts", front3);
+            builder.Connect(westRow, "fronts", front3, front4);
 
             Object[] signs = new[] { "Business sign text", "Toilet sign text" }.Select(builder.Find).Where(item => item != null)
                 .Select(item => (Object)item.transform).ToArray();
@@ -309,6 +310,33 @@ namespace HotelJuragan.EditorTools
             b.Connect(land, "director", director);
             b.Connect(land, "closed", oldFence);
             b.Connect(land, "open", ObjectOf(open));
+            b.SetNumber(land, "roomNumber", 3);
+            BuildWestLand(b, plot, director, oldFence: b.Find("Side fence west"), fence);
+        }
+
+        /// <summary>The land for Kamar 4, behind the warung. The player buys it at the fence beside Kamar 3.</summary>
+        private static void BuildWestLand(SceneBuilder b, Transform plot, HotelDirector director, GameObject oldFence, Material fence)
+        {
+            Transform place = b.Group("West land", plot);
+            Transform open = b.Group("West land open", place);
+            b.Box("West land soil", open, new Vector3(-12.2f, 0f, 11.95f), new Vector3(4f, 0.02f, 6.1f), Colour("Soil", 0.6f, 0.48f, 0.34f), false);
+            b.Box("West fence front", open, new Vector3(-12.2f, 0f, 8.9f), new Vector3(4f, 0.9f, 0.12f), fence);
+            b.Box("West fence west", open, new Vector3(-14.2f, 0f, 11.95f), new Vector3(0.12f, 0.9f, 6.1f), fence);
+            b.Box("West fence back", open, new Vector3(-12.2f, 0f, 15f), new Vector3(4f, 0.9f, 0.12f), fence);
+            var land = SceneBuilder.Need<SideLand>(ObjectOf(place));
+            b.Connect(land, "director", director);
+            b.Connect(land, "closed", oldFence);
+            b.Connect(land, "open", ObjectOf(open));
+            b.SetNumber(land, "roomNumber", 4);
+
+            Transform sale = b.Group("West land sign", place, new Vector3(-11.4f, 0f, 10.6f));
+            b.Box("West land sign post", sale, Vector3.zero, new Vector3(0.12f, 1.1f, 0.12f), fence, false);
+            b.Box("West land sign board", sale, new Vector3(0f, 1f, 0f), new Vector3(1.9f, 1.1f, 0.08f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+            Transform face = b.Group("West land sign face", sale, new Vector3(0f, 1.55f, -0.06f));
+            ScreenGenerator.SignText(b, "West land sign text", face, new Vector2(1.8f, 1.05f), Words("sign.sale"), 0.42f, DarkInk);
+            var spot = SceneBuilder.Need<LandSpot>(ObjectOf(b.Group("West land spot", place, new Vector3(-9.8f, 0f, 9.5f))));
+            b.Connect(spot, "director", director);
+            b.Connect(spot, "saleSign", ObjectOf(sale));
         }
 
         /// <summary>Ten pots of jasmine in front of the fence. The game shows one for each milestone of the land.</summary>
@@ -557,7 +585,7 @@ namespace HotelJuragan.EditorTools
             b.Box(name + " roof", front, new Vector3(0f, 2.5f, -0.3f), new Vector3(3.96f, 0.15f, 4.6f), roof);
 
             // Fills the slit between the front walls of Kamar 3 and Kamar 1.
-            if (number == 3) b.Box(name + " corner post", front, new Vector3(2f, 0f, -1.9f), new Vector3(0.1f, 2.5f, 0.08f), wall);
+            if (number > 2) b.Box(name + " corner post", front, new Vector3(2f, 0f, -1.9f), new Vector3(0.1f, 2.5f, 0.08f), wall);
 
             b.Box(name + " bed", finished, new Vector3(-0.9f, 0.05f, 0.7f), new Vector3(1.5f, 0.35f, 2.1f), wood);
             GameObject oldMattress = b.Box(name + " old mattress", finished, new Vector3(-0.9f, 0.4f, 0.7f), new Vector3(1.4f, 0.12f, 2f), sheet, false);
@@ -735,6 +763,7 @@ namespace HotelJuragan.EditorTools
             Transform door1 = b.Group("Point door 1", points, new Vector3(-4f, 0f, 10.4f));
             Transform door2 = b.Group("Point door 2", points, new Vector3(0f, 0f, 10.4f));
             Transform door3 = b.Group("Point door 3", points, new Vector3(-8f, 0f, 10.4f));
+            Transform door4 = b.Group("Point door 4", points, new Vector3(-12f, 0f, 10.4f));
 
             GameObject guest = b.Ensure("Guest", null, CreateGuest, item => SceneBuilder.Place(item, new Vector3(19f, 0f, 0f)));
             Person(b, guest != null ? guest.transform : null, "Guest", Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f));
@@ -750,7 +779,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(director, "guestTemplate", actor);
             b.Connect(director, "arrivalPoint", arrival);
             b.Connect(director, "tablePoint", table);
-            b.Connect(director, "doorPoints", door1, door2, door3);
+            b.Connect(director, "doorPoints", door1, door2, door3, door4);
 
             b.Connect(SceneBuilder.Need<ChatSpot>(guest), "director", director);
             b.Connect(SceneBuilder.Need<InviteSpot>(guest), "director", director);
@@ -764,9 +793,9 @@ namespace HotelJuragan.EditorTools
             Transform warung = b.Group("Point warung", points, new Vector3(-12.2f, 0f, 3.1f));
             var life = SceneBuilder.Need<GuestLife>(director != null ? director.gameObject : null);
             b.Connect(life, "director", director);
-            b.Connect(life, "insides", Enumerable.Range(1, 3).Select(number => b.Find("Kamar " + number)).Where(item => item != null)
+            b.Connect(life, "insides", Enumerable.Range(1, RoomPlan.Count).Select(number => b.Find("Kamar " + number)).Where(item => item != null)
                 .Select(item => (Object)item.GetComponent<RoomGuest>()).ToArray());
-            b.Connect(life, "doors", door1, door2, door3);
+            b.Connect(life, "doors", door1, door2, door3, door4);
             b.Connect(life, "toiletDoor", toilet);
             b.Connect(life, "airPlaces", yard1, yard2, verge);
             b.Connect(life, "warung", warung);
@@ -793,6 +822,7 @@ namespace HotelJuragan.EditorTools
             Transform room1 = b.Group("Point Sari room 1", points, new Vector3(-3.1f, 0f, 10.4f));
             Transform room2 = b.Group("Point Sari room 2", points, new Vector3(0.9f, 0f, 10.4f));
             Transform room3 = b.Group("Point Sari room 3", points, new Vector3(-7.1f, 0f, 10.4f));
+            Transform room4 = b.Group("Point Sari room 4", points, new Vector3(-11.1f, 0f, 10.4f));
 
             GameObject sari = b.Ensure("Sari", null, CreateGuest, item => SceneBuilder.Place(item, new Vector3(-9f, 0f, 1f)));
             Person(b, sari != null ? sari.transform : null, "Sari", Colour("Sari shirt", 0.2f, 0.62f, 0.62f), Colour("Sari headscarf", 0.93f, 0.55f, 0.6f));
@@ -802,7 +832,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "body", SceneBuilder.Need<GuestActor>(sari));
             b.Connect(view, "home", home);
             b.Connect(view, "waitingPlace", waiting);
-            b.Connect(view, "roomPlaces", room1, room2, room3);
+            b.Connect(view, "roomPlaces", room1, room2, room3, room4);
         }
 
         /// <summary>
