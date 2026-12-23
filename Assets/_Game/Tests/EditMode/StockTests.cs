@@ -84,7 +84,9 @@ namespace HotelJuragan.Tests
 
             SaveData save = game.ToSave();
             Assert.AreEqual(4, save.tidySheets);
-            save.workers[0].xp[0] = 500;
+            save.workers[0].xp[0] = 249;
+            Assert.IsFalse(new HotelGame(values, () => 0.5, save).CanFinishSheetQuickly);
+            save.workers[0].xp[0] = 250; // Level 4.
             Assert.IsTrue(new HotelGame(values, () => 0.5, save).CanFinishSheetQuickly);
             Assert.IsNull(save.FindProblem());
         }

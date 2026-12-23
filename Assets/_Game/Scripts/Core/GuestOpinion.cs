@@ -32,7 +32,7 @@ namespace HotelJuragan.Core
         private const int UsualStars = 3;
 
         // Minutes from appearing on the street until paying. Walking to the table takes about 20 of them.
-        private const int SlowServiceMinutes = 75;
+        internal const int SlowServiceMinutes = 75;
 
         /// <summary>A price this much above or below the usual one is worth a star.</summary>
         internal const long NoticedPrice = 15000;

@@ -1313,8 +1313,10 @@ namespace HotelJuragan.Core
         /// <summary>How often the player made a bed with the "Seprai rapi" mini-game.</summary>
         public int TidySheets { get; private set; }
 
-        /// <summary>At the last level of cleaning the player may skip the pulling. Earlier, that would make the levels useless.</summary>
-        public bool CanFinishSheetQuickly => SkillLevel(Worker.Owner, Skill.Cleaning) >= LastSkillLevel;
+        /// <summary>From this level of cleaning, after about 25 rooms, the player may skip the pulling.</summary>
+        private const int LevelForQuickSheets = 4;
+
+        public bool CanFinishSheetQuickly => SkillLevel(Worker.Owner, Skill.Cleaning) >= LevelForQuickSheets;
 
         /// <summary>The room is clean, and the bed waits for its fresh sheet.</summary>
         public bool CanTidySheet(Room room) => room.State == RoomState.Dirty && (JobIn(room)?.IsDone ?? false);

@@ -297,6 +297,7 @@ namespace HotelJuragan.UI
             title.text = texts.Get(TitleOf(page));
             clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty, game.Laundry.InMachine)
                 : page == PhonePage.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
+                : page == PhonePage.Message && game.HasBookingToAnswer ? texts.Get("booking.risk")
                 : page == PhonePage.Skills ? texts.Get("worker." + ((int)shownWorker + 1))
                 : texts.DayAndTime(game.Clock.Minute);
             shownSeconds = -1;
@@ -610,15 +611,13 @@ namespace HotelJuragan.UI
             if (!game.HasBookingToAnswer) return;
 
             var built = game.Rooms.Where(room => room.IsBuilt).ToList();
-            // With three rooms, the page has no space left for the warning.
-            if (built.Count < 3) rows.Add(new Row { Words = texts.Get("booking.risk") });
             foreach (Room room in built)
             {
                 bool canBook = game.CanBook(room);
                 rows.Add(new Row
                 {
                     Words = texts.Get(canBook ? "booking.accept" : "booking.no_room", room.Number, time),
-                    Value = canBook ? Rupiah.Format(game.UsualPrice(room)) : "",
+                    Value = canBook ? Rupiah.Format(game.BookingPrice(room)) : "",
                     Tapped = !canBook ? (Action)null : () => Answer(() => game.AcceptBooking(room))
                 });
             }

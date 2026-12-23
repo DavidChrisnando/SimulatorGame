@@ -80,6 +80,9 @@ sign.toilet = TOILET
 
 # Goals once the business is open
 goal.serve = Layani tamu di meja resepsionis
+goal.serve_before = Layani tamu di resepsionis sebelum {0}
+goal.serve_late = Tamu sudah lama menunggu di resepsionis!
+goal.more = (+{0} lagi)
 goal.booking_late = Siapkan Kamar {0}! Tamu pesanan menunggu sampai {1}
 goal.booking = Kamar {0} disimpan. Tamu pesanan datang {1}
 goal.towel = Antar handuk ke Kamar {0} sebelum {1}
@@ -92,6 +95,7 @@ goal.toilet_dirty = Bersihkan toilet sebelum {0}
 goal.toilet_dirty_late = Toilet masih kotor. Tamu mulai terganggu
 goal.sheet = Pasang seprai Kamar {0} dari depan pintunya
 goal.clean = Bersihkan Kamar {0} dari depan pintunya
+goal.clean_before = Bersihkan Kamar {0} sebelum {1}
 goal.stock = Sabun atau seprai menipis. Pesan lewat HP
 goal.invite = Kamar kosong. Ajak orang lewat mampir
 goal.boxes = Ambil kiriman di gerbang
@@ -391,7 +395,7 @@ street.3 = Banyak orang luar kota lewat sini cari kamar.
 # Someone books a room by phone, the day before the first kind of celebration (event.name.1). {0} is the time they come.
 booking.title = Pesan
 booking.news = Kak, besok ada hajatan. Masih ada kamar? Jawab di HP, ya.
-booking.ask = Kak, besok ada hajatan. Bisa pesan satu kamar? Saya datang jam {0}.
+booking.ask = Kak, besok ada hajatan. Bisa pesan kamar jam {0}? Saya bayar lebih.
 booking.accept = Terima, simpan Kamar {0}\nHarus siap besok jam {1}
 booking.no_room = Kamar {0} masih dipakai besok jam {1}
 booking.decline = Tolak

@@ -25,7 +25,7 @@ Most of the brief fits on top of what works. Only one thing really changes: **wo
 3. **Without a sheet and soap** cleaning takes 1.5 times as long, and the next review still loses a star. Before, it was 6 seconds instead of 3.
 4. **Sari uses the same table,** so she starts at 16 game minutes for a room instead of 30, and she learns too. Her work starts at the door, after a walk of 5 to 16 game minutes. Her wage is unchanged.
 5. **Shared work shares the experience.** Points that can't be divided go to the one who finishes. A room that isn't finished gives nothing yet.
-6. **Seprai Rapi** is now the last step of cleaning a room (FEEDBACK_AFTER_PLAYING.md). "Selesai cepat" needs Kebersihan level 5.
+6. **Seprai Rapi** is now the last step of cleaning a room (FEEDBACK_AFTER_PLAYING.md). "Selesai cepat" needs Kebersihan level 4.
 7. **8 seconds instead of 3** feels longer only next to the door. Simulated with one and two rooms, it costs no guest and no money. Over the first 17 rooms it adds about a minute, or 6% of the time to Kamar 2. That is a calculation, not a timed game.
 
 8. **Cooking is optional.** Bu Sri's food still sells by itself at 09.00, so nobody loses anything with Lewati. Cooking makes that morning's portions cheaper.

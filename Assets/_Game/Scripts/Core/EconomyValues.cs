@@ -44,6 +44,8 @@ namespace HotelJuragan.Core
 
         /// <summary>Someone books a room by phone the day before a wedding.</summary>
         public bool TakesBookings;
+        /// <summary>How much more than usual a booked guest pays.</summary>
+        public int BookingExtraPercent;
 
         /// <summary>After the owner cleaned a room, the player puts the sheet on the bed.</summary>
         public bool BedsAreMadeByHand;

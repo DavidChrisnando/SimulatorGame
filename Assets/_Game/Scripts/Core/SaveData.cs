@@ -132,7 +132,7 @@ namespace HotelJuragan.Core
         private bool IsBookingPossible()
         {
             if (booking == null || booking.day == 0) return true;
-            if (booking.day < 0 || booking.price < 0 || !Enum.IsDefined(typeof(BookingState), booking.state)) return false;
+            if (booking.day < 0 || booking.price < 0 || booking.extra < 0 || booking.extra > booking.price || !Enum.IsDefined(typeof(BookingState), booking.state)) return false;
             if (booking.state != BookingState.Accepted) return true;
             return booking.roomNumber >= 1 && booking.roomNumber <= rooms.Count && rooms[booking.roomNumber - 1].state != RoomState.NotBuilt;
         }

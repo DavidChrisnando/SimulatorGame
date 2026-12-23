@@ -55,6 +55,7 @@ namespace HotelJuragan.Tests
             values.InviteChanceWhenTidy = 0.85;
             values.NightsAreQuick = true;
             values.TakesBookings = true;
+            values.BookingExtraPercent = 20;
             values.FirstEventDay = 5; // A wedding every nine days, to test bookings well.
             values.DaysBetweenEvents = 3;
             values.BedsAreMadeByHand = true;

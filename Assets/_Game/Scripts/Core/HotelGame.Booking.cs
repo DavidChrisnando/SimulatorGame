@@ -68,13 +68,23 @@ namespace HotelJuragan.Core
             return !needsThisRoom || LeavesInTime(next.Length);
         }
 
-        /// <summary>Promises this room for its usual price.</summary>
+        /// <summary>What a booked guest pays for this room: a little more than usual, because the player keeps it free.</summary>
+        public long BookingPrice(Room room) => UsualPrice(room) + BookingExtra(room);
+
+        private long BookingExtra(Room room)
+        {
+            double price = UsualPrice(room) * (100 + values.BookingExtraPercent) / 100.0;
+            return (long)Math.Round(price / PriceRounding, MidpointRounding.AwayFromZero) * PriceRounding - UsualPrice(room);
+        }
+
+        /// <summary>Promises this room for the price that is shown.</summary>
         public bool AcceptBooking(Room room)
         {
             if (!CanBook(room)) return false;
             Booking.state = BookingState.Accepted;
             Booking.roomNumber = room.Number;
-            Booking.price = UsualPrice(room);
+            Booking.price = BookingPrice(room);
+            Booking.extra = BookingExtra(room);
             return Done();
         }
 
@@ -156,8 +166,11 @@ namespace HotelJuragan.Core
             return new Guest(false) { Number = Booking.guestNumber, IsBooked = true, HasAgreed = true };
         }
 
-        /// <summary>The difference between the normal price and the promised one, which can only be lower than usual.</summary>
-        private long PriceChangeForBooking(Room room) => Math.Min(Booking.price, UsualPrice(room)) - RoomPrice(room);
+        /// <summary>
+        /// The difference between the normal price and what the booked guest pays. In a cheaper room they pay less, and in a
+        /// better one never more than they were promised. The extra for keeping a room free stays the same.
+        /// </summary>
+        private long PriceChangeForBooking(Room room) => Math.Min(Booking.price - Booking.extra, UsualPrice(room)) + Booking.extra - RoomPrice(room);
 
         private void KeepBooking(Stay stay)
         {

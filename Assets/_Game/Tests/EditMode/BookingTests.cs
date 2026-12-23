@@ -190,6 +190,90 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(0, guest.Stay.aboveUsual);
         }
 
+        [TestCase(75000, 90000)]
+        [TestCase(85000, 100000)]
+        [TestCase(100000, 120000)]
+        [TestCase(110000, 130000)]
+        [TestCase(120000, 145000)]
+        [TestCase(130000, 155000)]
+        public void ABookedGuestPaysAFifthMore(long usual, long booked)
+        {
+            values.BookingExtraPercent = 20;
+            values.RoomPrice = usual;
+            GetAsked();
+            Assert.AreEqual(booked, game.BookingPrice(game.Rooms[0]));
+            game.AcceptBooking(game.Rooms[0]);
+            game.ChangePrice(game.Rooms[0], 2);
+            ContinueAt(Wedding, 13);
+            PassUntil(At(Wedding, 14));
+            Guest guest = ServeBookedGuest();
+            long before = game.Wallet.Balance;
+            Assert.IsTrue(game.AssignRoom(game.Rooms[0]));
+            Assert.AreEqual(booked, game.AmountDue(guest));
+            Assert.IsTrue(game.CollectPayment());
+            Assert.IsFalse(game.CollectPayment());
+            Assert.AreEqual(before + booked, game.Wallet.Balance);
+            Assert.AreEqual(booked, guest.Stay.Total);
+            Assert.AreEqual(booked, game.Booking.price);
+            Assert.AreEqual(0, guest.Stay.aboveUsual, "They agreed to it, so they don't mind.");
+            Assert.IsNull(game.ToSave().FindProblem());
+        }
+
+        [Test]
+        public void TheExtraStaysTheSameInAnotherRoom()
+        {
+            values.BookingExtraPercent = 20;
+            Build(1);
+            game.AddTestMoney(1000000);
+            game.BuyMattress(game.Rooms[1]);
+            GetAsked();
+            game.AcceptBooking(game.Rooms[1]);
+            Assert.AreEqual(120000, game.Booking.price);
+            ContinueAt(Wedding, 13);
+            PassUntil(At(Wedding, 14));
+            Guest guest = ServeBookedGuest();
+            Assert.AreEqual(75000 + 20000, game.PriceFor(guest, game.Rooms[0]), "A simpler room is cheaper.");
+
+            // The other way round, the better room costs no more than promised.
+            Booking promised = game.Booking;
+            promised.roomNumber = 1;
+            promised.price = 90000;
+            promised.extra = 15000;
+            Assert.AreEqual(90000, game.PriceFor(guest, game.Rooms[1]));
+        }
+
+        [Test]
+        public void TheBookedRoomIsCleanedBeforeTheOthers()
+        {
+            Build(1);
+            GetAsked();
+            game.AcceptBooking(game.Rooms[1]);
+            SaveData save = game.ToSave();
+            save.rooms[0].state = save.rooms[1].state = RoomState.Dirty;
+            game = new HotelGame(values, () => luck, save);
+            Assert.AreEqual(1, game.Tasks()[0].RoomNumber, "The day before it doesn't matter yet.");
+            save.minute = At(Wedding, 13);
+            save.plannedDay = Wedding;
+            save.visitors.Clear();
+            game = new HotelGame(values, () => luck, save);
+            Assert.AreEqual(2, game.Tasks()[0].RoomNumber);
+            Assert.AreEqual(At(Wedding, 14), game.Tasks()[0].DueAt);
+            Assert.AreEqual(HotelTask.NoLimit, game.Tasks()[1].DueAt);
+            PassUntil(At(Wedding, 14, 1));
+            Assert.AreEqual(TaskKind.BookedGuest, game.Tasks()[0].Kind);
+        }
+
+        [Test]
+        public void ABookingFromBeforeTheExtraKeepsItsPrice()
+        {
+            GetBooked();
+            Assert.AreEqual(0, game.Booking.extra);
+            values.BookingExtraPercent = 20;
+            ContinueAt(Wedding, 13);
+            PassUntil(At(Wedding, 14));
+            Assert.AreEqual(75000, game.PriceFor(ServeBookedGuest(), game.Rooms[0]));
+        }
+
         [Test]
         public void WithoutAReadyRoomTheGuestWaitsThenLeavesAndGivesOneStar()
         {

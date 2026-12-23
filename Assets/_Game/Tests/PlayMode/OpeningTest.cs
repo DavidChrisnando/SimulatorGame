@@ -1322,7 +1322,8 @@ namespace HotelJuragan.Tests
             phoneButton.onClick.Invoke();
             Assert.AreEqual("Pesan", WordsOf("Phone title").text);
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
-            phone.Tap(2); // The message, what it risks, and then Kamar 1.
+            StringAssert.Contains("bintang 1", WordsOf("Phone clock").text, "What a broken promise costs.");
+            phone.Tap(1); // The message, and then Kamar 1.
             Assert.IsTrue(game.HasBookedGuest);
             phone.Back();
             Text line = WordsOf("Phone home line");

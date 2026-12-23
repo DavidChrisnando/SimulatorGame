@@ -29,6 +29,8 @@ namespace HotelJuragan.Core
         public int roomNumber;
         /// <summary>What they agreed on. The guest never pays more than this. Afterwards it is what they paid.</summary>
         public long price;
+        /// <summary>The part of the price on top of the usual one, because the room is kept. 0 in older saves.</summary>
+        public long extra;
 
         internal Booking Copy() => (Booking)MemberwiseClone();
     }

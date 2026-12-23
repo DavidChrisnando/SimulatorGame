@@ -286,6 +286,31 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void TheMostUrgentTaskComesFirst()
+        {
+            Guest guest = GuestWithBrokenFan();
+            long now = game.Clock.Minute;
+            long repairDue = game.Fans.DueAt;
+            guest.Stay.towelAskedAt = now;
+            guest.Stay.towelDueAt = repairDue - 1;
+            Assert.AreEqual("Towel Repair", Kinds());
+            Assert.AreEqual(1, game.Tasks()[0].RoomNumber);
+            Assert.AreEqual(repairDue - 1, game.Tasks()[0].DueAt);
+            guest.Stay.towelDueAt = repairDue + 1;
+            Assert.AreEqual("Repair Towel", Kinds());
+            Assert.IsFalse(game.Tasks()[0].IsLate);
+
+            // What is already too late makes room for what can still be done in time.
+            guest.Stay.towelDueAt = now - 1;
+            Assert.AreEqual("Repair Towel", Kinds());
+            Assert.IsTrue(game.Tasks()[1].IsLate);
+            game.CallTechnician(Room1);
+            Assert.AreEqual("Towel", Kinds(), "The technician already takes care of it.");
+        }
+
+        private string Kinds() => string.Join(" ", game.Tasks().ConvertAll(task => task.Kind.ToString()));
+
+        [Test]
         public void EverythingAtOnceIsStillFourSeparateTasks()
         {
             Guest guest = GuestWithBrokenFan();

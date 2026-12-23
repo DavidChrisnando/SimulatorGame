@@ -226,6 +226,8 @@ namespace HotelJuragan.Gameplay
         public bool nightsAreQuick = true;
         [Tooltip("Someone books a room by phone the day before a wedding in the neighbourhood.")]
         public bool takesBookings = true;
+        [Tooltip("How much more than usual a booked guest pays, because the room is kept free. Rounded to Rp5.000.")]
+        [Min(0)] public int bookingExtraPercent = 20;
         [Tooltip("After cleaning a room, the player puts the sheet on the bed.")]
         public bool bedsAreMadeByHand = true;
         [Tooltip("Boxes wait at the gate this many game minutes. Then they come in by themselves. 0 means that orders go straight into the stock.")]
@@ -274,6 +276,7 @@ namespace HotelJuragan.Gameplay
                 InviteChanceWhenTidy = inviteChanceWhenTidy,
                 NightsAreQuick = nightsAreQuick,
                 TakesBookings = takesBookings,
+                BookingExtraPercent = bookingExtraPercent,
                 BedsAreMadeByHand = bedsAreMadeByHand,
                 MinutesToFetchBoxes = minutesToFetchBoxes,
                 MinutesBeforeGuestArrives = minutesBeforeGuestArrives,

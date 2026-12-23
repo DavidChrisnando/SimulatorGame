@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
@@ -194,34 +195,15 @@ namespace HotelJuragan.UI
             if (room1.State == RoomState.NotBuilt) return texts.Get("goal.build");
             if (room1.State == RoomState.Building) return texts.Get("goal.building");
             if (!game.IsOpen) return texts.Get("goal.open");
-            if (game.GuestAtTable != null) return texts.Get("goal.serve");
-
-            Guest waiting = game.Guests.FirstOrDefault(game.IsWaitingForTowel);
-            if (waiting != null)
-            {
-                return texts.Get(game.Clock.Minute <= waiting.Stay.towelDueAt ? "goal.towel" : "goal.towel_late",
-                    waiting.Room.Number, GameClock.FormatTime(waiting.Stay.towelDueAt));
-            }
             if (!game.HadPayingGuest)
             {
+                // The first guest is patient enough for someone who still looks around.
+                if (game.GuestAtTable != null) return texts.Get("goal.serve");
                 return texts.Get(game.Guests.Any(guest => guest.State == GuestState.Arriving) ? "goal.guest_coming" : "goal.wait_guest");
             }
 
-            if (game.IsBookedGuestWaiting) return texts.Get("goal.booking_late", game.Booking.roomNumber, GameClock.FormatTime(game.BookedGuestLeavesAt));
-
-            // Once it is too late for the guest, a dirty room matters more.
-            Fans fans = game.Fans;
-            bool needsRepair = fans.BrokenRoom > 0 && fans.TechnicianDoneAt == 0 && game.Rooms[fans.BrokenRoom - 1].State == RoomState.Occupied;
-            if (needsRepair && !game.IsFanLate) return texts.Get("goal.fan", fans.BrokenRoom, GameClock.FormatTime(fans.DueAt), texts.Cooling(game.Rooms[fans.BrokenRoom - 1]));
-
-            ToiletProblem problem = game.Toilet.Problem;
-            string toiletGoal = problem == ToiletProblem.Dirty ? "goal.toilet_dirty" : "goal.no_paper";
-            if (problem != ToiletProblem.None && !game.IsToiletLate) return texts.Get(toiletGoal, GameClock.FormatTime(game.Toilet.DueAt));
-
-            Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
-            if (dirty != null && !game.WillCleanerClean) return texts.Get(game.CanTidySheet(dirty) ? "goal.sheet" : "goal.clean", dirty.Number);
-            if (needsRepair) return texts.Get("goal.fan_late", fans.BrokenRoom, texts.Cooling(game.Rooms[fans.BrokenRoom - 1]));
-            if (problem != ToiletProblem.None) return texts.Get(toiletGoal + "_late");
+            List<HotelTask> tasks = game.Tasks();
+            if (tasks.Count > 0) return WordsFor(tasks[0]) + (tasks.Count > 1 ? " " + texts.Get("goal.more", tasks.Count - 1) : "");
             if (game.HasBookedGuest && game.Clock.Day == game.Booking.day) return texts.Get("goal.booking", game.Booking.roomNumber, GameClock.FormatTime(game.BookedArrival));
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
@@ -249,6 +231,27 @@ namespace HotelJuragan.UI
             if (!game.IsStarAvailable) return texts.Get("goal.keep_going");
             StarGoal missing = game.StarGoals().Find(goal => !goal.IsReached);
             return texts.Get("goal.star." + (missing == null ? "ready" : ((int)missing.Need + 1).ToString()));
+        }
+
+        private string WordsFor(HotelTask task)
+        {
+            GameTexts texts = director.Texts;
+            int room = task.RoomNumber;
+            string time = task.DueAt == HotelTask.NoLimit ? "" : GameClock.FormatTime(task.DueAt);
+            switch (task.Kind)
+            {
+                case TaskKind.Serve: return task.IsLate ? texts.Get("goal.serve_late") : texts.Get("goal.serve_before", time);
+                case TaskKind.BookedGuest: return texts.Get("goal.booking_late", room, time);
+                case TaskKind.Towel: return task.IsLate ? texts.Get("goal.towel_late", room) : texts.Get("goal.towel", room, time);
+                case TaskKind.Repair:
+                    string cooling = texts.Cooling(game.Rooms[room - 1]);
+                    return task.IsLate ? texts.Get("goal.fan_late", room, cooling) : texts.Get("goal.fan", room, time, cooling);
+                case TaskKind.Toilet:
+                    string id = game.Toilet.Problem == ToiletProblem.Dirty ? "goal.toilet_dirty" : "goal.no_paper";
+                    return task.IsLate ? texts.Get(id + "_late") : texts.Get(id, time);
+                case TaskKind.MakeBed: return texts.Get("goal.sheet", room);
+                default: return time == "" ? texts.Get("goal.clean", room) : texts.Get("goal.clean_before", room, time);
+            }
         }
 
         private void ShowSpeech(Guest guest, string words)
