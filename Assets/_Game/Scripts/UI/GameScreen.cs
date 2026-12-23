@@ -55,6 +55,7 @@ namespace HotelJuragan.UI
         [SerializeField] private bool alwaysShowTouchControls;
 
         private const float SpeechSeconds = 4f;
+        private const float QuietBeforeNews = 1.5f;
         private const int FullLines = 3; // In Texts.txt.
         private const int DaysBetweenFull = 3;
 
@@ -69,6 +70,8 @@ namespace HotelJuragan.UI
         private bool hasSkipped;
         private string shownLabel;
         private bool shownForTouch;
+        private readonly List<string> newApps = new List<string>();
+        private float quietSince;
         private bool showsHint;
         private bool knowsNights;
         private int nextFullDay;
@@ -491,8 +494,21 @@ namespace HotelJuragan.UI
 
         private void ShowCleanerAtHome() => SariSays("sari.say_home");
 
-        // The red dot on the HP button stays, so this may be skipped when there is something else to say.
-        private void ShowNewApp(PhoneApp app) => ShowIfQuiet(director.Texts.Get("phone.new_app", director.Texts.Get("phone.app." + ((int)app + 1))));
+        private void ShowNewApp(PhoneApp app)
+        {
+            newApps.Add(director.Texts.Get("phone.app." + ((int)app + 1)));
+            quietSince = Time.time;
+        }
+
+        /// <summary>An app comes in the same moment as something else, such as the answer of a guest. That goes first.</summary>
+        private void TellAboutNewApps()
+        {
+            bool isQuiet = (speechText.text == "" || showsHint) && waitingWords.Count == 0 && !IsAtInformation && !choicePanel.IsOpen;
+            if (!isQuiet) quietSince = Time.time;
+            if (newApps.Count == 0 || Time.time - quietSince < QuietBeforeNews) return;
+            waitingWords.Add(director.Texts.Get("phone.new_app", string.Join(", ", newApps)));
+            newApps.Clear();
+        }
 
         private void ShowAutoOrder(int count, long cost) => ShowIfQuiet(director.Texts.Get("auto.ordered", count, Rupiah.Format(cost)));
 
@@ -651,6 +667,7 @@ namespace HotelJuragan.UI
             float work = interactor.Current != null ? interactor.Current.WorkProgress : 0f;
             holdRing.fillAmount = work > 0f ? work : interactor.HoldProgress;
             if (!choicePanel.IsOpen) ShowNextWords();
+            TellAboutNewApps();
             // They use the same part of the screen, so there is one message at a time.
             speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || (waitingWords.IsImportant && !showsHint));
             speechStrip.SetActive(speechText.enabled && speechText.text != "");

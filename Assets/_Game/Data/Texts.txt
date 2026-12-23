@@ -561,6 +561,7 @@ phone.booking = Pesanan: {0}
 phone.title = HP
 phone.close = Tutup
 phone.day = {0}, Hari {1}
+phone.new = Baru
 phone.new_app = Aplikasi baru di HP: {0}
 phone.app.1 = Uang
 phone.app.2 = Ulasan

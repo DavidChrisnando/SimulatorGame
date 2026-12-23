@@ -44,9 +44,9 @@ namespace HotelJuragan.UI
         [Tooltip("In the order of PhonePage, which is also the order of PhoneApp.")]
         [SerializeField] private Button[] appButtons;
         [SerializeField] private Text[] appNames;
-        [Tooltip("The red dots on apps that are new.")]
+        [Tooltip("The red marks on apps that are new.")]
         [SerializeField] private GameObject[] newMarks;
-        [Tooltip("The red dot on the HP button while there is a new app.")]
+        [Tooltip("The red mark on the HP button while there is a new app.")]
         [SerializeField] private GameObject newMarkOnButton;
         [Tooltip("The red mark on the shop when something is nearly gone.")]
         [SerializeField] private GameObject stockBadge;
@@ -136,6 +136,7 @@ namespace HotelJuragan.UI
                 });
                 appNames[i].text = texts.Get("phone.app." + (i + 1));
             }
+            foreach (GameObject mark in newMarks) mark.GetComponentInChildren<Text>(true).text = texts.Get("phone.new");
             backButton.onClick.AddListener(Back);
             newerButton.onClick.AddListener(() => Turn(-rowButtons.Length));
             olderButton.onClick.AddListener(() => Turn(rowButtons.Length));
@@ -598,7 +599,8 @@ namespace HotelJuragan.UI
             }
             if (game.CanOrderAutomatically)
             {
-                offers.Add(new Row
+                // The last row of the first page, so nobody has to look for it.
+                offers.Insert(Math.Min(offers.Count, rowButtons.Length - 1), new Row
                 {
                     Words = texts.Get("auto.title") + "\n" + texts.Get("auto.about"),
                     Value = texts.Get(game.OrdersAutomatically ? "auto.on" : "auto.off"),

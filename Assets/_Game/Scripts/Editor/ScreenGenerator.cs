@@ -22,6 +22,7 @@ namespace HotelJuragan.EditorTools
         private static readonly Color AdColour = new Color(0.75f, 0.45f, 0.05f);
         private static readonly Color AdBack = new Color(0.16f, 0.1f, 0.25f);
         private static readonly Color Clear = new Color(1f, 1f, 1f, 0.18f);
+        private static readonly Color BrightRed = new Color(0.85f, 0.16f, 0.14f);
         private static readonly Color Red = new Color(0.55f, 0.2f, 0.2f);
         // Words that need a box stand on a light note with dark letters. Money, time and other information needs no box.
         private static readonly Color Note = new Color(1f, 0.97f, 0.9f, 0.96f);
@@ -372,18 +373,31 @@ namespace HotelJuragan.EditorTools
                 if (app != null) app.GetComponent<AppIcon>().Show((PhonePage)i);
                 apps[i] = SceneBuilder.Need<Button>(app);
                 names[i] = Label(b, id + " name", Of(app), Bottom, new Vector2(0f, -50f), new Vector2(178f, 48f), WordSize, TextAnchor.MiddleCenter);
-                marks[i] = Rounded(b, id + " new", Of(app), TopLeft, new Vector2(-10f, 10f), new Vector2(36f, 36f), Red, 18f);
+                marks[i] = NewMark(b, id + " new", app, new Vector2(98f, 52f), "");
             }
             b.Connect(phone, "appButtons", apps);
             b.Connect(phone, "appNames", names);
             b.Connect(phone, "newMarks", marks);
-            b.Connect(phone, "newMarkOnButton", Rounded(b, "Phone button new", Of(b.Find("Phone button")), TopLeft, new Vector2(-10f, 10f), new Vector2(36f, 36f), Red, 18f));
+            b.Connect(phone, "newMarkOnButton", NewMark(b, "Phone button new", b.Find("Phone button"), new Vector2(56f, 56f), "!"));
 
             GameObject badge = Rounded(b, "Phone stock badge", Of(b.Find("Phone app " + ((int)PhonePage.Stock + 1))), TopRight, new Vector2(16f, 16f), new Vector2(52f, 52f), Red, 26f);
             Stretch(b, "Phone stock badge text", Of(badge), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "!", WordSize, Color.white));
             b.Connect(phone, "stockBadge", badge);
             b.Connect(phone, "homeCloseButton", MakeButton(b, "Phone home close", screen, Bottom, new Vector2(0f, 10f), new Vector2(240f, ButtonHeight), Clear));
             b.Connect(phone, "decorButton", MakeButton(b, "Phone decor button", screen, BottomLeft, new Vector2(22f, 10f), new Vector2(132f, ButtonHeight), Clear));
+        }
+
+        /// <summary>A bright mark on the corner of a button, for something the player hasn't seen yet.</summary>
+        private static GameObject NewMark(SceneBuilder b, string id, GameObject on, Vector2 size, string words)
+        {
+            GameObject mark = Rect(b, id, Of(on), TopLeft, new Vector2(-18f, 8f), size, () => CreateShape<RoundedShape>(false), item =>
+            {
+                var shape = item.GetComponent<RoundedShape>();
+                shape.color = BrightRed;
+                shape.Set(size.y / 2f, 0f);
+            });
+            Stretch(b, id + " text", Of(mark), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, words, WordSize, Color.white));
+            return mark;
         }
 
         private static GameObject CreateShape<T>(bool touchable) where T : MaskableGraphic

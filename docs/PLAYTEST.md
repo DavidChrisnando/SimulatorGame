@@ -21,7 +21,7 @@ Choose **Main Baru**, then **Ya, mulai baru**. This replaces the saved game, so 
 2. Serve the first guests, clean, and buy the first thing you can afford. **Lewati >>** makes the time run fast.
 3. Stop after the second wrap-up at midnight.
 
-4. Open the phone (HP) now and then. A new game starts with two apps, and the others come with a red dot.
+4. Open the phone (HP) now and then. A new game starts with two apps, and the others come marked "Baru".
 
 **Notice:** did you ever not know where to go? Do the small icons above the rooms help? A room that needs nothing only shows its icon from close by.
 

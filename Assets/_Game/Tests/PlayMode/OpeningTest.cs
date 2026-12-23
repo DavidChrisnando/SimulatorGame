@@ -2222,6 +2222,7 @@ namespace HotelJuragan.Tests
             yield return null;
             Assert.AreEqual(place, second.anchoredPosition, "The apps that were there don't move.");
             Assert.IsNotNull(GameObject.Find("Phone app 2 new"));
+            Assert.AreEqual("Baru", GameObject.Find("Phone app 2 new").GetComponentInChildren<Text>().text);
             Assert.IsNotNull(GameObject.Find("Phone app 7 new"));
             GameObject.Find("Phone app 2").GetComponent<Button>().onClick.Invoke();
             phone.Back();
@@ -2255,8 +2256,8 @@ namespace HotelJuragan.Tests
             phone.Tap(1);
             Assert.AreEqual(1, game.Stock.Regular);
             StringAssert.DoesNotContain("Langganan", WordsOf("Phone row 1 words").text, "Afterwards it stands at the end.");
-            GameObject.Find("Phone older").GetComponent<Button>().onClick.Invoke();
-            int auto = Enumerable.Range(1, 5).First(row => GameObject.Find("Phone row " + row) != null && WordsInRow(row).StartsWith("Belanja otomatis"));
+            const int auto = 5; // The last row of the first page.
+            StringAssert.StartsWith("Belanja otomatis", WordsInRow(auto));
             Assert.AreEqual("Mati", ValueInRow(auto));
             phone.Tap(auto - 1);
             Assert.AreEqual("Nyala", ValueInRow(auto));

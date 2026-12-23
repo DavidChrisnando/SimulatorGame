@@ -183,6 +183,8 @@ namespace HotelJuragan.Tests
             PassUntil(3, 15, 5);
             Assert.IsTrue(game.IsWaitingForTowel(guest));
             Assert.IsFalse(game.WillStaffBringTowel(guest));
+            Assert.IsTrue(game.Tasks().Any(task => task.Kind == TaskKind.Towel), "The owner reads about it in time.");
+            Assert.IsFalse(game.CanSkip, "Lewati would miss it.");
         }
 
         [Test]
