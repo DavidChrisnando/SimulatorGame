@@ -60,7 +60,7 @@ namespace HotelJuragan.Tests
             var followCamera = Object.FindFirstObjectByType<FollowCamera>();
             var owner = Object.FindFirstObjectByType<OwnerController>();
             var edgeArrow = Object.FindFirstObjectByType<EdgeArrow>();
-            game.BuyPlot();
+            game.TidyLand();
             yield return new WaitForSeconds(0.5f);
             Assert.IsFalse(edgeArrow.IsShown, "Kamar 1 is in view from the street.");
 

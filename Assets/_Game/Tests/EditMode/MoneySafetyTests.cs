@@ -249,8 +249,8 @@ namespace HotelJuragan.Tests
             luck = new Random(seed);
             rareLuck = new Random(seed + 100);
             Use(new HotelGame(values, luck.NextDouble));
-            game.BuyPlot();
-            game.BuyPlot();
+            game.TidyLand();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();
@@ -459,7 +459,7 @@ namespace HotelJuragan.Tests
             values.NightsAreQuick = false; // A quick night stops at midnight, and drops the rest of the time.
             luck = new Random(1);
             Use(new HotelGame(values, luck.NextDouble));
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();

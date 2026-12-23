@@ -33,7 +33,7 @@ namespace HotelJuragan.Tests
             values.DaysBetweenBookings = 4;
             luck = 0.7;
             game = new HotelGame(values, () => luck);
-            game.BuyPlot();
+            game.TidyLand();
             game.AddTestMoney(60000000);
             Build(1);
             game.OpenBusiness();

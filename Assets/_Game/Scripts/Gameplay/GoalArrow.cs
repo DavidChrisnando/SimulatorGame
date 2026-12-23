@@ -15,7 +15,7 @@ namespace HotelJuragan.Gameplay
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private GameObject arrow;
-        [SerializeField] private Transform pakRt;
+        [SerializeField] private Transform land;
         [SerializeField] private Transform firstRoom;
         [SerializeField] private Transform gate;
         [SerializeField] private Transform reception;
@@ -27,7 +27,7 @@ namespace HotelJuragan.Gameplay
             get
             {
                 HotelGame game = director.Game;
-                if (!game.OwnsPlot) return pakRt;
+                if (!game.IsLandTidy) return land;
                 if (game.Rooms[0].State == RoomState.NotBuilt) return firstRoom;
                 if (!game.IsOpen) return game.Rooms[0].State == RoomState.Ready ? gate : null;
                 if (game.GuestAtTable != null) return game.HadPayingGuest ? null : reception;

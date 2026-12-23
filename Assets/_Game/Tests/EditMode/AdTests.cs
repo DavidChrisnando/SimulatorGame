@@ -19,7 +19,7 @@ namespace HotelJuragan.Tests
             values.InterestPercent = 100; // The bank is an easy way to earn an exact amount.
             game = new HotelGame(values, () => 0.5);
             game.AddTestMoney(5000000);
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();

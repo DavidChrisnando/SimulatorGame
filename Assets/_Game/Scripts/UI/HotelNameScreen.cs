@@ -11,6 +11,8 @@ namespace HotelJuragan.UI
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerController owner;
         [SerializeField] private GameObject overlay;
+        [Tooltip("How the family got here. It only shows in a new game.")]
+        [SerializeField] private Text story;
         [SerializeField] private Text title;
         [SerializeField] private Text hint;
         [SerializeField] private InputField nameField;
@@ -39,6 +41,7 @@ namespace HotelJuragan.UI
         /// <summary>Also lets the player change the name later, from the phone.</summary>
         public void Open()
         {
+            story.text = director.Game.HotelName == "" ? director.Texts.Get("name.story") : "";
             title.text = director.Texts.Get("name.title");
             hint.text = director.Texts.Get("name.hint");
             WordsOn(suggestButton).text = director.Texts.Get("name.suggest");

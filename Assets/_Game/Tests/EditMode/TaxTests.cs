@@ -26,7 +26,7 @@ namespace HotelJuragan.Tests
         {
             game = new HotelGame(values, () => 0.5);
             game.AddTestMoney(5000000);
-            game.BuyPlot();
+            game.TidyLand();
             for (int i = 0; i < (withRoomTwo ? 4 : 1); i++)
             {
                 if (i == 1) game.OpenBusiness();

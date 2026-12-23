@@ -116,6 +116,7 @@ namespace HotelJuragan.EditorTools
             Button erase = MakeButton(b, "Title erase button", Of(title), Centre, new Vector2(0f, -360f), new Vector2(560f, 130f), Red);
 
             GameObject naming = Stretch(b, "Name screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
+            Text nameStory = Label(b, "Name story", Of(naming), Centre, new Vector2(0f, 440f), new Vector2(1500f, 110f), WordSize, TextAnchor.MiddleCenter);
             Text nameTitle = Label(b, "Name title", Of(naming), Centre, new Vector2(0f, 330f), new Vector2(1500f, 90f), 64, TextAnchor.MiddleCenter);
             Text nameHint = Label(b, "Name hint", Of(naming), Centre, new Vector2(0f, 240f), new Vector2(1500f, 60f), WordSize, TextAnchor.MiddleCenter);
             InputField nameField = MakeInputField(b, "Name field", Of(naming), Centre, new Vector2(0f, 120f), new Vector2(900f, 130f));
@@ -182,6 +183,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(nameScreen, "director", director);
             b.Connect(nameScreen, "owner", owner);
             b.Connect(nameScreen, "overlay", naming);
+            b.Connect(nameScreen, "story", nameStory);
             b.Connect(nameScreen, "title", nameTitle);
             b.Connect(nameScreen, "hint", nameHint);
             b.Connect(nameScreen, "nameField", nameField);
@@ -192,6 +194,10 @@ namespace HotelJuragan.EditorTools
             var pakRt = SceneBuilder.Need<PakRtConversation>(canvas);
             b.Connect(pakRt, "director", director);
             b.Connect(pakRt, "panel", choicePanel);
+
+            var signs = SceneBuilder.Need<SignConversation>(canvas);
+            b.Connect(signs, "director", director);
+            b.Connect(signs, "panel", choicePanel);
 
             var cleaner = SceneBuilder.Need<CleanerConversation>(canvas);
             b.Connect(cleaner, "director", director);

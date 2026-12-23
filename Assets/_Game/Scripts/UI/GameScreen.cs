@@ -98,7 +98,6 @@ namespace HotelJuragan.UI
             game.UpstairsGrew += ShowUpstairs;
             game.RestaurantGrew += ShowRestaurant;
             game.MealsSold += ShowMeals;
-            game.Opened += ShowStreet;
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
             game.HelperStayedHome += ShowHelperAtHome;
@@ -108,7 +107,7 @@ namespace HotelJuragan.UI
             game.SkillGained += ShowSkill;
             game.LaundryDone += ShowLaundry;
             game.CleanerWashed += ShowCleanerWashed;
-            game.GuestPaid += ExplainStock;
+            game.GuestPaid += TellAfterPayment;
             game.LeavesFell += ShowLeaves;
             game.SuppliesDelivered += ShowBoxes;
             game.YardTidied += ShowTidyYard;
@@ -139,7 +138,6 @@ namespace HotelJuragan.UI
                 game.UpstairsGrew -= ShowUpstairs;
                 game.RestaurantGrew -= ShowRestaurant;
                 game.MealsSold -= ShowMeals;
-                game.Opened -= ShowStreet;
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
                 game.HelperStayedHome -= ShowHelperAtHome;
@@ -149,7 +147,7 @@ namespace HotelJuragan.UI
                 game.SkillGained -= ShowSkill;
                 game.LaundryDone -= ShowLaundry;
                 game.CleanerWashed -= ShowCleanerWashed;
-                game.GuestPaid -= ExplainStock;
+                game.GuestPaid -= TellAfterPayment;
                 game.LeavesFell -= ShowLeaves;
                 game.SuppliesDelivered -= ShowBoxes;
                 game.YardTidied -= ShowTidyYard;
@@ -208,7 +206,7 @@ namespace HotelJuragan.UI
             GameTexts texts = director.Texts;
             Room room1 = game.Rooms[0];
             Room room2 = game.Rooms[1];
-            if (!game.OwnsPlot) return texts.Get("goal.talk");
+            if (!game.IsLandTidy) return texts.Get("goal.tidy");
             if (room1.State == RoomState.NotBuilt) return texts.Get("goal.build");
             if (room1.State == RoomState.Building) return texts.Get("goal.building");
             if (!game.IsOpen) return texts.Get("goal.open");
@@ -399,9 +397,6 @@ namespace HotelJuragan.UI
             director.CallPakRt();
         }
 
-        /// <summary>A hint about what sells well in this street.</summary>
-        private void ShowStreet() => PakRtSays(director.Texts.Get("street." + (int)game.Street));
-
         private void ShowEvent(int days)
         {
             GameTexts texts = director.Texts;
@@ -443,9 +438,17 @@ namespace HotelJuragan.UI
 
         private void ShowLaundry(int sheets) => ShowWords(director.Texts.Get("storage.washed", sheets));
 
-        /// <summary>From this guest on, cleaning needs sheets and soap. Bu Sri tells how that works.</summary>
-        private void ExplainStock(long amount)
+        /// <summary>
+        /// After the first guest Pak RT comes to congratulate, with a hint about what sells well in this street. A little later
+        /// cleaning needs sheets and soap, and Bu Sri tells how that works.
+        /// </summary>
+        private void TellAfterPayment(long amount)
         {
+            if (game.Stays.Count == 1)
+            {
+                PakRtSays(director.Texts.Get("pakrt.welcome"));
+                PakRtSays(director.Texts.Get("street." + (int)game.Street));
+            }
             if (game.HasJustStartedStock) waitingWords.AddImportant(director.Texts.Get("supplier.1") + ": \"" + director.Texts.Get("storage.start") + "\"");
         }
 
@@ -536,7 +539,7 @@ namespace HotelJuragan.UI
         private string Hint()
         {
             hasWalked |= Vector3.Distance(owner.transform.position, startedAt) > 1f;
-            if (!game.OwnsPlot && !hasWalked) return director.Texts.Get(UsesTouch ? "hint.walk_touch" : "hint.walk_keys");
+            if (!game.IsLandTidy && !hasWalked) return director.Texts.Get(UsesTouch ? "hint.walk_touch" : "hint.walk_keys");
             // During the first guest's stay, when the wait is long. Before that, Pak RT is still talking.
             hasSkipped |= game.IsSkipping;
             if (!hasSkipped && game.Stays.Count == 1 && !game.Stays[0].HasLeft && skipButton.gameObject.activeSelf) return director.Texts.Get("hint.skip");

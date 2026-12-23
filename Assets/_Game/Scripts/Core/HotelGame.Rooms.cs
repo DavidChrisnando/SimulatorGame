@@ -20,13 +20,11 @@ namespace HotelJuragan.Core
 
         // Land
 
-        public bool CanBuyPlot => !OwnsPlot && Wallet.Balance >= values.PlotPrice;
-
-        /// <summary>Pays for the whole plot at once.</summary>
-        public bool BuyPlot()
+        /// <summary>Clears the weeds and the rubbish. The land is the family's, so it costs nothing.</summary>
+        public bool TidyLand()
         {
-            if (OwnsPlot || !Wallet.TrySpend(values.PlotPrice, TransactionKind.Land)) return false;
-            OwnsPlot = true;
+            if (IsLandTidy) return false;
+            IsLandTidy = true;
             return Done();
         }
 
@@ -34,7 +32,7 @@ namespace HotelJuragan.Core
         {
             switch (site)
             {
-                case Site.Plot: return OwnsPlot;
+                case Site.Plot: return IsLandTidy;
                 case Site.SideLand: return HasSideLand;
                 case Site.WestLand: return HasWestLand;
                 case Site.UpstairsWest: return HasLongFloor;

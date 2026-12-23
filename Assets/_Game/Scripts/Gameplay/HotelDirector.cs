@@ -56,6 +56,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>The player wants to talk to Pak RT. The screen shows the conversation.</summary>
         public event Action TalkToPakRtRequested;
 
+        /// <summary>The player is about to open the business. The screen shows the signs to choose from.</summary>
+        public event Action ChooseSignRequested;
+
         /// <summary>The player wants to talk to Sari. The screen shows the conversation.</summary>
         public event Action TalkToCleanerRequested;
 
@@ -160,6 +163,8 @@ namespace HotelJuragan.Gameplay
         public void CallPakRt() => PakRtNeeded?.Invoke();
 
         public void TalkToPakRt() => TalkToPakRtRequested?.Invoke();
+
+        public void ChooseSign() => ChooseSignRequested?.Invoke();
 
         public void TalkToCleaner() => TalkToCleanerRequested?.Invoke();
 

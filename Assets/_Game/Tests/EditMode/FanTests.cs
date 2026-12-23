@@ -38,7 +38,7 @@ namespace HotelJuragan.Tests
 
             game = new HotelGame(values, () => 0.5);
             game.AddTestMoney(5000000);
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(Room1);
             game.FinishBuilding(Room1);
             game.OpenBusiness();

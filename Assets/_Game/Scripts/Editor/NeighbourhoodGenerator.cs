@@ -227,7 +227,7 @@ namespace HotelJuragan.EditorTools
             b.Box("Fence east", plot, new Vector3(7f, 0f, 9.5f), new Vector3(0.12f, 0.9f, 11f), fence);
             b.Box("Fence back", plot, new Vector3(0f, 0f, 15f), new Vector3(14f, 0.9f, 0.12f), fence);
 
-            // Disappears when the player buys the land.
+            // Disappears when the player tidies the land.
             Transform mess = b.Group("Plot rubbish", plot);
             var weedSpots = new[]
             {
@@ -244,11 +244,8 @@ namespace HotelJuragan.EditorTools
             b.Shape("Rubbish bag 2", mess, PrimitiveType.Sphere, new Vector3(4.1f, 0.2f, 9.6f), new Vector3(0.5f, 0.45f, 0.5f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
             b.Shape("Old tyre", mess, PrimitiveType.Cylinder, new Vector3(-4f, 0.1f, 7.5f), new Vector3(0.8f, 0.1f, 0.8f), Colour("Asphalt", 0.35f, 0.35f, 0.37f), false);
 
-            Transform sale = b.Group("Sale sign", plot, new Vector3(-2.6f, 0f, 3.7f));
-            b.Box("Sale sign post", sale, Vector3.zero, new Vector3(0.12f, 1.1f, 0.12f), fence, false);
-            b.Box("Sale sign board", sale, new Vector3(0f, 1f, 0f), new Vector3(2.6f, 1.4f, 0.08f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
-            Transform face = b.Group("Sale sign face", sale, new Vector3(0f, 1.7f, -0.06f));
-            ScreenGenerator.SignText(b, "Sale sign text", face, new Vector2(2.5f, 1.35f), Words("sign.sale"), 0.55f, DarkInk);
+            b.Connect(SceneBuilder.Need<TidyLandSpot>(ObjectOf(b.Group("Tidy land spot", plot, new Vector3(0f, 0f, 6.5f)))), "director", director);
+            b.Retire("Sale sign"); // The land belongs to the family now.
 
             Transform reception = b.Group("Reception", plot, new Vector3(4.5f, 0f, 6.5f));
             b.Box("Reception table", reception, Vector3.zero, new Vector3(1.8f, 0.9f, 0.7f), fence);
@@ -268,7 +265,10 @@ namespace HotelJuragan.EditorTools
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(sign));
             b.Box("Business sign west post", sign, new Vector3(-1.65f, 0f, 0f), new Vector3(0.14f, 2.4f, 0.14f), fence);
             b.Box("Business sign east post", sign, new Vector3(1.65f, 0f, 0f), new Vector3(0.14f, 2.4f, 0.14f), fence);
-            b.Box("Business sign board", sign, new Vector3(0f, 2.4f, 0f), new Vector3(3.6f, 0.8f, 0.08f), Colour("Accent", 0.15f, 0.55f, 0.65f));
+            var boardSize = new Vector3(3.6f, 0.8f, 0.08f);
+            GameObject seaBoard = b.Box("Business sign board", sign, new Vector3(0f, 2.4f, 0f), boardSize, Colour("Accent", 0.15f, 0.55f, 0.65f));
+            GameObject woodBoard = b.Box("Business sign board wood", sign, new Vector3(0f, 2.4f, 0f), boardSize, Colour("Sign wood", 0.36f, 0.22f, 0.12f), false);
+            GameObject whiteBoard = b.Box("Business sign board white", sign, new Vector3(0f, 2.4f, 0f), boardSize, Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
             BuildLevelLooks(b, sign, director);
             Transform signFace = b.Group("Business sign face", sign, new Vector3(0f, 2.8f, -0.06f));
             ScreenGenerator.SignText(b, "Business sign text", signFace, new Vector2(3.5f, 0.75f), Words("sign.business"), 0.5f, Color.white);
@@ -276,11 +276,11 @@ namespace HotelJuragan.EditorTools
             var nameSign = SceneBuilder.Need<HotelNameSign>(signText);
             b.Connect(nameSign, "director", director);
             b.Connect(nameSign, "words", signText != null ? signText.GetComponentInChildren<UnityEngine.UI.Text>(true) : null);
+            b.Connect(nameSign, "boards", seaBoard, woodBoard, whiteBoard);
 
             var plotView = SceneBuilder.Need<PlotView>(ObjectOf(plot));
             b.Connect(plotView, "director", director);
             b.Connect(plotView, "rubbish", ObjectOf(mess));
-            b.Connect(plotView, "saleSign", ObjectOf(sale));
             b.Connect(plotView, "reception", ObjectOf(reception));
             b.Connect(plotView, "businessSign", ObjectOf(sign));
 
@@ -1387,7 +1387,7 @@ namespace HotelJuragan.EditorTools
             var goal = SceneBuilder.Need<GoalArrow>(ObjectOf(holder));
             b.Connect(goal, "director", director);
             b.Connect(goal, "arrow", ObjectOf(arrow));
-            b.Connect(goal, "pakRt", TransformOf("Pak RT"));
+            b.Connect(goal, "land", TransformOf("Tidy land spot"));
             b.Connect(goal, "firstRoom", TransformOf("Kamar 1 spot"));
             // Higher than the others, so the arrow stays above the business sign.
             b.Connect(goal, "gate", b.Group("Point gate arrow", null, new Vector3(0f, 1.4f, 4f)));

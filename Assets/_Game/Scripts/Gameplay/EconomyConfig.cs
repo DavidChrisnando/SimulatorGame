@@ -17,8 +17,7 @@ namespace HotelJuragan.Gameplay
     public sealed class EconomyConfig : ScriptableObject
     {
         [Header("Money, in whole rupiah")]
-        public long startingCash = 51150000;
-        public long plotPrice = 50000000;
+        public long startingCash = 1150000;
         public long firstRoomCost = 850000;
         [Tooltip("Foundation, walls, then roof and furniture. Each step needs a name in Texts.txt and a look in the scene.")]
         public long[] secondRoomStages = { 300000, 350000, 350000 };
@@ -322,7 +321,6 @@ namespace HotelJuragan.Gameplay
             return new EconomyValues
             {
                 StartingCash = startingCash,
-                PlotPrice = plotPrice,
                 FirstRoomCost = firstRoomCost,
                 SecondRoomStages = secondRoomStages,
                 ThirdRoomStages = thirdRoomStages,

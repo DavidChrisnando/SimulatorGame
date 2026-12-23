@@ -23,7 +23,7 @@ namespace HotelJuragan.Tests
         {
             var game = new HotelGame(values, new Random(seed).NextDouble);
             game.AddTestMoney(2000000); // Enough for any one investment.
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();

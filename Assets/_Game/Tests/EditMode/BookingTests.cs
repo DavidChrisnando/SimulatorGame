@@ -28,7 +28,7 @@ namespace HotelJuragan.Tests
             values.LongStayPercent = 90;
             luck = 0.7;
             game = new HotelGame(values, () => luck);
-            game.BuyPlot();
+            game.TidyLand();
             Build(0);
             game.OpenBusiness();
             game.AddTestStays(4);

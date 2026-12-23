@@ -65,8 +65,15 @@ namespace HotelJuragan.Core
 
         /// <summary>The name the player gave the hotel, or empty if there is none yet.</summary>
         public string HotelName { get; private set; } = "";
-        public bool OwnsPlot { get; private set; }
+        /// <summary>The family's land is the player's from the start. Building begins after the rubbish on it is gone.</summary>
+        public bool IsLandTidy { get; private set; }
         public bool IsOpen { get; private set; }
+
+        /// <summary>How many looks the sign at the gate has. They only differ in taste.</summary>
+        public const int SignStyles = 3;
+
+        /// <summary>The sign the player chose at the opening, counted from 0. Older saves have the first one.</summary>
+        public int SignStyle { get; private set; }
 
         /// <summary>True once the first guest has paid.</summary>
         public bool HadPayingGuest { get; private set; }
@@ -86,7 +93,6 @@ namespace HotelJuragan.Core
         public bool IsBreakfastOut => HasBreakfastDisplay && Clock.MinuteOfDay < BreakfastEnds;
 
 
-        public long PlotPrice => values.PlotPrice;
         public long MattressCost => values.MattressCost;
         /// <summary>What the guest at the table asks for.</summary>
         public long DiscountAmount => GuestAtTable != null && GuestAtTable.MindsRating ? values.PoorRatingDiscount : values.DiscountAmount;
@@ -163,7 +169,8 @@ namespace HotelJuragan.Core
             for (int number = 1; number <= RoomCount; number++) rooms.Add(new Room(number));
             foreach (Worker worker in Enum.GetValues(typeof(Worker))) skills.Add(new WorkerSkills { worker = worker });
             Clock = new GameClock(save == null ? GameClock.StartMinute : save.minute);
-            if (save == null) Wallet = new Wallet(values.StartingCash, Clock);
+            // Before the land is tidy nothing can be earned or spent. In older saves the money for buying the land is still there then.
+            if (save == null || !save.ownsPlot) Wallet = new Wallet(values.StartingCash, Clock);
             else if (save.transactions.Count == 0) Wallet = new Wallet(save.balance, Clock);
             else Wallet = new Wallet(save.transactions, Clock);
             Stock = new Stock(values);
@@ -190,7 +197,8 @@ namespace HotelJuragan.Core
                 minute = Clock.Minute,
                 balance = Wallet.Balance,
                 hotelName = HotelName,
-                ownsPlot = OwnsPlot,
+                ownsPlot = IsLandTidy,
+                signStyle = SignStyle,
                 isOpen = IsOpen,
                 hadPayingGuest = HadPayingGuest
             };
@@ -249,7 +257,8 @@ namespace HotelJuragan.Core
         private void Restore(SaveData save)
         {
             HotelName = CleanName(save.hotelName);
-            OwnsPlot = save.ownsPlot;
+            IsLandTidy = save.ownsPlot;
+            SignStyle = Math.Max(0, Math.Min(SignStyles - 1, save.signStyle));
             IsOpen = save.isOpen;
             HadPayingGuest = save.hadPayingGuest;
             stays.AddRange(save.stays.Select(stay => stay.Copy()));
@@ -556,9 +565,11 @@ namespace HotelJuragan.Core
 
         public bool CanOpenBusiness => !IsOpen && rooms[0].IsBuilt;
 
-        public bool OpenBusiness()
+        /// <param name="signStyle">The look of the sign at the gate, counted from 0.</param>
+        public bool OpenBusiness(int signStyle = 0)
         {
-            if (!CanOpenBusiness) return false;
+            if (!CanOpenBusiness || signStyle < 0 || signStyle >= SignStyles) return false;
+            SignStyle = signStyle;
             IsOpen = true;
             Opened?.Invoke();
             return Done();

@@ -20,7 +20,7 @@ namespace HotelJuragan.Tests
             values.StaysBeforeStock = 100;
             luck = 0.7;
             game = new HotelGame(values, () => luck);
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();

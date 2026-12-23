@@ -4,14 +4,13 @@ using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>Clears the plot when the player buys it, and shows the table and sign that come with Kamar 1.</summary>
+    /// <summary>Clears the rubbish when the player tidies the land, and shows the table and sign that come with Kamar 1.</summary>
     public sealed class PlotView : MonoBehaviour
     {
         private const float ClearSeconds = 1f;
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private GameObject rubbish;
-        [SerializeField] private GameObject saleSign;
         [SerializeField] private GameObject reception;
         [SerializeField] private GameObject businessSign;
 
@@ -20,8 +19,7 @@ namespace HotelJuragan.Gameplay
         private void Start()
         {
             director.Game.Changed += Refresh;
-            // A game that starts with the plot already owned has nothing left to clear.
-            cleared = director.Game.OwnsPlot;
+            cleared = director.Game.IsLandTidy; // In a saved game.
             rubbish.SetActive(!cleared);
             Refresh();
         }
@@ -34,10 +32,9 @@ namespace HotelJuragan.Gameplay
         private void Refresh()
         {
             HotelGame game = director.Game;
-            saleSign.SetActive(!game.OwnsPlot);
             reception.SetActive(game.Rooms[0].IsBuilt);
             businessSign.SetActive(game.Rooms[0].IsBuilt);
-            if (!game.OwnsPlot || cleared) return;
+            if (!game.IsLandTidy || cleared) return;
             cleared = true;
             StartCoroutine(ClearRubbish());
         }

@@ -26,7 +26,7 @@ namespace HotelJuragan.Tests
         {
             game = new HotelGame(values, () => 0.5);
             game.AddTestMoney(2000000);
-            game.BuyPlot();
+            game.TidyLand();
             for (int i = 0; i < 4; i++)
             {
                 Room room = game.Rooms[i == 0 ? 0 : 1];
@@ -49,7 +49,7 @@ namespace HotelJuragan.Tests
             OpenHotel();
             Assert.IsTrue(game.CanChooseCleanersOrder);
             game = new HotelGame(values, () => 0.5);
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();

@@ -17,7 +17,7 @@ namespace HotelJuragan.Tests
             values.FanPriceExtra = 10000;
             game = new HotelGame(values, () => 0.5);
             game.AddTestMoney(10000000);
-            game.BuyPlot();
+            game.TidyLand();
             Build(game.Rooms[0]);
             game.OpenBusiness();
         }

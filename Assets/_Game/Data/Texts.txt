@@ -3,7 +3,7 @@
 # These are placeholders until David's partner writes the final versions.
 
 # Current goal, at the top of the screen
-goal.talk = Temui Pak RT di dekat tanah kosong
+goal.tidy = Rapikan tanah kosong keluargamu
 goal.build = Bangun Kamar 1 di tanahmu
 goal.building = Tunggu tukang menyelesaikan kamar
 goal.open = Buka usahamu di papan nama dekat gerbang
@@ -22,18 +22,14 @@ action.invite = Ajak Mampir
 action.sweep = Sapu
 action.boxes = Ambil Barang
 action.build = Bangun
+action.tidy = Rapikan
 action.open = Buka Usaha
 
 # Talking to Pak RT
 pakrt.name = Pak RT
-pakrt.build_first = Tanahnya sudah jadi milikmu. Sekarang bangun Kamar 1 dulu, terus buka usahanya.
-pakrt.goodbye = Tanahnya sudah jadi milikmu! Bangun Kamar 1 dulu, ya. Saya pamit pulang.
+# After the first guest has paid. Then he also says his line about the street.
+pakrt.welcome = Selamat, tamu pertamamu sudah masuk! Saya Pak RT, tinggal di sebelah.
 pakrt.close = Siap, Pak!
-
-# Buying the plot
-plot.offer = Mau buka penginapan? Tanah sebelah warung ini dijual {0}. Luasnya 14 x 11 meter, cukup buat 3 kamar.
-plot.buy = Beli Tanah
-plot.later = Nanti dulu
 
 # Rooms
 room.name = Kamar {0}
@@ -88,6 +84,13 @@ button.skip = Lewati >>
 
 # Small button that turns the camera back
 button.north = Utara
+
+# The sign the player chooses when the hotel opens
+sign.choose = Pilih papan nama
+sign.choose_why = Ini yang pertama dilihat tamu. Setelah dipasang, usahamu langsung buka.
+sign.style.1 = Biru laut
+sign.style.2 = Kayu cokelat
+sign.style.3 = Putih bersih
 
 # Signs in the world. Run "Hotel Juragan > Build Neighbourhood" to update them.
 sign.sale = TANAH\nDIJUAL
@@ -1034,6 +1037,7 @@ title.yes = Ya, mulai baru
 title.no = Batal
 
 # Naming the hotel. The ideas are filled in one by one, at most 24 letters each. Add more by numbering on.
+name.story = Tanah kosong milik keluargamu sudah lama tidak dipakai.\nDengan modal seadanya, kamu mau membangun penginapan kecil di sana.
 name.title = Apa nama penginapanmu?
 name.hint = Ketuk namanya buat mengganti. Nanti tampil di papan depan.
 name.suggest = Ide lain

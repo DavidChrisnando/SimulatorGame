@@ -22,8 +22,7 @@ namespace HotelJuragan.Tests
         {
             return new EconomyValues
             {
-                StartingCash = 51150000,
-                PlotPrice = 50000000,
+                StartingCash = 1150000,
                 FirstRoomCost = 850000,
                 SecondRoomStages = new long[] { 300000, 350000, 350000 },
                 ThirdRoomStages = new long[] { 500000, 600000, 700000 },

@@ -1,11 +1,10 @@
-using HotelJuragan.Core;
 using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// Pak RT waits in front of the plot until it is sold, and then goes home. When he has news he walks to the gate, stays
-    /// for a moment, and leaves again. While he is there the owner can talk to him.
+    /// Pak RT lives next door. When he has news he walks to the gate, stays for a moment, and goes home again. While he is there
+    /// the owner can talk to him. He never has to be there for the game to go on.
     /// </summary>
     public sealed class PakRtSpot : ActionSpot
     {
@@ -23,9 +22,8 @@ namespace HotelJuragan.Gameplay
         private bool isShown = true;
         private Collider body;
 
-        private HotelGame Game => director.Game;
         private bool IsAtPost => transform.position == post;
-        private bool IsNeeded => !Game.OwnsPlot || Time.time < staysUntil;
+        private bool IsNeeded => Time.time < staysUntil;
 
         private void Awake()
         {
@@ -37,7 +35,6 @@ namespace HotelJuragan.Gameplay
         private void Start()
         {
             director.PakRtNeeded += Visit;
-            if (!Game.OwnsPlot) return;
             transform.position = home;
             body.enabled = false;
             Show(false);

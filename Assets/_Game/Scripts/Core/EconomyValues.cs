@@ -5,7 +5,6 @@ namespace HotelJuragan.Core
     public sealed class EconomyValues
     {
         public long StartingCash;
-        public long PlotPrice;
         public long FirstRoomCost;
         /// <summary>Kamar 2 is built and paid for in steps, so the player sees it grow while saving.</summary>
         public long[] SecondRoomStages;

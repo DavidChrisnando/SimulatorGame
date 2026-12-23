@@ -21,7 +21,7 @@ namespace HotelJuragan.Tests
             values.DaysBetweenEvents = 0;
             game = new HotelGame(values, () => 0.5);
             game.AddTestMoney(5000000);
-            game.BuyPlot();
+            game.TidyLand();
             for (int i = 0; i < 4; i++)
             {
                 if (i == 1) game.OpenBusiness();

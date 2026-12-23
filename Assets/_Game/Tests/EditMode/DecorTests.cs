@@ -31,7 +31,7 @@ namespace HotelJuragan.Tests
                 new DecorValues { slot = DecorSlot.Curtains, cost = 600000, styles = 3, starsNeeded = 2, isQuiet = true }
             };
             game = new HotelGame(values, () => 0.5);
-            game.BuyPlot();
+            game.TidyLand();
             game.AddTestMoney(10000000);
             foreach (Room room in game.Rooms.Take(2)) Build(room);
         }

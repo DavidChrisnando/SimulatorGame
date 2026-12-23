@@ -24,7 +24,7 @@ namespace HotelJuragan.Tests
             values.AcPriceExtra = 30000;
             values.RoomExtras = new[] { new RoomExtraValues { kind = RoomExtras.Bathroom, cost = 900000, priceExtra = 25000, starsNeeded = 1 } };
             game = new HotelGame(values, () => luck);
-            game.BuyPlot();
+            game.TidyLand();
             game.AddTestMoney(20000000);
             Build(1);
             game.OpenBusiness();

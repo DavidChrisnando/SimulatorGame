@@ -90,17 +90,22 @@ namespace HotelJuragan.EditorTools
             updated.Add(marker.Id);
         }
 
-        /// <summary>Deletes an object an older version made and the game no longer needs, unless it was changed by hand.</summary>
+        /// <summary>
+        /// Deletes an object an older version made and the game no longer needs, with everything inside it. It stays if any of that
+        /// was changed or added by hand.
+        /// </summary>
         public void Retire(string id)
         {
             if (!existing.TryGetValue(id, out Generated marker)) return;
-            if (FingerprintOf(marker.gameObject) != marker.Fingerprint)
+            Transform[] parts = marker.GetComponentsInChildren<Transform>(true);
+            bool isChanged = parts.Any(part => !part.TryGetComponent(out Generated made) || FingerprintOf(part.gameObject) != made.Fingerprint);
+            if (isChanged)
             {
                 keptByHand.Add(id);
                 return;
             }
+            foreach (Transform part in parts) existing.Remove(part.GetComponent<Generated>().Id);
             Undo.DestroyObjectImmediate(marker.gameObject);
-            existing.Remove(id);
             updated.Add(id + " (removed)");
         }
 

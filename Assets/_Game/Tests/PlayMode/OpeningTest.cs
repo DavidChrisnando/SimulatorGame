@@ -37,23 +37,20 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
-        public IEnumerator BuyThePlotBuildTheRoomAndOpen()
+        public IEnumerator TidyTheLandBuildTheRoomAndOpen()
         {
             yield return Load();
             var arrow = UnityEngine.Object.FindFirstObjectByType<GoalArrow>();
-            Assert.AreEqual("Pak RT", arrow.Target.name);
+            Assert.AreEqual("Tidy land spot", arrow.Target.name);
+            Assert.AreEqual(1150000, game.Wallet.Balance);
+            Assert.IsNull(GameObject.Find("Pak RT body"), "Nobody has to be spoken to first.");
+            Assert.IsNull(GameObject.Find("Sale sign"), "The land belongs to the family.");
 
-            yield return WalkTo(new Vector3(1.5f, 0f, 2f));
+            yield return WalkTo(new Vector3(0f, 0f, 5.2f));
             yield return Press();
-            Assert.IsTrue(panel.IsOpen, "Pak RT should start talking.");
-            Assert.IsFalse(owner.ControlsEnabled);
-            panel.Choose(0); // Buy.
-            Assert.IsTrue(game.OwnsPlot);
-            Assert.IsFalse(panel.IsOpen);
-            Assert.IsTrue(owner.ControlsEnabled);
+            Assert.IsTrue(game.IsLandTidy, "One tap is enough.");
             Assert.AreEqual("Kamar 1 spot", arrow.Target.name);
 
-            yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
             yield return Buy();
             Assert.AreEqual(RoomState.Building, game.Rooms[0].State);
@@ -68,7 +65,14 @@ namespace HotelJuragan.Tests
 
             yield return WalkTo(new Vector3(0f, 0f, 5f));
             yield return Press();
+            Assert.IsTrue(panel.IsOpen, "The player chooses a sign.");
+            Assert.IsFalse(game.IsOpen);
+            Assert.IsFalse(owner.ControlsEnabled);
+            panel.Choose(1);
             Assert.IsTrue(game.IsOpen);
+            Assert.AreEqual(1, game.SignStyle);
+            Assert.IsNotNull(GameObject.Find("Business sign board wood"));
+            Assert.IsNull(GameObject.Find("Business sign board"), "Only the chosen board hangs there.");
             Assert.AreEqual(300000, game.Wallet.Balance);
             Assert.IsNull(arrow.Target, "The first guest hasn't arrived yet.");
         }
@@ -79,17 +83,20 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             var pakRt = UnityEngine.Object.FindFirstObjectByType<PakRtSpot>();
-            Assert.AreEqual("Bicara", pakRt.ActionLabel);
-            Assert.IsNotNull(GameObject.Find("Pak RT body"));
-            game.BuyPlot();
-            yield return null;
             Assert.AreEqual("", pakRt.ActionLabel);
-            yield return WaitFor(() => GameObject.Find("Pak RT body") == null, 10f, "Pak RT to go home");
+            Assert.IsNull(GameObject.Find("Pak RT body"), "He is at home.");
+            game.TidyLand();
 
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
-            game.OpenBusiness(); // He tells what sells well in this street.
-            yield return WaitFor(() => pakRt.ActionLabel != "", 10f, "Pak RT to come back");
+            game.OpenBusiness();
+            yield return WaitFor(() => game.GuestAtTable != null, 40f, "the first guest");
+            Assert.IsNull(GameObject.Find("Pak RT body"), "He doesn't come before the first guest has paid.");
+            game.AnswerQuestion();
+            game.AssignRoom(game.Rooms[0]);
+            game.CollectPayment(); // He congratulates, and tells what sells well in this street.
+            yield return WaitFor(() => pakRt.ActionLabel != "", 10f, "Pak RT to come");
+            Assert.AreEqual("Bicara", pakRt.ActionLabel);
             yield return WaitFor(() => GameObject.Find("Pak RT body") == null, 25f, "Pak RT to leave again");
 
             SaveFile.Write(game.ToSave());
@@ -104,7 +111,7 @@ namespace HotelJuragan.Tests
             yield return Load();
             Assert.IsNull(GameObject.Find("Toilet"), "The toilet comes with Kamar 1.");
             var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
-            game.BuyPlot();
+            game.TidyLand();
             director.Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             Assert.IsNotNull(GameObject.Find("Toilet"));
@@ -144,7 +151,7 @@ namespace HotelJuragan.Tests
             yield return Load();
             Text words = WordsOf("Guest speech");
             string hint = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts.Get("hint.skip");
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -171,7 +178,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             game.AddTestMoney(5000000);
-            game.BuyPlot();
+            game.TidyLand();
             for (int i = 0; i < 4; i++)
             {
                 if (i == 1) game.OpenBusiness();
@@ -205,7 +212,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             game.AddTestMoney(5000000);
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();
@@ -238,7 +245,7 @@ namespace HotelJuragan.Tests
         public IEnumerator TheButtonDoesNotJumpBetweenTwoSpots()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();
@@ -259,6 +266,8 @@ namespace HotelJuragan.Tests
             yield return Load();
             GameTexts texts = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts;
             Text speech = WordsOf("Guest speech");
+            speech.text = texts.Get("pakrt.name") + ": \"" + texts.Get("pakrt.welcome") + "\"";
+            Assert.LessOrEqual(speech.preferredHeight, speech.rectTransform.rect.height, "Pak RT's first words");
             foreach (string id in new[] { "hint.walk_touch", "hint.walk_keys", "hint.skip" })
             {
                 speech.text = texts.Get(id);
@@ -282,7 +291,7 @@ namespace HotelJuragan.Tests
         public IEnumerator BreakfastOrdersCanBeMatchedOnceADay()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -424,7 +433,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
-            game.BuyPlot();
+            game.TidyLand();
             director.Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "Kamar 1 to be finished");
             game.OpenBusiness();
@@ -516,7 +525,7 @@ namespace HotelJuragan.Tests
         private void PrepareForStar()
         {
             game.AddTestMoney(12000000);
-            game.BuyPlot();
+            game.TidyLand();
             FinishRoom(1);
             game.OpenBusiness();
             FinishRoom(2);
@@ -925,7 +934,7 @@ namespace HotelJuragan.Tests
         public IEnumerator TheSignOfTheFirstRoomShowsFromTheStreet()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             FinishRoom(1);
             game.OpenBusiness();
             yield return new WaitForSeconds(1.5f);
@@ -1486,7 +1495,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
-            game.BuyPlot();
+            game.TidyLand();
             director.Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -1548,7 +1557,7 @@ namespace HotelJuragan.Tests
         public IEnumerator ClosingAndReopeningLosesNothing()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return Reopen();
             Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
@@ -1580,7 +1589,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             Assert.AreEqual(GameClock.StartMinute, game.Clock.Minute);
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             Assert.AreEqual(GameClock.StartMinute, game.Clock.Minute, "The clock waits for the opening.");
@@ -1635,7 +1644,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             game.AddTestMoney(1000000);
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -1704,7 +1713,7 @@ namespace HotelJuragan.Tests
         {
             TestScene.MakesBeds = true;
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -1756,7 +1765,7 @@ namespace HotelJuragan.Tests
         public IEnumerator ThreeStaysReachLevelTwoAndOfferTheTerrace()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -1798,7 +1807,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
-            game.BuyPlot();
+            game.TidyLand();
             director.Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -1861,7 +1870,7 @@ namespace HotelJuragan.Tests
                 economy.fanWishChance = usualWish;
                 economy.bargainChance = usualBargain;
             }
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.AddTestMoney(1000000);
@@ -2012,7 +2021,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             game.AddTestMoney(5000000);
-            game.BuyPlot();
+            game.TidyLand();
             for (int i = 0; i < 4; i++)
             {
                 if (i == 1) game.OpenBusiness();
@@ -2038,7 +2047,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             game.AddTestMoney(9000000);
-            game.BuyPlot();
+            game.TidyLand();
             for (int i = 0; i < 4; i++)
             {
                 if (i == 1) game.OpenBusiness();
@@ -2076,7 +2085,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             game.AddTestMoney(1000000);
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();
@@ -2108,7 +2117,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             game.AddTestMoney(1000000);
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();
@@ -2136,7 +2145,7 @@ namespace HotelJuragan.Tests
             yield return Load();
             Text speech = WordsOf("Guest speech"); // Without words it is switched off and can't be found.
             game.AddTestMoney(5000000);
-            game.BuyPlot();
+            game.TidyLand();
             foreach (Room room in game.Rooms.Take(2))
             {
                 game.StartBuilding(room);
@@ -2191,7 +2200,7 @@ namespace HotelJuragan.Tests
         public IEnumerator AGuestComesOutsideAndHasAChat()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -2248,7 +2257,7 @@ namespace HotelJuragan.Tests
             const int wedding = 13;
             TestScene.TakesBookings = true;
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -2295,7 +2304,7 @@ namespace HotelJuragan.Tests
         {
             const int wedding = 13;
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -2347,7 +2356,7 @@ namespace HotelJuragan.Tests
         {
             TestScene.HasPeopleInStreet = true;
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -2399,7 +2408,7 @@ namespace HotelJuragan.Tests
             TestScene.BoxesWaitAtGate = true;
             yield return Load();
             game.AddTestMoney(1000000);
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();
@@ -2435,7 +2444,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             game.AddTestMoney(1000000);
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(game.Rooms[0]);
             game.FinishBuilding(game.Rooms[0]);
             game.OpenBusiness();
@@ -2466,7 +2475,7 @@ namespace HotelJuragan.Tests
         public IEnumerator ATiredGuestSleepsLongAndTheSignKnowsEveryPlace()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -2522,7 +2531,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual("Penginapan Melati", game.HotelName);
             Assert.IsTrue(owner.ControlsEnabled);
 
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -2557,7 +2566,7 @@ namespace HotelJuragan.Tests
         public IEnumerator TheRecapShowsWhereTheProfitCameFrom()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -2626,7 +2635,7 @@ namespace HotelJuragan.Tests
         {
             yield return Load();
             game.AddTestMoney(1000000);
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -2652,7 +2661,7 @@ namespace HotelJuragan.Tests
         private IEnumerator StandAtTheLaundry()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -2729,7 +2738,7 @@ namespace HotelJuragan.Tests
         public IEnumerator MainBaruReplacesTheOldSaveStraightAway()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             yield return null;
             yield return TestScene.LoadAgain();
             FindParts();
@@ -2738,13 +2747,13 @@ namespace HotelJuragan.Tests
             title.PressLower(); // Tapping twice asks and then cancels.
             title.PressErase();
             yield return null;
-            Assert.IsTrue(game.OwnsPlot, "Nothing was confirmed yet.");
+            Assert.IsTrue(game.IsLandTidy, "Nothing was confirmed yet.");
 
             HotelDirector.IgnoreSaveOnNextLoad(); // What the last button does after the question.
             yield return TestScene.LoadAgain();
             yield return Reopen();
-            Assert.IsFalse(game.OwnsPlot, "The old game should not come back.");
-            Assert.AreEqual(51150000, game.Wallet.Balance);
+            Assert.IsFalse(game.IsLandTidy, "The old game should not come back.");
+            Assert.AreEqual(1150000, game.Wallet.Balance);
         }
 
         /// <summary>Closes and opens the game, then taps Lanjutkan. Time runs four times faster afterwards.</summary>
@@ -2765,7 +2774,7 @@ namespace HotelJuragan.Tests
         public IEnumerator LewatiWorksWhileSariCleans()
         {
             yield return Load();
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();
@@ -2807,7 +2816,7 @@ namespace HotelJuragan.Tests
             {
                 economy.returnChance = usualChance;
             }
-            game.BuyPlot();
+            game.TidyLand();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             game.OpenBusiness();

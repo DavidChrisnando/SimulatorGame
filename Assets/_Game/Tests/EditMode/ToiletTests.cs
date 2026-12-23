@@ -22,7 +22,7 @@ namespace HotelJuragan.Tests
             values.StartingStock = 50; // So old sheets never cost a star here.
             luck = 0; // The shortest wait, and always paper.
             Start(null);
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(Room1);
             game.FinishBuilding(Room1);
             game.OpenBusiness();

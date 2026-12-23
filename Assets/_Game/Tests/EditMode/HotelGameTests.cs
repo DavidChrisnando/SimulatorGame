@@ -25,8 +25,7 @@ namespace HotelJuragan.Tests
                 MinutesPerSecond = 2,
                 ReviewsInRating = 10,
                 ReviewsBeforeRatingCounts = 5,
-                StartingCash = 50900000,
-                PlotPrice = 50000000,
+                StartingCash = 900000,
                 FirstRoomCost = 850000,
                 SecondRoomStages = new long[] { 300000, 350000, 350000 },
                 ThirdRoomStages = new long[] { 500000, 600000, 700000 },
@@ -61,7 +60,7 @@ namespace HotelJuragan.Tests
 
         private void Open()
         {
-            Assert.IsTrue(game.BuyPlot());
+            Assert.IsTrue(game.TidyLand());
             Assert.IsTrue(game.StartBuilding(Room1));
             Assert.IsTrue(game.FinishBuilding(Room1));
             Assert.IsTrue(game.OpenBusiness());
@@ -100,9 +99,9 @@ namespace HotelJuragan.Tests
         [Test]
         public void OpeningHappensInOrderAndLeaves50000()
         {
-            Assert.IsFalse(game.StartBuilding(Room1), "The plot comes first.");
-            Assert.IsTrue(game.BuyPlot());
-            Assert.IsFalse(game.BuyPlot());
+            Assert.IsFalse(game.StartBuilding(Room1), "The land is tidied first.");
+            Assert.IsTrue(game.TidyLand());
+            Assert.IsFalse(game.TidyLand());
             Assert.IsFalse(game.OpenBusiness(), "There is no room yet.");
             Assert.IsFalse(game.IsForSale(Room2), "Room 2 waits until the business is open.");
             Assert.IsTrue(game.StartBuilding(Room1));
@@ -111,6 +110,60 @@ namespace HotelJuragan.Tests
             Assert.IsNull(game.GuestArrives(), "Guests wait for the opening.");
             Assert.IsTrue(game.OpenBusiness());
             Assert.AreEqual(50000, game.Wallet.Balance);
+        }
+
+        [Test]
+        public void TheFamilyLandCostsNothing()
+        {
+            long before = game.Wallet.Balance;
+            Assert.IsTrue(game.TidyLand());
+            Assert.AreEqual(before, game.Wallet.Balance);
+            SaveAndLoad();
+            Assert.IsTrue(game.IsLandTidy);
+            Assert.IsFalse(game.TidyLand());
+        }
+
+        [Test]
+        public void ASaveFromBeforeBuyingTheLandStartsWithTheNewMoney()
+        {
+            var old = new SaveData { balance = 50900000 };
+            old.transactions.Add(new Transaction { id = 1, kind = TransactionKind.OpeningBalance, amount = 50900000, minute = old.minute });
+            game = new HotelGame(values, () => nextRandom, old);
+            Assert.IsFalse(game.IsLandTidy);
+            Assert.AreEqual(values.StartingCash, game.Wallet.Balance);
+            Assert.AreEqual(game.Wallet.Balance, game.Wallet.Transactions.Sum(item => item.amount));
+        }
+
+        [TestCase(1)]
+        [TestCase(4)]
+        [TestCase(8)]
+        public void ASaveInWhichTheLandWasBoughtKeepsEverything(int roomCount)
+        {
+            var old = new SaveData { balance = 1700000, ownsPlot = true, isOpen = true, hadPayingGuest = true, stars = roomCount / 3, hasWestLand = roomCount > 3, hasUpstairs = roomCount > 4, upstairsStages = roomCount > 4 ? 9 : 0 };
+            old.transactions.Add(new Transaction { id = 1, kind = TransactionKind.OpeningBalance, amount = 51150000, minute = old.minute });
+            old.transactions.Add(new Transaction { id = 2, kind = TransactionKind.Land, amount = -50000000, minute = old.minute });
+            old.transactions.Add(new Transaction { id = 3, kind = TransactionKind.RoomPayment, amount = 550000, minute = old.minute });
+            for (int i = 0; i < roomCount; i++) old.rooms.Add(new RoomSave { state = RoomState.Ready });
+            Assert.IsNull(old.FindProblem());
+            var loaded = new HotelGame(TestValues.LikeTheGame(), () => nextRandom, old);
+            Assert.AreEqual(1700000, loaded.Wallet.Balance);
+            Assert.AreEqual(3, loaded.Wallet.Transactions.Count);
+            Assert.AreEqual(roomCount, loaded.BuiltRooms);
+            Assert.AreEqual(roomCount / 3, loaded.Stars);
+            Assert.AreEqual(0, loaded.SignStyle);
+            Assert.IsTrue(loaded.IsLandTidy && loaded.IsOpen);
+        }
+
+        [Test]
+        public void TheChosenSignIsSaved()
+        {
+            game.TidyLand();
+            game.StartBuilding(Room1);
+            game.FinishBuilding(Room1);
+            Assert.IsFalse(game.OpenBusiness(HotelGame.SignStyles), "There is no such sign.");
+            Assert.IsTrue(game.OpenBusiness(2));
+            SaveAndLoad();
+            Assert.AreEqual(2, game.SignStyle);
         }
 
         [Test]
@@ -210,7 +263,7 @@ namespace HotelJuragan.Tests
         [Test]
         public void SavingWhileBuildingGivesAFinishedRoom()
         {
-            game.BuyPlot();
+            game.TidyLand();
             game.StartBuilding(Room1);
             SaveAndLoad();
             Assert.AreEqual(RoomState.Ready, Room1.State);
@@ -523,7 +576,7 @@ namespace HotelJuragan.Tests
             DaySummary day = summaries.Single();
             Assert.AreEqual(1, day.Day);
             Assert.AreEqual(75000, day.Income);
-            Assert.AreEqual(50850000, day.Purchases);
+            Assert.AreEqual(850000, day.Purchases);
             Assert.AreEqual(75000, day.RoomIncome);
             Assert.AreEqual(75000, day.Profit);
             Assert.AreEqual(1, day.Reviews);
