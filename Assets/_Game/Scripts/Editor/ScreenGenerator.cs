@@ -125,6 +125,7 @@ namespace HotelJuragan.EditorTools
             Button lower = MakeButton(b, "Title lower button", Of(title), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Grey);
 
             Button smooth = MakeButton(b, "Frame rate button", Of(title), TopRight, new Vector2(-40f, -40f), new Vector2(560f, ButtonHeight), Grey);
+            Button volume = MakeButton(b, "Volume button", Of(title), TopRight, new Vector2(-40f, -180f), new Vector2(560f, ButtonHeight), Grey);
             Text frameRateWords = Information(b, "Frame rate words", Of(safe), TopLeft, new Vector2(28f, -275f), new Vector2(640f, 52f), WordSize);
             Button erase = MakeButton(b, "Title erase button", Of(title), Centre, new Vector2(0f, -360f), new Vector2(560f, 130f), Red);
 
@@ -196,6 +197,12 @@ namespace HotelJuragan.EditorTools
             b.Connect(titleScreen, "lowerButton", lower);
             b.Connect(titleScreen, "eraseButton", erase);
             b.Connect(titleScreen, "pauseButton", pause);
+
+            var sounds = SceneBuilder.Need<GameSounds>(canvas);
+            b.Connect(sounds, "director", director);
+            b.Connect(sounds, "interactor", owner != null ? owner.GetComponent<OwnerInteractor>() : null);
+            b.Connect(sounds, "volumeButton", volume);
+            b.Connect(sounds, "replacements", NeighbourhoodGenerator.Data<SoundSet>("SoundSet"));
 
             var frameRate = SceneBuilder.Need<FrameRate>(canvas);
             b.Connect(frameRate, "director", director);

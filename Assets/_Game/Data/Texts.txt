@@ -1016,6 +1016,9 @@ title.new = Main Baru
 title.replace = Permainan yang tersimpan akan diganti. Yakin?
 title.yes = Ya, mulai baru
 title.no = Batal
+title.sound.1 = Suara: keras
+title.sound.2 = Suara: pelan
+title.sound.3 = Suara: mati
 # How smoothly a phone moves. Tapping the button changes it.
 title.save_battery = Gerakan: hemat baterai
 title.smooth = Gerakan: lebih halus

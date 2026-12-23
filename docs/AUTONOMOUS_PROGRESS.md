@@ -5,11 +5,24 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 **Still needs David's yes:** merging into `main`, publishing, buying anything, paid usage, deleting work, overwriting the partner's work, real money features.
 
 ## Now
-**David approved the batch "a clear first hour, ready for the phone" on 23 December, 11:10 PM:** family land, icons above the doors, a calmer screen, stars apart from reviews, a goal line with two choices, faster cleaning, and settings for a phone. No new rooms. All of it is written, and 350 rule tests pass outside Unity. **It hasn't run in Unity yet.** Not covered by the approval: installing Android support, the package name, merging. The points below are about the version before it.
+**The batch "a clear first hour, ready for the phone"** (approved 23 December, 11:10 PM) is done and checked in Unity: aab65c5 with scene 4bbb34b, 350 Edit Mode and 93 Play Mode tests.
+
+### Tonight
+David, 24 December, 1:35 AM: "continue development overnight see you in the morning". These need no art, no phone and no decision from David. One tested commit each.
+| | Step | Status |
+|---|---|---|
+| 1 | Sounds for money, bell, requests, broom and street, with a volume button on the pause screen. Calculated by `Core/SoundMaker.cs`, so there is no licence to check | Written, tests outside Unity pass |
+| 2 | Staff bring towels and sweep, depending on their level | |
+| 3 | Finance page: tax and its date, wages, other costs, net profit | |
+| 4 | "Keluhan minggu ini" on the phone | |
+| 5 | Phone apps that open step by step, without hiding anything in old saves | |
+| 6 | Automatic ordering of supplies | |
+
+**Not tonight:** Kamar 9 or more, camera or architecture, bed models, guest types, group bookings, merging, installing Android support, buying anything.
+
+### Before that
 - **Phase:** 0 to 8 are done and checked in Unity. No new content after this without David. What is left is balancing, testing, performance and corrections.
-- **Current task:** a long natural game on the Mac with 5a514d5, and corrections from it. No new code before its results.
-- **Latest stable commit:** 5a514d5 with scene 7f6efd7 (Unity on David's Mac: 341 Edit Mode and 90 Play Mode tests, no Console errors, checks by hand). Before it: d023133 with scene 2ecf96f, and 4b682e6 with scene cf7c8eb, phases 0 to 6.
-- **Ready but not in this version:** shorter goal lines, see "Outstanding".
+- **The stable commit of phases 0 to 8:** 5a514d5 with scene 7f6efd7 (Unity on David's Mac: 341 Edit Mode and 90 Play Mode tests, no Console errors, checks by hand). Before it: d023133 with scene 2ecf96f, and 4b682e6 with scene cf7c8eb, phases 0 to 6.
 
 ## The phases
 | Phase | What | Status |
@@ -43,9 +56,9 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | fa6e36a (joined parts) | compiles | tested together with the next one |
 | f255015 (calmer room signs, scene 7f6efd7) | compiles | Edit 341/341, Play 88/89. The one failure was a test that counted signs that had faded out; corrected in b81624b |
 | **5a514d5** (signs for each floor, scene 7f6efd7) | rule tests pass | Edit 341/341, Play 90/90, by hand |
+| **aab65c5** (family land, icons, calmer screen, scene 4bbb34b) | rule tests pass | Edit 350/350, Play 93/93, by hand |
 
 ## Outstanding
-- Two late reminders in the goal line, for a guest at the table and for a broken fan or AC, need a fourth line when "(juga Kamar 8)" follows, and that line is cut off. Calculated, not seen. Shorter words are ready and wait for the long game.
 - Not seen by hand: the truck since parts are joined, and curtains in Kamar 8.
 - Not tested: a real phone, an Android build, performance.
 - Known and small: see SESSION_HANDOFF.md.

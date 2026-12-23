@@ -363,10 +363,10 @@ namespace HotelJuragan.UI
         /// <summary>From below, nobody sees which room upstairs needs something, so its number replaces the count.</summary>
         private string WordsForMore(List<HotelTask> tasks)
         {
-            HotelTask upstairs = tasks.Skip(1).FirstOrDefault(IsUpstairs);
-            return IsUpstairs(tasks[0]) || !IsUpstairs(upstairs)
+            string upstairs = string.Join(", ", tasks.Skip(1).Where(IsUpstairs).Select(task => task.RoomNumber).Distinct());
+            return IsUpstairs(tasks[0]) || upstairs == ""
                 ? director.Texts.Get("goal.more", tasks.Count - 1)
-                : director.Texts.Get("goal.more_upstairs", upstairs.RoomNumber);
+                : director.Texts.Get("goal.more_upstairs", upstairs);
         }
 
         private static bool IsUpstairs(HotelTask task) => task.RoomNumber > 0 && RoomPlan.Of(task.RoomNumber).Floor > 0;

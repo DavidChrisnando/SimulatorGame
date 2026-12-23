@@ -8,4 +8,6 @@ Add a row before committing anything we did not make ourselves, including AI-gen
 
 For AI-generated files, name the tool and plan used, and keep a link to its terms from that date.
 
+The sounds of the game are calculated by our own code (`Core/SoundMaker.cs`), so they need no row. A recording that replaces one does.
+
 Tools used only for development, such as Scene Fusion, are not listed here.

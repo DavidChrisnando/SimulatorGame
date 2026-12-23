@@ -304,6 +304,54 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator TheHotelCanBeHeard()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            SaveData save = game.ToSave();
+            save.rooms[0].state = RoomState.Dirty;
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            var sounds = UnityEngine.Object.FindFirstObjectByType<GameSounds>();
+            MoveTo(new Vector3(-4f, 0.1f, 9.5f));
+            yield return null;
+            yield return null;
+            Assert.IsFalse(sounds.IsSweeping);
+            Assert.IsTrue(game.StartCleaning(game.Rooms[0]));
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsTrue(sounds.IsSweeping, "The broom.");
+            game.CleanRoom(game.Rooms[0]);
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsFalse(sounds.IsSweeping);
+
+            Assert.AreEqual(0, sounds.TimesPlayed(SoundKind.Bell));
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 40f, "the first guest");
+            Assert.AreEqual(1, sounds.TimesPlayed(SoundKind.Bell), "The bell on the desk.");
+            game.AnswerQuestion();
+            game.AssignRoom(game.Rooms[0]);
+            game.CollectPayment();
+            Assert.AreEqual(1, sounds.TimesPlayed(SoundKind.Money));
+
+            // Loud, soft, off, and loud again.
+            float before = AudioListener.volume;
+            Button volume = GameObject.Find("Screen").GetComponentsInChildren<Button>(true).First(button => button.name == "Volume button");
+            var heard = new List<float>();
+            for (int i = 0; i < 3; i++)
+            {
+                volume.onClick.Invoke();
+                heard.Add(AudioListener.volume);
+            }
+            CollectionAssert.AreEquivalent(new[] { 1f, 0.4f, 0f }, heard);
+            Assert.AreEqual(before, AudioListener.volume);
+        }
+
+        [UnityTest]
         public IEnumerator HintsAndStreetLinesFit()
         {
             yield return Load();

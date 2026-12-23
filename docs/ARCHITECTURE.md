@@ -80,6 +80,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | The goal line and its second choice | `Core/HotelGame.Goals.cs` (what to offer), `UI/GameScreen.cs` (the words) |
 | Messages | `Core/SpeechLine.cs` decides the order. `UI/GameScreen.cs` shows one message at a time: a panel with answers, then important words, then the panel of the thing nearby, then ordinary words |
 | The start on the family land | `Gameplay/TidyLandSpot.cs`, `UI/SignConversation.cs`, `Gameplay/HotelNameSign.cs`. The save field `ownsPlot` now means that the land is tidy |
+| Sounds | `Core/SoundMaker.cs` calculates them, `UI/GameSounds.cs` plays them, `UI/SoundSet.cs` holds recordings that replace them |
 | Frame rate on a phone | `UI/FrameRate.cs` |
 | Sari the cleaner | `Core/Cleaner.cs` and "Sari, the cleaner" in `HotelGame`; `Gameplay/CleanerSpot.cs` is her corner, `CleanerView.cs` her body and `UI/CleanerConversation.cs` the talk |
 | Work that takes time | `Core/Job.cs` is one piece of work, "Work that takes time" in `HotelGame` holds the rules. A new kind of work needs a `JobKind`, a row in the `jobs` table of `Data/EconomyConfig` and its own ending, like `FinishCleaning` |

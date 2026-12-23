@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: Sounds for payments, the reception bell, requests, bookings, stars, buttons, the broom, and the street by day and night. The pause screen has a volume button.
 - 2026-12-23: The start is on the family's own land with Rp5.000.000: tidy it, build Kamar 1, choose one of three signs and open. Pak RT visits after the first payment. Rounder and higher room prices, and faster cleaning.
 - 2026-12-23: Rooms show a small icon and their number instead of a large green label, and quiet rooms only from close by. Money, time, rooms and reviews stand on the screen without dark boxes, with one message at a time. Stars are only for the class of the hotel, reviews are a number.
 - 2026-12-23: From the first star the goal line also offers a second choice, such as the food stall.
