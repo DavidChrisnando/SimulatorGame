@@ -48,7 +48,7 @@ namespace HotelJuragan.Gameplay
             newMattress.SetActive(room.HasBetterMattress);
             if (fan != null) fan.SetActive(room.HasFan && !room.HasAc); // Null until the neighbourhood is built again.
             foreach (GameObject part in ac) part.SetActive(room.HasAc);
-            bool hasRoof = !director.Game.HasUpstairs || RoomPlan.RoomAbove(roomNumber) == 0; // Otherwise there is no place for a water tank.
+            bool hasRoof = !director.Game.HasFloorAbove(roomNumber); // Otherwise there is no place for a water tank.
             for (int i = 0; i < bathroom.Length; i++) bathroom[i].SetActive(room.Has(RoomExtras.Bathroom) && (i == 0 || hasRoof));
             mess.SetActive(room.State == RoomState.Dirty && !director.Game.CanTidySheet(room));
         }

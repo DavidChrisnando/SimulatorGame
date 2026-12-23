@@ -773,6 +773,139 @@ namespace HotelJuragan.Tests
             Assert.Greater(highest, 2.6f, "The guest really went up the stairs.");
         }
 
+        /// <summary>Six rooms, two stars and much money, in the morning with one guest on the way.</summary>
+        private IEnumerator OpenWithSixRooms()
+        {
+            yield return Load();
+            PrepareForStar();
+            game.AddTestMoney(60000000);
+            game.AskForStar();
+            FinishRoom(3);
+            game.BuyWestLand();
+            FinishRoom(4);
+            while (!game.HasUpstairs)
+            {
+                game.StartUpstairs();
+                game.FinishUpstairs();
+            }
+            FinishRoom(5);
+            FinishRoom(6);
+            SaveData save = game.ToSave();
+            save.stars = 2;
+            save.minute = GameClock.StartOfDay(6) + 9 * 60;
+            save.plannedDay = 6;
+            save.visitors.Clear();
+            save.visitors.Add(save.minute + 60);
+            save.stays.ForEach(stay => stay.stars = 5);
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return null;
+        }
+
+        [UnityTest]
+        [Timeout(180000)]
+        public IEnumerator TheLongFloorHoldsKamarSevenAndEight()
+        {
+            yield return OpenWithSixRooms();
+            var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
+            Assert.IsNull(GameObject.Find("Long floor"));
+            Assert.IsNotNull(GameObject.Find("Long floor site"));
+            Assert.IsNotNull(GameObject.Find("Rail west bar"));
+            Assert.IsNull(GameObject.Find("Stairs site"), "The stairs are already there.");
+
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(2.3f, 0f, 5.5f));
+            yield return Press();
+            yield return WaitFor(() => owner.transform.position.y > 2.7f && owner.transform.position.z > 10f, 8f, "the owner to climb the stairs");
+            yield return WalkTo(new Vector3(-5.4f, 2.85f, 10.2f));
+            Assert.AreEqual("Sambungan Lantai 2", interactor.Current.InfoTitle);
+            yield return Buy();
+            Assert.IsTrue(game.IsUpstairsBeingBuilt);
+            Assert.IsNotNull(GameObject.Find("Long floor scaffolding"));
+            Assert.IsNull(GameObject.Find("Stairs scaffolding"));
+            yield return WaitFor(() => game.HasLongFloor, 8f, "the longer floor");
+            Assert.IsNull(GameObject.Find("Rail west bar"));
+            FinishRoom(7);
+            FinishRoom(8);
+            director.GetComponent<RuntimeNavMesh>().Refresh();
+            yield return null;
+            yield return null;
+
+            var path = new UnityEngine.AI.NavMeshPath();
+            foreach (string[] walk in new[]
+            {
+                new[] { "Point table", "Point door 7" }, new[] { "Point table", "Point door 8" }, new[] { "Point Sari room 8", "Point Sari room 4" }, new[] { "Point table", "Point door 3" }, new[] { "Point table", "Point door 4" }
+            })
+            {
+                Vector3 to = GameObject.Find(walk[1]).transform.position;
+                UnityEngine.AI.NavMesh.CalculatePath(GameObject.Find(walk[0]).transform.position, to, UnityEngine.AI.NavMesh.AllAreas, path);
+                Assert.AreEqual(UnityEngine.AI.NavMeshPathStatus.PathComplete, path.status, "Nothing blocks the way to " + walk[1]);
+                Assert.Less(Vector3.Distance(path.corners.Last(), to), 0.3f, "The way ends on the right floor at " + walk[1]);
+            }
+
+            yield return WalkTo(new Vector3(-8f, 2.85f, 9.8f));
+            StringAssert.StartsWith("Kamar 7", interactor.Current.InfoTitle);
+            yield return WalkTo(new Vector3(-12f, 2.85f, 9.8f));
+            StringAssert.StartsWith("Kamar 8", interactor.Current.InfoTitle);
+            Assert.AreEqual(2.85f, owner.transform.position.y, 0.15f);
+            Assert.IsTrue(GameObject.Find("Terrace upstairs west").GetComponent<RoomRow>().IsOpen);
+
+            // Eight free rooms and a no are one answer too many, so the least useful room is left out.
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 90f, "a guest");
+            Time.timeScale = 1f;
+            Assert.AreEqual(8, game.Rooms.Count(room => room.State == RoomState.Ready));
+            Guest guest = game.GuestAtTable;
+            director.ServeGuest();
+            if (!guest.HasAgreed) panel.Choose(0);
+            StringAssert.StartsWith("Maaf", WordsOnChoice(8));
+            AssertChoicesDontOverlap();
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheFoodStallGrowsAndTheThirdStarShowsAtTheReception()
+        {
+            yield return OpenWithSixRooms();
+            Assert.IsNotNull(GameObject.Find("Restaurant site"));
+            Assert.IsNull(GameObject.Find("Restaurant level 1"));
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(0f, 0f, 6f));
+            yield return WalkTo(new Vector3(0.6f, 0f, 9.9f));
+            yield return WalkTo(new Vector3(2.7f, 0f, 10.6f));
+            yield return WalkTo(new Vector3(2.7f, 0f, 12.4f));
+            Assert.AreEqual("Gerobak Makan", interactor.Current.InfoTitle);
+            yield return Buy();
+            Assert.AreEqual(1, game.RestaurantLevel);
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Restaurant level 1"));
+            Assert.IsNull(GameObject.Find("Restaurant site"));
+            Assert.IsNull(GameObject.Find("Restaurant level 2"));
+            yield return Buy();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Restaurant level 2"));
+            Assert.AreEqual("", interactor.Current.ActionLabel, "The last level needs a third star.");
+            Assert.IsNull(GameObject.Find("Restaurant diners 1"));
+
+            Assert.IsNull(GameObject.Find("Parking style 2"));
+            Assert.IsTrue(game.Decorate(DecorSlot.Parking, 2));
+            Assert.IsNotNull(GameObject.Find("Parking style 2"));
+
+            SaveData save = game.ToSave();
+            save.stars = 3;
+            save.minute = GameClock.StartOfDay(6) + 18 * 60 + 5;
+            save.visitors.Clear();
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Restaurant diners 2"), "People eat here in the evening.");
+            Assert.IsNotNull(GameObject.Find("Star 3 look"));
+            StringAssert.Contains("★★★", WordsOf("Business sign text").text);
+            Assert.IsNotNull(GameObject.Find("Parking style 2"));
+        }
+
         [UnityTest]
         [Timeout(120000)]
         public IEnumerator TheSecondStarShowsAtTheGateAndInThePhone()
@@ -1784,7 +1917,7 @@ namespace HotelJuragan.Tests
             yield return ContinueOnQuietDay(wedding, 23 * 60 + 59);
             yield return WaitFor(() => UnityEngine.Object.FindFirstObjectByType<DayRecap>().IsOpen, 10f, "midnight");
             Text extra = WordsOf("Recap extra");
-            StringAssert.StartsWith("Pesanan hajatan beres", extra.text);
+            StringAssert.StartsWith("Pesanan beres", extra.text);
             Assert.LessOrEqual(extra.preferredHeight, extra.rectTransform.rect.height);
         }
 

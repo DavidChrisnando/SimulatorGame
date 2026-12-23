@@ -23,6 +23,9 @@ namespace HotelJuragan.UI
     /// <summary>The panel for conversations and offers: a title, some words and up to eight answers, in rows of four.</summary>
     public sealed class ChoicePanel : MonoBehaviour
     {
+        /// <summary>How many answers fit.</summary>
+        public const int MostChoices = 8;
+
         private const int WideButtons = 3;
         private const int ButtonsInRow = 4;
         private const float RowHeight = 140f;
@@ -65,7 +68,7 @@ namespace HotelJuragan.UI
                 buttons[i].gameObject.SetActive(used);
                 if (!used) continue;
                 buttons[i].GetComponentInChildren<Text>(true).text = choices[i].Label;
-                buttons[i].interactable = choices[i].Enabled;
+                ButtonLook.SetUsable(buttons[i], choices[i].Enabled);
             }
             SetOpen(true);
         }

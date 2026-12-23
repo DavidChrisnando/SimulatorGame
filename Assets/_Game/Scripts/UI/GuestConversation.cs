@@ -149,20 +149,30 @@ namespace HotelJuragan.UI
             }
             Guest guest = game.GuestAtTable;
             bool isBack = guest.LastStay != null;
+            // The first guest is always welcome, so a new player can't get lost here.
+            bool canDecline = game.HadPayingGuest && !guest.IsBooked;
             var choices = new List<Choice>();
-            foreach (Room room in game.Rooms)
+            foreach (Room room in RoomsToOffer(guest, ChoicePanel.MostChoices - (canDecline ? 1 : 0)))
             {
-                // The room already given to this guest stays in the list, so the player can keep it.
-                bool free = game.IsFreeFor(guest, room) || room == guest.Room;
-                if (!free) continue;
                 bool hasWishes = guest.Wishes != Facilities.None && !guest.WantsFan && game.MissingFor(guest, room) == Facilities.None;
                 string id = hasWishes ? "assign.room_fits" : !guest.WantsFan || !game.HasWorkingFan(room) ? "assign.room" : room.HasAc ? "assign.room_ac" : "assign.room_fan";
                 string label = Words(id, room.Number, Rupiah.Format(game.PriceFor(game.GuestAtTable, room)));
                 choices.Add(new Choice(label, () => TakePayment(room)));
             }
-            // The first guest is always welcome, so a new player can't get lost here.
-            if (game.HadPayingGuest && !guest.IsBooked) choices.Add(new Choice(Words("assign.decline"), () => game.DeclineGuest()));
+            if (canDecline) choices.Add(new Choice(Words("assign.decline"), () => game.DeclineGuest()));
             panel.Show(isBack ? NameAndLength(guest) : Words("assign.title", Length(guest)), Quoted(isBack ? Memory(guest) : reply), choices.ToArray());
+        }
+
+        /// <summary>The free rooms by number. If there are more than fit, the ones that miss something for this guest go first, and then the cheapest.</summary>
+        private IEnumerable<Room> RoomsToOffer(Guest guest, int most)
+        {
+            // The room already given to this guest stays in the list, so the player can keep it.
+            return game.Rooms.Where(room => game.IsFreeFor(guest, room) || room == guest.Room)
+                .OrderByDescending(room => room == guest.Room)
+                .ThenByDescending(room => game.MissingFor(guest, room) == Facilities.None)
+                .ThenByDescending(game.RoomPrice)
+                .Take(most)
+                .OrderBy(room => room.Number);
         }
 
         private void TakePayment(Room room)

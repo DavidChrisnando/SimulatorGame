@@ -194,6 +194,11 @@ namespace HotelJuragan.Gameplay
             if (Game.BuyWestLand()) walkableArea.Refresh();
         }
 
+        public void BuyRestaurant()
+        {
+            if (Game.BuyRestaurant()) walkableArea.Refresh(); // The counter and the tables are solid.
+        }
+
         public void BuildUpstairs()
         {
             if (!Game.StartUpstairs()) return;

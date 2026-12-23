@@ -17,6 +17,9 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Transform owner;
         [Tooltip("The terrace below. While the owner stands there, the rooms on the ground are open.")]
         [SerializeField] private RoomRow below;
+        [Tooltip("The terrace below the longer floor. It only counts once that floor is there.")]
+        [SerializeField] private RoomRow belowWest;
+        [SerializeField] private GameObject longFloor;
 
         private Renderer[] renderers;
         private Canvas[] signs;
@@ -37,6 +40,8 @@ namespace HotelJuragan.Gameplay
         /// <summary>The camera calls this in every frame in which the floor is between it and the owner.</summary>
         public void CoversOwner() => coversUntil = Time.time + KeepsCovering;
 
+        private bool IsOpenBelowLongFloor => longFloor != null && longFloor.activeSelf && belowWest.IsOpen;
+
         private void OnEnable() => All.Add(this);
 
         private void OnDisable() => All.Remove(this);
@@ -44,7 +49,7 @@ namespace HotelJuragan.Gameplay
         private void Update()
         {
             bool isBelow = Floors.Of(owner.position) < Floors.Of(transform.position);
-            bool hide = isBelow && (below.IsOpen || Time.time < coversUntil);
+            bool hide = isBelow && (below.IsOpen || IsOpenBelowLongFloor || Time.time < coversUntil);
             if (hide == IsHidden) return;
             IsHidden = hide;
             if (renderers == null)

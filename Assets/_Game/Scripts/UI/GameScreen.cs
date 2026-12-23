@@ -13,6 +13,7 @@ namespace HotelJuragan.UI
     public sealed class GameScreen : MonoBehaviour
     {
         // Above and below the words in the goal strip together.
+        private const int DishCount = 6; // As many as there are in Texts.txt.
         private const float GoalMargin = 16f;
 
         [SerializeField] private HotelDirector director;
@@ -95,6 +96,8 @@ namespace HotelJuragan.UI
             game.StarEarned += ShowStar;
             game.LandBought += ShowLand;
             game.UpstairsGrew += ShowUpstairs;
+            game.RestaurantGrew += ShowRestaurant;
+            game.MealsSold += ShowMeals;
             game.Opened += ShowStreet;
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
@@ -134,6 +137,8 @@ namespace HotelJuragan.UI
                 game.StarEarned -= ShowStar;
                 game.LandBought -= ShowLand;
                 game.UpstairsGrew -= ShowUpstairs;
+                game.RestaurantGrew -= ShowRestaurant;
+                game.MealsSold -= ShowMeals;
                 game.Opened -= ShowStreet;
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
@@ -247,16 +252,24 @@ namespace HotelJuragan.UI
             if (game.IsUpstairsForSale)
             {
                 string step = texts.Get("floor.stage." + (game.UpstairsStagesPaid + 1));
-                return game.CanBuildUpstairs ? texts.Get("goal.build_floor", step) : texts.Get("goal.save_floor", Rupiah.Format(game.UpstairsCost), step);
+                return game.CanBuildUpstairs ? texts.Get(game.IsLongFloorNext ? "goal.build_floor_long" : "goal.build_floor", step) : texts.Get("goal.save_floor", Rupiah.Format(game.UpstairsCost), step);
             }
             if (!game.IsStarAvailable)
             {
                 Upgrade? upgrade = game.NextUpgrade(out Room room);
                 if (upgrade.HasValue) return WordsFor(upgrade.Value, room);
+                if (game.IsRestaurantForSale) return RestaurantGoal();
                 return game.NextDecor == null ? texts.Get("goal.keep_going") : texts.Get("goal.decorate", texts.Get("decor.place." + ((int)game.NextDecor.slot + 1)));
             }
             StarGoal missing = game.StarGoals().Find(goal => !goal.IsReached);
-            return texts.Get("goal.star." + ((int)missing.Need + 1), game.Stars + 1, GameTexts.OneDecimal(game.RatingForNextStar));
+            if (missing.Need == StarNeed.Restaurant && game.IsRestaurantForSale) return RestaurantGoal();
+            return texts.Get("goal.star." + ((int)missing.Need + 1), game.Stars + 1, GameTexts.OneDecimal(game.RatingForNextStar), missing.Needed);
+        }
+
+        private string RestaurantGoal()
+        {
+            string name = director.Texts.Get("restaurant.name." + (game.RestaurantLevel + 1));
+            return game.CanBuyRestaurant ? director.Texts.Get("goal.restaurant", name) : director.Texts.Get("goal.save_floor", Rupiah.Format(game.RestaurantCost), name);
         }
 
         private string WordsFor(Upgrade upgrade, Room room)
@@ -367,7 +380,7 @@ namespace HotelJuragan.UI
             PakRtSays(days == 0 ? texts.Get("event.today", name) : texts.Get("event.soon", texts.DayName(game.NextEventDay), name));
         }
 
-        private void ShowBooking(Booking booking) => waitingWords.AddImportant(SpeechOf(booking.guestNumber, director.Texts.Get("booking.news")));
+        private void ShowBooking(Booking booking) => waitingWords.AddImportant(SpeechOf(booking.guestNumber, director.Texts.Get(game.IsBookedForWedding ? "booking.news" : "booking.news_trip")));
 
         private void ShowBookedGuest(Booking booking)
         {
@@ -447,12 +460,22 @@ namespace HotelJuragan.UI
                 PakRtSays(texts.Get("star.land"));
                 if (game.HasDecor) waitingWords.AddImportant(texts.Get("star.decor"));
             }
+            else if (stars == 3) waitingWords.AddImportant(texts.Get("star.tourists"));
             else waitingWords.AddImportant(texts.Get("star.offices", Rupiah.Format(game.OfficeExtra), GameTexts.OneDecimal(game.RatingForOffices)));
         }
 
         private void ShowLand() => PakRtSays(director.Texts.Get("land.bought"));
 
         private void ShowUpstairs(int step) => PakRtSays(director.Texts.Get("floor.done." + step));
+
+        private void ShowRestaurant(int level) => waitingWords.AddImportant(director.Texts.Get("restaurant.done." + level));
+
+        // Every day another dish, in the order of Texts.txt.
+        private void ShowMeals(int sold, long gain)
+        {
+            string dish = director.Texts.Get("restaurant.dish." + (1 + game.Clock.Day % DishCount));
+            ShowWords(director.Texts.Get("restaurant.sold", sold, dish, Rupiah.Format(gain)));
+        }
 
         /// <summary>Several things can happen together, so each line waits for the one before.</summary>
         private void ShowWords(string words) => waitingWords.Add(words);
@@ -530,7 +553,7 @@ namespace HotelJuragan.UI
                     shownForTouch = usesTouch;
                     actionText.text = usesTouch ? label : "[E] " + label;
                 }
-                actionButton.interactable = spot.CanAct;
+                ButtonLook.SetUsable(actionButton, spot.CanAct);
             }
 
             string title = spot != null ? spot.InfoTitle : "";

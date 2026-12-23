@@ -42,6 +42,13 @@ namespace HotelJuragan.Core
             }
         }
 
+        /// <summary>True if the floor for the next room up lies on top of this room, also while that room isn't built.</summary>
+        public bool HasFloorAbove(int roomNumber)
+        {
+            int above = RoomPlan.RoomAbove(roomNumber);
+            return above > 0 && HasSite(RoomPlan.Of(above).Site);
+        }
+
         public bool HasSiteOf(Room room) => HasSite(RoomPlan.Of(room.Number).Site);
 
         public int BuiltRooms => rooms.Count(room => room.IsBuilt);

@@ -675,7 +675,7 @@ namespace HotelJuragan.UI
         {
             string time = GameClock.FormatTime(game.BookedArrival);
             string name = texts.GuestName(game.Booking.guestNumber);
-            rows.Add(new Row { Words = name + ": \"" + texts.Get("booking.ask", time) + "\"" });
+            rows.Add(new Row { Words = name + ": \"" + texts.Get(game.IsBookedForWedding ? "booking.ask" : "booking.ask_trip", time) + "\"" });
             if (game.Booking.state == BookingState.Accepted)
             {
                 rows.Add(new Row { Words = name + ": \"" + texts.Get("booking.thanks", time) + "\"" });
@@ -831,7 +831,7 @@ namespace HotelJuragan.UI
                     : advice.Investment == Investment.Breakfast ? "invest.breakfast"
                     : advice.Investment == Investment.Canopy ? "invest.canopy" : "invest.room";
                 bool needsSite = advice.Investment == Investment.NextRoom && !game.HasSiteOf(game.Rooms[advice.RoomNumber - 1]);
-                string withSite = needsSite && RoomPlan.Of(advice.RoomNumber).Site == Site.Upstairs ? "invest.room_floor" : "invest.room_land";
+                string withSite = needsSite && RoomPlan.Of(advice.RoomNumber).Floor > 0 ? "invest.room_floor" : "invest.room_land";
                 string name = advice.IsOwned ? texts.Get(id + ".owned", advice.RoomNumber) : texts.Get(needsSite ? withSite : id, Rupiah.Format(advice.Cost), advice.RoomNumber);
                 rows.Add(new Row
                 {
@@ -897,6 +897,9 @@ namespace HotelJuragan.UI
                 case TransactionKind.Utilities: return "history.utilities";
                 case TransactionKind.Refund: return "history.refund";
                 case TransactionKind.Decoration: return "history.decoration";
+                case TransactionKind.Restaurant: return "history.restaurant";
+                case TransactionKind.MealSales: return "history.meal_sales";
+                case TransactionKind.MealCost: return "history.meal_cost";
                 case TransactionKind.TechnicianWage: return "history.wage_technician";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";

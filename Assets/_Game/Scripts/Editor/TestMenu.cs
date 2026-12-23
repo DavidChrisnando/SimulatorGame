@@ -35,6 +35,24 @@ namespace HotelJuragan.EditorTools
             Game.BuyCanopy();
         }
 
+        [MenuItem(Folder + "Add Rp30.000.000")]
+        private static void AddMuchMoney() => Game.AddTestMoney(30000000);
+
+        [MenuItem(Folder + "Furnish every built room")]
+        private static void FurnishRooms()
+        {
+            Game.AddTestMoney(20000000);
+            foreach (Room room in Game.Rooms)
+            {
+                Game.BuyMattress(room);
+                Game.BuyFan(room);
+                Game.BuyAc(room);
+                Game.Buy(room, UpgradeKind.Bathroom);
+            }
+        }
+
+        [MenuItem(Folder + "Furnish every built room", true)]
+        [MenuItem(Folder + "Add Rp30.000.000", true)]
         [MenuItem(Folder + "Buy everything for the first star", true)]
         [MenuItem(Folder + "Add Rp1.000.000", true)]
         [MenuItem(Folder + "Add 12 finished stays", true)]

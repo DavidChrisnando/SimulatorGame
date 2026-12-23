@@ -43,7 +43,7 @@ namespace HotelJuragan.UI
         }
 
         // The floor above would cover the usual place. While the owner is on the terrace, that floor is out of sight.
-        private bool IsBelowFloor => RoomPlan.RoomAbove(roomNumber) > 0 && director.Game.HasUpstairs && !row.IsOpen;
+        private bool IsBelowFloor => director.Game.HasFloorAbove(roomNumber) && !row.IsOpen;
         protected override Vector3 Shift => IsBelowFloor ? BelowFloor : Vector3.zero;
         protected override bool HasMarkerAbove => IsBelowFloor && director.Game.Rooms[RoomPlan.RoomAbove(roomNumber) - 1].State != RoomState.NotBuilt;
 
