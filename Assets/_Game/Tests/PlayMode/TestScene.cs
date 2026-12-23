@@ -80,6 +80,7 @@ namespace HotelJuragan.Tests
 
         public static void CleanUp()
         {
+            Time.captureDeltaTime = 0f;
             Time.timeScale = 1f;
             EverybodyRests = HasPeopleInStreet = MakesBeds = BoxesWaitAtGate = TakesBookings = HasTroubles = false;
             // The scene is still running, so it must not write to the real folder from here on.

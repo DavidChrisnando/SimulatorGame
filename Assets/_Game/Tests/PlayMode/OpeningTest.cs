@@ -3124,8 +3124,11 @@ namespace HotelJuragan.Tests
         private IEnumerator Buy()
         {
             long before = game.Wallet.Balance;
+            // The same time for every frame. A slow computer would otherwise turn a quick double tap into two calm presses.
+            Time.captureDeltaTime = 0.02f;
             yield return Press();
             yield return Press();
+            Time.captureDeltaTime = 0f;
             Assert.AreEqual(before, game.Wallet.Balance, "One quick double tap should not buy anything.");
             Assert.IsTrue(interactor.IsAskingAgain);
             yield return new WaitForSeconds(0.5f);
