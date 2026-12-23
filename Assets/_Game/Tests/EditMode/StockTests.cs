@@ -107,6 +107,39 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void BoxesWaitAtTheGateUntilTheOwnerFetchesThem()
+        {
+            values.MinutesToFetchBoxes = 120;
+            game.AddTestMoney(1000000);
+            ServeGuests(4);
+            int before = game.Stock.AmountOf(StockItem.Soap);
+            int deliveries = 0, arrivals = 0;
+            game.SuppliesDelivered += supplier => deliveries++;
+            game.SuppliesArrived += order => arrivals++;
+            Assert.IsTrue(game.OrderSupplies(StockItem.Soap, 0));
+            Assert.AreEqual(game.Clock.Minute + 60, game.Stock.NextDueAt);
+            Assert.IsFalse(game.FetchBoxes());
+            game.PassTime(61);
+            Assert.IsTrue(game.Stock.HasBoxesAtGate);
+            Assert.AreEqual(before, game.Stock.AmountOf(StockItem.Soap));
+            Assert.AreEqual(2, game.Stock.OnTheWay(StockItem.Soap), "It still counts for the space.");
+            game = new HotelGame(values, () => 0.99, game.ToSave());
+            game.SuppliesArrived += order => arrivals++;
+            Assert.IsTrue(game.FetchBoxes());
+            Assert.IsFalse(game.FetchBoxes());
+            Assert.AreEqual(before + 2, game.Stock.AmountOf(StockItem.Soap));
+            Assert.AreEqual(0, game.Stock.OnTheWay(StockItem.Soap));
+
+            Assert.IsTrue(game.OrderSupplies(StockItem.Soap, 0));
+            game.PassTime(179);
+            Assert.AreEqual(before + 2, game.Stock.AmountOf(StockItem.Soap));
+            game.PassTime(2);
+            Assert.AreEqual(before + 4, game.Stock.AmountOf(StockItem.Soap), "Nobody fetched them, so they came in by themselves.");
+            Assert.AreEqual(1, deliveries);
+            Assert.AreEqual(2, arrivals);
+        }
+
+        [Test]
         public void LevelsCountWhatAlreadyHappened()
         {
             var reached = new System.Collections.Generic.List<int>();

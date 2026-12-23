@@ -2,21 +2,18 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 23 December 2026, 11:45 AM Melbourne, by Claude
-
-## Autonomous session
-The work of the second session, until 1:00 PM on 23 December Melbourne time, is finished. There were no merges, purchases, Unity installation changes or publishing, and ads are only simulated.
+**Updated:** 23 December 2026, 1:50 PM Melbourne, by Claude
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
-- **25aad29 is the stable version to return to.** In Unity on David's Mac all 215 Edit Mode and 55 Play Mode tests pass, and so do the hand checks. It has the first star, Kamar 3 and room numbers on the door signs.
-- **Only fixes for now.** No new features before David has played.
-- **David gave new feedback at 2:44 AM.** FEEDBACK_23_DEC.md has the list, the choices and the state of each part. It comes before the rest of the brief.
+- **25aad29 is the stable version to return to.** In Unity on David's Mac all 215 Edit Mode and 55 Play Mode tests pass, and so do the hand checks.
+- **David played and gave new feedback at 1:01 PM.** All of it is written: FEEDBACK_AFTER_PLAYING.md has the list, the choices and the state of each part. The Mac is checking it. It needs **Build Neighbourhood** once.
+- Ads are only simulated.
 - **Known and left alone:** a thin line between Kamar 3 and Kamar 1 while the walls are hidden, and the signs of Kamar 2 and 3 that each jump once near the gate.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
 - **Limits of the arrow's test:** 20:9, the panels and a new game facing south were checked with its old shape, and the camera was turned in 12 steps. In one direction it overlaps the OK sign of a room but stays readable.
-- **Pace,** measured in Unity on 92a9e1b in the busy street, always using Lewati and no ads: mattress after 3.5 minutes, terrace after 6.2, the money for the last step of Kamar 2 after about 12.8. A slower player in a quiet street finished Kamar 2 after 19.1 (7e17925). David's target was 30. The price stays until David has played. Details in ECONOMY.md.
-- **Sari costs a fast player about 7% of the income** and brings no extra guests (ECONOMY.md). The wage stays until David has played.
+- **Pace,** measured in Unity on 92a9e1b in the busy street, always using Lewati and no ads: mattress after 3.5 minutes, terrace after 6.2, the money for the last step of Kamar 2 after about 12.8. A slower player in a quiet street finished Kamar 2 after 19.1 (7e17925). David's target was 30. Measured before the new feedback, so it needs measuring again. Details in ECONOMY.md.
+- **Sari costs a fast player about 7% of the income** and brings no extra guests (ECONOMY.md).
 - **An e-wallet is left out on purpose,** see "Bank account" in ECONOMY.md.
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch.
 - The partner's colours and dialogue are on pull requests 2 and 3, waiting for the updates in PARTNER_TASKS.md.
@@ -30,7 +27,8 @@ A real phone, an Android build, performance.
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. David playtests (T-17). PLAYTEST.md has the route and the questions.
-2. The clearest gap: after Kamar 3 there is almost nothing to buy, and Rp2.400.000 to 2.900.000 lies unused.
-3. Small: the thanks for a towel ("badan jadi segar lagi") came 72 times in 39 days and needs variants, and a guest at the reception waits without limit.
-4. The answers from the playtest decide the rest: the pace, the tax, Sari and a second star. BRIEF_AUDIT.md lists what remains of the brief.
+1. Finish the checks in Unity and correct what they find. Then record the new stable commit here and in PROGRESS.md.
+2. David plays the new version (T-17). PLAYTEST.md has the route and the questions.
+3. The clearest gap: after Kamar 3 there is almost nothing to buy, and Rp2.400.000 to 2.900.000 lies unused.
+4. Small: a guest at the reception waits without limit.
+5. BRIEF_AUDIT.md lists what remains of the brief.

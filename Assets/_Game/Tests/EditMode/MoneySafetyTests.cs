@@ -53,6 +53,7 @@ namespace HotelJuragan.Tests
             values.InviteChanceWhenTidy = 0.85;
             values.NightsAreQuick = true;
             values.BedsAreMadeByHand = true;
+            values.MinutesToFetchBoxes = 120;
             values.AcCost = 600000;
             values.AcPriceExtra = 30000;
             values.AcTechnicianCost = 50000;
@@ -80,6 +81,7 @@ namespace HotelJuragan.Tests
             {
                 case 30:
                     game.Invite();
+                    game.FetchBoxes();
                     game.Sweep(luck.Next(3));
                     break;
                 case 27:

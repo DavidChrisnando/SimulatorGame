@@ -16,7 +16,7 @@ For David, on the Mac. No code needed. Say what you felt, even if you can't expl
 2. Follow it to Kamar 1 and press **Bangun**. The button asks "Ketuk lagi" before it spends money. The room is ready after about 4 seconds.
 3. Press **Buka Usaha** at the sign by the gate. Then press **Lewati >>** to make the time run fast.
 4. When a guest waits at the table, press **Layani** and choose Kamar 1. They pay at once. Lewati disappears for a moment and returns when the guest is in the room. Press it again until they check out.
-5. At the door of Kamar 1, press **Bersihkan** once and stay near it for 8 seconds. Next time, try **Seprai Rapi** there, the small bed-making game that finishes the room at once.
+5. At the door of Kamar 1, press **Bersihkan** once and stay near it for 8 seconds. Then the bed opens: pull the two corners of the fresh sheet into place. **Nanti Saja** leaves it for later.
 6. Open the phone (HP). **Saran** compares the first purchases, and **Keahlian** shows what cleaning taught you.
 7. After the second guest, Bu Sri explains the storage between the two doors. Clean the room, walk to the washing machine between the doors and press **Cuci**.
 8. This can also come before step 7. At midnight the wrap-up of the day opens. Try **Tonton iklan** there. It is a pretend ad.
@@ -32,8 +32,8 @@ Play the route above, then answer these:
 
 ## Watch for
 - **The storage and laundry:** is washing after each guest a nice routine or a chore? Are the numbers on the shelf and in the phone clear? Is 30 game minutes for the machine right?
-- **The small games:** Seprai Rapi, Pesanan Sarapan, Pilah Cucian at the washing machine and Sambung Kabel at a broken fan. They are optional. Which would you play again, and which feel like work?
-- **Suppliers:** Bu Sri is quick, the wholesaler is cheaper but comes the next morning. Do you ever choose, or always take the same one? From level 4 you can become a regular of one of them. Is that a real choice?
+- **The small games:** making the bed after cleaning, Pesanan Sarapan, Pilah Cucian at the washing machine and Sambung Kabel at a broken fan. All but the bed are optional. Which would you play again, and which feel like work?
+- **Ordering:** Kurir is quick, Standar is cheaper but comes the next morning, and Ekspres is in between. Do you ever choose, or always take the same one? From level 4 you can become a regular of Bu Sri (Kurir) or Grosir Pasar (Standar). Is that a real choice?
 - **The wrap-up of the day:** does it make you want to play one more day? It opens every midnight, also while you skip. Too often?
 - **The phone:** is it clear what each picture opens? Does it feel right that an open app turns the phone sideways?
 - **The first star, after Kamar 2:** the goal line and **Usaha** on the phone show what it needs. Does it make you want to go on playing? What should a second star ask for?

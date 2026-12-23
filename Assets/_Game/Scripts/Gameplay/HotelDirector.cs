@@ -38,6 +38,9 @@ namespace HotelJuragan.Gameplay
         public HotelGame Game { get; private set; }
         public GameTexts Texts { get; private set; }
 
+        /// <summary>How fast the clock runs now.</summary>
+        public float MinutesPerSecond => Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond;
+
         public Vector3 OwnerPosition => owner.transform.position;
 
         /// <summary>True if the player chose Main Baru, so the saved game was ignored.</summary>
@@ -99,8 +102,7 @@ namespace HotelJuragan.Gameplay
             // The phone stops the clock too, but not while the owner is working.
             bool worksOn = Game.IsOwnerWorking && owner.CanKeepWorking;
             if (!owner.ControlsEnabled && !worksOn) return;
-            float speed = Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond;
-            Game.PassTime(Time.deltaTime * speed);
+            Game.PassTime(Time.deltaTime * MinutesPerSecond);
         }
 
         // The clock alone doesn't count as a change, so it is saved when the player puts the game away.

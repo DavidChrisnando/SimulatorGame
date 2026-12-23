@@ -1306,6 +1306,36 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.GuestAtTable != null, 40f, "the guest to reach the table");
         }
 
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator AVehicleBringsTheOrderAndTheOwnerFetchesIt()
+        {
+            TestScene.BoxesWaitAtGate = true;
+            yield return Load();
+            game.AddTestMoney(1000000);
+            game.BuyPlot();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            game.AddTestStays(2);
+            yield return null;
+            Assert.IsNull(GameObject.Find("Delivery motorbike"));
+            int before = game.Stock.AmountOf(StockItem.Soap);
+            Assert.IsTrue(game.OrderSupplies(StockItem.Soap, 0));
+            game.PassTime(52);
+            yield return WaitFor(() => GameObject.Find("Delivery motorbike") != null, 3f, "the courier to drive up");
+            yield return WaitFor(() => game.Stock.HasBoxesAtGate, 8f, "the boxes at the gate");
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Delivered box 1"));
+            Assert.Less(Vector3.Distance(GameObject.Find("Delivery motorbike").transform.position, GameObject.Find("Point delivery gate").transform.position), 4f);
+            Assert.AreEqual(before, game.Stock.AmountOf(StockItem.Soap));
+            yield return WalkTo(new Vector3(-0.8f, 0f, 2.2f));
+            yield return Press();
+            Assert.AreEqual(before + 2, game.Stock.AmountOf(StockItem.Soap));
+            Assert.IsNull(GameObject.Find("Delivered box 1"));
+            yield return WaitFor(() => GameObject.Find("Delivery motorbike") == null, 15f, "the courier to leave");
+        }
+
         private static string ValueInRow(int row) => GameObject.Find($"Phone row {row} value").GetComponent<Text>().text;
 
         [UnityTest]
@@ -1510,11 +1540,12 @@ namespace HotelJuragan.Tests
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             phone.Open();
             phone.OpenApp(PhonePage.Stock);
-            Assert.AreEqual("Rp60.000", ValueInRow(1));
+            phone.Tap(0); // Sheets.
+            Assert.AreEqual("Rp60.000", ValueInRow(2), "The courier is the fastest, so it comes first.");
             long before = game.Wallet.Balance;
-            phone.Tap(0);
+            phone.Tap(1);
             Assert.AreEqual(before, game.Wallet.Balance, "The first tap only chooses.");
-            phone.Tap(0);
+            phone.Tap(1);
             Assert.AreEqual(before - 60000, game.Wallet.Balance);
             Assert.AreEqual(2, game.Stock.OnTheWay(StockItem.Sheet));
         }

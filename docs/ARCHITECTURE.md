@@ -60,7 +60,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Business levels and what they need | `Core/LevelGoal.cs`; their look is `Gameplay/LevelLooks.cs`, and `NightLamps.cs` lights the lamps |
 | Arrow to the next place for a new player | `Gameplay/GoalArrow.cs`; the hints at the bottom are `Hint()` in `UI/GameScreen.cs` |
 | The four mini-games | `UI/MatchScreen.cs` and `MatchPiece.cs` hold what they share. `TidySheetScreen.cs` and `SheetShape.cs` are the sheet, `LaundryGame.cs` the sorting, `WireGame.cs` the repair, `BreakfastOrderScreen.cs` and `Core/BreakfastOrders.cs` the trays. Results are `HotelGame.TidySheet` and `ServeOrders` |
-| Storage, suppliers and deliveries | `Core/Stock.cs`, with the rules in `Core/HotelGame.Storage.cs`. A new item needs a `StockItem`, a price in `SupplierValues` and `stock.item.N` in Texts.txt |
+| Storage, suppliers and deliveries | `Core/Stock.cs`, with the rules in `Core/HotelGame.Storage.cs`. A new item needs a `StockItem`, a price in `SupplierValues` and `stock.item.N` in Texts.txt. `Gameplay/DeliveryView.cs` drives the vehicles and `BoxSpot.cs` is the boxes at the gate; both only follow the orders |
 | Laundry | `Core/Laundry.cs`, `Core/HotelGame.Storage.cs`, and `Gameplay/StorageSpot.cs` between the rooms |
 | The hotel's name | `UI/HotelNameScreen.cs` asks for it, `Gameplay/HotelNameSign.cs` shows it |
 | The bank | `Core/HotelGame.Bank.cs`. What is in it follows from the transactions, so nothing extra is saved |

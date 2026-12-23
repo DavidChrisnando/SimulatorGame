@@ -54,6 +54,7 @@ namespace HotelJuragan.EditorTools
             Transform owner = BuildOwnerAndCamera(builder, director);
             BuildGuests(builder, director, owner);
             BuildCleaner(builder, director);
+            BuildDeliveries(builder, director);
             var dayLight = SceneBuilder.Need<DayLight>(sun);
             builder.Connect(dayLight, "director", director);
             builder.Connect(dayLight, "view", Camera.main);
@@ -802,6 +803,80 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "home", home);
             b.Connect(view, "waitingPlace", waiting);
             b.Connect(view, "roomPlaces", room1, room2, room3);
+        }
+
+        /// <summary>
+        /// A motorbike, a truck and a small car, which drive west on the far side of the street, and the place at the gate
+        /// for the boxes. Nothing here is solid, so a vehicle can't push or block anyone.
+        /// </summary>
+        private static void BuildDeliveries(SceneBuilder b, HotelDirector director)
+        {
+            Transform place = b.Group("Deliveries");
+            Transform start = b.Group("Point delivery start", place, new Vector3(28f, 0f, -1.35f));
+            Transform gate = b.Group("Point delivery gate", place, new Vector3(-0.5f, 0f, -1.35f));
+            Transform end = b.Group("Point delivery end", place, new Vector3(-28f, 0f, -1.35f));
+
+            Transform motorbike = Motorbike(b, place, start.localPosition);
+            Transform truck = b.Group("Delivery truck", place, start.localPosition);
+            Vehicle(b, truck, "Delivery truck", new Vector3(3.6f, 1.5f, 1.5f), 1.1f, 1.7f, Colour("Accent", 0.15f, 0.55f, 0.65f), Colour("Warung wall", 0.9f, 0.76f, 0.42f));
+            Transform car = b.Group("Delivery car", place, start.localPosition);
+            Vehicle(b, car, "Delivery car", new Vector3(2.5f, 1.05f, 1.3f), 0.9f, 1.15f, Colour("Sheet", 0.93f, 0.92f, 0.88f), Colour("Roof", 0.62f, 0.29f, 0.2f));
+
+            var view = SceneBuilder.Need<DeliveryView>(ObjectOf(place));
+            b.Connect(view, "director", director);
+            b.Connect(view, "vehicles", motorbike, truck, car);
+            b.Connect(view, "start", start);
+            b.Connect(view, "gate", gate);
+            b.Connect(view, "end", end);
+
+            Transform spot = b.Group("Box spot", place, new Vector3(-1f, 0f, 2.9f));
+            Material carton = Colour("Carton", 0.76f, 0.58f, 0.36f);
+            var boxes = new Object[]
+            {
+                b.Box("Delivered box 1", spot, new Vector3(-0.25f, 0f, 0f), new Vector3(0.5f, 0.42f, 0.45f), carton, false),
+                b.Box("Delivered box 2", spot, new Vector3(0.32f, 0f, 0.05f), new Vector3(0.45f, 0.36f, 0.4f), carton, false),
+                b.Box("Delivered box 3", spot, new Vector3(-0.1f, 0.42f, 0.02f), new Vector3(0.42f, 0.34f, 0.38f), carton, false)
+            };
+            var action = SceneBuilder.Need<BoxSpot>(ObjectOf(spot));
+            b.Connect(action, "director", director);
+            b.Connect(action, "boxes", boxes);
+        }
+
+        /// <summary>A load box behind a cab, on four wheels. The front points west.</summary>
+        private static void Vehicle(SceneBuilder b, Transform vehicle, string id, Vector3 size, float cabLength, float cabHeight, Material cab, Material load)
+        {
+            const float wheelSize = 0.6f;
+            float front = -size.x * 0.5f;
+            Material dark = Colour("Asphalt", 0.35f, 0.35f, 0.37f);
+            float loadLength = size.x - cabLength - 0.06f;
+            b.Box(id + " load", vehicle, new Vector3(-front - loadLength * 0.5f, 0.45f, 0f), new Vector3(loadLength, size.y, size.z), load, false);
+            b.Box(id + " cab", vehicle, new Vector3(front + cabLength * 0.5f, 0.35f, 0f), new Vector3(cabLength, cabHeight - 0.35f, size.z * 0.94f), cab, false);
+            b.Box(id + " window", vehicle, new Vector3(front - 0.01f, cabHeight * 0.58f, 0f), new Vector3(0.04f, cabHeight * 0.3f, size.z * 0.78f), dark, false);
+            b.Box(id + " side windows", vehicle, new Vector3(front + cabLength * 0.45f, cabHeight * 0.58f, 0f), new Vector3(cabLength * 0.55f, cabHeight * 0.3f, size.z * 0.96f), dark, false);
+            for (int i = 0; i < 4; i++)
+            {
+                var place = new Vector3((i % 2 == 0 ? 1f : -1f) * size.x * 0.31f, wheelSize * 0.5f, (i < 2 ? 1f : -1f) * size.z * 0.46f);
+                b.Shape($"{id} wheel {i + 1}", vehicle, PrimitiveType.Cylinder, place, new Vector3(wheelSize, 0.1f, wheelSize), DarkRubber(), false, new Vector3(90f, 0f, 0f));
+            }
+        }
+
+        private static Material DarkRubber() => Colour("Rubber", 0.13f, 0.13f, 0.14f);
+
+        /// <summary>A courier on a motorbike with a box on the back. The front points west.</summary>
+        private static Transform Motorbike(SceneBuilder b, Transform parent, Vector3 position)
+        {
+            const string id = "Delivery motorbike";
+            Transform bike = b.Group(id, parent, position);
+            Material red = Colour("Roof", 0.62f, 0.29f, 0.2f);
+            b.Shape(id + " front wheel", bike, PrimitiveType.Cylinder, new Vector3(-0.65f, 0.28f, 0f), new Vector3(0.56f, 0.06f, 0.56f), DarkRubber(), false, new Vector3(90f, 0f, 0f));
+            b.Shape(id + " back wheel", bike, PrimitiveType.Cylinder, new Vector3(0.6f, 0.28f, 0f), new Vector3(0.56f, 0.06f, 0.56f), DarkRubber(), false, new Vector3(90f, 0f, 0f));
+            b.Box(id + " body", bike, new Vector3(0.05f, 0.35f, 0f), new Vector3(1.1f, 0.3f, 0.26f), red, false);
+            b.Box(id + " handlebar", bike, new Vector3(-0.55f, 0.6f, 0f), new Vector3(0.1f, 0.4f, 0.6f), DarkRubber(), false);
+            b.Box(id + " box", bike, new Vector3(0.62f, 0.68f, 0f), new Vector3(0.5f, 0.5f, 0.5f), Colour("Carton", 0.76f, 0.58f, 0.36f), false);
+            // Lower than someone who stands, so the rider seems to sit.
+            Transform rider = b.Group(id + " rider", bike, new Vector3(0f, 0.12f, 0f), 270f);
+            Person(b, rider, id + " rider", Colour("Guest shirt 4", 0.35f, 0.6f, 0.4f), red);
+            return bike;
         }
 
         private static GameObject CreateGuest()

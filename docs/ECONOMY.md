@@ -109,9 +109,11 @@ Claude's proposals after David's feedback of 23 December. From the second guest 
 
 | Supplier | Sheet | Soap | Paper | Breakfast ingredients | Drink | One order | Delivery |
 |---|---|---|---|---|---|---|---|
-| Bu Sri | Rp30.000 | Rp2.000 | Rp4.000 | | | 2 | 60 game minutes |
-| Grosir Pasar | Rp22.000 | Rp1.200 | | Rp5.500 | Rp1.200 | 10, or 4 sheets | The next morning at 10.00 |
+| Kurir (Bu Sri) | Rp30.000 | Rp2.000 | Rp4.000 | Rp7.500 | Rp1.800 | 2 | 60 game minutes, motorbike |
+| Ekspres (Grosir Ekspres) | Rp26.000 | Rp1.600 | Rp3.200 | Rp6.500 | Rp1.500 | 5, or 3 sheets | 180 game minutes, car |
+| Standar (Grosir Pasar) | Rp22.000 | Rp1.200 | Rp2.500 | Rp5.500 | Rp1.200 | 10, or 4 sheets | The next morning at 10.00, truck |
 
+- **At the gate:** the boxes wait until the owner presses **Ambil Barang**, or come in by themselves after 120 game minutes (`minutesToFetchBoxes`). So forgetting them only costs time.
 - **Storage:** 15 of each item fit. The big storage costs Rp250.000 and holds 40, so a bulk order fits while some is left.
 - **Food and drinks from the storage** make more profit: Rp9.500 instead of Rp6.000 for each cooked breakfast, and Rp3.800 instead of Rp3.000 for each drink. What is missing comes from Bu Sri as before, so running out costs nothing. The breakfast display comes with 5 portions of ingredients, so a first order of 10 still fits.
 - **A stay now costs about Rp2.500** in soap, instead of Rp5.200 to Rp8.000. The work of washing takes the place of the money.
@@ -121,8 +123,8 @@ Claude's proposals after David's feedback of 23 December. From the second guest 
 
 | Regular of | What it brings | Best for |
 |---|---|---|
-| Bu Sri | Deliveries in 20 minutes instead of 60, and Rp8.000 instead of Rp9.000 for each portion of breakfast she brings | Someone who doesn't cook, or often runs out. About Rp3.000 to Rp4.000 a day |
-| Grosir Pasar | 20% off everything, still the next morning | Someone who cooks and buys their own drinks. About Rp1.100 for each portion and Rp240 for each drink |
+| Bu Sri (Kurir) | Deliveries in 20 minutes instead of 60, and Rp8.000 instead of Rp9.000 for each portion of breakfast she brings | Someone who doesn't cook, or often runs out. About Rp3.000 to Rp4.000 a day |
+| Grosir Pasar (Standar) | 20% off everything, still the next morning | Someone who cooks and buys their own drinks. About Rp1.100 for each portion and Rp240 for each drink |
 
 The amounts per day are estimates from 3 to 4 breakfasts a day, not measured. Later: sheets that wear out and prices that change. Not built.
 

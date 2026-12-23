@@ -45,6 +45,7 @@ MonoBehaviour:
   inviteChanceWhenTidy: 0.85
   nightsAreQuick: 1
   bedsAreMadeByHand: 1
+  minutesToFetchBoxes: 120
   bargainChance: 0.33
   keepPriceStayChance: 0.85
   towelChance: 0.6
@@ -102,8 +103,8 @@ MonoBehaviour:
   - sheetPrice: 30000
     soapPrice: 2000
     paperPrice: 4000
-    foodPrice: 0
-    drinkPrice: 0
+    foodPrice: 7500
+    drinkPrice: 1800
     orderSize: 2
     sheetOrderSize: 2
     deliveryMinutes: 60
@@ -112,13 +113,24 @@ MonoBehaviour:
     regularPortionCost: 8000
   - sheetPrice: 22000
     soapPrice: 1200
-    paperPrice: 0
+    paperPrice: 2500
     foodPrice: 5500
     drinkPrice: 1200
     orderSize: 10
     sheetOrderSize: 4
     deliveryMinutes: 0
     regularDiscountPercent: 20
+    regularDeliveryMinutes: 0
+    regularPortionCost: 0
+  - sheetPrice: 26000
+    soapPrice: 1600
+    paperPrice: 3200
+    foodPrice: 6500
+    drinkPrice: 1500
+    orderSize: 5
+    sheetOrderSize: 3
+    deliveryMinutes: 180
+    regularDiscountPercent: 0
     regularDeliveryMinutes: 0
     regularPortionCost: 0
   reviewsInRating: 10

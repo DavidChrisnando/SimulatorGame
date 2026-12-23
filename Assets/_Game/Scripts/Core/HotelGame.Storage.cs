@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace HotelJuragan.Core
 {
@@ -10,6 +11,9 @@ namespace HotelJuragan.Core
 
         /// <summary>Sari filled the machine before she went home.</summary>
         public event Action CleanerWashed;
+
+        /// <summary>Boxes stand at the gate. Gives the supplier who brought them.</summary>
+        public event Action<int> SuppliesDelivered;
 
         public Laundry Laundry { get; }
         public bool HasBigStorage { get; private set; }
@@ -75,7 +79,7 @@ namespace HotelJuragan.Core
 
         public bool CanBecomeRegular(int supplier)
         {
-            return OffersRegular && supplier >= 0 && supplier < Stock.Suppliers.Count && supplier != Stock.Regular && Clock.Day >= RegularUntil;
+            return OffersRegular && supplier >= 0 && supplier < Stock.Suppliers.Count && Stock.Suppliers[supplier].RewardsRegulars && supplier != Stock.Regular && Clock.Day >= RegularUntil;
         }
 
         /// <summary>It costs nothing, but there can be only one, and it lasts a week. Orders on the way don't change.</summary>
@@ -88,7 +92,27 @@ namespace HotelJuragan.Core
 
         private void ReceiveSupplies()
         {
-            foreach (SupplyOrder order in Stock.Receive(Clock.Minute))
+            var delivered = Stock.Deliver(Clock.Minute);
+            // Boxes that nobody fetches come in by themselves after a while, so nothing gets stuck.
+            if (delivered.Count > 0 && values.MinutesToFetchBoxes > 0)
+            {
+                Done();
+                SuppliesDelivered?.Invoke(delivered[0].supplier);
+            }
+            PutAway(Stock.TakeIn(Clock.Minute, values.MinutesToFetchBoxes));
+        }
+
+        /// <summary>The owner carries the boxes from the gate into the storage.</summary>
+        public bool FetchBoxes()
+        {
+            if (!Stock.HasBoxesAtGate) return false;
+            PutAway(Stock.TakeIn(Clock.Minute, 0));
+            return true;
+        }
+
+        private void PutAway(List<SupplyOrder> boxes)
+        {
+            foreach (SupplyOrder order in boxes)
             {
                 SuppliesArrived?.Invoke(order);
                 Done();

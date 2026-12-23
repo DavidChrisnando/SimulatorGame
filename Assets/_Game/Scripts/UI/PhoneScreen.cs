@@ -74,6 +74,7 @@ namespace HotelJuragan.UI
         private int chosenOrder = -1;
         private Worker shownWorker;
         private Room pricedRoom; // Null while the list of rooms is shown.
+        private StockItem? orderedItem; // Null while the list of items is shown.
         private Stay reviewedStay;
         private int firstReview;
         private int shownSeconds = -1;
@@ -193,6 +194,7 @@ namespace HotelJuragan.UI
             shownWorker = Worker.Owner;
             chosenOrder = -1;
             pricedRoom = null;
+            orderedItem = null;
             ShowRows(app, 0);
         }
 
@@ -229,6 +231,12 @@ namespace HotelJuragan.UI
                 pricedRoom = null;
                 ShowRows(PhonePage.Prices, 0);
             }
+            else if (page == PhonePage.Stock && orderedItem.HasValue)
+            {
+                orderedItem = null;
+                chosenOrder = -1;
+                ShowRows(PhonePage.Stock, 0);
+            }
             else ShowHome();
         }
 
@@ -244,7 +252,8 @@ namespace HotelJuragan.UI
         {
             page = PhonePage.Home;
             ShowPanel();
-            homeLine.text = texts.Get("phone.day", texts.DayName(game.Clock.Day), game.Clock.Day);
+            homeLine.text = texts.Get("phone.day", texts.DayName(game.Clock.Day), game.Clock.Day)
+                + (game.Stock.NextDueAt > 0 ? "\n" + texts.Get("phone.delivery", When(game.Stock.NextDueAt)) : "");
             stockBadge.SetActive(game.IsStockLow);
             appIcons[(int)PhonePage.Stock].color = game.UsesStock ? Color.white : LockedColour;
             appIcons[(int)PhonePage.Bank].color = game.HasBank ? Color.white : LockedColour;
@@ -423,7 +432,7 @@ namespace HotelJuragan.UI
                 game.SecondsAtLevel(job, level + 1));
         }
 
-        /// <summary>One row for each item and supplier, and one for a bigger storage. The first tap chooses, and the second one pays.</summary>
+        /// <summary>One row for each item, with what there is and what is coming. A tap opens the ways to have it delivered.</summary>
         private void AddStock()
         {
             if (!game.UsesStock)
@@ -431,14 +440,21 @@ namespace HotelJuragan.UI
                 rows.Add(new Row { Words = texts.Get("stock.locked") });
                 return;
             }
+            if (orderedItem.HasValue)
+            {
+                AddDeliveries(orderedItem.Value);
+                return;
+            }
             var offers = new List<Row>();
             foreach (StockItem item in Enum.GetValues(typeof(StockItem)))
             {
                 if (item == StockItem.Food && !game.HasBreakfastDisplay || item == StockItem.Drink && !game.HasCanopy) continue;
-                for (int i = 0; i < game.Stock.Suppliers.Count; i++)
+                offers.Add(new Row
                 {
-                    if (game.Stock.Suppliers[i].Sells(item)) offers.Add(SupplyOffer(item, i, offers.Count));
-                }
+                    Words = AmountInWords(item) + "\n" + ComingInWords(item),
+                    Value = texts.Get("stock.order"),
+                    Tapped = () => OpenItem(item)
+                });
             }
             if (!game.HasBigStorage)
             {
@@ -447,7 +463,7 @@ namespace HotelJuragan.UI
             if (game.OffersRegular)
             {
                 // On top until the player has chosen, and out of the way afterwards.
-                var regulars = Enumerable.Range(0, game.Stock.Suppliers.Count).Select(RegularOffer);
+                var regulars = Enumerable.Range(0, game.Stock.Suppliers.Count).Where(i => game.Stock.Suppliers[i].RewardsRegulars).Select(RegularOffer);
                 offers.InsertRange(game.Stock.Regular < 0 ? 0 : offers.Count, regulars);
             }
             if (game.CanSpeedUp)
@@ -470,19 +486,39 @@ namespace HotelJuragan.UI
             ShowRows(PhonePage.Stock, 0);
         }
 
-        private Row SupplyOffer(StockItem item, int supplier, int position)
+        private void OpenItem(StockItem item)
+        {
+            orderedItem = item;
+            chosenOrder = -1;
+            ShowRows(PhonePage.Stock, 0);
+        }
+
+        /// <summary>The fastest way first, which is also the dearest. The first tap chooses, and the second one pays.</summary>
+        private void AddDeliveries(StockItem item)
+        {
+            rows.Add(new Row { Words = AmountInWords(item) + "\n" + ComingInWords(item) });
+            Stock stock = game.Stock;
+            foreach (int supplier in Enumerable.Range(0, stock.Suppliers.Count).Where(i => stock.Suppliers[i].Sells(item)).OrderBy(i => stock.DueAt(i, game.Clock.Minute)))
+            {
+                string words = texts.Get("delivery.offer", texts.Get("delivery." + (supplier + 1)), stock.Suppliers[supplier].SizeOf(item), When(stock.DueAt(supplier, game.Clock.Minute)));
+                Row row = Offer(supplier, words, stock.OrderCost(item, supplier), game.CanOrder(item, supplier), () => game.OrderSupplies(item, supplier));
+                if (!game.HasSpaceFor(item, supplier)) row.Value = texts.Get("stock.full");
+                rows.Add(row);
+            }
+        }
+
+        private string AmountInWords(StockItem item) => texts.Get("stock.item." + ((int)item + 1)) + ": " + texts.Get("stock.have", game.Stock.AmountOf(item));
+
+        private string ComingInWords(StockItem item)
         {
             Stock stock = game.Stock;
-            SupplierValues seller = stock.Suppliers[supplier];
-            long dueAt = stock.DueAt(supplier, game.Clock.Minute);
-            string when = texts.Get(GameClock.DayOf(dueAt) == game.Clock.Day ? "stock.today" : "stock.tomorrow", GameClock.FormatTime(dueAt));
-            int onTheWay = stock.OnTheWay(item);
-            string amount = texts.Get("stock.item." + ((int)item + 1)) + ": " + texts.Get(onTheWay > 0 ? "stock.have_more" : "stock.have", stock.AmountOf(item), onTheWay);
-            string words = amount + "\n" + texts.Get("stock.offer", seller.SizeOf(item), texts.Get("supplier." + (supplier + 1)), when);
-            Row row = Offer(position, words, stock.OrderCost(item, supplier), game.CanOrder(item, supplier), () => game.OrderSupplies(item, supplier));
-            if (!game.HasSpaceFor(item, supplier)) row.Value = texts.Get("stock.full");
-            return row;
+            if (stock.Orders.Any(order => order.item == item && order.IsAtGate)) return texts.Get("stock.at_gate");
+            SupplyOrder next = stock.Orders.Where(order => order.item == item && order.IsUnderway).OrderBy(order => order.dueAt).FirstOrDefault();
+            return next == null ? texts.Get("stock.nothing_coming") : texts.Get("stock.coming", stock.OnTheWay(item), When(next.dueAt));
         }
+
+        /// <summary>A moment today or tomorrow, such as "besok 10.00".</summary>
+        private string When(long minute) => texts.Get(GameClock.DayOf(minute) == game.Clock.Day ? "stock.today" : "stock.tomorrow", GameClock.FormatTime(minute));
 
         private Row RegularOffer(int supplier)
         {

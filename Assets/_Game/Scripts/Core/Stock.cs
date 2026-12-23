@@ -44,6 +44,7 @@ namespace HotelJuragan.Core
 
         public int SizeOf(StockItem item) => item == StockItem.Sheet ? sheetOrderSize : orderSize;
         public bool Sells(StockItem item) => PriceOf(item) > 0;
+        public bool RewardsRegulars => regularDiscountPercent > 0 || regularDeliveryMinutes > 0 || regularPortionCost > 0;
     }
 
     /// <summary>One paid order. It enters the stock once, and arrivedAt remembers that.</summary>
@@ -57,10 +58,14 @@ namespace HotelJuragan.Core
         public int supplier;
         public long orderedAt;
         public long dueAt;
-        /// <summary>0 while it is on the way.</summary>
+        /// <summary>When the boxes came to the gate, or 0. Older saves only know arrivedAt.</summary>
+        public long deliveredAt;
+        /// <summary>When it went into the stock, or 0 before that.</summary>
         public long arrivedAt;
 
         public bool HasArrived => arrivedAt > 0;
+        public bool IsAtGate => deliveredAt > 0 && !HasArrived;
+        public bool IsUnderway => deliveredAt == 0 && !HasArrived;
 
         internal SupplyOrder Copy() => (SupplyOrder)MemberwiseClone();
     }
@@ -184,13 +189,37 @@ namespace HotelJuragan.Core
 
         internal void HurryOrders(long now)
         {
-            foreach (SupplyOrder order in orders.Where(order => !order.HasArrived)) order.dueAt = Math.Min(order.dueAt, now);
+            foreach (SupplyOrder order in orders.Where(order => order.IsUnderway)) order.dueAt = Math.Min(order.dueAt, now);
         }
 
-        /// <summary>Puts everything that is due in the stock, and returns those orders.</summary>
-        internal List<SupplyOrder> Receive(long now)
+        /// <summary>When the next order comes, or 0 if none is underway.</summary>
+        public long NextDueAt => orders.Where(order => order.IsUnderway).Select(order => order.dueAt).DefaultIfEmpty(0).Min();
+
+        public bool HasBoxesAtGate
         {
-            var arrived = orders.Where(order => !order.HasArrived && order.dueAt <= now).ToList();
+            get
+            {
+                // The screen asks this in every frame, so it makes no new objects.
+                foreach (SupplyOrder order in orders)
+                {
+                    if (order.IsAtGate) return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>Brings everything that is due to the gate, and returns those orders.</summary>
+        internal List<SupplyOrder> Deliver(long now)
+        {
+            var delivered = orders.Where(order => order.IsUnderway && order.dueAt <= now).ToList();
+            foreach (SupplyOrder order in delivered) order.deliveredAt = now;
+            return delivered;
+        }
+
+        /// <summary>Puts the boxes that stand at the gate for this long in the stock, and returns those orders.</summary>
+        internal List<SupplyOrder> TakeIn(long now, int minutesAtGate)
+        {
+            var arrived = orders.Where(order => order.IsAtGate && order.deliveredAt + minutesAtGate <= now).ToList();
             foreach (SupplyOrder order in arrived)
             {
                 order.arrivedAt = now;

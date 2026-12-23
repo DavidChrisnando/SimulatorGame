@@ -100,6 +100,7 @@ namespace HotelJuragan.UI
             game.CleanerWashed += ShowCleanerWashed;
             game.GuestPaid += ExplainStock;
             game.LeavesFell += ShowLeaves;
+            game.SuppliesDelivered += ShowBoxes;
             game.YardTidied += ShowTidyYard;
             game.QuickNightStarted += ShowQuickNight;
             game.TechnicianFinished += ShowTechnician;
@@ -130,6 +131,7 @@ namespace HotelJuragan.UI
                 game.CleanerWashed -= ShowCleanerWashed;
                 game.GuestPaid -= ExplainStock;
                 game.LeavesFell -= ShowLeaves;
+                game.SuppliesDelivered -= ShowBoxes;
                 game.YardTidied -= ShowTidyYard;
                 game.QuickNightStarted -= ShowQuickNight;
                 game.TechnicianFinished -= ShowTechnician;
@@ -210,6 +212,7 @@ namespace HotelJuragan.UI
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
             if (canBuyMattress) return texts.Get(game.IsStockLow ? "goal.mattress_or_stock" : "goal.mattress");
+            if (game.Stock.HasBoxesAtGate) return texts.Get("goal.boxes");
             if (game.ShouldWash) return texts.Get("goal.wash");
             if (game.IsStockLow) return texts.Get("goal.stock");
             // Until it has worked once, so the player knows what to do while a room is empty.
@@ -237,6 +240,12 @@ namespace HotelJuragan.UI
         private void ShowSpeech(Guest guest, string words)
         {
             ShowWords(guest != null ? SpeechOf(guest.Number, words) : director.Texts.Get("passerby.name") + ": \"" + words + "\"");
+        }
+
+        private void ShowBoxes(int supplier)
+        {
+            string number = (supplier + 1).ToString();
+            ShowWords(director.Texts.Get("supplier." + number) + ": \"" + director.Texts.Get("delivery.came." + number) + "\"");
         }
 
         private void ShowLeaves() => PakRtSays(director.Texts.Get("yard.first"));

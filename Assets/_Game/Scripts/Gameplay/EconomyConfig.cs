@@ -120,11 +120,12 @@ namespace HotelJuragan.Gameplay
         [Min(0)] public int starterFood = 5;
         [Tooltip("From level 4 the player can be a regular of one supplier. The choice can change after this many days.")]
         [Min(1)] public int daysAsRegular = 7;
-        [Tooltip("In the same order as supplier.1, supplier.2 in Texts.txt. A price of 0 means they don't sell it. Delivery Minutes 0 means the next morning at 10.00.")]
+        [Tooltip("In the same order as supplier.1, supplier.2 and delivery.1, delivery.2 in Texts.txt: courier, standard, express. A price of 0 means they don't sell it. Delivery Minutes 0 means the next morning at 10.00.")]
         public SupplierValues[] suppliers =
         {
-            new SupplierValues { sheetPrice = 30000, soapPrice = 2000, paperPrice = 4000, orderSize = 2, sheetOrderSize = 2, deliveryMinutes = 60, regularDeliveryMinutes = 20, regularPortionCost = 8000 },
-            new SupplierValues { sheetPrice = 22000, soapPrice = 1200, foodPrice = 5500, drinkPrice = 1200, orderSize = 10, sheetOrderSize = 4, deliveryMinutes = 0, regularDiscountPercent = 20 }
+            new SupplierValues { sheetPrice = 30000, soapPrice = 2000, paperPrice = 4000, foodPrice = 7500, drinkPrice = 1800, orderSize = 2, sheetOrderSize = 2, deliveryMinutes = 60, regularDeliveryMinutes = 20, regularPortionCost = 8000 },
+            new SupplierValues { sheetPrice = 22000, soapPrice = 1200, paperPrice = 2500, foodPrice = 5500, drinkPrice = 1200, orderSize = 10, sheetOrderSize = 4, deliveryMinutes = 0, regularDiscountPercent = 20 },
+            new SupplierValues { sheetPrice = 26000, soapPrice = 1600, paperPrice = 3200, foodPrice = 6500, drinkPrice = 1500, orderSize = 5, sheetOrderSize = 3, deliveryMinutes = 180 }
         };
 
         [Header("What the rating does")]
@@ -225,6 +226,8 @@ namespace HotelJuragan.Gameplay
         public bool nightsAreQuick = true;
         [Tooltip("After cleaning a room, the player puts the sheet on the bed.")]
         public bool bedsAreMadeByHand = true;
+        [Tooltip("Boxes wait at the gate this many game minutes. Then they come in by themselves. 0 means that orders go straight into the stock.")]
+        [Min(0)] public int minutesToFetchBoxes = 120;
 
         [Header("Time, in real seconds")]
         [Min(0)] public float buildSeconds = 4f;
@@ -269,6 +272,7 @@ namespace HotelJuragan.Gameplay
                 InviteChanceWhenTidy = inviteChanceWhenTidy,
                 NightsAreQuick = nightsAreQuick,
                 BedsAreMadeByHand = bedsAreMadeByHand,
+                MinutesToFetchBoxes = minutesToFetchBoxes,
                 MinutesBeforeGuestArrives = minutesBeforeGuestArrives,
                 FirstStayMinutes = firstStayMinutes,
                 TowelChance = towelChance,

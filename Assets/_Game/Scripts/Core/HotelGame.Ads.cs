@@ -31,7 +31,7 @@ namespace HotelJuragan.Core
         public int AdSpeedUpsLeft => !values.OffersAds ? 0 : adSpeedUpDay == Clock.Day ? Math.Max(0, values.AdSpeedUpsPerDay - adSpeedUps) : values.AdSpeedUpsPerDay;
 
         /// <summary>True while there is a delivery or a load of laundry to wait for.</summary>
-        public bool CanSpeedUp => AdSpeedUpsLeft > 0 && (Laundry.IsRunning || Stock.Orders.Any(order => !order.HasArrived));
+        public bool CanSpeedUp => AdSpeedUpsLeft > 0 && (Laundry.IsRunning || Stock.NextDueAt > 0);
 
         /// <summary>After watching the ad: every order arrives now, and the washing machine is done.</summary>
         public bool SpeedUp()

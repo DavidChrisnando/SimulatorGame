@@ -45,6 +45,9 @@ namespace HotelJuragan.Core
         /// <summary>After the owner cleaned a room, the player puts the sheet on the bed.</summary>
         public bool BedsAreMadeByHand;
 
+        /// <summary>Boxes wait at the gate this long for the owner. 0 means that orders go straight into the stock.</summary>
+        public int MinutesToFetchBoxes;
+
         // Times, in minutes of the game clock.
         public int MinutesBeforeGuestArrives;
         public int FirstStayMinutes;

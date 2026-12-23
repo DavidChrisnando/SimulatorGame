@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-23: David's feedback after playing: room prices, choosy guests, longer and shorter stays, reviews that open, livelier guests, sweeping and inviting, making the bed, and deliveries by vehicle. Not yet confirmed in Unity.
 - 2026-12-23: The owner can cook breakfast before 09.00, with the Memasak skill.
 - 2026-12-23: The first two parts of David's new brief: cleaning with one tap and skills, then a fan with guests who ask for it, a fault and a technician.
 - 2026-12-22: The first plot now costs Rp50.000.000, bought with a down payment and instalments. Kamar 2 is cheaper to keep the pace. Not built yet.

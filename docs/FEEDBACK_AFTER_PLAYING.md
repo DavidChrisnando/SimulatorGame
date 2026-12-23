@@ -12,7 +12,7 @@ This comes before the open points in BRIEF_AUDIT.md. The numbers live in ECONOMY
 | Less Lewati, more to do | From 22.00 to 06.00 the time runs fast by itself, unless there is work. **Ajak Mampir**: ask people in the street to stay while a room is free, up to 3 a day. **Sapu**: leaves fall in the yard every morning, and without them more people say yes. Lewati itself stays for anyone in a hurry | Written |
 | Livelier guests: in the room, to the toilet, a walk | Awake guests sit on the bed with a newspaper, exercise and look out of the door. They go to the toilet, get some air in the yard or street, have a coffee at Bu Sri's, and on longer stays go into town. **Ngobrol** with a guest outside tells what bothers them while there is still time, and makes a tip more likely. More ways to say goodbye | Written |
 | Making the bed as a small game after cleaning | When the owner has cleaned a room, the bed opens and two corners of the fresh sheet are pulled into place. Only then the room is ready, and the old sheet goes to the wash. **Nanti Saja** leaves the bed for later. Sari makes the beds herself, and the highest cleaning level can skip it | Written |
-| Simpler ordering, arrival time, a vehicle, delivery speeds | Next | |
+| Simpler ordering, arrival time, a vehicle, delivery speeds | **Belanja** shows one line for each item: what there is and when more comes. A tap opens three ways to order: **Kurir** by motorbike in an hour, **Ekspres** by car in three hours, **Standar** by truck the next morning, the cheapest. The phone's home screen shows the next arrival. The vehicle drives up, the boxes stand at the gate, and **Ambil Barang** brings them in. After 2 game hours they come in by themselves | Written |
 
 "Written" means it hasn't run in Unity yet.
 

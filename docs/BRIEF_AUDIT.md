@@ -13,7 +13,7 @@ Most of the brief fits on top of what works. Only one thing really changes: **wo
 | Any worker can finish the work | Sari, with her own fixed 30 minutes | Built: one table of times for her and the owner, and they can take over from each other |
 | Four skills, 5 levels | Nothing | Built: "Keahlian" on the phone. The owner uses Kebersihan, Perbaikan and Memasak. Penatu says "Belum dipakai" |
 | Stock that limits work | Sheets, soap, toilet paper, two suppliers | Reused. One job takes one set, at its start |
-| Simple optional mini-games | Seprai Rapi, breakfast orders | Both stay optional |
+| Simple optional mini-games | Seprai Rapi, breakfast orders | Making the bed is a step after cleaning since David's feedback after playing. The others stay optional |
 | Reviews, levels, reasons for missed guests | Yes | Reused |
 | Fans, AC, faults, guests who ask for them | Better mattress. A fan stood in every room as decoration | The fan is now something to buy, some guests ask for it, and it can break. The fault is on the fan, because there is no AC yet |
 | Cooking and laundry with a timer | Breakfast sells by itself, laundry doesn't exist | Cooking is built, as an optional job before 09.00. Laundry comes later |
@@ -25,7 +25,7 @@ Most of the brief fits on top of what works. Only one thing really changes: **wo
 3. **Without a sheet and soap** cleaning takes 1.5 times as long, and the next review still loses a star. Before, it was 6 seconds instead of 3.
 4. **Sari uses the same table,** so she starts at 16 game minutes for a room instead of 30, and she learns too. Her work starts at the door, after a walk of 5 to 16 game minutes. Her wage is unchanged.
 5. **Shared work shares the experience.** Points that can't be divided go to the one who finishes. A room that isn't finished gives nothing yet.
-6. **Seprai Rapi** finishes the room at once and teaches as much as normal cleaning. That is its benefit: a quick hand saves the waiting. "Selesai cepat" now needs Kebersihan level 5. Before, it came after three beds.
+6. **Seprai Rapi** is now the last step of cleaning a room (FEEDBACK_AFTER_PLAYING.md). "Selesai cepat" needs Kebersihan level 5.
 7. **8 seconds instead of 3** feels longer only next to the door. Simulated with one and two rooms, it costs no guest and no money. Over the first 17 rooms it adds about a minute, or 6% of the time to Kamar 2. That is a calculation, not a timed game.
 
 8. **Cooking is optional.** Bu Sri's food still sells by itself at 09.00, so nobody loses anything with Lewati. Cooking makes that morning's portions cheaper.
