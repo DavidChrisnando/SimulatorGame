@@ -2,12 +2,13 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 23 December 2026, 1:30 PM Melbourne, by Claude
+**Updated:** 23 December 2026, 3:55 PM Melbourne, by Claude
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
-- **25aad29 is the stable version to return to.** In Unity on David's Mac all 215 Edit Mode and 55 Play Mode tests pass, and so do the hand checks.
-- **David played and gave new feedback at 1:01 PM.** All of it is written: FEEDBACK_AFTER_PLAYING.md has the list, the choices and the state of each part. The Mac is checking it. It needs **Build Neighbourhood** once.
+- **d0d6780 is the stable version to return to.** In Unity on David's Mac all 241 Edit Mode and 61 Play Mode tests pass, and so do the hand checks.
+- **Newer and not checked in Unity yet:** the vehicles stop nearer to the gate, the camera glances at them from the yard, and the advert row stands at the bottom of Belanja. This needs **Build Neighbourhood** once.
+- **David played and gave new feedback at 1:01 PM.** All of it is built, with the two additions from 2:30 PM (sleeping guests, Pak RT). FEEDBACK_AFTER_PLAYING.md has the list, the choices and what wasn't seen by hand.
 - Ads are only simulated.
 - **Known and left alone:** a thin line between Kamar 3 and Kamar 1 while the walls are hidden, and the signs of Kamar 2 and 3 that each jump once near the gate.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
@@ -27,7 +28,7 @@ A real phone, an Android build, performance.
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. Finish the checks in Unity and correct what they find. Then record the new stable commit here and in PROGRESS.md.
+1. Check the newest commit in Unity and correct what that finds.
 2. David plays the new version (T-17). PLAYTEST.md has the route and the questions.
 3. The clearest gap: after Kamar 3 there is almost nothing to buy, and Rp2.400.000 to 2.900.000 lies unused.
 4. Small: a guest at the reception waits without limit.

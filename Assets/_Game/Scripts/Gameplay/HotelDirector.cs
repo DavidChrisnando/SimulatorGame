@@ -256,6 +256,17 @@ namespace HotelJuragan.Gameplay
         /// <summary>Picks one of the numbered lines in Texts.txt, however many there are.</summary>
         public string RandomLine(string id) => $"{id}.{UnityEngine.Random.Range(1, Texts.CountLines(id) + 1)}";
 
+        /// <summary>True if the owner or anyone walking around is this close to a point.</summary>
+        public bool IsSomeoneNear(Vector3 point, float metres)
+        {
+            if (Vector3.Distance(OwnerPosition, point) < metres) return true;
+            foreach (GuestActor actor in actors)
+            {
+                if (actor.IsVisible && Vector3.Distance(actor.transform.position, point) < metres) return true;
+            }
+            return false;
+        }
+
         /// <summary>This person from the street becomes the next guest, and walks to the table from where they are.</summary>
         public void Bring(GuestActor actor) => invited = actor;
 

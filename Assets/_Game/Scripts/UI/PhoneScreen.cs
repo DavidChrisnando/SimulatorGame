@@ -468,15 +468,15 @@ namespace HotelJuragan.UI
             }
             if (game.CanSpeedUp)
             {
-                offers.Insert(0, new Row
-                {
-                    Words = texts.Get("ad.speed_up", game.AdSpeedUpsLeft),
-                    Value = texts.Get("ad.watch"),
-                    Tapped = () => ads.Show(SpeedUp)
-                });
+                offers.Add(SpeedUpRow()); // At the end, so it never moves the other rows.
             }
             rowCount = offers.Count;
             rows.AddRange(offers.Skip(firstRow).Take(rowButtons.Length));
+        }
+
+        private Row SpeedUpRow()
+        {
+            return new Row { Words = texts.Get("ad.speed_up", game.AdSpeedUpsLeft), Value = texts.Get("ad.watch"), Tapped = () => ads.Show(SpeedUp) };
         }
 
         private void SpeedUp()
@@ -505,6 +505,7 @@ namespace HotelJuragan.UI
                 if (!game.HasSpaceFor(item, supplier)) row.Value = texts.Get("stock.full");
                 rows.Add(row);
             }
+            if (game.CanSpeedUp) rows.Add(SpeedUpRow());
         }
 
         private string AmountInWords(StockItem item) => texts.Get("stock.item." + ((int)item + 1)) + ": " + texts.Get("stock.have", game.Stock.AmountOf(item));

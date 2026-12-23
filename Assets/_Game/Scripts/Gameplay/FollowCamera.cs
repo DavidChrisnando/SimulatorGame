@@ -12,6 +12,14 @@ namespace HotelJuragan.Gameplay
         // A quarter of the screen's height, for each metre between the camera and the owner.
         private const float RoomForPanel = 0.18f;
 
+        // A short look at something else, only while the owner stands still.
+        private const float GlanceSeconds = 4f;
+        private const float GlanceSmoothing = 0.4f;
+        private const float StandsStillFor = 0.4f;
+        private const float SmallestStep = 0.001f;
+        private const float InView = 2.8f; // Metres from the middle of the picture, where something is clearly visible.
+        private const float LongestGlance = 6f; // Metres. More would lose the owner.
+
         [SerializeField] private WalkAndCameraConfig config;
         [SerializeField] private Transform target;
 
@@ -24,9 +32,52 @@ namespace HotelJuragan.Gameplay
         private float wantedDistance;
         private float distance;
         private float distanceSpeed;
+        private OwnerController owner;
+        private Vector3 lastPlace;
+        private float movedAt;
+        private Transform glanceAt;
+        private float glanceUntil;
+        private Vector3 glance;
+        private Vector3 glanceSpeed;
 
         /// <summary>True while a panel covers the bottom of the screen. The picture then moves up, so the people stay visible.</summary>
         public bool PanelIsOpen { get; set; }
+
+        /// <summary>
+        /// Looks towards something for a few seconds, without losing the owner. It stops as soon as the owner walks or a
+        /// screen opens. Returns false, and does nothing, if one of those is happening now.
+        /// </summary>
+        public bool Glance(Transform at)
+        {
+            if (!CanGlance) return false;
+            glanceAt = at;
+            glanceUntil = Time.time + GlanceSeconds;
+            return true;
+        }
+
+        public bool IsGlancing => glanceAt != null;
+
+        private bool CanGlance => owner.ControlsEnabled && !PanelIsOpen && Time.time - movedAt > StandsStillFor;
+
+        /// <summary>How far the picture moves away from the owner now.</summary>
+        private Vector3 GlanceOffset()
+        {
+            Vector3 step = target.position - lastPlace;
+            step.y = 0f; // Standing on the ground can shake a little.
+            if (step.magnitude > SmallestStep) movedAt = Time.time;
+            lastPlace = target.position;
+            if (glanceAt != null && (Time.time > glanceUntil || !CanGlance || !glanceAt.gameObject.activeInHierarchy)) glanceAt = null;
+
+            Vector3 wanted = Vector3.zero;
+            if (glanceAt != null)
+            {
+                Vector3 way = glanceAt.position - target.position;
+                way.y = 0f;
+                wanted = way.normalized * Mathf.Clamp(way.magnitude - InView, 0f, LongestGlance);
+            }
+            glance = Vector3.SmoothDamp(glance, wanted, ref glanceSpeed, GlanceSmoothing);
+            return glance;
+        }
 
         /// <summary>The camera's direction in degrees. 0 looks north and 90 looks east.</summary>
         public float Turn { get; private set; }
@@ -49,6 +100,8 @@ namespace HotelJuragan.Gameplay
         private void Awake()
         {
             view = GetComponent<Camera>();
+            owner = target.GetComponent<OwnerController>();
+            lastPlace = target.position;
             SetDistance(config.startDistance);
             distance = wantedDistance;
             focus = FocusPoint();
@@ -64,7 +117,7 @@ namespace HotelJuragan.Gameplay
             if (Time.deltaTime > 0f)
             {
                 ReadMouse();
-                Vector3 wantedFocus = FocusPoint();
+                Vector3 wantedFocus = FocusPoint() + GlanceOffset();
                 if (PanelIsOpen) wantedFocus -= angle * Vector3.up * (distance * RoomForPanel);
                 focus = Vector3.SmoothDamp(focus, wantedFocus, ref focusSpeed, config.smoothSeconds);
                 distance = Mathf.SmoothDamp(distance, wantedDistance, ref distanceSpeed, config.smoothSeconds);

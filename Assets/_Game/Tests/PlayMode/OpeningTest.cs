@@ -1147,13 +1147,14 @@ namespace HotelJuragan.Tests
             var ads = UnityEngine.Object.FindFirstObjectByType<AdScreen>();
             phone.Open();
             phone.OpenApp(PhonePage.Stock);
-            phone.Tap(0);
+            StringAssert.StartsWith("Sabun", WordsOf("Phone row 2 words").text, "The ad doesn't move the items.");
+            phone.Tap(4); // Below three items and the bigger storage.
             Assert.IsTrue(ads.IsOpen);
             yield return null;
             Assert.AreEqual("Ad screen", TopmostAt("Phone row 2"), "Nothing behind the ad can be tapped.");
             ads.Close();
             Assert.AreEqual(before, game.Stock.AmountOf(StockItem.Soap), "Closing early gives nothing.");
-            phone.Tap(0);
+            phone.Tap(4);
             yield return new WaitForSecondsRealtime(5.5f);
             Assert.AreEqual(before, game.Stock.AmountOf(StockItem.Soap));
             ads.Close();
@@ -1375,11 +1376,96 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Delivered box 1"));
             Assert.Less(Vector3.Distance(GameObject.Find("Delivery motorbike").transform.position, GameObject.Find("Point delivery gate").transform.position), 4f);
             Assert.AreEqual(before, game.Stock.AmountOf(StockItem.Soap));
+            if (game.CanGuestArrive) game.GuestReachesTable(game.GuestArrives());
+            yield return WaitFor(() => game.GuestAtTable != null, 25f, "a guest at the table");
             yield return WalkTo(new Vector3(-0.8f, 0f, 2.2f));
+            Assert.AreEqual("Ambil Barang", interactor.Current.ActionLabel, "Also while a guest waits.");
             yield return Press();
             Assert.AreEqual(before + 2, game.Stock.AmountOf(StockItem.Soap));
             Assert.IsNull(GameObject.Find("Delivered box 1"));
-            yield return WaitFor(() => GameObject.Find("Delivery motorbike") == null, 15f, "the courier to leave");
+            yield return WaitFor(() => GameObject.Find("Delivery motorbike") == null, 25f, "the courier to leave");
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator TheCameraShowsTheVehicleFromTheYard()
+        {
+            yield return Load();
+            game.AddTestMoney(1000000);
+            game.BuyPlot();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            game.AddTestStays(2);
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(0f, 0f, 6.5f));
+            var view = UnityEngine.Object.FindFirstObjectByType<FollowCamera>();
+            Assert.IsTrue(game.OrderSupplies(StockItem.Soap, 1)); // The truck is the largest.
+            game.PassTime(game.Stock.NextDueAt - game.Clock.Minute - 8);
+            CloseRecap();
+            yield return WaitFor(() => view.IsGlancing, 8f, "the camera to look at the truck");
+            yield return new WaitForSeconds(2f);
+            Vector3 truck = Camera.main.WorldToViewportPoint(GameObject.Find("Delivery truck").transform.position);
+            Vector3 person = Camera.main.WorldToViewportPoint(owner.transform.position + Vector3.up);
+            Assert.That(truck.y, Is.InRange(0f, 1f), "The truck is on the screen.");
+            Assert.That(person.y, Is.InRange(0f, 1f), "So is the owner.");
+
+            owner.TouchMove = Vector2.up;
+            yield return null;
+            yield return null;
+            yield return null;
+            Assert.IsFalse(view.IsGlancing, "Walking always ends it.");
+            owner.TouchMove = Vector2.zero;
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator ATiredGuestSleepsLongAndTheSignKnowsEveryPlace()
+        {
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestStays(1); // So this guest stays for a whole night.
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 60f, "a guest");
+            if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
+            else game.AnswerQuestion();
+            game.GuestAtTable.IsTired = true;
+            game.AssignRoom(game.Rooms[0]);
+            game.CollectPayment();
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
+            Time.timeScale = 1f;
+            long paidAt = game.GuestIn(game.Rooms[0]).Stay.paidAt;
+            Assert.Less(GameClock.MinuteOfDayOf(paidAt), 16 * 60, "The test needs the rest of the day.");
+            int stepsAwake = 0;
+            while (game.Clock.Minute < paidAt + 280)
+            {
+                game.PassTime(10);
+                game.BringTowel(game.Rooms[0]);
+                yield return null;
+                yield return null;
+                if (GameObject.Find("Kamar 1 sleeping guest") == null) stepsAwake++;
+            }
+            Assert.LessOrEqual(stepsAwake, 4, "Getting up for a towel takes at most half an hour, and doesn't end the sleep.");
+            Assert.IsNotNull(GameObject.Find("Kamar 1 sleeping guest"));
+
+            var inside = GameObject.Find("Kamar 1").GetComponent<RoomGuest>();
+            string[] signs = { "Toilet", "Di luar", "Warung", "Ke kota" };
+            for (int i = 0; i < signs.Length; i++)
+            {
+                inside.GoOut((Outing)(i + 1));
+                yield return null;
+                yield return null;
+                StringAssert.Contains(signs[i], SignOfRoom1());
+            }
+            inside.Sleep();
+
+            game.PassTime(paidAt + 301 - game.Clock.Minute);
+            yield return null;
+            yield return null;
+            Assert.IsNull(GameObject.Find("Kamar 1 sleeping guest"), "Five hours are enough.");
         }
 
         private static string ValueInRow(int row) => GameObject.Find($"Phone row {row} value").GetComponent<Text>().text;

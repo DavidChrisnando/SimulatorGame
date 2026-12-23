@@ -756,7 +756,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(SceneBuilder.Need<InviteSpot>(guest), "director", director);
             var street = SceneBuilder.Need<StreetLife>(director != null ? director.gameObject : null);
             b.Connect(street, "director", director);
-            b.Connect(street, "ends", b.Group("Point street west", points, new Vector3(-19f, 0f, 0.8f), 270f), b.Group("Point street east", points, new Vector3(19f, 0f, 0.8f), 90f));
+            b.Connect(street, "ends", b.Group("Point street west", points, new Vector3(-19f, 0f, -0.8f), 270f), b.Group("Point street east", points, new Vector3(19f, 0f, -0.8f), 90f));
             Transform toilet = b.Group("Point toilet", points, new Vector3(-6.1f, 0f, 7.1f));
             Transform yard1 = b.Group("Point yard 1", points, new Vector3(1.6f, 0f, 8.2f), 200f);
             Transform yard2 = b.Group("Point yard 2", points, new Vector3(-2.6f, 0f, 7f), 90f);
@@ -806,15 +806,15 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>
-        /// A motorbike, a truck and a small car, which drive west on the far side of the street, and the place at the gate
-        /// for the boxes. Nothing here is solid, so a vehicle can't push or block anyone.
+        /// A motorbike, a truck and a small car, which drive east on the near side of the street and stop just before the gate,
+        /// and the place at the gate for the boxes. Nothing here is solid, so a vehicle can't push or block anyone.
         /// </summary>
         private static void BuildDeliveries(SceneBuilder b, HotelDirector director)
         {
             Transform place = b.Group("Deliveries");
-            Transform start = b.Group("Point delivery start", place, new Vector3(28f, 0f, -1.35f));
-            Transform gate = b.Group("Point delivery gate", place, new Vector3(-0.5f, 0f, -1.35f));
-            Transform end = b.Group("Point delivery end", place, new Vector3(-28f, 0f, -1.35f));
+            Transform start = b.Group("Point delivery start", place, new Vector3(-28f, 0f, 1.6f));
+            Transform gate = b.Group("Point delivery gate", place, new Vector3(-3.4f, 0f, 1.6f));
+            Transform end = b.Group("Point delivery end", place, new Vector3(28f, 0f, 1.6f));
 
             Transform motorbike = Motorbike(b, place, start.localPosition);
             Transform truck = b.Group("Delivery truck", place, start.localPosition);
