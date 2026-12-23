@@ -618,6 +618,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "newMattress", newMattress);
             b.Connect(view, "fan", fan);
             b.Connect(view, "ac", new Object[] { acInside, acOutside });
+            b.Connect(view, "bathroom", Bathroom(b, finished, name), WaterTank(b, front, name));
             b.Connect(view, "mess", ObjectOf(mess));
             BuildRoomGuest(b, name, room, sleeper);
             var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f), width: 1.7f);
@@ -688,6 +689,41 @@ namespace HotelJuragan.EditorTools
             b.Box(id + " body", ac, Vector3.zero, new Vector3(0.75f, 0.55f, 0.3f), Colour("AC white", 0.94f, 0.95f, 0.96f), false);
             b.Shape(id + " grille", ac, PrimitiveType.Cylinder, new Vector3(0f, 0.28f, -0.15f), new Vector3(0.44f, 0.015f, 0.44f), Colour("Metal", 0.55f, 0.57f, 0.6f), false, new Vector3(90f, 0f, 0f));
             return ObjectOf(ac);
+        }
+
+        /// <summary>
+        /// A bathroom in the corner beside the door, 1.3 by 1.4 metres. Its walls are low, so the shower and the toilet can be seen
+        /// from above while the front of the room is hidden.
+        /// </summary>
+        private static GameObject Bathroom(SceneBuilder b, Transform finished, string room)
+        {
+            string id = room + " bathroom";
+            Material wall = Colour("Wall", 0.72f, 0.82f, 0.76f);
+            Material white = Colour("Sheet", 0.93f, 0.92f, 0.88f);
+            Material metal = Colour("Metal", 0.55f, 0.57f, 0.6f);
+            Transform bathroom = b.Group(id, finished, new Vector3(-1.2f, 0.05f, -1.15f));
+            b.Box(id + " tiles", bathroom, Vector3.zero, new Vector3(1.3f, 0.03f, 1.4f), Colour("Tiles", 0.55f, 0.78f, 0.85f), false);
+            b.Box(id + " wall back", bathroom, new Vector3(0f, 0f, 0.7f), new Vector3(1.36f, 1.3f, 0.06f), wall, false);
+            b.Box(id + " wall side 1", bathroom, new Vector3(0.65f, 0f, 0.5f), new Vector3(0.06f, 1.3f, 0.35f), wall, false);
+            b.Box(id + " wall side 2", bathroom, new Vector3(0.65f, 0f, -0.52f), new Vector3(0.06f, 1.3f, 0.36f), wall, false);
+            b.Box(id + " door", bathroom, new Vector3(0.65f, 0f, -0.01f), new Vector3(0.04f, 1.2f, 0.66f), Colour("Accent", 0.15f, 0.55f, 0.65f), false);
+            b.Box(id + " toilet tank", bathroom, new Vector3(-0.3f, 0f, 0.56f), new Vector3(0.42f, 0.75f, 0.18f), white, false);
+            b.Shape(id + " toilet bowl", bathroom, PrimitiveType.Cylinder, new Vector3(-0.3f, 0.2f, 0.26f), new Vector3(0.4f, 0.2f, 0.46f), white, false);
+            b.Box(id + " shower pipe", bathroom, new Vector3(-0.58f, 0f, -0.35f), new Vector3(0.05f, 1.9f, 0.05f), metal, false);
+            b.Box(id + " shower arm", bathroom, new Vector3(-0.42f, 1.86f, -0.35f), new Vector3(0.36f, 0.05f, 0.05f), metal, false);
+            b.Shape(id + " shower head", bathroom, PrimitiveType.Cylinder, new Vector3(-0.25f, 1.82f, -0.35f), new Vector3(0.24f, 0.03f, 0.24f), metal, false);
+            return ObjectOf(bathroom);
+        }
+
+        /// <summary>An orange water tank on the roof, so the street can see that this room has a bathroom. It hides together with the roof.</summary>
+        private static GameObject WaterTank(SceneBuilder b, Transform roof, string room)
+        {
+            string id = room + " water tank";
+            Transform tank = b.Group(id, roof, new Vector3(-1.1f, 2.65f, 0.9f));
+            b.Box(id + " stand", tank, Vector3.zero, new Vector3(0.9f, 0.12f, 0.9f), Colour("Metal", 0.55f, 0.57f, 0.6f), false);
+            b.Shape(id + " body", tank, PrimitiveType.Cylinder, new Vector3(0f, 0.5f, 0f), new Vector3(0.8f, 0.38f, 0.8f), Colour("Water tank", 0.95f, 0.5f, 0.15f), false);
+            b.Shape(id + " lid", tank, PrimitiveType.Cylinder, new Vector3(0f, 0.92f, 0f), new Vector3(0.4f, 0.05f, 0.4f), Colour("Water tank", 0.95f, 0.5f, 0.15f), false);
+            return ObjectOf(tank);
         }
 
         private static void BuildNeighbours(SceneBuilder b, HotelDirector director)

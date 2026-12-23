@@ -86,18 +86,26 @@ namespace HotelJuragan.UI
         private string Memory(Guest guest)
         {
             Stay last = guest.LastStay;
-            string id = guest.BringsMother ? game.Rooms[2].IsBuilt ? "return.mother_two" : "return.mother"
+            string id = guest.BringsMother ? "return.mother"
                 : last.withMother ? "return.after_mother"
                 : last.Towel == TowelState.OnTime ? "return.towel"
                 : last.servedBreakfast ? "return.breakfast" : "return.mattress";
-            return Words(id, last.roomNumber);
+            return guest.BringsMother ? Words(id, RoomsNearToilet()) : Words(id, last.roomNumber);
+        }
+
+        /// <summary>The numbers of the rooms that suit the mother, such as "1, 3 atau 4".</summary>
+        private string RoomsNearToilet()
+        {
+            List<string> numbers = game.Rooms.Where(room => room.IsBuilt && HotelGame.HasToiletNear(room)).Select(room => room.Number.ToString()).ToList();
+            if (numbers.Count == 1) return numbers[0];
+            return Words("list.or", string.Join(", ", numbers.Take(numbers.Count - 1)), numbers[numbers.Count - 1]);
         }
 
         /// <summary>The mother needs a room near the toilet, and none is free. Each answer costs something else: time, money or a star.</summary>
         private void ChooseWithoutMothersRoom()
         {
             var choices = new List<Choice>();
-            Room near = game.Rooms.FirstOrDefault(room => Room.IsNearToilet(room.Number) && room.State == RoomState.Dirty);
+            Room near = game.Rooms.FirstOrDefault(room => HotelGame.HasToiletNear(room) && room.State == RoomState.Dirty);
             Room other = game.GuestAtTable.Room ?? game.Rooms.FirstOrDefault(room => game.IsFreeFor(game.GuestAtTable, room));
             if (near != null) choices.Add(new Choice(Words("return.clean_first", near.Number), null));
             if (other != null)
@@ -146,7 +154,8 @@ namespace HotelJuragan.UI
                 // The room already given to this guest stays in the list, so the player can keep it.
                 bool free = game.IsFreeFor(guest, room) || room == guest.Room;
                 if (!free) continue;
-                string id = !guest.WantsFan || !game.HasWorkingFan(room) ? "assign.room" : room.HasAc ? "assign.room_ac" : "assign.room_fan";
+                bool hasWishes = guest.Wishes != Facilities.None && !guest.WantsFan && game.MissingFor(guest, room) == Facilities.None;
+                string id = hasWishes ? "assign.room_fits" : !guest.WantsFan || !game.HasWorkingFan(room) ? "assign.room" : room.HasAc ? "assign.room_ac" : "assign.room_fan";
                 string label = Words(id, room.Number, Rupiah.Format(game.PriceFor(game.GuestAtTable, room)));
                 choices.Add(new Choice(label, () => TakePayment(room)));
             }

@@ -81,6 +81,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Sari's walk | `WalkMinutes` in `Core/Cleaner.cs`. The rules count it on the game clock, and her body only follows |
 | Cooking breakfast | "Breakfast" in `HotelGame`, and `Gameplay/BreakfastSpot.cs`. Its job has room number 0 |
 | Fans, ACs, guests who ask for a fan, and the technician | `Core/Fans.cs` and "Fans" in `HotelGame`; the choice at the door is `UI/FanConversation.cs`. An AC takes the place of the fan (`Room.HasAc`) and uses the same fault with a longer repair |
+| Improving a room | `Core/HotelGame.Upgrades.cs`. Something new, such as a TV, needs a value in `RoomExtras`, a line under `roomExtras` in `Data/EconomyConfig`, a look in `RoomView` and its words. The choice at the door is `UI/UpgradeConversation.cs` |
 | Prices, length of stay, wishes, saying no | `Core/HotelGame.Prices.cs`; the talk at the table is `UI/GuestConversation.cs`, the page is `AddPrices` in `UI/PhoneScreen.cs` |
 | What a guest liked and minded | `Core/GuestOpinion.cs`. Stars, review and advice all come from `PointsOf` |
 | What guests do during a stay | `Gameplay/GuestLife.cs` for going out, `Gameplay/RoomGuest.cs` for the guest inside, `Gameplay/ChatSpot.cs` for a chat. Only the chat is in the rules |

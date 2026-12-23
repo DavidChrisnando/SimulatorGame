@@ -5,9 +5,9 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 **Still needs David's yes:** merging into `main`, publishing, buying anything, paid usage, deleting work, overwriting the partner's work, real money features.
 
 ## Now
-- **Phase:** 2, land and Kamar 4.
-- **Current task:** Unity check of phases 0 to 2, with Build Neighbourhood.
-- **Next task:** Phase 3, kamar mandi dalam.
+- **Phase:** 3, kamar mandi dalam, written. Phases 0 to 3 wait for their Unity check, with Build Neighbourhood.
+- **Current task:** Phase 4, the design of the second floor.
+- **Next task:** Reinforcement and stairs, then Kamar 5.
 - **Latest stable commit:** 64cded7 (Unity on David's Mac: 259 Edit Mode and 64 Play Mode tests, and checks by hand).
 
 ## The phases
@@ -16,7 +16,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 0 | Hajatan fixes: vehicles stay 3 seconds, the waiting guest at the gate, larger Dipesan (f921366) | Written, not checked in Unity |
 | 1 | Booking pays 20% more and always shows its risk. The goal line puts the most urgent task first, with its time and how many more wait. Quick beds from cleaning level 4 | Written, rule tests pass, not checked in Unity |
 | 2 | Land west of Kamar 3 (Rp1.200.000) and Kamar 4 (Rp1.800.000 in three steps), and screens that work with more rooms | Written, rule tests pass, not checked in Unity. Needs Build Neighbourhood |
-| 3 | Kamar mandi dalam (Rp900.000, Rp25.000 more a night), and a base for more room upgrades | |
+| 3 | Kamar mandi dalam (Rp900.000, Rp25.000 more a night), and a base for more room upgrades. Other upgrades from the list wait until they have a use, such as soundproofing once guests are noisy | Written, rule tests pass, not checked in Unity |
 | 4 | Second floor: reinforcement 1.500.000, stairs 2.500.000, Kamar 5 and 6 for 2.000.000 each | |
 | 5 | Second star: 4 rooms, a fan or AC in each, 2 private bathrooms, 4.3 from the latest 10 reviews | |
 | 6 | Staff, maintenance and guest management | |
@@ -29,7 +29,8 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 64cded7 | all pass | Edit 259/259, Play 64/64, by hand |
 | f921366 | Edit 259/259 | waiting |
 | d08c82b (phase 1) | Edit 269/269 | waiting |
-| phase 2 | Edit 277/277 | waiting |
+| ca2464e (phase 2) | Edit 277/277 | waiting |
+| phase 3 | Edit 287/287 | waiting |
 
 ## Outstanding
 - Not tested: a real phone, an Android build, performance.

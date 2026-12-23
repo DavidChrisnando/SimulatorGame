@@ -43,9 +43,11 @@ namespace HotelJuragan.Gameplay
                 if (IsOwnerWorkingHere || Room.State == RoomState.Dirty) return WorkLabel();
                 if (NeedsTowel) return director.Texts.Get("action.towel");
                 if (NeedsRepair) return director.Texts.Get("action.fan_check", director.Texts.Cooling(Room));
+                if (Game.HasChoiceOfUpgrades(Room)) return director.Texts.Get("action.upgrade");
                 if (Game.IsMattressForSale(Room)) return director.Texts.Get("action.mattress");
                 if (Game.IsFanForSale(Room)) return director.Texts.Get("action.fan");
-                return Game.IsAcForSale(Room) ? director.Texts.Get("action.ac") : "";
+                if (Game.IsAcForSale(Room)) return director.Texts.Get("action.ac");
+                return Game.IsBathroomForSale(Room) ? director.Texts.Get("action.bathroom") : "";
             }
         }
 
@@ -55,13 +57,15 @@ namespace HotelJuragan.Gameplay
             {
                 if (Game.IsForSale(Room)) return Game.CanBuild(Room);
                 if (IsOwnerWorkingHere) return false; // It goes on by itself, so there is nothing to press.
-                return Room.State == RoomState.Dirty || NeedsTowel || NeedsRepair || Game.CanBuyMattress(Room) || Game.CanBuyFan(Room) || Game.CanBuyAc(Room);
+                return Room.State == RoomState.Dirty || NeedsTowel || NeedsRepair || Game.CanBuyMattress(Room) || Game.CanBuyFan(Room)
+                    || Game.CanBuyAc(Room) || Game.CanBuyBathroom(Room) || Game.HasChoiceOfUpgrades(Room);
             }
         }
 
-        // A dirty room can also get a new mattress, a fan or an AC, but its button cleans, and cleaning never asks twice.
+        // A dirty room can also be improved, but its button cleans, and cleaning never asks twice. A choice opens a panel first.
         public override bool IsPurchase => Game.IsForSale(Room)
-            || (Room.State != RoomState.Dirty && !NeedsTowel && !NeedsRepair && (Game.IsMattressForSale(Room) || Game.IsFanForSale(Room) || Game.IsAcForSale(Room)));
+            || (Room.State != RoomState.Dirty && !NeedsTowel && !NeedsRepair && !Game.HasChoiceOfUpgrades(Room)
+                && (Game.IsMattressForSale(Room) || Game.IsFanForSale(Room) || Game.IsAcForSale(Room) || Game.IsBathroomForSale(Room)));
 
         public override bool IsOwnerWorkingHere => Game.OwnerRoom == Room;
         public override float WorkProgress => IsOwnerWorkingHere ? (float)Game.OwnerProgress : 0f;
@@ -74,9 +78,11 @@ namespace HotelJuragan.Gameplay
             else if (Room.State == RoomState.Dirty) Game.StartCleaning(Room);
             else if (NeedsTowel) Game.BringTowel(Room);
             else if (NeedsRepair) director.CheckFan(Room);
+            else if (Game.HasChoiceOfUpgrades(Room)) director.ChooseUpgrade(Room);
             else if (Game.IsMattressForSale(Room)) Game.BuyMattress(Room);
             else if (Game.IsFanForSale(Room)) Game.BuyFan(Room);
-            else Game.BuyAc(Room);
+            else if (Game.IsAcForSale(Room)) Game.BuyAc(Room);
+            else Game.Buy(Room, UpgradeKind.Bathroom);
         }
 
         public override string InfoTitle
@@ -109,6 +115,9 @@ namespace HotelJuragan.Gameplay
                         return director.Texts.Get("booking.room", GameClock.FormatTime(Game.BookedArrival));
                     case RoomState.Ready:
                         string price = Rupiah.Format(Game.RoomPrice(Room));
+                        if (Game.HasChoiceOfUpgrades(Room)) return director.Texts.Get("room.upgrades", price);
+                        if (Room.HasFan && Game.IsBathroomForSale(Room)) return Offer("room.bathroom_offer", "room.bathroom_offer_short", Game.BathroomCost, price);
+                        if (Room.Has(RoomExtras.Bathroom) && !Game.IsAcForSale(Room)) return director.Texts.Get("room.has_bathroom", price, director.Texts.Cooling(Room));
                         if (Room.HasAc) return director.Texts.Get("room.has_ac", price);
                         if (Game.IsAcForSale(Room)) return Offer("room.ac_offer", "room.ac_offer_short", Game.AcCost, price);
                         if (Room.HasFan) return director.Texts.Get("room.has_fan", price);

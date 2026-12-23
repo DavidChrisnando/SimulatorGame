@@ -200,6 +200,9 @@ namespace HotelJuragan.EditorTools
             var fans = SceneBuilder.Need<FanConversation>(canvas);
             b.Connect(fans, "director", director);
             b.Connect(fans, "panel", choicePanel);
+            var upgrades = SceneBuilder.Need<UpgradeConversation>(canvas);
+            b.Connect(upgrades, "director", director);
+            b.Connect(upgrades, "panel", choicePanel);
 
             var gameScreen = SceneBuilder.Need<GameScreen>(canvas);
             b.Connect(gameScreen, "director", director);

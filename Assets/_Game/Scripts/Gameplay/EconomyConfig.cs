@@ -197,6 +197,8 @@ namespace HotelJuragan.Gameplay
         [Min(1)] public int technicianMinutes = 60;
 
         [Header("AC, in the place of the fan")]
+        [Tooltip("What can be added to a room that has a fan or an AC.")]
+        public RoomExtraValues[] roomExtras = { new RoomExtraValues { kind = RoomExtras.Bathroom, cost = 900000, priceExtra = 25000, starsNeeded = 1 } };
         [Min(0)] public long acCost = 600000;
         [Tooltip("What every guest pays more for a room with an AC that works, instead of the extra for the fan.")]
         [Min(0)] public long acPriceExtra = 30000;
@@ -370,6 +372,7 @@ namespace HotelJuragan.Gameplay
                 MinutesToRepairFan = minutesToRepairFan,
                 TechnicianCost = technicianCost,
                 TechnicianMinutes = technicianMinutes,
+                RoomExtras = roomExtras,
                 AcCost = acCost,
                 AcPriceExtra = acPriceExtra,
                 AcTechnicianCost = acTechnicianCost,

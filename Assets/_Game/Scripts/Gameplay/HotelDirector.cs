@@ -62,6 +62,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>The player looks at the broken fan of this room. The screen shows the choices.</summary>
         public event Action<Room> CheckFanRequested;
 
+        /// <summary>The player wants to improve a room that can get more than one thing.</summary>
+        public event Action<Room> ChooseUpgradeRequested;
+
         /// <summary>A clean room needs its sheet. The screen shows the bed, if the owner is there.</summary>
         public event Action MakeBedRequested;
 
@@ -161,6 +164,8 @@ namespace HotelJuragan.Gameplay
         public void TalkToCleaner() => TalkToCleanerRequested?.Invoke();
 
         public void CheckFan(Room room) => CheckFanRequested?.Invoke(room);
+
+        public void ChooseUpgrade(Room room) => ChooseUpgradeRequested?.Invoke(room);
 
         public void MakeBed() => MakeBedRequested?.Invoke();
 

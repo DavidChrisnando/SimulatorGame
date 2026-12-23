@@ -231,7 +231,15 @@ namespace HotelJuragan.UI
                     : texts.Get("goal.save_room", Rupiah.Format(game.BuildCost(next)), stage, next.Number);
             }
             if (game.IsWestLandForSale) return game.CanBuyWestLand ? texts.Get("goal.buy_land") : texts.Get("goal.save_land", Rupiah.Format(game.WestLandCost));
-            if (!game.IsStarAvailable) return texts.Get("goal.keep_going");
+            if (!game.IsStarAvailable)
+            {
+                Upgrade? upgrade = game.NextUpgrade(out Room room);
+                if (!upgrade.HasValue) return texts.Get("goal.keep_going");
+                string name = texts.Get("goal.upgrade." + ((int)upgrade.Value.Kind + 1));
+                return game.Wallet.Balance >= upgrade.Value.Cost
+                    ? texts.Get("goal.upgrade", name, room.Number)
+                    : texts.Get("goal.save_room", Rupiah.Format(upgrade.Value.Cost), name, room.Number);
+            }
             StarGoal missing = game.StarGoals().Find(goal => !goal.IsReached);
             return texts.Get("goal.star." + (missing == null ? "ready" : ((int)missing.Need + 1).ToString()));
         }

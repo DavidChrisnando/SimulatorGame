@@ -411,6 +411,18 @@ Claude's proposal. The AC takes the place of the fan and uses the same fault, ne
 
 In the same simulation, one room keeps Rp96.500 a day (fan: 80.400) and two keep Rp194.300 (161.800), with own repairs. So an AC pays for itself in about 37 days.
 
+## Kamar mandi dalam
+Approved by David on 23 December 2026.
+
+| | |
+|---|---|
+| Price | Rp900.000 for each room that has a mattress and a fan or AC, from the first star (`roomExtras`) |
+| Effect | Rp25.000 more for every night, one more star, and the room suits a guest with their mother |
+| Shared toilet | A guest with their own bathroom never uses it, so its problems don't touch them |
+| Wishes | From the first star, some guests ask for it like they ask for an AC. Without it: a discount, or a complaint |
+
+It pays for itself in about 36 nights. A room that can get an AC or a bathroom opens a choice at its door, with the price and what each brings.
+
 ## Cooking breakfast
 Claude's proposal. The food in the display comes from Bu Sri at Rp9.000 a portion. Once a day, from midnight until the sale at 09.00, the owner can cook instead: one tap, 8 seconds at level 1, with ingredients from the storage. So a portion earns Rp9.500 instead of Rp6.000. With 3 to 4 buyers that is about Rp12.000 a day. Not cooking, or not being ready at 09.00, costs nothing. Lewati doesn't stop for it.
 

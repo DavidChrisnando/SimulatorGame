@@ -118,7 +118,7 @@ namespace HotelJuragan.Gameplay
             bool canTravel = HotelGame.NightsOf(guest.Stay.length) > 1 && guest.Stay.towelAskedAt < Game.Clock.Minute
                 && Game.Clock.MinuteOfDay < LastTrip && Game.Clock.Minute + LongestTrip * 2 < guest.Stay.checkOutAt;
             if (canTravel && Random.value < TripChance) yield return GoIntoTown(guest, actor, inside);
-            else if (Random.value < ToiletChance && !isToiletTaken && Game.Toilet.Problem == ToiletProblem.None) yield return UseToilet(guest, actor, inside);
+            else if (!guest.Stay.hadBathroom && Random.value < ToiletChance && !isToiletTaken && Game.Toilet.Problem == ToiletProblem.None) yield return UseToilet(guest, actor, inside);
             else yield return TakeABreak(guest, actor, inside);
             if (StaysOut(guest)) yield return actor.WalkTo(door, () => StaysOut(guest));
         }

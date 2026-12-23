@@ -30,6 +30,8 @@ namespace HotelJuragan.Core
         public long priceChange;
         public bool hadBetterMattress;
         public bool hadOldSheets;
+        /// <summary>The room had its own bathroom, so this guest never needed the shared toilet.</summary>
+        public bool hadBathroom;
         /// <summary>The toilet problem this guest had to live with for too long.</summary>
         public ToiletProblem toiletProblem;
 
@@ -48,7 +50,7 @@ namespace HotelJuragan.Core
         public bool withMother;
 
         /// <summary>The mother slept far from the toilet, and the player gave no discount for it.</summary>
-        public bool IgnoredMother => withMother && !Room.IsNearToilet(roomNumber) && priceChange >= 0;
+        public bool IgnoredMother => withMother && !Room.IsNearToilet(roomNumber) && !hadBathroom && priceChange >= 0;
 
         /// <summary>How much more than usual the player asked for each night. Below 0 it was cheap.</summary>
         public long aboveUsual;

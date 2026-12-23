@@ -9,7 +9,7 @@ namespace HotelJuragan.Core
 
     /// <summary>What a guest can ask for. One guest can ask for two things.</summary>
     [Flags]
-    public enum Facilities { None = 0, Fan = 1, SoftMattress = 2, Ac = 4, Breakfast = 8 }
+    public enum Facilities { None = 0, Fan = 1, SoftMattress = 2, Ac = 4, Breakfast = 8, Bathroom = 16 }
 
     public enum BargainAnswer { GiveDiscount, KeepPrice }
 

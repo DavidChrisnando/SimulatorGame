@@ -64,7 +64,7 @@ namespace HotelJuragan.Core
             Guest inside = guests.Find(guest => guest.Room == room && guest.HasPaid);
             if (inside != null) return inside.Stay.checkOutAt + MinutesToPrepare <= BookedArrival;
             Guest next = guests.Find(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable);
-            bool needsThisRoom = next != null && !rooms.Any(other => other != room && other.State == RoomState.Ready);
+            bool needsThisRoom = next != null && (next.Room == room || !rooms.Any(other => other != room && other.State == RoomState.Ready));
             return !needsThisRoom || LeavesInTime(next.Length);
         }
 

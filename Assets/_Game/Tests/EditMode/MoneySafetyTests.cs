@@ -61,6 +61,7 @@ namespace HotelJuragan.Tests
             values.BedsAreMadeByHand = true;
             values.MinutesToFetchBoxes = 120;
             values.AcCost = 600000;
+            values.RoomExtras = new[] { new RoomExtraValues { kind = RoomExtras.Bathroom, cost = 900000, priceExtra = 25000, starsNeeded = 1 } };
             values.AcPriceExtra = 30000;
             values.AcTechnicianCost = 50000;
             values.AcTechnicianMinutes = 90;
@@ -191,6 +192,7 @@ namespace HotelJuragan.Tests
                     break;
                 case 23:
                     game.BuyAc(game.Rooms[luck.Next(game.Rooms.Count)]);
+                    game.Buy(game.Rooms[luck.Next(game.Rooms.Count)], UpgradeKind.Bathroom);
                     break;
                 case 22:
                     game.PutRoomFirst(luck.Next(6));
@@ -237,7 +239,11 @@ namespace HotelJuragan.Tests
                 CheckWork();
                 CheckBooking();
             }
-            if (seed == 6 || seed == 7) Assert.IsTrue(game.Stays.Any(stay => stay.roomNumber == game.Rooms.Count));
+            if (seed == 6 || seed == 7)
+            {
+                Assert.IsTrue(game.Stays.Any(stay => stay.roomNumber == game.Rooms.Count));
+                Assert.IsTrue(game.Stays.Any(stay => stay.hadBathroom));
+            }
             Assert.Greater(kept.Count, 0, "Some booked guests came.");
             if (isRich) Assert.Greater(faults, 0);
             if (isRich) Assert.IsTrue(game.Rooms.Any(room => room.HasAc));
@@ -321,6 +327,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(30 * acRepairs + 20 * fanRepairs, game.XpOf(Worker.Owner, Skill.Repair));
             Assert.AreEqual(0, game.XpOf(Worker.Sari, Skill.Repair));
             Assert.AreEqual(-game.Rooms.Count(room => room.HasAc) * values.AcCost, Total(TransactionKind.Ac));
+            Assert.AreEqual(-game.Rooms.Count(room => room.Has(RoomExtras.Bathroom)) * 900000, Total(TransactionKind.Bathroom));
             Assert.AreEqual(-game.Rooms.Count(room => room.HasFan) * values.FanCost, Total(TransactionKind.Fan));
 
             if (game.IsBreakfastCooked) cookedMornings.Add(game.Clock.Day);

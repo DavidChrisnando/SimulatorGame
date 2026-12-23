@@ -5,8 +5,8 @@ using System.Linq;
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new ones only at the end.
-    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom, GoodPrice, Friendly }
-    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan, BrokenAc, Expensive, NoAc, NoBreakfast }
+    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom, GoodPrice, Friendly, Bathroom }
+    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan, BrokenAc, Expensive, NoAc, NoBreakfast, NoBathroom }
 
     /// <summary>One thing a guest liked or minded. Only one of the two is set.</summary>
     public readonly struct OpinionPoint
@@ -57,8 +57,9 @@ namespace HotelJuragan.Core
                 if (happened) points.Add(new OpinionPoint(Praise.None, what, stars));
             }
 
-            Good(stay.withMother && Room.IsNearToilet(stay.roomNumber), Praise.NearToilet, 1);
+            Good(stay.withMother && !stay.hadBathroom && Room.IsNearToilet(stay.roomNumber), Praise.NearToilet, 1);
             Good(stay.wantedFan && stay.hadFan && !stay.fanFailed, Praise.CoolRoom, 1);
+            Good(stay.hadBathroom, Praise.Bathroom, 1);
             Good(stay.Towel == TowelState.OnTime, Praise.FastTowel, 1);
             Good(stay.aboveUsual <= -NoticedPrice, Praise.GoodPrice, 1);
             Good(stay.hadBetterMattress, Praise.SoftMattress, 1);
@@ -89,6 +90,7 @@ namespace HotelJuragan.Core
         private static Complaint ComplaintAbout(Facilities missing)
         {
             if ((missing & Facilities.Ac) != 0) return Complaint.NoAc;
+            if ((missing & Facilities.Bathroom) != 0) return Complaint.NoBathroom;
             return (missing & Facilities.Breakfast) != 0 ? Complaint.NoBreakfast : Complaint.ThinMattress;
         }
 

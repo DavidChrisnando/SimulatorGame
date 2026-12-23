@@ -109,6 +109,7 @@ namespace HotelJuragan.Core
             var possible = new List<Facilities> { Facilities.SoftMattress, Facilities.Breakfast };
             // An AC takes the place of a fan, so nobody expects one before the hotel has a fan.
             if (values.AcCost > 0 && rooms.Any(room => room.HasFan)) possible.Add(Facilities.Ac);
+            if (IsExtraKnown(RoomExtras.Bathroom)) possible.Add(Facilities.Bathroom);
             Facilities wishes = possible[(int)(random() * possible.Count)];
             if (random() < SecondWishChance) wishes |= possible[(int)(random() * possible.Count)];
             return wishes;
@@ -125,6 +126,7 @@ namespace HotelJuragan.Core
                 case Facilities.Ac: return room.HasAc && HasWorkingFan(room);
                 case Facilities.SoftMattress: return room.HasBetterMattress;
                 case Facilities.Breakfast: return HasBreakfastDisplay;
+                case Facilities.Bathroom: return room.Has(RoomExtras.Bathroom);
                 default: return true;
             }
         }

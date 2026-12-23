@@ -150,6 +150,7 @@ namespace HotelJuragan.Core
         public long priceChange; // 0 in older saves: the usual price.
         public bool hasFan;
         public bool hasAc; // Instead of the fan, so only with hasFan.
+        public RoomExtras extras; // None in older saves.
         public bool hasOldSheets;
         public int stagesPaid; // Only matters until the room is built.
     }

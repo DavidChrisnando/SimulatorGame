@@ -711,6 +711,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.AdBonus: return "history.ad_bonus";
                 case TransactionKind.BankInterest: return "history.bank_interest";
                 case TransactionKind.Fan: return "history.fan";
+                case TransactionKind.Bathroom: return "history.bathroom";
                 case TransactionKind.Ac: return "history.ac";
                 case TransactionKind.Technician: return "history.technician";
                 case TransactionKind.Wage: return "history.wage";

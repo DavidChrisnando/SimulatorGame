@@ -195,7 +195,7 @@ namespace HotelJuragan.Core
             };
             foreach (Room room in rooms)
             {
-                save.rooms.Add(new RoomSave { state = StateToSave(room), priceChange = room.PriceChange, hasBetterMattress = room.HasBetterMattress, hasFan = room.HasFan, hasAc = room.HasAc, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid });
+                save.rooms.Add(new RoomSave { state = StateToSave(room), priceChange = room.PriceChange, hasBetterMattress = room.HasBetterMattress, hasFan = room.HasFan, hasAc = room.HasAc, extras = room.Extras, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid });
             }
             Stock.Save(save);
             Laundry.Save(save);
@@ -278,6 +278,7 @@ namespace HotelJuragan.Core
                 rooms[i].PriceChange = Math.Max(values.LowestPriceChange, Math.Min(values.HighestPriceChange, save.rooms[i].priceChange));
                 rooms[i].HasFan = save.rooms[i].hasFan;
                 rooms[i].HasAc = save.rooms[i].hasAc;
+                rooms[i].Extras = save.rooms[i].extras;
                 rooms[i].HasOldSheets = save.rooms[i].hasOldSheets;
                 // At least one step is left while a room isn't built.
                 if (!rooms[i].IsBuilt) rooms[i].StagesPaid = Math.Max(0, Math.Min(save.rooms[i].stagesPaid, StageCount(rooms[i]) - 1));
@@ -801,7 +802,8 @@ namespace HotelJuragan.Core
 
         private void CheckToilet()
         {
-            var staying = guests.Where(guest => guest.State == GuestState.Staying).ToList();
+            // Guests with a bathroom of their own never notice.
+            var staying = guests.Where(guest => guest.State == GuestState.Staying && !guest.Stay.hadBathroom).ToList();
             if (Toilet.Check(Clock.Minute, stays.Count, staying.Count > 0))
             {
                 IsSkipping = false;
@@ -999,6 +1001,7 @@ namespace HotelJuragan.Core
         {
             return (room.HasBetterMattress ? values.RoomPriceWithMattress : values.RoomPrice)
                 + (!HasWorkingFan(room) ? 0 : room.HasAc ? values.AcPriceExtra : values.FanPriceExtra)
+                + PriceOfExtras(room)
                 + Stars * values.StarPriceExtra;
         }
 
@@ -1484,7 +1487,7 @@ namespace HotelJuragan.Core
         /// <summary>True if the guest at the table brings their mother while no room near the toilet is free.</summary>
         public bool IsMothersRoomMissing =>
             GuestAtTable != null && GuestAtTable.BringsMother
-            && !RoomsFor(GuestAtTable).Any(room => Room.IsNearToilet(room.Number));
+            && !RoomsFor(GuestAtTable).Any(HasToiletNear);
 
         /// <summary>A discount because something is missing. Then the guest doesn't complain about it.</summary>
         public bool SetWishDiscount(bool given)
@@ -1559,7 +1562,7 @@ namespace HotelJuragan.Core
         private long PriceChangeFor(Guest guest, Room room)
         {
             if (guest.IsBooked) return PriceChangeForBooking(room);
-            bool nothingMissing = (guest.BringsMother && Room.IsNearToilet(room.Number)) || (guest.Wishes != Facilities.None && MissingFor(guest, room) == Facilities.None);
+            bool nothingMissing = (guest.BringsMother && HasToiletNear(room)) || (guest.Wishes != Facilities.None && MissingFor(guest, room) == Facilities.None);
             long change = nothingMissing ? 0 : guest.PriceChange;
             if (guest.PaysUsualPrice && room.PriceChange > 0) change += PriceForStay(UsualPrice(room), guest.Length) - PriceForStay(RoomPrice(room), guest.Length);
             return change;
@@ -1569,6 +1572,14 @@ namespace HotelJuragan.Core
         {
             Guest guest = GuestAtTable;
             if (guest == null || guest.Room == null) return false;
+            if (!guest.IsBooked && IsHeld(guest.Room) && !LeavesInTime(guest.Length))
+            {
+                // The night went by at the table, so this guest would now still be there when the booked one comes.
+                guest.Room.State = RoomState.Ready;
+                guest.Room = null;
+                Done();
+                return false;
+            }
 
             long amount = AmountDue(guest);
             int number = NextStayNumber;
@@ -1591,7 +1602,8 @@ namespace HotelJuragan.Core
                 hadFan = HasWorkingFan(guest.Room),
                 hadAc = guest.Room.HasAc,
                 hadBetterMattress = guest.Room.HasBetterMattress,
-                hadOldSheets = guest.Room.HasOldSheets
+                hadOldSheets = guest.Room.HasOldSheets,
+                hadBathroom = guest.Room.Has(RoomExtras.Bathroom)
             };
             if (HadPayingGuest) PlanTowelRequest(guest.Stay);
             stays.Add(guest.Stay);

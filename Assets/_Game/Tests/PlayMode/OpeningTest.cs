@@ -581,6 +581,35 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(120000)]
+        public IEnumerator AtTheDoorThePlayerChoosesBetweenAnAcAndABathroom()
+        {
+            yield return Load();
+            PrepareForStar();
+            game.AskForStar();
+            yield return null;
+            Assert.IsNull(GameObject.Find("Kamar 1 bathroom"));
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
+            yield return Press();
+            Assert.IsTrue(panel.IsOpen);
+            StringAssert.StartsWith("AC", WordsOnChoice(1));
+            StringAssert.Contains("Rp900.000", WordsOnChoice(2));
+            StringAssert.Contains("+Rp25.000", WordsOnChoice(2));
+            panel.Choose(1);
+            Assert.IsTrue(game.Rooms[0].Has(RoomExtras.Bathroom));
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Kamar 1 bathroom"));
+            Assert.IsNotNull(GameObject.Find("Kamar 1 water tank"));
+            Assert.IsNull(GameObject.Find("Kamar 2 bathroom"));
+
+            // Only the AC is left, so the button buys it without a panel.
+            yield return Buy();
+            Assert.IsTrue(game.Rooms[0].HasAc);
+            Assert.IsFalse(panel.IsOpen);
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
         public IEnumerator WithFourRoomsEveryAnswerStillHasAPlace()
         {
             TestScene.TakesBookings = true;
