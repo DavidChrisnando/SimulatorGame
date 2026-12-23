@@ -733,6 +733,12 @@ namespace HotelJuragan.Tests
             var floor = UnityEngine.Object.FindFirstObjectByType<FloorView>();
             Assert.IsFalse(floor.IsHidden);
 
+            // Straight to the left from the top of the stairs, close to the edge.
+            yield return WalkTo(new Vector3(2.3f, 2.85f, 10.3f));
+            yield return WalkTo(new Vector3(2.3f, 2.85f, 9.85f));
+            yield return WalkTo(new Vector3(0.6f, 2.85f, 9.85f));
+            Assert.AreEqual(2.85f, owner.transform.position.y, 0.15f);
+
             // Down again by joystick. On the terrace the floor above is out of sight.
             yield return WalkTo(new Vector3(2.3f, 2.85f, 10.3f));
             yield return WalkTo(new Vector3(2.3f, 0f, 5.5f));

@@ -639,7 +639,8 @@ namespace HotelJuragan.EditorTools
             b.Box("Upper floor landing", floor, new Vector3(2.525f, under - top, 10.375f), new Vector3(1.05f, top - under, 1.35f), tiles);
             Rail(b, floor, "Rail front", new Vector3(-6f, 0f, 9.24f), new Vector3(1.6f, 0f, 9.24f), wood);
             Rail(b, floor, "Rail west", new Vector3(-5.96f, 0f, 9.24f), new Vector3(-5.96f, 0f, 11.05f), wood);
-            Rail(b, floor, "Rail stairs", new Vector3(1.6f, 0f, 9.24f), new Vector3(1.6f, 0f, 9.7f), wood);
+            // A short rail stood between the stairs and the gallery, just where people turn left.
+            foreach (string part in new[] { "bar", "low bar", "post 1", "post 2", "wall" }) b.Retire("Rail stairs " + part);
             Rail(b, floor, "Rail east", new Vector3(3f, 0f, 9.7f), new Vector3(3f, 0f, 11f), wood);
             Rail(b, floor, "Rail back", new Vector3(2f, 0f, 11f), new Vector3(3f, 0f, 11f), wood);
 
@@ -679,6 +680,7 @@ namespace HotelJuragan.EditorTools
             Vector3 up = Quaternion.Euler(turn) * Vector3.up;
             Vector3 along = Quaternion.Euler(turn) * Vector3.forward;
             const float wallHeight = 0.9f;
+            const float openEnd = 0.46f; // The gallery begins at z 9.24.
             float lean = wallHeight * rise / length;
             var middle = new Vector3(x, rise * 0.5f, start + length * 0.5f);
             Solid(b, "Stairs slope", stairs, middle - up * 0.1f, new Vector3(width, 0.2f, way), turn);
@@ -687,9 +689,11 @@ namespace HotelJuragan.EditorTools
                 string id = side < 0 ? "Stairs west" : "Stairs east";
                 Vector3 edge = middle + Vector3.right * (side * (width * 0.5f - 0.03f));
                 // The wall leans forward with the slope. It starts higher up, so it never stands in front of the first step, where it would stop someone who walks past.
-                Solid(b, id + " wall", stairs, edge + up * wallHeight * 0.5f + along * lean * 0.5f, new Vector3(0.06f, wallHeight, way - lean), turn);
+                // In the west both the wall and the handrail end where the gallery begins, so people can turn left there.
+                float cut = side < 0 ? openEnd * way / length : 0f;
+                Solid(b, id + " wall", stairs, edge + up * wallHeight * 0.5f + along * (lean - cut) * 0.5f, new Vector3(0.06f, wallHeight, way - lean - cut), turn);
                 b.Shape(id + " beam", stairs, PrimitiveType.Cube, edge - up * 0.12f, new Vector3(0.08f, 0.24f, way), wood, false, turn);
-                b.Shape(id + " handrail", stairs, PrimitiveType.Cube, edge + Vector3.up * 0.9f, new Vector3(0.07f, 0.07f, way), wood, false, turn);
+                b.Shape(id + " handrail", stairs, PrimitiveType.Cube, edge + Vector3.up * 0.9f - along * cut * 0.5f, new Vector3(0.07f, 0.07f, way - cut), wood, false, turn);
                 for (int i = 0; i < 4; i++)
                 {
                     float part = (i + 0.4f) / 4f;
