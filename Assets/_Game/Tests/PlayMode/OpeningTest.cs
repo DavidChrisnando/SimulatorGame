@@ -1169,6 +1169,7 @@ namespace HotelJuragan.Tests
         {
             TestScene.EverybodyRests = true;
             yield return Load();
+            Text speech = WordsOf("Guest speech"); // Without words it is switched off and can't be found.
             game.AddTestMoney(5000000);
             game.BuyPlot();
             foreach (Room room in game.Rooms.Take(2))
@@ -1212,7 +1213,7 @@ namespace HotelJuragan.Tests
             panel.Choose(2); // Sorry, no.
             Assert.AreEqual(MissedReason.Declined, game.Missed.Last().reason);
             Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
-            yield return WaitFor(() => WordsOf("Guest speech").text.Contains("ya sudah"), 1f, "the guest's answer");
+            yield return WaitFor(() => speech.text.Contains("ya sudah"), 1f, "the guest's answer");
 
             panel.Show("Empat", "", new Choice("1", null), new Choice("2", null), new Choice("3", null), new Choice("4", null));
             Assert.IsNotNull(GameObject.Find("Choice 4"), "Three rooms and a no need four buttons.");
