@@ -783,7 +783,7 @@ namespace HotelJuragan.UI
 
         private string ReviewWords(Stay stay)
         {
-            string praise = texts.Get("review.praise." + (int)stay.praise);
+            string praise = texts.Get("review.praise." + (int)GuestOpinion.MainPraise(stay));
             return stay.complaint == Complaint.None
                 ? texts.Get("review.good", praise)
                 : texts.Get("review.mixed", praise, texts.Get("review.complaint." + (int)stay.complaint));

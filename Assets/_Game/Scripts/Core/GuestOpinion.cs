@@ -80,6 +80,12 @@ namespace HotelJuragan.Core
             return points;
         }
 
+        /// <summary>What the guest liked most. Stays added by the test menu have stars but no saved praise, so it is worked out again.</summary>
+        public static Praise MainPraise(Stay stay)
+        {
+            return stay.praise != Praise.None ? stay.praise : PointsOf(stay).First(point => point.IsPraise).Praise;
+        }
+
         private static Complaint ComplaintAbout(Facilities missing)
         {
             if ((missing & Facilities.Ac) != 0) return Complaint.NoAc;

@@ -239,6 +239,18 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void EveryReviewHasSomethingTheGuestLiked()
+        {
+            game.AddTestStays(2);
+            var loaded = new HotelGame(values, () => 0.5, game.ToSave());
+            Stay[] reviews = loaded.Stays.Where(stay => stay.stars > 0).ToArray();
+            Assert.GreaterOrEqual(reviews.Length, 2);
+            foreach (Stay stay in reviews) Assert.AreNotEqual(Praise.None, GuestOpinion.MainPraise(stay));
+            Assert.AreEqual(Praise.Clean, GuestOpinion.MainPraise(new Stay { roomNumber = 1, stars = 1, hadOldSheets = true }));
+            Assert.AreEqual(Praise.CoolRoom, GuestOpinion.MainPraise(new Stay { roomNumber = 1, praise = Praise.CoolRoom }), "What was saved stays.");
+        }
+
+        [Test]
         public void TheReviewShowsEverythingThatChangedTheStars()
         {
             var stay = new Stay
