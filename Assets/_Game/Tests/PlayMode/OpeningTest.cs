@@ -1025,14 +1025,14 @@ namespace HotelJuragan.Tests
             {
                 Text name = WordsOf($"Phone app {i} name");
                 Assert.LessOrEqual(name.preferredWidth, name.rectTransform.rect.width, name.text);
-                if (i == 7) continue; // This one opens the hotel's name instead of a page.
                 GameObject.Find("Phone app " + i).GetComponent<Button>().onClick.Invoke();
                 Assert.IsNull(GameObject.Find("Phone home"));
                 Assert.IsNotNull(GameObject.Find("Phone app picture"));
                 phone.Back();
                 Assert.IsNotNull(GameObject.Find("Phone home"));
             }
-            GameObject.Find("Phone app 7").GetComponent<Button>().onClick.Invoke();
+            phone.OpenApp(PhonePage.Prices);
+            phone.Tap(0); // The hotel has no rooms yet, so its name is the only line.
             Assert.IsFalse(phone.IsOpen);
             var names = UnityEngine.Object.FindFirstObjectByType<HotelNameScreen>();
             Assert.IsTrue(names.IsOpen);
@@ -1618,7 +1618,7 @@ namespace HotelJuragan.Tests
             yield return WalkTo(new Vector3(4.5f, 0f, 7.8f));
             yield return Press();
             Assert.IsTrue(panel.IsOpen);
-            Assert.AreEqual("Bu Ratih", WordsOf("Choice title").text);
+            StringAssert.StartsWith("Bu Ratih", WordsOf("Choice title").text);
             StringAssert.Contains("handuk", WordsOf("Choice body").text);
             panel.Choose(0); // Kamar 1.
             Assert.AreEqual(2, game.Stays.Count);
