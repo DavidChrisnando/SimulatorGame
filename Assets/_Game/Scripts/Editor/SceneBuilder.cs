@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HotelJuragan.Gameplay;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -125,7 +126,9 @@ namespace HotelJuragan.EditorTools
                     item.transform.localPosition = position;
                     item.transform.localRotation = Quaternion.Euler(rotation);
                     item.transform.localScale = size;
-                    item.GetComponent<Renderer>().sharedMaterial = material;
+                    var renderer = item.GetComponent<Renderer>();
+                    renderer.sharedMaterial = material;
+                    renderer.shadowCastingMode = HasVisibleShadow(size) ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 });
         }
 
@@ -133,6 +136,20 @@ namespace HotelJuragan.EditorTools
         public GameObject Box(string id, Transform parent, Vector3 bottomCentre, Vector3 size, Material material, bool solid = true)
         {
             return Shape(id, parent, PrimitiveType.Cube, bottomCentre + Vector3.up * (size.y * 0.5f), size, material, solid);
+        }
+
+        /// <summary>
+        /// A phone draws everything that casts a shadow twice. Nobody misses the shadow of a tile on the ground, a thin bar or a flower.
+        /// </summary>
+        private static bool HasVisibleShadow(Vector3 size)
+        {
+            const float flat = 0.04f;
+            const float thin = 0.09f;
+            const float small = 0.25f;
+            float longest = Mathf.Max(size.x, size.y, size.z);
+            float shortest = Mathf.Min(size.x, size.y, size.z);
+            float middle = size.x + size.y + size.z - longest - shortest;
+            return size.y > flat && middle >= thin && longest >= small;
         }
 
         public static void Place(GameObject item, Vector3 position, float turn = 0f)
@@ -237,7 +254,12 @@ namespace HotelJuragan.EditorTools
             }
 
             var renderer = item.GetComponent<Renderer>();
-            if (renderer != null) text += AssetDatabase.GetAssetPath(renderer.sharedMaterial);
+            if (renderer != null)
+            {
+                text += AssetDatabase.GetAssetPath(renderer.sharedMaterial);
+                // Only this case is written down, so objects from before keep their fingerprint.
+                if (renderer.shadowCastingMode == ShadowCastingMode.Off) text += "|no shadow";
+            }
             var words = item.GetComponent<Text>();
             if (words != null) text += $"{words.text}|{words.fontSize}|{ColorUtility.ToHtmlStringRGBA(words.color)}";
             return text;

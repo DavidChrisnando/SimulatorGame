@@ -10,6 +10,7 @@ namespace HotelJuragan.Gameplay
     public sealed class HideWhenBlocking : MonoBehaviour
     {
         private Renderer[] renderers;
+        private bool[] castShadows;
         private Canvas[] signs;
         private bool blocksCamera;
         private bool openedUp;
@@ -34,13 +35,16 @@ namespace HotelJuragan.Gameplay
             if (renderers == null)
             {
                 renderers = GetComponentsInChildren<Renderer>(true);
+                castShadows = System.Array.ConvertAll(renderers, item => item.shadowCastingMode != ShadowCastingMode.Off);
                 signs = GetComponentsInChildren<Canvas>(true);
             }
 
             bool hidden = blocksCamera || openedUp;
-            foreach (Renderer item in renderers)
+            for (int i = 0; i < renderers.Length; i++)
             {
-                item.shadowCastingMode = hidden ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+                // Small parts have no shadow that could stay, so they are simply switched off.
+                if (castShadows[i]) renderers[i].shadowCastingMode = hidden ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+                else renderers[i].enabled = !hidden;
             }
             foreach (Canvas sign in signs) sign.enabled = !hidden;
         }

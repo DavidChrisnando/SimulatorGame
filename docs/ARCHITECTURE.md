@@ -145,6 +145,27 @@ It is written about 24 times per game day. If a phone stutters when saving, add 
 - Whether words and buttons feel large enough in the hand, drag feeling and the safe area
 - Whether the game is saved when Android closes it in the background
 
+**The scene with eight rooms, reviewed on 23 December 2026.** Counted in the scene file, not measured on a phone:
+
+| | Drawn objects | Triangles |
+|---|---|---|
+| Everything in the file | 1,320 | 310,000 |
+| New game, estimate | about 70 | 15,000 |
+| Complete hotel, estimate, one style in each place | about 750 | 160,000 |
+
+- **Not bought or not chosen costs almost nothing.** Scaffolding, building steps, sale signs, other styles and empty rooms are switched off when the game starts, with their scripts and colliders. In the file they look active. They do make loading a little longer and take some memory.
+- **Hidden isn't switched off.** Walls that open for the player still cast their shadow, and a floor out of sight keeps its colliders. Both are on purpose.
+- **Lights:** only the sun, with hard shadows. All lamps are bright materials without a light.
+- **Shadows: changed.** Everything used to cast one, so the phone drew it twice. The generator now leaves out things up to 4 cm high, bars thinner than 9 cm and things under 25 cm, about a quarter of the objects in a complete hotel. A shadow setting changed by hand is kept.
+- **Materials: left alone.** There are 54, almost all with the same simple shader and no pictures. Unity's SRP Batcher joins those by shader, so sharing them would gain little, and separate names let the partner change one colour at a time.
+- **Round shapes are the most triangles.** A placeholder ball has 768 whatever its size, and balls are most of the triangles of a complete hotel. Real models solve this: a flower or a lamp needs fewer than 100.
+
+If a phone is too slow, try these in this order, and measure after each one:
+1. Shadow distance from 50 to 30 metres, and HDR off, in `Mobile_RPAsset`.
+2. One combined model for each finished room, stairs and garden. That fits the real models anyway: a room of 47 objects can be 5 to 8.
+3. Static batching for what never moves. It costs memory.
+4. The phone and the main screen on separate canvases, because one changed word rebuilds the whole canvas.
+
 Use few real-time shadows, baked lighting where it helps, shared materials, reused objects for repeated spawns, and little physics. ART_STYLE.md has the budgets for models and textures.
 
 ## Sizes on a phone
