@@ -17,22 +17,23 @@ namespace HotelJuragan.Gameplay
     public sealed class EconomyConfig : ScriptableObject
     {
         [Header("Money, in whole rupiah")]
-        public long startingCash = 1150000;
-        public long firstRoomCost = 850000;
+        public long startingCash = 5000000;
+        [Tooltip("With the toilet, the reception table and the sign.")]
+        public long firstRoomCost = 4000000;
         [Tooltip("Foundation, walls, then roof and furniture. Each step needs a name in Texts.txt and a look in the scene.")]
-        public long[] secondRoomStages = { 300000, 350000, 350000 };
+        public long[] secondRoomStages = { 600000, 600000, 600000 };
         [Tooltip("The steps of Kamar 3, which is offered after the first star.")]
-        public long[] thirdRoomStages = { 500000, 600000, 700000 };
+        public long[] thirdRoomStages = { 700000, 700000, 700000 };
         [Tooltip("The land beyond Kamar 3, for sale once three rooms are open.")]
         public long westLandCost = 1200000;
         [Tooltip("Kamar 4 and every room after it. Each one also needs a line in RoomPlan and a place in the scene.")]
         public RoomSteps[] moreRooms =
         {
-            new RoomSteps { costs = new long[] { 500000, 600000, 700000 } },
-            new RoomSteps { costs = new long[] { 900000, 1100000 } },
-            new RoomSteps { costs = new long[] { 900000, 1100000 } },
-            new RoomSteps { costs = new long[] { 1100000, 1400000 } },
-            new RoomSteps { costs = new long[] { 1100000, 1400000 } }
+            new RoomSteps { costs = new long[] { 800000, 800000, 800000 } },
+            new RoomSteps { costs = new long[] { 1200000, 1400000 } },
+            new RoomSteps { costs = new long[] { 1200000, 1400000 } },
+            new RoomSteps { costs = new long[] { 1400000, 1600000 } },
+            new RoomSteps { costs = new long[] { 1400000, 1600000 } }
         };
         [Tooltip("The second floor: first a stronger building, then the stairs and the floor. The third step makes the floor longer, for Kamar 7 and 8.")]
         public long[] upstairsStages = { 1500000, 2500000, 3000000 };
@@ -215,7 +216,7 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Real seconds at normal speed, for level 1 up to 5. Minor Repair isn't used yet.")]
         public JobTime[] jobs =
         {
-            new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 8, 7, 6, 4, 3 }, xp = 10 },
+            new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 6, 5, 4, 3, 2 }, xp = 10 },
             new JobTime { kind = JobKind.MinorRepair, skill = Skill.Repair, seconds = new[] { 10, 9, 7, 6, 4 }, xp = 10 },
             new JobTime { kind = JobKind.StandardRepair, skill = Skill.Repair, seconds = new[] { 20, 17, 14, 11, 8 }, xp = 20 },
             new JobTime { kind = JobKind.MajorRepair, skill = Skill.Repair, seconds = new[] { 30, 26, 21, 17, 12 }, xp = 30 },

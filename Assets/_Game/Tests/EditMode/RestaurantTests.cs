@@ -102,6 +102,24 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void TheSecondChoiceStartsWithTheStarsAndIsTheStallBeforeDecoration()
+        {
+            Assert.IsNull(game.SidePlanBeside(5000000), "Before the first star the rooms need every rupiah.");
+            Reload(save => save.stars = 1);
+            Assert.IsNull(game.SidePlanBeside(5000000), "Nothing here is for sale with one star.");
+            Reload(save => save.stars = 2);
+            SidePlan stall = game.SidePlanBeside(500000).Value;
+            Assert.IsNull(stall.Decor);
+            Assert.AreEqual(1500000, stall.Cost, "The stall counts even when the main goal is cheaper.");
+            game.BuyRestaurant();
+            game.BuyRestaurant();
+            Assert.IsNull(game.SidePlanBeside(1199999), "Decoration isn't a choice when it is dearer.");
+            Assert.AreEqual(DecorSlot.Parking, game.SidePlanBeside(1200000).Value.Decor);
+            game.Decorate(DecorSlot.Parking, 1);
+            Assert.IsNull(game.SidePlanBeside(5000000));
+        }
+
+        [Test]
         public void PeopleEatOnceEachEveningAndTheFoodIsPaid()
         {
             ContinueAt(16, 19, 50);

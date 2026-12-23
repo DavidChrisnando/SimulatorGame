@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using HotelJuragan.Core;
 
 namespace HotelJuragan.Tests
@@ -9,7 +10,7 @@ namespace HotelJuragan.Tests
         public static readonly int[] SkillLevels = { 0, 30, 100, 250, 500 };
         public static readonly JobTime[] Jobs =
         {
-            new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 8, 7, 6, 4, 3 }, xp = 10 },
+            new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 6, 5, 4, 3, 2 }, xp = 10 },
             new JobTime { kind = JobKind.MinorRepair, skill = Skill.Repair, seconds = new[] { 10, 9, 7, 6, 4 }, xp = 10 },
             new JobTime { kind = JobKind.StandardRepair, skill = Skill.Repair, seconds = new[] { 20, 17, 14, 11, 8 }, xp = 20 },
             new JobTime { kind = JobKind.MajorRepair, skill = Skill.Repair, seconds = new[] { 30, 26, 21, 17, 12 }, xp = 30 },
@@ -17,16 +18,20 @@ namespace HotelJuragan.Tests
             new JobTime { kind = JobKind.Laundry, skill = Skill.Laundry, seconds = new[] { 6, 5, 4, 3, 2 }, xp = 10 }
         };
 
+        /// <summary>Cleaning in 8 seconds, which is 16 minutes in the game. For tests that follow the clock, so their times stay easy to read.</summary>
+        public static JobTime[] JobsWithSlowCleaning => Jobs.Select(job => job.kind != JobKind.CleanRoom ? job
+            : new JobTime { kind = job.kind, skill = job.skill, seconds = new[] { 8, 7, 6, 4, 3 }, xp = job.xp }).ToArray();
+
         /// <summary>The same numbers as Data/EconomyConfig, but nobody bargains, asks for a towel or tips, nobody comes back, nothing goes wrong with the toilet, and the first four stays need no stock instead of two.</summary>
         public static EconomyValues LikeTheGame()
         {
             return new EconomyValues
             {
-                StartingCash = 1150000,
-                FirstRoomCost = 850000,
-                SecondRoomStages = new long[] { 300000, 350000, 350000 },
-                ThirdRoomStages = new long[] { 500000, 600000, 700000 },
-                MoreRoomStages = new List<long[]> { new long[] { 500000, 600000, 700000 }, new long[] { 900000, 1100000 }, new long[] { 900000, 1100000 }, new long[] { 1100000, 1400000 }, new long[] { 1100000, 1400000 } },
+                StartingCash = 5000000,
+                FirstRoomCost = 4000000,
+                SecondRoomStages = new long[] { 600000, 600000, 600000 },
+                ThirdRoomStages = new long[] { 700000, 700000, 700000 },
+                MoreRoomStages = new List<long[]> { new long[] { 800000, 800000, 800000 }, new long[] { 1200000, 1400000 }, new long[] { 1200000, 1400000 }, new long[] { 1400000, 1600000 }, new long[] { 1400000, 1600000 } },
                 UpstairsStages = new long[] { 1500000, 2500000, 3000000 },
                 WestLandCost = 1200000,
                 MattressCost = 350000,

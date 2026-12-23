@@ -70,7 +70,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(before - 1200000, game.Wallet.Balance);
             Assert.AreEqual(TransactionKind.WestLand, game.Wallet.Transactions.Last().kind);
             Build(4);
-            Assert.AreEqual(before - 1200000 - 1800000, game.Wallet.Balance);
+            Assert.AreEqual(before - 1200000 - 2400000, game.Wallet.Balance);
             Assert.AreEqual(4, game.BuiltRooms);
         }
 
@@ -95,7 +95,7 @@ namespace HotelJuragan.Tests
             Reload();
             Assert.IsTrue(game.HasWestLand);
             Assert.AreEqual(1, game.Rooms[3].StagesPaid);
-            Assert.AreEqual(1300000, game.BuildCostLeft(game.Rooms[3]));
+            Assert.AreEqual(1600000, game.BuildCostLeft(game.Rooms[3]));
             Build(4);
             Reload();
             Assert.IsTrue(game.Rooms[3].IsBuilt);
@@ -135,9 +135,9 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(3, Room().RoomNumber);
             Build(3);
             Assert.AreEqual(4, Room().RoomNumber);
-            Assert.AreEqual(3000000, Room().Cost);
+            Assert.AreEqual(3600000, Room().Cost);
             game.BuyWestLand();
-            Assert.AreEqual(1800000, Room().Cost);
+            Assert.AreEqual(2400000, Room().Cost);
             Build(4);
             Assert.AreEqual(5, Room().RoomNumber, "The next one is upstairs.");
             Assert.IsFalse(Room().IsOwned);

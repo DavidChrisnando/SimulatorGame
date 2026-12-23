@@ -33,6 +33,8 @@ pakrt.close = Siap, Pak!
 
 # Rooms
 room.name = Kamar {0}
+# Kamar 1 is built in one step, together with these.
+room.first = Termasuk toilet dan meja resepsionis
 room.empty = Biaya bangun: {0}
 room.empty_short = Biaya bangun: {0} (kurang {1})
 room.stage = Tahap {0} dari {1}: {2}
@@ -164,6 +166,10 @@ goal.star.buy = Syarat Bintang {0}: {1} Kamar {2}, {3}
 goal.star.rating = Bintang {0} butuh ulasan {1}. Keluhan: {2}
 goal.star.ready = Syarat Bintang {0} lengkap! Buka Usaha di HP
 goal.decorate = Percantik hotelmu: {0}. Buka Hias di HP
+# The second choice behind the main goal. {0} is a name such as Gerobak Makan and {1} its price.
+goal.or = Atau {0}, {1}
+goal.or_restaurant = Atau beli {0} di belakang teras
+goal.or_decor = Atau pasang {0} lewat Hias
 goal.keep_going = Layani tamu dan jaga kamar tetap bersih
 
 action.serve = Layani

@@ -20,6 +20,7 @@ namespace HotelJuragan.Tests
         public void SetUp()
         {
             values = TestValues.LikeTheGame();
+            values.Jobs = TestValues.JobsWithSlowCleaning;
             values.VisitorsOnWeekday = values.VisitorsAtWeekend = 0;
             values.ExtraVisitorChance = 0;
             values.DaysBetweenEvents = 0;
@@ -84,6 +85,15 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(1, game.SkillLevel(Worker.Owner, Skill.Repair));
             Assert.AreEqual(20, game.SecondsAtLevel(JobKind.StandardRepair, game.SkillLevel(Worker.Owner, Skill.Repair)), "Repairs stay as slow as before.");
             Assert.AreEqual(0, CleaningXp(Worker.Sari));
+        }
+
+        [Test]
+        public void CleaningGetsFasterFromSixSecondsToTwo()
+        {
+            values.Jobs = TestValues.Jobs;
+            Reload();
+            Assert.AreEqual(6, game.CleaningSecondsLeft(Room1), 0.001);
+            CollectionAssert.AreEqual(new[] { 6, 5, 4, 3, 2 }, Enumerable.Range(1, 5).Select(level => game.SecondsAtLevel(JobKind.CleanRoom, level)));
         }
 
         [Test]

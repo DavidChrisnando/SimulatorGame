@@ -92,7 +92,7 @@ namespace HotelJuragan.Tests
 
             Build(5);
             Build(6);
-            Assert.AreEqual(before - 8000000, game.Wallet.Balance);
+            Assert.AreEqual(before - 9200000, game.Wallet.Balance);
             Assert.AreEqual(6, game.BuiltRooms);
         }
 
@@ -177,12 +177,12 @@ namespace HotelJuragan.Tests
             InvestmentAdvice Room() => game.CompareInvestments().Single(advice => advice.Investment == Investment.NextRoom);
             Build(4);
             Assert.AreEqual(5, Room().RoomNumber);
-            Assert.AreEqual(6000000, Room().Cost);
+            Assert.AreEqual(6600000, Room().Cost);
             game.StartUpstairs();
             game.FinishUpstairs();
-            Assert.AreEqual(4500000, Room().Cost);
+            Assert.AreEqual(5100000, Room().Cost);
             BuildFloor();
-            Assert.AreEqual(2000000, Room().Cost);
+            Assert.AreEqual(2600000, Room().Cost);
         }
 
         [Test]
@@ -263,9 +263,9 @@ namespace HotelJuragan.Tests
             InvestmentAdvice Room() => game.CompareInvestments().Single(advice => advice.Investment == Investment.NextRoom);
             ContinueWithSixRooms(2);
             Assert.AreEqual(7, Room().RoomNumber);
-            Assert.AreEqual(5500000, Room().Cost);
+            Assert.AreEqual(6000000, Room().Cost);
             BuildLongFloor();
-            Assert.AreEqual(2500000, Room().Cost);
+            Assert.AreEqual(3000000, Room().Cost);
         }
 
         private void BuildLongFloor()

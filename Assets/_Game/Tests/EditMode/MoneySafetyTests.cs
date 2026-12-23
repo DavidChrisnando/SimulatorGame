@@ -297,7 +297,7 @@ namespace HotelJuragan.Tests
 
         private void OpenAllRooms()
         {
-            game.AddTestMoney(30000000);
+            game.AddTestMoney(34000000);
             SaveData save = game.ToSave();
             save.stars = 2;
             save.upstairsStages = 1; // Then nobody asks how much the guests like the hotel.
@@ -466,7 +466,7 @@ namespace HotelJuragan.Tests
             game.PassTime(100 * GameClock.MinutesPerDay);
             Assert.AreEqual(101, game.Clock.Day);
             CollectionAssert.AreEqual(Enumerable.Range(1, 100), endedDays);
-            Assert.AreEqual(300000, game.Wallet.Balance, "Nobody was served, so nothing was paid.");
+            Assert.AreEqual(1000000, game.Wallet.Balance, "Nobody was served, so nothing was paid.");
         }
 
         [Test]

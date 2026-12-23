@@ -235,40 +235,79 @@ namespace HotelJuragan.UI
                     ? texts.Get("goal.save_mattress", price)
                     : texts.Get("goal.first_choice", price, Rupiah.Format(game.BreakfastDisplayCost));
             }
+            if (game.CanAskForStar && !game.Rooms.Any(game.IsForSale) && !game.IsWestLandForSale) return texts.Get("goal.star.ready", game.Stars + 1);
+            string main = MainPlan(out long cost);
+            return main + WordsForSidePlan(cost);
+        }
+
+        /// <summary>The next step of the hotel. Gives its price, or 0 if there is nothing else to choose beside it.</summary>
+        private string MainPlan(out long cost)
+        {
+            GameTexts texts = director.Texts;
             Room next = game.Rooms.FirstOrDefault(game.IsForSale);
             if (next != null)
             {
+                cost = game.BuildCost(next);
                 string stage = texts.StageName(next);
                 return game.CanBuild(next)
                     ? texts.Get("goal.build_room", stage, next.Number)
-                    : texts.Get("goal.save_room", Rupiah.Format(game.BuildCost(next)), stage, next.Number);
+                    : texts.Get("goal.save_room", Rupiah.Format(cost), stage, next.Number);
             }
-            if (game.IsWestLandForSale) return game.CanBuyWestLand ? texts.Get("goal.buy_land") : texts.Get("goal.save_land", Rupiah.Format(game.WestLandCost));
-            if (game.CanAskForStar) return texts.Get("goal.star.ready", game.Stars + 1);
+            if (game.IsWestLandForSale)
+            {
+                cost = game.WestLandCost;
+                return game.CanBuyWestLand ? texts.Get("goal.buy_land") : texts.Get("goal.save_land", Rupiah.Format(cost));
+            }
             Upgrade? forStar = game.UpgradeForStar(out Room roomForStar);
-            if (forStar.HasValue) return WordsFor(forStar.Value, roomForStar);
+            if (forStar.HasValue)
+            {
+                cost = forStar.Value.Cost;
+                return WordsFor(forStar.Value, roomForStar);
+            }
             if (game.IsUpstairsForSale)
             {
+                cost = game.UpstairsCost;
                 string step = texts.Get("floor.stage." + (game.UpstairsStagesPaid + 1));
-                return game.CanBuildUpstairs ? texts.Get(game.IsLongFloorNext ? "goal.build_floor_long" : "goal.build_floor", step) : texts.Get("goal.save_floor", Rupiah.Format(game.UpstairsCost), step);
+                return game.CanBuildUpstairs ? texts.Get(game.IsLongFloorNext ? "goal.build_floor_long" : "goal.build_floor", step) : texts.Get("goal.save_floor", Rupiah.Format(cost), step);
             }
+
+            StarGoal missing = game.IsStarAvailable ? game.StarGoals().Find(goal => !goal.IsReached) : default;
+            bool isUpgradeNext = !game.IsStarAvailable || missing.Need == StarNeed.Mattresses || missing.Need == StarNeed.Cooling;
+            Upgrade? upgrade = game.NextUpgrade(out Room room);
+            if (isUpgradeNext && upgrade.HasValue)
+            {
+                cost = upgrade.Value.Cost;
+                return !game.IsStarAvailable || game.Wallet.Balance >= cost
+                    ? WordsFor(upgrade.Value, room)
+                    : texts.Get("goal.star.buy", game.Stars + 1, texts.Get("goal.upgrade." + ((int)upgrade.Value.Kind + 1)), room.Number, Rupiah.Format(cost));
+            }
+
+            // From here on the main plan is itself the food stall or the decoration, or something else than money is missing.
+            cost = 0;
             if (!game.IsStarAvailable)
             {
-                Upgrade? upgrade = game.NextUpgrade(out Room room);
-                if (upgrade.HasValue) return WordsFor(upgrade.Value, room);
                 if (game.IsRestaurantForSale) return RestaurantGoal();
                 return game.NextDecor == null ? texts.Get("goal.keep_going") : texts.Get("goal.decorate", texts.Get("decor.place." + ((int)game.NextDecor.slot + 1)));
             }
-            StarGoal missing = game.StarGoals().Find(goal => !goal.IsReached);
             if (missing.Need == StarNeed.Restaurant && game.IsRestaurantForSale) return RestaurantGoal();
-            if (missing.Need == StarNeed.Rating) return RatingGoal();
-            if (missing.Need == StarNeed.Mattresses || missing.Need == StarNeed.Cooling)
+            if (missing.Need == StarNeed.Rating)
             {
-                Upgrade? upgrade = game.NextUpgrade(out Room room);
-                if (upgrade.HasValue && game.Wallet.Balance >= upgrade.Value.Cost) return WordsFor(upgrade.Value, room);
-                if (upgrade.HasValue) return texts.Get("goal.star.buy", game.Stars + 1, texts.Get("goal.upgrade." + ((int)upgrade.Value.Kind + 1)), room.Number, Rupiah.Format(upgrade.Value.Cost));
+                cost = game.Wallet.Balance; // While the reviews get better, everything the player can pay for is a good idea.
+                return RatingGoal();
             }
             return texts.Get("goal.star." + ((int)missing.Need + 1), game.Stars + 1, "", missing.Needed, Rupiah.Format(game.DecorCost(DecorSlot.Parking)));
+        }
+
+        /// <summary>The second choice, such as the food stall instead of the next room. Empty if there is none.</summary>
+        private string WordsForSidePlan(long mainCost)
+        {
+            GameTexts texts = director.Texts;
+            SidePlan? plan = mainCost == 0 ? null : game.SidePlanBeside(mainCost);
+            if (!plan.HasValue) return "";
+            DecorSlot? decor = plan.Value.Decor;
+            string name = decor.HasValue ? texts.Get("decor.place." + ((int)decor.Value + 1)) : texts.Get("restaurant.name." + (game.RestaurantLevel + 1));
+            if (game.Wallet.Balance < plan.Value.Cost) return ". " + texts.Get("goal.or", name, Rupiah.Format(plan.Value.Cost));
+            return ". " + texts.Get(decor.HasValue ? "goal.or_decor" : "goal.or_restaurant", name);
         }
 
         /// <summary>Money doesn't help here, so the goal also says what the guests mind most.</summary>

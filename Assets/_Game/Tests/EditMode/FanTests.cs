@@ -18,6 +18,7 @@ namespace HotelJuragan.Tests
         public void SetUp()
         {
             values = TestValues.LikeTheGame();
+            values.Jobs = TestValues.JobsWithSlowCleaning;
             values.VisitorsOnWeekday = values.VisitorsAtWeekend = 0;
             values.ExtraVisitorChance = 0;
             values.DaysBetweenEvents = 0;

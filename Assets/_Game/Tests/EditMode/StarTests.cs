@@ -101,7 +101,7 @@ namespace HotelJuragan.Tests
             MeetEverything();
             Assert.IsFalse(game.IsForSale(third));
             game.AskForStar();
-            Assert.AreEqual(1800000, game.BuildCostLeft(third));
+            Assert.AreEqual(2100000, game.BuildCostLeft(third));
             Assert.AreEqual(3, game.CompareInvestments().Single(item => item.Investment == Investment.NextRoom).RoomNumber);
             Assert.IsTrue(game.StartBuilding(third));
             game = new HotelGame(values, () => 0.5, game.ToSave());

@@ -42,7 +42,7 @@ namespace HotelJuragan.Tests
             yield return Load();
             var arrow = UnityEngine.Object.FindFirstObjectByType<GoalArrow>();
             Assert.AreEqual("Tidy land spot", arrow.Target.name);
-            Assert.AreEqual(1150000, game.Wallet.Balance);
+            Assert.AreEqual(5000000, game.Wallet.Balance);
             Assert.IsNull(GameObject.Find("Pak RT body"), "Nobody has to be spoken to first.");
             Assert.IsNull(GameObject.Find("Sale sign"), "The land belongs to the family.");
 
@@ -73,7 +73,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(1, game.SignStyle);
             Assert.IsNotNull(GameObject.Find("Business sign board wood"));
             Assert.IsNull(GameObject.Find("Business sign board"), "Only the chosen board hangs there.");
-            Assert.AreEqual(300000, game.Wallet.Balance);
+            Assert.AreEqual(1000000, game.Wallet.Balance);
             Assert.IsNull(arrow.Target, "The first guest hasn't arrived yet.");
         }
 
@@ -1077,10 +1077,10 @@ namespace HotelJuragan.Tests
         {
             yield return OpenWithPlainKamarFour(save => save.visitors.Add(save.minute + 90));
             Time.timeScale = 1f;
-            Assert.AreEqual("Kumpulkan Rp350.000 buat kasur empuk Kamar 4", Plain(WordsOf("Goal words").text));
+            Assert.AreEqual("Kumpulkan Rp350.000 buat kasur empuk Kamar 4. Atau Bangku tunggu, Rp150.000", Plain(WordsOf("Goal words").text));
             game.AddTestMoney(5000000);
             yield return null;
-            Assert.AreEqual("Uangmu cukup! Pasang kasur empuk di Kamar 4", Plain(WordsOf("Goal words").text));
+            Assert.AreEqual("Uangmu cukup! Pasang kasur empuk di Kamar 4. Atau pasang Bangku tunggu lewat Hias", Plain(WordsOf("Goal words").text));
 
             Room fourth = game.Rooms[3];
             Assert.IsTrue(game.BuyMattress(fourth) && game.BuyFan(fourth) && game.Buy(fourth, UpgradeKind.Bathroom));
@@ -1509,7 +1509,7 @@ namespace HotelJuragan.Tests
             panel.Choose(0); // Kamar 1. The guest pays at once.
             Assert.IsFalse(panel.IsOpen);
             Assert.AreEqual(RoomState.Reserved, game.Rooms[0].State);
-            Assert.AreEqual(375000, game.Wallet.Balance);
+            Assert.AreEqual(1075000, game.Wallet.Balance);
 
             Time.timeScale = 4f;
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
@@ -1547,7 +1547,7 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(owner.ControlsEnabled);
             Assert.AreEqual(10, game.XpOf(Worker.Owner, Skill.Cleaning));
 
-            Assert.AreEqual(375000 + game.Stays[0].tip, game.Wallet.Balance);
+            Assert.AreEqual(1075000 + game.Stays[0].tip, game.Wallet.Balance);
             yield return WaitFor(() => game.GuestAtTable != null, 40f, "a second guest");
             Debug.Log($"Pace: {Time.time - openedAt:0} game seconds from opening until the second guest is at the table.");
         }
@@ -1566,7 +1566,7 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.GuestAtTable != null, 40f, "the guest to reach the table");
             yield return Reopen();
             Assert.AreEqual(0, game.Guests.Count);
-            Assert.AreEqual(300000, game.Wallet.Balance);
+            Assert.AreEqual(1000000, game.Wallet.Balance);
 
             yield return WaitFor(() => game.GuestAtTable != null, 40f, "a new guest to reach the table");
             game.AnswerQuestion();
@@ -1575,12 +1575,12 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
             yield return Reopen();
             Assert.AreEqual(RoomState.Occupied, game.Rooms[0].State);
-            Assert.AreEqual(375000, game.Wallet.Balance);
+            Assert.AreEqual(1075000, game.Wallet.Balance);
 
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Dirty, 40f, "the guest to leave the room");
             yield return Reopen();
             Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State);
-            Assert.AreEqual(375000 + game.Stays[0].tip, game.Wallet.Balance);
+            Assert.AreEqual(1075000 + game.Stays[0].tip, game.Wallet.Balance);
         }
 
         [UnityTest]
@@ -2577,7 +2577,7 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(recap.IsOpen);
             Assert.IsFalse(owner.ControlsEnabled);
             DaySummary day = game.SummaryOf(1);
-            Assert.AreEqual(50850000, day.Purchases);
+            Assert.AreEqual(4000000, day.Purchases);
             StringAssert.Contains(Rupiah.Format(day.Profit), WordsOf("Recap profit").text);
             foreach (string column in new[] { "income", "cost" })
             {
@@ -2753,7 +2753,7 @@ namespace HotelJuragan.Tests
             yield return TestScene.LoadAgain();
             yield return Reopen();
             Assert.IsFalse(game.IsLandTidy, "The old game should not come back.");
-            Assert.AreEqual(1150000, game.Wallet.Balance);
+            Assert.AreEqual(5000000, game.Wallet.Balance);
         }
 
         /// <summary>Closes and opens the game, then taps Lanjutkan. Time runs four times faster afterwards.</summary>
