@@ -1,5 +1,6 @@
 using System.Linq;
 using HotelJuragan.Core;
+using HotelJuragan.Gameplay;
 using UnityEngine;
 
 namespace HotelJuragan.UI
