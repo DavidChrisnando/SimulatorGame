@@ -231,8 +231,8 @@ namespace HotelJuragan.UI
 
         private void ShowMissed(MissedGuest guest)
         {
-            // Someone who left over the price already says so while walking away.
-            if (guest.reason == MissedReason.Price) return;
+            // Someone who was at the table already says so while walking away.
+            if (guest.reason != MissedReason.Full && guest.reason != MissedReason.NotClean) return;
             if (guest.reason == MissedReason.Full && !IsTimeForFullHotel()) return;
             string words = director.Texts.Get(guest.reason == MissedReason.Full ? "say.full." + (1 + guest.guestNumber % FullLines) : "say.not_clean");
             ShowIfQuiet(SpeechOf(guest.guestNumber, words)); // About twice a day, and the wrap-up counts them too.

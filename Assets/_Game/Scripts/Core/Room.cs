@@ -12,6 +12,9 @@ namespace HotelJuragan.Core
         public RoomState State { get; internal set; } = RoomState.NotBuilt;
         public bool HasBetterMattress { get; internal set; }
 
+        /// <summary>What the player asks more than usual for a night. Below 0 the room is cheap.</summary>
+        public long PriceChange { get; internal set; }
+
         public bool HasFan { get; internal set; }
 
         /// <summary>The AC takes the place of the fan, so HasFan stays true.</summary>

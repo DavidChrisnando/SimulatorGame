@@ -20,9 +20,11 @@ namespace HotelJuragan.UI
         }
     }
 
-    /// <summary>The panel for conversations and offers: a title, some words and up to three answers.</summary>
+    /// <summary>The panel for conversations and offers: a title, some words and up to four answers.</summary>
     public sealed class ChoicePanel : MonoBehaviour
     {
+        private const int WideButtons = 3;
+
         [SerializeField] private OwnerController owner;
         [SerializeField] private GameObject panel;
         [SerializeField] private Text title;
@@ -50,6 +52,7 @@ namespace HotelJuragan.UI
             choices = newChoices;
             title.text = newTitle;
             body.text = newBody;
+            PlaceButtons(newChoices.Length);
             for (int i = 0; i < buttons.Length; i++)
             {
                 bool used = i < choices.Length;
@@ -68,6 +71,20 @@ namespace HotelJuragan.UI
             Action chosen = choices[index].Chosen;
             SetOpen(false);
             chosen?.Invoke();
+        }
+
+        /// <summary>Three answers have room for wide buttons. A fourth one makes all of them narrower.</summary>
+        private void PlaceButtons(int count)
+        {
+            bool narrow = count > WideButtons;
+            float width = narrow ? 385f : 500f;
+            float step = narrow ? 396f : 530f;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var place = (RectTransform)buttons[i].transform;
+                place.sizeDelta = new Vector2(width, place.sizeDelta.y);
+                place.anchoredPosition = new Vector2((i - ((narrow ? buttons.Length : WideButtons) - 1) * 0.5f) * step, place.anchoredPosition.y);
+            }
         }
 
         private void SetOpen(bool open)

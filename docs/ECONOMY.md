@@ -149,6 +149,25 @@ The amounts per day are estimates from 3 to 4 breakfasts a day, not measured. La
 - **After Kamar 3 there is almost nothing to buy.** At the end Rp2.400.000 to 2.900.000 lay unused.
 - **Kamar 2 may now come too early** for David's target of 30 minutes. Its price is the simplest thing to change, after David has played. The tables further down are from before this change.
 
+## Prices, stays and wishes
+From the feedback after playing. None of it happens before the first guest has paid.
+
+| Item | Value |
+|---|---|
+| Price of a room | Rp20.000 below to Rp50.000 above its usual price, in steps of Rp5.000 |
+| What a guest accepts | A random amount from nothing to Rp30.000 above the usual price |
+| Up to Rp10.000 above that | The guest asks for less. The usual price always works, keeping the price works 35% of the time |
+| More than that | The guest leaves at once |
+| Rp15.000 above or below the usual price | One star less or more |
+| Average of all rooms Rp10.000 below or Rp20.000 above | 25 points more or less chance of an extra visitor each day |
+| Rest of 3 hours | 35% of new guests before 18.00, for 60% of a night |
+| Two or three nights | 15% of new guests, for 90% of the price of each night. Prices are rounded down to Rp5.000 |
+| A wish | 20% of new guests from the fifth stay on: mattress, breakfast, or AC once a room has a fan |
+| Insisting | 35% of those with a wish. They leave without it, and with a discount half of the time |
+| Visitors | 2 on weekdays and 3 at weekends, before the other effects (was 1 and 2). Rests empty a room on the same day |
+
+Simulated over 30 games of a perfect player at the usual prices: Kamar 2 on day 13, and on day 15 with the old number of visitors. More guests mostly give more to do, because a room is often full.
+
 ## The first star
 The goal after Kamar 2, from the star checklist in David's brief. Numbers by Claude.
 - **Needs:** a soft mattress and a fan or AC in both rooms, the breakfast table and the terrace, and an average of at least 4 in the latest reviews, counted from 5 reviews. The inspection is free and can't fail once all of that is there.

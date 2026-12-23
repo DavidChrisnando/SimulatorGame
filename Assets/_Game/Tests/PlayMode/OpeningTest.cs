@@ -1163,6 +1163,64 @@ namespace HotelJuragan.Tests
             phone.Close();
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator ThePlayerSetsAPriceSaysNoAndReadsAReview()
+        {
+            TestScene.EverybodyRests = true;
+            yield return Load();
+            game.AddTestMoney(5000000);
+            game.BuyPlot();
+            foreach (Room room in game.Rooms.Take(2))
+            {
+                game.StartBuilding(room);
+                game.FinishBuilding(room);
+                if (room.Number == 1) game.OpenBusiness();
+            }
+            while (!game.Rooms[1].IsBuilt && game.StartBuilding(game.Rooms[1])) game.FinishBuilding(game.Rooms[1]);
+            game.AddTestStays(1);
+
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Prices);
+            phone.Tap(0); // Kamar 1.
+            phone.Tap(1); // Dearer.
+            Assert.AreEqual("Rp80.000", ValueInRow(1));
+            phone.Tap(3);
+            Assert.AreEqual(0, game.Rooms[0].PriceChange);
+            phone.Tap(2); // Cheaper.
+            Assert.AreEqual(70000, game.RoomPrice(game.Rooms[0]));
+            phone.Back();
+            Assert.AreEqual("Rp70.000", ValueInRow(1));
+            phone.Back();
+            phone.OpenApp(PhonePage.Reviews);
+            phone.Tap(1); // The only review, below what guests mind most often.
+            StringAssert.Contains("Suka: ", GameObject.Find("Phone row 2").GetComponentInChildren<Text>().text);
+            phone.Back();
+            phone.Close();
+
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 60f, "a guest");
+            Time.timeScale = 1f;
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(2f, 0f, 7.8f));
+            yield return WalkTo(new Vector3(4.5f, 0f, 7.8f));
+            yield return Press();
+            StringAssert.Contains("istirahat", WordsOf("Choice title").text);
+            StringAssert.Contains("Rp40.000", GameObject.Find("Choice 1").GetComponentInChildren<Text>().text);
+            Assert.IsNull(GameObject.Find("Choice 4"));
+            panel.Choose(2); // Sorry, no.
+            yield return null;
+            Assert.AreEqual(MissedReason.Declined, game.Missed.Last().reason);
+            Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
+            StringAssert.Contains("ya sudah", WordsOf("Guest speech").text);
+
+            panel.Show("Empat", "", new Choice("1", null), new Choice("2", null), new Choice("3", null), new Choice("4", null));
+            Assert.IsNotNull(GameObject.Find("Choice 4"), "Three rooms and a no need four buttons.");
+            panel.Choose(3);
+            Assert.IsFalse(panel.IsOpen);
+        }
+
         private static string ValueInRow(int row) => GameObject.Find($"Phone row {row} value").GetComponent<Text>().text;
 
         [UnityTest]

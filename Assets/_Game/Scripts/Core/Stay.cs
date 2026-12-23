@@ -22,7 +22,9 @@ namespace HotelJuragan.Core
         /// <summary>When the guest really left, or 0 while they are here.</summary>
         public long leftAt;
 
-        /// <summary>The normal price of the room that night.</summary>
+        public StayLength length;
+
+        /// <summary>The price for the whole stay, before anything was added or taken off.</summary>
         public long roomPrice;
         /// <summary>What the conversation added to the price, or took off it.</summary>
         public long priceChange;
@@ -45,6 +47,14 @@ namespace HotelJuragan.Core
         /// <summary>The mother slept far from the toilet, and the player gave no discount for it.</summary>
         public bool IgnoredMother => withMother && !Room.IsNearToilet(roomNumber) && priceChange >= 0;
 
+        /// <summary>How much more than usual the player asked for each night. Below 0 it was cheap.</summary>
+        public long aboveUsual;
+        /// <summary>What the guest asked for and didn't get, apart from the fan.</summary>
+        public Facilities missing;
+
+        /// <summary>The guest missed something and got no discount for it.</summary>
+        public bool IgnoredWish => missing != Facilities.None && priceChange >= 0;
+
         /// <summary>The guest asked for a fan before paying.</summary>
         public bool wantedFan;
         /// <summary>There was a fan that worked when the guest paid.</summary>
@@ -59,12 +69,12 @@ namespace HotelJuragan.Core
 
         /// <summary>
         /// Did this guest sleep here in the night before that morning? Paying after midnight counts too.
-        /// It is true for one morning only, and never for someone who only rested during the day.
+        /// It is true for each morning of a longer stay, and never for someone who only rested during the day.
         /// </summary>
         public bool SleptUntil(int day)
         {
             long nightEnds = GameClock.StartOfDay(day) + GameClock.NightEnds;
-            return paidAt < nightEnds && checkOutAt >= nightEnds && GameClock.DayOf(checkOutAt) == day;
+            return paidAt < nightEnds && checkOutAt >= nightEnds && (GameClock.DayOf(checkOutAt) == day || length == StayLength.TwoNights || length == StayLength.ThreeNights);
         }
 
         // Decided once, when the guest leaves.

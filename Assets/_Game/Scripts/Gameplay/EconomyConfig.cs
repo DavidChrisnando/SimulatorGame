@@ -43,8 +43,8 @@ namespace HotelJuragan.Gameplay
         [Min(1)] public int daysBetweenMothers = 7;
 
         [Header("Guests looking for a room, each day")]
-        [Min(0)] public int visitorsOnWeekday = 1;
-        [Min(0)] public int visitorsAtWeekend = 2;
+        [Min(0)] public int visitorsOnWeekday = 2;
+        [Min(0)] public int visitorsAtWeekend = 3;
         [Range(0f, 1f)] public float extraVisitorChance = 0.4f;
 
         [Header("Breakfast display")]
@@ -189,6 +189,32 @@ namespace HotelJuragan.Gameplay
         [Tooltip("In game minutes, from the call until the AC works again.")]
         [Min(1)] public int acTechnicianMinutes = 90;
 
+        [Header("Prices the player sets, for each night")]
+        [Tooltip("One tap makes a room this much dearer or cheaper. 0 means that the player can't change prices.")]
+        [Min(0)] public long priceStep = 5000;
+        public long lowestPriceChange = -20000;
+        [Min(0)] public long highestPriceChange = 50000;
+        [Tooltip("Each guest accepts a random amount above the usual price, from 0 up to this. 0 means that nobody minds.")]
+        [Min(0)] public long highestTolerance = 30000;
+        [Tooltip("The chance that a guest who finds it a little too expensive stays without a lower price.")]
+        [Range(0f, 1f)] public float expensiveStayChance = 0.35f;
+
+        [Header("How long guests stay")]
+        [Range(0f, 1f)] public float restChance = 0.35f;
+        [Tooltip("Two or three nights.")]
+        [Range(0f, 1f)] public float longStayChance = 0.15f;
+        [Tooltip("What a few hours cost, in percent of one night.")]
+        [Range(0, 100)] public int restPercent = 60;
+        [Tooltip("What each night of a longer stay costs, in percent of one night.")]
+        [Range(0, 100)] public int longStayPercent = 90;
+        [Min(1)] public int restMinutes = 180;
+
+        [Header("Wishes, apart from the fan")]
+        [Range(0f, 1f)] public float wishChance = 0.2f;
+        [Tooltip("How many of the guests with a wish leave when it can't come true.")]
+        [Range(0f, 1f)] public float insistChance = 0.35f;
+        [Min(0)] public int staysBeforeWishes = 4;
+
         [Header("Time, in real seconds")]
         [Min(0)] public float buildSeconds = 4f;
 
@@ -214,6 +240,19 @@ namespace HotelJuragan.Gameplay
                 RoomPrice = roomPrice,
                 RoomPriceWithMattress = roomPriceWithMattress,
                 DiscountAmount = discountAmount,
+                PriceStep = priceStep,
+                LowestPriceChange = lowestPriceChange,
+                HighestPriceChange = highestPriceChange,
+                HighestTolerance = highestTolerance,
+                ExpensiveStayChance = expensiveStayChance,
+                RestChance = restChance,
+                LongStayChance = longStayChance,
+                RestPercent = restPercent,
+                LongStayPercent = longStayPercent,
+                RestMinutes = restMinutes,
+                WishChance = wishChance,
+                InsistChance = insistChance,
+                StaysBeforeWishes = staysBeforeWishes,
                 MinutesBeforeGuestArrives = minutesBeforeGuestArrives,
                 FirstStayMinutes = firstStayMinutes,
                 TowelChance = towelChance,

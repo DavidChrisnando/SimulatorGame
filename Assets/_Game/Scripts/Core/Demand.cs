@@ -5,7 +5,7 @@ using System.Linq;
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new reasons only at the end.
-    public enum MissedReason { Full, NotClean, Price }
+    public enum MissedReason { Full, NotClean, Price, TooExpensive, NoFacility, Declined }
 
     /// <summary>A guest who wanted a room but didn't stay.</summary>
     [Serializable]
@@ -70,11 +70,11 @@ namespace HotelJuragan.Core
         }
 
         /// <summary>The minutes when guests come looking for a room that day, the earliest first.</summary>
-        public static List<long> PlanVisitors(int day, RatingEffect effect, EconomyValues values, int seed, Street street)
+        public static List<long> PlanVisitors(int day, RatingEffect effect, EconomyValues values, int seed, Street street, double extraChance = 0)
         {
             var random = new Random(seed + day * 2);
             int count = IsWeekend(day) ? values.VisitorsAtWeekend : values.VisitorsOnWeekday;
-            if (random.NextDouble() < values.ExtraVisitorChance) count++;
+            if (random.NextDouble() < values.ExtraVisitorChance + extraChance) count++;
             // Someone always comes, so good service can always repair a poor rating.
             if (effect == RatingEffect.Fewer) count = Math.Max(1, values.VisitorsOnWeekday);
             if (effect == RatingEffect.More) count += 1;

@@ -14,6 +14,26 @@ namespace HotelJuragan.Core
         public long RoomPriceWithMattress;
         public long DiscountAmount;
 
+        // Prices the player sets. The highest tolerance of 0 means that nobody minds a price.
+        public long PriceStep;
+        public long LowestPriceChange;
+        public long HighestPriceChange;
+        public long HighestTolerance;
+        /// <summary>The chance that a guest who minds the price a little stays without a lower one.</summary>
+        public double ExpensiveStayChance;
+
+        // Short and long stays. In percent of the price of as many single nights.
+        public double RestChance;
+        public double LongStayChance;
+        public int RestPercent;
+        public int LongStayPercent;
+        public int RestMinutes;
+
+        // Wishes, apart from the fan
+        public double WishChance;
+        public double InsistChance;
+        public int StaysBeforeWishes;
+
         // Times, in minutes of the game clock.
         public int MinutesBeforeGuestArrives;
         public int FirstStayMinutes;

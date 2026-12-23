@@ -194,7 +194,7 @@ namespace HotelJuragan.Core
             };
             foreach (Room room in rooms)
             {
-                save.rooms.Add(new RoomSave { state = StateToSave(room), hasBetterMattress = room.HasBetterMattress, hasFan = room.HasFan, hasAc = room.HasAc, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid });
+                save.rooms.Add(new RoomSave { state = StateToSave(room), priceChange = room.PriceChange, hasBetterMattress = room.HasBetterMattress, hasFan = room.HasFan, hasAc = room.HasAc, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid });
             }
             Stock.Save(save);
             Laundry.Save(save);
@@ -268,6 +268,7 @@ namespace HotelJuragan.Core
             {
                 rooms[i].State = save.rooms[i].state;
                 rooms[i].HasBetterMattress = save.rooms[i].hasBetterMattress;
+                rooms[i].PriceChange = Math.Max(values.LowestPriceChange, Math.Min(values.HighestPriceChange, save.rooms[i].priceChange));
                 rooms[i].HasFan = save.rooms[i].hasFan;
                 rooms[i].HasAc = save.rooms[i].hasAc;
                 rooms[i].HasOldSheets = save.rooms[i].hasOldSheets;
@@ -406,7 +407,7 @@ namespace HotelJuragan.Core
             {
                 plannedDay = Clock.Day;
                 benchUntil = -1; // Yesterday's visitors have gone home.
-                visitors = Demand.PlanVisitors(Clock.Day, RatingEffect, values, demandSeed, Street);
+                visitors = Demand.PlanVisitors(Clock.Day, RatingEffect, values, demandSeed, Street, ExtraChanceFromPrices);
                 // Someone whose time has already passed today never came.
                 visitors.RemoveAll(minute => minute <= Clock.Minute);
             }
@@ -469,12 +470,14 @@ namespace HotelJuragan.Core
             CanGuestArrive && guestDueAt >= 0 && Clock.Minute >= guestDueAt
             && Clock.MinuteOfDay >= FirstArrival && Clock.MinuteOfDay < LastArrival;
 
-        /// <summary>The first guest only rests for a while, so a new player soon sees a whole visit. Others stay until the next morning.</summary>
-        private long ChooseCheckOut(bool isFirstGuest)
+        /// <summary>The first guest only rests for a while, so a new player soon sees a whole visit. Others stay until a morning.</summary>
+        private long ChooseCheckOut(bool isFirstGuest, StayLength length)
         {
+            if (length == StayLength.Rest) return Clock.Minute + values.RestMinutes;
             if (isFirstGuest) return Clock.Minute + values.FirstStayMinutes;
             // Someone who had to wait at the table until after midnight still pays for one night only.
             int leavingDay = Clock.MinuteOfDay < GameClock.NightEnds ? Clock.Day : Clock.Day + 1;
+            leavingDay += NightsOf(length) - 1;
             return GameClock.StartOfDay(leavingDay) + FirstCheckOut + (long)(random() * (LastCheckOut - FirstCheckOut));
         }
 
@@ -1004,7 +1007,21 @@ namespace HotelJuragan.Core
             }
         }
 
-        public long RoomPrice(Room room)
+        /// <summary>What the guests in the rating mind most often, and how many of them. None if nobody minds anything.</summary>
+        public Complaint CommonComplaint(out int count)
+        {
+            var most = stays.Where(stay => stay.stars > 0).Reverse().Take(values.ReviewsInRating)
+                .SelectMany(GuestOpinion.PointsOf).Where(point => !point.IsPraise)
+                .GroupBy(point => point.Complaint).OrderByDescending(group => group.Count()).FirstOrDefault();
+            count = most?.Count() ?? 0;
+            return most?.Key ?? Complaint.None;
+        }
+
+        /// <summary>What the player asks for one night.</summary>
+        public long RoomPrice(Room room) => UsualPrice(room) + room.PriceChange;
+
+        /// <summary>What a room like this normally costs for one night.</summary>
+        public long UsualPrice(Room room)
         {
             return (room.HasBetterMattress ? values.RoomPriceWithMattress : values.RoomPrice)
                 + (!HasWorkingFan(room) ? 0 : room.HasAc ? values.AcPriceExtra : values.FanPriceExtra)
@@ -1440,7 +1457,8 @@ namespace HotelJuragan.Core
             var guest = new Guest(HadPayingGuest && random() < values.BargainChance, RatingEffect == RatingEffect.Fewer) { Number = (int)(random() * 1000) };
             // Nobody asks for a fan before the player can buy one.
             bool canHaveFan = values.FanWishChance > 0 && rooms.Any(room => room.HasBetterMattress);
-            guest.WantsFan = canHaveFan && !guest.Bargains && random() < values.FanWishChance;
+            if (canHaveFan && !guest.Bargains && random() < values.FanWishChance) guest.Wishes = Facilities.Fan;
+            PlanVisit(guest);
             return guest;
         }
 
@@ -1460,7 +1478,9 @@ namespace HotelJuragan.Core
             Stay last = happy[(int)(random() * happy.Count)];
             bool isTimeForMother = rooms[1].IsBuilt && !last.withMother
                 && !stays.Any(stay => stay.withMother && Clock.Day - GameClock.DayOf(stay.paidAt) < values.DaysBetweenMothers);
-            return new Guest(false) { Number = last.guestNumber, LastStay = last, BringsMother = isTimeForMother };
+            var guest = new Guest(false) { Number = last.guestNumber, LastStay = last, BringsMother = isTimeForMother };
+            guest.Tolerance = ChooseTolerance();
+            return guest;
         }
 
         private bool IsLastStay(Stay stay) => !stays.Any(other => other.number > stay.number && other.guestNumber == stay.guestNumber);
@@ -1479,16 +1499,11 @@ namespace HotelJuragan.Core
             GuestAtTable != null && GuestAtTable.BringsMother
             && !rooms.Any(room => (room.State == RoomState.Ready || room == GuestAtTable.Room) && Room.IsNearToilet(room.Number));
 
-        /// <summary>True if the guest at the table asks for a fan, and no free room has one that works.</summary>
-        public bool IsFanMissing =>
-            GuestAtTable != null && GuestAtTable.WantsFan
-            && !rooms.Any(room => (room.State == RoomState.Ready || room == GuestAtTable.Room) && HasWorkingFan(room));
-
-        /// <summary>A discount because there is no fan. Then the guest doesn't complain about it.</summary>
-        public bool SetFanDiscount(bool given)
+        /// <summary>A discount because something is missing. Then the guest doesn't complain about it.</summary>
+        public bool SetWishDiscount(bool given)
         {
             Guest guest = GuestAtTable;
-            if (guest == null || !guest.WantsFan || !guest.HasAgreed) return false;
+            if (guest == null || guest.Wishes == Facilities.None || !guest.HasAgreed) return false;
             guest.PriceChange = given ? -values.DiscountAmount : 0;
             return Done();
         }
@@ -1530,11 +1545,7 @@ namespace HotelJuragan.Core
             }
 
             if (random() < stayChance) guest.HasAgreed = true;
-            else
-            {
-                guest.State = GuestState.Leaving;
-                Miss(guest.Number, MissedReason.Price);
-            }
+            else SendAway(guest, MissedReason.Price);
             return Done();
         }
 
@@ -1555,13 +1566,15 @@ namespace HotelJuragan.Core
         public long AmountDue(Guest guest) => PriceFor(guest, guest.Room);
 
         /// <summary>What this guest pays for a room, with the discount or extra they agreed to.</summary>
-        public long PriceFor(Guest guest, Room room) => RoomPrice(room) + PriceChangeFor(guest, room);
+        public long PriceFor(Guest guest, Room room) => PriceForStay(RoomPrice(room), guest.Length) + PriceChangeFor(guest, room);
 
         // A discount for something that is missing only counts in a room where it is missing.
         private long PriceChangeFor(Guest guest, Room room)
         {
-            bool nothingMissing = (guest.BringsMother && Room.IsNearToilet(room.Number)) || (guest.WantsFan && HasWorkingFan(room));
-            return nothingMissing ? 0 : guest.PriceChange;
+            bool nothingMissing = (guest.BringsMother && Room.IsNearToilet(room.Number)) || (guest.Wishes != Facilities.None && MissingFor(guest, room) == Facilities.None);
+            long change = nothingMissing ? 0 : guest.PriceChange;
+            if (guest.PaysUsualPrice && room.PriceChange > 0) change += PriceForStay(UsualPrice(room), guest.Length) - PriceForStay(RoomPrice(room), guest.Length);
+            return change;
         }
 
         public bool CollectPayment()
@@ -1579,8 +1592,11 @@ namespace HotelJuragan.Core
                 guestNumber = guest.Number,
                 arrivedAt = guest.ArrivedAt,
                 paidAt = Clock.Minute,
-                checkOutAt = ChooseCheckOut(!HadPayingGuest),
-                roomPrice = RoomPrice(guest.Room),
+                checkOutAt = ChooseCheckOut(!HadPayingGuest, guest.Length),
+                length = guest.Length,
+                roomPrice = PriceForStay(RoomPrice(guest.Room), guest.Length),
+                aboveUsual = guest.PaysUsualPrice ? 0 : guest.Room.PriceChange,
+                missing = MissingFor(guest, guest.Room) & ~Facilities.Fan,
                 priceChange = PriceChangeFor(guest, guest.Room),
                 withMother = guest.BringsMother,
                 wantedFan = guest.WantsFan,

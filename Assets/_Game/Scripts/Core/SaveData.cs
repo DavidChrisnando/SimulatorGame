@@ -126,6 +126,7 @@ namespace HotelJuragan.Core
     {
         public RoomState state;
         public bool hasBetterMattress;
+        public long priceChange; // 0 in older saves: the usual price.
         public bool hasFan;
         public bool hasAc; // Instead of the fan, so only with hasFan.
         public bool hasOldSheets;

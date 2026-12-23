@@ -41,6 +41,7 @@ stage.3 = atap dan perabot
 room.building = Sedang Dibangun
 room.taken = Terisi
 room.taken_by = Terisi: {0}\nCheck-out sekitar {1}
+room.taken_until = Terisi: {0}\nCheck-out {1} sekitar {2}
 room.towel = {0} minta handuk\nAntar sebelum {1}
 
 # Clock at the top left, such as "Senin, Hari 1 · 08.00". day.1 is the first day of the week.
@@ -242,11 +243,38 @@ guest.name.12 = Pak Agus
 # What an ordinary guest says at the table. The player only chooses the room.
 question.1 = Permisi, masih ada kamar buat semalam?
 question.2 = Saya cari kamar buat semalam. Besok pagi sudah jalan lagi.
-question.3 = Capek banget di jalan. Ada kamar buat istirahat?
+question.3 = Capek banget di jalan. Ada kamar buat malam ini?
+question.rest.1 = Permisi, bisa sewa kamar beberapa jam? Cuma mau istirahat.
+question.rest.2 = Bus saya baru nanti sore. Boleh numpang tidur sebentar?
+question.rest.3 = Habis nyetir semalaman, nih. Ada kamar buat istirahat sebentar?
+question.long.1 = Saya ada kerjaan di dekat sini. Ada kamar buat {0} malam?
+question.long.2 = Mau jenguk saudara, jadi saya butuh kamar {0} malam.
+
+# How long a guest stays, in the title: a night, a few hours, two nights, three nights
+length.1 = semalam
+length.2 = istirahat 3 jam
+length.3 = 2 malam
+length.4 = 3 malam
+length.of = {0} · {1}
+
+# What guests ask for. One guest can ask for two things.
+wish.fan = pakai kipas
+wish.softmattress = kasurnya empuk
+wish.ac = pakai AC
+wish.breakfast = dapat sarapan
+wish.and = {0} dan {1}
+wish.ask = Permisi, ada kamar yang {0}?
+wish.insist = Saya cuma mau kamar yang {0}. Kalau nggak ada, saya cari yang lain.
+
+# Guests who find the player's price too high
+price.too_high = {0}? Agak mahal, ya. Bisa kurang?
+price.usual = Boleh, harga biasa ({0})
+price.keep = Maaf, tetap {0}
+
 question.reply = Oke deh, saya ambil.
 
 # Guests who bargain
-bargain.1 = Permisi, kalau cuma tidur empat jam bisa setengah harga nggak?
+bargain.1 = Permisi, saya cuma numpang tidur. Bisa kurang sedikit nggak harganya?
 bargain.discount = Boleh, asal keluar tepat waktu. (-{0})
 bargain.keep = Maaf, harga kamar tetap dihitung semalam.
 bargain.reply_discount = Wah, makasih! Jadi enak nih.
@@ -263,7 +291,8 @@ return.clean_first = Saya bersihkan Kamar {0} dulu
 return.discount = Kamar {0}, -{1}
 
 # Giving a room and taking payment
-assign.title = Pilih kamar
+assign.title = Pilih kamar · {0}
+assign.decline = Maaf, nggak bisa
 assign.room = Kamar {0} ({1})
 assign.room_ac = Kamar {0} + AC ({1})
 assign.room_fan = Kamar {0} + kipas ({1})
@@ -281,6 +310,9 @@ say.full.3 = Wah, laris. Saya coba tempat lain dulu.
 say.not_clean = Kamarnya belum siap? Saya cari yang lain.
 say.goodbye = Makasih! Lumayan, badan jadi segar lagi.
 say.no_deal = Nggak jadi deh, saya cari tempat lain.
+say.too_expensive = Wah, kemahalan buat saya. Permisi, ya.
+say.no_facility = Sayang nggak ada. Saya cari tempat lain, ya.
+say.declined = Oh, ya sudah. Saya cari tempat lain.
 
 # The terrace with a roof and a bench. {1} is the profit for each drink.
 canopy.name = Teras Tunggu
@@ -369,7 +401,7 @@ phone.app.3 = Terlewat
 phone.app.4 = Saran
 phone.app.5 = Usaha
 phone.app.6 = Keahlian
-phone.app.7 = Nama
+phone.app.7 = Harga
 phone.app.8 = Belanja
 phone.app.9 = Bank
 phone.back = Kembali
@@ -382,6 +414,7 @@ phone.home_room = Kamar {0}
 phone.home_washing = Cucian
 phone.history = Riwayat uang
 phone.reviews = Ulasan tamu
+phone.review = Isi ulasan
 phone.missed = Tamu terlewat
 phone.investments = Mau beli apa dulu?
 phone.empty = Belum ada apa-apa di sini.
@@ -487,6 +520,9 @@ stock.arrived = {2} dari {0} sudah sampai: {1}
 missed.reason.1 = Kamar penuh
 missed.reason.2 = Belum bersih
 missed.reason.3 = Soal harga
+missed.reason.4 = Kemahalan
+missed.reason.5 = Kurang fasilitas
+missed.reason.6 = Kamu tolak
 
 # Comparing what to buy first. {0} is the price or the gain for each, {1} is how many there were.
 invest.mattress = Kasur empuk: {0}
@@ -538,7 +574,10 @@ receipt.room = Kamar
 receipt.in = Masuk
 receipt.out = Keluar
 receipt.still_here = Masih menginap
-receipt.night = 1 malam
+receipt.length.1 = 1 malam
+receipt.length.2 = Istirahat
+receipt.length.3 = 2 malam
+receipt.length.4 = 3 malam
 receipt.discount = Diskon
 receipt.extra = Tambahan
 receipt.total = Total
@@ -555,6 +594,7 @@ review.praise.2 = Kasur empuk
 review.praise.3 = Handuk cepat
 review.praise.4 = Dekat toilet
 review.praise.5 = Kamar adem
+review.praise.6 = Murah meriah
 review.complaint.1 = kasur tipis
 review.complaint.2 = nunggu lama
 review.complaint.3 = handuk telat
@@ -566,6 +606,44 @@ review.complaint.8 = toiletnya jauh
 review.complaint.9 = tanpa kipas
 review.complaint.10 = kipas rusak
 review.complaint.11 = AC rusak
+review.complaint.12 = kemahalan
+review.complaint.13 = tanpa AC
+review.complaint.14 = tanpa sarapan
+review.common = Paling sering dikeluhkan: {0}\n({1} dari ulasan terbaru)
+review.no_complaints = Belum ada keluhan di ulasan terbaru
+review.liked = Suka: {0}
+review.minded = Kurang: {0}
+review.receipt = Lihat struk
+
+# What helps against each complaint, in the order of the complaints
+review.advice.1 = Ganti kasurnya di pintu kamar
+review.advice.2 = Layani tamu di meja lebih cepat
+review.advice.3 = Antar handuk sebelum jamnya lewat
+review.advice.4 = Antar handuk kalau diminta
+review.advice.5 = Siapkan seprai bersih dan sabun
+review.advice.6 = Isi tisu toilet lebih cepat
+review.advice.7 = Bersihkan toilet lebih cepat
+review.advice.8 = Beri kamar dekat toilet, atau diskon
+review.advice.9 = Pasang kipas, atau beri diskon
+review.advice.10 = Perbaiki kipas lebih cepat
+review.advice.11 = Perbaiki AC lebih cepat
+review.advice.12 = Turunkan harganya di HP
+review.advice.13 = Pasang AC, atau beri diskon
+review.advice.14 = Beli etalase sarapan, atau beri diskon
+
+# Room prices on the phone. {1} is the usual price.
+price.title = Harga kamar
+price.room = Kamar {0} · harga biasa {1}
+price.up = Naikkan
+price.down = Turunkan
+price.reset = Kembali ke harga biasa
+price.lengths = Istirahat 3 jam: {0}\n2 malam: {1}
+price.locked = Bisa diubah setelah tamu pertama
+price.feeling.1 = Murah: tamu lebih puas
+price.feeling.2 = Pas: tamu nggak protes
+price.feeling.3 = Sebagian tamu akan menawar
+price.feeling.4 = Banyak yang pergi, ulasan bisa turun
+price.hotel_name = Ganti nama penginapan
 
 # The wrap-up of the day at midnight. In recap.income and recap.costs, every line belongs to one amount, so keep the order.
 recap.title = Rekap {0}, Hari {1}

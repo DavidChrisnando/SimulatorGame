@@ -36,6 +36,18 @@ namespace HotelJuragan.Tests
             values.MinutesToRepairFan = 120;
             values.TechnicianCost = 25000;
             values.TechnicianMinutes = 60;
+            values.PriceStep = 5000;
+            values.LowestPriceChange = -20000;
+            values.HighestPriceChange = 50000;
+            values.HighestTolerance = 30000;
+            values.ExpensiveStayChance = 0.35;
+            values.RestChance = 0.35;
+            values.LongStayChance = 0.15;
+            values.RestPercent = 60;
+            values.LongStayPercent = 90;
+            values.RestMinutes = 180;
+            values.WishChance = 0.3;
+            values.InsistChance = 0.35;
             values.AcCost = 600000;
             values.AcPriceExtra = 30000;
             values.AcTechnicianCost = 50000;
@@ -59,8 +71,20 @@ namespace HotelJuragan.Tests
 
         private void PressSomething()
         {
-            switch (luck.Next(27))
+            switch (luck.Next(30))
             {
+                case 27:
+                    if (luck.Next(4) == 0) game.ChangePrice(game.Rooms[luck.Next(3)], luck.Next(3) - 1);
+                    if (luck.Next(10) == 0) game.UseUsualPrice(game.Rooms[luck.Next(3)]);
+                    break;
+                case 28:
+                    game.LeavesBecauseOfPrice();
+                    game.AnswerWish(luck.Next(2) == 0);
+                    if (luck.Next(25) == 0) game.DeclineGuest();
+                    break;
+                case 29:
+                    if (game.GuestAtTable != null && game.MindsPriceOf(game.Rooms[luck.Next(3)])) game.AnswerPrice(luck.Next(2) == 0);
+                    break;
                 case 25:
                     game.StartWashing();
                     break;
@@ -76,7 +100,7 @@ namespace HotelJuragan.Tests
                 case 2:
                     game.AnswerQuestion();
                     game.WelcomeBack();
-                    if (luck.Next(2) == 0) game.SetFanDiscount(luck.Next(2) == 0);
+                    if (luck.Next(2) == 0) game.SetWishDiscount(luck.Next(2) == 0);
                     if (luck.Next(2) == 0) game.SetMothersDiscount(luck.Next(2) == 0);
                     break;
                 case 3:
@@ -173,7 +197,7 @@ namespace HotelJuragan.Tests
             bool isRich = seed % 4 != 0; // A poor player never gets a fan, but has to manage without money.
             if (isRich) game.AddTestMoney(6000000);
 
-            int lastDay = isRich ? 30 : 60; // A poor and careless player has few guests, so that game runs longer.
+            int lastDay = isRich ? 60 : 120; // A poor and careless player has few guests, so that game runs longer.
             while (game.Clock.Day < lastDay)
             {
                 PressSomething();
@@ -209,7 +233,8 @@ namespace HotelJuragan.Tests
                 game.Guests.Count(guest => guest.State == GuestState.WalkingToRoom || guest.State == GuestState.Staying));
             foreach (Stay stay in game.Stays)
             {
-                Assert.LessOrEqual(stay.checkOutAt - stay.paidAt, 28 * 60, "One payment is for one night.");
+                int nights = HotelGame.NightsOf(stay.length);
+                Assert.LessOrEqual(stay.checkOutAt - stay.paidAt, 28 * 60 + Math.Max(0, nights - 1) * 24 * 60, "One payment is for one stay.");
                 Assert.Greater(stay.checkOutAt, stay.paidAt);
                 if (stay.towelAskedAt == 0) continue;
                 int askedAt = GameClock.MinuteOfDayOf(stay.towelAskedAt);

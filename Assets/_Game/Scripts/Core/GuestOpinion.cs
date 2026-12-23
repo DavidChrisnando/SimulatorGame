@@ -1,57 +1,100 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new ones only at the end.
-    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom }
-    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan, BrokenAc }
+    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom, GoodPrice }
+    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan, BrokenAc, Expensive, NoAc, NoBreakfast }
+
+    /// <summary>One thing a guest liked or minded. Only one of the two is set.</summary>
+    public readonly struct OpinionPoint
+    {
+        public readonly Praise Praise;
+        public readonly Complaint Complaint;
+        /// <summary>What it did to the stars: above 0 is good.</summary>
+        public readonly int Stars;
+
+        public bool IsPraise => Praise != Praise.None;
+
+        internal OpinionPoint(Praise praise, Complaint complaint, int stars)
+        {
+            Praise = praise;
+            Complaint = complaint;
+            Stars = stars;
+        }
+    }
 
     /// <summary>What a guest thinks when leaving. It uses only what really happened during the stay.</summary>
-    internal static class GuestOpinion
+    public static class GuestOpinion
     {
+        private const int UsualStars = 3;
+
         // Minutes from appearing on the street until paying. Walking to the table takes about 20 of them.
         private const int SlowServiceMinutes = 75;
+
+        /// <summary>A price this much above or below the usual one is worth a star.</summary>
+        internal const long NoticedPrice = 15000;
 
         private const int LowestTipPercent = 3;
         private const int HighestTipPercent = 8;
         private const long TipRounding = 500;
 
-        /// <summary>Decides everything once and writes it in the stay, so loading a saved game can't change it.</summary>
-        public static void Decide(Stay stay, EconomyValues values, Func<double> random)
+        /// <summary>
+        /// Everything the guest liked and minded, the most important first, with what it did to the stars.
+        /// It only reads the stay, so the phone can show it again later. There is always something they liked.
+        /// </summary>
+        public static List<OpinionPoint> PointsOf(Stay stay)
         {
+            var points = new List<OpinionPoint>();
+            void Good(bool happened, Praise what, int stars)
+            {
+                if (happened) points.Add(new OpinionPoint(what, Complaint.None, stars));
+            }
+            void Bad(bool happened, Complaint what, int stars)
+            {
+                if (happened) points.Add(new OpinionPoint(Praise.None, what, stars));
+            }
+
+            Good(stay.withMother && Room.IsNearToilet(stay.roomNumber), Praise.NearToilet, 1);
+            Good(stay.wantedFan && stay.hadFan && !stay.fanFailed, Praise.CoolRoom, 1);
+            Good(stay.Towel == TowelState.OnTime, Praise.FastTowel, 1);
+            Good(stay.aboveUsual <= -NoticedPrice, Praise.GoodPrice, 1);
+            Good(stay.hadBetterMattress, Praise.SoftMattress, 1);
+            Good(!stay.hadOldSheets || points.Count == 0, Praise.Clean, 0);
+
+            Bad(stay.Towel == TowelState.Never, Complaint.NoTowel, -2);
+            Bad(stay.Towel == TowelState.Late, Complaint.LateTowel, -1);
+            Bad(stay.fanFailed, stay.hadAc ? Complaint.BrokenAc : Complaint.BrokenFan, -1);
+            Bad(stay.toiletProblem != ToiletProblem.None, stay.toiletProblem == ToiletProblem.NoPaper ? Complaint.NoPaper : Complaint.DirtyToilet, -1);
+            Bad(stay.hadOldSheets, Complaint.OldSheets, -1);
+            Bad(stay.paidAt - stay.arrivedAt > SlowServiceMinutes, Complaint.SlowService, -1);
+            Bad(stay.IgnoredMother, Complaint.FarToilet, -1);
+            // A broken fan counts once, also for someone who asked for one.
+            Bad(stay.IgnoredFan && !stay.fanFailed, Complaint.NoFan, -1);
+            Bad(stay.IgnoredWish, ComplaintAbout(stay.missing), -1);
+            Bad(stay.aboveUsual >= NoticedPrice, Complaint.Expensive, -1);
+            Bad(!stay.hadBetterMattress && !points.Any(point => point.Complaint == Complaint.ThinMattress), Complaint.ThinMattress, 0);
+            return points;
+        }
+
+        private static Complaint ComplaintAbout(Facilities missing)
+        {
+            if ((missing & Facilities.Ac) != 0) return Complaint.NoAc;
+            return (missing & Facilities.Breakfast) != 0 ? Complaint.NoBreakfast : Complaint.ThinMattress;
+        }
+
+        /// <summary>Decides everything once and writes it in the stay, so loading a saved game can't change it.</summary>
+        internal static void Decide(Stay stay, EconomyValues values, Func<double> random)
+        {
+            List<OpinionPoint> points = PointsOf(stay);
+            stay.stars = Math.Max(1, Math.Min(5, UsualStars + points.Sum(point => point.Stars)));
+            stay.praise = points.First(point => point.IsPraise).Praise;
+            stay.complaint = points.Where(point => !point.IsPraise).Select(point => point.Complaint).FirstOrDefault();
+
             bool fastTowel = stay.Towel == TowelState.OnTime;
             bool noTowel = stay.Towel == TowelState.Never;
-            bool lateTowel = stay.Towel == TowelState.Late;
-            bool slowService = stay.paidAt - stay.arrivedAt > SlowServiceMinutes;
-
-            int stars = stay.hadBetterMattress ? 4 : 3;
-            if (fastTowel) stars += 1;
-            if (lateTowel) stars -= 1;
-            if (noTowel) stars -= 2;
-            if (slowService) stars -= 1;
-            if (stay.hadOldSheets) stars -= 1;
-            if (stay.toiletProblem != ToiletProblem.None) stars -= 1;
-            bool nearToilet = stay.withMother && Room.IsNearToilet(stay.roomNumber);
-            if (nearToilet) stars += 1;
-            if (stay.IgnoredMother) stars -= 1;
-            bool coolRoom = stay.wantedFan && stay.hadFan && !stay.fanFailed;
-            if (coolRoom) stars += 1;
-            if (stay.IgnoredFan || stay.fanFailed) stars -= 1;
-            stay.stars = Math.Max(1, Math.Min(5, stars));
-
-            stay.praise = nearToilet ? Praise.NearToilet : coolRoom ? Praise.CoolRoom : fastTowel ? Praise.FastTowel : stay.hadBetterMattress ? Praise.SoftMattress : Praise.Clean;
-            stay.complaint =
-                noTowel ? Complaint.NoTowel :
-                lateTowel ? Complaint.LateTowel :
-                stay.fanFailed ? (stay.hadAc ? Complaint.BrokenAc : Complaint.BrokenFan) :
-                stay.toiletProblem == ToiletProblem.NoPaper ? Complaint.NoPaper :
-                stay.toiletProblem == ToiletProblem.Dirty ? Complaint.DirtyToilet :
-                stay.hadOldSheets ? Complaint.OldSheets :
-                slowService ? Complaint.SlowService :
-                stay.IgnoredMother ? Complaint.FarToilet :
-                stay.IgnoredFan ? Complaint.NoFan :
-                stay.hadBetterMattress ? Complaint.None : Complaint.ThinMattress;
-
             double tipChance = noTowel ? 0 : values.TipChance + (fastTowel ? values.ExtraTipChanceForFastTowel : 0)
                 + (stay.servedBreakfast ? values.ExtraTipChanceForBreakfast : 0);
             if (random() >= tipChance) return;

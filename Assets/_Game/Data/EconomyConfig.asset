@@ -27,6 +27,19 @@ MonoBehaviour:
   roomPrice: 75000
   roomPriceWithMattress: 100000
   discountAmount: 10000
+  priceStep: 5000
+  lowestPriceChange: -20000
+  highestPriceChange: 50000
+  highestTolerance: 30000
+  expensiveStayChance: 0.35
+  restChance: 0.35
+  longStayChance: 0.15
+  restPercent: 60
+  longStayPercent: 90
+  restMinutes: 180
+  wishChance: 0.2
+  insistChance: 0.35
+  staysBeforeWishes: 4
   bargainChance: 0.33
   keepPriceStayChance: 0.85
   towelChance: 0.6
@@ -39,8 +52,8 @@ MonoBehaviour:
   fewestDaysAway: 5
   mostDaysAway: 30
   daysBetweenMothers: 7
-  visitorsOnWeekday: 1
-  visitorsAtWeekend: 2
+  visitorsOnWeekday: 2
+  visitorsAtWeekend: 3
   extraVisitorChance: 0.4
   breakfastDisplayCost: 180000
   breakfastPrice: 15000

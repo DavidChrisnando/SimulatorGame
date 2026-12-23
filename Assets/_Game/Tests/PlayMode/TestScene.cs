@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using HotelJuragan.Gameplay;
 using HotelJuragan.UI;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,6 +14,9 @@ namespace HotelJuragan.Tests
     internal static class TestScene
     {
         private const string ScenePath = "Assets/_Game/Scenes/Neighbourhood.unity";
+
+        /// <summary>True makes every guest after the first one stay for only a few hours.</summary>
+        public static bool EverybodyRests { get; set; }
 
         /// <summary>Starts a new game and skips the title screen.</summary>
         public static IEnumerator LoadNewGame()
@@ -28,7 +32,26 @@ namespace HotelJuragan.Tests
         /// <summary>The same as closing the game and opening it again. A new game gets the first suggested name.</summary>
         public static IEnumerator LoadAgain()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            var economy = AssetDatabase.LoadAssetAtPath<EconomyConfig>("Assets/_Game/Data/EconomyConfig.asset");
+            string usual = JsonUtility.ToJson(economy);
+            try
+            {
+                // Everybody stays one night without wishes, so a test always sees the same. The scene reads this only once.
+                economy.restChance = economy.longStayChance = economy.wishChance = economy.insistChance = 0f;
+                economy.visitorsOnWeekday = 1;
+                economy.visitorsAtWeekend = 2;
+                if (EverybodyRests)
+                {
+                    economy.restChance = 1f;
+                    economy.bargainChance = 0f;
+                }
+                AsyncOperation loading = EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+                while (!loading.isDone) yield return null;
+            }
+            finally
+            {
+                JsonUtility.FromJsonOverwrite(usual, economy);
+            }
             yield return null;
             Object.FindFirstObjectByType<HotelNameScreen>().Confirm(); // Does nothing if it isn't open.
         }
@@ -36,6 +59,7 @@ namespace HotelJuragan.Tests
         public static void CleanUp()
         {
             Time.timeScale = 1f;
+            EverybodyRests = false;
             // The scene is still running, so it must not write to the real folder from here on.
             foreach (HotelDirector director in Object.FindObjectsByType<HotelDirector>(FindObjectsSortMode.None)) director.enabled = false;
             SaveFile.FolderForTests = null;

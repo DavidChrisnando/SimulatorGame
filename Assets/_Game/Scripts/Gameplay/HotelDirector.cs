@@ -197,7 +197,7 @@ namespace HotelJuragan.Gameplay
             }
             else
             {
-                Say(guest, "say.no_deal");
+                Say(guest, WordsAtLeaving(guest));
                 yield return Leave(guest, actor);
             }
         }
@@ -216,6 +216,17 @@ namespace HotelJuragan.Gameplay
             yield return actor.WalkTo(arrivalPoint);
             actor.EndVisit();
             Game.GuestIsGone(guest);
+        }
+
+        private static string WordsAtLeaving(Guest guest)
+        {
+            switch (guest.LeftBecause)
+            {
+                case MissedReason.TooExpensive: return "say.too_expensive";
+                case MissedReason.NoFacility: return "say.no_facility";
+                case MissedReason.Declined: return "say.declined";
+                default: return "say.no_deal";
+            }
         }
 
         private void Say(Guest guest, string id) => GuestSpoke?.Invoke(guest, Texts.Get(id));

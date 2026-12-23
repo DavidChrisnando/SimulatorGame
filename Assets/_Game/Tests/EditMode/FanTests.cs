@@ -114,7 +114,7 @@ namespace HotelJuragan.Tests
             game.BuyFan(Room1);
             Guest guest = GuestAtTable();
             Assert.IsTrue(guest.WantsFan);
-            Assert.IsFalse(game.IsFanMissing);
+            Assert.IsFalse(game.IsWishMissing);
             LetIn(guest);
             game.GuestFinishesStay(guest);
             Assert.AreEqual(5, guest.Stay.stars);
@@ -127,9 +127,9 @@ namespace HotelJuragan.Tests
         {
             game.BuyMattress(Room1);
             Guest guest = GuestAtTable();
-            Assert.IsTrue(game.IsFanMissing);
+            Assert.IsTrue(game.IsWishMissing);
             game.AnswerQuestion();
-            Assert.IsTrue(game.SetFanDiscount(discount));
+            Assert.IsTrue(game.SetWishDiscount(discount));
             LetIn(guest);
             game.GuestFinishesStay(guest);
             Assert.AreEqual(paid, guest.Stay.Total);
@@ -249,7 +249,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(RoomState.Ready, Room1.State);
             Assert.AreEqual(100000, game.RoomPrice(Room1));
             Guest second = GuestAtTable();
-            Assert.IsTrue(game.IsFanMissing, "This guest wants a fan that works.");
+            Assert.IsTrue(game.IsWishMissing, "This guest wants a fan that works.");
             LetIn(second);
             game.PassTime(500);
             Assert.IsFalse(second.Stay.fanFailed, "Nothing was promised.");
@@ -326,7 +326,7 @@ namespace HotelJuragan.Tests
             Reload();
             Assert.IsTrue(Room1.HasAc);
             Guest guest = GuestAtTable();
-            Assert.IsFalse(game.IsFanMissing, "An AC is fine for someone who asks for a fan.");
+            Assert.IsFalse(game.IsWishMissing, "An AC is fine for someone who asks for a fan.");
             LetIn(guest);
             Assert.AreEqual(130000, guest.Stay.Total);
             game.GuestFinishesStay(guest);

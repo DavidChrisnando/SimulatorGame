@@ -30,32 +30,52 @@ namespace HotelJuragan.UI
         private void Serve()
         {
             Guest guest = game.GuestAtTable;
-            if (guest == null) return;
+            if (guest == null || game.LeavesBecauseOfPrice()) return;
             game.WelcomeBack(); // Does nothing for a new guest.
             if (guest.HasAgreed) ChooseRoom(Words("question.reply"));
             else if (guest.Bargains) ShowBargain();
-            else if (guest.WantsFan) AskForFan();
-            else if (game.AnswerQuestion()) ChooseRoom(Words(RandomLine("question")));
+            else if (guest.Wishes != Facilities.None) AskForWish();
+            else if (game.AnswerQuestion()) ChooseRoom(Question(guest));
         }
 
-        /// <summary>A guest who wants a fan. Without one the player gives a discount or risks a star.</summary>
-        private void AskForFan()
+        /// <summary>What an ordinary guest says. It tells how long they want to stay.</summary>
+        private string Question(Guest guest)
         {
-            if (!game.IsFanMissing)
+            if (guest.Length == StayLength.Rest) return Words(RandomLine("question.rest"));
+            return guest.Length == StayLength.Night ? Words(RandomLine("question")) : Words(RandomLine("question.long"), HotelGame.NightsOf(guest.Length));
+        }
+
+        /// <summary>A guest who asks for something. Without it the player gives a discount or risks a star, and some guests insist.</summary>
+        private void AskForWish()
+        {
+            Guest guest = game.GuestAtTable;
+            string wish = Wish(guest);
+            if (!game.IsWishMissing)
             {
-                if (game.AnswerQuestion()) ChooseRoom(Words("fan.ask"));
+                if (game.AnswerQuestion()) ChooseRoom(wish);
                 return;
             }
-            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), Quoted(Words("fan.ask")),
-                new Choice(Words("fan.sorry"), () => AgreeWithoutFan(false)),
-                new Choice(Words("fan.discount", Rupiah.Format(game.DiscountAmount)), () => AgreeWithoutFan(true)));
+            panel.Show(NameAndLength(guest), Quoted(wish),
+                new Choice(Words("fan.sorry"), () => AnswerWish(false)),
+                new Choice(Words("fan.discount", Rupiah.Format(game.DiscountAmount)), () => AnswerWish(true)));
         }
 
-        private void AgreeWithoutFan(bool withDiscount)
+        private string Wish(Guest guest)
         {
-            if (!game.AnswerQuestion()) return;
-            game.SetFanDiscount(withDiscount);
-            ChooseRoom(Words(withDiscount ? "bargain.reply_discount" : "fan.reply"));
+            if (guest.Wishes == Facilities.Fan && !guest.Insists) return Words("fan.ask");
+            List<string> names = HotelGame.Each(guest.Wishes).Select(one => Words("wish." + one.ToString().ToLowerInvariant())).ToList();
+            return Words(guest.Insists ? "wish.insist" : "wish.ask", names.Count == 1 ? names[0] : Words("wish.and", names[0], names[1]));
+        }
+
+        private string NameAndLength(Guest guest) => Words("length.of", director.Texts.GuestName(guest.Number), Length(guest));
+
+        private string Length(Guest guest) => Words("length." + ((int)guest.Length + 1));
+
+        private void AnswerWish(bool withDiscount)
+        {
+            Guest guest = game.GuestAtTable;
+            // A guest who insisted may walk away and says so.
+            if (game.AnswerWish(withDiscount) && guest.HasAgreed) ChooseRoom(Words(withDiscount ? "bargain.reply_discount" : "fan.reply"));
         }
 
         /// <summary>One line with what a returning guest remembers. It is always true, because it comes from the last stay.</summary>
@@ -132,13 +152,35 @@ namespace HotelJuragan.UI
                 string label = Words(id, room.Number, Rupiah.Format(game.PriceFor(game.GuestAtTable, room)));
                 choices.Add(new Choice(label, () => TakePayment(room)));
             }
-            panel.Show(isBack ? director.Texts.GuestName(guest.Number) : Words("assign.title"), Quoted(isBack ? Memory(guest) : reply), choices.ToArray());
+            // The first guest is always welcome, so a new player can't get lost here.
+            if (game.HadPayingGuest) choices.Add(new Choice(Words("assign.decline"), () => game.DeclineGuest()));
+            panel.Show(isBack ? NameAndLength(guest) : Words("assign.title", Length(guest)), Quoted(isBack ? Memory(guest) : reply), choices.ToArray());
         }
 
         private void TakePayment(Room room)
         {
+            if (game.MindsPriceOf(room))
+            {
+                TalkAboutPrice(room);
+                return;
+            }
             game.AssignRoom(room);
             game.CollectPayment();
+        }
+
+        /// <summary>The guest finds this room a little too expensive. The usual price always works, and the high one only sometimes.</summary>
+        private void TalkAboutPrice(Room room)
+        {
+            Guest guest = game.GuestAtTable;
+            string price = Rupiah.Format(game.PriceFor(guest, room));
+            panel.Show(NameAndLength(guest), Quoted(Words("price.too_high", price)),
+                new Choice(Words("price.usual", Rupiah.Format(game.PriceForStay(game.UsualPrice(room), guest.Length))), () => Answer(true)),
+                new Choice(Words("price.keep", price), () => Answer(false)));
+
+            void Answer(bool usualPrice)
+            {
+                if (game.AnswerPrice(usualPrice)) TakePayment(room);
+            }
         }
     }
 }

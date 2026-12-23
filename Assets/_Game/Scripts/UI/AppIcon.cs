@@ -62,11 +62,11 @@ namespace HotelJuragan.UI
                     Box(shape, 0f, 0.14f, 0.07f, 0.42f, 0.03f, color);
                     Corners(shape, color, -0.1f, -0.03f, 0.1f, -0.03f, 0.22f, -0.32f, -0.22f, -0.32f);
                     break;
-                case PhonePage.HotelName: // A sign on two poles.
-                    Box(shape, 0f, 0.1f, 0.64f, 0.32f, 0.05f, color);
-                    Box(shape, 0f, 0.1f, 0.4f, 0.07f, 0.03f, back);
-                    Box(shape, -0.2f, -0.18f, 0.06f, 0.26f, 0f, color);
-                    Box(shape, 0.2f, -0.18f, 0.06f, 0.26f, 0f, color);
+                case PhonePage.Prices: // A price tag with its hole.
+                    Corners(shape, color, -0.36f, 0f, -0.18f, 0.22f, 0.34f, 0.22f, 0.34f, -0.22f, -0.18f, -0.22f);
+                    Box(shape, -0.17f, 0f, 0.11f, 0.11f, 0.055f, back);
+                    Box(shape, 0.12f, 0.07f, 0.28f, 0.06f, 0.02f, back);
+                    Box(shape, 0.12f, -0.07f, 0.28f, 0.06f, 0.02f, back);
                     break;
                 case PhonePage.Stock: // A shopping bag.
                     Box(shape, 0f, 0.15f, 0.3f, 0.3f, 0.15f, color);

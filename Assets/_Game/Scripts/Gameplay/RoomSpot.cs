@@ -148,7 +148,9 @@ namespace HotelJuragan.Gameplay
             string name = director.Texts.GuestName(guest.Number);
             return NeedsTowel
                 ? director.Texts.Get("room.towel", name, GameClock.FormatTime(guest.Stay.towelDueAt))
-                : director.Texts.Get("room.taken_by", name, GameClock.FormatTime(guest.Stay.checkOutAt));
+                : GameClock.DayOf(guest.Stay.checkOutAt) > Game.Clock.Day + 1
+                    ? director.Texts.Get("room.taken_until", name, director.Texts.DayName(GameClock.DayOf(guest.Stay.checkOutAt)), GameClock.FormatTime(guest.Stay.checkOutAt))
+                    : director.Texts.Get("room.taken_by", name, GameClock.FormatTime(guest.Stay.checkOutAt));
         }
 
         /// <summary>Words for something for sale. The "short" version also says how much money is missing.</summary>

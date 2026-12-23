@@ -11,7 +11,7 @@ namespace HotelJuragan.UI
 {
     /// <summary>
     /// The owner's phone (HP). Its first screen is upright and has a picture for each app: the history of all money with
-    /// receipts, reviews, missed guests, advice, the level, skills, the hotel's name, ordering supplies and the bank.
+    /// receipts, reviews, missed guests, advice, the level, skills, room prices, ordering supplies and the bank.
     /// An open app turns the phone sideways, so its lines have room. The clock stands still while the phone is open.
     /// </summary>
     public sealed class PhoneScreen : MonoBehaviour
@@ -73,6 +73,9 @@ namespace HotelJuragan.UI
         private int firstRow;
         private int chosenOrder = -1;
         private Worker shownWorker;
+        private Room pricedRoom; // Null while the list of rooms is shown.
+        private Stay reviewedStay;
+        private int firstReview;
         private int shownSeconds = -1;
         private float offerReceiptUntil;
 
@@ -187,14 +190,9 @@ namespace HotelJuragan.UI
         /// <summary>Opens one of the apps on the first screen.</summary>
         public void OpenApp(PhonePage app)
         {
-            if (app == PhonePage.HotelName)
-            {
-                Close();
-                nameScreen.Open();
-                return;
-            }
             shownWorker = Worker.Owner;
             chosenOrder = -1;
+            pricedRoom = null;
             ShowRows(app, 0);
         }
 
@@ -224,8 +222,14 @@ namespace HotelJuragan.UI
         public void Back()
         {
             if (page == PhonePage.Home) Close();
-            else if (page != PhonePage.Receipt) ShowHome();
-            else ShowRows(pageBeforeReceipt, pageBeforeReceipt == PhonePage.Home ? 0 : firstRow);
+            else if (page == PhonePage.Receipt) ShowRows(pageBeforeReceipt, pageBeforeReceipt == PhonePage.Home ? 0 : firstRow);
+            else if (page == PhonePage.Review) ShowRows(PhonePage.Reviews, firstReview);
+            else if (page == PhonePage.Prices && pricedRoom != null)
+            {
+                pricedRoom = null;
+                ShowRows(PhonePage.Prices, 0);
+            }
+            else ShowHome();
         }
 
         /// <summary>Taps one of the rows, counted from 0 at the top.</summary>
@@ -263,12 +267,14 @@ namespace HotelJuragan.UI
             }
             page = newPage;
             ShowPanel();
-            appIcon.Show(page);
+            appIcon.Show(page == PhonePage.Review ? PhonePage.Reviews : page);
             firstRow = first;
             rows.Clear();
             rowCount = 0;
             if (page == PhonePage.History) AddHistory();
             else if (page == PhonePage.Reviews) AddReviews();
+            else if (page == PhonePage.Review) AddReview();
+            else if (page == PhonePage.Prices) AddPrices();
             else if (page == PhonePage.Missed) AddMissed();
             else if (page == PhonePage.Investments) AddInvestments();
             else if (page == PhonePage.Stock) AddStock();
@@ -293,7 +299,7 @@ namespace HotelJuragan.UI
                 rowButtons[i].interactable = rows[i].Tapped != null;
             }
             // Money and reviews go back in time, but the other lists only have pages.
-            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level;
+            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review;
             WordsOn(newerButton).text = texts.Get(onlyHasPages ? "phone.previous" : "phone.newer");
             WordsOn(olderButton).text = texts.Get(onlyHasPages ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
@@ -314,6 +320,8 @@ namespace HotelJuragan.UI
             {
                 case PhonePage.History: return "phone.history";
                 case PhonePage.Reviews: return "phone.reviews";
+                case PhonePage.Review: return "phone.review";
+                case PhonePage.Prices: return "price.title";
                 case PhonePage.Missed: return "phone.missed";
                 case PhonePage.Level: return "phone.level";
                 case PhonePage.Skills: return "phone.skills";
@@ -627,17 +635,114 @@ namespace HotelJuragan.UI
             }
         }
 
+        /// <summary>First what guests mind most often, and then every review. A tap opens it.</summary>
         private void AddReviews()
         {
-            foreach (Stay stay in OnThisPage(game.Stays.Where(stay => stay.stars > 0).ToList()))
+            var reviews = game.Stays.Where(stay => stay.stars > 0).ToList();
+            if (reviews.Count == 0) return;
+            rowCount = reviews.Count + 1;
+            int end = Math.Min(rowCount, firstRow + rowButtons.Length);
+            for (int i = firstRow; i < end; i++) rows.Add(i == 0 ? CommonComplaintRow() : ReviewRow(reviews[reviews.Count - i]));
+        }
+
+        private Row CommonComplaintRow()
+        {
+            Complaint complaint = game.CommonComplaint(out int count);
+            return new Row { Words = complaint == Complaint.None ? texts.Get("review.no_complaints") : texts.Get("review.common", texts.Get("review.complaint." + (int)complaint), count) };
+        }
+
+        private Row ReviewRow(Stay stay)
+        {
+            return new Row
+            {
+                Words = texts.Get("review.from", texts.GuestName(stay.guestNumber), stay.roomNumber) + "\n" + ReviewWords(stay),
+                Value = Stars(stay.stars),
+                Tapped = () =>
+                {
+                    reviewedStay = stay;
+                    firstReview = firstRow;
+                    ShowRows(PhonePage.Review, 0);
+                }
+            };
+        }
+
+        private static string Stars(int count) => new string('★', count);
+
+        /// <summary>One review: everything this guest liked and minded, and what it did to the stars.</summary>
+        private void AddReview()
+        {
+            Stay stay = reviewedStay;
+            var all = new List<Row>
+            {
+                new Row { Words = texts.Get("review.from", texts.GuestName(stay.guestNumber), stay.roomNumber) + "\n" + texts.DayAndTime(stay.leftAt), Value = Stars(stay.stars) }
+            };
+            foreach (OpinionPoint point in GuestOpinion.PointsOf(stay))
+            {
+                string words = point.IsPraise ? texts.Get("review.liked", texts.Get("review.praise." + (int)point.Praise))
+                    : texts.Get("review.minded", texts.Get("review.complaint." + (int)point.Complaint)) + "\n" + texts.Get("review.advice." + (int)point.Complaint);
+                all.Add(new Row { Words = words, Value = point.Stars == 0 ? "" : (point.Stars > 0 ? "+" : "-") + Math.Abs(point.Stars) + " ★" });
+            }
+            all.Add(new Row { Words = texts.Get("review.receipt"), Tapped = () => ShowReceipt(stay) });
+            rowCount = all.Count;
+            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+        }
+
+        /// <summary>The price of each room and the hotel's name. A tap on a room opens the buttons that change its price.</summary>
+        private void AddPrices()
+        {
+            if (pricedRoom != null)
+            {
+                AddPriceButtons(pricedRoom);
+                return;
+            }
+            foreach (Room room in game.Rooms.Where(room => room.IsBuilt))
             {
                 rows.Add(new Row
                 {
-                    Words = texts.Get("review.from", texts.GuestName(stay.guestNumber), stay.roomNumber) + "\n" + ReviewWords(stay),
-                    Value = texts.Get("rating", stay.stars),
-                    Tapped = () => ShowReceipt(stay)
+                    Words = texts.Get("price.room", room.Number, Rupiah.Format(game.UsualPrice(room))) + "\n" + FeelingAbout(room),
+                    Value = Rupiah.Format(game.RoomPrice(room)),
+                    Tapped = !game.CanSetPrices ? (Action)null : () =>
+                    {
+                        pricedRoom = room;
+                        ShowRows(PhonePage.Prices, 0);
+                    }
                 });
             }
+            rows.Add(new Row
+            {
+                Words = texts.Get("price.hotel_name"),
+                Tapped = () =>
+                {
+                    Close();
+                    nameScreen.Open();
+                }
+            });
+        }
+
+        private string FeelingAbout(Room room) => texts.Get(game.CanSetPrices ? "price.feeling." + ((int)game.FeelingAbout(room) + 1) : "price.locked");
+
+        private void AddPriceButtons(Room room)
+        {
+            rows.Add(new Row { Words = texts.Get("price.room", room.Number, Rupiah.Format(game.UsualPrice(room))) + "\n" + FeelingAbout(room), Value = Rupiah.Format(game.RoomPrice(room)) });
+            string step = Rupiah.Format(game.PriceStep);
+            rows.Add(PriceRow("price.up", "+" + step, game.CanChangePrice(room, 1), () => game.ChangePrice(room, 1)));
+            rows.Add(PriceRow("price.down", "-" + step, game.CanChangePrice(room, -1), () => game.ChangePrice(room, -1)));
+            rows.Add(PriceRow("price.reset", Rupiah.Format(game.UsualPrice(room)), room.PriceChange != 0, () => game.UseUsualPrice(room)));
+            rows.Add(new Row { Words = texts.Get("price.lengths", Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.Rest)), Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.TwoNights))) });
+        }
+
+        private Row PriceRow(string id, string value, bool canTap, Action change)
+        {
+            return new Row
+            {
+                Words = texts.Get(id),
+                Value = value,
+                Tapped = !canTap ? (Action)null : () =>
+                {
+                    change();
+                    ShowRows(PhonePage.Prices, 0);
+                }
+            };
         }
 
         private string ReviewWords(Stay stay)
@@ -671,7 +776,7 @@ namespace HotelJuragan.UI
             Line("receipt.room", stay.roomNumber.ToString());
             Line("receipt.in", texts.DayAndTime(stay.arrivedAt));
             Line("receipt.out", stay.HasLeft ? texts.DayAndTime(stay.leftAt) : texts.Get("receipt.still_here"));
-            Line("receipt.night", Rupiah.Format(stay.roomPrice));
+            Line("receipt.length." + ((int)stay.length + 1), Rupiah.Format(stay.roomPrice));
             if (stay.priceChange < 0) Line("receipt.discount", Rupiah.Format(stay.priceChange));
             if (stay.priceChange > 0) Line("receipt.extra", Rupiah.Format(stay.priceChange));
             Line("receipt.total", Rupiah.Format(stay.Total));

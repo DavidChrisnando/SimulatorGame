@@ -1,6 +1,15 @@
+using System;
+
 namespace HotelJuragan.Core
 {
     public enum GuestState { Arriving, AtTable, WalkingToRoom, Staying, Leaving }
+
+    // Saved games store the length of a stay as a number, so add new ones only at the end.
+    public enum StayLength { Night, Rest, TwoNights, ThreeNights }
+
+    /// <summary>What a guest can ask for. One guest can ask for two things.</summary>
+    [Flags]
+    public enum Facilities { None = 0, Fan = 1, SoftMattress = 2, Ac = 4, Breakfast = 8 }
 
     public enum BargainAnswer { GiveDiscount, KeepPrice }
 
@@ -21,8 +30,24 @@ namespace HotelJuragan.Core
         /// <summary>True if this returning guest brings their mother, who needs the room next to the toilet.</summary>
         public bool BringsMother { get; internal set; }
 
-        /// <summary>True if this guest asks for a room with a fan.</summary>
-        public bool WantsFan { get; internal set; }
+        /// <summary>What this guest asks for.</summary>
+        public Facilities Wishes { get; internal set; }
+
+        /// <summary>True if this guest would rather leave than do without it.</summary>
+        public bool Insists { get; internal set; }
+
+        public bool WantsFan => (Wishes & Facilities.Fan) != 0;
+
+        public StayLength Length { get; internal set; }
+
+        /// <summary>How much above the usual price this guest pays for a night without a word.</summary>
+        public long Tolerance { get; internal set; } = long.MaxValue;
+
+        /// <summary>The player gave this guest the usual price, because theirs was too high.</summary>
+        public bool PaysUsualPrice { get; internal set; }
+
+        /// <summary>The guest and the player have talked about the price, so it isn't brought up again.</summary>
+        internal bool HasTalkedAboutPrice { get; set; }
 
         /// <summary>True once the player has answered and the guest wants to stay.</summary>
         public bool HasAgreed { get; internal set; }
@@ -41,6 +66,9 @@ namespace HotelJuragan.Core
 
         /// <summary>The record of the stay and its receipt. Null until the guest has paid.</summary>
         public Stay Stay { get; internal set; }
+
+        /// <summary>Why this guest didn't stay, or null.</summary>
+        public MissedReason? LeftBecause { get; internal set; }
 
         internal bool HasPaid => State == GuestState.WalkingToRoom || State == GuestState.Staying;
 
