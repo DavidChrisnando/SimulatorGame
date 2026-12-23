@@ -176,6 +176,40 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator PayingTheTaxIsSaidEvenWhenOtherWordsWait()
+        {
+            yield return Load();
+            game.AddTestMoney(5000000);
+            game.BuyPlot();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            game.AddTestStays(12);
+            yield return null;
+            SaveData save = game.ToSave();
+            save.transactions.Add(new Transaction { id = 100, kind = TransactionKind.RoomPayment, amount = 1000000, minute = GameClock.StartOfDay(3) });
+            save.balance += 1000000;
+            save.minute = GameClock.StartOfDay(8) + 10 * 60 - 1;
+            save.firstTaxDay = 8;
+            save.plannedDay = 8; // And nobody comes today.
+            save.visitors.Clear();
+            SaveFile.Write(save);
+            yield return TestScene.LoadAgain();
+            FindParts();
+            UnityEngine.Object.FindFirstObjectByType<TitleScreen>().PressUpper();
+            yield return null;
+
+            var screen = UnityEngine.Object.FindFirstObjectByType<GameScreen>();
+            for (int i = 1; i <= 5; i++) screen.SendMessage("ShowWords", "Small news " + i);
+            long paid = 0;
+            game.TaxPaid += amount => paid = amount;
+            game.PassTime(2);
+            Assert.AreEqual(50000, paid);
+            string expected = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts.Get("tax.paid", Rupiah.Format(paid));
+            yield return WaitFor(() => WordsOf("Guest speech").text == expected, 15f, "the words about the tax");
+        }
+
+        [UnityTest]
         public IEnumerator TheButtonDoesNotJumpBetweenTwoSpots()
         {
             yield return Load();

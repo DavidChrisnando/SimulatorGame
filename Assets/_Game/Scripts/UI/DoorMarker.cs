@@ -138,7 +138,8 @@ namespace HotelJuragan.UI
 
         protected void Show(string id, Color colour, params object[] values)
         {
-            words.text = director.Texts.Get(id, values);
+            // These spaces never start a new line, so long words get smaller letters instead.
+            words.text = director.Texts.Get(id, values).Replace(' ', '\u00A0');
             background.color = colour;
         }
     }

@@ -273,7 +273,7 @@ namespace HotelJuragan.UI
 
         private void ShowTaxNews(int days) => PakRtSays(director.Texts.Get(days > 1 ? "tax.soon" : "tax.tomorrow", game.TaxPercent));
 
-        private void ShowTax(long amount) => ShowWords(director.Texts.Get("tax.paid", Rupiah.Format(amount)));
+        private void ShowTax(long amount) => waitingWords.AddImportant(director.Texts.Get("tax.paid", Rupiah.Format(amount)));
 
         private void ShowCleanerAtHome() => SariSays("sari.say_home");
 
