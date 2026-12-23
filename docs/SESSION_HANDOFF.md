@@ -2,7 +2,7 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 23 December 2026, 9:00 AM Melbourne, by Claude
+**Updated:** 23 December 2026, 11:30 AM Melbourne, by Claude
 
 ## Autonomous session
 A second session runs until 1:00 PM on 23 December, Melbourne time. No merges, purchases, Unity installation changes or publishing. Ads are only simulated.
@@ -12,6 +12,7 @@ A second session runs until 1:00 PM on 23 December, Melbourne time. No merges, p
 - **8b66879 is the stable version to return to.** In Unity on David's Mac all 215 Edit Mode and 54 Play Mode tests pass, and so do the hand checks. It has the first star, Kamar 3 and room numbers on the door signs.
 - **Only fixes for now.** No new features before David has played.
 - **David gave new feedback at 2:44 AM.** FEEDBACK_23_DEC.md has the list, the choices and the state of each part. It comes before the rest of the brief.
+- **Written, not run in Unity yet:** the words about a paid tax always show, and "3: Handuk" stays on one line.
 - **Known and left alone:** a thin line between Kamar 3 and Kamar 1 while the walls are hidden, and the signs of Kamar 2 and 3 that each jump once near the gate.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
 - **Limits of the arrow's test:** 20:9, the panels and a new game facing south were checked with its old shape, and the camera was turned in 12 steps. In one direction it overlaps the OK sign of a room but stays readable.
@@ -31,4 +32,6 @@ A real phone, an Android build, performance.
 
 ## Next actions
 1. David playtests (T-17). PLAYTEST.md has the route and the questions.
-2. The answers decide what comes next: the pace, the tax, Sari and a second star. BRIEF_AUDIT.md lists what remains of the brief.
+2. The clearest gap: after Kamar 3 there is almost nothing to buy, and Rp2.400.000 to 2.900.000 lies unused.
+3. Small: the thanks for a towel ("badan jadi segar lagi") came 72 times in 39 days and needs variants, and a guest at the reception waits without limit.
+4. The answers from the playtest decide the rest: the pace, the tax, Sari and a second star. BRIEF_AUDIT.md lists what remains of the brief.
