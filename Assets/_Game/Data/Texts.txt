@@ -80,6 +80,8 @@ sign.toilet = TOILET
 
 # Goals once the business is open
 goal.serve = Layani tamu di meja resepsionis
+goal.booking_late = Siapkan Kamar {0}! Tamu pesanan menunggu sampai {1}
+goal.booking = Kamar {0} disimpan. Tamu pesanan datang {1}
 goal.towel = Antar handuk ke Kamar {0} sebelum {1}
 goal.towel_late = Tamu Kamar {0} masih menunggu handuk
 goal.fan = {2} Kamar {0} rusak, perbaiki sebelum {1}
@@ -236,6 +238,7 @@ marker.building = ...
 marker.ready = OK
 # The guest is still on the way in, or awake in the room. Then asleep, and outside.
 marker.taken = Terisi
+marker.booked = Dipesan
 marker.asleep = Zz
 marker.away.1 = Toilet
 marker.away.2 = Di luar
@@ -385,6 +388,22 @@ street.2 = Tiap pagi banyak yang cari sarapan di sini.
 street.3 = Banyak orang luar kota lewat sini cari kamar.
 
 # Celebrations in the neighbourhood. They take turns.
+# Someone books a room by phone, the day before the first kind of celebration (event.name.1). {0} is the time they come.
+booking.title = Pesan
+booking.news = Kak, besok ada hajatan. Masih ada kamar? Jawab di HP, ya.
+booking.ask = Kak, besok ada hajatan. Bisa pesan satu kamar? Saya datang jam {0}.
+booking.accept = Terima, simpan Kamar {0}\nHarus siap besok jam {1}
+booking.no_room = Kamar {0} masih dipakai besok jam {1}
+booking.decline = Tolak
+booking.thanks = Asyik, makasih! Sampai besok jam {0}, ya.
+booking.held = Kamar {0} disimpan. Tamu yang pulang besok pagi masih boleh masuk
+booking.risk = Kalau nggak siap, dia pergi dan kasih bintang 1
+booking.sorry = Oh, ya sudah. Makasih, Kak.
+booking.here = Saya yang pesan kamar lewat HP kemarin.
+booking.waits = Saya sudah sampai, tapi kamarnya belum siap? Saya tunggu sampai {0}, ya.
+booking.broken = Padahal saya sudah pesan. Saya pergi saja.
+booking.room = Disimpan buat tamu pesanan\nDatang hari ini jam {0}
+# The celebrations take turns. The first one is a wedding.
 event.name.1 = hajatan warga
 event.name.2 = lomba kampung
 event.name.3 = pasar malam
@@ -448,6 +467,8 @@ rating.effect.4 = Rating istimewa: tamu paling banyak
 # The owner's phone (HP)
 phone.button = HP
 phone.see_receipt = Lihat\nstruk
+phone.see_message = Pesan\nbaru
+phone.booking = Pesanan: {0}
 phone.title = HP
 phone.close = Tutup
 phone.day = {0}, Hari {1}
@@ -593,6 +614,7 @@ missed.reason.3 = Soal harga
 missed.reason.4 = Kemahalan
 missed.reason.5 = Kurang fasilitas
 missed.reason.6 = Kamu tolak
+missed.reason.7 = Pesanan gagal
 
 # Comparing what to buy first. {0} is the price or the gain for each, {1} is how many there were.
 invest.mattress = Kasur empuk: {0}
@@ -729,6 +751,9 @@ recap.interest = Bunga bank
 recap.costs = Pengeluaran\nTitipan Bu Sri\nBelanja stok\nUpah Sari\nTeknisi
 recap.guests = Tamu menginap: {0}. Terlewat: {1}
 recap.stars = . Ulasan hari ini: ★ {0}
+recap.booking_soon = Besok hajatan! {0} datang jam {1} ke Kamar {2}
+recap.booking_kept = Pesanan hajatan beres: {0}, {1}
+recap.booking_broken = {0} batal, kamarnya belum siap: ★ 1
 recap.purchases = Belanja buat usaha: {0}
 # {0} is the number of rooms Sari finished, {1} the rooms still waiting for sheets or soap.
 recap.sari = Sari menyelesaikan {0} kamar

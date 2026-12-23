@@ -5,7 +5,7 @@ using System.Linq;
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new reasons only at the end.
-    public enum MissedReason { Full, NotClean, Price, TooExpensive, NoFacility, Declined }
+    public enum MissedReason { Full, NotClean, Price, TooExpensive, NoFacility, Declined, BookingBroken }
 
     /// <summary>A guest who wanted a room but didn't stay.</summary>
     [Serializable]

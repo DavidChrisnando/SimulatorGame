@@ -411,6 +411,7 @@ Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or de
 |---|---|
 | Terrace canopy | Rp450.000, offered from level 2. Each day 5 to 9 neighbours drink there while waiting for their travel bus. A drink sells for Rp5.000 and costs Rp2.000. The money comes at 17.00 |
 | Bench | One guest at a time waits up to 2 game hours for a dirty room, instead of leaving. This helps players who clean late, not careful ones |
+| Booking for a hajatan | Every third celebration, so days 13 and 55. The usual price of the room for one night. With only Kamar 1 it takes the place of someone who might have come before 14.00. What it earns or costs on average has not been measured |
 | Celebration | Day 13, then every 14 days. Pak RT announces it 3 days before. 2 more visitors and 12 more drinks |
 | Street | Each new game gets one of three. Pak RT hints at it, and the phone's comparison shows it. Older saves keep the ordinary street |
 

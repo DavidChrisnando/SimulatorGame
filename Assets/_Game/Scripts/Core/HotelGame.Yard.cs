@@ -62,7 +62,7 @@ namespace HotelJuragan.Core
 
         /// <summary>True if there is a room for someone from the street, and the player hasn't asked too many people today.</summary>
         public bool CanInvite =>
-            values.InvitesPerDay > 0 && stays.Count >= GuestsBeforeDemand && CanGuestArrive && guestDueAt < 0
+            values.InvitesPerDay > 0 && stays.Count >= GuestsBeforeDemand && CanGuestArrive && guestDueAt < 0 && !IsBookedGuestDue
             && Clock.MinuteOfDay >= FirstInvite && Clock.MinuteOfDay < LastInvite
             && (invitesDay != Clock.Day || invitesToday < values.InvitesPerDay);
 

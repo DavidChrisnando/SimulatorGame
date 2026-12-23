@@ -215,6 +215,7 @@ namespace HotelJuragan.Core
             save.hasBreakfastDisplay = HasBreakfastDisplay;
             save.tidySheets = TidySheets;
             SaveYard(save);
+            SaveBooking(save);
             save.breakfastOrders = OrdersServed;
             save.ordersDay = ordersDay;
             save.cookedDay = cookedDay;
@@ -223,7 +224,7 @@ namespace HotelJuragan.Core
             save.demandSeed = demandSeed;
             save.plannedDay = plannedDay;
             // Someone who hasn't paid yet comes again after loading.
-            bool isSomeoneComing = guestDueAt >= 0 || guests.Any(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable);
+            bool isSomeoneComing = guestDueAt >= 0 || guests.Any(guest => !guest.IsBooked && (guest.State == GuestState.Arriving || guest.State == GuestState.AtTable));
             if (isSomeoneComing) save.visitors.Add(Clock.Minute + 1);
             save.visitors.AddRange(visitors);
             save.missed.AddRange(missed);
@@ -261,6 +262,7 @@ namespace HotelJuragan.Core
             HasBreakfastDisplay = save.hasBreakfastDisplay;
             TidySheets = save.tidySheets;
             RestoreYard(save);
+            RestoreBooking(save);
             OrdersServed = save.breakfastOrders;
             ordersDay = save.ordersDay;
             cookedDay = save.cookedDay;
@@ -388,6 +390,7 @@ namespace HotelJuragan.Core
             LetCleanerWork();
             if (stays.Count < GuestsBeforeDemand) PlanNextGuest();
             else ReceiveVisitors();
+            CheckBooking();
             if (IsGuestDue) IsSkipping = false;
             DropLeaves();
             PassTheNight();
@@ -439,7 +442,7 @@ namespace HotelJuragan.Core
             }
             else
             {
-                bool isDirty = rooms.Any(room => room.State == RoomState.Dirty);
+                bool isDirty = rooms.Any(room => room.State == RoomState.Dirty && !IsKeptForBooking(room));
                 Miss((int)(random() * 1000), isDirty ? MissedReason.NotClean : MissedReason.Full);
                 Done();
             }
@@ -450,7 +453,7 @@ namespace HotelJuragan.Core
         {
             // Nobody waits into the night. The last look comes just before the reception closes.
             long lastLook = GameClock.StartOfDay(Clock.Day) + LastArrival - MinutesBetweenLooks;
-            bool canWait = HasCanopy && Clock.Minute < lastLook && rooms.Any(room => room.State == RoomState.Dirty);
+            bool canWait = HasCanopy && Clock.Minute < lastLook && rooms.Any(room => room.State == RoomState.Dirty && !IsKeptForBooking(room));
             if (canWait && !IsSomeoneOnBench)
             {
                 benchUntil = Clock.Minute + values.MinutesOnBench;
@@ -474,18 +477,23 @@ namespace HotelJuragan.Core
 
         /// <summary>True when it is time for the next guest to appear on the street.</summary>
         public bool IsGuestDue =>
-            CanGuestArrive && guestDueAt >= 0 && Clock.Minute >= guestDueAt
-            && Clock.MinuteOfDay >= FirstArrival && Clock.MinuteOfDay < LastArrival;
+            IsBookedGuestDue
+            || (CanGuestArrive && guestDueAt >= 0 && Clock.Minute >= guestDueAt
+                && Clock.MinuteOfDay >= FirstArrival && Clock.MinuteOfDay < LastArrival);
 
         /// <summary>The first guest only rests for a while, so a new player soon sees a whole visit. Others stay until a morning.</summary>
         private long ChooseCheckOut(bool isFirstGuest, StayLength length)
         {
             if (length == StayLength.Rest) return Clock.Minute + values.RestMinutes;
             if (isFirstGuest) return Clock.Minute + values.FirstStayMinutes;
+            return GameClock.StartOfDay(LeavingDay(length)) + FirstCheckOut + (long)(random() * (LastCheckOut - FirstCheckOut));
+        }
+
+        private int LeavingDay(StayLength length)
+        {
             // Someone who had to wait at the table until after midnight still pays for one night only.
-            int leavingDay = Clock.MinuteOfDay < GameClock.NightEnds ? Clock.Day : Clock.Day + 1;
-            leavingDay += NightsOf(length) - 1;
-            return GameClock.StartOfDay(leavingDay) + FirstCheckOut + (long)(random() * (LastCheckOut - FirstCheckOut));
+            int firstMorning = Clock.MinuteOfDay < GameClock.NightEnds ? Clock.Day : Clock.Day + 1;
+            return firstMorning + NightsOf(length) - 1;
         }
 
         /// <summary>Only for testing in the Editor.</summary>
@@ -1014,7 +1022,7 @@ namespace HotelJuragan.Core
 
         // Reviews
 
-        public int ReviewCount => stays.Count(stay => stay.stars > 0);
+        public int ReviewCount => AllStars().Count();
 
         /// <summary>What the rating does to the number of visitors, from the next day on.</summary>
         public RatingEffect RatingEffect => Demand.EffectOf(Rating, ReviewCount, values);
@@ -1024,8 +1032,8 @@ namespace HotelJuragan.Core
         {
             get
             {
-                var latest = stays.Where(stay => stay.stars > 0).Reverse().Take(values.ReviewsInRating).ToList();
-                return latest.Count == 0 ? 0 : latest.Average(stay => stay.stars);
+                var latest = AllStars().Reverse().Take(values.ReviewsInRating).ToList();
+                return latest.Count == 0 ? 0 : latest.Average();
             }
         }
 
@@ -1467,16 +1475,17 @@ namespace HotelJuragan.Core
         /// <summary>Guests come one at a time, and only when a room is ready for them.</summary>
         public bool CanGuestArrive =>
             IsOpen
-            && rooms.Any(room => room.State == RoomState.Ready)
-            && !guests.Any(guest => guest.State == GuestState.Arriving || guest.State == GuestState.AtTable);
+            && rooms.Any(room => room.State == RoomState.Ready && !IsKeptForBooking(room))
+            && IsReceptionFree;
 
         /// <summary>Returns the new guest, or null if nobody can come now.</summary>
         public Guest GuestArrives()
         {
-            if (!CanGuestArrive) return null;
-            Guest guest = ReturningGuest() ?? NewGuest();
+            bool isBooked = IsBookedGuestDue;
+            if (!isBooked && !CanGuestArrive) return null;
+            Guest guest = isBooked ? NewBookedGuest() : ReturningGuest() ?? NewGuest();
             guest.ArrivedAt = Clock.Minute;
-            guestDueAt = -1;
+            if (!isBooked) guestDueAt = -1; // Someone else who is due comes after the booked guest.
             guests.Add(guest);
             Done();
             return guest;
@@ -1503,7 +1512,8 @@ namespace HotelJuragan.Core
             var happy = stays.Where(stay => stay.stars >= HappyStars
                 && Clock.Day - GameClock.DayOf(stay.leftAt) >= values.FewestDaysAway
                 && Clock.Day - GameClock.DayOf(stay.leftAt) <= values.MostDaysAway
-                && IsLastStay(stay)).ToList();
+                && IsLastStay(stay)
+                && !(HasBookedGuest && Booking.guestNumber == stay.guestNumber)).ToList(); // They come on their own day.
             if (happy.Count == 0 || random() >= values.ReturnChance) return null;
 
             Stay last = happy[(int)(random() * happy.Count)];
@@ -1528,7 +1538,7 @@ namespace HotelJuragan.Core
         /// <summary>True if the guest at the table brings their mother while no room near the toilet is free.</summary>
         public bool IsMothersRoomMissing =>
             GuestAtTable != null && GuestAtTable.BringsMother
-            && !rooms.Any(room => (room.State == RoomState.Ready || room == GuestAtTable.Room) && Room.IsNearToilet(room.Number));
+            && !RoomsFor(GuestAtTable).Any(room => Room.IsNearToilet(room.Number));
 
         /// <summary>A discount because something is missing. Then the guest doesn't complain about it.</summary>
         public bool SetWishDiscount(bool given)
@@ -1584,7 +1594,7 @@ namespace HotelJuragan.Core
         public bool AssignRoom(Room room)
         {
             Guest guest = GuestAtTable;
-            if (guest == null || !guest.HasAgreed || room.State != RoomState.Ready) return false;
+            if (guest == null || !guest.HasAgreed || !IsFreeFor(guest, room)) return false;
             if (guest.Room != null) guest.Room.State = RoomState.Ready;
             guest.Room = room;
             room.State = RoomState.Reserved;
@@ -1602,6 +1612,7 @@ namespace HotelJuragan.Core
         // A discount for something that is missing only counts in a room where it is missing.
         private long PriceChangeFor(Guest guest, Room room)
         {
+            if (guest.IsBooked) return PriceChangeForBooking(room);
             bool nothingMissing = (guest.BringsMother && Room.IsNearToilet(room.Number)) || (guest.Wishes != Facilities.None && MissingFor(guest, room) == Facilities.None);
             long change = nothingMissing ? 0 : guest.PriceChange;
             if (guest.PaysUsualPrice && room.PriceChange > 0) change += PriceForStay(UsualPrice(room), guest.Length) - PriceForStay(RoomPrice(room), guest.Length);
@@ -1626,7 +1637,7 @@ namespace HotelJuragan.Core
                 checkOutAt = ChooseCheckOut(!HadPayingGuest, guest.Length),
                 length = guest.Length,
                 roomPrice = PriceForStay(RoomPrice(guest.Room), guest.Length),
-                aboveUsual = guest.PaysUsualPrice ? 0 : guest.Room.PriceChange,
+                aboveUsual = guest.PaysUsualPrice || guest.IsBooked ? 0 : guest.Room.PriceChange,
                 missing = MissingFor(guest, guest.Room) & ~Facilities.Fan,
                 priceChange = PriceChangeFor(guest, guest.Room),
                 withMother = guest.BringsMother,
@@ -1638,6 +1649,7 @@ namespace HotelJuragan.Core
             };
             if (HadPayingGuest) PlanTowelRequest(guest.Stay);
             stays.Add(guest.Stay);
+            if (guest.IsBooked) KeepBooking(guest.Stay);
 
             HadPayingGuest = true;
             guest.State = GuestState.WalkingToRoom;

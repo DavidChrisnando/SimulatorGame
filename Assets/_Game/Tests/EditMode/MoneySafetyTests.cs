@@ -15,6 +15,8 @@ namespace HotelJuragan.Tests
         private List<int> endedDays;
         private int faults;
         private int acFaults;
+        private int brokenBookings;
+        private HashSet<int> kept;
         private HashSet<int> cookedMornings;
 
         [SetUp]
@@ -52,6 +54,9 @@ namespace HotelJuragan.Tests
             values.InviteChance = 0.5;
             values.InviteChanceWhenTidy = 0.85;
             values.NightsAreQuick = true;
+            values.TakesBookings = true;
+            values.FirstEventDay = 5; // A wedding every nine days, to test bookings well.
+            values.DaysBetweenEvents = 3;
             values.BedsAreMadeByHand = true;
             values.MinutesToFetchBoxes = 120;
             values.AcCost = 600000;
@@ -60,8 +65,9 @@ namespace HotelJuragan.Tests
             values.AcTechnicianMinutes = 90;
             values.SkillLevels = new[] { 0, 30, 100, 250, 100000 }; // Nobody reaches the end, so all experience can be counted.
             endedDays = new List<int>();
+            kept = new HashSet<int>();
             cookedMornings = new HashSet<int>();
-            faults = acFaults = 0;
+            faults = acFaults = brokenBookings = 0;
         }
 
         private void Use(HotelGame newGame)
@@ -72,13 +78,21 @@ namespace HotelJuragan.Tests
                 faults++;
                 if (guest.Room.HasAc) acFaults++;
             };
+            game.GuestMissed += guest =>
+            {
+                if (guest.reason == MissedReason.BookingBroken) brokenBookings++;
+            };
             game.DayEnded += (summary, wasSkipping) => endedDays.Add(summary.Day);
         }
 
         private void PressSomething()
         {
-            switch (luck.Next(31))
+            switch (luck.Next(32))
             {
+                case 31:
+                    if (luck.Next(4) > 0) game.AcceptBooking(game.Rooms[luck.Next(3)]);
+                    else if (luck.Next(4) == 0) game.DeclineBooking();
+                    break;
                 case 30:
                     game.Invite();
                     game.FetchBoxes();
@@ -217,7 +231,9 @@ namespace HotelJuragan.Tests
                 CheckMoney();
                 CheckGuests();
                 CheckWork();
+                CheckBooking();
             }
+            Assert.Greater(kept.Count, 0, "Some booked guests came.");
             if (isRich) Assert.Greater(faults, 0);
             if (isRich) Assert.IsTrue(game.Rooms.Any(room => room.HasAc));
             Assert.Greater(game.XpOf(Worker.Sari, Skill.Cleaning), 0);
@@ -227,6 +243,19 @@ namespace HotelJuragan.Tests
             Assert.Less(Total(TransactionKind.Wage), 0);
             Assert.IsTrue(game.Stock.Orders.Any(order => order.HasArrived));
             CollectionAssert.AreEqual(Enumerable.Range(1, lastDay - 1), endedDays, "Every day ends exactly once.");
+        }
+
+        /// <summary>Each booking ends in one way only: one payment, one missed guest, or nothing.</summary>
+        private void CheckBooking()
+        {
+            Assert.AreEqual(game.Missed.Count(guest => guest.reason == MissedReason.BookingBroken), brokenBookings);
+            if (game.Booking?.state == BookingState.Kept) kept.Add(game.Booking.day);
+            if (!game.HasBookedGuest) return;
+            Assert.IsTrue(game.Rooms[game.Booking.roomNumber - 1].IsBuilt);
+            bool isHere = game.Guests.Any(guest => guest.IsBooked && (guest.State == GuestState.Arriving || guest.State == GuestState.AtTable));
+            Assert.IsTrue(isHere || game.IsGuestDue || game.Clock.Day <= game.Booking.day, "Nobody waits past midnight outside.");
+            Stay inside = game.Stays.FirstOrDefault(stay => !stay.HasLeft && stay.roomNumber == game.Booking.roomNumber);
+            if (inside != null) Assert.Less(inside.checkOutAt, game.BookedArrival, "The room isn't promised twice.");
         }
 
         /// <summary>Nobody gets stuck, however carelessly the hotel is run.</summary>

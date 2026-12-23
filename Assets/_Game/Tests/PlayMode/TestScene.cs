@@ -27,6 +27,9 @@ namespace HotelJuragan.Tests
         /// <summary>True leaves orders at the gate until the owner fetches them. Otherwise they go straight into the stock.</summary>
         public static bool BoxesWaitAtGate { get; set; }
 
+        /// <summary>True lets someone book a room by phone, the day before the wedding.</summary>
+        public static bool TakesBookings { get; set; }
+
         /// <summary>Starts a new game and skips the title screen.</summary>
         public static IEnumerator LoadNewGame()
         {
@@ -49,6 +52,7 @@ namespace HotelJuragan.Tests
                 economy.restChance = economy.longStayChance = economy.wishChance = economy.insistChance = 0f;
                 economy.nightsAreQuick = false;
                 if (!BoxesWaitAtGate) economy.minutesToFetchBoxes = 0;
+                economy.takesBookings = TakesBookings;
                 economy.bedsAreMadeByHand = MakesBeds;
                 if (!HasPeopleInStreet) economy.invitesPerDay = 0;
                 economy.inviteChanceWhenTidy = 1f;
@@ -73,7 +77,7 @@ namespace HotelJuragan.Tests
         public static void CleanUp()
         {
             Time.timeScale = 1f;
-            EverybodyRests = HasPeopleInStreet = MakesBeds = BoxesWaitAtGate = false;
+            EverybodyRests = HasPeopleInStreet = MakesBeds = BoxesWaitAtGate = TakesBookings = false;
             // The scene is still running, so it must not write to the real folder from here on.
             foreach (HotelDirector director in Object.FindObjectsByType<HotelDirector>(FindObjectsSortMode.None)) director.enabled = false;
             SaveFile.FolderForTests = null;

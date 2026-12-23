@@ -2,12 +2,13 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 23 December 2026, 3:55 PM Melbourne, by Claude
+**Updated:** 23 December 2026, 4:30 PM Melbourne, by Claude
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
 - **d0d6780 is the stable version to return to.** In Unity on David's Mac all 241 Edit Mode and 61 Play Mode tests pass, and so do the hand checks.
 - **Newer and not checked in Unity yet:** the vehicles stop nearer to the gate, the camera glances at them from the yard, and the advert row stands at the bottom of Belanja. This needs **Build Neighbourhood** once.
+- **The hajatan booking,** approved by David at 3:54 PM, is written and passes the rule tests outside Unity. It needs no Build Neighbourhood of its own.
 - **David played and gave new feedback at 1:01 PM.** All of it is built, with the two additions from 2:30 PM (sleeping guests, Pak RT). FEEDBACK_AFTER_PLAYING.md has the list, the choices and what wasn't seen by hand.
 - Ads are only simulated.
 - **Known and left alone:** a thin line between Kamar 3 and Kamar 1 while the walls are hidden, and the signs of Kamar 2 and 3 that each jump once near the gate.

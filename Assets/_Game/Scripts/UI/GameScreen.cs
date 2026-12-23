@@ -104,6 +104,8 @@ namespace HotelJuragan.UI
             game.YardTidied += ShowTidyYard;
             game.QuickNightStarted += ShowQuickNight;
             game.TechnicianFinished += ShowTechnician;
+            game.BookingAsked += ShowBooking;
+            game.BookedGuestWaits += ShowBookedGuest;
             speechText.text = "";
             Refresh();
         }
@@ -135,6 +137,8 @@ namespace HotelJuragan.UI
                 game.YardTidied -= ShowTidyYard;
                 game.QuickNightStarted -= ShowQuickNight;
                 game.TechnicianFinished -= ShowTechnician;
+                game.BookingAsked -= ShowBooking;
+                game.BookedGuestWaits -= ShowBookedGuest;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
         }
@@ -203,6 +207,8 @@ namespace HotelJuragan.UI
                 return texts.Get(game.Guests.Any(guest => guest.State == GuestState.Arriving) ? "goal.guest_coming" : "goal.wait_guest");
             }
 
+            if (game.IsBookedGuestWaiting) return texts.Get("goal.booking_late", game.Booking.roomNumber, GameClock.FormatTime(game.BookedGuestLeavesAt));
+
             // Once it is too late for the guest, a dirty room matters more.
             Fans fans = game.Fans;
             bool needsRepair = fans.BrokenRoom > 0 && fans.TechnicianDoneAt == 0 && game.Rooms[fans.BrokenRoom - 1].State == RoomState.Occupied;
@@ -216,6 +222,7 @@ namespace HotelJuragan.UI
             if (dirty != null && !game.WillCleanerClean) return texts.Get(game.CanTidySheet(dirty) ? "goal.sheet" : "goal.clean", dirty.Number);
             if (needsRepair) return texts.Get("goal.fan_late", fans.BrokenRoom, texts.Cooling(game.Rooms[fans.BrokenRoom - 1]));
             if (problem != ToiletProblem.None) return texts.Get(toiletGoal + "_late");
+            if (game.HasBookedGuest && game.Clock.Day == game.Booking.day) return texts.Get("goal.booking", game.Booking.roomNumber, GameClock.FormatTime(game.BookedArrival));
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
             if (canBuyMattress) return texts.Get(game.IsStockLow ? "goal.mattress_or_stock" : "goal.mattress");
@@ -270,6 +277,11 @@ namespace HotelJuragan.UI
 
         private void ShowMissed(MissedGuest guest)
         {
+            if (guest.reason == MissedReason.BookingBroken)
+            {
+                waitingWords.AddImportant(SpeechOf(guest.guestNumber, director.Texts.Get("booking.broken")));
+                return;
+            }
             // Someone who was at the table already says so while walking away.
             if (guest.reason != MissedReason.Full && guest.reason != MissedReason.NotClean) return;
             if (guest.reason == MissedReason.Full && !IsTimeForFullHotel()) return;
@@ -312,6 +324,14 @@ namespace HotelJuragan.UI
             GameTexts texts = director.Texts;
             string name = texts.EventName(game.NextEventNumber);
             PakRtSays(days == 0 ? texts.Get("event.today", name) : texts.Get("event.soon", texts.DayName(game.NextEventDay), name));
+        }
+
+        private void ShowBooking(Booking booking) => waitingWords.AddImportant(SpeechOf(booking.guestNumber, director.Texts.Get("booking.news")));
+
+        private void ShowBookedGuest(Booking booking)
+        {
+            string time = GameClock.FormatTime(game.BookedGuestLeavesAt);
+            waitingWords.AddImportant(SpeechOf(booking.guestNumber, director.Texts.Get("booking.waits", time)));
         }
 
         private void ShowTaxNews(int days) => PakRtSays(director.Texts.Get(days > 1 ? "tax.soon" : "tax.tomorrow", game.TaxPercent));

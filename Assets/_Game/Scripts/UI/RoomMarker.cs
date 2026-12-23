@@ -64,6 +64,7 @@ namespace HotelJuragan.UI
             {
                 case RoomState.Building: ShowRoom("marker.building", building); break;
                 case RoomState.Ready when game.IsFanBroken(room): ShowRoom(BrokenSign(room), request); break;
+                case RoomState.Ready when game.IsKeptForBooking(room): ShowRoom("marker.booked", taken); break;
                 case RoomState.Ready: ShowRoom("marker.ready", ready); break;
                 case RoomState.Dirty when game.IsCleanerCleaning && game.Cleaner.RoomNumber == roomNumber: ShowRoom("marker.cleaning", taken); break;
                 case RoomState.Dirty when game.CanTidySheet(room): ShowRoom("marker.sheet", dirty); break;

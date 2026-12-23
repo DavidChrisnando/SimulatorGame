@@ -149,7 +149,7 @@ namespace HotelJuragan.UI
         {
             bool offersReceipt = Time.time < offerReceiptUntil;
             phoneButton.gameObject.SetActive(owner.ControlsEnabled && game.IsOpen);
-            phoneButtonWords.text = texts.Get(offersReceipt ? "phone.see_receipt" : "phone.button");
+            phoneButtonWords.text = texts.Get(offersReceipt ? "phone.see_receipt" : game.HasBookingToAnswer ? "phone.see_message" : "phone.button");
 
             if (ads.IsOpen) return;
             if (IsOpen) FollowWork();
@@ -204,6 +204,7 @@ namespace HotelJuragan.UI
         {
             Open();
             if (Time.time < offerReceiptUntil) ShowReceipt(game.Stays[game.Stays.Count - 1]);
+            else if (game.HasBookingToAnswer) ShowRows(PhonePage.Message, 0);
             offerReceiptUntil = 0f;
         }
 
@@ -253,7 +254,8 @@ namespace HotelJuragan.UI
             page = PhonePage.Home;
             ShowPanel();
             homeLine.text = texts.Get("phone.day", texts.DayName(game.Clock.Day), game.Clock.Day)
-                + (game.Stock.NextDueAt > 0 ? "\n" + texts.Get("phone.delivery", When(game.Stock.NextDueAt)) : "");
+                + (game.HasBookedGuest ? "\n" + texts.Get("phone.booking", When(game.BookedArrival))
+                    : game.Stock.NextDueAt > 0 ? "\n" + texts.Get("phone.delivery", When(game.Stock.NextDueAt)) : "");
             stockBadge.SetActive(game.IsStockLow);
             appIcons[(int)PhonePage.Stock].color = game.UsesStock ? Color.white : LockedColour;
             appIcons[(int)PhonePage.Bank].color = game.HasBank ? Color.white : LockedColour;
@@ -290,6 +292,7 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Level) AddLevel();
             else if (page == PhonePage.Skills) AddSkills();
             else if (page == PhonePage.Bank) AddBank();
+            else if (page == PhonePage.Message) AddMessage();
 
             title.text = texts.Get(TitleOf(page));
             clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty, game.Laundry.InMachine)
@@ -337,6 +340,7 @@ namespace HotelJuragan.UI
                 case PhonePage.Investments: return "phone.investments";
                 case PhonePage.Stock: return "stock.title";
                 case PhonePage.Bank: return "bank.title";
+                case PhonePage.Message: return "booking.title";
                 default: return "phone.title";
             }
         }
@@ -586,6 +590,45 @@ namespace HotelJuragan.UI
                     ShowRows(PhonePage.Bank, 0);
                 }
             };
+        }
+
+        /// <summary>Someone who wants to book a room for tomorrow. One row for each room, and one to say no.</summary>
+        private void AddMessage()
+        {
+            string time = GameClock.FormatTime(game.BookedArrival);
+            string name = texts.GuestName(game.Booking.guestNumber);
+            rows.Add(new Row { Words = name + ": \"" + texts.Get("booking.ask", time) + "\"" });
+            if (game.Booking.state == BookingState.Accepted)
+            {
+                rows.Add(new Row { Words = name + ": \"" + texts.Get("booking.thanks", time) + "\"" });
+                rows.Add(new Row { Words = texts.Get("booking.held", game.Booking.roomNumber) });
+            }
+            else if (game.Booking.state == BookingState.Declined)
+            {
+                rows.Add(new Row { Words = name + ": \"" + texts.Get("booking.sorry") + "\"" });
+            }
+            if (!game.HasBookingToAnswer) return;
+
+            var built = game.Rooms.Where(room => room.IsBuilt).ToList();
+            // With three rooms, the page has no space left for the warning.
+            if (built.Count < 3) rows.Add(new Row { Words = texts.Get("booking.risk") });
+            foreach (Room room in built)
+            {
+                bool canBook = game.CanBook(room);
+                rows.Add(new Row
+                {
+                    Words = texts.Get(canBook ? "booking.accept" : "booking.no_room", room.Number, time),
+                    Value = canBook ? Rupiah.Format(game.UsualPrice(room)) : "",
+                    Tapped = !canBook ? (Action)null : () => Answer(() => game.AcceptBooking(room))
+                });
+            }
+            rows.Add(new Row { Words = texts.Get("booking.decline"), Tapped = () => Answer(() => game.DeclineBooking()) });
+
+            void Answer(Func<bool> answer)
+            {
+                answer();
+                ShowRows(PhonePage.Message, 0);
+            }
         }
 
         private void AddMissed()

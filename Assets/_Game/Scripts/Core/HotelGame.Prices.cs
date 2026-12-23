@@ -98,7 +98,9 @@ namespace HotelJuragan.Core
             }
             else if (luck < values.RestChance + values.LongStayChance)
             {
-                guest.Length = random() < 0.65 ? StayLength.TwoNights : StayLength.ThreeNights;
+                StayLength length = random() < 0.65 ? StayLength.TwoNights : StayLength.ThreeNights;
+                // Nobody asks for several nights if the only free room is promised to someone else.
+                if (rooms.Any(room => room.State == RoomState.Ready && !IsHeld(room))) guest.Length = length;
             }
         }
 
@@ -135,7 +137,7 @@ namespace HotelJuragan.Core
             return Each(guest.Wishes).Where(one => !Offers(room, one)).Aggregate(Facilities.None, (all, one) => all | one);
         }
 
-        private IEnumerable<Room> RoomsFor(Guest guest) => rooms.Where(room => room.State == RoomState.Ready || room == guest.Room);
+        private IEnumerable<Room> RoomsFor(Guest guest) => rooms.Where(room => IsFreeFor(guest, room) || room == guest.Room);
 
         /// <summary>True if the guest at the table asks for something that no free room has.</summary>
         public bool IsWishMissing =>
@@ -196,7 +198,7 @@ namespace HotelJuragan.Core
         public bool DeclineGuest()
         {
             Guest guest = GuestAtTable;
-            if (guest == null) return false;
+            if (guest == null || guest.IsBooked) return false; // A promise is a promise.
             SendAway(guest, MissedReason.Declined);
             return Done();
         }

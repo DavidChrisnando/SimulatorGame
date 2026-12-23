@@ -105,6 +105,8 @@ namespace HotelJuragan.Gameplay
                     case RoomState.Dirty when LacksStock: return director.Texts.Get("room.dirty_no_stock");
                     case RoomState.Dirty when IsHalfClean: return director.Texts.Get("room.half_clean", (int)(Work.done * 100));
                     case RoomState.Dirty: return director.Texts.Get("room.dirty");
+                    case RoomState.Ready when Game.IsKeptForBooking(Room) && !IsPurchase:
+                        return director.Texts.Get("booking.room", GameClock.FormatTime(Game.BookedArrival));
                     case RoomState.Ready:
                         string price = Rupiah.Format(Game.RoomPrice(Room));
                         if (Room.HasAc) return director.Texts.Get("room.has_ac", price);

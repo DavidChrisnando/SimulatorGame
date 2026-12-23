@@ -78,6 +78,8 @@ namespace HotelJuragan.Core
         public int regularSupplier;
         public int regularSince;
 
+        public Booking booking = new Booking(); // Day 0 means that there is none, also in older saves.
+
         public int firstTaxDay; // 0 while no tax is planned, also in older saves.
         public int stars; // The stars of the hotel, not of a review. 0 in older saves.
 
@@ -122,8 +124,17 @@ namespace HotelJuragan.Core
             if (technicianDoneAt != 0 && brokenFanRoom == 0) return "a technician is coming for nothing";
             if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";
             if (rooms.Any(room => room.hasAc && !room.hasFan)) return "a room has an AC in place of a fan it never had";
+            if (!IsBookingPossible()) return "the booking doesn't fit";
             if (workers.Any(worker => worker.xp == null || worker.xp.Any(xp => xp < 0))) return "a worker has impossible experience";
             return null;
+        }
+
+        private bool IsBookingPossible()
+        {
+            if (booking == null || booking.day == 0) return true;
+            if (booking.day < 0 || booking.price < 0 || !Enum.IsDefined(typeof(BookingState), booking.state)) return false;
+            if (booking.state != BookingState.Accepted) return true;
+            return booking.roomNumber >= 1 && booking.roomNumber <= rooms.Count && rooms[booking.roomNumber - 1].state != RoomState.NotBuilt;
         }
     }
 

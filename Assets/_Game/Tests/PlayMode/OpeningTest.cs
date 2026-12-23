@@ -1300,6 +1300,65 @@ namespace HotelJuragan.Tests
             }
         }
 
+        /// <summary>From the message on the phone, the day before the wedding, to the result in the wrap-up.</summary>
+        [UnityTest]
+        public IEnumerator ARoomCanBeBookedByPhoneForTheWedding()
+        {
+            const int wedding = 13;
+            TestScene.TakesBookings = true;
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestStays(4);
+            yield return ContinueOnQuietDay(wedding - 1, 9 * 60 - 1);
+            StringAssert.Contains("hajatan", UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts.EventName(game.NextEventNumber));
+            game.PassTime(1.5);
+            Assert.IsTrue(game.HasBookingToAnswer);
+            yield return null;
+            Button phoneButton = GameObject.Find("Phone button").GetComponent<Button>();
+            StringAssert.StartsWith("Pesan", phoneButton.GetComponentInChildren<Text>().text);
+            phoneButton.onClick.Invoke();
+            Assert.AreEqual("Pesan", WordsOf("Phone title").text);
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Tap(2); // The message, what it risks, and then Kamar 1.
+            Assert.IsTrue(game.HasBookedGuest);
+            phone.Back();
+            Text line = WordsOf("Phone home line");
+            StringAssert.Contains("Pesanan: besok 14.00", line.text);
+            Assert.LessOrEqual(line.preferredHeight, line.rectTransform.rect.height);
+            phone.Close();
+
+            yield return ContinueOnQuietDay(wedding, 14 * 60 - 1);
+            StringAssert.Contains("Dipesan", SignOfRoom1());
+            StringAssert.Contains("disimpan", WordsOf("Goal words").text);
+            yield return WaitFor(() => game.GuestAtTable != null, 40f, "the booked guest");
+            Assert.IsTrue(game.GuestAtTable.IsBooked);
+            Time.timeScale = 1f;
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().ServeGuest();
+            panel.Choose(0); // Kamar 1. There is no way to say no.
+            Assert.AreEqual(BookingState.Kept, game.Booking.state);
+
+            yield return ContinueOnQuietDay(wedding, 23 * 60 + 59);
+            yield return WaitFor(() => UnityEngine.Object.FindFirstObjectByType<DayRecap>().IsOpen, 10f, "midnight");
+            Text extra = WordsOf("Recap extra");
+            StringAssert.StartsWith("Pesanan hajatan beres", extra.text);
+            Assert.LessOrEqual(extra.preferredHeight, extra.rectTransform.rect.height);
+        }
+
+        /// <summary>Saves, and continues at another time of a day on which nobody comes by themselves.</summary>
+        private IEnumerator ContinueOnQuietDay(int day, int minuteOfDay)
+        {
+            SaveData save = game.ToSave();
+            save.minute = GameClock.StartOfDay(day) + minuteOfDay;
+            save.plannedDay = day;
+            save.visitors.Clear();
+            yield return null; // Saving happens at the end of the frame.
+            SaveFile.Write(save);
+            yield return Reopen();
+        }
+
         private static string SignOfRoom1() => WordsOf("Kamar 1 marker words").text;
 
         [UnityTest]

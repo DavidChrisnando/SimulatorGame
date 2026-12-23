@@ -44,6 +44,7 @@ MonoBehaviour:
   inviteChance: 0.5
   inviteChanceWhenTidy: 0.85
   nightsAreQuick: 1
+  takesBookings: 1
   bedsAreMadeByHand: 1
   minutesToFetchBoxes: 120
   bargainChance: 0.33

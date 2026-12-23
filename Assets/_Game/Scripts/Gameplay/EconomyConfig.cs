@@ -224,6 +224,8 @@ namespace HotelJuragan.Gameplay
         [Range(0f, 1f)] public float inviteChanceWhenTidy = 0.85f;
         [Tooltip("The time runs fast by itself from 22.00 to 06.00, unless there is work.")]
         public bool nightsAreQuick = true;
+        [Tooltip("Someone books a room by phone the day before a wedding in the neighbourhood.")]
+        public bool takesBookings = true;
         [Tooltip("After cleaning a room, the player puts the sheet on the bed.")]
         public bool bedsAreMadeByHand = true;
         [Tooltip("Boxes wait at the gate this many game minutes. Then they come in by themselves. 0 means that orders go straight into the stock.")]
@@ -271,6 +273,7 @@ namespace HotelJuragan.Gameplay
                 InviteChance = inviteChance,
                 InviteChanceWhenTidy = inviteChanceWhenTidy,
                 NightsAreQuick = nightsAreQuick,
+                TakesBookings = takesBookings,
                 BedsAreMadeByHand = bedsAreMadeByHand,
                 MinutesToFetchBoxes = minutesToFetchBoxes,
                 MinutesBeforeGuestArrives = minutesBeforeGuestArrives,

@@ -34,7 +34,7 @@ namespace HotelJuragan.UI
             Guest guest = game.GuestAtTable;
             if (guest == null || game.LeavesBecauseOfPrice()) return;
             game.WelcomeBack(); // Does nothing for a new guest.
-            if (guest.HasAgreed) ChooseRoom(Words("question.reply"));
+            if (guest.HasAgreed) ChooseRoom(Words(guest.IsBooked ? "booking.here" : "question.reply"));
             else if (guest.Bargains) ShowBargain();
             else if (guest.Wishes != Facilities.None) AskForWish();
             else if (game.AnswerQuestion()) ChooseRoom(Question(guest));
@@ -98,7 +98,7 @@ namespace HotelJuragan.UI
         {
             var choices = new List<Choice>();
             Room near = game.Rooms.FirstOrDefault(room => Room.IsNearToilet(room.Number) && room.State == RoomState.Dirty);
-            Room other = game.GuestAtTable.Room ?? game.Rooms.FirstOrDefault(room => room.State == RoomState.Ready);
+            Room other = game.GuestAtTable.Room ?? game.Rooms.FirstOrDefault(room => game.IsFreeFor(game.GuestAtTable, room));
             if (near != null) choices.Add(new Choice(Words("return.clean_first", near.Number), null));
             if (other != null)
             {
@@ -144,14 +144,14 @@ namespace HotelJuragan.UI
             foreach (Room room in game.Rooms)
             {
                 // The room already given to this guest stays in the list, so the player can keep it.
-                bool free = room.State == RoomState.Ready || room == game.GuestAtTable.Room;
+                bool free = game.IsFreeFor(guest, room) || room == guest.Room;
                 if (!free) continue;
                 string id = !guest.WantsFan || !game.HasWorkingFan(room) ? "assign.room" : room.HasAc ? "assign.room_ac" : "assign.room_fan";
                 string label = Words(id, room.Number, Rupiah.Format(game.PriceFor(game.GuestAtTable, room)));
                 choices.Add(new Choice(label, () => TakePayment(room)));
             }
             // The first guest is always welcome, so a new player can't get lost here.
-            if (game.HadPayingGuest) choices.Add(new Choice(Words("assign.decline"), () => game.DeclineGuest()));
+            if (game.HadPayingGuest && !guest.IsBooked) choices.Add(new Choice(Words("assign.decline"), () => game.DeclineGuest()));
             panel.Show(isBack ? NameAndLength(guest) : Words("assign.title", Length(guest)), Quoted(isBack ? Memory(guest) : reply), choices.ToArray());
         }
 

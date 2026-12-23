@@ -1,3 +1,4 @@
+using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using UnityEngine;
@@ -80,7 +81,8 @@ namespace HotelJuragan.UI
                 + (day.Reviews > 0 ? texts.Get("recap.stars", GameTexts.OneDecimal(day.Stars)) : "");
             string bought = day.Purchases > 0 ? texts.Get("recap.purchases", Rupiah.Format(day.Purchases)) : "";
             string sari = CleanersDay(day.Day);
-            extra.text = bought != "" && sari != "" ? bought + "\n" + sari : bought + sari;
+            // There is space for two lines, the most interesting ones first.
+            extra.text = string.Join("\n", new[] { BookingOn(day.Day), bought, sari }.Where(line => line != "").Take(2));
 
             closeButton.GetComponentInChildren<Text>(true).text = texts.Get("recap.close");
             OfferBonus();
@@ -137,6 +139,22 @@ namespace HotelJuragan.UI
         }
 
         private static string Lines(params long[] amounts) => string.Join("\n", System.Array.ConvertAll(amounts, Rupiah.Format));
+
+        /// <summary>Who comes tomorrow, or how the booking of that day ended.</summary>
+        private string BookingOn(int day)
+        {
+            GameTexts texts = director.Texts;
+            Booking booking = director.Game.Booking;
+            if (booking == null) return "";
+            string name = texts.GuestName(booking.guestNumber);
+            if (booking.state == BookingState.Accepted && booking.day == day + 1)
+            {
+                return texts.Get("recap.booking_soon", name, GameClock.FormatTime(director.Game.BookedArrival), booking.roomNumber);
+            }
+            if (booking.day != day) return "";
+            if (booking.state == BookingState.Kept) return texts.Get("recap.booking_kept", name, Rupiah.Format(booking.price));
+            return booking.state == BookingState.Broken ? texts.Get("recap.booking_broken", name) : "";
+        }
 
         /// <summary>What Sari did that day, or nothing if she didn't have to come.</summary>
         private string CleanersDay(int day)
