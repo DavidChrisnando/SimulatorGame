@@ -211,6 +211,7 @@ namespace HotelJuragan.Core
             save.workers.AddRange(skills.Select(worker => worker.Copy()));
             save.hasBreakfastDisplay = HasBreakfastDisplay;
             save.tidySheets = TidySheets;
+            SaveYard(save);
             save.breakfastOrders = OrdersServed;
             save.ordersDay = ordersDay;
             save.cookedDay = cookedDay;
@@ -256,6 +257,7 @@ namespace HotelJuragan.Core
             BreakfastsSold = (int)(Wallet.Transactions.Where(item => item.kind == TransactionKind.BreakfastSales).Sum(item => item.amount) / Math.Max(1, values.BreakfastPrice));
             HasBreakfastDisplay = save.hasBreakfastDisplay;
             TidySheets = save.tidySheets;
+            RestoreYard(save);
             OrdersServed = save.breakfastOrders;
             ordersDay = save.ordersDay;
             cookedDay = save.cookedDay;
@@ -384,6 +386,8 @@ namespace HotelJuragan.Core
             if (stays.Count < GuestsBeforeDemand) PlanNextGuest();
             else ReceiveVisitors();
             if (IsGuestDue) IsSkipping = false;
+            DropLeaves();
+            PassTheNight();
 
             if (Clock.MinuteOfDay != 0) return;
             bool wasSkipping = IsSkipping;

@@ -261,6 +261,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(plotView, "businessSign", ObjectOf(sign));
 
             BuildGarden(b, plot, director);
+            BuildLeaves(b, plot, director);
 
             Transform gate = b.Group("Gate spot", null, new Vector3(0f, 0f, 4f));
             b.Connect(SceneBuilder.Need<BusinessSignSpot>(ObjectOf(gate)), "director", director);
@@ -330,6 +331,29 @@ namespace HotelJuragan.EditorTools
             var view = SceneBuilder.Need<LandGarden>(ObjectOf(garden));
             b.Connect(view, "director", director);
             b.Connect(view, "pots", pots);
+        }
+
+        /// <summary>Three piles of leaves, away from the places where the owner does other things.</summary>
+        private static void BuildLeaves(SceneBuilder b, Transform plot, HotelDirector director)
+        {
+            var places = new[] { new Vector3(-1.5f, 0f, 7.2f), new Vector3(1.8f, 0f, 6.2f), new Vector3(2.4f, 0f, 9.4f) };
+            for (int i = 0; i < places.Length; i++)
+            {
+                string id = "Leaves " + (i + 1);
+                Transform spot = b.Group(id + " spot", plot, places[i]);
+                Transform pile = b.Group(id, spot);
+                for (int leaf = 0; leaf < 7; leaf++)
+                {
+                    // Spread in a circle, each turned differently, so they don't look like one block.
+                    Vector3 place = Quaternion.Euler(0f, leaf * 51f, 0f) * new Vector3(0.14f + leaf % 3 * 0.17f, 0.04f + leaf % 2 * 0.03f, 0f);
+                    Material colour = leaf % 2 == 0 ? Colour("Dry leaves", 0.72f, 0.45f, 0.16f) : Colour("Weeds", 0.42f, 0.5f, 0.18f);
+                    b.Shape(id + " leaf " + (leaf + 1), pile, PrimitiveType.Cube, place, new Vector3(0.26f, 0.03f, 0.16f), colour, false, new Vector3(leaf * 7f % 15f, leaf * 73f, 8f));
+                }
+                var sweep = SceneBuilder.Need<LeafSpot>(ObjectOf(spot));
+                b.Connect(sweep, "director", director);
+                b.Connect(sweep, "leaves", ObjectOf(pile));
+                b.SetNumber(sweep, "number", i + 1);
+            }
         }
 
         /// <summary>A roof on four posts with a bench, on the free ground east of the rooms.</summary>
@@ -728,10 +752,14 @@ namespace HotelJuragan.EditorTools
             b.Connect(director, "doorPoints", door1, door2, door3);
 
             b.Connect(SceneBuilder.Need<ChatSpot>(guest), "director", director);
+            b.Connect(SceneBuilder.Need<InviteSpot>(guest), "director", director);
+            var street = SceneBuilder.Need<StreetLife>(director != null ? director.gameObject : null);
+            b.Connect(street, "director", director);
+            b.Connect(street, "ends", b.Group("Point street west", points, new Vector3(-19f, 0f, 0.8f), 270f), b.Group("Point street east", points, new Vector3(19f, 0f, 0.8f), 90f));
             Transform toilet = b.Group("Point toilet", points, new Vector3(-6.1f, 0f, 7.1f));
             Transform yard1 = b.Group("Point yard 1", points, new Vector3(1.6f, 0f, 8.2f), 200f);
             Transform yard2 = b.Group("Point yard 2", points, new Vector3(-2.6f, 0f, 7f), 90f);
-            Transform street = b.Group("Point street", points, new Vector3(8.5f, 0f, 2.6f), 220f);
+            Transform verge = b.Group("Point street", points, new Vector3(8.5f, 0f, 2.6f), 220f);
             Transform warung = b.Group("Point warung", points, new Vector3(-12.2f, 0f, 3.1f));
             var life = SceneBuilder.Need<GuestLife>(director != null ? director.gameObject : null);
             b.Connect(life, "director", director);
@@ -739,7 +767,7 @@ namespace HotelJuragan.EditorTools
                 .Select(item => (Object)item.GetComponent<RoomGuest>()).ToArray());
             b.Connect(life, "doors", door1, door2, door3);
             b.Connect(life, "toiletDoor", toilet);
-            b.Connect(life, "airPlaces", yard1, yard2, street);
+            b.Connect(life, "airPlaces", yard1, yard2, verge);
             b.Connect(life, "warung", warung);
             b.Connect(life, "town", arrival);
             b.Connect(director, "guestLife", life);

@@ -83,6 +83,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Prices, length of stay, wishes, saying no | `Core/HotelGame.Prices.cs`; the talk at the table is `UI/GuestConversation.cs`, the page is `AddPrices` in `UI/PhoneScreen.cs` |
 | What a guest liked and minded | `Core/GuestOpinion.cs`. Stars, review and advice all come from `PointsOf` |
 | What guests do during a stay | `Gameplay/GuestLife.cs` for going out, `Gameplay/RoomGuest.cs` for the guest inside, `Gameplay/ChatSpot.cs` for a chat. Only the chat is in the rules |
+| Leaves, inviting people, quick nights | `Core/HotelGame.Yard.cs`; the people in the street are `Gameplay/StreetLife.cs` and `Gameplay/InviteSpot.cs` |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |
 | The phone (HP) | `UI/PhoneScreen.cs` |

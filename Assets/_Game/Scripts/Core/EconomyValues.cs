@@ -34,6 +34,14 @@ namespace HotelJuragan.Core
         public double InsistChance;
         public int StaysBeforeWishes;
 
+        /// <summary>How many people from the street the player can ask each day. 0 also means no leaves in the yard.</summary>
+        public int InvitesPerDay;
+        public double InviteChance;
+        /// <summary>The chance after the player swept the yard.</summary>
+        public double InviteChanceWhenTidy;
+        /// <summary>The time runs fast by itself at night, unless there is work.</summary>
+        public bool NightsAreQuick;
+
         // Times, in minutes of the game clock.
         public int MinutesBeforeGuestArrives;
         public int FirstStayMinutes;

@@ -165,6 +165,9 @@ From the feedback after playing. None of it happens before the first guest has p
 | A wish | 20% of new guests from the fifth stay on: mattress, breakfast, or AC once a room has a fan |
 | Insisting | 35% of those with a wish. They leave without it, and with a discount half of the time |
 | Visitors | 2 on weekdays and 3 at weekends, before the other effects (was 1 and 2). Rests empty a room on the same day |
+| Asking people in the street | 3 a day, from 08.00 to 20.00, while a room is ready. 50% say yes, and 85% once the yard is swept |
+
+Asking people doesn't make a perfect player faster in the simulation (Kamar 2 stays around day 13), because the rooms fill anyway. It shortens the wait.
 
 Simulated over 30 games of a perfect player at the usual prices: Kamar 2 on day 13, and on day 15 with the old number of visitors. More guests mostly give more to do, because a room is often full.
 

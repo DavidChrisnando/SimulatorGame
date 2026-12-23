@@ -9,7 +9,7 @@ This comes before the open points in BRIEF_AUDIT.md. The numbers live in ECONOMY
 | Guests ask for or require facilities | A softer mattress, an AC or breakfast, sometimes two things. Some insist and leave without it | Written |
 | Declining a guest | **Maaf, nggak bisa** is always the last button. It costs no star | Written |
 | Reviews that open | A tap shows everything the guest liked and minded, what it did to the stars and what helps. Above the list stands the most common complaint | Written |
-| Less Lewati, more to do | Next | |
+| Less Lewati, more to do | From 22.00 to 06.00 the time runs fast by itself, unless there is work. **Ajak Mampir**: ask people in the street to stay while a room is free, up to 3 a day. **Sapu**: leaves fall in the yard every morning, and without them more people say yes. Lewati itself stays for anyone in a hurry | Written |
 | Livelier guests: in the room, to the toilet, a walk | Awake guests sit on the bed with a newspaper, exercise and look out of the door. They go to the toilet, get some air in the yard or street, have a coffee at Bu Sri's, and on longer stays go into town. **Ngobrol** with a guest outside tells what bothers them while there is still time, and makes a tip more likely. More ways to say goodbye | Written |
 | Making the bed as a small game after cleaning | Next | |
 | Simpler ordering, arrival time, a vehicle, delivery speeds | Next | |

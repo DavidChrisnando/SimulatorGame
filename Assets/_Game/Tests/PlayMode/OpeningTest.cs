@@ -1257,6 +1257,56 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => GameObject.Find("Kamar 1 awake guest") != null || GameObject.Find("Kamar 1 sleeping guest") != null, 2f, "the guest to be in again while the time runs fast");
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator ATidyYardAndAnInvitationBringAGuest()
+        {
+            TestScene.HasPeopleInStreet = true;
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestStays(2);
+            yield return null;
+            Assert.IsNull(GameObject.Find("Leaves 1"));
+            SaveData save = game.ToSave();
+            save.minute = GameClock.StartOfDay(2) + 6 * 60 - 1;
+            save.plannedDay = 2; // And nobody comes today by themselves.
+            save.visitors.Clear();
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            yield return WaitFor(() => GameObject.Find("Leaves 1") != null, 5f, "the leaves to fall");
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(0.6f, 0f, 6.2f));
+            interactor.PressButton();
+            yield return WaitFor(() => !game.HasLeaves(1), 4f, "the leaves to be swept");
+            interactor.ReleaseButton();
+            game.Sweep(0);
+            game.Sweep(2);
+            Assert.IsTrue(game.IsYardTidy);
+
+            game.PassTime(150);
+            InviteSpot passerby = null;
+            yield return WaitFor(() =>
+            {
+                passerby = UnityEngine.Object.FindObjectsByType<InviteSpot>(FindObjectsSortMode.None).FirstOrDefault(spot => spot.ActionLabel != "");
+                return passerby != null;
+            }, 40f, "someone in the street");
+            Vector3 place = passerby.transform.position;
+            passerby.Act();
+            Assert.IsTrue(passerby.IsAccepted);
+            Assert.IsFalse(game.CanInvite, "One guest at a time.");
+            yield return null;
+            yield return null;
+            Assert.AreEqual(1, game.Guests.Count);
+            Assert.Less(Vector3.Distance(place, passerby.transform.position), 1f, "The guest comes from where they were asked.");
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 40f, "the guest to reach the table");
+        }
+
         private static string ValueInRow(int row) => GameObject.Find($"Phone row {row} value").GetComponent<Text>().text;
 
         [UnityTest]

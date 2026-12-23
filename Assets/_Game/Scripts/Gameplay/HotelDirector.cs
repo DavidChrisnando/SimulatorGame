@@ -33,6 +33,7 @@ namespace HotelJuragan.Gameplay
         private readonly List<GuestActor> actors = new List<GuestActor>();
         private bool needsSaving;
         private float lastPaymentAt;
+        private GuestActor invited; // Someone from the street who is about to become a guest.
 
         public HotelGame Game { get; private set; }
         public GameTexts Texts { get; private set; }
@@ -183,8 +184,10 @@ namespace HotelJuragan.Gameplay
         // Read this from top to bottom: it is a guest's whole visit, in order.
         private IEnumerator Visit(Guest guest)
         {
-            GuestActor actor = TakeActor(guest);
-            actor.Appear(arrivalPoint);
+            GuestActor actor = invited != null ? invited : TakeActor(guest);
+            if (invited == null) actor.Appear(arrivalPoint);
+            actor.GetComponent<ChatSpot>().Guest = guest;
+            invited = null;
             yield return actor.WalkTo(tablePoint);
 
             Game.GuestReachesTable(guest);
@@ -234,14 +237,17 @@ namespace HotelJuragan.Gameplay
             }
         }
 
-        /// <summary>Shows what a guest says, from Texts.txt.</summary>
+        /// <summary>Shows what a guest says, from Texts.txt. The guest is null for someone in the street.</summary>
         public void Say(Guest guest, string id, params object[] values) => GuestSpoke?.Invoke(guest, Texts.Get(id, values));
 
         /// <summary>Picks one of the numbered lines in Texts.txt, however many there are.</summary>
         public string RandomLine(string id) => $"{id}.{UnityEngine.Random.Range(1, Texts.CountLines(id) + 1)}";
 
-        /// <summary>Reuses the body of a guest who has left, or makes one more.</summary>
-        private GuestActor TakeActor(Guest guest)
+        /// <summary>This person from the street becomes the next guest, and walks to the table from where they are.</summary>
+        public void Bring(GuestActor actor) => invited = actor;
+
+        /// <summary>Reuses the body of someone who has left, or makes one more. The guest is null for people who only walk past.</summary>
+        public GuestActor TakeActor(Guest guest)
         {
             GuestActor actor = actors.Find(item => !item.IsTaken);
             if (actor == null)

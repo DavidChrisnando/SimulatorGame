@@ -40,6 +40,10 @@ MonoBehaviour:
   wishChance: 0.2
   insistChance: 0.35
   staysBeforeWishes: 4
+  invitesPerDay: 3
+  inviteChance: 0.5
+  inviteChanceWhenTidy: 0.85
+  nightsAreQuick: 1
   bargainChance: 0.33
   keepPriceStayChance: 0.85
   towelChance: 0.6

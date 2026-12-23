@@ -216,6 +216,14 @@ namespace HotelJuragan.Gameplay
         [Range(0f, 1f)] public float insistChance = 0.35f;
         [Min(0)] public int staysBeforeWishes = 4;
 
+        [Header("People in the street, and the night")]
+        [Tooltip("0 turns inviting and the leaves in the yard off.")]
+        [Min(0)] public int invitesPerDay = 3;
+        [Range(0f, 1f)] public float inviteChance = 0.5f;
+        [Range(0f, 1f)] public float inviteChanceWhenTidy = 0.85f;
+        [Tooltip("The time runs fast by itself from 22.00 to 06.00, unless there is work.")]
+        public bool nightsAreQuick = true;
+
         [Header("Time, in real seconds")]
         [Min(0)] public float buildSeconds = 4f;
 
@@ -254,6 +262,10 @@ namespace HotelJuragan.Gameplay
                 WishChance = wishChance,
                 InsistChance = insistChance,
                 StaysBeforeWishes = staysBeforeWishes,
+                InvitesPerDay = invitesPerDay,
+                InviteChance = inviteChance,
+                InviteChanceWhenTidy = inviteChanceWhenTidy,
+                NightsAreQuick = nightsAreQuick,
                 MinutesBeforeGuestArrives = minutesBeforeGuestArrives,
                 FirstStayMinutes = firstStayMinutes,
                 TowelChance = towelChance,

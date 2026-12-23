@@ -63,6 +63,7 @@ namespace HotelJuragan.UI
         private string shownLabel;
         private bool shownForTouch;
         private bool showsHint;
+        private bool knowsNights;
         private int nextFullDay;
 
         private void Awake()
@@ -98,6 +99,9 @@ namespace HotelJuragan.UI
             game.LaundryDone += ShowLaundry;
             game.CleanerWashed += ShowCleanerWashed;
             game.GuestPaid += ExplainStock;
+            game.LeavesFell += ShowLeaves;
+            game.YardTidied += ShowTidyYard;
+            game.QuickNightStarted += ShowQuickNight;
             game.TechnicianFinished += ShowTechnician;
             speechText.text = "";
             Refresh();
@@ -125,6 +129,9 @@ namespace HotelJuragan.UI
                 game.LaundryDone -= ShowLaundry;
                 game.CleanerWashed -= ShowCleanerWashed;
                 game.GuestPaid -= ExplainStock;
+                game.LeavesFell -= ShowLeaves;
+                game.YardTidied -= ShowTidyYard;
+                game.QuickNightStarted -= ShowQuickNight;
                 game.TechnicianFinished -= ShowTechnician;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
@@ -205,6 +212,8 @@ namespace HotelJuragan.UI
             if (canBuyMattress) return texts.Get(game.IsStockLow ? "goal.mattress_or_stock" : "goal.mattress");
             if (game.ShouldWash) return texts.Get("goal.wash");
             if (game.IsStockLow) return texts.Get("goal.stock");
+            // Until it has worked once, so the player knows what to do while a room is empty.
+            if (game.InvitedGuests == 0 && game.CanInvite) return texts.Get("goal.invite");
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
             {
                 string price = Rupiah.Format(game.MattressCost);
@@ -225,7 +234,21 @@ namespace HotelJuragan.UI
             return texts.Get("goal.star." + (missing == null ? "ready" : ((int)missing.Need + 1).ToString()));
         }
 
-        private void ShowSpeech(Guest guest, string words) => ShowWords(SpeechOf(guest.Number, words));
+        private void ShowSpeech(Guest guest, string words)
+        {
+            ShowWords(guest != null ? SpeechOf(guest.Number, words) : director.Texts.Get("passerby.name") + ": \"" + words + "\"");
+        }
+
+        private void ShowLeaves() => PakRtSays(director.Texts.Get("yard.first"));
+
+        private void ShowTidyYard() => ShowWords(director.Texts.Get("yard.tidy"));
+
+        /// <summary>Explains it only the first time after opening the game.</summary>
+        private void ShowQuickNight()
+        {
+            if (!knowsNights) ShowWords(director.Texts.Get("night.quick"));
+            knowsNights = true;
+        }
 
         private string SpeechOf(int guestNumber, string words) => director.Texts.GuestName(guestNumber) + ": \"" + words + "\"";
 

@@ -48,6 +48,10 @@ namespace HotelJuragan.Tests
             values.RestMinutes = 180;
             values.WishChance = 0.3;
             values.InsistChance = 0.35;
+            values.InvitesPerDay = 3;
+            values.InviteChance = 0.5;
+            values.InviteChanceWhenTidy = 0.85;
+            values.NightsAreQuick = true;
             values.AcCost = 600000;
             values.AcPriceExtra = 30000;
             values.AcTechnicianCost = 50000;
@@ -71,8 +75,12 @@ namespace HotelJuragan.Tests
 
         private void PressSomething()
         {
-            switch (luck.Next(30))
+            switch (luck.Next(31))
             {
+                case 30:
+                    game.Invite();
+                    game.Sweep(luck.Next(3));
+                    break;
                 case 27:
                     if (luck.Next(4) == 0) game.ChangePrice(game.Rooms[luck.Next(3)], luck.Next(3) - 1);
                     if (luck.Next(10) == 0) game.UseUsualPrice(game.Rooms[luck.Next(3)]);
@@ -346,6 +354,7 @@ namespace HotelJuragan.Tests
         [Test]
         public void ManyDaysAtOnceEndOneByOne()
         {
+            values.NightsAreQuick = false; // A quick night stops at midnight, and drops the rest of the time.
             luck = new Random(1);
             Use(new HotelGame(values, luck.NextDouble));
             game.BuyPlot();

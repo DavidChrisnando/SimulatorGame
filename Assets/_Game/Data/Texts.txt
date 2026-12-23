@@ -18,6 +18,8 @@ hint.skip = Nggak mau nunggu? Ketuk Lewati >>
 # Action button
 action.talk = Bicara
 action.chat = Ngobrol
+action.invite = Ajak Mampir
+action.sweep = Sapu
 action.build = Bangun
 action.open = Buka Usaha
 
@@ -79,6 +81,7 @@ goal.toilet_dirty = Bersihkan toilet sebelum {0}
 goal.toilet_dirty_late = Toilet masih kotor. Tamu mulai terganggu
 goal.clean = Bersihkan Kamar {0} dari depan pintunya
 goal.stock = Sabun atau seprai menipis. Pesan lewat HP
+goal.invite = Kamar kosong. Ajak orang lewat mampir
 goal.wash = Cuci seprai kotor di antara Kamar 1 dan 2
 goal.save_mattress = Kumpulkan {0} buat kasur empuk
 goal.first_choice = Tabung {0} buat kasur, atau beli etalase sarapan {1}
@@ -320,6 +323,18 @@ say.goodbye_bad.2 = Hmm, ya sudah. Saya pergi dulu.
 say.out_warung = Mau cari kopi dulu.
 say.out_air = Cari angin sebentar, ah.
 say.out_town = Saya ke kota dulu, nanti balik lagi.
+# People in the street who are asked if they want a room
+passerby.name = Orang lewat
+passerby.yes.1 = Boleh deh, kebetulan capek.
+passerby.yes.2 = Wah, pas banget. Saya lagi cari kamar.
+passerby.yes.3 = Kelihatannya enak. Saya mampir, ya.
+passerby.no.1 = Makasih, saya cuma lewat.
+passerby.no.2 = Lain kali, ya. Lagi buru-buru.
+passerby.no.3 = Rumah saya dekat sini, kok.
+# Leaves in the yard, and the night
+yard.first = Halamanmu penuh daun. Kalau rapi, orang lewat lebih mau mampir.
+yard.tidy = Halaman sudah rapi. Orang lewat lebih gampang diajak mampir.
+night.quick = Malam sudah tenang, jadi waktu berjalan cepat sampai pagi.
 # A short chat outside. chat_but fills in something from review.complaint.
 say.chat.1 = Tempatnya tenang, saya betah.
 say.chat.2 = Enak ya, tetangganya ramah.
