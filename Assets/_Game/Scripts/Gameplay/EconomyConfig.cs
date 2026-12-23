@@ -31,10 +31,12 @@ namespace HotelJuragan.Gameplay
         {
             new RoomSteps { costs = new long[] { 500000, 600000, 700000 } },
             new RoomSteps { costs = new long[] { 900000, 1100000 } },
-            new RoomSteps { costs = new long[] { 900000, 1100000 } }
+            new RoomSteps { costs = new long[] { 900000, 1100000 } },
+            new RoomSteps { costs = new long[] { 1100000, 1400000 } },
+            new RoomSteps { costs = new long[] { 1100000, 1400000 } }
         };
-        [Tooltip("The second floor: first a stronger building, then the stairs and the floor.")]
-        public long[] upstairsStages = { 1500000, 2500000 };
+        [Tooltip("The second floor: first a stronger building, then the stairs and the floor. The third step makes the floor longer, for Kamar 7 and 8.")]
+        public long[] upstairsStages = { 1500000, 2500000, 3000000 };
         public long mattressCost = 350000;
         public long roomPrice = 75000;
         public long roomPriceWithMattress = 100000;
@@ -174,6 +176,17 @@ namespace HotelJuragan.Gameplay
             new HelperValues { role = HelperRole.Technician, wage = 10000, roomsNeeded = 3 }
         };
 
+        [Header("The food stall behind the canopy")]
+        [Tooltip("Each level needs its models in NeighbourhoodGenerator. The cook does the work, so the player only pays for the next level.")]
+        public RestaurantValues[] restaurant =
+        {
+            new RestaurantValues { cost = 1500000, starsNeeded = 2, guestChance = 0.5f, otherDiners = 4 },
+            new RestaurantValues { cost = 2200000, starsNeeded = 2, guestChance = 0.7f, otherDiners = 8 },
+            new RestaurantValues { cost = 3200000, starsNeeded = 3, guestChance = 0.9f, otherDiners = 14 }
+        };
+        public long mealPrice = 25000;
+        public long mealCost = 12000;
+
         [Header("Decoration in fixed places, chosen with the phone")]
         [Tooltip("A new place also needs its models in NeighbourhoodGenerator and its words in Texts.txt. The styles only differ in how they look.")]
         public DecorValues[] decor =
@@ -184,7 +197,8 @@ namespace HotelJuragan.Gameplay
             new DecorValues { slot = DecorSlot.Paint, cost = 800000, styles = 3, starsNeeded = 1, priceExtra = 10000 },
             new DecorValues { slot = DecorSlot.Terrace, cost = 400000, styles = 3, starsNeeded = 1, drinkers = 4 },
             new DecorValues { slot = DecorSlot.RoadSign, cost = 350000, styles = 3, starsNeeded = 1, visitorChance = 0.3f, drinkers = 3 },
-            new DecorValues { slot = DecorSlot.Curtains, cost = 600000, styles = 3, starsNeeded = 2, isQuiet = true }
+            new DecorValues { slot = DecorSlot.Curtains, cost = 600000, styles = 3, starsNeeded = 2, isQuiet = true },
+            new DecorValues { slot = DecorSlot.Parking, cost = 1200000, styles = 3, starsNeeded = 2, priceExtra = 10000 }
         };
         [Tooltip("What another style costs later, as a part of the first price.")]
         [Range(0, 100)] public int newStylePercent = 25;
@@ -284,6 +298,8 @@ namespace HotelJuragan.Gameplay
         public bool takesBookings = true;
         [Tooltip("How much more than usual a booked guest pays, because the room is kept free. Rounded to Rp5.000.")]
         [Min(0)] public int bookingExtraPercent = 20;
+        [Tooltip("From the second star on, someone also books a room every so many days, for a trip. 0 means only before a wedding.")]
+        public int daysBetweenBookings = 4;
         [Tooltip("After cleaning a room, the player puts the sheet on the bed.")]
         public bool bedsAreMadeByHand = true;
         [Tooltip("Boxes wait at the gate this many game minutes. Then they come in by themselves. 0 means that orders go straight into the stock.")]
@@ -418,6 +434,10 @@ namespace HotelJuragan.Gameplay
                 TechnicianMinutes = technicianMinutes,
                 RoomExtras = roomExtras,
                 Helpers = helpers,
+                Restaurant = restaurant,
+                MealPrice = mealPrice,
+                MealCost = mealCost,
+                DaysBetweenBookings = daysBetweenBookings,
                 Decor = decor,
                 NewStylePercent = newStylePercent,
                 Troubles = troubles,

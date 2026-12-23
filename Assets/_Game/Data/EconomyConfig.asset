@@ -35,9 +35,16 @@ MonoBehaviour:
   - costs:
     - 900000
     - 1100000
+  - costs:
+    - 1100000
+    - 1400000
+  - costs:
+    - 1100000
+    - 1400000
   upstairsStages:
   - 1500000
   - 2500000
+  - 3000000
   roomExtras:
   - kind: 1
     cost: 900000
@@ -66,6 +73,7 @@ MonoBehaviour:
   nightsAreQuick: 1
   takesBookings: 1
   bookingExtraPercent: 20
+  daysBetweenBookings: 4
   bedsAreMadeByHand: 1
   minutesToFetchBoxes: 120
   bargainChance: 0.33
@@ -169,6 +177,21 @@ MonoBehaviour:
   - role: 1
     wage: 10000
     roomsNeeded: 3
+  restaurant:
+  - cost: 1500000
+    starsNeeded: 2
+    guestChance: 0.5
+    otherDiners: 4
+  - cost: 2200000
+    starsNeeded: 2
+    guestChance: 0.7
+    otherDiners: 8
+  - cost: 3200000
+    starsNeeded: 3
+    guestChance: 0.9
+    otherDiners: 14
+  mealPrice: 25000
+  mealCost: 12000
   decor:
   - slot: 0
     cost: 300000
@@ -240,6 +263,16 @@ MonoBehaviour:
     drinkers: 0
     patienceMinutes: 0
     isQuiet: 1
+  - slot: 7
+    cost: 1200000
+    styles: 3
+    starsNeeded: 2
+    priceExtra: 10000
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
   newStylePercent: 25
   troubles:
     roomsNeeded: 3

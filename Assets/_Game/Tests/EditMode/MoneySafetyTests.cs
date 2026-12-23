@@ -75,6 +75,10 @@ namespace HotelJuragan.Tests
                 new DecorValues { slot = DecorSlot.Bench, cost = 150000, styles = 3, starsNeeded = 1, patienceMinutes = 30, drinkers = 2, visitorChance = 0.2f }
             };
             values.NewStylePercent = 25;
+            values.Restaurant = new[] { new RestaurantValues { cost = 1500000, starsNeeded = 2, guestChance = 0.5f, otherDiners = 2 }, new RestaurantValues { cost = 2200000, starsNeeded = 2, guestChance = 1, otherDiners = 0 } };
+            values.MealPrice = 25000;
+            values.MealCost = 12000;
+            values.DaysBetweenBookings = 4;
             values.AcTechnicianCost = 50000;
             values.AcTechnicianMinutes = 90;
             values.SkillLevels = new[] { 0, 30, 100, 250, 100000 }; // Nobody reaches the end, so all experience can be counted.
@@ -104,6 +108,7 @@ namespace HotelJuragan.Tests
         private void PressSomethingRare()
         {
             if (rareLuck.Next(2) == 0) game.MoveDisturbedGuest();
+            if (rareLuck.Next(300) == 0) game.BuyRestaurant();
             if (rareLuck.Next(300) == 0) game.Decorate((DecorSlot)rareLuck.Next(2), 1 + rareLuck.Next(3));
         }
 
@@ -112,7 +117,7 @@ namespace HotelJuragan.Tests
             switch (luck.Next(32))
             {
                 case 31:
-                    if (luck.Next(4) > 0) game.AcceptBooking(game.Rooms[luck.Next(game.Rooms.Count)]);
+                    if (luck.Next(4) > 0) game.AcceptBooking(game.Rooms[luck.Next(Math.Max(1, game.BuiltRooms))]);
                     else if (luck.Next(4) == 0) game.DeclineBooking();
                     break;
                 case 30:
@@ -272,6 +277,9 @@ namespace HotelJuragan.Tests
                 Assert.IsTrue(game.Stays.Any(stay => stay.hadBathroom));
                 Assert.Greater(moves, 0);
                 Assert.Less(Total(TransactionKind.Decoration), 0);
+                Assert.Less(Total(TransactionKind.Restaurant), 0);
+                Assert.Less(Total(TransactionKind.MealCost), 0);
+                Assert.AreEqual(-Total(TransactionKind.MealCost) * values.MealPrice, Total(TransactionKind.MealSales) * values.MealCost, "Every meal is paid for once.");
                 Assert.Less(Total(TransactionKind.Utilities), 0);
                 Assert.Less(Total(TransactionKind.ReceptionistWage), 0);
             }
@@ -289,9 +297,9 @@ namespace HotelJuragan.Tests
 
         private void OpenAllRooms()
         {
-            game.AddTestMoney(20000000);
+            game.AddTestMoney(30000000);
             SaveData save = game.ToSave();
-            save.stars = 1;
+            save.stars = 2;
             save.upstairsStages = 1; // Then nobody asks how much the guests like the hotel.
             Use(new HotelGame(values, luck.NextDouble, save));
             while (game.BuiltRooms < game.Rooms.Count)
@@ -370,7 +378,7 @@ namespace HotelJuragan.Tests
             {
                 int day = GameClock.DayOf(sale.minute);
                 long fromBuSri = sale.amount / values.BreakfastPrice * values.BreakfastCost;
-                long paid = game.SummaryOf(day).FoodCost - DrinkCostOf(day);
+                long paid = game.SummaryOf(day).FoodCost - CostOfDrinksAndMeals(day);
                 if (cookedMornings.Contains(day)) Assert.LessOrEqual(paid, fromBuSri, "Cooking never costs more.");
                 else Assert.AreEqual(fromBuSri, paid);
             }
@@ -391,9 +399,9 @@ namespace HotelJuragan.Tests
             if (game.OwnerRoom != null) Assert.AreNotEqual(game.OwnerRoom.Number, game.Cleaner.RoomNumber, "Two workers are never in one room.");
         }
 
-        private long DrinkCostOf(int day)
+        private long CostOfDrinksAndMeals(int day)
         {
-            return -game.Wallet.Transactions.Where(item => item.kind == TransactionKind.DrinkCost && GameClock.DayOf(item.minute) == day).Sum(item => item.amount);
+            return -game.Wallet.Transactions.Where(item => (item.kind == TransactionKind.DrinkCost || item.kind == TransactionKind.MealCost) && GameClock.DayOf(item.minute) == day).Sum(item => item.amount);
         }
 
         private void Reload()

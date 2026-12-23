@@ -208,6 +208,7 @@ namespace HotelJuragan.Core
             SaveTeam(save);
             save.trouble = Trouble.ToSave();
             save.decor.AddRange(decorStyles);
+            save.restaurantLevel = RestaurantLevel;
             save.adSpeedUpDay = adSpeedUpDay;
             save.adSpeedUps = adSpeedUps;
             save.hasToilet = true;
@@ -262,6 +263,7 @@ namespace HotelJuragan.Core
             RestoreTeam(save);
             Trouble.Restore(save.trouble);
             RestoreDecor(save);
+            RestaurantLevel = Math.Min(save.restaurantLevel, RestaurantLevels.Count);
             adSpeedUpDay = save.adSpeedUpDay;
             adSpeedUps = save.adSpeedUps;
             Toilet.Restore(save);
@@ -397,6 +399,7 @@ namespace HotelJuragan.Core
             if (Clock.MinuteOfDay == TaxTime) PayTax();
             if (Clock.MinuteOfDay == BreakfastEnds) SellBreakfast();
             if (Clock.MinuteOfDay == DrinksEnd) SellDrinks();
+            if (Clock.MinuteOfDay == DinnerEnds) SellMeals();
             ReceiveSupplies();
             EmptyTheMachine();
             LetCleanerWork();

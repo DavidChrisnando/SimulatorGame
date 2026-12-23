@@ -1,7 +1,7 @@
 namespace HotelJuragan.Core
 {
     /// <summary>A part of the property that has to belong to the hotel before its rooms can be built.</summary>
-    public enum Site { Plot, SideLand, WestLand, Upstairs }
+    public enum Site { Plot, SideLand, WestLand, Upstairs, UpstairsWest }
 
     /// <summary>
     /// Where each room stands. To add a room: a line here, its steps in EconomyConfig ("More rooms"), its place in
@@ -13,7 +13,7 @@ namespace HotelJuragan.Core
         private const int MinutesForStairs = 6;
 
         // The rooms stand in a row along the terrace. From the east: 2, 1, 3, 4. The toilet is between Kamar 1 and Kamar 3.
-        // Upstairs, Kamar 5 is above Kamar 1 and Kamar 6 above Kamar 2. The stairs are at the east end.
+        // Upstairs, Kamar 5, 6, 7 and 8 are above Kamar 1, 2, 3 and 4. The stairs are at the east end.
         private static readonly RoomPlan[] Plans =
         {
             new RoomPlan(Site.Plot, 1, true),
@@ -21,7 +21,9 @@ namespace HotelJuragan.Core
             new RoomPlan(Site.SideLand, 2, true),
             new RoomPlan(Site.WestLand, 3, false),
             new RoomPlan(Site.Upstairs, 1, false, 1),
-            new RoomPlan(Site.Upstairs, 0, false, 1)
+            new RoomPlan(Site.Upstairs, 0, false, 1),
+            new RoomPlan(Site.UpstairsWest, 2, false, 1),
+            new RoomPlan(Site.UpstairsWest, 3, false, 1)
         };
 
         public static int Count => Plans.Length;

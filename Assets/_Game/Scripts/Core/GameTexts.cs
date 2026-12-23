@@ -44,7 +44,7 @@ namespace HotelJuragan.Core
 
         /// <summary>What cools this room: "Kipas" or "AC".</summary>
         /// <summary>What the next step of building a room adds.</summary>
-        public string StageName(Room room) => Get((RoomPlan.Of(room.Number).Site == Site.Upstairs ? "stage.up." : "stage.") + (room.StagesPaid + 1));
+        public string StageName(Room room) => Get((RoomPlan.Of(room.Number).Floor > 0 ? "stage.up." : "stage.") + (room.StagesPaid + 1));
 
         public string Cooling(Room room) => Get(room.HasAc ? "cooling.ac" : "cooling.fan");
 

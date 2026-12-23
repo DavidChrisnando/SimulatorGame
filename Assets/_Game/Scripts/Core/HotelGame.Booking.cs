@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    // The part of the rules about the room that someone books by phone for a wedding in the neighbourhood.
+    // The part of the rules about the room that someone books by phone, for a wedding in the neighbourhood or for a trip.
     public sealed partial class HotelGame
     {
         private const int BookingAskedAt = 9 * 60;
@@ -14,6 +14,7 @@ namespace HotelJuragan.Core
         // The time to clean a room between the last guest and the booked one.
         private const int MinutesToPrepare = 60;
         private const int StaysBeforeBookings = 3;
+        private const int StarsForMoreBookings = 2;
         // The celebrations take turns, and the first of these is a wedding. Texts.txt has their names, in this order.
         private const int KindsOfEvent = 3;
         private const int StarsForBrokenBooking = 1;
@@ -144,14 +145,20 @@ namespace HotelJuragan.Core
         private void AskForBooking()
         {
             int tomorrow = Clock.Day + 1;
-            bool isWedding = Demand.IsEvent(tomorrow, values) && (tomorrow - values.FirstEventDay) / values.DaysBetweenEvents % KindsOfEvent == 0;
             bool isKnown = stays.Count >= StaysBeforeBookings && rooms.Any(room => room.IsBuilt);
-            if (!isWedding || !isKnown || HasBookedGuest) return;
+            // On a day with another celebration the hotel is full anyway.
+            bool isTrip = Stars >= StarsForMoreBookings && values.DaysBetweenBookings > 0 && tomorrow % values.DaysBetweenBookings == 0 && !Demand.IsEvent(tomorrow, values);
+            if (!(IsWedding(tomorrow) || isTrip) || !isKnown || HasBookedGuest) return;
             Booking = new Booking { day = tomorrow, guestNumber = ChooseWhoBooks() };
             IsSkipping = false;
             BookingAsked?.Invoke(Booking);
             Done();
         }
+
+        /// <summary>True if this booking is for a wedding, and not for an ordinary trip.</summary>
+        public bool IsBookedForWedding => Booking != null && IsWedding(Booking.day);
+
+        private bool IsWedding(int day) => Demand.IsEvent(day, values) && (day - values.FirstEventDay) / values.DaysBetweenEvents % KindsOfEvent == 0;
 
         /// <summary>Someone who was happy here and isn't here now, or a new guest.</summary>
         private int ChooseWhoBooks()

@@ -5,7 +5,7 @@ using System.Linq;
 namespace HotelJuragan.Core
 {
     /// <summary>The fixed places for decoration. Saved games store these as numbers, so add new ones only at the end.</summary>
-    public enum DecorSlot { Garden, Bench, Lights, Paint, Terrace, RoadSign, Curtains }
+    public enum DecorSlot { Garden, Bench, Lights, Paint, Terrace, RoadSign, Curtains, Parking }
 
     /// <summary>
     /// One place for decoration in the EconomyConfig. A new one also needs its models in NeighbourhoodGenerator and its words

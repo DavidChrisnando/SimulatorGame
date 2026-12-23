@@ -3,11 +3,14 @@ using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    // The part of the rules about the second floor: first a stronger building, then the stairs and the floor itself. Its rooms follow the
-    // same rules as every other room.
+    // The part of the rules about the second floor: first a stronger building, then the stairs and the floor itself, and much later a longer
+    // floor to the west. Its rooms follow the same rules as every other room.
     public sealed partial class HotelGame
     {
+        private const int StepsToFloor = 2; // Every step after these makes the floor longer.
         private const int RoomsForUpstairs = 4;
+        private const int RoomsForLongFloor = 6;
+        private const int StarsForLongFloor = 2;
         private const double RatingForUpstairs = 4.0;
 
         /// <summary>The workers finished one step. The number counts from 1.</summary>
@@ -25,14 +28,24 @@ namespace HotelJuragan.Core
         public int UpstairsStagesDone => UpstairsStagesPaid - (IsUpstairsBeingBuilt ? 1 : 0);
 
         /// <summary>True once people can walk up the stairs.</summary>
-        public bool HasUpstairs => UpstairsStageCount > 0 && UpstairsStagesDone >= UpstairsStageCount;
+        public bool HasUpstairs => UpstairsStageCount > 0 && UpstairsStagesDone >= UpstairsStepsToFloor;
+
+        /// <summary>True once the floor goes on above Kamar 3 and Kamar 4.</summary>
+        public bool HasLongFloor => UpstairsStagesDone > StepsToFloor;
+
+        /// <summary>How many steps it takes until people can walk upstairs.</summary>
+        public int UpstairsStepsToFloor => Math.Min(StepsToFloor, UpstairsStageCount);
+
+        /// <summary>True if the next step only makes the floor longer.</summary>
+        public bool IsLongFloorNext => UpstairsStagesPaid >= StepsToFloor;
 
         /// <summary>
         /// True from four rooms on, also while the guests aren't happy enough yet, so the player can see what is still needed.
-        /// Without rooms for it there is no reason to build a floor.
+        /// The longer floor comes with six rooms and two stars. Without rooms for it there is no reason to build one.
         /// </summary>
-        public bool IsUpstairsOffered => UpstairsStagesPaid < UpstairsStageCount && !IsUpstairsBeingBuilt && BuiltRooms >= RoomsForUpstairs
-            && rooms.Any(room => RoomPlan.Of(room.Number).Site == Site.Upstairs);
+        public bool IsUpstairsOffered => UpstairsStagesPaid < UpstairsStageCount && !IsUpstairsBeingBuilt
+            && (IsLongFloorNext ? BuiltRooms >= RoomsForLongFloor && Stars >= StarsForLongFloor : BuiltRooms >= RoomsForUpstairs)
+            && rooms.Any(room => RoomPlan.Of(room.Number).Site == (IsLongFloorNext ? Site.UpstairsWest : Site.Upstairs));
 
         /// <summary>The bank and the neighbours only trust a hotel that guests like. Once the work has started, that no longer matters.</summary>
         public bool IsLikedEnoughForUpstairs => UpstairsStagesPaid > 0 || (ReviewCount >= values.ReviewsBeforeRatingCounts && Rating >= RatingForUpstairs);
@@ -45,7 +58,7 @@ namespace HotelJuragan.Core
         /// <summary>The price of the next step.</summary>
         public long UpstairsCost => UpstairsStageCount == 0 ? 0 : values.UpstairsStages[Math.Min(UpstairsStagesPaid, UpstairsStageCount - 1)];
 
-        private long UpstairsCostLeft => values.UpstairsStages?.Skip(UpstairsStagesPaid).Sum() ?? 0;
+        private long CostUntilStep(int step) => values.UpstairsStages?.Take(step).Skip(UpstairsStagesPaid).Sum() ?? 0;
 
         public bool CanBuildUpstairs => IsUpstairsForSale && Wallet.Balance >= UpstairsCost;
 
@@ -70,13 +83,15 @@ namespace HotelJuragan.Core
         private void SaveUpstairs(SaveData save)
         {
             save.upstairsStages = UpstairsStagesPaid;
-            save.hasUpstairs = UpstairsStageCount > 0 && UpstairsStagesPaid >= UpstairsStageCount;
+            save.hasUpstairs = UpstairsStageCount > 0 && UpstairsStagesPaid >= UpstairsStepsToFloor;
         }
 
         // A later version may have more or fewer steps. Someone who had the floor keeps it.
         private void RestoreUpstairs(SaveData save)
         {
-            UpstairsStagesPaid = save.hasUpstairs ? UpstairsStageCount : Math.Max(0, Math.Min(save.upstairsStages, UpstairsStageCount - 1));
+            UpstairsStagesPaid = save.hasUpstairs
+                ? Math.Max(UpstairsStepsToFloor, Math.Min(save.upstairsStages, UpstairsStageCount))
+                : Math.Max(0, Math.Min(save.upstairsStages, UpstairsStepsToFloor - 1));
         }
     }
 }

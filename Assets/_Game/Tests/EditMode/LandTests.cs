@@ -111,7 +111,7 @@ namespace HotelJuragan.Tests
                 save.rooms.RemoveRange(3, save.rooms.Count - 3);
                 save.hasWestLand = false;
             });
-            Assert.AreEqual(6, game.Rooms.Count);
+            Assert.AreEqual(8, game.Rooms.Count);
             Assert.AreEqual(3, game.BuiltRooms);
             Assert.AreEqual(money, game.Wallet.Balance);
             Assert.IsTrue(game.IsWestLandForSale);

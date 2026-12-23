@@ -6,7 +6,7 @@ namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new kinds only at the end.
     // OldInstalment is only in saves from before 23 December 2026, when the land was paid in parts.
-    public enum TransactionKind { OpeningBalance, Land, OldInstalment, BuildRoom, Mattress, RoomPayment, Tip, TestMoney, BreakfastDisplay, BreakfastSales, BreakfastFood, Supplies, Canopy, DrinkSales, DrinkCost, Wage, Fan, Technician, Ac, Storage, BankDeposit, BankWithdrawal, BankInterest, AdBonus, Tax, WestLand, Bathroom, Upstairs, ReceptionistWage, TechnicianWage, Utilities, Refund, Decoration }
+    public enum TransactionKind { OpeningBalance, Land, OldInstalment, BuildRoom, Mattress, RoomPayment, Tip, TestMoney, BreakfastDisplay, BreakfastSales, BreakfastFood, Supplies, Canopy, DrinkSales, DrinkCost, Wage, Fan, Technician, Ac, Storage, BankDeposit, BankWithdrawal, BankInterest, AdBonus, Tax, WestLand, Bathroom, Upstairs, ReceptionistWage, TechnicianWage, Utilities, Refund, Decoration, Restaurant, MealSales, MealCost }
 
     /// <summary>One change of the player's money. Nothing changes it after it is recorded.</summary>
     [Serializable]

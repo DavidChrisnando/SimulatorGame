@@ -37,6 +37,7 @@ namespace HotelJuragan.Core
                 case Site.Plot: return OwnsPlot;
                 case Site.SideLand: return HasSideLand;
                 case Site.WestLand: return HasWestLand;
+                case Site.UpstairsWest: return HasLongFloor;
                 default: return HasUpstairs;
             }
         }
@@ -83,7 +84,9 @@ namespace HotelJuragan.Core
         public long BuildCostLeft(Room room)
         {
             Site site = RoomPlan.Of(room.Number).Site;
-            long before = site == Site.WestLand && !HasWestLand ? WestLandCost : site == Site.Upstairs ? UpstairsCostLeft : 0;
+            long before = site == Site.WestLand && !HasWestLand ? WestLandCost
+                : site == Site.Upstairs ? CostUntilStep(UpstairsStepsToFloor)
+                : site == Site.UpstairsWest ? CostUntilStep(UpstairsStageCount) : 0;
             return before + StageCosts(room).Skip(room.StagesPaid).Sum();
         }
 
@@ -106,7 +109,8 @@ namespace HotelJuragan.Core
             }
         }
 
-        private bool IsSiteForSale(Site site) => (site == Site.WestLand && IsWestLandForSale) || (site == Site.Upstairs && IsUpstairsForSale);
+        private bool IsSiteForSale(Site site) => (site == Site.WestLand && IsWestLandForSale)
+            || (site == (IsLongFloorNext ? Site.UpstairsWest : Site.Upstairs) && IsUpstairsForSale);
 
         public bool CanBuild(Room room) => IsForSale(room) && Wallet.Balance >= BuildCost(room);
 

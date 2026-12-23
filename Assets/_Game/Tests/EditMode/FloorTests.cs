@@ -150,11 +150,11 @@ namespace HotelJuragan.Tests
             long money = game.Wallet.Balance;
             Reload(save =>
             {
-                save.rooms.RemoveRange(4, 2);
+                save.rooms.RemoveRange(4, save.rooms.Count - 4);
                 save.upstairsStages = 0;
                 save.hasUpstairs = false;
             });
-            Assert.AreEqual(6, game.Rooms.Count);
+            Assert.AreEqual(8, game.Rooms.Count);
             Assert.AreEqual(4, game.BuiltRooms);
             Assert.AreEqual(money, game.Wallet.Balance);
             Assert.IsTrue(game.IsUpstairsForSale);
@@ -194,8 +194,84 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(6, RoomPlan.ExtraMinutesBetween(6, 2), "Straight down the stairs.");
             Assert.AreEqual(10, RoomPlan.ExtraMinutesBetween(5, 1), "Past the stairs, although it is right below.");
             Assert.AreEqual(RoomPlan.ExtraMinutesBetween(4, 5), RoomPlan.ExtraMinutesBetween(5, 4));
-            Assert.AreEqual(new[] { 5, 6, 0, 0, 0, 0 }, new[] { 1, 2, 3, 4, 5, 6 }.Select(RoomPlan.RoomAbove).ToArray());
+            Assert.AreEqual(new[] { 5, 6, 7, 8, 0, 0, 0, 0 }, new[] { 1, 2, 3, 4, 5, 6, 7, 8 }.Select(RoomPlan.RoomAbove).ToArray());
             Assert.IsFalse(Room.IsNearToilet(5));
+            Assert.AreEqual(14, RoomPlan.ExtraMinutesTo(8), "The far end of the long floor.");
+        }
+
+        // The longer floor, for Kamar 7 and Kamar 8
+
+        /// <summary>Six rooms and two stars, or fewer stars to see what is missing.</summary>
+        private void ContinueWithSixRooms(int stars)
+        {
+            Build(4);
+            BuildFloor();
+            Build(5);
+            Build(6);
+            Reload(save => save.stars = stars);
+        }
+
+        [Test]
+        public void TheLongFloorNeedsSixRoomsAndTwoStars()
+        {
+            ContinueWithSixRooms(1);
+            Assert.IsFalse(game.IsUpstairsOffered);
+            Assert.IsFalse(game.StartUpstairs());
+            Reload(save => save.stars = 2);
+            Assert.IsTrue(game.IsLongFloorNext);
+            Assert.AreEqual(3000000, game.UpstairsCost);
+            Assert.IsFalse(game.StartBuilding(game.Rooms[6]), "First the floor.");
+            Assert.IsTrue(game.StartUpstairs());
+            Assert.IsTrue(game.HasUpstairs, "The rooms that are there stay open while the workers are busy.");
+            Assert.IsFalse(game.HasLongFloor);
+            Assert.IsTrue(game.FinishUpstairs());
+            Assert.IsTrue(game.HasLongFloor);
+            Build(7);
+            Build(8);
+            Assert.AreEqual(8, game.BuiltRooms);
+            Assert.IsFalse(game.IsUpstairsOffered);
+            Reload();
+            Assert.AreEqual(8, game.BuiltRooms);
+        }
+
+        [Test]
+        public void AFloorFromBeforeTheLongOneStaysShortAndIsNotLost()
+        {
+            ContinueWithSixRooms(2);
+            Reload(save => save.rooms.RemoveRange(6, 2));
+            Assert.IsTrue(game.HasUpstairs);
+            Assert.IsFalse(game.HasLongFloor);
+            Assert.AreEqual(8, game.Rooms.Count);
+            Assert.IsTrue(game.IsUpstairsForSale);
+        }
+
+        [Test]
+        public void ARoomNeedsTheLongFloorBelowIt()
+        {
+            ContinueWithSixRooms(2);
+            BuildLongFloor();
+            Build(7);
+            SaveData save = game.ToSave();
+            Assert.IsNull(save.FindProblem());
+            save.upstairsStages = 2;
+            Assert.IsNotNull(save.FindProblem());
+        }
+
+        [Test]
+        public void TheAdviceCountsTheLongFloor()
+        {
+            InvestmentAdvice Room() => game.CompareInvestments().Single(advice => advice.Investment == Investment.NextRoom);
+            ContinueWithSixRooms(2);
+            Assert.AreEqual(7, Room().RoomNumber);
+            Assert.AreEqual(5500000, Room().Cost);
+            BuildLongFloor();
+            Assert.AreEqual(2500000, Room().Cost);
+        }
+
+        private void BuildLongFloor()
+        {
+            Assert.IsTrue(game.StartUpstairs());
+            Assert.IsTrue(game.FinishUpstairs());
         }
     }
 }

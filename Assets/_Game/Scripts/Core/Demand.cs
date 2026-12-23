@@ -78,7 +78,7 @@ namespace HotelJuragan.Core
             // Someone always comes, so good service can always repair a poor rating.
             if (effect == RatingEffect.Fewer) count = Math.Max(1, values.VisitorsOnWeekday);
             if (effect == RatingEffect.More) count += 1;
-            if (effect == RatingEffect.MostVisitors) count += stars >= 2 ? 3 : 2; // From the second star on, travellers from other cities find the hotel too.
+            if (effect == RatingEffect.MostVisitors) count += Math.Max(2, stars + 1); // From the second star on, travellers from other cities find the hotel too, and from the third one tourists.
             if (street == Street.ManyTravellers) count += ExtraTravellers;
             if (IsEvent(day, values)) count += values.EventVisitors;
 
@@ -104,6 +104,14 @@ namespace HotelJuragan.Core
         public static bool IsEvent(int day, EconomyValues values)
         {
             return values.DaysBetweenEvents > 0 && day >= values.FirstEventDay && (day - values.FirstEventDay) % values.DaysBetweenEvents == 0;
+        }
+
+        /// <summary>How many neighbours and travellers eat at the food stall that evening, on top of the guests.</summary>
+        public static int Diners(int day, int usual, EconomyValues values, int seed)
+        {
+            var random = new Random(seed * 5 + day);
+            int count = usual + random.Next(-1, 2) + (IsWeekend(day) ? 1 : 0);
+            return Math.Max(0, IsEvent(day, values) ? count + values.EventDrinkers : count);
         }
 
         /// <summary>How many neighbours sit under the canopy that day, also when there is no canopy yet.</summary>

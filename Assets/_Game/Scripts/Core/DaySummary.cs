@@ -75,6 +75,7 @@ namespace HotelJuragan.Core
                         break;
                     case TransactionKind.BreakfastSales:
                     case TransactionKind.DrinkSales:
+                    case TransactionKind.MealSales:
                         Income += item.amount;
                         FoodSales += item.amount;
                         break;
@@ -87,6 +88,7 @@ namespace HotelJuragan.Core
                         break;
                     case TransactionKind.BreakfastFood:
                     case TransactionKind.DrinkCost:
+                    case TransactionKind.MealCost:
                         FoodCost -= item.amount;
                         break;
                     case TransactionKind.Supplies:

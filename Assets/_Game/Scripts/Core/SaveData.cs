@@ -105,6 +105,7 @@ namespace HotelJuragan.Core
 
         public List<Helper> helpers = new List<Helper>(); // Nobody in saves from before phase 6.
 
+        public int restaurantLevel; // 0 in older saves: no food stall yet.
         public List<int> decor = new List<int>(); // The style in each place. Empty in saves from before the decoration.
 
         public TroubleSave trouble = new TroubleSave(); // Nothing is wrong in older saves.
@@ -123,7 +124,7 @@ namespace HotelJuragan.Core
             if (rooms == null || rooms.Count == 0) return "it has no rooms";
             if (rooms.Any(room => !Enum.IsDefined(typeof(RoomState), room.state))) return "a room has an unknown state";
             if (!Enum.IsDefined(typeof(ToiletProblem), toiletProblem)) return "the toilet has an unknown problem";
-            if (minute < 0 || balance < 0 || sheets < 0 || soaps < 0 || papers < 0 || foods < 0 || drinks < 0 || dirtySheets < 0 || sheetsInMachine < 0 || machineDoneAt < 0 || tidySheets < 0 || breakfastOrders < 0 || stars < 0 || invitesToday < 0 || invitedGuests < 0) return "a number is below zero";
+            if (minute < 0 || balance < 0 || sheets < 0 || soaps < 0 || papers < 0 || foods < 0 || drinks < 0 || dirtySheets < 0 || sheetsInMachine < 0 || machineDoneAt < 0 || tidySheets < 0 || breakfastOrders < 0 || stars < 0 || invitesToday < 0 || invitedGuests < 0 || restaurantLevel < 0) return "a number is below zero";
             if (transactions.Count > 0 && transactions.Sum(item => item.amount) != balance) return "the transactions don't add up to the balance";
             if (transactions.Select(item => item.id).Distinct().Count() != transactions.Count) return "a transaction is in it twice";
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";
@@ -139,12 +140,15 @@ namespace HotelJuragan.Core
             if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";
             if (!hasWestLand && HasRoomAt(Site.WestLand)) return "a room stands on land that isn't bought";
             if (!hasUpstairs && HasRoomAt(Site.Upstairs)) return "a room is upstairs without a floor below it";
+            if (HasRoomAt(Site.UpstairsWest) && (!hasUpstairs || upstairsStages < StepsToLongFloor)) return "a room is upstairs where the floor doesn't reach";
             if (upstairsStages < 0) return "the second floor has impossible steps";
             if (rooms.Any(room => room.hasAc && !room.hasFan)) return "a room has an AC in place of a fan it never had";
             if (!IsBookingPossible()) return "the booking doesn't fit";
             if (workers.Any(worker => worker.xp == null || worker.xp.Any(xp => xp < 0))) return "a worker has impossible experience";
             return null;
         }
+
+        private const int StepsToLongFloor = 3;
 
         private bool HasRoomAt(Site site) => rooms.Where((room, i) => i < RoomPlan.Count && RoomPlan.Of(i + 1).Site == site).Any(room => room.stagesPaid > 0 || room.state != RoomState.NotBuilt);
 
