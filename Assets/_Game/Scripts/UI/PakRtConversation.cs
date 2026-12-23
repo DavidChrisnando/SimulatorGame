@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>Pak RT offers the plot. After that, he tells what sells well in this street.</summary>
+    /// <summary>Pak RT offers the plot. When he comes back with news, he also tells what sells well in this street.</summary>
     public sealed class PakRtConversation : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
@@ -32,8 +32,13 @@ namespace HotelJuragan.UI
                 return;
             }
             panel.Show(Words("pakrt.name"), director.Texts.Get("plot.offer", Rupiah.Format(game.PlotPrice)),
-                new Choice(Words("plot.buy"), () => game.BuyPlot(), game.CanBuyPlot),
+                new Choice(Words("plot.buy"), BuyPlot, game.CanBuyPlot),
                 new Choice(Words("plot.later"), null));
+        }
+
+        private void BuyPlot()
+        {
+            if (director.Game.BuyPlot()) GetComponent<GameScreen>().PakRtSays(Words("pakrt.goodbye"));
         }
     }
 }

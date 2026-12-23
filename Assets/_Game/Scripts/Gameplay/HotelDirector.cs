@@ -67,6 +67,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>A guest says something while walking. The screen shows the words.</summary>
         public event Action<Guest, string> GuestSpoke;
 
+        /// <summary>Pak RT has news, so he should come to the gate.</summary>
+        public event Action PakRtNeeded;
+
         private void Awake()
         {
             StartedFresh = startFresh;
@@ -143,6 +146,8 @@ namespace HotelJuragan.Gameplay
             if (lastPaymentAt > 0f) Debug.Log($"Pace: {Time.time - lastPaymentAt:0} seconds since the previous payment.");
             lastPaymentAt = Time.time;
         }
+
+        public void CallPakRt() => PakRtNeeded?.Invoke();
 
         public void TalkToPakRt() => TalkToPakRtRequested?.Invoke();
 

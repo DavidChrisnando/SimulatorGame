@@ -40,6 +40,9 @@ namespace HotelJuragan.Core
 
         public StayLength Length { get; internal set; }
 
+        /// <summary>The guest said so at the table, and sleeps longer at first. It is only for show, so it isn't saved.</summary>
+        public bool IsTired { get; set; }
+
         /// <summary>How much above the usual price this guest pays for a night without a word.</summary>
         public long Tolerance { get; internal set; } = long.MaxValue;
 

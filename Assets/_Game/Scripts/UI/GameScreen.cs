@@ -297,8 +297,12 @@ namespace HotelJuragan.UI
                 texts.Get("stock.item." + ((int)order.item + 1))));
         }
 
-        /// <summary>He only comes with news that the player can prepare for.</summary>
-        private void PakRtSays(string words) => waitingWords.AddImportant(director.Texts.Get("pakrt.name") + ": \"" + words + "\"");
+        /// <summary>He only comes with news that the player can prepare for, and goes home again afterwards.</summary>
+        public void PakRtSays(string words)
+        {
+            waitingWords.AddImportant(director.Texts.Get("pakrt.name") + ": \"" + words + "\"");
+            director.CallPakRt();
+        }
 
         /// <summary>A hint about what sells well in this street.</summary>
         private void ShowStreet() => PakRtSays(director.Texts.Get("street." + (int)game.Street));

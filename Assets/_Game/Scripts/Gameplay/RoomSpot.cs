@@ -11,6 +11,9 @@ namespace HotelJuragan.Gameplay
         private string cleaningWords = "";
         private string cleaningId;
         private int cleaningSeconds;
+        private RoomGuest inside;
+
+        private void Awake() => inside = GetComponentInParent<RoomGuest>();
 
         private HotelGame Game => director.Game;
         private Room Room => Game.Rooms[roomNumber - 1];
@@ -151,11 +154,15 @@ namespace HotelJuragan.Gameplay
             Guest guest = Game.GuestIn(Room);
             if (guest == null) return director.Texts.Get("room.taken");
             string name = director.Texts.GuestName(guest.Number);
-            return NeedsTowel
-                ? director.Texts.Get("room.towel", name, GameClock.FormatTime(guest.Stay.towelDueAt))
-                : GameClock.DayOf(guest.Stay.checkOutAt) > Game.Clock.Day + 1
-                    ? director.Texts.Get("room.taken_until", name, director.Texts.DayName(GameClock.DayOf(guest.Stay.checkOutAt)), GameClock.FormatTime(guest.Stay.checkOutAt))
-                    : director.Texts.Get("room.taken_by", name, GameClock.FormatTime(guest.Stay.checkOutAt));
+            if (NeedsTowel) return director.Texts.Get("room.towel", name, GameClock.FormatTime(guest.Stay.towelDueAt));
+
+            // So nobody wonders where a guest went.
+            string where = inside.Outing != Outing.None ? "room.away." + (int)inside.Outing : inside.IsAsleep ? "room.asleep" : "room.taken_by";
+            int lastDay = GameClock.DayOf(guest.Stay.checkOutAt);
+            string time = GameClock.FormatTime(guest.Stay.checkOutAt);
+            return director.Texts.Get(where, name) + "\n" + (lastDay > Game.Clock.Day + 1
+                ? director.Texts.Get("room.check_out_day", director.Texts.DayName(lastDay), time)
+                : director.Texts.Get("room.check_out", time));
         }
 
         /// <summary>Words for something for sale. The "short" version also says how much money is missing.</summary>

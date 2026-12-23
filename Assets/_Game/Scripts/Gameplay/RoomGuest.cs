@@ -2,6 +2,9 @@ using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
+    /// <summary>Where a guest is for a moment. The numbers are used in Texts.txt, so add new ones at the end.</summary>
+    public enum Outing { None, Toilet, Air, Warung, Town }
+
     /// <summary>
     /// The guest inside a room: asleep in bed, or awake and moving between a few places. It is only for show, so the rules
     /// don't know about it. GuestLife decides when the guest is in.
@@ -32,10 +35,20 @@ namespace HotelJuragan.Gameplay
         public bool IsAsleep => sleeper.activeSelf;
         public bool IsAwakeInside => awake.gameObject.activeSelf;
 
+        /// <summary>Where the guest went, or None while they are in or the room is empty.</summary>
+        public Outing Outing { get; private set; }
+
         private void Awake() => Hide();
+
+        public void GoOut(Outing where)
+        {
+            Hide();
+            Outing = where;
+        }
 
         public void Hide()
         {
+            Outing = Outing.None;
             sleeper.SetActive(false);
             awake.gameObject.SetActive(false);
         }

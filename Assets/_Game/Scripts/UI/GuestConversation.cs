@@ -9,6 +9,8 @@ namespace HotelJuragan.UI
     /// <summary>Serving a guest at the table: choose a room, which also takes the payment. Only a wish or a bargain asks for an answer first.</summary>
     public sealed class GuestConversation : MonoBehaviour
     {
+        private const float TiredChance = 0.4f;
+
         [SerializeField] private HotelDirector director;
         [SerializeField] private ChoicePanel panel;
 
@@ -42,6 +44,8 @@ namespace HotelJuragan.UI
         private string Question(Guest guest)
         {
             if (guest.Length == StayLength.Rest) return Words(director.RandomLine("question.rest"));
+            guest.IsTired = guest.Length == StayLength.Night && Random.value < TiredChance;
+            if (guest.IsTired) return Words(director.RandomLine("question.tired"));
             return guest.Length == StayLength.Night ? Words(director.RandomLine("question")) : Words(director.RandomLine("question.long"), HotelGame.NightsOf(guest.Length));
         }
 

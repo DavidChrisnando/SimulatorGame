@@ -74,6 +74,31 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(90000)]
+        public IEnumerator PakRtGoesHomeAndComesBackWithNews()
+        {
+            yield return Load();
+            var pakRt = UnityEngine.Object.FindFirstObjectByType<PakRtSpot>();
+            Assert.AreEqual("Bicara", pakRt.ActionLabel);
+            Assert.IsNotNull(GameObject.Find("Pak RT body"));
+            game.BuyPlot();
+            yield return null;
+            Assert.AreEqual("", pakRt.ActionLabel);
+            yield return WaitFor(() => GameObject.Find("Pak RT body") == null, 10f, "Pak RT to go home");
+
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness(); // He tells what sells well in this street.
+            yield return WaitFor(() => pakRt.ActionLabel != "", 10f, "Pak RT to come back");
+            yield return WaitFor(() => GameObject.Find("Pak RT body") == null, 25f, "Pak RT to leave again");
+
+            SaveFile.Write(game.ToSave());
+            yield return Reopen();
+            yield return null;
+            Assert.IsNull(GameObject.Find("Pak RT body"), "He isn't there in a saved game either.");
+        }
+
+        [UnityTest]
         public IEnumerator TheToiletIsFixedAtItsDoor()
         {
             yield return Load();
@@ -1239,8 +1264,8 @@ namespace HotelJuragan.Tests
             game.CollectPayment();
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
             yield return null;
-            Assert.IsNotNull(GameObject.Find("Kamar 1 awake guest"), "Nobody sleeps during the day.");
-            Assert.IsFalse(SignOfRoom1().Contains("Zz"));
+            Assert.IsNotNull(GameObject.Find("Kamar 1 sleeping guest"), "Everyone goes to bed first.");
+            StringAssert.Contains("Zz", SignOfRoom1());
 
             Guest guest = game.GuestIn(game.Rooms[0]);
             yield return WaitFor(() =>
@@ -1250,7 +1275,8 @@ namespace HotelJuragan.Tests
             }, 90f, "the guest to come outside");
             Assert.IsNull(GameObject.Find("Kamar 1 awake guest"), "One guest is in one place.");
             yield return null;
-            StringAssert.Contains("Keluar", SignOfRoom1());
+            Assert.IsNull(GameObject.Find("Kamar 1 sleeping guest"));
+            Assert.IsFalse(SignOfRoom1().Contains("Zz") || SignOfRoom1().Contains("Terisi"), "The sign says where the guest went.");
             ChatSpot chat = UnityEngine.Object.FindObjectsByType<ChatSpot>(FindObjectsSortMode.None).First(spot => spot.ActionLabel == "Ngobrol");
             StringAssert.Contains("Kamar 1", chat.InfoBody);
             chat.Act();

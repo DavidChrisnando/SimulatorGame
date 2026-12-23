@@ -23,6 +23,7 @@ namespace HotelJuragan.UI
         private bool sawOpen;
         private bool sawAsleep;
         private bool sawAwake;
+        private Outing sawOuting;
 
         private void Awake()
         {
@@ -34,7 +35,7 @@ namespace HotelJuragan.UI
         private void Update()
         {
             // Where the guest is, and if the front is hidden, changes without the rules of the game.
-            if (row.IsOpen != sawOpen || inside.IsAsleep != sawAsleep || inside.IsAwakeInside != sawAwake) Refresh();
+            if (row.IsOpen != sawOpen || inside.IsAsleep != sawAsleep || inside.IsAwakeInside != sawAwake || inside.Outing != sawOuting) Refresh();
             // Counts down while the owner works. Everything else only changes together with the game.
             if (IsOwnerHere && SecondsLeft != shownSeconds) Refresh();
         }
@@ -49,6 +50,7 @@ namespace HotelJuragan.UI
             sawOpen = row.IsOpen;
             sawAsleep = inside.IsAsleep;
             sawAwake = inside.IsAwakeInside;
+            sawOuting = inside.Outing;
             HotelGame game = director.Game;
             Room room = game.Rooms[roomNumber - 1];
             RoomState state = room.State;
@@ -69,18 +71,17 @@ namespace HotelJuragan.UI
                 default:
                     if (game.IsWaitingForTowel(game.GuestIn(room))) ShowRoom("marker.towel", request);
                     else if (game.IsFanBroken(room)) ShowRoom(BrokenSign(room), request);
-                    else ShowGuest(state);
+                    else ShowGuest();
                     break;
             }
         }
 
         /// <summary>Nobody needs anything. While the player can see the guest inside, the sign would only cover their head.</summary>
-        private void ShowGuest(RoomState state)
+        private void ShowGuest()
         {
-            bool isInside = sawAsleep || sawAwake;
-            if (isInside && sawOpen) canvas.SetActive(false);
+            if ((sawAsleep || sawAwake) && sawOpen) canvas.SetActive(false);
             else if (sawAsleep) ShowRoom("marker.asleep", taken);
-            else ShowRoom(state == RoomState.Occupied && !isInside ? "marker.away" : "marker.taken", taken);
+            else ShowRoom(sawOuting != Outing.None ? "marker.away." + (int)sawOuting : "marker.taken", taken);
         }
 
         // With the number it is clear which room is meant, also when the marker had to move away from its door.

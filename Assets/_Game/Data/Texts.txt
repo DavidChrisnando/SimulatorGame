@@ -27,6 +27,7 @@ action.open = Buka Usaha
 # Talking to Pak RT
 pakrt.name = Pak RT
 pakrt.build_first = Tanahnya sudah jadi milikmu. Sekarang bangun Kamar 1 dulu, terus buka usahanya.
+pakrt.goodbye = Tanahnya sudah jadi milikmu! Bangun Kamar 1 dulu, ya. Saya pamit pulang.
 pakrt.close = Siap, Pak!
 
 # Buying the plot
@@ -44,8 +45,15 @@ stage.2 = dinding
 stage.3 = atap dan perabot
 room.building = Sedang Dibangun
 room.taken = Terisi
-room.taken_by = Terisi: {0}\nCheck-out sekitar {1}
-room.taken_until = Terisi: {0}\nCheck-out {1} sekitar {2}
+room.taken_by = Terisi: {0}
+room.asleep = {0} lagi tidur
+# Where the guest is: the toilet, outside, the warung, in town. marker.away has the same order.
+room.away.1 = {0} ke toilet, sebentar lagi balik
+room.away.2 = {0} cari angin, nanti balik lagi
+room.away.3 = {0} ngopi di warung, nanti balik lagi
+room.away.4 = {0} ke kota, nanti balik lagi
+room.check_out = Check-out sekitar {0}
+room.check_out_day = Check-out {0} sekitar {1}
 room.towel = {0} minta handuk\nAntar sebelum {1}
 
 # Clock at the top left, such as "Senin, Hari 1 · 08.00". day.1 is the first day of the week.
@@ -229,7 +237,10 @@ marker.ready = OK
 # The guest is still on the way in, or awake in the room. Then asleep, and outside.
 marker.taken = Terisi
 marker.asleep = Zz
-marker.away = Keluar
+marker.away.1 = Toilet
+marker.away.2 = Di luar
+marker.away.3 = Warung
+marker.away.4 = Ke kota
 marker.dirty = !
 marker.sheet = Seprai
 marker.towel = Handuk
@@ -257,7 +268,10 @@ guest.name.12 = Pak Agus
 # What an ordinary guest says at the table. The player only chooses the room.
 question.1 = Permisi, masih ada kamar buat semalam?
 question.2 = Saya cari kamar buat semalam. Besok pagi sudah jalan lagi.
-question.3 = Capek banget di jalan. Ada kamar buat malam ini?
+# These guests go straight to bed and sleep longer.
+question.tired.1 = Capek banget di jalan. Ada kamar buat malam ini?
+question.tired.2 = Permisi, masih ada kamar? Saya mau langsung tidur, nih.
+question.tired.3 = Semalam kurang tidur. Ada kamar buat malam ini?
 question.rest.1 = Permisi, bisa sewa kamar beberapa jam? Cuma mau istirahat.
 question.rest.2 = Bus saya baru nanti sore. Boleh numpang tidur sebentar?
 question.rest.3 = Habis nyetir semalaman, nih. Ada kamar buat istirahat sebentar?
@@ -330,8 +344,8 @@ say.goodbye.5 = Saya jalan dulu, ya. Semoga laris!
 say.goodbye_bad.1 = Saya pamit. Lain kali semoga lebih baik.
 say.goodbye_bad.2 = Hmm, ya sudah. Saya pergi dulu.
 # What guests say when they go outside for a moment
-say.out_warung = Mau cari kopi dulu.
-say.out_air = Cari angin sebentar, ah.
+say.out_warung = Mau ngopi di warung dulu, nanti balik lagi.
+say.out_air = Cari angin sebentar, nanti balik lagi.
 say.out_town = Saya ke kota dulu, nanti balik lagi.
 # People in the street who are asked if they want a room
 passerby.name = Orang lewat
