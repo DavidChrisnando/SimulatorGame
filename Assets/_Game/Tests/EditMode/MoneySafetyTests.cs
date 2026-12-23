@@ -24,6 +24,8 @@ namespace HotelJuragan.Tests
         {
             values = TestValues.LikeTheGame();
             values.BargainChance = 0.33;
+            values.OfficeGuestChance = 0.3;
+            values.OfficeExtra = 30000;
             values.KeepPriceStayChance = 0.85;
             values.TowelChance = 0.6;
             values.ReturnChance = 0.35;

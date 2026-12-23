@@ -70,7 +70,7 @@ namespace HotelJuragan.Core
         }
 
         /// <summary>The minutes when guests come looking for a room that day, the earliest first.</summary>
-        public static List<long> PlanVisitors(int day, RatingEffect effect, EconomyValues values, int seed, Street street, double extraChance = 0)
+        public static List<long> PlanVisitors(int day, RatingEffect effect, EconomyValues values, int seed, Street street, double extraChance = 0, int stars = 0)
         {
             var random = new Random(seed + day * 2);
             int count = IsWeekend(day) ? values.VisitorsAtWeekend : values.VisitorsOnWeekday;
@@ -78,7 +78,7 @@ namespace HotelJuragan.Core
             // Someone always comes, so good service can always repair a poor rating.
             if (effect == RatingEffect.Fewer) count = Math.Max(1, values.VisitorsOnWeekday);
             if (effect == RatingEffect.More) count += 1;
-            if (effect == RatingEffect.MostVisitors) count += 2;
+            if (effect == RatingEffect.MostVisitors) count += stars >= 2 ? 3 : 2; // From the second star on, travellers from other cities find the hotel too.
             if (street == Street.ManyTravellers) count += ExtraTravellers;
             if (IsEvent(day, values)) count += values.EventVisitors;
 

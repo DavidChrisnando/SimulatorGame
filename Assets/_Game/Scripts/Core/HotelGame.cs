@@ -421,7 +421,7 @@ namespace HotelJuragan.Core
             {
                 plannedDay = Clock.Day;
                 benchUntil = -1; // Yesterday's visitors have gone home.
-                visitors = Demand.PlanVisitors(Clock.Day, RatingEffect, values, demandSeed, Street, ExtraChanceFromPrices);
+                visitors = Demand.PlanVisitors(Clock.Day, RatingEffect, values, demandSeed, Street, ExtraChanceFromPrices, Stars);
                 // Someone whose time has already passed today never came.
                 visitors.RemoveAll(minute => minute <= Clock.Minute);
             }
@@ -1445,6 +1445,7 @@ namespace HotelJuragan.Core
 
         private Guest NewGuest()
         {
+            if (DoOfficesSendGuests && random() < values.OfficeGuestChance) return NewOfficeGuest();
             // The first guest is always easy.
             var guest = new Guest(HadPayingGuest && random() < values.BargainChance, RatingEffect == RatingEffect.Fewer) { Number = (int)(random() * 1000) };
             // Nobody asks for a fan before the player can buy one.
@@ -1566,7 +1567,7 @@ namespace HotelJuragan.Core
         {
             if (guest.IsBooked) return PriceChangeForBooking(room);
             bool nothingMissing = (guest.BringsMother && HasToiletNear(room)) || (guest.Wishes != Facilities.None && MissingFor(guest, room) == Facilities.None);
-            long change = nothingMissing ? 0 : guest.PriceChange;
+            long change = nothingMissing ? (guest.IsFromOffice ? values.OfficeExtra : 0) : guest.PriceChange;
             if (guest.PaysUsualPrice && room.PriceChange > 0) change += PriceForStay(UsualPrice(room), guest.Length) - PriceForStay(RoomPrice(room), guest.Length);
             return change;
         }

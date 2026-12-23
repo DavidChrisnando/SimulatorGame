@@ -41,16 +41,21 @@ namespace HotelJuragan.Core
     // The part of the rules about improving a room.
     public sealed partial class HotelGame
     {
+        private Upgrade MattressUpgrade => new Upgrade(UpgradeKind.Mattress, values.MattressCost, values.RoomPriceWithMattress - values.RoomPrice);
+        private Upgrade FanUpgrade => new Upgrade(UpgradeKind.Fan, values.FanCost, values.FanPriceExtra);
+        private Upgrade AcUpgrade => new Upgrade(UpgradeKind.Ac, values.AcCost, values.AcPriceExtra - values.FanPriceExtra);
+        private Upgrade BathroomUpgrade => new Upgrade(UpgradeKind.Bathroom, BathroomCost, ValuesOf(RoomExtras.Bathroom).priceExtra);
+
         /// <summary>
         /// Everything the player can add to this room now. The mattress comes first and then the fan. After those there is a choice.
         /// </summary>
         public List<Upgrade> UpgradesFor(Room room)
         {
             var upgrades = new List<Upgrade>();
-            if (IsMattressForSale(room)) upgrades.Add(new Upgrade(UpgradeKind.Mattress, values.MattressCost, values.RoomPriceWithMattress - values.RoomPrice));
-            if (IsFanForSale(room)) upgrades.Add(new Upgrade(UpgradeKind.Fan, values.FanCost, values.FanPriceExtra));
-            if (IsAcForSale(room)) upgrades.Add(new Upgrade(UpgradeKind.Ac, values.AcCost, values.AcPriceExtra - values.FanPriceExtra));
-            if (IsBathroomForSale(room)) upgrades.Add(new Upgrade(UpgradeKind.Bathroom, BathroomCost, ValuesOf(RoomExtras.Bathroom).priceExtra));
+            if (IsMattressForSale(room)) upgrades.Add(MattressUpgrade);
+            if (IsFanForSale(room)) upgrades.Add(FanUpgrade);
+            if (IsAcForSale(room)) upgrades.Add(AcUpgrade);
+            if (IsBathroomForSale(room)) upgrades.Add(BathroomUpgrade);
             return upgrades;
         }
 
@@ -61,13 +66,13 @@ namespace HotelJuragan.Core
         public Upgrade? NextUpgrade(out Room room)
         {
             room = rooms.Find(one => one.IsBuilt && !one.HasBetterMattress);
-            if (room != null) return new Upgrade(UpgradeKind.Mattress, values.MattressCost, values.RoomPriceWithMattress - values.RoomPrice);
+            if (room != null) return MattressUpgrade;
             room = rooms.Find(one => one.IsBuilt && !one.HasFan);
-            if (room != null && values.FanCost > 0) return new Upgrade(UpgradeKind.Fan, values.FanCost, values.FanPriceExtra);
+            if (room != null && values.FanCost > 0) return FanUpgrade;
             room = rooms.Find(one => one.IsBuilt && !one.Has(RoomExtras.Bathroom));
-            if (room != null && IsExtraKnown(RoomExtras.Bathroom)) return new Upgrade(UpgradeKind.Bathroom, BathroomCost, ValuesOf(RoomExtras.Bathroom).priceExtra);
+            if (room != null && IsExtraKnown(RoomExtras.Bathroom)) return BathroomUpgrade;
             room = rooms.Find(one => one.IsBuilt && !one.HasAc);
-            if (room != null && values.AcCost > 0) return new Upgrade(UpgradeKind.Ac, values.AcCost, values.AcPriceExtra - values.FanPriceExtra);
+            if (room != null && values.AcCost > 0) return AcUpgrade;
             return null;
         }
 

@@ -378,10 +378,18 @@ namespace HotelJuragan.UI
             return list;
         }
 
-        /// <summary>Empty before Kamar 2 and after the star.</summary>
+        /// <summary>Empty before Kamar 2, and while the next star is still far away.</summary>
         private List<Row> StarRows()
         {
             var list = new List<Row>();
+            if (game.Stars >= 2)
+            {
+                list.Add(new Row
+                {
+                    Words = texts.Get(game.DoOfficesSendGuests ? "star.offices_come" : "star.offices_wait"),
+                    Value = texts.Get("star.rating", GameTexts.OneDecimal(game.Rating), GameTexts.OneDecimal(game.RatingForOffices))
+                });
+            }
             if (!game.IsStarAvailable) return list;
             foreach (StarGoal goal in game.StarGoals())
             {
@@ -392,7 +400,7 @@ namespace HotelJuragan.UI
             bool ready = game.CanAskForStar;
             list.Add(new Row
             {
-                Words = texts.Get("star.ask", game.Stars + 1, Rupiah.Format(game.StarPriceExtra)),
+                Words = texts.Get("star.ask", game.Stars + 1, Rupiah.Format(game.StarPriceExtra), texts.Get("star.reward." + (game.Stars + 1))),
                 Value = texts.Get(ready ? "star.ready" : "star.not_yet"),
                 Tapped = !ready ? (Action)null : () =>
                 {

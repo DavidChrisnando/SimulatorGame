@@ -41,6 +41,9 @@ namespace HotelJuragan.Core
         /// <summary>This guest booked by phone, and already agreed to the price.</summary>
         public bool IsBooked { get; internal set; }
 
+        /// <summary>An office pays for this guest, with something extra for a room that has everything they ask for.</summary>
+        public bool IsFromOffice { get; internal set; }
+
         public StayLength Length { get; internal set; }
 
         /// <summary>The guest said so at the table, and sleeps longer at first. It is only for show, so it isn't saved.</summary>

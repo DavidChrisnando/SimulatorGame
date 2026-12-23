@@ -128,11 +128,13 @@ goal.upgrade.2 = kipas
 goal.upgrade.3 = AC
 goal.upgrade.4 = kamar mandi
 goal.build_room = Uangmu cukup! Bangun {0} Kamar {1}
-goal.star.1 = Syarat Bintang 1: kasur empuk di semua kamar
-goal.star.2 = Syarat Bintang 1: kipas di semua kamar
-goal.star.3 = Syarat Bintang 1: meja sarapan dan teras
-goal.star.4 = Syarat Bintang 1: rata-rata ulasan minimal 4
-goal.star.ready = Syarat Bintang 1 lengkap! Buka Usaha di HP
+goal.star.1 = Syarat Bintang {0}: kasur empuk di semua kamar
+goal.star.2 = Syarat Bintang {0}: kipas di semua kamar
+goal.star.3 = Syarat Bintang {0}: meja sarapan dan teras
+goal.star.4 = Syarat Bintang {0}: rata-rata ulasan minimal {1}
+goal.star.5 = Syarat Bintang {0}: empat kamar
+goal.star.6 = Syarat Bintang {0}: dua kamar mandi dalam
+goal.star.ready = Syarat Bintang {0} lengkap! Buka Usaha di HP
 goal.keep_going = Layani tamu dan jaga kamar tetap bersih
 
 action.serve = Layani
@@ -591,13 +593,22 @@ star.goal.1 = Kasur empuk di semua kamar\nBeli di depan pintu kamar
 star.goal.2 = Kipas atau AC di semua kamar\nBeli setelah kasur empuk
 star.goal.3 = Meja sarapan dan teras\nBeli di halaman
 star.goal.4 = Rata-rata ulasan terbaru\nKamar bersih dan handuk cepat membantu
+star.goal.5 = Kamar yang sudah jadi\nBangun Kamar 4
+star.goal.6 = Kamar mandi dalam\nPasang di dua kamar
 star.rating = {0} (minimal {1})
-star.ask = Penilaian Bintang {0}, gratis\nHadiah: lahan Kamar 3, tarif kamar +{1}
+star.ask = Penilaian Bintang {0}, gratis\nHadiah: {2}, tarif kamar +{1}
+star.reward.1 = lahan Kamar 3
+star.reward.2 = tamu kantor
 star.not_yet = Belum lengkap
 star.ready = Minta dinilai
 star.have = Hotelmu sudah Bintang {0}
 star.earned = {0} resmi Bintang {1}! Tarif kamar naik {2} per malam.
 star.land = Lahan kosong di sebelah Kamar 1 sekarang boleh kamu pakai buat Kamar 3.
+# From the second star on, offices send guests as long as the reviews stay good.
+star.offices = Tamu kantor mulai datang! Bayar {0} lebih kalau ada AC dan kamar mandi. Jaga ulasan di atas {1}.
+star.offices_come = Tamu kantor datang\nMereka cari AC dan kamar mandi dalam
+star.offices_wait = Tamu kantor belum mau datang lagi\nPerbaiki ulasanmu dulu
+office.ask = Saya dari kantor. Ada kamar ber-AC dengan kamar mandi dalam? Kantor bayar {0} lebih.
 level.all_done = Semua level sudah tercapai.\nLevel berikutnya menyusul
 
 # Sheets, soap and paper. The first tap on an offer chooses it, the second one pays.

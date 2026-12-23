@@ -303,6 +303,25 @@ namespace HotelJuragan.EditorTools
             b.Connect(looks, "director", director);
             b.Connect(looks, "looks", ObjectOf(frame), ObjectOf(lamps));
 
+            Transform stars = b.Group("Star looks", sign != null ? sign.parent : null, new Vector3(0f, 0f, 4f)); // Not on the sign, which hides near the camera.
+            Transform second = b.Group("Star 2 look", stars);
+            b.Box("Star 2 carpet", second, new Vector3(0f, 0f, 1.35f), new Vector3(1.4f, 0.035f, 2.5f), Colour("Carpet", 0.7f, 0.15f, 0.18f), false);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                string id = side < 0 ? "Star 2 palm west" : "Star 2 palm east";
+                Transform palm = b.Group(id, second, new Vector3(side * 1.95f, 0f, 0.5f));
+                b.Shape(id + " pot", palm, PrimitiveType.Cylinder, new Vector3(0f, 0.22f, 0f), new Vector3(0.5f, 0.22f, 0.5f), gold, false);
+                b.Shape(id + " trunk", palm, PrimitiveType.Cylinder, new Vector3(0f, 0.85f, 0f), new Vector3(0.12f, 0.45f, 0.12f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
+                for (int i = 0; i < 6; i++)
+                {
+                    Vector3 way = Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 0.36f;
+                    b.Shape($"{id} leaf {i + 1}", palm, PrimitiveType.Sphere, new Vector3(way.x, 1.32f, way.z), new Vector3(0.2f, 0.06f, 0.85f), Colour("Leaves", 0.25f, 0.45f, 0.22f), false, new Vector3(22f, i * 60f, 0f));
+                }
+            }
+            var starLooks = SceneBuilder.Need<StarLooks>(ObjectOf(stars));
+            b.Connect(starLooks, "director", director);
+            b.Connect(starLooks, "looks", ObjectOf(second));
+
             b.Retire("Hotel star"); // It stands before the name now, where the street can see it too.
         }
 

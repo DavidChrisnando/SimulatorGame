@@ -114,6 +114,10 @@ namespace HotelJuragan.Gameplay
         [Header("Hotel stars, the goal after Kamar 2")]
         [Tooltip("What each guest pays more for a night when the hotel has a star.")]
         [Min(0)] public int starPriceExtra = 10000;
+        [Tooltip("From the second star on: the part of the guests that an office sends. They want an AC and a bathroom.")]
+        [Range(0f, 1f)] public float officeGuestChance = 0.3f;
+        [Tooltip("What an office pays on top of the price for such a room, once for each stay.")]
+        [Min(0)] public int officeExtra = 30000;
 
         [Header("Rewarded ads (only simulated for now)")]
         [Tooltip("Off hides every offer to watch an ad.")]
@@ -353,6 +357,8 @@ namespace HotelJuragan.Gameplay
                 TaxPercent = taxPercent,
                 DaysBeforeTax = daysBeforeTax,
                 StarPriceExtra = starPriceExtra,
+                OfficeGuestChance = officeGuestChance,
+                OfficeExtra = officeExtra,
                 OffersAds = offersAds,
                 AdBonusPercent = adBonusPercent,
                 HighestAdBonus = highestAdBonus,

@@ -200,6 +200,15 @@ Approved by David on 23 December 2026. With three rooms open, a sign appears beh
 | Place | Far from the shared toilet, like Kamar 2, so a guest with their mother prefers Kamar 1 or 3 |
 | Pace | Simulated: open after 71 minutes for a fast player and 113 for an unhurried one |
 
+## The second star
+Asked for in Buka Usaha on the phone, for free, like the first one. The list shows from Kamar 3 on.
+
+| Needed | Reward |
+|---|---|
+| Four rooms, each open room with a fan or AC, two bathrooms, an average of 4,3 over the latest 10 reviews (David's conditions) | Rp10.000 more a night (`starPriceExtra`), one more traveller a day while the average is 4,0 or more, a red carpet and palms at the gate, and guests paid by their office |
+
+About 30% of the guests then come from an office (`officeGuestChance`). They want an AC and a bathroom, and the office pays Rp30.000 extra for a stay in such a room (`officeExtra`). They only come while the average is 4,3 or more, so good care keeps paying. The numbers of the reward are Claude's.
+
 ## The second floor
 Offered once four rooms are open. The average of the reviews has to be 4,0 or more until the work starts; after that it can always be finished.
 

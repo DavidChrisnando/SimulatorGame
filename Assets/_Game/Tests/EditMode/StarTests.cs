@@ -145,6 +145,122 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.CanBuild(game.Rooms[2]));
         }
 
+        /// <summary>One star and three rooms, with enough money for everything.</summary>
+        private void StartWithThreeRooms()
+        {
+            values.RoomExtras = new[] { new RoomExtraValues { kind = RoomExtras.Bathroom, cost = 900000, priceExtra = 25000, starsNeeded = 1 } };
+            values.AcCost = 600000;
+            values.AcPriceExtra = 30000;
+            MeetEverything();
+            game.AskForStar();
+            game.AddTestMoney(20000000);
+            Build(game.Rooms[2]);
+        }
+
+        private void Reviews(int stars)
+        {
+            SaveData save = game.ToSave();
+            foreach (Stay stay in save.stays) stay.stars = stars;
+            game = new HotelGame(values, () => 0.5, save);
+        }
+
+        private void MeetEverythingAgain()
+        {
+            StartWithThreeRooms();
+            game.BuyWestLand();
+            Build(game.Rooms[3]);
+            foreach (Room room in game.Rooms.Where(room => room.IsBuilt))
+            {
+                game.BuyMattress(room);
+                game.BuyFan(room);
+            }
+            Assert.IsTrue(game.Buy(game.Rooms[0], UpgradeKind.Bathroom));
+            Assert.IsTrue(game.Buy(game.Rooms[3], UpgradeKind.Bathroom));
+            Reviews(5);
+        }
+
+        [Test]
+        public void TheSecondStarNeedsABiggerAndBetterHotel()
+        {
+            StartWithThreeRooms();
+            Assert.IsTrue(game.IsStarAvailable);
+            CollectionAssert.AreEqual(new[] { StarNeed.Rooms, StarNeed.Cooling, StarNeed.Bathrooms, StarNeed.Rating }, game.StarGoals().Select(goal => goal.Need));
+            CollectionAssert.AreEqual(new[] { 3, 2, 0, 4 }, game.StarGoals().Select(goal => goal.Done));
+            CollectionAssert.AreEqual(new[] { 4, 4, 2, 4.3 }, game.StarGoals().Select(goal => goal.Needed));
+            Assert.IsFalse(game.AskForStar());
+
+            Assert.AreEqual(UpgradeKind.Mattress, game.UpgradeForStar(out Room room)?.Kind, "A fan needs the mattress first.");
+            Assert.AreEqual(3, room.Number);
+            game.BuyMattress(room);
+            Assert.AreEqual(UpgradeKind.Fan, game.UpgradeForStar(out room)?.Kind);
+            game.BuyFan(room);
+            Assert.AreEqual(UpgradeKind.Bathroom, game.UpgradeForStar(out room)?.Kind);
+            Assert.AreEqual(1, room.Number);
+        }
+
+        [Test]
+        public void TheSecondStarIsEarnedOnceAndKept()
+        {
+            MeetEverythingAgain();
+            Assert.IsNull(game.UpgradeForStar(out _));
+            long price = game.RoomPrice(game.Rooms[0]);
+            Assert.IsTrue(game.AskForStar());
+            Assert.IsFalse(game.AskForStar());
+            Assert.AreEqual(2, game.Stars);
+            Assert.AreEqual(price + 10000, game.RoomPrice(game.Rooms[0]));
+            Reviews(3);
+            Assert.AreEqual(2, game.Stars);
+        }
+
+        [Test]
+        public void ARoomWithoutAFanOrAFairRatingIsNotEnough()
+        {
+            MeetEverythingAgain();
+            Reviews(4);
+            Assert.AreEqual(StarNeed.Rating, game.StarGoals().Single(goal => !goal.IsReached).Need);
+            Reviews(5);
+            game.BuyWestLand();
+            while (!game.HasUpstairs)
+            {
+                game.StartUpstairs();
+                game.FinishUpstairs();
+            }
+            Build(game.Rooms[4]);
+            Assert.AreEqual(StarNeed.Cooling, game.StarGoals().Single(goal => !goal.IsReached).Need, "Every open room counts.");
+        }
+
+        [Test]
+        public void OfficesPayMoreForARoomWithEverythingWhileTheReviewsAreGood()
+        {
+            values.OfficeGuestChance = 1;
+            values.OfficeExtra = 30000;
+            MeetEverythingAgain();
+            Assert.IsFalse(game.DoOfficesSendGuests, "First the star.");
+            game.AskForStar();
+            Reviews(4);
+            Assert.IsFalse(game.DoOfficesSendGuests);
+            Reviews(5);
+            Assert.IsTrue(game.DoOfficesSendGuests);
+            Assert.IsTrue(game.BuyAc(game.Rooms[0]));
+
+            for (int i = 0; i < 3 * 24 * 60 && game.GuestAtTable == null; i++)
+            {
+                game.PassTime(1);
+                if (game.IsGuestDue) game.GuestArrives();
+                Guest coming = game.Guests.FirstOrDefault(one => one.State == GuestState.Arriving);
+                if (coming != null) game.GuestReachesTable(coming);
+            }
+            Guest guest = game.GuestAtTable;
+            Assert.IsTrue(guest.IsFromOffice);
+            Assert.IsFalse(game.IsWishMissing);
+            Assert.IsTrue(game.AnswerQuestion());
+            Assert.AreEqual(game.RoomPrice(game.Rooms[0]) + 30000, game.PriceFor(guest, game.Rooms[0]));
+            Assert.AreEqual(game.RoomPrice(game.Rooms[3]), game.PriceFor(guest, game.Rooms[3]), "It has no AC.");
+            game.AssignRoom(game.Rooms[0]);
+            Assert.IsTrue(game.CollectPayment());
+            Assert.AreEqual(30000, game.Stays.Last().priceChange);
+        }
+
         [Test]
         public void AnOlderSaveCanStillEarnIt()
         {

@@ -66,6 +66,7 @@ namespace HotelJuragan.UI
 
         private string Wish(Guest guest)
         {
+            if (guest.IsFromOffice) return Words("office.ask", Rupiah.Format(game.OfficeExtra));
             if (guest.Wishes == Facilities.Fan && !guest.Insists) return Words("fan.ask");
             List<string> names = HotelGame.Each(guest.Wishes).Select(one => Words("wish." + one.ToString().ToLowerInvariant())).ToList();
             return Words(guest.Insists ? "wish.insist" : "wish.ask", names.Count == 1 ? names[0] : Words("wish.and", names[0], names[1]));

@@ -152,6 +152,10 @@ namespace HotelJuragan.Core
 
         /// <summary>What each guest pays more for a night when the hotel has a star.</summary>
         public long StarPriceExtra;
+        /// <summary>From the second star on: the part of the guests that an office sends. 0 means nobody.</summary>
+        public double OfficeGuestChance;
+        /// <summary>What an office pays on top for a room with an AC and a bathroom.</summary>
+        public long OfficeExtra;
 
         // Rewarded ads
         public bool OffersAds;

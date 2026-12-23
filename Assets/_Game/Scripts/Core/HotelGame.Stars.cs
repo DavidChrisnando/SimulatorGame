@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    public enum StarNeed { Mattresses, Cooling, Facilities, Rating }
+    public enum StarNeed { Mattresses, Cooling, Facilities, Rating, Rooms, Bathrooms }
 
     /// <summary>One line of the checklist for a star.</summary>
     public sealed class StarGoal
@@ -22,12 +22,16 @@ namespace HotelJuragan.Core
         }
     }
 
-    // The part of the rules about hotel stars: the goal after Kamar 2, which opens the land for Kamar 3. A star needs a good hotel, and money alone can't buy it.
+    // The part of the rules about hotel stars. A star needs a good hotel, and money alone can't buy it.
+    // The first one is the goal after Kamar 2, and opens the land for Kamar 3. The second one brings guests whose office pays.
     public sealed partial class HotelGame
     {
-        private const int LastStar = 1; // More stars need more rooms than this version has.
-        private const int RoomsForStar = 2;
-        private const double RatingForStar = 4.0;
+        private const int LastStar = 2; // More stars need more rooms than this version has.
+        private const double RatingForFirstStar = 4.0;
+        private const double RatingForSecondStar = 4.3;
+        private const int RoomsForFirstStar = 2;
+        private const int RoomsForSecondStar = 4;
+        private const int BathroomsForSecondStar = 2;
 
         /// <summary>Gives the number of stars the hotel has now.</summary>
         public event Action<int> StarEarned;
@@ -40,19 +44,34 @@ namespace HotelJuragan.Core
 
         public long StarPriceExtra => values.StarPriceExtra;
 
-        /// <summary>True from Kamar 2 until the last star of this version.</summary>
-        public bool IsStarAvailable => IsOpen && Stars < LastStar && rooms[RoomsForStar - 1].IsBuilt;
+        /// <summary>True while the player can work on the next star: the first one from Kamar 2, and the second one from Kamar 3.</summary>
+        public bool IsStarAvailable => IsOpen && Stars < LastStar && BuiltRooms >= (Stars == 0 ? RoomsForFirstStar : RoomsForSecondStar - 1);
+
+        /// <summary>The average the reviews need for the next star.</summary>
+        public double RatingForNextStar => Stars == 0 ? RatingForFirstStar : RatingForSecondStar;
 
         /// <summary>What the next star needs. It only looks at how the hotel is now, so nothing extra is saved.</summary>
         public List<StarGoal> StarGoals()
         {
+            if (Stars > 0) return GoalsForSecondStar();
             return new List<StarGoal>
             {
-                new StarGoal(StarNeed.Mattresses, rooms.Take(RoomsForStar).Count(room => room.HasBetterMattress), RoomsForStar),
-                new StarGoal(StarNeed.Cooling, rooms.Take(RoomsForStar).Count(room => room.HasFan), RoomsForStar),
+                new StarGoal(StarNeed.Mattresses, rooms.Take(RoomsForFirstStar).Count(room => room.HasBetterMattress), RoomsForFirstStar),
+                new StarGoal(StarNeed.Cooling, rooms.Take(RoomsForFirstStar).Count(room => room.HasFan), RoomsForFirstStar),
                 new StarGoal(StarNeed.Facilities, (HasBreakfastDisplay ? 1 : 0) + (HasCanopy ? 1 : 0), 2),
                 // Without enough reviews a rating says little.
-                new StarGoal(StarNeed.Rating, ReviewCount < values.ReviewsBeforeRatingCounts ? 0 : Rating, RatingForStar)
+                new StarGoal(StarNeed.Rating, ReviewCount < values.ReviewsBeforeRatingCounts ? 0 : Rating, RatingForFirstStar)
+            };
+        }
+
+        private List<StarGoal> GoalsForSecondStar()
+        {
+            return new List<StarGoal>
+            {
+                new StarGoal(StarNeed.Rooms, BuiltRooms, RoomsForSecondStar),
+                new StarGoal(StarNeed.Cooling, rooms.Count(room => room.IsBuilt && room.HasFan), Math.Max(RoomsForSecondStar, BuiltRooms)),
+                new StarGoal(StarNeed.Bathrooms, rooms.Count(room => room.Has(RoomExtras.Bathroom)), BathroomsForSecondStar),
+                new StarGoal(StarNeed.Rating, ReviewCount < values.ReviewsInRating ? 0 : Rating, RatingForSecondStar)
             };
         }
 
@@ -65,6 +84,34 @@ namespace HotelJuragan.Core
             Stars++;
             StarEarned?.Invoke(Stars);
             return Done();
+        }
+
+        /// <summary>Something to buy for the second star, or null when money doesn't help now.</summary>
+        public Upgrade? UpgradeForStar(out Room room)
+        {
+            room = null;
+            if (Stars == 0 || !IsStarAvailable) return null;
+            room = rooms.Find(one => one.IsBuilt && !one.HasFan);
+            if (room != null) return room.HasBetterMattress ? FanUpgrade : MattressUpgrade;
+            if (rooms.Count(one => one.Has(RoomExtras.Bathroom)) >= BathroomsForSecondStar || !IsExtraKnown(RoomExtras.Bathroom)) return null;
+            room = rooms.Find(one => one.IsBuilt && !one.Has(RoomExtras.Bathroom));
+            return room == null ? (Upgrade?)null : BathroomUpgrade;
+        }
+
+        // Guests from an office
+
+        /// <summary>
+        /// From the second star on, some guests are sent by their office. They want an AC and a bathroom, and pay more for that.
+        /// They only come while the reviews are as good as they were for the star, so good care keeps paying.
+        /// </summary>
+        public bool DoOfficesSendGuests => Stars >= 2 && values.OfficeGuestChance > 0 && Rating >= RatingForSecondStar;
+
+        public long OfficeExtra => values.OfficeExtra;
+        public double RatingForOffices => RatingForSecondStar;
+
+        private Guest NewOfficeGuest()
+        {
+            return new Guest(false) { Number = (int)(random() * 1000), IsFromOffice = true, Wishes = Facilities.Ac | Facilities.Bathroom };
         }
     }
 }

@@ -233,6 +233,9 @@ namespace HotelJuragan.UI
                     : texts.Get("goal.save_room", Rupiah.Format(game.BuildCost(next)), stage, next.Number);
             }
             if (game.IsWestLandForSale) return game.CanBuyWestLand ? texts.Get("goal.buy_land") : texts.Get("goal.save_land", Rupiah.Format(game.WestLandCost));
+            if (game.CanAskForStar) return texts.Get("goal.star.ready", game.Stars + 1);
+            Upgrade? forStar = game.UpgradeForStar(out Room roomForStar);
+            if (forStar.HasValue) return WordsFor(forStar.Value, roomForStar);
             if (game.IsUpstairsForSale)
             {
                 string step = texts.Get("floor.stage." + (game.UpstairsStagesPaid + 1));
@@ -241,14 +244,19 @@ namespace HotelJuragan.UI
             if (!game.IsStarAvailable)
             {
                 Upgrade? upgrade = game.NextUpgrade(out Room room);
-                if (!upgrade.HasValue) return texts.Get("goal.keep_going");
-                string name = texts.Get("goal.upgrade." + ((int)upgrade.Value.Kind + 1));
-                return game.Wallet.Balance >= upgrade.Value.Cost
-                    ? texts.Get("goal.upgrade", name, room.Number)
-                    : texts.Get("goal.save_room", Rupiah.Format(upgrade.Value.Cost), name, room.Number);
+                return upgrade.HasValue ? WordsFor(upgrade.Value, room) : texts.Get("goal.keep_going");
             }
             StarGoal missing = game.StarGoals().Find(goal => !goal.IsReached);
-            return texts.Get("goal.star." + (missing == null ? "ready" : ((int)missing.Need + 1).ToString()));
+            return texts.Get("goal.star." + ((int)missing.Need + 1), game.Stars + 1, GameTexts.OneDecimal(game.RatingForNextStar));
+        }
+
+        private string WordsFor(Upgrade upgrade, Room room)
+        {
+            GameTexts texts = director.Texts;
+            string name = texts.Get("goal.upgrade." + ((int)upgrade.Kind + 1));
+            return game.Wallet.Balance >= upgrade.Cost
+                ? texts.Get("goal.upgrade", name, room.Number)
+                : texts.Get("goal.save_room", Rupiah.Format(upgrade.Cost), name, room.Number);
         }
 
         private string WordsFor(HotelTask task)
@@ -406,7 +414,8 @@ namespace HotelJuragan.UI
             GameTexts texts = director.Texts;
             string name = game.HotelName == "" ? texts.Get("sign.business") : game.HotelName;
             waitingWords.AddImportant(texts.Get("star.earned", name, stars, Rupiah.Format(game.StarPriceExtra)));
-            PakRtSays(texts.Get("star.land"));
+            if (stars == 1) PakRtSays(texts.Get("star.land"));
+            else waitingWords.AddImportant(texts.Get("star.offices", Rupiah.Format(game.OfficeExtra), GameTexts.OneDecimal(game.RatingForOffices)));
         }
 
         private void ShowLand() => PakRtSays(director.Texts.Get("land.bought"));

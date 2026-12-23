@@ -773,6 +773,40 @@ namespace HotelJuragan.Tests
             Assert.Greater(highest, 2.6f, "The guest really went up the stairs.");
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheSecondStarShowsAtTheGateAndInThePhone()
+        {
+            yield return Load();
+            PrepareForStar();
+            game.AddTestMoney(20000000);
+            game.AskForStar();
+            FinishRoom(3);
+            game.BuyWestLand();
+            FinishRoom(4);
+            foreach (Room room in game.Rooms.Take(4))
+            {
+                game.BuyMattress(room);
+                game.BuyFan(room);
+            }
+            yield return null;
+            StringAssert.Contains("kamar mandi", WordsOf("Goal words").text);
+            game.Buy(game.Rooms[0], UpgradeKind.Bathroom);
+            game.Buy(game.Rooms[1], UpgradeKind.Bathroom);
+            SaveData save = game.ToSave();
+            foreach (Stay stay in save.stays) stay.stars = 5;
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Assert.IsNull(GameObject.Find("Star 2 look"));
+            StringAssert.StartsWith("Syarat Bintang 2 lengkap", WordsOf("Goal words").text);
+            Assert.IsTrue(game.AskForStar());
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Star 2 look"));
+            StringAssert.Contains("★★", WordsOf("Business sign text").text);
+            Assert.IsTrue(game.DoOfficesSendGuests);
+        }
+
         private static string WordsInRow(int row) => GameObject.Find("Phone row " + row).GetComponentInChildren<Text>().text;
 
         private static string WordsOnChoice(int number) => GameObject.Find("Choice " + number).GetComponentInChildren<Text>().text;
