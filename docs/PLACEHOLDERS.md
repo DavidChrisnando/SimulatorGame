@@ -11,11 +11,13 @@ For the partner and their Claude. Everything in the game is made of simple boxes
 1. Export the model as FBX to `Assets/_Game/Art/<Category>/`, with the settings in ART_STYLE.md.
 2. Drag the FBX into an empty prefab: right-click in that folder, **Create > Prefab**, open it and put the model in at position 0, 0, 0. Give it your materials there.
 3. In the Neighbourhood scene find the object by the name in the tables (type the name in the Hierarchy's search box). Keep that object, because scripts switch it on and off.
-4. Put the prefab inside it, at position 0, 0, 0. Then switch off the placeholder parts inside it (untick them). Don't delete or rename them.
+4. Put the prefab inside it, at position 0, 0, 0. Then switch off the placeholder parts inside it (untick them). They stay off in the game too. Don't delete or rename them.
 5. If people have to walk around the placeholder, it has a collider. Then add one simple Box Collider of about the same size to the prefab. Everything marked "flat" or "no collider" must not get one.
 6. Press Play and look at it from close by and from far away. Then run Build Neighbourhood once: your changes must still be there. It only updates objects that nobody changed by hand.
 
 Do this together with David's side, because the scene has one owner at a time (PROJECT_RULES.md). Making the models and prefabs needs no turn: do that whenever you like, on your own branch.
+
+**Why the parts look different in the Hierarchy while playing:** the game joins parts with the same material when it starts, to draw less, and names the result `Joined Wood` and so on. After Stop everything is separate again. Always change things while the game is stopped.
 
 ## What every prefab needs
 | | Rule |
@@ -37,7 +39,7 @@ What the player sees most comes first. Each step already looks better on its own
 3. **The gate and reception:** `Business sign`, `Reception`, the fences.
 4. **The yard:** `Canopy`, `Breakfast display`, `Storage`, `Toilet`.
 5. **Upstairs:** `Stairs`, `Upper floor`.
-6. **Decoration:** three styles for each of the seven places. This is where the most taste is needed.
+6. **Decoration:** three styles for each of the eight places. This is where the most taste is needed.
 7. **The street:** warung, Pak RT's house, gapura, vehicles.
 
 ## The rooms

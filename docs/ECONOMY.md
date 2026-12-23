@@ -1,6 +1,8 @@
 # Economy
 
-All values are provisional. They have been simulated and timed in Unity, but David hasn't playtested them yet.
+All values are provisional. The start, up to Kamar 3, was timed in Unity, and everything after it is only simulated. David hasn't playtested them yet.
+
+**Where to look:** the newest numbers are at the end, "Pace with phases 2 to 6", "Decoration" and "Kamar 7 and 8", with the whole game last. Older tables stay for comparison and say from which version they are.
 
 ## Room prices
 | Room | Price per night |
@@ -148,7 +150,7 @@ The amounts per day are estimates from 3 to 4 breakfasts a day, not measured. La
 | Quiet | 18.2 minutes (day 15) | 25.6 (day 19) | 37.3 (day 26) | Day 39 |
 | Busy | 16.4 (day 12) | 22.6 (day 16) | about 32 (day 22) | Day 30 |
 
-- **After Kamar 3 there is almost nothing to buy.** At the end Rp2.400.000 to 2.900.000 lay unused.
+- **After Kamar 3 there was almost nothing to buy** in that version. Phases 2 to 8 filled that gap. At the end Rp2.400.000 to 2.900.000 lay unused.
 - **Kamar 2 may now come too early** for David's target of 30 minutes. Its price is the simplest thing to change, after David has played. The tables further down are from before this change.
 
 ## Prices, stays and wishes
@@ -475,9 +477,9 @@ Between the mattress (day 7) and Kamar 2 (day 17) there was nothing to buy or de
 ## Still to decide
 | Value | Needed by |
 |---|---|
-| Operating costs per day | Version 0.2 |
-| Demand and rating model | Version 0.2 |
-| Target payback days per tier | Version 0.2 |
+| Price of Kamar 2, if it comes too early | After David's playtest |
+| Keep the weekly tax | After David's playtest |
+| What the money is for after the third star | The next stage |
 
 ## Balance simulation
 Runs without opening a scene, and simulates many in-game days from a fixed random seed. It reports expected daily revenue, margin, occupancy, upgrade affordability and time to each tier.
@@ -560,11 +562,11 @@ Seven fixed places, bought in the phone's page Hias from the first star on, the 
 | Lantai teras | Rp400.000 | 4 more drinks a day | Rp12.000 |
 | Papan di jalan | Rp350.000 | 3 more drinks a day, and a 30% chance of one more visitor | Rp9.000 (calculated) |
 | Tirai tebal | Rp600.000 | No trouble with noise any more | No money, but fewer interruptions |
+| Tempat parkir (phase 8, from the second star) | Rp1.200.000 | Every room Rp10.000 a night more | Rp58.000 with 6 complete rooms, Rp75.000 with 8 |
 
 - More visitors alone are worth nothing while the hotel is full, so the roadside sign sells drinks as well.
 - Garden and paint pay back in about 14 and 20 days with 4 rooms. Buying them right after the first star moves Kamar 3 from minute 69 to about 81 for a casual player, but Kamar 6 stays at about minute 216.
-- All seven cost Rp2.850.000 and add about 10 to 20 minutes to a complete hotel.
-| Tempat parkir (phase 8, from the second star) | Rp1.200.000 | Every room Rp10.000 a night more | Rp58.000 with 6 complete rooms, Rp75.000 with 8 |
+- The first seven cost Rp2.850.000 and add about 10 to 20 minutes to a complete hotel.
 
 ## Kamar 7 and 8, the food stall and the third star (phase 8)
 | What | Cost | Needs |

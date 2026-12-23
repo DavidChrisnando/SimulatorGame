@@ -51,6 +51,7 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | One room booked by phone for the hajatan: accepting, declining, saving, a ready room and a dirty one. Vehicles that stop at the gate where the player sees them | 64cded7, scene 9e9583e |
 | Bookings with 20% extra and their risk, deadlines in the goal line, quick beds, the land in the west with Kamar 4, and private bathrooms. Not seen by hand: a guest leaving Kamar 4 and coming back, the bathroom's price on a receipt | 3c18c65, scene ed9c5ed |
 | Second floor with stairs, Kamar 5 and 6, second star, Dimas and Pak Joko, and troubles. Not seen by hand: Pak Joko repairing a fan, asking for quiet, a refund, and the water and WiFi troubles | 4b682e6, scene cf7c8eb |
-| Decoration, Kamar 7 and 8, food stall, parking and third star. Not seen by hand: the goal line with the main complaint, and curtains and paint in Kamar 7 and 8 | d023133, scene 2ecf96f |
+| Decoration, Kamar 7 and 8, food stall, parking and third star. Not seen by hand: curtains in Kamar 8 | d023133, and again in 5a514d5 |
+| Parts joined at the start for fewer drawings, and room signs that glide and follow the floor | 5a514d5, scene 7f6efd7 |
 | Cooking breakfast before 09.00 with the Memasak skill. Not seen by hand: Lewati running through the 09.00 sale | f51713f |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |

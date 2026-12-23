@@ -5,9 +5,10 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 **Still needs David's yes:** merging into `main`, publishing, buying anything, paid usage, deleting work, overwriting the partner's work, real money features.
 
 ## Now
-- **Phase:** all of 0 to 8 are written. 0 to 6 are done, and 7 and 8 too. What is left is balancing, performance and testing.
-- **Current task:** edge cases, corrections from the Unity checks, performance and documentation.
-- **Latest stable commit:** d023133 with scene 2ecf96f, phases 0 to 8 (Unity on David's Mac: 341 Edit Mode and 78 Play Mode tests, and the main checks by hand). Small faults in signs are corrected later. Before it: 4b682e6 with scene cf7c8eb, phases 0 to 6.
+- **Phase:** 0 to 8 are done and checked in Unity. No new content after this without David. What is left is balancing, testing, performance and corrections.
+- **Current task:** a long natural game on the Mac with 5a514d5, and corrections from it. No new code before its results.
+- **Latest stable commit:** 5a514d5 with scene 7f6efd7 (Unity on David's Mac: 341 Edit Mode and 90 Play Mode tests, no Console errors, checks by hand). Before it: d023133 with scene 2ecf96f, and 4b682e6 with scene cf7c8eb, phases 0 to 6.
+- **Ready but not in this version:** shorter goal lines, see "Outstanding".
 
 ## The phases
 | Phase | What | Status |
@@ -40,9 +41,11 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 691f7b7 (signs and shadows, scene bf290c4) | compiles | Edit 341/341, Play 83/84. The one failure was the test, which tapped the old row; corrected in 12f61b7 |
 | fa6e36a (joined parts) | compiles | tested together with the next one |
 | f255015 (calmer room signs, scene 7f6efd7) | compiles | Edit 341/341, Play 88/89. The one failure was a test that counted signs that had faded out; corrected in b81624b |
-| signs for each floor | compiles | waiting, Edit 341 and Play 90 expected |
+| **5a514d5** (signs for each floor, scene 7f6efd7) | rule tests pass | Edit 341/341, Play 90/90, by hand |
 
 ## Outstanding
+- Two late reminders in the goal line, for a guest at the table and for a broken fan or AC, need a fourth line when "(juga Kamar 8)" follows, and that line is cut off. Calculated, not seen. Shorter words are ready and wait for the long game.
+- Not seen by hand: the truck since parts are joined, and curtains in Kamar 8.
 - Not tested: a real phone, an Android build, performance.
 - Known and small: see SESSION_HANDOFF.md.
 
