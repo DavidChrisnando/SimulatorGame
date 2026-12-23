@@ -17,7 +17,7 @@ namespace HotelJuragan.UI
         private const float MiddleStarts = 0.24f;
         // A marker that moved down is also drawn closer to the camera, so a table or a roof can't cover it.
         private const float Closer = 0.3f;
-        private const float SideMargin = 12f;
+        private const float SideMargin = 8f;
 
         [SerializeField] protected HotelDirector director;
         [SerializeField] protected GameObject canvas;

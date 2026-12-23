@@ -10,6 +10,7 @@ namespace HotelJuragan.Core
         private const int BookingAskedAt = 9 * 60;
         private const int BookedGuestComesAt = 14 * 60;
         private const int MinutesBookedGuestWaits = 30;
+        private const int MinutesToWalkUp = 20;
         // The time to clean a room between the last guest and the booked one.
         private const int MinutesToPrepare = 60;
         private const int StaysBeforeBookings = 3;
@@ -36,7 +37,12 @@ namespace HotelJuragan.Core
         public long BookedGuestLeavesAt => BookedArrival + MinutesBookedGuestWaits;
 
         /// <summary>True while the booked guest is here and no room is ready.</summary>
-        public bool IsBookedGuestWaiting => HasBookedGuest && Clock.Minute >= BookedArrival && BookedGuestOnTheWay == null && !rooms.Any(room => room.State == RoomState.Ready);
+        public bool IsBookedGuestWaiting => IsBookedGuestOutside && Clock.Minute >= BookedArrival;
+
+        /// <summary>True from a little before the booked guest arrives, if no room is ready, until they come in or leave.</summary>
+        public bool IsBookedGuestOutside =>
+            HasBookedGuest && Clock.Minute >= BookedArrival - MinutesToWalkUp && BookedGuestOnTheWay == null
+            && !rooms.Any(room => room.State == RoomState.Ready);
 
         /// <summary>From the morning of the booked day, nobody else gets this room.</summary>
         public bool IsKeptForBooking(Room room) => IsHeld(room) && Clock.Day >= Booking.day;

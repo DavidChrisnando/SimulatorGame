@@ -30,6 +30,7 @@ namespace HotelJuragan.Gameplay
         private Transform vehicle;
         private float speed;
         private float leaveAt;
+        private bool hasStopped;
         private bool isLeaving;
         private float waitedSince = -1f;
         private bool wasShown;
@@ -64,7 +65,12 @@ namespace HotelJuragan.Gameplay
                 vehicle.gameObject.SetActive(false);
                 vehicle = null;
             }
-            else if (order.IsUnderway) leaveAt = Time.time + SecondsAtGate; // A moment too early.
+            else if (!hasStopped || order.IsUnderway)
+            {
+                // The time at the gate starts when it stops there, and when the boxes come out if it was a moment too early.
+                hasStopped = true;
+                leaveAt = Time.time + SecondsAtGate;
+            }
             else if (Time.time >= leaveAt) isLeaving = true;
         }
 
@@ -99,9 +105,8 @@ namespace HotelJuragan.Gameplay
             vehicle.gameObject.SetActive(true);
             // The models face west.
             vehicle.rotation = Quaternion.Euler(0f, gate.position.x > start.position.x ? 180f : 0f, 0f);
-            isLeaving = wasShown = false;
+            hasStopped = isLeaving = wasShown = false;
             waitedSince = -1f;
-            leaveAt = Time.time + SecondsAtGate;
             float seconds = (order.dueAt - Game.Clock.Minute) / director.MinutesPerSecond;
             speed = Vector3.Distance(start.position, gate.position) / Mathf.Max(FastestDrive, seconds);
         }

@@ -1347,13 +1347,50 @@ namespace HotelJuragan.Tests
             Assert.LessOrEqual(extra.preferredHeight, extra.rectTransform.rect.height);
         }
 
-        /// <summary>Saves, and continues at another time of a day on which nobody comes by themselves.</summary>
-        private IEnumerator ContinueOnQuietDay(int day, int minuteOfDay)
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheBookedGuestWaitsAtTheGateUntilTheRoomIsClean()
+        {
+            const int wedding = 13;
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestStays(4);
+            var booking = new Booking { day = wedding, guestNumber = 1, state = BookingState.Accepted, roomNumber = 1, price = 75000 };
+            yield return ContinueOnQuietDay(wedding, 13 * 60 + 39, booking);
+            yield return WaitFor(() => game.IsBookedGuestWaiting, 20f, "14.00");
+            yield return WaitFor(IsSomeoneBesideTheGate, 5f, "the booked guest at the gate");
+            Assert.IsTrue(game.CleanRoom(game.Rooms[0]));
+            yield return WaitFor(() => game.GuestAtTable != null, 30f, "the booked guest at the table");
+            Assert.IsTrue(game.GuestAtTable.IsBooked);
+            Assert.IsFalse(IsSomeoneBesideTheGate(), "It is the same person.");
+
+            yield return ContinueOnQuietDay(wedding, 14 * 60 + 5, booking);
+            yield return WaitFor(IsSomeoneBesideTheGate, 5f, "the booked guest after loading");
+            yield return WaitFor(() => game.Booking.state == BookingState.Broken, 20f, "14.30");
+            yield return WaitFor(() => !IsSomeoneBesideTheGate(), 10f, "the guest to leave");
+        }
+
+        private static bool IsSomeoneBesideTheGate()
+        {
+            Vector3 place = GameObject.Find("Point booked guest").transform.position;
+            return UnityEngine.Object.FindObjectsByType<GuestActor>(FindObjectsSortMode.None).Any(actor => Vector3.Distance(actor.transform.position, place) < 0.5f);
+        }
+
+        /// <summary>Saves, and continues at another time of a day on which nobody comes by themselves. With a booking, Kamar 1 is dirty.</summary>
+        private IEnumerator ContinueOnQuietDay(int day, int minuteOfDay, Booking dirtyRoomFor = null)
         {
             SaveData save = game.ToSave();
             save.minute = GameClock.StartOfDay(day) + minuteOfDay;
             save.plannedDay = day;
             save.visitors.Clear();
+            if (dirtyRoomFor != null)
+            {
+                save.booking = dirtyRoomFor;
+                save.rooms[0].state = RoomState.Dirty;
+            }
             yield return null; // Saving happens at the end of the frame.
             SaveFile.Write(save);
             yield return Reopen();
@@ -1436,6 +1473,10 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Delivered box 1"));
             Assert.Less(Vector3.Distance(GameObject.Find("Delivery motorbike").transform.position, GameObject.Find("Point delivery gate").transform.position), 4f);
             Assert.AreEqual(before, game.Stock.AmountOf(StockItem.Soap));
+            Vector3 stop = GameObject.Find("Point delivery gate").transform.position;
+            yield return WaitFor(() => Vector3.Distance(GameObject.Find("Delivery motorbike").transform.position, stop) < 0.05f, 4f, "the courier to stop");
+            yield return new WaitForSeconds(2f);
+            Assert.Less(Vector3.Distance(GameObject.Find("Delivery motorbike").transform.position, stop), 0.05f, "It stays for a moment.");
             if (game.CanGuestArrive) game.GuestReachesTable(game.GuestArrives());
             yield return WaitFor(() => game.GuestAtTable != null, 25f, "a guest at the table");
             yield return WalkTo(new Vector3(-0.8f, 0f, 2.2f));

@@ -2,7 +2,7 @@
 
 Lists only what has been completed and verified. For what comes next, see TASKS.md.
 
-**Current stage:** version 0.1 and the first part of 0.2 are built and are being playtested by David. The stable version is d0d6780
+**Current stage:** version 0.1 and the first part of 0.2 are built and are being playtested by David. The stable version is 64cded7
 
 ## Completed
 Reported by David on 22 December 2026:
@@ -48,5 +48,6 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | Room numbers on the door signs, which stay out from under the goal and off each other at 16:9 | 8b66879, scene 18f1ca6 |
 | The words about a paid tax always show. Two long games without mistakes in the money | 25aad29. The games ran on 8b66879 |
 | David's feedback after playing: room prices, choosy guests, lengths of stay, reviews that open, livelier guests who mostly sleep, sweeping and inviting, the bed after cleaning, deliveries by vehicle, Pak RT going home. FEEDBACK_AFTER_PLAYING.md says what was chosen and what wasn't seen by hand | d0d6780, scene 0c7c0bd |
+| One room booked by phone for the hajatan: accepting, declining, saving, a ready room and a dirty one. Vehicles that stop at the gate where the player sees them | 64cded7, scene 9e9583e |
 | Cooking breakfast before 09.00 with the Memasak skill. Not seen by hand: Lewati running through the 09.00 sale | f51713f |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |

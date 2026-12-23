@@ -197,6 +197,10 @@ namespace HotelJuragan.Tests
             ContinueAt(Wedding, 13, 0, RoomState.Dirty);
             int waited = 0, reviews = game.ReviewCount;
             game.BookedGuestWaits += booking => waited++;
+            PassUntil(At(Wedding, 13, 39));
+            Assert.IsFalse(game.IsBookedGuestOutside);
+            PassUntil(At(Wedding, 13, 40));
+            Assert.IsTrue(game.IsBookedGuestOutside && !game.IsBookedGuestWaiting, "They walk up to the gate.");
             PassUntil(At(Wedding, 14, 29));
             Assert.AreEqual(1, waited);
             Assert.IsTrue(game.IsBookedGuestWaiting);
@@ -223,7 +227,7 @@ namespace HotelJuragan.Tests
             PassUntil(At(Wedding, 14, 20));
             Assert.IsFalse(game.IsGuestDue);
             Assert.IsTrue(game.CleanRoom(game.Rooms[0]));
-            Assert.IsFalse(game.IsBookedGuestWaiting);
+            Assert.IsFalse(game.IsBookedGuestWaiting || game.IsBookedGuestOutside);
             ServeBookedGuest();
         }
 

@@ -25,6 +25,8 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Where a guest stands before going in, for Kamar 1, Kamar 2 and so on.")]
         [SerializeField] private Transform[] doorPoints;
         [SerializeField] private GuestLife guestLife;
+        [Tooltip("Where a booked guest waits for a room: beside the gate, clear of the vehicles, the boxes and Pak RT.")]
+        [SerializeField] private Vector3 bookedWaitsAt = new Vector3(3.3f, 0f, 2.9f);
 
         private const int UsualStars = 3;
 
@@ -33,6 +35,8 @@ namespace HotelJuragan.Gameplay
         private readonly List<GuestActor> actors = new List<GuestActor>();
         private bool needsSaving;
         private float lastPaymentAt;
+        private Transform bookedPoint;
+        private GuestActor waiting; // The booked guest, who stands at the gate until a room is ready.
         private GuestActor invited; // Someone from the street who is about to become a guest.
 
         public HotelGame Game { get; private set; }
@@ -97,7 +101,10 @@ namespace HotelJuragan.Gameplay
 
             // Guests from a saved game are already in their rooms.
             foreach (Guest guest in Game.Guests) StartCoroutine(StayAndLeave(guest, TakeActor(guest)));
+            bookedPoint = new GameObject("Point booked guest").transform;
+            bookedPoint.SetPositionAndRotation(bookedWaitsAt, Quaternion.Euler(0f, 270f, 0f)); // Looks at the gate.
             StartCoroutine(SendGuests());
+            StartCoroutine(ShowBookedGuest());
         }
 
         private void Update()
@@ -197,10 +204,22 @@ namespace HotelJuragan.Gameplay
         // Read this from top to bottom: it is a guest's whole visit, in order.
         private IEnumerator Visit(Guest guest)
         {
-            GuestActor actor = invited != null ? invited : TakeActor(guest);
-            if (invited == null) actor.Appear(arrivalPoint);
+            // Someone who is in the street already only walks on from there.
+            GuestActor actor = guest.IsBooked ? waiting : invited;
+            if (guest.IsBooked) waiting = null;
+            else invited = null;
+            if (actor == null)
+            {
+                actor = TakeActor(guest);
+                actor.Appear(arrivalPoint);
+            }
+            else if (guest.IsBooked)
+            {
+                // The walk to the gate has to end first, or it would stop this one.
+                yield return null;
+                yield return null;
+            }
             actor.GetComponent<ChatSpot>().Guest = guest;
-            invited = null;
             yield return actor.WalkTo(tablePoint);
 
             Game.GuestReachesTable(guest);
@@ -220,6 +239,23 @@ namespace HotelJuragan.Gameplay
             {
                 Say(guest, WordsAtLeaving(guest));
                 yield return Leave(guest, actor);
+            }
+        }
+
+        /// <summary>Lets the booked guest wait at the gate while no room is ready. Visit takes over as soon as there is one.</summary>
+        private IEnumerator ShowBookedGuest()
+        {
+            while (true)
+            {
+                yield return new WaitUntil(() => Game.IsBookedGuestOutside);
+                GuestActor actor = waiting = TakeActor(null);
+                actor.Appear(Game.IsBookedGuestWaiting ? bookedPoint : arrivalPoint); // Already there in a saved game.
+                yield return actor.WalkTo(bookedPoint, () => waiting == actor && Game.HasBookedGuest);
+                yield return new WaitUntil(() => waiting != actor || !Game.HasBookedGuest);
+                if (waiting != actor) continue;
+                waiting = null;
+                yield return actor.WalkTo(arrivalPoint);
+                actor.EndVisit();
             }
         }
 
