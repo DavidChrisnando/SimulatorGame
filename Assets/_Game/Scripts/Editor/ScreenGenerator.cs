@@ -121,7 +121,7 @@ namespace HotelJuragan.EditorTools
             Button lower = MakeButton(b, "Title lower button", Of(title), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Grey);
 
             Button smooth = MakeButton(b, "Frame rate button", Of(title), TopRight, new Vector2(-40f, -40f), new Vector2(560f, ButtonHeight), Grey);
-            Text frameRateWords = Information(b, "Frame rate words", screen, Bottom, new Vector2(0f, 0f), new Vector2(560f, 40f), 28);
+            Text frameRateWords = Information(b, "Frame rate words", Of(safe), TopLeft, new Vector2(28f, -275f), new Vector2(640f, 52f), WordSize);
             Button erase = MakeButton(b, "Title erase button", Of(title), Centre, new Vector2(0f, -360f), new Vector2(560f, 130f), Red);
 
             GameObject naming = Stretch(b, "Name screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));

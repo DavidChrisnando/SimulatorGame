@@ -161,7 +161,7 @@ goal.star.8 = Syarat Bintang {0}: warung tenda
 goal.star.9 = Bintang {0}: beli tempat parkir {3} di Hias
 goal.star.buy = Syarat Bintang {0}: {1} Kamar {2}, {3}
 goal.star.rating = Bintang {0} butuh ulasan {1}. Keluhan: {2}
-goal.star.ready = Syarat Bintang {0} lengkap! Buka Usaha di HP
+goal.star.ready = Syarat Bintang {0} lengkap!\nBuka Usaha di HP
 goal.decorate = Percantik hotelmu: {0}. Buka Hias di HP
 # The second choice behind the main goal. {0} is a name such as Gerobak Makan and {1} its price.
 goal.or = Atau {0}, {1}

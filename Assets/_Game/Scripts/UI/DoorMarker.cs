@@ -19,10 +19,11 @@ namespace HotelJuragan.UI
         private const float HighestAtLeft = 0.69f; // Lewati is near the left edge.
         private const float LeftEnds = 0.18f;
         private const float MiddleStarts = 0.24f;
-        private const float FarthestMove = 0.5f; // Enough for a room on the ground, seen from the street, but not for one upstairs.
+        private const float FarthestMove = 0.8f; // Enough for a room upstairs, seen from the street.
         // Whatever moved or faded only comes back once it is clearly free, so it never goes back and forth.
         private const float ClearlyFree = 0.02f;
         private const float ComesBackAt = 0.9f; // Times the farthest move.
+        private const float StackSpace = 0.005f;
         private const float CloseToOwner = 7f; // In metres. This is about the room itself and the ones beside it.
         private const float NoLongerClose = 8f;
         private const float SecondsBeforeShowing = 0.4f; // Something that is free for a moment only would blink.
@@ -70,6 +71,7 @@ namespace HotelJuragan.UI
         private float move;
         private bool isTooFar;
         private bool isCovered;
+        private bool isStacked; // Below another sign that was in its way.
         private bool isOnOtherFloor;
         private bool isFarAway;
         private float freeSince;
@@ -142,18 +144,24 @@ namespace HotelJuragan.UI
                 else if (!marker.isTooFar && !marker.isOnOtherFloor && !marker.isFarAway) Placed.Add(marker);
             }
 
-            // Where two signs would cover each other, only the more important one is shown.
+            // Where two signs would cover each other, the less important one goes below the other. If nothing has to be done there, it hides.
             Placed.Sort(Order);
             for (int i = 0; i < Placed.Count; i++)
             {
                 DoorMarker marker = Placed[i];
                 Rect place = marker.Place;
-                if (marker.isCovered) place = Larger(place);
+                if (marker.isCovered || marker.isStacked) place = Larger(place);
                 marker.isCovered = false;
+                marker.isStacked = false;
                 for (int j = 0; j < i && !marker.isCovered; j++)
                 {
                     DoorMarker other = Placed[j];
-                    marker.isCovered = !other.isCovered && other.Place.Overlaps(place);
+                    if (other.isCovered || !other.Place.Overlaps(place)) continue;
+                    marker.isStacked = marker.NeedsPlayer;
+                    if (marker.isStacked) marker.wantedMove = other.Place.yMin - StackSpace - marker.half.y - marker.onScreen.y;
+                    marker.isCovered = !marker.isStacked || -marker.wantedMove > FarthestMove;
+                    place = marker.Place;
+                    j = -1; // Lower down there can be another one.
                 }
             }
         }

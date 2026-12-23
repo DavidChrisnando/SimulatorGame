@@ -11,6 +11,8 @@ namespace HotelJuragan.Gameplay
         private const float ViewLineRadius = 0.4f;
         // A quarter of the screen's height, for each metre between the camera and the owner.
         private const float RoomForPanel = 0.18f;
+        // The goal stands at the top of the screen, so the picture is this much lower. The hotel's name at the gate is below it then.
+        private const float RoomForGoal = 0.07f;
 
         // A short look at something else, only while the owner stands still.
         private const float GlanceSeconds = 4f;
@@ -104,8 +106,11 @@ namespace HotelJuragan.Gameplay
             lastPlace = target.position;
             SetDistance(config.startDistance);
             distance = wantedDistance;
-            focus = FocusPoint();
+            focus = FocusPoint() + AboveOwner(Quaternion.Euler(config.downwardAngle.Evaluate(distance), Turn, 0f));
         }
+
+        /// <summary>How far above the owner the middle of the picture is. Below zero while a panel covers the bottom of the screen.</summary>
+        private Vector3 AboveOwner(Quaternion angle) => angle * Vector3.up * (distance * (PanelIsOpen ? -RoomForPanel : RoomForGoal));
 
         private Vector3 FocusPoint() => target.position + Vector3.up * config.targetHeight;
 
@@ -117,8 +122,7 @@ namespace HotelJuragan.Gameplay
             if (Time.deltaTime > 0f)
             {
                 ReadMouse();
-                Vector3 wantedFocus = FocusPoint() + GlanceOffset();
-                if (PanelIsOpen) wantedFocus -= angle * Vector3.up * (distance * RoomForPanel);
+                Vector3 wantedFocus = FocusPoint() + GlanceOffset() + AboveOwner(angle);
                 focus = Vector3.SmoothDamp(focus, wantedFocus, ref focusSpeed, config.smoothSeconds);
                 distance = Mathf.SmoothDamp(distance, wantedDistance, ref distanceSpeed, config.smoothSeconds);
                 angle = Quaternion.Euler(config.downwardAngle.Evaluate(distance), Turn, 0f);

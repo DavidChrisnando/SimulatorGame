@@ -268,7 +268,7 @@ namespace HotelJuragan.Tests
             game.TidyLand();
             FinishRoom(1);
             game.OpenBusiness();
-            MoveTo(new Vector3(-2.5f, 0.1f, 7f)); // At the door of Kamar 1, where its panel shows.
+            MoveTo(new Vector3(-4f, 0.1f, 9.5f)); // At the door of Kamar 1, where its panel shows.
             bool sawPanel = false;
             for (float time = 0f; time < 12f; time += Time.deltaTime)
             {
@@ -513,6 +513,8 @@ namespace HotelJuragan.Tests
             save.rooms[2].state = RoomState.Dirty; // A room that needs the player shows its sign from far away too.
             SaveFile.Write(save);
             yield return Reopen();
+            yield return WalkTo(new Vector3(0f, 0f, 3f)); // Through the gate, and around the canopy.
+            yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
 
             // From every side, the sign of the room stays out from under the goal. It may fade out instead, which takes a moment.
             var turning = UnityEngine.Object.FindFirstObjectByType<FollowCamera>();
@@ -898,6 +900,8 @@ namespace HotelJuragan.Tests
                         }
                     }
                     Assert.IsTrue(seen.Count >= 2, $"Only {seen.Count} signs from {place}.");
+                    if (place.x != 0f || place.z > 1f) continue;
+                    foreach (int number in new[] { 1, 5 }) Assert.IsTrue(seen.ContainsKey($"Kamar {number} marker canvas"), $"Kamar {number} needs the player, but doesn't show it at the gate.");
                 }
             }
             Camera.main.ResetAspect();
@@ -2461,6 +2465,7 @@ namespace HotelJuragan.Tests
             game.Sweep(2);
             Assert.IsTrue(game.IsYardTidy);
 
+            Assert.IsTrue(game.BuyMattress(game.Rooms[0]), "Otherwise the goal is to buy it.");
             game.PassTime(150);
             yield return WaitFor(() => WordsOf("Goal words").text.StartsWith("Kamar kosong"), 2f, "the goal to follow the time");
             InviteSpot passerby = null;
