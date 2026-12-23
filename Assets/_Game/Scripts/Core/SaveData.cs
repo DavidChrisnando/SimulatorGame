@@ -82,6 +82,8 @@ namespace HotelJuragan.Core
 
         public int firstTaxDay; // 0 while no tax is planned, also in older saves.
         public bool hasWestLand; // The land beyond Kamar 3. Nobody has it in older saves.
+        public int upstairsStages; // 0 in older saves.
+        public bool hasUpstairs; // All of its steps are paid for, however many there were.
         public int stars; // The stars of the hotel, not of a review. 0 in older saves.
 
         // Missing in saves from before the ads.
@@ -126,12 +128,16 @@ namespace HotelJuragan.Core
             if (cleanerLeftRoom < 0 || cleanerLeftRoom > rooms.Count) return "the cleaner left a room that doesn't exist";
             if (technicianDoneAt != 0 && brokenFanRoom == 0) return "a technician is coming for nothing";
             if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";
-            if (!hasWestLand && rooms.Where((room, i) => i < RoomPlan.Count && RoomPlan.Of(i + 1).Site == Site.WestLand).Any(room => room.stagesPaid > 0 || room.state != RoomState.NotBuilt)) return "a room stands on land that isn't bought";
+            if (!hasWestLand && HasRoomAt(Site.WestLand)) return "a room stands on land that isn't bought";
+            if (!hasUpstairs && HasRoomAt(Site.Upstairs)) return "a room is upstairs without a floor below it";
+            if (upstairsStages < 0) return "the second floor has impossible steps";
             if (rooms.Any(room => room.hasAc && !room.hasFan)) return "a room has an AC in place of a fan it never had";
             if (!IsBookingPossible()) return "the booking doesn't fit";
             if (workers.Any(worker => worker.xp == null || worker.xp.Any(xp => xp < 0))) return "a worker has impossible experience";
             return null;
         }
+
+        private bool HasRoomAt(Site site) => rooms.Where((room, i) => i < RoomPlan.Count && RoomPlan.Of(i + 1).Site == site).Any(room => room.stagesPaid > 0 || room.state != RoomState.NotBuilt);
 
         private bool IsBookingPossible()
         {

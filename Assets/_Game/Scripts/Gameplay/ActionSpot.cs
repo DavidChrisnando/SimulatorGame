@@ -48,7 +48,8 @@ namespace HotelJuragan.Gameplay
 
         private void OnDisable() => Active.Remove(this);
 
-        public bool IsInReachOf(Vector3 position) => Vector3.Distance(position, transform.position) <= reach;
+        /// <summary>Only on the same floor, so nobody uses a room through the ceiling.</summary>
+        public bool IsInReachOf(Vector3 position) => Vector3.Distance(position, transform.position) <= reach && Floors.Of(position) == Floors.Of(transform.position);
 
         /// <summary>
         /// The closest spot within reach that has something to show, or null. An urgent one comes first.

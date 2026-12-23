@@ -108,10 +108,10 @@ namespace HotelJuragan.Tests
             long money = game.Wallet.Balance;
             Reload(save =>
             {
-                save.rooms.RemoveAt(3);
+                save.rooms.RemoveRange(3, save.rooms.Count - 3);
                 save.hasWestLand = false;
             });
-            Assert.AreEqual(4, game.Rooms.Count);
+            Assert.AreEqual(6, game.Rooms.Count);
             Assert.AreEqual(3, game.BuiltRooms);
             Assert.AreEqual(money, game.Wallet.Balance);
             Assert.IsTrue(game.IsWestLandForSale);
@@ -139,8 +139,8 @@ namespace HotelJuragan.Tests
             game.BuyWestLand();
             Assert.AreEqual(1800000, Room().Cost);
             Build(4);
-            Assert.IsTrue(Room().IsOwned);
-            Assert.AreEqual(4, Room().RoomNumber);
+            Assert.AreEqual(5, Room().RoomNumber, "The next one is upstairs.");
+            Assert.IsFalse(Room().IsOwned);
         }
 
         [Test]

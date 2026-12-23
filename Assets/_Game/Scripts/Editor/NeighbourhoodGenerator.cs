@@ -49,6 +49,9 @@ namespace HotelJuragan.EditorTools
             HideWhenBlocking front2 = BuildRoom(builder, director, 2, 0f);
             HideWhenBlocking front3 = BuildRoom(builder, director, 3, -8f);
             HideWhenBlocking front4 = BuildRoom(builder, director, 4, -12f);
+            Transform upstairs = BuildUpstairs(builder, director, out HideWhenBlocking beams);
+            HideWhenBlocking front5 = BuildRoom(builder, director, 5, -4f, upstairs);
+            HideWhenBlocking front6 = BuildRoom(builder, director, 6, 0f, upstairs);
             BuildNeighbours(builder, director);
             BuildGoalArrow(builder, director);
             BuildEdges(builder);
@@ -62,11 +65,18 @@ namespace HotelJuragan.EditorTools
 
             var row = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace", null, new Vector3(-2f, 0f, 9.75f))));
             builder.Connect(row, "owner", owner);
-            builder.Connect(row, "fronts", front1, front2);
+            builder.Connect(row, "fronts", front1, front2, beams);
             // The rooms on the land in the west open together, because they are far from Kamar 2.
             var westRow = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace west", null, new Vector3(-9.5f, 0f, 9.75f))));
             builder.Connect(westRow, "owner", owner);
             builder.Connect(westRow, "fronts", front3, front4);
+            var upperRow = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace upstairs", null, new Vector3(-2f, Floors.Height, 10.1f))));
+            builder.Connect(upperRow, "owner", owner);
+            builder.Connect(upperRow, "fronts", front5, front6);
+            var floor = SceneBuilder.Need<FloorView>(ObjectOf(upstairs));
+            builder.Connect(floor, "owner", owner);
+            builder.Connect(floor, "below", row);
+            BuildStairsSpots(builder, director, owner);
 
             Object[] signs = new[] { "Business sign text", "Toilet sign text" }.Select(builder.Find).Where(item => item != null)
                 .Select(item => (Object)item.transform).ToArray();
@@ -365,7 +375,7 @@ namespace HotelJuragan.EditorTools
         /// <summary>Three piles of leaves, away from the places where the owner does other things.</summary>
         private static void BuildLeaves(SceneBuilder b, Transform plot, HotelDirector director)
         {
-            var places = new[] { new Vector3(-1.5f, 0f, 7.2f), new Vector3(1.8f, 0f, 6.2f), new Vector3(2.4f, 0f, 9.4f) };
+            var places = new[] { new Vector3(-1.5f, 0f, 7.2f), new Vector3(0.9f, 0f, 6.8f), new Vector3(-3.7f, 0f, 7.6f) };
             for (int i = 0; i < places.Length; i++)
             {
                 string id = "Leaves " + (i + 1);
@@ -483,24 +493,30 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "building", ObjectOf(building));
         }
 
-        /// <summary>What a room looks like between its steps: a foundation, then bare brick walls on top of it.</summary>
-        private static Object[] BuildStages(SceneBuilder b, string name, Transform room)
+        /// <summary>What a room looks like between its steps: a foundation, then bare brick walls on top of it. Upstairs there are only the walls.</summary>
+        private static Object[] BuildStages(SceneBuilder b, string name, Transform room, bool needsFoundation)
         {
             Material concrete = Colour("Metal", 0.55f, 0.57f, 0.6f);
             Material brick = Colour("Brick", 0.66f, 0.33f, 0.24f);
+            if (!needsFoundation) return new Object[] { ObjectOf(BareWalls(b, name, room, brick, 0f)) };
             Transform foundation = b.Group(name + " foundation", room);
             b.Box(name + " slab", foundation, Vector3.zero, new Vector3(3.9f, 0.05f, 3.9f), Colour("Floor", 0.78f, 0.72f, 0.62f));
             b.Box(name + " footing west", foundation, new Vector3(-1.9f, 0f, 0f), new Vector3(0.16f, 0.3f, 3.9f), concrete);
             b.Box(name + " footing east", foundation, new Vector3(1.9f, 0f, 0f), new Vector3(0.16f, 0.3f, 3.9f), concrete);
             b.Box(name + " footing back", foundation, new Vector3(0f, 0f, 1.9f), new Vector3(3.7f, 0.3f, 0.16f), concrete);
             b.Box(name + " brick pile", foundation, new Vector3(0.9f, 0.05f, 0.6f), new Vector3(0.9f, 0.4f, 0.5f), brick);
+            return new Object[] { ObjectOf(foundation), ObjectOf(BareWalls(b, name, room, brick, 0.3f)) };
+        }
 
+        private static Transform BareWalls(SceneBuilder b, string name, Transform room, Material brick, float bottom)
+        {
+            float height = 2.5f - bottom;
             Transform walls = b.Group(name + " bare walls", room);
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(walls));
-            b.Box(name + " bare wall west", walls, new Vector3(-1.9f, 0.3f, 0f), new Vector3(0.1f, 2.2f, 3.9f), brick);
-            b.Box(name + " bare wall east", walls, new Vector3(1.9f, 0.3f, 0f), new Vector3(0.1f, 2.2f, 3.9f), brick);
-            b.Box(name + " bare wall back", walls, new Vector3(0f, 0.3f, 1.9f), new Vector3(3.7f, 2.2f, 0.1f), brick);
-            return new Object[] { ObjectOf(foundation), ObjectOf(walls) };
+            b.Box(name + " bare wall west", walls, new Vector3(-1.9f, bottom, 0f), new Vector3(0.1f, height, 3.9f), brick);
+            b.Box(name + " bare wall east", walls, new Vector3(1.9f, bottom, 0f), new Vector3(0.1f, height, 3.9f), brick);
+            b.Box(name + " bare wall back", walls, new Vector3(0f, bottom, 1.9f), new Vector3(3.7f, height, 0.1f), brick);
+            return walls;
         }
 
         /// <summary>A table with a glass case, west of the gate, where neighbours can reach it from the street.</summary>
@@ -534,15 +550,174 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "site", ObjectOf(site));
         }
 
+        /// <summary>
+        /// The second floor above Kamar 1 and Kamar 2, step by step: columns and beams, then the stairs, the floor and its gallery.
+        /// Returns the part that holds the rooms upstairs.
+        /// </summary>
+        private static Transform BuildUpstairs(SceneBuilder b, HotelDirector director, out HideWhenBlocking beamsHide)
+        {
+            const float top = Floors.Height;
+            const float under = 2.65f; // The top of the roofs below.
+            Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
+            Material concrete = Colour("Concrete", 0.68f, 0.67f, 0.64f);
+            Material tiles = Colour("Floor", 0.78f, 0.72f, 0.62f);
+            Material metal = Colour("Metal", 0.55f, 0.57f, 0.6f);
+            Transform place = b.Group("Upstairs");
+
+            // Where the stairs will stand.
+            Transform site = b.Group("Stairs site", place);
+            b.Box("Stairs site ground", site, new Vector3(2.3f, 0f, 7.9f), new Vector3(1.4f, 0.04f, 3.6f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
+            Transform sign = b.Group("Stairs sign", site, new Vector3(2.3f, 0f, 6.6f));
+            b.Box("Stairs sign post", sign, Vector3.zero, new Vector3(0.1f, 0.9f, 0.1f), wood, false);
+            b.Box("Stairs sign board", sign, new Vector3(0f, 0.8f, 0f), new Vector3(1.3f, 0.75f, 0.07f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+            Transform face = b.Group("Stairs sign face", sign, new Vector3(0f, 1.17f, -0.05f));
+            ScreenGenerator.SignText(b, "Stairs sign text", face, new Vector2(1.2f, 0.7f), Words("sign.upstairs"), 0.3f, DarkInk);
+
+            Transform scaffolding = b.Group("Stairs scaffolding", place);
+            for (int i = 0; i < 4; i++)
+            {
+                b.Box("Stairs pole " + (i + 1), scaffolding, new Vector3(i % 2 == 0 ? 1.65f : 2.95f, 0f, i < 2 ? 6.2f : 9.7f), new Vector3(0.1f, 3.6f, 0.1f), wood, false);
+            }
+            b.Box("Stairs plank low", scaffolding, new Vector3(2.3f, 1.4f, 7.95f), new Vector3(0.5f, 0.08f, 3.7f), wood, false);
+            b.Box("Stairs plank high", scaffolding, new Vector3(2.3f, 2.7f, 9.5f), new Vector3(1.5f, 0.08f, 0.5f), wood, false);
+            for (int i = 0; i < 10; i++)
+            {
+                float size = 0.3f + i % 3 * 0.1f;
+                GameObject puff = b.Shape("Stairs dust " + (i + 1), scaffolding, PrimitiveType.Sphere, new Vector3(-5.2f + i * 0.85f, 2.6f + i * 7 % 5 * 0.2f, 9.8f + i % 2 * 0.6f), new Vector3(size * 1.3f, size, size), Colour("Dust", 0.85f, 0.79f, 0.68f), false);
+                SceneBuilder.Need<Pulse>(puff);
+            }
+            // Keeps everyone out while the workers are busy, so nobody stands where the stairs will be.
+            Solid(b, "Stairs closed", scaffolding, new Vector3(2.3f, 1f, 7.9f), new Vector3(1.4f, 2f, 3.6f));
+
+            Transform columns = b.Group("Upstairs columns", place);
+            var spots = new[] { new Vector2(-5.9f, 9.35f), new Vector2(1.45f, 9.35f), new Vector2(-6f, 15f), new Vector2(-2f, 15f), new Vector2(2f, 15f) };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                b.Box("Upstairs column " + (i + 1), columns, new Vector3(spots[i].x, 0f, spots[i].y), new Vector3(0.2f, under, 0.2f), concrete);
+            }
+
+            Transform beams = b.Group("Upstairs beams", place, new Vector3(-2f, under, 0f));
+            beamsHide = SceneBuilder.Need<HideWhenBlocking>(ObjectOf(beams));
+            b.Box("Upstairs beam gallery", beams, new Vector3(-0.2f, -0.2f, 9.35f), new Vector3(7.6f, 0.2f, 0.2f), concrete, false);
+            b.Box("Upstairs beam front", beams, new Vector3(0f, 0f, 10.55f), new Vector3(8f, 0.2f, 0.2f), concrete, false);
+            b.Box("Upstairs beam back", beams, new Vector3(0f, 0f, 14.9f), new Vector3(8f, 0.2f, 0.2f), concrete, false);
+            for (int i = 0; i < 3; i++)
+            {
+                b.Box("Upstairs beam " + (i + 1), beams, new Vector3(-3.9f + i * 3.9f, 0f, 12.7f), new Vector3(0.2f, 0.2f, 4.2f), concrete, false);
+                // Steel bars that stick out, as on every house that will get another floor.
+                b.Box($"Upstairs bar {i + 1} front", beams, new Vector3(-3.9f + i * 3.9f, 0.2f, 10.55f), new Vector3(0.05f, 0.7f, 0.05f), metal, false);
+                b.Box($"Upstairs bar {i + 1} back", beams, new Vector3(-3.9f + i * 3.9f, 0.2f, 14.9f), new Vector3(0.05f, 0.7f, 0.05f), metal, false);
+            }
+
+            Transform stairs = b.Group("Stairs", place);
+            BuildStairs(b, stairs, concrete, wood);
+
+            // Three parts, because the stairs end in a corner of the gallery.
+            Transform floor = b.Group("Upper floor", place, new Vector3(0f, top, 0f));
+            b.Box("Upper floor slab", floor, new Vector3(-2f, under - top, 12.375f), new Vector3(8f, top - under, 5.35f), tiles);
+            b.Box("Upper floor gallery", floor, new Vector3(-2.225f, under - top, 9.45f), new Vector3(7.55f, top - under, 0.5f), tiles);
+            b.Box("Upper floor landing", floor, new Vector3(2.525f, under - top, 10.375f), new Vector3(1.05f, top - under, 1.35f), tiles);
+            Rail(b, floor, "Rail front", new Vector3(-6f, 0f, 9.24f), new Vector3(1.6f, 0f, 9.24f), wood);
+            Rail(b, floor, "Rail west", new Vector3(-5.96f, 0f, 9.24f), new Vector3(-5.96f, 0f, 11.05f), wood);
+            Rail(b, floor, "Rail stairs", new Vector3(1.6f, 0f, 9.24f), new Vector3(1.6f, 0f, 9.7f), wood);
+            Rail(b, floor, "Rail east", new Vector3(3f, 0f, 9.7f), new Vector3(3f, 0f, 11f), wood);
+            Rail(b, floor, "Rail back", new Vector3(2f, 0f, 11f), new Vector3(3f, 0f, 11f), wood);
+
+            var view = SceneBuilder.Need<UpstairsView>(ObjectOf(place));
+            b.Connect(view, "director", director);
+            b.Connect(view, "site", ObjectOf(site));
+            b.Connect(view, "scaffolding", ObjectOf(scaffolding));
+            b.Connect(view, "columns", ObjectOf(columns));
+            b.Connect(view, "beams", ObjectOf(beams));
+            b.Connect(view, "stairs", ObjectOf(stairs));
+            b.Connect(view, "floor", ObjectOf(floor));
+            b.Connect(SceneBuilder.Need<UpstairsSpot>(ObjectOf(b.Group("Stairs spot", place, new Vector3(2.3f, 0f, 5.6f)))), "director", director);
+            return floor;
+        }
+
+        /// <summary>
+        /// The stairs rise north, from z 6.1 to the gallery at z 9.7. People walk on an invisible slope through the middle of the steps,
+        /// which is smoother than real steps.
+        /// </summary>
+        private static void BuildStairs(SceneBuilder b, Transform stairs, Material concrete, Material wood)
+        {
+            const int steps = 10;
+            const float x = 2.3f;
+            const float width = 1.4f;
+            const float start = 6.1f;
+            const float length = 3.6f;
+            const float rise = Floors.Height;
+            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(stairs));
+            for (int i = 0; i < steps; i++)
+            {
+                b.Box("Stairs step " + (i + 1), stairs, new Vector3(x, (i + 1) * rise / steps - 0.1f, start + (i + 0.5f) * length / steps), new Vector3(width - 0.1f, 0.1f, length / steps), concrete, false);
+            }
+
+            float slope = Mathf.Atan2(rise, length) * Mathf.Rad2Deg;
+            float way = Mathf.Sqrt(rise * rise + length * length);
+            var turn = new Vector3(-slope, 0f, 0f);
+            Vector3 up = Quaternion.Euler(turn) * Vector3.up;
+            var middle = new Vector3(x, rise * 0.5f, start + length * 0.5f);
+            Solid(b, "Stairs slope", stairs, middle - up * 0.1f, new Vector3(width, 0.2f, way), turn);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                string id = side < 0 ? "Stairs west" : "Stairs east";
+                Vector3 edge = middle + Vector3.right * (side * (width * 0.5f - 0.03f));
+                Solid(b, id + " wall", stairs, edge + up * 0.45f, new Vector3(0.06f, 0.9f, way), turn);
+                b.Shape(id + " beam", stairs, PrimitiveType.Cube, edge - up * 0.12f, new Vector3(0.08f, 0.24f, way), wood, false, turn);
+                b.Shape(id + " handrail", stairs, PrimitiveType.Cube, edge + Vector3.up * 0.9f, new Vector3(0.07f, 0.07f, way), wood, false, turn);
+                for (int i = 0; i < 4; i++)
+                {
+                    float part = (i + 0.4f) / 4f;
+                    b.Box($"{id} post {i + 1}", stairs, new Vector3(edge.x, part * rise, start + part * length), new Vector3(0.05f, 0.9f, 0.05f), wood, false);
+                }
+            }
+        }
+
+        /// <summary>One at the foot of the stairs and one at the top. Each walks the owner to the other end.</summary>
+        private static void BuildStairsSpots(SceneBuilder b, HotelDirector director, Transform owner)
+        {
+            Transform stairs = b.Find("Stairs")?.transform;
+            Transform foot = b.Group("Stairs up", stairs, new Vector3(2.3f, 0f, 5.6f));
+            Transform top = b.Group("Stairs down", stairs, new Vector3(1.8f, Floors.Height, 10.35f));
+            Transform corner = b.Group("Point stairs corner", stairs, new Vector3(2.3f, Floors.Height, 10.3f));
+            var walker = owner != null ? owner.GetComponent<OwnerController>() : null;
+            var up = SceneBuilder.Need<StairsSpot>(ObjectOf(foot));
+            b.Connect(up, "director", director);
+            b.Connect(up, "owner", walker);
+            b.Connect(up, "way", foot, corner, top);
+            var down = SceneBuilder.Need<StairsSpot>(ObjectOf(top));
+            b.Connect(down, "director", director);
+            b.Connect(down, "owner", walker);
+            b.Connect(down, "way", top, corner, foot);
+        }
+
+        /// <summary>An open handrail along one side, with an invisible wall in it. The camera sees the people behind it.</summary>
+        private static void Rail(SceneBuilder b, Transform parent, string id, Vector3 from, Vector3 to, Material material)
+        {
+            const float height = 0.9f;
+            Vector3 way = to - from;
+            Vector3 middle = (from + to) * 0.5f;
+            Vector3 size = new Vector3(Mathf.Max(0.06f, way.x), 0.06f, Mathf.Max(0.06f, way.z));
+            b.Box(id + " bar", parent, middle + Vector3.up * height, size, material, false);
+            b.Box(id + " low bar", parent, middle + Vector3.up * height * 0.5f, size, material, false);
+            int posts = Mathf.Max(1, Mathf.RoundToInt(way.magnitude / 1.3f));
+            for (int i = 0; i <= posts; i++)
+            {
+                b.Box($"{id} post {i + 1}", parent, from + way * i / posts, new Vector3(0.06f, height, 0.06f), material, false);
+            }
+            Solid(b, id + " wall", parent, middle + Vector3.up * 0.5f, new Vector3(size.x, 1f, size.z));
+        }
+
         /// <summary>One room of 4 by 4 metres with its door facing the street. Returns the part that hides to show the inside.</summary>
-        private static HideWhenBlocking BuildRoom(SceneBuilder b, HotelDirector director, int number, float x)
+        private static HideWhenBlocking BuildRoom(SceneBuilder b, HotelDirector director, int number, float x, Transform upstairs = null)
         {
             Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
             Material wall = Colour("Wall", 0.72f, 0.82f, 0.76f);
             Material sheet = Colour("Sheet", 0.93f, 0.92f, 0.88f);
             Material roof = Colour("Roof", 0.62f, 0.29f, 0.2f);
             string name = "Kamar " + number;
-            Transform room = b.Group(name, null, new Vector3(x, 0f, 13f));
+            Transform room = b.Group(name, upstairs, new Vector3(x, 0f, 13f));
 
             // A marked piece of ground, shown while the room is for sale.
             Transform site = b.Group(name + " site", room);
@@ -585,7 +760,7 @@ namespace HotelJuragan.EditorTools
             b.Box(name + " roof", front, new Vector3(0f, 2.5f, -0.3f), new Vector3(3.96f, 0.15f, 4.6f), roof);
 
             // Fills the slit between the front walls of Kamar 3 and Kamar 1.
-            if (number > 2) b.Box(name + " corner post", front, new Vector3(2f, 0f, -1.9f), new Vector3(0.1f, 2.5f, 0.08f), wall);
+            if (number == 3 || number == 4) b.Box(name + " corner post", front, new Vector3(2f, 0f, -1.9f), new Vector3(0.1f, 2.5f, 0.08f), wall);
 
             b.Box(name + " bed", finished, new Vector3(-0.9f, 0.05f, 0.7f), new Vector3(1.5f, 0.35f, 2.1f), wood);
             GameObject oldMattress = b.Box(name + " old mattress", finished, new Vector3(-0.9f, 0.4f, 0.7f), new Vector3(1.4f, 0.12f, 2f), sheet, false);
@@ -606,7 +781,7 @@ namespace HotelJuragan.EditorTools
             GameObject acInside = AcInside(b, finished, name + " AC", new Vector3(0.9f, 1.75f, 1.72f));
             GameObject acOutside = AcOutside(b, front, name + " AC machine", new Vector3(1.3f, 1.55f, -2.1f));
 
-            var stages = number == 1 ? new Object[0] : BuildStages(b, name, room);
+            var stages = number == 1 ? new Object[0] : BuildStages(b, name, room, upstairs == null);
             var view = SceneBuilder.Need<RoomView>(ObjectOf(room));
             b.Connect(view, "director", director);
             b.SetNumber(view, "roomNumber", number);
@@ -800,6 +975,8 @@ namespace HotelJuragan.EditorTools
             Transform door2 = b.Group("Point door 2", points, new Vector3(0f, 0f, 10.4f));
             Transform door3 = b.Group("Point door 3", points, new Vector3(-8f, 0f, 10.4f));
             Transform door4 = b.Group("Point door 4", points, new Vector3(-12f, 0f, 10.4f));
+            Transform door5 = b.Group("Point door 5", points, new Vector3(-4f, Floors.Height, 10.4f));
+            Transform door6 = b.Group("Point door 6", points, new Vector3(0f, Floors.Height, 10.4f));
 
             GameObject guest = b.Ensure("Guest", null, CreateGuest, item => SceneBuilder.Place(item, new Vector3(19f, 0f, 0f)));
             Person(b, guest != null ? guest.transform : null, "Guest", Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f));
@@ -815,7 +992,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(director, "guestTemplate", actor);
             b.Connect(director, "arrivalPoint", arrival);
             b.Connect(director, "tablePoint", table);
-            b.Connect(director, "doorPoints", door1, door2, door3, door4);
+            b.Connect(director, "doorPoints", door1, door2, door3, door4, door5, door6);
 
             b.Connect(SceneBuilder.Need<ChatSpot>(guest), "director", director);
             b.Connect(SceneBuilder.Need<InviteSpot>(guest), "director", director);
@@ -823,7 +1000,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(street, "director", director);
             b.Connect(street, "ends", b.Group("Point street west", points, new Vector3(-19f, 0f, -0.8f), 270f), b.Group("Point street east", points, new Vector3(19f, 0f, -0.8f), 90f));
             Transform toilet = b.Group("Point toilet", points, new Vector3(-6.1f, 0f, 7.1f));
-            Transform yard1 = b.Group("Point yard 1", points, new Vector3(1.6f, 0f, 8.2f), 200f);
+            Transform yard1 = b.Group("Point yard 1", points, new Vector3(0.7f, 0f, 8.2f), 200f);
             Transform yard2 = b.Group("Point yard 2", points, new Vector3(-2.6f, 0f, 7f), 90f);
             Transform verge = b.Group("Point street", points, new Vector3(8.5f, 0f, 2.6f), 220f);
             Transform warung = b.Group("Point warung", points, new Vector3(-12.2f, 0f, 3.1f));
@@ -831,7 +1008,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(life, "director", director);
             b.Connect(life, "insides", Enumerable.Range(1, RoomPlan.Count).Select(number => b.Find("Kamar " + number)).Where(item => item != null)
                 .Select(item => (Object)item.GetComponent<RoomGuest>()).ToArray());
-            b.Connect(life, "doors", door1, door2, door3, door4);
+            b.Connect(life, "doors", door1, door2, door3, door4, door5, door6);
             b.Connect(life, "toiletDoor", toilet);
             b.Connect(life, "airPlaces", yard1, yard2, verge);
             b.Connect(life, "warung", warung);
@@ -859,6 +1036,8 @@ namespace HotelJuragan.EditorTools
             Transform room2 = b.Group("Point Sari room 2", points, new Vector3(0.9f, 0f, 10.4f));
             Transform room3 = b.Group("Point Sari room 3", points, new Vector3(-7.1f, 0f, 10.4f));
             Transform room4 = b.Group("Point Sari room 4", points, new Vector3(-11.1f, 0f, 10.4f));
+            Transform room5 = b.Group("Point Sari room 5", points, new Vector3(-3.1f, Floors.Height, 10.4f));
+            Transform room6 = b.Group("Point Sari room 6", points, new Vector3(0.9f, Floors.Height, 10.4f));
 
             GameObject sari = b.Ensure("Sari", null, CreateGuest, item => SceneBuilder.Place(item, new Vector3(-9f, 0f, 1f)));
             Person(b, sari != null ? sari.transform : null, "Sari", Colour("Sari shirt", 0.2f, 0.62f, 0.62f), Colour("Sari headscarf", 0.93f, 0.55f, 0.6f));
@@ -868,7 +1047,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "body", SceneBuilder.Need<GuestActor>(sari));
             b.Connect(view, "home", home);
             b.Connect(view, "waitingPlace", waiting);
-            b.Connect(view, "roomPlaces", room1, room2, room3, room4);
+            b.Connect(view, "roomPlaces", room1, room2, room3, room4, room5, room6);
         }
 
         /// <summary>
@@ -971,6 +1150,12 @@ namespace HotelJuragan.EditorTools
 
         private static void Edge(SceneBuilder b, Transform parent, string id, Vector3 bottomCentre, Vector3 size)
         {
+            Solid(b, id, parent, bottomCentre + Vector3.up * (size.y * 0.5f), size);
+        }
+
+        /// <summary>Something that can't be seen but stops people. The position is its middle.</summary>
+        private static void Solid(SceneBuilder b, string id, Transform parent, Vector3 centre, Vector3 size, Vector3 rotation = default)
+        {
             b.Ensure(id, parent,
                 () =>
                 {
@@ -980,7 +1165,8 @@ namespace HotelJuragan.EditorTools
                 },
                 item =>
                 {
-                    item.transform.localPosition = bottomCentre + Vector3.up * (size.y * 0.5f);
+                    item.transform.localPosition = centre;
+                    item.transform.localRotation = Quaternion.Euler(rotation);
                     item.transform.localScale = size;
                 });
         }

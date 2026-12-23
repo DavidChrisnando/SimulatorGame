@@ -36,7 +36,8 @@ namespace HotelJuragan.Core
             {
                 case Site.Plot: return OwnsPlot;
                 case Site.SideLand: return HasSideLand;
-                default: return HasWestLand;
+                case Site.WestLand: return HasWestLand;
+                default: return HasUpstairs;
             }
         }
 
@@ -78,11 +79,12 @@ namespace HotelJuragan.Core
         /// <summary>The price of the next step.</summary>
         public long BuildCost(Room room) => StageCosts(room)[Math.Min(room.StagesPaid, StageCount(room) - 1)];
 
-        /// <summary>What a room still costs until guests can use it, with the land it needs.</summary>
+        /// <summary>What a room still costs until guests can use it, with the land or the floor it needs.</summary>
         public long BuildCostLeft(Room room)
         {
-            long land = !HasWestLand && RoomPlan.Of(room.Number).Site == Site.WestLand ? WestLandCost : 0;
-            return land + StageCosts(room).Skip(room.StagesPaid).Sum();
+            Site site = RoomPlan.Of(room.Number).Site;
+            long before = site == Site.WestLand && !HasWestLand ? WestLandCost : site == Site.Upstairs ? UpstairsCostLeft : 0;
+            return before + StageCosts(room).Skip(room.StagesPaid).Sum();
         }
 
         private RoomState StateAfterBuilding(Room room) => room.StagesPaid >= StageCount(room) ? RoomState.Ready : RoomState.NotBuilt;
@@ -99,10 +101,12 @@ namespace HotelJuragan.Core
         {
             get
             {
-                var possible = rooms.Skip(1).Where(room => RoomPlan.Of(room.Number).Site == Site.Plot || HasSiteOf(room) || (RoomPlan.Of(room.Number).Site == Site.WestLand && IsWestLandForSale)).ToList();
+                var possible = rooms.Skip(1).Where(room => RoomPlan.Of(room.Number).Site == Site.Plot || HasSiteOf(room) || IsSiteForSale(RoomPlan.Of(room.Number).Site)).ToList();
                 return possible.FirstOrDefault(room => !room.IsBuilt) ?? possible.Last();
             }
         }
+
+        private bool IsSiteForSale(Site site) => (site == Site.WestLand && IsWestLandForSale) || (site == Site.Upstairs && IsUpstairsForSale);
 
         public bool CanBuild(Room room) => IsForSale(room) && Wallet.Balance >= BuildCost(room);
 

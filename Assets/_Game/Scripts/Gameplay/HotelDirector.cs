@@ -194,6 +194,20 @@ namespace HotelJuragan.Gameplay
             if (Game.BuyWestLand()) walkableArea.Refresh();
         }
 
+        public void BuildUpstairs()
+        {
+            if (!Game.StartUpstairs()) return;
+            walkableArea.Refresh(); // Guests walk around the scaffolding.
+            StartCoroutine(FinishUpstairsLater());
+        }
+
+        private IEnumerator FinishUpstairsLater()
+        {
+            yield return new WaitForSeconds(economy.buildSeconds);
+            Game.FinishUpstairs();
+            walkableArea.Refresh();
+        }
+
         private IEnumerator FinishBuildingLater(Room room)
         {
             yield return new WaitForSeconds(economy.buildSeconds);

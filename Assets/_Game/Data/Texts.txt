@@ -43,6 +43,18 @@ room.stage = Tahap {0} dari {1}: {2}
 stage.1 = fondasi
 stage.2 = dinding
 stage.3 = atap dan perabot
+# Rooms upstairs already stand on a floor.
+stage.up.1 = dinding
+stage.up.2 = atap dan perabot
+# The second floor
+floor.name = Lantai 2
+floor.stage.1 = penguatan bangunan
+floor.stage.2 = tangga dan lantai 2
+floor.price = Harga: {0}
+floor.price_short = Harga: {0} (kurang {1})
+floor.not_liked = Rata-rata ulasan harus {0} dulu.\nSekarang {1}
+floor.done.1 = Bangunanmu sudah kuat. Berikutnya tangga dan lantai 2!
+floor.done.2 = Wah, hotelmu sudah bertingkat! Kamar 5 dan 6 bisa dibangun di atas.
 room.building = Sedang Dibangun
 room.taken = Terisi
 room.taken_by = Terisi: {0}
@@ -77,6 +89,7 @@ sign.sale = TANAH\nDIJUAL
 sign.warung = WARUNG BU SRI
 sign.business = PENGINAPAN
 sign.toilet = TOILET
+sign.upstairs = TEMPAT\nTANGGA
 
 # Goals once the business is open
 goal.serve = Layani tamu di meja resepsionis
@@ -107,6 +120,8 @@ goal.mattress = Uangmu cukup! Ganti kasur Kamar 1
 goal.save_room = Kumpulkan {0} buat {1} Kamar {2}
 goal.buy_land = Uangmu cukup! Beli tanah di sebelah Kamar 3
 goal.save_land = Kumpulkan {0} buat tanah baru
+goal.build_floor = Uangmu cukup buat {0}! Ke dekat Kamar 2
+goal.save_floor = Kumpulkan {0} buat {1}
 goal.upgrade = Uangmu cukup! Pasang {0} di Kamar {1}
 goal.upgrade.1 = kasur empuk
 goal.upgrade.2 = kipas
@@ -142,6 +157,8 @@ action.paper = Isi Tisu
 action.breakfast = Beli Etalase
 action.canopy = Bangun Teras
 action.land = Beli Tanah
+action.up = Naik
+action.down = Turun
 action.again = Ketuk lagi
 
 # Top right corner: rooms in use, then rooms built
@@ -659,6 +676,7 @@ invest.canopy.owned = Teras tunggu: sudah punya
 invest.canopy.why = {0} x {1} warga cari minum
 invest.room = Kamar {1} lengkap: {0}
 invest.room_land = Tanah + Kamar {1}: {0}
+invest.room_floor = Lantai 2 + Kamar {1}: {0}
 invest.room.owned = Kamar {0}: sudah jadi
 invest.room.why = {0} x {1} tamu ditolak
 invest.note = Tambahan uang kalau kamu sudah\npunya ini selama {0} hari terakhir
@@ -667,6 +685,7 @@ invest.note = Tambahan uang kalau kamu sudah\npunya ini selama {0} hari terakhir
 history.opening = Saldo awal
 history.land = Tanah
 history.more_land = Tanah sebelah barat
+history.upstairs = Lantai 2
 history.instalment = Cicilan tanah
 history.build = Bangun Kamar {0}
 history.mattress = Kasur Kamar {0}

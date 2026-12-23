@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-23: A second floor: a stronger building, stairs, a gallery, and Kamar 5 and Kamar 6 above Kamar 1 and Kamar 2.
 - 2026-12-23: Kamar mandi dalam: a bathroom with a shower for each room, and a choice at the door when a room can be improved in two ways.
 - 2026-12-23: With three rooms the land beyond Kamar 3 is for sale, for Rp1.200.000, and Kamar 4 can be built on it in three steps.
 - 2026-12-23: Bookings pay 20% more and always show their risk, the goal line puts the most urgent task first with its time, and beds can be made quickly from cleaning level 4.

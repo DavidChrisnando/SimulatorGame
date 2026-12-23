@@ -3,7 +3,7 @@ using UnityEngine;
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// Sits in the middle of the terrace. While the owner stands there, the roofs and
+    /// Sits in the middle of a terrace, downstairs or upstairs. While the owner stands there, the roofs and
     /// front walls of the whole row hide, like a doll's house.
     /// </summary>
     public sealed class RoomRow : MonoBehaviour
@@ -22,7 +22,7 @@ namespace HotelJuragan.Gameplay
         private void Update()
         {
             Vector3 offset = owner.position - transform.position;
-            bool inside = Mathf.Abs(offset.x) < terraceSize.x * 0.5f && Mathf.Abs(offset.z) < terraceSize.y * 0.5f;
+            bool inside = Floors.Of(owner.position) == Floors.Of(transform.position) && Mathf.Abs(offset.x) < terraceSize.x * 0.5f && Mathf.Abs(offset.z) < terraceSize.y * 0.5f;
             if (inside == IsOpen) return;
             IsOpen = inside;
             foreach (HideWhenBlocking front in fronts) front.SetOpenedUp(IsOpen);

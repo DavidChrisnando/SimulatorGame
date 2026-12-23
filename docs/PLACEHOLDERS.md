@@ -30,6 +30,9 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 ## Around the rooms
 | Object | What it is | Size in metres |
 |---|---|---|
+| `Stairs` | Ten steps with handrails, rising north. Keep `Stairs slope` and the `wall` objects: people walk on and between them | 1.4 wide, 3.6 long, 2.85 high | Its pieces have scene positions |
+| `Upper floor` | Slab, gallery and rails above Kamar 1 and 2, with Kamar 5 and 6 in it. Keep the `wall` objects of the rails | 8 x 5.85, top at 2.85, rails 0.9 high | On the floor, at x 0, z 0 |
+| `Upstairs columns`, `Upstairs beams` | The stronger building. The beams disappear under the floor | Columns 0.2 x 0.2, 2.65 high | Scene positions |
 | `Side land open`, `West land open` | Fences of the land for Kamar 3 and Kamar 4 | Fence 0.9 high |
 | `West land sign`, `Sale sign` | TANAH DIJUAL | Board 1.9 x 1.1 and 2.6 x 1.4 |
 | `Canopy`, `Breakfast display`, `Storage`, `Toilet`, `Reception` | The furniture and small buildings in the yard | See the object |

@@ -200,6 +200,17 @@ Approved by David on 23 December 2026. With three rooms open, a sign appears beh
 | Place | Far from the shared toilet, like Kamar 2, so a guest with their mother prefers Kamar 1 or 3 |
 | Pace | Simulated: open after 71 minutes for a fast player and 113 for an unhurried one |
 
+## The second floor
+Offered once four rooms are open. The average of the reviews has to be 4,0 or more until the work starts; after that it can always be finished.
+
+| What | Price |
+|---|---|
+| Stronger building | Rp1.500.000 (`upstairsStages`) |
+| Stairs and floor | Rp2.500.000 (`upstairsStages`) |
+| Kamar 5 and Kamar 6, each | Rp2.000.000 in the steps 900.000 and 1.100.000 (`moreRooms`) |
+
+These are David's prices. Sari needs 6 game minutes more for the stairs, and a mother with a child still wants a room near the toilet downstairs.
+
 ## Weekly tax
 David wrote "maybe add tax at later game", so it is small and easy to turn off: set `taxPercent` in EconomyConfig to 0. Claude's proposal:
 - 5% of what guests paid for rooms in the seven days before, rounded down to whole thousands. Food, drinks, tips and interest are free of it.

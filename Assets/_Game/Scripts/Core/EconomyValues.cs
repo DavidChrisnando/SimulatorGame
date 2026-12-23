@@ -13,6 +13,8 @@ namespace HotelJuragan.Core
         /// <summary>The steps of Kamar 4 and every room after it. The game has as many rooms as there are steps for.</summary>
         public List<long[]> MoreRoomStages;
         public long WestLandCost;
+        /// <summary>The steps of the second floor: a stronger building, then the stairs and the floor. Null or empty means there is none.</summary>
+        public long[] UpstairsStages;
         /// <summary>What can be added to a room, such as a bathroom. Null means nothing.</summary>
         public IReadOnlyList<RoomExtraValues> RoomExtras;
         public long MattressCost;

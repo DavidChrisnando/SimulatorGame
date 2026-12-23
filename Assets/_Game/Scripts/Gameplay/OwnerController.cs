@@ -11,12 +11,17 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private WalkAndCameraConfig config;
         [SerializeField] private FollowCamera followCamera;
 
+        private const float ArrivalDistance = 0.15f;
+        private const float LongestWalk = 6f; // Seconds. Something is in the way after that.
+
+        private readonly Queue<Vector3> places = new Queue<Vector3>();
         private readonly HashSet<object> blockers = new HashSet<object>();
         private readonly HashSet<object> workStoppers = new HashSet<object>();
         private CharacterController body;
         private InputAction moveAction;
         private Vector3 startPosition;
         private float fallSpeed;
+        private float stopsWalkingAt;
 
         /// <summary>Set by the on-screen joystick, from -1 to 1 on each axis.</summary>
         public Vector2 TouchMove { get; set; }
@@ -60,12 +65,35 @@ namespace HotelJuragan.Gameplay
 
         private void OnDestroy() => moveAction.Dispose();
 
+        /// <summary>Walks to these places by itself, until the player moves the owner or a screen opens.</summary>
+        public void WalkAlong(IEnumerable<Vector3> way)
+        {
+            places.Clear();
+            foreach (Vector3 place in way) places.Enqueue(place);
+            stopsWalkingAt = Time.time + LongestWalk;
+        }
+
+        /// <summary>The direction to the next place, or nothing.</summary>
+        private Vector3 DirectionOfWay(bool playerMoves)
+        {
+            if (playerMoves || !ControlsEnabled || Time.time > stopsWalkingAt) places.Clear();
+            while (places.Count > 0)
+            {
+                Vector3 offset = places.Peek() - transform.position;
+                offset.y = 0f;
+                if (offset.magnitude > ArrivalDistance) return offset.normalized;
+                places.Dequeue();
+            }
+            return Vector3.zero;
+        }
+
         private void Update()
         {
             Vector2 input = ControlsEnabled
                 ? Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>() + TouchMove, 1f)
                 : Vector2.zero;
             Vector3 direction = Quaternion.Euler(0f, followCamera.Turn, 0f) * new Vector3(input.x, 0f, input.y);
+            direction += DirectionOfWay(input != Vector2.zero);
 
             if (direction.sqrMagnitude > 0.001f)
             {
@@ -73,8 +101,8 @@ namespace HotelJuragan.Gameplay
                     Quaternion.LookRotation(direction), config.turnDegreesPerSecond * Time.deltaTime);
             }
 
-            // The small downward push keeps the owner on the ground on steps.
-            fallSpeed = body.isGrounded ? -1f : fallSpeed + Physics.gravity.y * Time.deltaTime;
+            // As fast as walking, so the owner stays on the stairs while going down.
+            fallSpeed = body.isGrounded ? -config.walkSpeed : fallSpeed + Physics.gravity.y * Time.deltaTime;
             body.Move((direction * config.walkSpeed + Vector3.up * fallSpeed) * Time.deltaTime);
 
             if (transform.position.y < -5f) ReturnToStart();

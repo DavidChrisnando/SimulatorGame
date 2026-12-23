@@ -5,9 +5,9 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 **Still needs David's yes:** merging into `main`, publishing, buying anything, paid usage, deleting work, overwriting the partner's work, real money features.
 
 ## Now
-- **Phase:** 3, kamar mandi dalam, written. Phases 0 to 3 wait for their Unity check, with Build Neighbourhood.
-- **Current task:** Phase 4, the design of the second floor.
-- **Next task:** Reinforcement and stairs, then Kamar 5.
+- **Phase:** 4, the second floor, written. Phases 2 to 4 wait for their Unity check, with Build Neighbourhood.
+- **Current task:** Phase 5, the second star.
+- **Next task:** Phase 6, staff and maintenance.
 - **Latest stable commit:** 64cded7 (Unity on David's Mac: 259 Edit Mode and 64 Play Mode tests, and checks by hand).
 
 ## The phases
@@ -17,7 +17,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 1 | Booking pays 20% more and always shows its risk. The goal line puts the most urgent task first, with its time and how many more wait. Quick beds from cleaning level 4 | Written, rule tests pass, not checked in Unity |
 | 2 | Land west of Kamar 3 (Rp1.200.000) and Kamar 4 (Rp1.800.000 in three steps), and screens that work with more rooms | Written, rule tests pass, not checked in Unity. Needs Build Neighbourhood |
 | 3 | Kamar mandi dalam (Rp900.000, Rp25.000 more a night), and a base for more room upgrades. Other upgrades from the list wait until they have a use, such as soundproofing once guests are noisy | Written, rule tests pass, not checked in Unity |
-| 4 | Second floor: reinforcement 1.500.000, stairs 2.500.000, Kamar 5 and 6 for 2.000.000 each | |
+| 4 | Second floor: reinforcement 1.500.000, stairs 2.500.000, Kamar 5 and 6 for 2.000.000 each. Starts with four rooms and an average of 4,0. The view follows the floor the owner is on, so no extra button is needed | Written, rule tests pass, not checked in Unity. Needs Build Neighbourhood |
 | 5 | Second star: 4 rooms, a fan or AC in each, 2 private bathrooms, 4.3 from the latest 10 reviews | |
 | 6 | Staff, maintenance and guest management | |
 | 7 | Decoration in fixed places | |
@@ -28,9 +28,10 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 |---|---|---|
 | 64cded7 | all pass | Edit 259/259, Play 64/64, by hand |
 | f921366 | Edit 259/259 | waiting |
-| d08c82b (phase 1) | Edit 269/269 | waiting |
+| d08c82b (phase 1) | Edit 269/269 | Edit 269/269, Play 65/65, by hand waiting |
 | ca2464e (phase 2) | Edit 277/277 | waiting |
-| phase 3 | Edit 287/287 | waiting |
+| 3c18c65 (phase 3) | Edit 287/287 | waiting |
+| phase 4 | Edit 295/295 | waiting |
 
 ## Outstanding
 - Not tested: a real phone, an Android build, performance.

@@ -18,6 +18,7 @@ namespace HotelJuragan.UI
         // A marker that moved down is also drawn closer to the camera, so a table or a roof can't cover it.
         private const float Closer = 0.3f;
         private const float SideMargin = 8f;
+        private const float SecondLine = 2.2f; // Times half the height of a marker.
 
         [SerializeField] protected HotelDirector director;
         [SerializeField] protected GameObject canvas;
@@ -65,12 +66,13 @@ namespace HotelJuragan.UI
             Transform eye = view.transform;
             transform.rotation = eye.rotation;
 
-            Vector3 onScreen = view.WorldToViewportPoint(usualPosition);
+            Vector3 usual = usualPosition + Shift;
+            Vector3 onScreen = view.WorldToViewportPoint(usual);
             bool isInFront = onScreen.z > 0f;
             Vector2 place = isInFront ? PlaceFor(onScreen) : (Vector2)onScreen;
             shownAt = isInFront ? Around(place, OnScreen(halfSize, onScreen.z)) : Rect.zero;
             Vector2 move = place - (Vector2)onScreen;
-            Vector3 moved = usualPosition + (eye.up * move.y + eye.right * (move.x * view.aspect)) * MetresOnScreen(onScreen.z);
+            Vector3 moved = usual + (eye.up * move.y + eye.right * (move.x * view.aspect)) * MetresOnScreen(onScreen.z);
             // Closer and smaller by the same amount looks the same size on the screen.
             float scale = move != Vector2.zero ? Closer : 1f;
             transform.position = eye.position + (moved - eye.position) * scale;
@@ -111,6 +113,7 @@ namespace HotelJuragan.UI
         {
             Vector2 half = OnScreen(halfSize, onScreen.z);
             float highest = Mathf.Lerp(HighestAtLeft, HighestOnScreen, Mathf.InverseLerp(LeftEnds, MiddleStarts, onScreen.x - half.x));
+            if (HasMarkerAbove) highest -= half.y * SecondLine;
             float height = Mathf.Min(onScreen.y, highest - half.y);
             foreach (RectTransform item in signs)
             {
@@ -133,6 +136,12 @@ namespace HotelJuragan.UI
         {
             return new Vector2(metres.x / view.aspect, metres.y) / MetresOnScreen(distance);
         }
+
+        /// <summary>Moves the marker while something else is in its usual place.</summary>
+        protected virtual Vector3 Shift => Vector3.zero;
+
+        /// <summary>True while another marker is straight above. At the top of the screen this one then takes the second line.</summary>
+        protected virtual bool HasMarkerAbove => false;
 
         protected abstract void Refresh();
 

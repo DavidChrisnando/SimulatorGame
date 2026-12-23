@@ -163,6 +163,7 @@ namespace HotelJuragan.Tests
                     if (!game.FinishBuilding(site)) game.StartBuilding(site);
                     game.AskForStar();
                     game.BuyWestLand();
+                    if (!game.FinishUpstairs()) game.StartUpstairs();
                     break;
                 case 12:
                     if (luck.Next(4) == 0) game.OrderSupplies((StockItem)luck.Next(5), luck.Next(2));
@@ -195,7 +196,7 @@ namespace HotelJuragan.Tests
                     game.Buy(game.Rooms[luck.Next(game.Rooms.Count)], UpgradeKind.Bathroom);
                     break;
                 case 22:
-                    game.PutRoomFirst(luck.Next(6));
+                    game.PutRoomFirst(luck.Next(8));
                     break;
                 case 21:
                     game.StartCooking();
@@ -226,7 +227,7 @@ namespace HotelJuragan.Tests
             bool isRich = seed % 4 != 0; // A poor player never gets a fan, but has to manage without money.
             if (isRich) game.AddTestMoney(6000000);
 
-            if (seed == 6 || seed == 7) OpenFourRooms();
+            if (seed == 6 || seed == 7) OpenAllRooms();
 
             int lastDay = isRich ? 60 : 120; // A poor and careless player has few guests, so that game runs longer.
             while (game.Clock.Day < lastDay)
@@ -241,7 +242,7 @@ namespace HotelJuragan.Tests
             }
             if (seed == 6 || seed == 7)
             {
-                Assert.IsTrue(game.Stays.Any(stay => stay.roomNumber == game.Rooms.Count));
+                Assert.IsTrue(game.Stays.Any(stay => RoomPlan.Of(stay.roomNumber).Site == Site.Upstairs));
                 Assert.IsTrue(game.Stays.Any(stay => stay.hadBathroom));
             }
             Assert.Greater(kept.Count, 0, "Some booked guests came.");
@@ -256,15 +257,18 @@ namespace HotelJuragan.Tests
             CollectionAssert.AreEqual(Enumerable.Range(1, lastDay - 1), endedDays, "Every day ends exactly once.");
         }
 
-        private void OpenFourRooms()
+        private void OpenAllRooms()
         {
-            game.AddTestMoney(10000000);
+            game.AddTestMoney(20000000);
             SaveData save = game.ToSave();
             save.stars = 1;
+            save.upstairsStages = 1; // Then nobody asks how much the guests like the hotel.
             Use(new HotelGame(values, luck.NextDouble, save));
             while (game.BuiltRooms < game.Rooms.Count)
             {
                 game.BuyWestLand();
+                game.StartUpstairs();
+                game.FinishUpstairs();
                 Room next = game.Rooms.First(room => !room.IsBuilt);
                 Assert.IsTrue(game.StartBuilding(next));
                 game.FinishBuilding(next);

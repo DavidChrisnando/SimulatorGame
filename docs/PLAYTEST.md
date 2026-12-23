@@ -41,6 +41,7 @@ Play the route above, then answer these:
 - **Kamar 3, after the first star:** the fence beside Kamar 1 moves and the land can be built on in three steps. To see it quickly, use **Hotel Juragan > Test > Buy everything for the first star** once Kamar 2 is finished, then ask for the inspection in **Usaha**. It also needs a rating of at least 4 from 5 reviews, and **Add 12 finished stays** in the same menu gives those. Does more land make you want the next room, and are three rooms still fun to look after?
 - **Land and Kamar 4, after Kamar 3:** walk to the fence west of Kamar 3 and buy the land there. Does more land feel like a big step? Can you still keep four rooms clean, with and without Sari?
 - **Kamar mandi dalam, from the first star:** a room with a mattress and a fan offers an AC or a bathroom at its door. Is that a real choice? Do you see the shower while the front is open, and the orange tank from the street?
+- **The second floor, from four rooms on:** pay for the two steps at the sign between Kamar 2 and the reception. Is it clear where to go? Try the stairs with the joystick and with "Naik". Do you always see yourself, upstairs and on the terrace below?
 - **The bank, from level 3:** 1% for each whole day, at most Rp2.000.000. Would you use it, or is it one task too many?
 - **The pretend ads:** 50% more profit after a day, and deliveries or laundry finished now. Would you tap them as a player, and does the game feel fair without them?
 - **First five minutes:** did you ever not know where to go? Were the arrow and hints helpful, or too much?

@@ -203,6 +203,7 @@ namespace HotelJuragan.Core
             save.firstTaxDay = FirstTaxDay;
             save.stars = Stars;
             save.hasWestLand = HasWestLand;
+            SaveUpstairs(save);
             save.adSpeedUpDay = adSpeedUpDay;
             save.adSpeedUps = adSpeedUps;
             save.hasToilet = true;
@@ -253,6 +254,7 @@ namespace HotelJuragan.Core
             FirstTaxDay = save.firstTaxDay;
             Stars = Math.Min(LastStar, save.stars);
             HasWestLand = save.hasWestLand;
+            RestoreUpstairs(save);
             adSpeedUpDay = save.adSpeedUpDay;
             adSpeedUps = save.adSpeedUps;
             Toilet.Restore(save);
@@ -326,6 +328,7 @@ namespace HotelJuragan.Core
             IsOpen
             && !IsOwnerWorking
             && !rooms.Any(room => room.State == RoomState.Building)
+            && !IsUpstairsBeingBuilt
             && guests.All(guest => guest.State == GuestState.Staying || guest.State == GuestState.Leaving)
             && !guests.Any(guest => IsWaitingForTowel(guest) && Clock.Minute <= guest.Stay.towelDueAt)
             && (guests.Any(guest => guest.State == GuestState.Staying) || rooms.Any(room => room.State == RoomState.Ready) || WillCleanerClean);

@@ -23,7 +23,7 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private WalkAndCameraConfig config;
         [SerializeField] private Transform target;
 
-        private readonly RaycastHit[] hits = new RaycastHit[16];
+        private readonly RaycastHit[] hits = new RaycastHit[32];
         private readonly HashSet<HideWhenBlocking> hidden = new HashSet<HideWhenBlocking>();
         private readonly HashSet<HideWhenBlocking> blocking = new HashSet<HideWhenBlocking>();
         private Camera view;
@@ -149,6 +149,8 @@ namespace HotelJuragan.Gameplay
             {
                 var item = hits[i].collider.GetComponentInParent<HideWhenBlocking>();
                 if (item != null) blocking.Add(item);
+                var floor = hits[i].collider.GetComponentInParent<FloorView>();
+                if (floor != null) floor.CoversOwner();
             }
 
             foreach (HideWhenBlocking item in hidden)

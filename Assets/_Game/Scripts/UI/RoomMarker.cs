@@ -8,6 +8,8 @@ namespace HotelJuragan.UI
     /// <summary>Shows a room's state above its door.</summary>
     public sealed class RoomMarker : DoorMarker
     {
+        private static readonly Vector3 BelowFloor = new Vector3(0f, -1.25f, -1.8f); // At the edge of the gallery.
+
         [SerializeField] private int roomNumber;
 
         [Header("Colours")]
@@ -39,6 +41,11 @@ namespace HotelJuragan.UI
             // Counts down while the owner works. Everything else only changes together with the game.
             if (IsOwnerHere && SecondsLeft != shownSeconds) Refresh();
         }
+
+        // The floor above would cover the usual place. While the owner is on the terrace, that floor is out of sight.
+        private bool IsBelowFloor => RoomPlan.RoomAbove(roomNumber) > 0 && director.Game.HasUpstairs && !row.IsOpen;
+        protected override Vector3 Shift => IsBelowFloor ? BelowFloor : Vector3.zero;
+        protected override bool HasMarkerAbove => IsBelowFloor && director.Game.Rooms[RoomPlan.RoomAbove(roomNumber) - 1].State != RoomState.NotBuilt;
 
         private bool IsOwnerHere => director.Game.OwnerRoom?.Number == roomNumber;
         private static string BrokenSign(Room room) => room.HasAc ? "marker.ac" : "marker.fan";

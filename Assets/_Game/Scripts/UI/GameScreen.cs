@@ -94,6 +94,7 @@ namespace HotelJuragan.UI
             game.TaxPaid += ShowTax;
             game.StarEarned += ShowStar;
             game.LandBought += ShowLand;
+            game.UpstairsGrew += ShowUpstairs;
             game.Opened += ShowStreet;
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
@@ -128,6 +129,7 @@ namespace HotelJuragan.UI
                 game.TaxPaid -= ShowTax;
                 game.StarEarned -= ShowStar;
                 game.LandBought -= ShowLand;
+                game.UpstairsGrew -= ShowUpstairs;
                 game.Opened -= ShowStreet;
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
@@ -225,12 +227,17 @@ namespace HotelJuragan.UI
             Room next = game.Rooms.FirstOrDefault(game.IsForSale);
             if (next != null)
             {
-                string stage = texts.Get("stage." + (next.StagesPaid + 1));
+                string stage = texts.StageName(next);
                 return game.CanBuild(next)
                     ? texts.Get("goal.build_room", stage, next.Number)
                     : texts.Get("goal.save_room", Rupiah.Format(game.BuildCost(next)), stage, next.Number);
             }
             if (game.IsWestLandForSale) return game.CanBuyWestLand ? texts.Get("goal.buy_land") : texts.Get("goal.save_land", Rupiah.Format(game.WestLandCost));
+            if (game.IsUpstairsForSale)
+            {
+                string step = texts.Get("floor.stage." + (game.UpstairsStagesPaid + 1));
+                return game.CanBuildUpstairs ? texts.Get("goal.build_floor", step) : texts.Get("goal.save_floor", Rupiah.Format(game.UpstairsCost), step);
+            }
             if (!game.IsStarAvailable)
             {
                 Upgrade? upgrade = game.NextUpgrade(out Room room);
@@ -403,6 +410,8 @@ namespace HotelJuragan.UI
         }
 
         private void ShowLand() => PakRtSays(director.Texts.Get("land.bought"));
+
+        private void ShowUpstairs(int step) => PakRtSays(director.Texts.Get("floor.done." + step));
 
         /// <summary>Several things can happen together, so each line waits for the one before.</summary>
         private void ShowWords(string words) => waitingWords.Add(words);

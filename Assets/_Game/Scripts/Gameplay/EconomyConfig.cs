@@ -27,7 +27,14 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The land beyond Kamar 3, for sale once three rooms are open.")]
         public long westLandCost = 1200000;
         [Tooltip("Kamar 4 and every room after it. Each one also needs a line in RoomPlan and a place in the scene.")]
-        public RoomSteps[] moreRooms = { new RoomSteps { costs = new long[] { 500000, 600000, 700000 } } };
+        public RoomSteps[] moreRooms =
+        {
+            new RoomSteps { costs = new long[] { 500000, 600000, 700000 } },
+            new RoomSteps { costs = new long[] { 900000, 1100000 } },
+            new RoomSteps { costs = new long[] { 900000, 1100000 } }
+        };
+        [Tooltip("The second floor: first a stronger building, then the stairs and the floor.")]
+        public long[] upstairsStages = { 1500000, 2500000 };
         public long mattressCost = 350000;
         public long roomPrice = 75000;
         public long roomPriceWithMattress = 100000;
@@ -270,6 +277,7 @@ namespace HotelJuragan.Gameplay
                 SecondRoomStages = secondRoomStages,
                 ThirdRoomStages = thirdRoomStages,
                 WestLandCost = westLandCost,
+                UpstairsStages = upstairsStages,
                 MoreRoomStages = moreRooms.Select(room => room.costs).ToList(),
                 MattressCost = mattressCost,
                 RoomPrice = roomPrice,

@@ -114,6 +114,8 @@ Editor tools build walls, rooms and furniture so nobody places them one by one.
 
 **Trying things out quickly:** in Play mode, **Hotel Juragan > Test** adds money or finished stays, or passes time. The Lewati button does the same for a player, but stops when something happens.
 
+Another floor works like another room: `HotelGame.Floors.cs` has its steps, `RoomPlan` says which rooms are on it, and `Floors.Height` is its height. `FloorView` hides a whole floor while the owner is below it, `RoomRow` opens the fronts only for an owner on the same floor, and an `ActionSpot` can only be reached from its own floor.
+
 Walking, camera angle and zoom are in `Data/WalkAndCameraConfig`. You can change them while the game is playing, and the new values stay. Add `HideWhenBlocking` to anything tall that may cover the owner.
 
 ## Performance

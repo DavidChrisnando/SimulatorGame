@@ -654,8 +654,9 @@ namespace HotelJuragan.UI
                 string id = advice.Investment == Investment.Mattress ? "invest.mattress"
                     : advice.Investment == Investment.Breakfast ? "invest.breakfast"
                     : advice.Investment == Investment.Canopy ? "invest.canopy" : "invest.room";
-                bool needsLand = advice.Investment == Investment.NextRoom && !game.HasSiteOf(game.Rooms[advice.RoomNumber - 1]);
-                string name = advice.IsOwned ? texts.Get(id + ".owned", advice.RoomNumber) : texts.Get(needsLand ? "invest.room_land" : id, Rupiah.Format(advice.Cost), advice.RoomNumber);
+                bool needsSite = advice.Investment == Investment.NextRoom && !game.HasSiteOf(game.Rooms[advice.RoomNumber - 1]);
+                string withSite = needsSite && RoomPlan.Of(advice.RoomNumber).Site == Site.Upstairs ? "invest.room_floor" : "invest.room_land";
+                string name = advice.IsOwned ? texts.Get(id + ".owned", advice.RoomNumber) : texts.Get(needsSite ? withSite : id, Rupiah.Format(advice.Cost), advice.RoomNumber);
                 rows.Add(new Row
                 {
                     Words = name + "\n" + texts.Get(id + ".why", Rupiah.Format(advice.GainEach), advice.Count),
@@ -692,6 +693,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.OpeningBalance: return "history.opening";
                 case TransactionKind.Land: return "history.land";
                 case TransactionKind.WestLand: return "history.more_land";
+                case TransactionKind.Upstairs: return "history.upstairs";
                 case TransactionKind.OldInstalment: return "history.instalment";
                 case TransactionKind.BuildRoom: return "history.build";
                 case TransactionKind.Mattress: return "history.mattress";

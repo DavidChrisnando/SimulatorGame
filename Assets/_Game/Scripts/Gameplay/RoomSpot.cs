@@ -157,7 +157,7 @@ namespace HotelJuragan.Gameplay
         {
             int stages = Game.StageCount(Room);
             string offer = Offer("room.empty", "room.empty_short", Game.BuildCost(Room));
-            return stages == 1 ? offer : director.Texts.Get("room.stage", Room.StagesPaid + 1, stages, director.Texts.Get("stage." + (Room.StagesPaid + 1))) + "\n" + offer;
+            return stages == 1 ? offer : director.Texts.Get("room.stage", Room.StagesPaid + 1, stages, director.Texts.StageName(Room)) + "\n" + offer;
         }
 
         private string TakenWords()

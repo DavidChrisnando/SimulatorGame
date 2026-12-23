@@ -19,6 +19,8 @@ namespace HotelJuragan.Gameplay
         private NavMeshAgent agent;
         private float standsStillUntil;
         private float usualSpeed;
+        private Renderer[] renderers;
+        private bool isOutOfSight;
 
         /// <summary>True from StartVisit until EndVisit, also while the guest is out of sight in a room.</summary>
         public bool IsTaken { get; private set; }
@@ -95,11 +97,22 @@ namespace HotelJuragan.Gameplay
             transform.rotation = target.rotation;
         }
 
+        /// <summary>Someone upstairs disappears together with the floor, or they would float above the owner.</summary>
+        private void LateUpdate()
+        {
+            bool hide = FloorView.Hides(transform.position);
+            if (hide == isOutOfSight) return;
+            isOutOfSight = hide;
+            if (renderers == null) renderers = GetComponentsInChildren<Renderer>(true);
+            foreach (Renderer item in renderers) item.forceRenderingOff = hide;
+        }
+
         private bool HasArrived(Vector3 target)
         {
             if (agent.pathPending) return false;
-            // Measured on the floor plan, because the agent's height can differ slightly.
+            // Measured on the floor plan, because the agent's height can differ slightly. Below the right place on another floor isn't there yet.
             Vector3 offset = target - transform.position;
+            if (Mathf.Abs(offset.y) > Floors.Height * 0.5f) return false;
             offset.y = 0f;
             return offset.magnitude <= ArrivalDistance;
         }

@@ -666,6 +666,113 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => guest.State == GuestState.Staying, 60f, "the guest to reach Kamar 4");
         }
 
+        [UnityTest]
+        [Timeout(180000)]
+        public IEnumerator TheSecondFloorGetsStairsAndRoomsThatGuestsUse()
+        {
+            yield return Load();
+            var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
+            PrepareForStar();
+            game.AddTestMoney(20000000);
+            game.AskForStar();
+            FinishRoom(3);
+            game.BuyWestLand();
+            yield return null;
+            Assert.IsNull(GameObject.Find("Stairs site"), "Not before four rooms are open.");
+            FinishRoom(4);
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Stairs site"));
+
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(2.3f, 0f, 5.5f));
+            yield return Buy();
+            Assert.IsTrue(game.IsUpstairsBeingBuilt);
+            yield return WaitFor(() => !game.IsUpstairsBeingBuilt, 8f, "the workers to finish");
+            Assert.IsNotNull(GameObject.Find("Upstairs beams"));
+            Assert.IsNull(GameObject.Find("Stairs"));
+            yield return Buy();
+            yield return WaitFor(() => game.HasUpstairs, 8f, "the stairs");
+            yield return null;
+            Assert.IsNull(GameObject.Find("Upstairs beams"));
+            Assert.IsNotNull(GameObject.Find("Kamar 5 site"));
+            foreach (int number in new[] { 5, 6 })
+            {
+                director.Build(game.Rooms[number - 1]);
+                yield return WaitFor(() => game.Rooms[number - 1].State != RoomState.Building, 8f, "the walls");
+                Assert.IsNotNull(GameObject.Find($"Kamar {number} bare walls"));
+                yield return BuildStage(director, game.Rooms[number - 1]);
+                Assert.IsNotNull(GameObject.Find($"Kamar {number} finished"));
+            }
+            yield return null;
+            yield return null;
+
+            var path = new UnityEngine.AI.NavMeshPath();
+            foreach (string[] walk in new[]
+            {
+                new[] { "Point table", "Point door 5" }, new[] { "Point table", "Point door 6" }, new[] { "Point arrival", "Point door 5" }, new[] { "Point door 6", "Point toilet" },
+                new[] { "Point Sari waiting", "Point Sari room 5" }, new[] { "Point Sari room 6", "Point Sari room 2" }, new[] { "Point table", "Point door 1" }, new[] { "Point table", "Point door 2" }
+            })
+            {
+                Vector3 to = GameObject.Find(walk[1]).transform.position;
+                UnityEngine.AI.NavMesh.CalculatePath(GameObject.Find(walk[0]).transform.position, to, UnityEngine.AI.NavMesh.AllAreas, path);
+                Assert.AreEqual(UnityEngine.AI.NavMeshPathStatus.PathComplete, path.status, "Nothing blocks the way to " + walk[1]);
+                Assert.Less(Vector3.Distance(path.corners.Last(), to), 0.3f, "The way ends on the right floor at " + walk[1]);
+            }
+
+            // One press walks up, and from the gallery both fronts are open.
+            Assert.AreEqual("Naik", interactor.Current.ActionLabel);
+            yield return Press();
+            yield return WaitFor(() => owner.transform.position.y > 2.7f && owner.transform.position.z > 10f, 8f, "the owner to climb the stairs");
+            yield return WalkTo(new Vector3(0f, 2.85f, 9.8f));
+            StringAssert.StartsWith("Kamar 6", interactor.Current.InfoTitle);
+            yield return WalkTo(new Vector3(-4f, 2.85f, 9.8f));
+            StringAssert.StartsWith("Kamar 5", interactor.Current.InfoTitle, "And not Kamar 1, which is right below.");
+            Assert.AreEqual(2.85f, owner.transform.position.y, 0.15f);
+            Assert.IsTrue(GameObject.Find("Terrace upstairs").GetComponent<RoomRow>().IsOpen);
+            Assert.IsFalse(GameObject.Find("Terrace").GetComponent<RoomRow>().IsOpen);
+            var floor = UnityEngine.Object.FindFirstObjectByType<FloorView>();
+            Assert.IsFalse(floor.IsHidden);
+
+            // Down again by joystick. On the terrace the floor above is out of sight.
+            yield return WalkTo(new Vector3(2.3f, 2.85f, 10.3f));
+            yield return WalkTo(new Vector3(2.3f, 0f, 5.5f));
+            Assert.AreEqual(0f, owner.transform.position.y, 0.15f);
+            yield return WalkTo(new Vector3(0.6f, 0f, 6.5f));
+            yield return WalkTo(new Vector3(-0.5f, 0f, 9.6f));
+            yield return null;
+            Assert.IsTrue(floor.IsHidden);
+            StringAssert.StartsWith("Kamar 2", interactor.Current.InfoTitle);
+
+            // A guest walks all the way up, and the room is still theirs after loading.
+            SaveData save = game.ToSave();
+            save.minute = GameClock.StartOfDay(6) + 9 * 60;
+            save.plannedDay = 6;
+            save.visitors.Clear();
+            save.visitors.Add(save.minute + 5);
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 60f, "a guest");
+            Guest guest = game.GuestAtTable;
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().ServeGuest();
+            if (!guest.HasAgreed) panel.Choose(0);
+            StringAssert.Contains("Kamar 5", WordsOnChoice(5));
+            StringAssert.StartsWith("Maaf", WordsOnChoice(7));
+            AssertChoicesDontOverlap();
+            panel.Choose(4);
+            Assert.AreEqual(5, guest.Room.Number);
+            GuestActor body = UnityEngine.Object.FindObjectsByType<GuestActor>(FindObjectsSortMode.None).OrderBy(actor => Vector3.Distance(actor.transform.position, new Vector3(4.5f, 0f, 5.5f))).First();
+            float highest = 0f;
+            yield return WaitFor(() =>
+            {
+                if (body.IsVisible) highest = Mathf.Max(highest, body.transform.position.y);
+                return guest.State == GuestState.Staying;
+            }, 80f, "the guest to reach Kamar 5");
+            Time.timeScale = 1f;
+            Assert.Greater(highest, 2.6f, "The guest really went up the stairs.");
+        }
+
         private static string WordsInRow(int row) => GameObject.Find("Phone row " + row).GetComponentInChildren<Text>().text;
 
         private static string WordsOnChoice(int number) => GameObject.Find("Choice " + number).GetComponentInChildren<Text>().text;

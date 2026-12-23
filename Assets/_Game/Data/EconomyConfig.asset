@@ -29,6 +29,15 @@ MonoBehaviour:
     - 500000
     - 600000
     - 700000
+  - costs:
+    - 900000
+    - 1100000
+  - costs:
+    - 900000
+    - 1100000
+  upstairsStages:
+  - 1500000
+  - 2500000
   roomExtras:
   - kind: 1
     cost: 900000

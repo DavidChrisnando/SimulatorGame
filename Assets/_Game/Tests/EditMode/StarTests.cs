@@ -137,9 +137,9 @@ namespace HotelJuragan.Tests
         {
             MeetEverything();
             SaveData save = game.ToSave();
-            save.rooms.RemoveRange(2, 2);
+            save.rooms.RemoveRange(2, save.rooms.Count - 2);
             game = new HotelGame(values, () => 0.5, save);
-            Assert.AreEqual(4, game.Rooms.Count);
+            Assert.AreEqual(6, game.Rooms.Count);
             Assert.AreEqual(RoomState.NotBuilt, game.Rooms[2].State);
             Assert.IsTrue(game.AskForStar());
             Assert.IsTrue(game.CanBuild(game.Rooms[2]));
