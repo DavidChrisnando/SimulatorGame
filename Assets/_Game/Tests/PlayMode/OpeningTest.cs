@@ -803,7 +803,7 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.AskForStar());
             yield return null;
             Assert.IsNotNull(GameObject.Find("Star 2 look"));
-            StringAssert.Contains("★★", WordsOf("Business sign text").text);
+            StringAssert.Contains("★★", WordsOf("Business sign text words").text);
             Assert.IsTrue(game.DoOfficesSendGuests);
         }
 
@@ -1688,10 +1688,11 @@ namespace HotelJuragan.Tests
         public IEnumerator EveryRoomSignKnowsWhenItsRoomIsOpen()
         {
             yield return Load();
-            RoomRow[] rows = UnityEngine.Object.FindObjectsByType<RoomRow>(FindObjectsSortMode.None);
+            RoomRow[] rows = UnityEngine.Object.FindObjectsByType<RoomRow>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 1; i <= game.Rooms.Count; i++)
             {
-                Transform room = GameObject.Find("Kamar " + i).transform;
+                // The rooms upstairs are switched off until there is a floor for them, and Find skips those.
+                Transform room = UnityEngine.Object.FindObjectsByType<RoomView>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single(view => view.name == "Kamar " + i).transform;
                 Assert.AreEqual(1, rows.Count(row => row.Has(room)), room.name);
             }
         }

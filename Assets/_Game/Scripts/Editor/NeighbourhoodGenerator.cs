@@ -677,13 +677,17 @@ namespace HotelJuragan.EditorTools
             float way = Mathf.Sqrt(rise * rise + length * length);
             var turn = new Vector3(-slope, 0f, 0f);
             Vector3 up = Quaternion.Euler(turn) * Vector3.up;
+            Vector3 along = Quaternion.Euler(turn) * Vector3.forward;
+            const float wallHeight = 0.9f;
+            float lean = wallHeight * rise / length;
             var middle = new Vector3(x, rise * 0.5f, start + length * 0.5f);
             Solid(b, "Stairs slope", stairs, middle - up * 0.1f, new Vector3(width, 0.2f, way), turn);
             for (int side = -1; side <= 1; side += 2)
             {
                 string id = side < 0 ? "Stairs west" : "Stairs east";
                 Vector3 edge = middle + Vector3.right * (side * (width * 0.5f - 0.03f));
-                Solid(b, id + " wall", stairs, edge + up * 0.45f, new Vector3(0.06f, 0.9f, way), turn);
+                // The wall leans forward with the slope. It starts higher up, so it never stands in front of the first step, where it would stop someone who walks past.
+                Solid(b, id + " wall", stairs, edge + up * wallHeight * 0.5f + along * lean * 0.5f, new Vector3(0.06f, wallHeight, way - lean), turn);
                 b.Shape(id + " beam", stairs, PrimitiveType.Cube, edge - up * 0.12f, new Vector3(0.08f, 0.24f, way), wood, false, turn);
                 b.Shape(id + " handrail", stairs, PrimitiveType.Cube, edge + Vector3.up * 0.9f, new Vector3(0.07f, 0.07f, way), wood, false, turn);
                 for (int i = 0; i < 4; i++)
