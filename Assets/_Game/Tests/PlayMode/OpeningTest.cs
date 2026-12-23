@@ -1359,7 +1359,8 @@ namespace HotelJuragan.Tests
             yield return Reopen();
         }
 
-        private static string SignOfRoom1() => WordsOf("Kamar 1 marker words").text;
+        // The signs use spaces that never break a line.
+        private static string SignOfRoom1() => WordsOf("Kamar 1 marker words").text.Replace('\u00A0', ' ');
 
         [UnityTest]
         [Timeout(120000)]
