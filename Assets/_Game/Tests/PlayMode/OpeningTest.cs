@@ -1210,10 +1210,9 @@ namespace HotelJuragan.Tests
             StringAssert.Contains("Rp40.000", GameObject.Find("Choice 1").GetComponentInChildren<Text>().text);
             Assert.IsNull(GameObject.Find("Choice 4"));
             panel.Choose(2); // Sorry, no.
-            yield return null;
             Assert.AreEqual(MissedReason.Declined, game.Missed.Last().reason);
             Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
-            StringAssert.Contains("ya sudah", WordsOf("Guest speech").text);
+            yield return WaitFor(() => WordsOf("Guest speech").text.Contains("ya sudah"), 1f, "the guest's answer");
 
             panel.Show("Empat", "", new Choice("1", null), new Choice("2", null), new Choice("3", null), new Choice("4", null));
             Assert.IsNotNull(GameObject.Find("Choice 4"), "Three rooms and a no need four buttons.");

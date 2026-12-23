@@ -358,7 +358,7 @@ namespace HotelJuragan.UI
             if (!game.OwnsPlot && !hasWalked) return director.Texts.Get(UsesTouch ? "hint.walk_touch" : "hint.walk_keys");
             // During the first guest's stay, when the wait is long. Before that, Pak RT is still talking.
             hasSkipped |= game.IsSkipping;
-            if (!hasSkipped && game.Stays.Count == 1 && skipButton.gameObject.activeSelf) return director.Texts.Get("hint.skip");
+            if (!hasSkipped && game.Stays.Count == 1 && !game.Stays[0].HasLeft && skipButton.gameObject.activeSelf) return director.Texts.Get("hint.skip");
             return "";
         }
 
