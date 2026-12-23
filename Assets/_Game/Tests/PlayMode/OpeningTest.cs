@@ -2235,6 +2235,12 @@ namespace HotelJuragan.Tests
             phone.Tap(1);
             Assert.AreEqual(1, game.Stock.Regular);
             StringAssert.DoesNotContain("Langganan", WordsOf("Phone row 1 words").text, "Afterwards it stands at the end.");
+            GameObject.Find("Phone older").GetComponent<Button>().onClick.Invoke();
+            int auto = Enumerable.Range(1, 5).First(row => GameObject.Find("Phone row " + row) != null && WordsInRow(row).StartsWith("Belanja otomatis"));
+            Assert.AreEqual("Mati", ValueInRow(auto));
+            phone.Tap(auto - 1);
+            Assert.AreEqual("Nyala", ValueInRow(auto));
+            Assert.IsTrue(game.OrdersAutomatically);
             phone.Close();
         }
 

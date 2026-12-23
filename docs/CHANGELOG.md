@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: Supplies can order themselves from level 4: a switch in the shop, off at the start. Each evening at 20.30 it orders what is nearly gone from the cheapest supplier and keeps the wages of the next day.
 - 2026-12-24: A new game starts with two apps on the phone, Uang and Usaha. The others come when they have something to show, with a red dot until they are opened. Older saves keep all their apps in the same places.
 - 2026-12-24: "Keluhan minggu ini" in the reviews app: what guests minded in the last seven days, how many, what it cost in the reviews and what helps.
 - 2026-12-24: The Uang app starts with Keuangan: net profit, income, wages, other costs of the last seven days, and the next tax with its day and the amount so far.

@@ -596,6 +596,19 @@ namespace HotelJuragan.UI
                 var regulars = Enumerable.Range(0, game.Stock.Suppliers.Count).Where(i => game.Stock.Suppliers[i].RewardsRegulars).Select(RegularOffer);
                 offers.InsertRange(game.Stock.Regular < 0 ? 0 : offers.Count, regulars);
             }
+            if (game.CanOrderAutomatically)
+            {
+                offers.Add(new Row
+                {
+                    Words = texts.Get("auto.title") + "\n" + texts.Get("auto.about"),
+                    Value = texts.Get(game.OrdersAutomatically ? "auto.on" : "auto.off"),
+                    Tapped = () =>
+                    {
+                        game.SetAutoOrder(!game.OrdersAutomatically);
+                        ShowRows(PhonePage.Stock, firstRow);
+                    }
+                });
+            }
             if (game.CanSpeedUp)
             {
                 offers.Add(SpeedUpRow()); // At the end, so it never moves the other rows.

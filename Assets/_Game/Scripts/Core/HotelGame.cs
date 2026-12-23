@@ -216,6 +216,7 @@ namespace HotelJuragan.Core
             SaveUpstairs(save);
             SaveTeam(save);
             SaveApps(save);
+            save.ordersAutomatically = OrdersAutomatically;
             save.trouble = Trouble.ToSave();
             save.decor.AddRange(decorStyles);
             save.restaurantLevel = RestaurantLevel;
@@ -272,6 +273,7 @@ namespace HotelJuragan.Core
             HasWestLand = save.hasWestLand;
             RestoreUpstairs(save);
             RestoreTeam(save);
+            OrdersAutomatically = save.ordersAutomatically;
             Trouble.Restore(save.trouble);
             RestoreDecor(save);
             RestaurantLevel = Math.Min(save.restaurantLevel, RestaurantLevels.Count);
@@ -413,6 +415,7 @@ namespace HotelJuragan.Core
             if (Clock.MinuteOfDay == DinnerEnds) SellMeals();
             ReceiveSupplies();
             EmptyTheMachine();
+            OrderForTomorrow();
             LetCleanerWork();
             LetHelpersWork();
             LetStaffBringTowels();

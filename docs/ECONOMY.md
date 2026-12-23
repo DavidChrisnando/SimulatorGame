@@ -171,6 +171,8 @@ Claude's proposals after David's feedback of 23 December. From the second guest 
 - **A stay now costs about Rp2.500** in soap, instead of Rp5.200 to Rp8.000. The work of washing takes the place of the money.
 - **The player can't get stuck:** without a clean sheet or soap the room can still be cleaned, but it takes 1.5 times as long and the next review loses a star.
 
+**Automatic ordering, from level 4.** A switch in the shop, off at the start. At 20.30 it orders one lot of each item that is below its limit: built rooms + 1 for sheets (with the dirty ones), rooms + 2 for soap, 2 rolls of toilet paper, and 10 portions of breakfast and 10 drinks once the hotel sells them. It takes the lowest price that still fits in the storage and leaves the wages of the next day in the wallet. These limits are chosen by calculation, not measured in play.
+
 **Being a regular (langganan), from level 4.** The player may be a regular customer of one supplier. It is free, but the choice stays for a week. Before level 4 nothing changes, so the first lessons stay simple.
 
 | Regular of | What it brings | Best for |

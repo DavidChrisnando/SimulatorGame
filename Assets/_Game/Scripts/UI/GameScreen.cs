@@ -116,6 +116,8 @@ namespace HotelJuragan.UI
             game.SuppliesDelivered += ShowBoxes;
             game.YardTidied += ShowTidyYard;
             game.AppAdded += ShowNewApp;
+            game.SuppliesAutoOrdered += ShowAutoOrder;
+            game.AutoOrderWaits += ShowAutoOrderWaits;
             game.CleanerSwept += ShowCleanerSwept;
             game.TowelBrought += ShowTowelBrought;
             game.QuickNightStarted += ShowQuickNight;
@@ -160,6 +162,8 @@ namespace HotelJuragan.UI
                 game.SuppliesDelivered -= ShowBoxes;
                 game.YardTidied -= ShowTidyYard;
                 game.AppAdded -= ShowNewApp;
+                game.SuppliesAutoOrdered -= ShowAutoOrder;
+                game.AutoOrderWaits -= ShowAutoOrderWaits;
                 game.CleanerSwept -= ShowCleanerSwept;
                 game.TowelBrought -= ShowTowelBrought;
                 game.QuickNightStarted -= ShowQuickNight;
@@ -489,6 +493,10 @@ namespace HotelJuragan.UI
 
         // The red dot on the HP button stays, so this may be skipped when there is something else to say.
         private void ShowNewApp(PhoneApp app) => ShowIfQuiet(director.Texts.Get("phone.new_app", director.Texts.Get("phone.app." + ((int)app + 1))));
+
+        private void ShowAutoOrder(int count, long cost) => ShowIfQuiet(director.Texts.Get("auto.ordered", count, Rupiah.Format(cost)));
+
+        private void ShowAutoOrderWaits() => ShowWords(director.Texts.Get("auto.waits"));
 
         private void ShowCleanerSwept() => ShowIfQuiet(director.Texts.Get("sari.name") + ": \"" + director.Texts.Get("sari.say_swept") + "\"");
 

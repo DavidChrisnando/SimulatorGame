@@ -96,6 +96,9 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | What a guest liked and minded | `Core/GuestOpinion.cs`. Stars, review and advice all come from `PointsOf` |
 | What guests do during a stay | `Gameplay/GuestLife.cs` for going out, `Gameplay/RoomGuest.cs` for the guest inside, `Gameplay/ChatSpot.cs` for a chat. Only the chat is in the rules |
 | The room booked by phone | `Core/HotelGame.Booking.cs`, `Core/Booking.cs`; the message is `AddMessage` in `UI/PhoneScreen.cs`. `takesBookings` in EconomyConfig turns it off |
+| Towels and sweeping by the staff | `Core/HotelGame.Chores.cs` |
+| Which apps the phone has | `Core/HotelGame.Apps.cs`. Another one needs a `PhoneApp`, a page in `PhonePage` at the same place in the list, a condition in `HasUseFor`, a picture in `UI/AppIcon.cs` and a tenth place on the first screen |
+| Supplies that order themselves | `Core/HotelGame.AutoOrder.cs` |
 | Leaves, inviting people, quick nights | `Core/HotelGame.Yard.cs`; the people in the street are `Gameplay/StreetLife.cs` and `Gameplay/InviteSpot.cs` |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |
