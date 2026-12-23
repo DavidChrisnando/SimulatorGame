@@ -2,7 +2,7 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 23 December 2026, 4:52 PM Melbourne, by Claude
+**Updated:** 23 December 2026, 5:20 PM Melbourne, by Claude
 
 ## Where things stand
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. PROGRESS.md lists what works and at which commit it was tested.
@@ -29,7 +29,7 @@ A real phone, an Android build, performance.
 
 ## Next actions
 1. Check the newest commit in Unity and correct what that finds.
-2. The next feature waits for David's choice.
+2. The next feature waits for David's choice. The [review of the roadmap](https://github.com/DavidChrisnando/SimulatorGame/pull/1#issuecomment-7981996217) on pull request 1 recommends a first batch: booking premium and warning, reception deadline, earlier quick button for beds, then land and Kamar 4. It is simulated and nothing of it is built.
 3. David plays the new version (T-17). PLAYTEST.md has the route and the questions.
 4. The clearest gap: after Kamar 3 there is almost nothing to buy, and Rp2.400.000 to 2.900.000 lies unused.
 5. Small: a guest at the reception waits without limit.
