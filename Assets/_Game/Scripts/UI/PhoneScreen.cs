@@ -852,7 +852,8 @@ namespace HotelJuragan.UI
             foreach (Transaction item in OnThisPage(game.Wallet.Transactions))
             {
                 Stay stay = StayOf(item.stayNumber);
-                string what = texts.Get(NameOf(item.kind), item.roomNumber);
+                // A guest who was moved belongs to the new room, just as on the receipt.
+                string what = texts.Get(NameOf(item.kind), stay == null ? item.roomNumber : stay.roomNumber);
                 rows.Add(new Row
                 {
                     Words = (stay == null ? what : what + ", " + texts.GuestName(stay.guestNumber)) + "\n" + texts.DayAndTime(item.minute),

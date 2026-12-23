@@ -1175,28 +1175,8 @@ namespace HotelJuragan.Tests
         {
             TestScene.HasTroubles = true;
             yield return Load();
-            PrepareForStar();
-            game.AddTestMoney(20000000);
-            game.AskForStar();
-            FinishRoom(3);
-            SaveData save = game.ToSave();
-            save.minute = GameClock.StartOfDay(4) + 19 * 60;
-            save.plannedDay = 4;
-            save.visitors.Clear();
-            for (int i = 0; i < 3; i++) save.rooms[i].state = i < 2 ? RoomState.Occupied : RoomState.Ready;
-            for (int i = 0; i < 2; i++)
-            {
-                save.stays.Add(new Stay
-                {
-                    number = save.stays.Max(stay => stay.number) + 1, roomNumber = i + 1, guestNumber = i + 1, arrivedAt = save.minute - 60, paidAt = save.minute - 30,
-                    checkOutAt = save.minute + 14 * 60, roomPrice = 75000
-                });
-            }
-            save.trouble = new TroubleSave { nextAt = save.minute + 2, nextKind = TroubleKind.Noise };
-            Assert.IsNull(save.FindProblem());
-            yield return null; // Saving happens at the end of the frame.
-            SaveFile.Write(save);
-            yield return Reopen();
+            PrepareForTrouble();
+            yield return OpenWithTrouble(TroubleKind.Noise, 19);
             yield return WaitFor(() => game.Trouble.Kind == TroubleKind.Noise, 10f, "the noise");
             yield return null;
             StringAssert.StartsWith("Ada tamu berisik", WordsOf("Goal words").text);
@@ -1208,12 +1188,105 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(TroubleKind.None, game.Trouble.Kind);
             Assert.AreEqual(RoomState.Dirty, game.Rooms[old - 1].State);
             Assert.AreEqual(RoomState.Occupied, game.Rooms[2].State);
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.History);
+            Assert.IsTrue(Enumerable.Range(1, 2).Any(row => WordsInRow(row).StartsWith("Kamar 3")), "The history names the new room, like the receipt.");
+            phone.Close();
             var inside = GameObject.Find("Kamar 3").GetComponent<RoomGuest>();
             var oldInside = GameObject.Find("Kamar " + old).GetComponent<RoomGuest>();
             Time.timeScale = 4f;
             yield return WaitFor(() => inside.IsAsleep || inside.IsAwakeInside, 40f, "the guest to be in the other room");
             Time.timeScale = 1f;
             Assert.IsFalse(oldInside.IsAsleep || oldInside.IsAwakeInside);
+        }
+
+        /// <summary>Three rooms and one star.</summary>
+        private void PrepareForTrouble()
+        {
+            PrepareForStar();
+            game.AddTestMoney(20000000);
+            game.AskForStar();
+            FinishRoom(3);
+        }
+
+        /// <summary>Continues on day 4 with guests in Kamar 1 and Kamar 2 who paid, and with this trouble in two minutes.</summary>
+        private IEnumerator OpenWithTrouble(TroubleKind kind, int hour, System.Action<SaveData> change = null)
+        {
+            SaveData save = game.ToSave();
+            save.minute = GameClock.StartOfDay(4) + hour * 60;
+            save.plannedDay = 4;
+            save.visitors.Clear();
+            for (int i = 0; i < 3; i++) save.rooms[i].state = i < 2 ? RoomState.Occupied : RoomState.Ready;
+            save.stays.RemoveAll(stay => !stay.HasLeft);
+            for (int i = 0; i < 2; i++)
+            {
+                var stay = new Stay
+                {
+                    number = save.stays.Max(one => one.number) + 1, roomNumber = i + 1, guestNumber = i + 1, arrivedAt = save.minute - 60, paidAt = save.minute - 30,
+                    checkOutAt = save.minute + 14 * 60, roomPrice = 75000
+                };
+                save.stays.Add(stay);
+                save.transactions.RemoveAll(item => item.stayNumber == stay.number);
+                save.transactions.Add(new Transaction { id = save.transactions.Max(item => item.id) + 1, minute = stay.paidAt, amount = 75000, kind = TransactionKind.RoomPayment, roomNumber = i + 1, stayNumber = stay.number });
+            }
+            save.balance = save.transactions.Sum(item => item.amount);
+            save.trouble = new TroubleSave { nextAt = save.minute + 2, nextKind = kind };
+            change?.Invoke(save);
+            Assert.IsNull(save.FindProblem());
+            yield return null; // Saving happens at the end of the frame.
+            SaveFile.Write(save);
+            yield return Reopen();
+        }
+
+        [UnityTest]
+        [Timeout(180000)]
+        public IEnumerator WaterWifiAndNoiseAreSolvedWithThePhone()
+        {
+            TestScene.HasTroubles = true;
+            yield return Load();
+            PrepareForTrouble();
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            foreach (var (kind, hour, row, words, cost) in new[]
+            {
+                (TroubleKind.Water, 10, 2, "Pesan satu tangki air", 25000), (TroubleKind.Wifi, 10, 2, "Nyalakan ulang WiFi", 0),
+                (TroubleKind.Noise, 19, 2, "Minta Kamar", 0), (TroubleKind.Noise, 19, 4, "Beri ganti rugi", 15000)
+            })
+            {
+                // Someone who had a chat with the owner always listens.
+                yield return OpenWithTrouble(kind, hour, save => save.stays.Where(stay => !stay.HasLeft).ToList().ForEach(stay => stay.chattedAt = stay.paidAt));
+                yield return WaitFor(() => game.Trouble.Kind == kind, 10f, "the trouble " + kind);
+                Time.timeScale = 1f;
+                phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+                GameObject.Find("Phone button").GetComponent<Button>().onClick.Invoke();
+                StringAssert.StartsWith(words, WordsInRow(row));
+                long before = game.Wallet.Balance;
+                phone.Tap(row - 1);
+                Assert.AreEqual(TroubleKind.None, game.Trouble.Kind, words);
+                Assert.AreEqual(before - cost, game.Wallet.Balance, words);
+                Assert.IsFalse(phone.IsOpen, "The phone closes when it is over.");
+            }
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator PakJokoRepairsAFanWhereThePlayerSeesHim()
+        {
+            yield return Load();
+            PrepareForTrouble();
+            yield return OpenWithTrouble(TroubleKind.None, 10, save =>
+            {
+                save.brokenFanRoom = 1;
+                save.fanBrokenAt = save.minute;
+                save.helpers.Add(new Helper { role = HelperRole.Technician, isHired = true, paidDay = 4 });
+            });
+            Assert.IsFalse(game.HasWorkingFan(game.Rooms[0]));
+            yield return WaitFor(() => GameObject.Find("Technician") != null, 60f, "Pak Joko to come");
+            yield return WaitFor(() => game.HasWorkingFan(game.Rooms[0]), 60f, "Pak Joko to finish");
+            yield return null;
+            Assert.IsNull(GameObject.Find("Technician"), "He goes when it is done.");
+            Assert.AreEqual(1, game.DoneToday(HelperRole.Technician));
+            Assert.IsFalse(game.Wallet.Transactions.Any(item => item.kind == TransactionKind.Technician), "His wage covers it.");
         }
 
         private static string WordsInRow(int row) => GameObject.Find("Phone row " + row).GetComponentInChildren<Text>().text;

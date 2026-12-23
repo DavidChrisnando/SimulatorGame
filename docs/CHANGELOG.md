@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-23: The money history names the new room of a guest who was moved, like the receipt.
 - 2026-12-23: The sign at the future stairs shows all its letters, and a test checks that the words on every sign fit.
 - 2026-12-23: The goal line shows what the next star costs or what guests mind most, and Sari can put any of eight rooms first.
 - 2026-12-23: Kamar 7 and 8 on a longer second floor, a food stall in three levels, parking, the third star with a real reception, and bookings for a trip. Buttons without enough money are grey.

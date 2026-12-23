@@ -7,9 +7,8 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 ## Where things stand
 - David authorised autonomous development without a deadline, phases 0 to 8. **AUTONOMOUS_PROGRESS.md is the checkpoint: phases, tests and how to continue.**
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged.
-- **3c18c65 with scene ed9c5ed is the stable version to return to.** In Unity on David's Mac all 287 Edit Mode and 68 Play Mode tests pass, and so do the checks by hand. It has phases 0 to 3: bookings with extra pay, deadlines, Kamar 4 and private bathrooms.
-- **4b682e6 with scene cf7c8eb passes all automatic tests** (321 and 72) and adds phases 4 to 6. It becomes the stable version once its checks by hand are finished.
-- **Newer:** phases 4 to 8, from the second floor to the third star. AUTONOMOUS_PROGRESS.md says what of it has run in Unity.
+- **4b682e6 with scene cf7c8eb is the stable version to return to.** In Unity on David's Mac all 321 Edit Mode and 72 Play Mode tests pass, and so do the checks by hand. It has phases 0 to 6, up to the second floor, the second star and staff. Its one known fault is the sign at the future stairs, which loses letters.
+- **Newer:** phases 7 and 8, from decoration to the third star. AUTONOMOUS_PROGRESS.md says what of it has run in Unity.
 - Ads are only simulated.
 - **Known and left alone:** a thin line between Kamar 3 and Kamar 1 while the walls are hidden, and the signs of Kamar 2 and 3 that each jump once near the gate.
 - **A first-time game by simulated touch** in the Editor went well: never stuck, clean Console. Pinch zoom, pause, Main Baru, breakfast orders, refilling paper and delivering a towel work that way too. With the keyboard, answers in a conversation still need the mouse.
@@ -29,7 +28,7 @@ A real phone, an Android build, performance.
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. Finish the Unity checks of phases 4 to 8, the stairs first, and correct what they find.
+1. Finish the Unity checks of phases 7 and 8, and correct what they find.
 2. David plays the new version (T-17). PLAYTEST.md has the route and the questions.
 3. A phone build, after David says yes to installing Android support. Performance is unknown until then.
 4. After the third star there is nothing left to build. The next stage is David's choice.
