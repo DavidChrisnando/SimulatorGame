@@ -520,7 +520,7 @@ namespace HotelJuragan.EditorTools
             {
                 b.Shape("Restaurant roof stripe " + (i + 1), cartRoof, PrimitiveType.Cube, new Vector3(-1.4f + i * 0.56f, 2.35f, 0f), new Vector3(0.56f, 0.06f, 1.5f), i % 2 == 0 ? red : white, false, new Vector3(-8f, 0f, 0f));
             }
-            b.Box("Restaurant board", cartRoof, new Vector3(0f, 2.45f, -0.7f), new Vector3(1.9f, 0.5f, 0.06f), red, false);
+            GameObject board = b.Box("Restaurant board", cartRoof, new Vector3(0f, 2.45f, -0.7f), new Vector3(1.9f, 0.5f, 0.06f), red, false);
             Transform face = b.Group("Restaurant board face", cartRoof, new Vector3(0f, 2.7f, -0.75f));
             ScreenGenerator.SignText(b, "Restaurant text", face, new Vector2(1.8f, 0.45f), Words("sign.restaurant"), 0.34f, Color.white);
             Transform cook = b.Group("Restaurant cook", cart, new Vector3(-0.6f, 0f, 0.25f), 180f);
@@ -569,6 +569,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "director", director);
             b.Connect(spot, "site", ObjectOf(site));
             b.Connect(spot, "levels", ObjectOf(cart), ObjectOf(tent), ObjectOf(house));
+            b.Connect(spot, "smallSign", board, ObjectOf(face));
             b.Connect(spot, "diners", diners.Select(group => (Object)ObjectOf(group)).ToArray());
         }
 
@@ -1264,10 +1265,10 @@ namespace HotelJuragan.EditorTools
             Looks(b, director, DecorSlot.Terrace, place, looks);
         }
 
-        /// <summary>On the verge at the east corner of the land, where people from both sides see it.</summary>
+        /// <summary>On the verge near the east corner of the land. Further east it would be cut off for someone at the gate.</summary>
         private static void RoadSign(SceneBuilder b, HotelDirector director, Transform decor)
         {
-            Transform place = b.Group("Decor road sign", decor, new Vector3(7.4f, 0f, 3.2f));
+            Transform place = b.Group("Decor road sign", decor, new Vector3(6.5f, 0f, 3.2f));
             var boards = new[] { Colour("Wood", 0.5f, 0.33f, 0.2f), Colour("Accent", 0.15f, 0.55f, 0.65f), Colour("Flower red", 0.85f, 0.2f, 0.22f) };
             var looks = new Transform[boards.Length];
             for (int style = 0; style < looks.Length; style++)

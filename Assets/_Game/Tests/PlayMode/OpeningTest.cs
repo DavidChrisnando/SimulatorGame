@@ -811,6 +811,45 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(180000)]
+        public IEnumerator SignsOfRoomsNeverCoverEachOtherOnTheStreet()
+        {
+            yield return OpenWithSixRooms();
+            while (!game.HasLongFloor)
+            {
+                Assert.IsTrue(game.StartUpstairs());
+                game.FinishUpstairs();
+            }
+            FinishRoom(7);
+            FinishRoom(8);
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            foreach (var place in new[] { new Vector3(0f, 0f, 0.5f), new Vector3(-9f, 0f, 0.5f), new Vector3(6f, 0f, 0.5f), new Vector3(0f, 0f, 3f), new Vector3(0f, 0f, 5.5f), new Vector3(4.5f, 0f, 5.4f) })
+            {
+                yield return WalkTo(place);
+                yield return new WaitForSeconds(1f); // Until the camera stands still.
+                yield return null;
+                var seen = UnityEngine.Object.FindObjectsByType<RoomMarker>(FindObjectsSortMode.None).Select(marker => marker.GetComponentInChildren<Canvas>())
+                    .Where(sign => sign != null && sign.enabled).ToDictionary(sign => sign.name, OnScreen);
+                foreach (var one in seen)
+                {
+                    foreach (var other in seen.Where(item => string.CompareOrdinal(item.Key, one.Key) > 0))
+                    {
+                        Assert.IsFalse(one.Value.Overlaps(other.Value), $"{one.Key} and {other.Key}, with the owner at {place}: {one.Value} and {other.Value}");
+                    }
+                }
+            }
+        }
+
+        private static Rect OnScreen(Canvas sign)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)sign.transform).GetWorldCorners(corners);
+            Vector2 low = Camera.main.WorldToScreenPoint(corners[0]);
+            Vector2 high = Camera.main.WorldToScreenPoint(corners[2]);
+            return new Rect(low, high - low);
+        }
+
+        [UnityTest]
+        [Timeout(180000)]
         public IEnumerator TheLongFloorHoldsKamarSevenAndEight()
         {
             yield return OpenWithSixRooms();
@@ -1024,6 +1063,7 @@ namespace HotelJuragan.Tests
             yield return Buy();
             yield return null;
             Assert.IsNotNull(GameObject.Find("Restaurant level 2"));
+            Assert.IsNotNull(GameObject.Find("Restaurant board"));
             Assert.AreEqual("", interactor.Current.ActionLabel, "The last level needs a third star.");
             Assert.IsNull(GameObject.Find("Restaurant diners 1"));
 
@@ -1033,6 +1073,7 @@ namespace HotelJuragan.Tests
 
             SaveData save = game.ToSave();
             save.stars = 3;
+            save.restaurantLevel = 3;
             save.minute = GameClock.StartOfDay(6) + 18 * 60 + 5;
             save.visitors.Clear();
             yield return null;
@@ -1040,6 +1081,9 @@ namespace HotelJuragan.Tests
             yield return Reopen();
             yield return null;
             Assert.IsNotNull(GameObject.Find("Restaurant diners 2"), "People eat here in the evening.");
+            Assert.IsNotNull(GameObject.Find("Restaurant big board"));
+            Assert.IsNull(GameObject.Find("Restaurant board"), "One name is enough.");
+            Assert.IsNull(GameObject.Find("Restaurant text"));
             Assert.IsNotNull(GameObject.Find("Star 3 look"));
             StringAssert.Contains("★★★", WordsOf("Business sign text words").text);
             Assert.IsNotNull(GameObject.Find("Parking style 2"));
@@ -1072,7 +1116,12 @@ namespace HotelJuragan.Tests
             yield return Reopen();
             Assert.IsNull(GameObject.Find("Star 2 look"));
             StringAssert.StartsWith("Syarat Bintang 2 lengkap", WordsOf("Goal words").text);
-            Assert.IsTrue(game.AskForStar());
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Level);
+            StringAssert.StartsWith("Penilaian Bintang 2", WordsInRow(1), "It is on the first page.");
+            phone.Tap(0);
+            Assert.AreEqual(2, game.Stars);
             yield return null;
             Assert.IsNotNull(GameObject.Find("Star 2 look"));
             StringAssert.Contains("★★", WordsOf("Business sign text words").text);

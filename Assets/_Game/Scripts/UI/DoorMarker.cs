@@ -19,6 +19,9 @@ namespace HotelJuragan.UI
         private const float Closer = 0.3f;
         private const float SideMargin = 8f;
         private const float SecondLine = 2.2f; // Times half the height of a marker.
+        private const float LowestOnScreen = 0.3f; // A marker never makes way for another one below this.
+
+        private const float SmallGap = 0.004f; // Between two markers, and it also hides rounding.
 
         [SerializeField] protected HotelDirector director;
         [SerializeField] protected GameObject canvas;
@@ -31,16 +34,22 @@ namespace HotelJuragan.UI
         [SerializeField] private RectTransform goalStrip;
 
         private static readonly List<DoorMarker> All = new List<DoorMarker>();
+        private static readonly List<DoorMarker> Placed = new List<DoorMarker>();
+        private static int placedInFrame = -1;
 
         private readonly Vector3[] corners = new Vector3[4];
         private Rect shownAt; // As parts of the screen.
         private Camera view;
+        private Canvas canvasPart;
+        private Vector3 onScreen; // Where its usual place is, and how far away.
+        private Vector2 place; // Where it is drawn. Both are parts of the screen.
         private Vector2 halfSize;
         private Vector3 usualPosition;
 
         private void Start()
         {
             view = Camera.main;
+            canvasPart = canvas.GetComponent<Canvas>();
             usualPosition = transform.position;
             halfSize = HalfSizeOf((RectTransform)canvas.transform);
             words.rectTransform.offsetMin = new Vector2(SideMargin, 0f);
@@ -62,21 +71,82 @@ namespace HotelJuragan.UI
 
         private void LateUpdate()
         {
+            // The first one finds a place for all of them, because they have to make way for each other.
+            if (placedInFrame != Time.frameCount) PlaceAll();
+            if (view == null) return; // Switched on in this frame.
+
             // Always turned to the camera, so it can be read from every side.
             Transform eye = view.transform;
             transform.rotation = eye.rotation;
-
             Vector3 usual = usualPosition + Shift;
-            Vector3 onScreen = view.WorldToViewportPoint(usual);
-            bool isInFront = onScreen.z > 0f;
-            Vector2 place = isInFront ? PlaceFor(onScreen) : (Vector2)onScreen;
-            shownAt = isInFront ? Around(place, OnScreen(halfSize, onScreen.z)) : Rect.zero;
             Vector2 move = place - (Vector2)onScreen;
             Vector3 moved = usual + (eye.up * move.y + eye.right * (move.x * view.aspect)) * MetresOnScreen(onScreen.z);
             // Closer and smaller by the same amount looks the same size on the screen.
             float scale = move != Vector2.zero ? Closer : 1f;
             transform.position = eye.position + (moved - eye.position) * scale;
             transform.localScale = Vector3.one * scale;
+        }
+
+        private bool IsMoved => place != (Vector2)onScreen;
+
+        private bool IsVisible => canvas.activeSelf && canvasPart.enabled && onScreen.z > 0f;
+
+        /// <summary>
+        /// A marker that moved, for example away from the hotel's name, makes way for all others. Markers above their own doors
+        /// stay there, even if one is in front of another, because then the doors are too.
+        /// </summary>
+        private static void PlaceAll()
+        {
+            placedInFrame = Time.frameCount;
+            Placed.Clear();
+            foreach (DoorMarker marker in All)
+            {
+                if (marker.view == null) continue;
+                marker.onScreen = marker.view.WorldToViewportPoint(marker.usualPosition + marker.Shift);
+                marker.place = marker.onScreen.z > 0f ? marker.PlaceFor(marker.onScreen) : (Vector2)marker.onScreen;
+                if (marker.IsVisible) Placed.Add(marker);
+                else marker.shownAt = Rect.zero;
+            }
+            Placed.Sort(InOrder);
+            for (int i = 0; i < Placed.Count; i++) Placed[i].MakeWay(i);
+        }
+
+        /// <summary>First those that didn't move, and then the upper floor. The order never depends on the camera, so markers don't swap places.</summary>
+        private static int InOrder(DoorMarker one, DoorMarker other)
+        {
+            if (one.IsMoved != other.IsMoved) return one.IsMoved ? 1 : -1;
+            int height = other.usualPosition.y.CompareTo(one.usualPosition.y);
+            return height != 0 ? height : one.usualPosition.x.CompareTo(other.usualPosition.x);
+        }
+
+        /// <summary>Moves down until none of the markers before it, and no words on a building, are behind it.</summary>
+        private void MakeWay(int before)
+        {
+            Vector2 half = OnScreen(halfSize, onScreen.z);
+            shownAt = Around(place, half);
+            if (!IsMoved) return;
+            Rect found = shownAt;
+            for (int tries = 0; tries <= before + signs.Length; tries++)
+            {
+                float lower = found.yMin;
+                for (int i = 0; i < before; i++)
+                {
+                    if (Placed[i].shownAt.Overlaps(found)) lower = Mathf.Min(lower, Placed[i].shownAt.yMin - half.y * 2f);
+                }
+                foreach (RectTransform item in signs)
+                {
+                    if (item == null || !item.gameObject.activeInHierarchy) continue;
+                    Vector3 sign = view.WorldToViewportPoint(item.position);
+                    if (sign.z <= 0f) continue;
+                    Rect words = Around(sign, OnScreen(HalfSizeOf(item), sign.z));
+                    if (words.Overlaps(found)) lower = Mathf.Min(lower, words.yMin - half.y * 2f);
+                }
+                if (lower >= found.yMin - SmallGap) break;
+                found.y = lower - SmallGap;
+            }
+            if (found.yMin < LowestOnScreen) return;
+            shownAt = found;
+            place = found.center;
         }
 
         /// <summary>
@@ -104,7 +174,7 @@ namespace HotelJuragan.UI
             float Distance(Vector3 other) => new Vector2((other.x - onScreen.x) * view.aspect, other.y - onScreen.y).magnitude;
         }
 
-        private bool IsBehindAnother(Rect place) => All.Any(other => other != this && other.canvas.activeSelf && other.shownAt.Overlaps(place));
+        private bool IsBehindAnother(Rect place) => All.Any(other => other != this && other.shownAt.Overlaps(place));
 
         private static Rect Around(Vector2 middle, Vector2 half) => new Rect(middle - half, half * 2f);
 

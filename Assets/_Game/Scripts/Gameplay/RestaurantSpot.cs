@@ -10,6 +10,8 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private GameObject site;
         [Tooltip("What each level adds, the first one first.")]
         [SerializeField] private GameObject[] levels;
+        [Tooltip("The words on the first roof. They go when the last level brings a bigger sign.")]
+        [SerializeField] private GameObject[] smallSign = new GameObject[0];
         [Tooltip("Who eats there in the evening, for each level.")]
         [SerializeField] private GameObject[] diners;
 
@@ -20,6 +22,7 @@ namespace HotelJuragan.Gameplay
         {
             site.SetActive(Game.IsRestaurantForSale && Game.RestaurantLevel == 0);
             for (int i = 0; i < levels.Length; i++) levels[i].SetActive(Game.RestaurantLevel > i);
+            foreach (GameObject part in smallSign) part.SetActive(Game.RestaurantLevel < levels.Length);
             for (int i = 0; i < diners.Length; i++) diners[i].SetActive(Game.IsDinnerTime && Game.RestaurantLevel > i);
         }
 

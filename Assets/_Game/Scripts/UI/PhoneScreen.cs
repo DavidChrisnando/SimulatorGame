@@ -382,6 +382,8 @@ namespace HotelJuragan.UI
             List<Row> star = StarRows();
             var all = game.Level < LevelGoal.LastLevel ? levels.Concat(star) : star.Concat(levels);
             rowCount = levels.Count + star.Count;
+            // The best news of the game isn't left on the second page.
+            if (game.CanAskForStar) all = new[] { star[star.Count - 1] }.Concat(all.Where(row => row != star[star.Count - 1]));
             rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
         }
 
