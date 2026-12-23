@@ -517,6 +517,26 @@ namespace HotelJuragan.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator NothingCoversTheTitleOnThePauseScreen()
+        {
+            yield return Load();
+            Text title = GameObject.Find("Screen").GetComponentsInChildren<Text>(true).First(item => item.name == "Title name");
+            Rect words = OnScreen(title.rectTransform, null);
+            float width = title.preferredWidth * title.rectTransform.lossyScale.x;
+            words = new Rect(words.center.x - width / 2f, words.y, width, words.height);
+            var others = new Dictionary<string, Rect>();
+            // Also the ones that only show on a phone or while asking.
+            foreach (Button button in title.transform.parent.GetComponentsInChildren<Button>(true))
+            {
+                Rect place = OnScreen((RectTransform)button.transform, null);
+                Assert.IsFalse(place.Overlaps(words), button.name + " covers the title.");
+                foreach (var other in others) Assert.IsFalse(place.Overlaps(other.Value), button.name + " covers " + other.Key);
+                others[button.name] = place;
+            }
+            Assert.GreaterOrEqual(others.Count, 5);
+        }
+
         private static Text WordsOf(string name) => GameObject.Find(name).GetComponent<Text>();
 
         [UnityTest]
