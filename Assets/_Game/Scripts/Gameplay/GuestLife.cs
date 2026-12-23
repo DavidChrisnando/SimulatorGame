@@ -55,35 +55,50 @@ namespace HotelJuragan.Gameplay
         /// <summary>Goes on until the stay is over. Afterwards the body is visible only if the guest was outside.</summary>
         public IEnumerator Live(Guest guest, GuestActor actor)
         {
-            RoomGuest inside = insides[guest.Room.Number - 1];
+            RoomGuest inside = InsideOf(guest);
             long sleepsUntil = guest.Stay.paidAt + FirstSleep(guest);
             bool wasOut = false;
+            bool HasMoved() => inside != InsideOf(guest); // The player gave this guest another room.
             bool IsAsleep() => IsNight || (Game.Clock.Minute < sleepsUntil && !NeedsOwner(guest));
             while (IsStaying(guest))
             {
+                if (HasMoved())
+                {
+                    if (!actor.IsVisible) actor.Appear(doors[System.Array.IndexOf(insides, inside)]);
+                    inside.Hide();
+                    inside = InsideOf(guest);
+                    yield return actor.WalkTo(DoorOf(guest), () => IsStaying(guest));
+                    if (!IsStaying(guest)) break;
+                    actor.Disappear();
+                    continue;
+                }
                 if (IsAsleep())
                 {
                     inside.Sleep();
-                    yield return new WaitUntil(() => !IsStaying(guest) || !IsAsleep());
+                    yield return new WaitUntil(() => !IsStaying(guest) || HasMoved() || !IsAsleep());
                     continue;
                 }
 
                 inside.WakeUp(actor.Shirt);
                 long awakeUntil = Game.Clock.Minute + Random.Range(ShortestTimeAwake, LongestTimeAwake);
-                yield return new WaitUntil(() => !IsStaying(guest) || IsNight || (Game.Clock.Minute >= awakeUntil && !NeedsOwner(guest)));
+                yield return new WaitUntil(() => !IsStaying(guest) || HasMoved() || IsNight || (Game.Clock.Minute >= awakeUntil && !NeedsOwner(guest)));
                 // Someone who only got up for a towel or a repair goes back to bed.
-                if (!IsStaying(guest) || IsNight || Game.Clock.Minute < sleepsUntil) continue;
+                if (!IsStaying(guest) || HasMoved() || IsNight || Game.Clock.Minute < sleepsUntil) continue;
 
                 if (CanGoOut(guest) && (!wasOut || Random.value < OutingChance))
                 {
                     wasOut = true;
                     yield return GoOut(guest, actor, inside);
-                    if (IsStaying(guest)) actor.Disappear(); // Back in the room.
+                    if (IsStaying(guest) && !HasMoved()) actor.Disappear(); // Back in the room.
                 }
                 sleepsUntil = Game.Clock.Minute + Random.Range(ShortestNap, LongestNap);
             }
             inside.Hide();
         }
+
+        private RoomGuest InsideOf(Guest guest) => insides[guest.Room.Number - 1];
+
+        private Transform DoorOf(Guest guest) => doors[guest.Room.Number - 1];
 
         private bool IsNight => Game.Clock.MinuteOfDay >= GoesToBed || Game.Clock.MinuteOfDay < WakesUp;
 
@@ -113,14 +128,13 @@ namespace HotelJuragan.Gameplay
 
         private IEnumerator GoOut(Guest guest, GuestActor actor, RoomGuest inside)
         {
-            Transform door = doors[guest.Room.Number - 1];
-            actor.Appear(door);
+            actor.Appear(DoorOf(guest));
             bool canTravel = HotelGame.NightsOf(guest.Stay.length) > 1 && guest.Stay.towelAskedAt < Game.Clock.Minute
                 && Game.Clock.MinuteOfDay < LastTrip && Game.Clock.Minute + LongestTrip * 2 < guest.Stay.checkOutAt;
             if (canTravel && Random.value < TripChance) yield return GoIntoTown(guest, actor, inside);
             else if (!guest.Stay.hadBathroom && Random.value < ToiletChance && !isToiletTaken && Game.Toilet.Problem == ToiletProblem.None) yield return UseToilet(guest, actor, inside);
             else yield return TakeABreak(guest, actor, inside);
-            if (StaysOut(guest)) yield return actor.WalkTo(door, () => StaysOut(guest));
+            if (StaysOut(guest)) yield return actor.WalkTo(DoorOf(guest), () => StaysOut(guest));
         }
 
         private IEnumerator UseToilet(Guest guest, GuestActor actor, RoomGuest inside)

@@ -5,9 +5,9 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 **Still needs David's yes:** merging into `main`, publishing, buying anything, paid usage, deleting work, overwriting the partner's work, real money features.
 
 ## Now
-- **Phase:** 5, the second star, written. Phases 2 to 5 wait for their Unity check, with Build Neighbourhood.
-- **Current task:** Phase 6, staff, maintenance and guest management.
-- **Next task:** Phase 7, decoration.
+- **Phase:** 6, staff, maintenance and guest management, written. Phases 4 to 6 wait for their Unity check, with Build Neighbourhood.
+- **Current task:** Phase 7, decoration.
+- **Next task:** Phase 8, more rooms, business and the third star.
 - **Latest stable commit:** 64cded7 (Unity on David's Mac: 259 Edit Mode and 64 Play Mode tests, and checks by hand).
 
 ## The phases
@@ -19,7 +19,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 3 | Kamar mandi dalam (Rp900.000, Rp25.000 more a night), and a base for more room upgrades. Other upgrades from the list wait until they have a use, such as soundproofing once guests are noisy | Written, rule tests pass, not checked in Unity |
 | 4 | Second floor: reinforcement 1.500.000, stairs 2.500.000, Kamar 5 and 6 for 2.000.000 each. Starts with four rooms and an average of 4,0. The view follows the floor the owner is on, so no extra button is needed | Written, rule tests pass, not checked in Unity. Needs Build Neighbourhood |
 | 5 | Second star: 4 rooms, a fan or AC in each, 2 private bathrooms, 4.3 from the latest 10 reviews. It brings guests whose office pays more | Written, rule tests pass, not checked in Unity. Needs Build Neighbourhood |
-| 6 | Staff, maintenance and guest management | |
+| 6 | Dimas the receptionist and Pak Joko the technician, hired in the app Tim. The app Kamar shows what happens in each room, calls the technician and gives Sari a priority. Electricity, water and WiFi fail now and then, and a noisy guest keeps another one awake: ask for quiet, move the guest, or give some money back | Written, rule tests pass, not checked in Unity. Needs Build Neighbourhood |
 | 7 | Decoration in fixed places | |
 | 8 | Kamar 7 and 8, breakfast counter, parking, third star | |
 
@@ -30,9 +30,10 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | f921366 | Edit 259/259 | waiting |
 | d08c82b (phase 1) | Edit 269/269 | Edit 269/269, Play 65/65, by hand waiting |
 | ca2464e (phase 2) | Edit 277/277 | waiting |
-| 3c18c65 (phase 3) | Edit 287/287 | waiting |
+| 3c18c65 (phase 3) | Edit 287/287 | Edit 287/287, Play 68/68, by hand running |
 | phase 4 | Edit 295/295 | waiting |
-| phase 5 | Edit 299/299 | waiting |
+| b61ce25 (phase 5) | Edit 299/299 | waiting |
+| phase 6 | Edit 321/321 | waiting |
 
 ## Outstanding
 - Not tested: a real phone, an Android build, performance.

@@ -169,6 +169,15 @@ MonoBehaviour:
   - role: 1
     wage: 10000
     roomsNeeded: 3
+  troubles:
+    roomsNeeded: 3
+    fewestDays: 3
+    mostDays: 6
+    minutesToFix: 90
+    powerCost: 30000
+    waterCost: 25000
+    refund: 15000
+    quietChance: 0.65
   staysBeforeToilet: 6
   startingPaper: 2
   fewestDaysBetweenToiletProblems: 3

@@ -6,7 +6,7 @@ namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new ones only at the end.
     public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom, GoodPrice, Friendly, Bathroom }
-    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan, BrokenAc, Expensive, NoAc, NoBreakfast, NoBathroom }
+    public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan, BrokenAc, Expensive, NoAc, NoBreakfast, NoBathroom, NoPower, NoWater, NoWifi, Noise }
 
     /// <summary>One thing a guest liked or minded. Only one of the two is set.</summary>
     public readonly struct OpinionPoint
@@ -70,6 +70,7 @@ namespace HotelJuragan.Core
             Bad(stay.Towel == TowelState.Late, Complaint.LateTowel, -1);
             Bad(stay.fanFailed, stay.hadAc ? Complaint.BrokenAc : Complaint.BrokenFan, -1);
             Bad(stay.toiletProblem != ToiletProblem.None, stay.toiletProblem == ToiletProblem.NoPaper ? Complaint.NoPaper : Complaint.DirtyToilet, -1);
+            Bad(stay.trouble != TroubleKind.None, ComplaintAbout(stay.trouble), -1);
             Bad(stay.hadOldSheets, Complaint.OldSheets, -1);
             Bad(stay.paidAt - stay.arrivedAt > SlowServiceMinutes, Complaint.SlowService, -1);
             Bad(stay.IgnoredMother, Complaint.FarToilet, -1);
@@ -85,6 +86,17 @@ namespace HotelJuragan.Core
         public static Praise MainPraise(Stay stay)
         {
             return stay.praise != Praise.None ? stay.praise : PointsOf(stay).First(point => point.IsPraise).Praise;
+        }
+
+        private static Complaint ComplaintAbout(TroubleKind trouble)
+        {
+            switch (trouble)
+            {
+                case TroubleKind.Power: return Complaint.NoPower;
+                case TroubleKind.Water: return Complaint.NoWater;
+                case TroubleKind.Wifi: return Complaint.NoWifi;
+                default: return Complaint.Noise;
+            }
         }
 
         private static Complaint ComplaintAbout(Facilities missing)

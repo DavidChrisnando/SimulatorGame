@@ -149,7 +149,7 @@ namespace HotelJuragan.UI
         {
             bool offersReceipt = Time.time < offerReceiptUntil;
             phoneButton.gameObject.SetActive(owner.ControlsEnabled && game.IsOpen);
-            phoneButtonWords.text = texts.Get(offersReceipt ? "phone.see_receipt" : game.HasBookingToAnswer ? "phone.see_message" : "phone.button");
+            phoneButtonWords.text = texts.Get(offersReceipt ? "phone.see_receipt" : game.DoesTroubleNeedOwner ? "phone.see_trouble" : game.HasBookingToAnswer ? "phone.see_message" : "phone.button");
 
             if (ads.IsOpen) return;
             if (IsOpen) FollowWork();
@@ -204,6 +204,7 @@ namespace HotelJuragan.UI
         {
             Open();
             if (Time.time < offerReceiptUntil) ShowReceipt(game.Stays[game.Stays.Count - 1]);
+            else if (game.DoesTroubleNeedOwner) ShowRows(PhonePage.Trouble, 0);
             else if (game.HasBookingToAnswer) ShowRows(PhonePage.Message, 0);
             offerReceiptUntil = 0f;
         }
@@ -298,11 +299,13 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Skills) AddSkills();
             else if (page == PhonePage.Bank) AddBank();
             else if (page == PhonePage.Message) AddMessage();
+            else if (page == PhonePage.Trouble) AddTrouble();
 
             title.text = texts.Get(TitleOf(page));
             clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty, game.Laundry.InMachine)
                 : page == PhonePage.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
                 : page == PhonePage.Message && game.HasBookingToAnswer ? texts.Get("booking.risk")
+                : page == PhonePage.Trouble && game.HasTroubleToSolve ? texts.Get(game.IsTroubleLate ? "trouble.late" : "trouble.before", GameClock.FormatTime(game.Trouble.DueAt))
                 : page == PhonePage.Skills && shownWorker.HasValue ? texts.Get("worker." + ((int)shownWorker.Value + 1))
                 : texts.DayAndTime(game.Clock.Minute);
             shownSeconds = -1;
@@ -347,6 +350,7 @@ namespace HotelJuragan.UI
                 case PhonePage.Stock: return "stock.title";
                 case PhonePage.Bank: return "bank.title";
                 case PhonePage.Message: return "booking.title";
+                case PhonePage.Trouble: return "trouble.title";
                 default: return "phone.title";
             }
         }
@@ -690,6 +694,47 @@ namespace HotelJuragan.UI
             }
         }
 
+        /// <summary>What bothers the guests now, and what the player can do about it.</summary>
+        private void AddTrouble()
+        {
+            Trouble trouble = game.Trouble;
+            string number = ((int)trouble.Kind).ToString();
+            if (trouble.Kind == TroubleKind.None)
+            {
+                rows.Add(new Row { Words = texts.Get("trouble.none") });
+                return;
+            }
+            if (trouble.Kind != TroubleKind.Noise)
+            {
+                rows.Add(new Row { Words = texts.Get("trouble.about." + number) });
+                if (trouble.RepairedAt > 0) rows.Add(new Row { Words = texts.Get("trouble.repaired_at", GameClock.FormatTime(trouble.RepairedAt)) });
+                else rows.Add(TroubleRow(texts.Get("trouble.solve." + number), Price(game.TroubleCost), game.CanSolveTrouble, () => game.SolveTrouble()));
+                return;
+            }
+            rows.Add(new Row { Words = texts.Get("trouble.about.4", texts.GuestName(game.DisturbedGuest.Number), trouble.RoomNumber, trouble.NoisyRoom) });
+            rows.Add(TroubleRow(texts.Get(trouble.WasAskedForQuiet ? "noise.still" : "noise.ask", trouble.NoisyRoom), "", game.CanAskForQuiet, () => game.AskForQuiet()));
+            Room other = game.RoomToMoveTo;
+            rows.Add(TroubleRow(other == null ? texts.Get("noise.no_room") : texts.Get("noise.move", other.Number), "", other != null, () => game.MoveDisturbedGuest()));
+            rows.Add(TroubleRow(texts.Get("noise.refund"), Price(game.Refund), game.CanGiveRefund, () => game.GiveRefund()));
+        }
+
+        private string Price(long cost) => cost > 0 ? "-" + Rupiah.Format(cost) : texts.Get("trouble.free");
+
+        private Row TroubleRow(string words, string value, bool canTap, Action solve)
+        {
+            return new Row
+            {
+                Words = words,
+                Value = value,
+                Tapped = !canTap ? (Action)null : () =>
+                {
+                    solve();
+                    if (game.HasTroubleToSolve) ShowRows(PhonePage.Trouble, 0);
+                    else Close(); // The player sees at once that it is over.
+                }
+            };
+        }
+
         private void AddMissed()
         {
             foreach (MissedGuest guest in OnThisPage(game.Missed))
@@ -775,6 +820,8 @@ namespace HotelJuragan.UI
                 case TransactionKind.Technician: return "history.technician";
                 case TransactionKind.Wage: return "history.wage";
                 case TransactionKind.ReceptionistWage: return "history.wage_receptionist";
+                case TransactionKind.Utilities: return "history.utilities";
+                case TransactionKind.Refund: return "history.refund";
                 case TransactionKind.TechnicianWage: return "history.wage_technician";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";

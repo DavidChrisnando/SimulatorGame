@@ -807,6 +807,99 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.DoOfficesSendGuests);
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator HelpersAreHiredWithThePhoneAndWorkWhereThePlayerSeesThem()
+        {
+            yield return Load();
+            PrepareForStar();
+            game.AddTestMoney(20000000);
+            game.AskForStar();
+            FinishRoom(3);
+            game.BuyWestLand();
+            FinishRoom(4);
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Skills);
+            StringAssert.StartsWith("Juragan", WordsInRow(1));
+            StringAssert.StartsWith("Dimas", WordsInRow(3));
+            phone.Tap(2);
+            Assert.IsFalse(game.IsHired(HelperRole.Receptionist), "The first tap only asks.");
+            phone.Tap(2);
+            Assert.IsTrue(game.IsHired(HelperRole.Receptionist));
+            phone.Tap(0);
+            StringAssert.Contains("Level", WordsInRow(1));
+            phone.Back();
+            StringAssert.StartsWith("Pak Joko", WordsInRow(4));
+            phone.Close();
+            Assert.IsNull(GameObject.Find("Receptionist"));
+
+            SaveData save = game.ToSave();
+            foreach (Helper helper in save.helpers) helper.paidDay = 3;
+            save.minute = GameClock.StartOfDay(3) + 9 * 60;
+            save.visitors.Clear();
+            save.visitors.Add(save.minute + 5);
+            save.plannedDay = 3;
+            yield return null; // Saving happens at the end of the frame.
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Receptionist"));
+            Assert.IsNull(GameObject.Find("Technician"));
+            int stays = game.Stays.Count;
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.Stays.Count > stays, 90f, "the receptionist to serve a guest");
+            Time.timeScale = 1f;
+            Assert.AreEqual(1, game.DoneToday(HelperRole.Receptionist));
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AGuestWhoCantSleepWalksToAnotherRoom()
+        {
+            TestScene.HasTroubles = true;
+            yield return Load();
+            PrepareForStar();
+            game.AddTestMoney(20000000);
+            game.AskForStar();
+            FinishRoom(3);
+            SaveData save = game.ToSave();
+            save.minute = GameClock.StartOfDay(4) + 19 * 60;
+            save.plannedDay = 4;
+            save.visitors.Clear();
+            for (int i = 0; i < 3; i++) save.rooms[i].state = i < 2 ? RoomState.Occupied : RoomState.Ready;
+            for (int i = 0; i < 2; i++)
+            {
+                save.stays.Add(new Stay
+                {
+                    number = save.stays.Max(stay => stay.number) + 1, roomNumber = i + 1, guestNumber = i + 1, arrivedAt = save.minute - 60, paidAt = save.minute - 30,
+                    checkOutAt = save.minute + 14 * 60, roomPrice = 75000
+                });
+            }
+            save.trouble = new TroubleSave { nextAt = save.minute + 2, nextKind = TroubleKind.Noise };
+            Assert.IsNull(save.FindProblem());
+            yield return null; // Saving happens at the end of the frame.
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return WaitFor(() => game.Trouble.Kind == TroubleKind.Noise, 10f, "the noise");
+            yield return null;
+            StringAssert.StartsWith("Ada tamu berisik", WordsOf("Goal words").text);
+            int old = game.Trouble.RoomNumber;
+            GameObject.Find("Phone button").GetComponent<Button>().onClick.Invoke();
+            StringAssert.Contains("Kamar " + old, WordsInRow(1));
+            StringAssert.Contains("Kamar 3", WordsInRow(3));
+            UnityEngine.Object.FindFirstObjectByType<PhoneScreen>().Tap(2);
+            Assert.AreEqual(TroubleKind.None, game.Trouble.Kind);
+            Assert.AreEqual(RoomState.Dirty, game.Rooms[old - 1].State);
+            Assert.AreEqual(RoomState.Occupied, game.Rooms[2].State);
+            var inside = GameObject.Find("Kamar 3").GetComponent<RoomGuest>();
+            var oldInside = GameObject.Find("Kamar " + old).GetComponent<RoomGuest>();
+            Time.timeScale = 4f;
+            yield return WaitFor(() => inside.IsAsleep || inside.IsAwakeInside, 40f, "the guest to be in the other room");
+            Time.timeScale = 1f;
+            Assert.IsFalse(oldInside.IsAsleep || oldInside.IsAwakeInside);
+        }
+
         private static string WordsInRow(int row) => GameObject.Find("Phone row " + row).GetComponentInChildren<Text>().text;
 
         private static string WordsOnChoice(int number) => GameObject.Find("Choice " + number).GetComponentInChildren<Text>().text;

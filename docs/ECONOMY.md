@@ -495,3 +495,16 @@ Free to play. Added only after players enjoy the core loop.
 - **Candidates:** rewarded ads, remove-ads purchase, cosmetic themes and furniture, decoration packs, extra hotel locations, optional convenience upgrades
 - **Limits:** no forced ads during play, and progress never requires payment
 - **Track later:** daily active users, retention, session length, tutorial completion, upgrade progress, ad engagement, revenue per player, crash rate
+
+## Helpers and troubles (phase 6)
+First guesses, not balanced yet. The numbers are `helpers` and `troubles` in EconomyConfig.
+
+| What | Cost | What it does |
+|---|---|---|
+| Dimas, receptionist, from 4 rooms | Rp25.000 a day | Serves whoever still waits after 35 minutes, 08.00 to 20.00. Always gives the friendly answer, so a player who serves guests earns a little more. Also buys electricity and asks noisy guests for quiet |
+| Pak Joko, technician, from 3 rooms | Rp10.000 a day | Repairs fans, ACs, the water pump and the WiFi without a fee for each visit |
+| Token listrik | Rp30.000 | Every 3 to 6 days there is one trouble, chosen from four |
+| Tangki air | Rp25.000 | Not needed with Pak Joko |
+| Ganti rugi for noise | Rp15.000 | Instead of asking for quiet (works 65% of the time, always after a chat) or another room (free, but the old one has to be cleaned) |
+
+Guests mind a trouble after 90 minutes, for one star. It passes by itself after 10 hours, so it can't end the game.

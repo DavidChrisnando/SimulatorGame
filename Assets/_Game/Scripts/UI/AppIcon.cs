@@ -21,6 +21,8 @@ namespace HotelJuragan.UI
 
         private static readonly Color MessageBack = new Color(0.2f, 0.65f, 0.3f);
 
+        private static readonly Color TroubleBack = new Color(0.85f, 0.25f, 0.2f);
+
         [SerializeField] private PhonePage app;
 
         public void Show(PhonePage newApp)
@@ -32,9 +34,9 @@ namespace HotelJuragan.UI
         protected override void OnPopulateMesh(VertexHelper shape)
         {
             shape.Clear();
-            if ((int)app >= Backs.Length && app != PhonePage.Message) return;
+            if ((int)app >= Backs.Length && app != PhonePage.Message && app != PhonePage.Trouble) return;
             // "color" dims the whole picture while the app can't be used yet.
-            Color back = (app == PhonePage.Message ? MessageBack : Backs[(int)app]) * color;
+            Color back = (app == PhonePage.Message ? MessageBack : app == PhonePage.Trouble ? TroubleBack : Backs[(int)app]) * color;
             Box(shape, 0f, 0f, 1f, 1f, Roundness, back);
             switch (app)
             {
@@ -46,6 +48,10 @@ namespace HotelJuragan.UI
                     Box(shape, 0f, 0.06f, 0.64f, 0.42f, 0.1f, color);
                     Corners(shape, color, -0.2f, -0.1f, 0.02f, -0.1f, -0.2f, -0.32f);
                     for (int i = -1; i <= 1; i++) Box(shape, 0.16f * i, 0.06f, 0.08f, 0.08f, 0.04f, back);
+                    break;
+                case PhonePage.Trouble: // An exclamation mark.
+                    Box(shape, 0f, 0.09f, 0.13f, 0.4f, 0.05f, color);
+                    Box(shape, 0f, -0.25f, 0.14f, 0.14f, 0.07f, color);
                     break;
                 case PhonePage.Reviews:
                     Star(shape, 0.34f, color);

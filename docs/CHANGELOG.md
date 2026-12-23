@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-23: A receptionist and a technician, a phone page with every room, and troubles with electricity, water, WiFi and noisy guests.
 - 2026-12-23: The second star, with a carpet at the gate and guests whose office pays more for an AC and a bathroom.
 - 2026-12-23: A second floor: a stronger building, stairs, a gallery, and Kamar 5 and Kamar 6 above Kamar 1 and Kamar 2.
 - 2026-12-23: Kamar mandi dalam: a bathroom with a shower for each room, and a choice at the door when a room can be improved in two ways.

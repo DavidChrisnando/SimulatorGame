@@ -100,6 +100,8 @@ namespace HotelJuragan.UI
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
             game.HelperStayedHome += ShowHelperAtHome;
             game.ReceptionistServed += ShowServed;
+            game.TroubleStarted += ShowTrouble;
+            game.TroubleEnded += ShowTroubleOver;
             game.SkillGained += ShowSkill;
             game.LaundryDone += ShowLaundry;
             game.CleanerWashed += ShowCleanerWashed;
@@ -137,6 +139,8 @@ namespace HotelJuragan.UI
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
                 game.HelperStayedHome -= ShowHelperAtHome;
                 game.ReceptionistServed -= ShowServed;
+                game.TroubleStarted -= ShowTrouble;
+                game.TroubleEnded -= ShowTroubleOver;
                 game.SkillGained -= ShowSkill;
                 game.LaundryDone -= ShowLaundry;
                 game.CleanerWashed -= ShowCleanerWashed;
@@ -279,6 +283,9 @@ namespace HotelJuragan.UI
                 case TaskKind.Toilet:
                     string id = game.Toilet.Problem == ToiletProblem.Dirty ? "goal.toilet_dirty" : "goal.no_paper";
                     return task.IsLate ? texts.Get(id + "_late") : texts.Get(id, time);
+                case TaskKind.Trouble:
+                    string about = texts.Get("goal.trouble." + (int)game.Trouble.Kind);
+                    return task.IsLate ? texts.Get("goal.trouble_late", about) : texts.Get("goal.trouble", about, time);
                 case TaskKind.MakeBed: return texts.Get("goal.sheet", room);
                 default: return time == "" ? texts.Get("goal.clean", room) : texts.Get("goal.clean_before", room, time);
             }
@@ -379,6 +386,15 @@ namespace HotelJuragan.UI
 
         private void ShowServed(Guest guest) =>
             ShowIfQuiet(NameOf(HelperRole.Receptionist) + ": \"" + director.Texts.Get("helper.served", guest.Room.Number) + "\"");
+
+        private void ShowTrouble(Guest teller) =>
+            waitingWords.AddImportant(SpeechOf(teller.Number, director.Texts.Get("trouble.say." + (int)game.Trouble.Kind)));
+
+        private void ShowTroubleOver(TroubleKind kind, HelperRole? helper)
+        {
+            string words = director.Texts.Get("trouble.over." + (int)kind);
+            ShowWords(helper.HasValue ? NameOf(helper.Value) + ": \"" + words + "\"" : words);
+        }
 
         private string NameOf(HelperRole role) => director.Texts.Get("helper.short." + ((int)role + 1));
 

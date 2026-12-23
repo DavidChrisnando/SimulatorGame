@@ -174,6 +174,13 @@ namespace HotelJuragan.Gameplay
             new HelperValues { role = HelperRole.Technician, wage = 10000, roomsNeeded = 3 }
         };
 
+        [Header("No electricity, water or WiFi, and noisy guests")]
+        [Tooltip("One of these happens now and then, counted in days from the last one. A receptionist or a technician at work solves most of them.")]
+        public TroubleValues troubles = new TroubleValues
+        {
+            roomsNeeded = 3, fewestDays = 3f, mostDays = 6f, minutesToFix = 90, powerCost = 30000, waterCost = 25000, refund = 15000, quietChance = 0.65f
+        };
+
         [Header("Skills (Keahlian)")]
         [Tooltip("The experience at which level 1, 2, 3, 4 and 5 start.")]
         public int[] skillLevels = { 0, 30, 100, 250, 500 };
@@ -396,6 +403,7 @@ namespace HotelJuragan.Gameplay
                 TechnicianMinutes = technicianMinutes,
                 RoomExtras = roomExtras,
                 Helpers = helpers,
+                Troubles = troubles,
                 AcCost = acCost,
                 AcPriceExtra = acPriceExtra,
                 AcTechnicianCost = acTechnicianCost,

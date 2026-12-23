@@ -1,3 +1,4 @@
+using HotelJuragan.Core;
 using UnityEngine;
 
 namespace HotelJuragan.Gameplay
@@ -21,16 +22,17 @@ namespace HotelJuragan.Gameplay
         private void Start()
         {
             lamps = GetComponentsInChildren<Renderer>(true);
-            Switch(IsNight());
+            Switch(IsLitNow());
         }
 
         private void Update()
         {
-            if (IsNight() != isLit) Switch(!isLit);
+            if (IsLitNow() != isLit) Switch(!isLit);
         }
 
-        private bool IsNight()
+        private bool IsLitNow()
         {
+            if (director.Game.Trouble.Kind == TroubleKind.Power) return false;
             int hour = director.Game.Clock.MinuteOfDay / 60;
             return hour >= OnFromHour || hour < OffFromHour;
         }

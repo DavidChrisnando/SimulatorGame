@@ -170,6 +170,7 @@ namespace HotelJuragan.Core
             Laundry = new Laundry(values);
             Toilet = new Toilet(values, random);
             Fans = new Fans(values, random);
+            Trouble = new Trouble(values.Troubles, random);
             demandSeed = save != null && save.demandSeed > 0 ? save.demandSeed : 1 + (int)(random() * 1000000);
             Street = save != null ? save.street : values.StreetsDiffer ? (Street)(1 + demandSeed % 3) : Street.Ordinary;
             if (save != null) Restore(save);
@@ -205,6 +206,7 @@ namespace HotelJuragan.Core
             save.hasWestLand = HasWestLand;
             SaveUpstairs(save);
             SaveTeam(save);
+            save.trouble = Trouble.ToSave();
             save.adSpeedUpDay = adSpeedUpDay;
             save.adSpeedUps = adSpeedUps;
             save.hasToilet = true;
@@ -257,6 +259,7 @@ namespace HotelJuragan.Core
             HasWestLand = save.hasWestLand;
             RestoreUpstairs(save);
             RestoreTeam(save);
+            Trouble.Restore(save.trouble);
             adSpeedUpDay = save.adSpeedUpDay;
             adSpeedUps = save.adSpeedUps;
             Toilet.Restore(save);
@@ -386,6 +389,7 @@ namespace HotelJuragan.Core
 
             CheckToilet();
             CheckFans();
+            CheckTrouble();
             if (Clock.MinuteOfDay == NewsTime) TellAboutEvent();
             if (Clock.MinuteOfDay == TaxNewsTime) TellAboutTax();
             if (Clock.MinuteOfDay == TaxTime) PayTax();
@@ -890,7 +894,7 @@ namespace HotelJuragan.Core
                 {
                     Guest guest = inUse[(int)(random() * inUse.Count)];
                     Fans.Break(guest.Room.Number, Clock.Minute);
-                    IsSkipping = false;
+                    if (!IsAtWork(HelperRole.Technician)) IsSkipping = false;
                     FanBroke?.Invoke(guest);
                     Done();
                 }

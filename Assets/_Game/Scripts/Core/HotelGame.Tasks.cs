@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    public enum TaskKind { Serve, BookedGuest, Towel, Repair, Toilet, MakeBed, Clean }
+    public enum TaskKind { Serve, BookedGuest, Towel, Repair, Toilet, MakeBed, Clean, Trouble }
 
     /// <summary>Something in the hotel that waits for the player.</summary>
     public readonly struct HotelTask
@@ -47,6 +47,7 @@ namespace HotelJuragan.Core
             foreach (Guest guest in guests.Where(IsWaitingForTowel)) Add(TaskKind.Towel, guest.Room.Number, guest.Stay.towelDueAt);
             if (Fans.BrokenRoom > 0 && Fans.TechnicianDoneAt == 0 && rooms[Fans.BrokenRoom - 1].State == RoomState.Occupied) Add(TaskKind.Repair, Fans.BrokenRoom, Fans.DueAt);
             if (Toilet.Problem != ToiletProblem.None) Add(TaskKind.Toilet, 0, Toilet.DueAt);
+            if (DoesTroubleNeedOwner) Add(TaskKind.Trouble, Trouble.RoomNumber, Trouble.DueAt);
             foreach (Room room in rooms.Where(room => room.State == RoomState.Dirty))
             {
                 long needed = IsKeptForBooking(room) && now <= BookedArrival ? BookedArrival : HotelTask.NoLimit;

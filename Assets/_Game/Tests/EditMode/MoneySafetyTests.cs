@@ -16,6 +16,7 @@ namespace HotelJuragan.Tests
         private int faults;
         private int acFaults;
         private int brokenBookings;
+        private int moves;
         private HashSet<int> kept;
         private HashSet<int> cookedMornings;
 
@@ -65,13 +66,15 @@ namespace HotelJuragan.Tests
             values.AcCost = 600000;
             values.RoomExtras = new[] { new RoomExtraValues { kind = RoomExtras.Bathroom, cost = 900000, priceExtra = 25000, starsNeeded = 1 } };
             values.AcPriceExtra = 30000;
+            values.Helpers = new[] { new HelperValues { role = HelperRole.Receptionist, wage = 25000, roomsNeeded = 2 } };
+            values.Troubles = new TroubleValues { roomsNeeded = 2, fewestDays = 0.5f, mostDays = 2, minutesToFix = 90, powerCost = 30000, waterCost = 25000, refund = 15000, quietChance = 0.5f };
             values.AcTechnicianCost = 50000;
             values.AcTechnicianMinutes = 90;
             values.SkillLevels = new[] { 0, 30, 100, 250, 100000 }; // Nobody reaches the end, so all experience can be counted.
             endedDays = new List<int>();
             kept = new HashSet<int>();
             cookedMornings = new HashSet<int>();
-            faults = acFaults = brokenBookings = 0;
+            faults = acFaults = brokenBookings = moves = 0;
         }
 
         private void Use(HotelGame newGame)
@@ -86,6 +89,7 @@ namespace HotelJuragan.Tests
             {
                 if (guest.reason == MissedReason.BookingBroken) brokenBookings++;
             };
+            game.GuestMoved += (guest, from) => moves++;
             game.DayEnded += (summary, wasSkipping) => endedDays.Add(summary.Day);
         }
 
@@ -101,6 +105,11 @@ namespace HotelJuragan.Tests
                     game.Invite();
                     game.FetchBoxes();
                     game.Sweep(luck.Next(3));
+                    if (luck.Next(3) == 0) game.SolveTrouble();
+                    if (luck.Next(6) == 0) game.AskForQuiet();
+                    if (luck.Next(3) == 0) game.MoveDisturbedGuest();
+                    if (luck.Next(3) == 0) game.GiveRefund();
+                    if (luck.Next(20) == 0 && !game.Hire(HelperRole.Receptionist)) game.Dismiss(HelperRole.Receptionist);
                     break;
                 case 27:
                     if (luck.Next(4) == 0) game.ChangePrice(game.Rooms[luck.Next(game.Rooms.Count)], luck.Next(3) - 1);
@@ -246,6 +255,9 @@ namespace HotelJuragan.Tests
             {
                 Assert.IsTrue(game.Stays.Any(stay => RoomPlan.Of(stay.roomNumber).Site == Site.Upstairs));
                 Assert.IsTrue(game.Stays.Any(stay => stay.hadBathroom));
+                Assert.Greater(moves, 0);
+                Assert.Less(Total(TransactionKind.Utilities), 0);
+                Assert.Less(Total(TransactionKind.ReceptionistWage), 0);
             }
             Assert.Greater(kept.Count, 0, "Some booked guests came.");
             if (isRich) Assert.Greater(faults, 0);
@@ -318,7 +330,7 @@ namespace HotelJuragan.Tests
         private void CheckWork()
         {
             int dirty = game.Rooms.Count(room => room.State == RoomState.Dirty);
-            int cleaned = game.Stays.Count(stay => stay.HasLeft) - dirty;
+            int cleaned = game.Stays.Count(stay => stay.HasLeft) + moves - dirty;
             Assert.AreEqual(10 * cleaned, game.XpOf(Worker.Owner, Skill.Cleaning) + game.XpOf(Worker.Sari, Skill.Cleaning));
 
             // An AC gives 30 points or costs 50000, a fan 20 points or 25000. What isn't repaired yet counts for neither.
@@ -387,6 +399,7 @@ namespace HotelJuragan.Tests
             IReadOnlyList<Transaction> all = game.Wallet.Transactions;
             Assert.GreaterOrEqual(game.Wallet.Balance, 0);
             Assert.AreEqual(0, Total(TransactionKind.Wage) % values.CleanerWage, "Always a whole wage or nothing.");
+            Assert.AreEqual(0, Total(TransactionKind.ReceptionistWage) % 25000);
             Assert.AreEqual(Total(TransactionKind.BreakfastSales) / values.BreakfastPrice, game.BreakfastsSold);
             if (game.Cleaner.RoomNumber > 0) Assert.AreEqual(RoomState.Dirty, game.Rooms[game.Cleaner.RoomNumber - 1].State);
             Assert.AreEqual(all.Sum(item => item.amount), game.Wallet.Balance);
@@ -395,7 +408,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(game.Stays.Sum(stay => stay.Total), Total(TransactionKind.RoomPayment));
             Assert.AreEqual(game.Stays.Sum(stay => stay.tip), Total(TransactionKind.Tip));
             Assert.LessOrEqual(all.Count(item => item.kind == TransactionKind.BreakfastDisplay), 1);
-            foreach (TransactionKind kind in new[] { TransactionKind.BreakfastSales, TransactionKind.BreakfastFood, TransactionKind.Wage })
+            foreach (TransactionKind kind in new[] { TransactionKind.BreakfastSales, TransactionKind.BreakfastFood, TransactionKind.Wage, TransactionKind.ReceptionistWage })
             {
                 var days = all.Where(item => item.kind == kind).Select(item => GameClock.DayOf(item.minute)).ToList();
                 Assert.AreEqual(days.Count, days.Distinct().Count());

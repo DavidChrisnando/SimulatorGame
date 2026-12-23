@@ -22,7 +22,7 @@ namespace HotelJuragan.Core
         /// <summary>What the warung got for the breakfast and drinks that were sold. Never below zero.</summary>
         public long FoodCost { get; }
 
-        /// <summary>Sheets and soap that were ordered. Never below zero.</summary>
+        /// <summary>What was ordered for the hotel, with electricity and water. Never below zero.</summary>
         public long SupplyCost { get; }
 
         /// <summary>What Sari and the other helpers got. Never below zero.</summary>
@@ -66,6 +66,7 @@ namespace HotelJuragan.Core
                     case TransactionKind.BankWithdrawal:
                         break;
                     case TransactionKind.RoomPayment:
+                    case TransactionKind.Refund: // Below zero: a part of the price that went back.
                         Income += item.amount;
                         break;
                     case TransactionKind.Tip:
@@ -89,6 +90,7 @@ namespace HotelJuragan.Core
                         FoodCost -= item.amount;
                         break;
                     case TransactionKind.Supplies:
+                    case TransactionKind.Utilities:
                         SupplyCost -= item.amount;
                         break;
                     case TransactionKind.Wage:

@@ -35,6 +35,9 @@ namespace HotelJuragan.Core
         /// <summary>The toilet problem this guest had to live with for too long.</summary>
         public ToiletProblem toiletProblem;
 
+        /// <summary>What bothered this guest for too long: no electricity, no water, no WiFi or noise.</summary>
+        public TroubleKind trouble;
+
         // The towel request. Minutes on the game clock, or 0 when it doesn't happen.
         public long towelAskedAt;
         public long towelDueAt;
