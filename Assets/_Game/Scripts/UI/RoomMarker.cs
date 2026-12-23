@@ -45,6 +45,7 @@ namespace HotelJuragan.UI
                 case RoomState.Ready when game.IsFanBroken(room): ShowRoom(BrokenSign(room), request); break;
                 case RoomState.Ready: ShowRoom("marker.ready", ready); break;
                 case RoomState.Dirty when game.IsCleanerCleaning && game.Cleaner.RoomNumber == roomNumber: ShowRoom("marker.cleaning", taken); break;
+                case RoomState.Dirty when game.CanTidySheet(room): ShowRoom("marker.sheet", dirty); break;
                 case RoomState.Dirty: ShowRoom("marker.dirty", dirty); break;
                 default:
                     if (game.IsWaitingForTowel(game.GuestIn(room))) ShowRoom("marker.towel", request);

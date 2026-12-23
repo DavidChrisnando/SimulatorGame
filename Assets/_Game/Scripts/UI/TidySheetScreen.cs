@@ -5,8 +5,8 @@ using UnityEngine;
 namespace HotelJuragan.UI
 {
     /// <summary>
-    /// "Seprai rapi": an optional way to clean a room by pulling two corners of the sheet into place.
-    /// The clock stands still meanwhile and the room is ready at once, with the same experience as cleaning it normally.
+    /// "Seprai rapi": after cleaning a room, the player pulls two corners of the fresh sheet into place. It opens by itself
+    /// if the owner is still at the door, and otherwise with the action button there. The clock stands still meanwhile.
     /// </summary>
     public sealed class TidySheetScreen : MatchScreen
     {
@@ -16,6 +16,15 @@ namespace HotelJuragan.UI
 
         private Room RoomAtDoor => interactor.Current is RoomSpot spot ? spot.RoomToTidy : null;
 
+        private void OnEnable() => director.MakeBedRequested += Open;
+
+        private void OnDisable()
+        {
+            if (director != null) director.MakeBedRequested -= Open;
+        }
+
+        protected override bool HasOpenButton => false;
+        protected override string NormalWords => director.Texts.Get("game.later");
         protected override bool IsWorkHere => RoomAtDoor != null;
         protected override bool CanFinishQuickly => director.Game.CanFinishSheetQuickly;
         protected override string OpenWords => director.Texts.Get("sheet.open");
@@ -40,6 +49,7 @@ namespace HotelJuragan.UI
             hint.text = director.Texts.Get("sheet.done");
         }
 
-        protected override void DoNormally() => director.Game.StartCleaning(room);
+        /// <summary>The bed waits until the player comes back.</summary>
+        protected override void DoNormally() { }
     }
 }

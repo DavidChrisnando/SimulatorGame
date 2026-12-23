@@ -52,6 +52,7 @@ namespace HotelJuragan.Tests
             values.InviteChance = 0.5;
             values.InviteChanceWhenTidy = 0.85;
             values.NightsAreQuick = true;
+            values.BedsAreMadeByHand = true;
             values.AcCost = 600000;
             values.AcPriceExtra = 30000;
             values.AcTechnicianCost = 50000;
@@ -127,8 +128,8 @@ namespace HotelJuragan.Tests
                     foreach (Guest guest in game.Guests.ToList()) game.GuestIsGone(guest);
                     break;
                 case 8:
+                    game.TidySheet(game.Rooms[luck.Next(3)]);
                     if (luck.Next(4) > 0) break; // Mostly with one tap, below.
-                    if (luck.Next(2) == 0) game.TidySheet(game.Rooms[luck.Next(3)]);
                     game.CleanRoom(game.Rooms[luck.Next(3)]);
                     break;
                 case 9:

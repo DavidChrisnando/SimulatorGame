@@ -23,8 +23,10 @@ namespace HotelJuragan.Gameplay
 
         private bool NeedsTowel => Game.IsWaitingForTowel(Game.GuestIn(Room));
 
-        /// <summary>The room, while its bed can be made with the mini-game. Otherwise null.</summary>
-        public Room RoomToTidy => Game.CanTidySheet(Room) ? Room : null;
+        private bool NeedsSheet => Game.CanTidySheet(Room);
+
+        /// <summary>The room, while its bed waits for a sheet. Otherwise null.</summary>
+        public Room RoomToTidy => NeedsSheet ? Room : null;
 
         /// <summary>The room, while its fan or AC can be repaired with the mini-game. Otherwise null.</summary>
         public Room RoomToRepair => NeedsRepair ? Room : null;
@@ -34,6 +36,7 @@ namespace HotelJuragan.Gameplay
             get
             {
                 if (Game.IsForSale(Room)) return director.Texts.Get("action.build");
+                if (NeedsSheet) return director.Texts.Get("action.sheet");
                 if (IsOwnerWorkingHere || Room.State == RoomState.Dirty) return WorkLabel();
                 if (NeedsTowel) return director.Texts.Get("action.towel");
                 if (NeedsRepair) return director.Texts.Get("action.fan_check", director.Texts.Cooling(Room));
@@ -64,6 +67,7 @@ namespace HotelJuragan.Gameplay
         public override void Act()
         {
             if (Game.IsForSale(Room)) director.Build(Room);
+            else if (NeedsSheet) director.MakeBed();
             else if (Room.State == RoomState.Dirty) Game.StartCleaning(Room);
             else if (NeedsTowel) Game.BringTowel(Room);
             else if (NeedsRepair) director.CheckFan(Room);
@@ -93,6 +97,7 @@ namespace HotelJuragan.Gameplay
                     case RoomState.Building: return director.Texts.Get("room.building");
                     case RoomState.Dirty when Game.IsCleanerCleaning && Game.Cleaner.RoomNumber == roomNumber:
                         return director.Texts.Get(Game.IsCleanerOnTheWay ? "room.sari_coming" : "room.sari", GameClock.FormatTime(Game.CleanerDoneAt));
+                    case RoomState.Dirty when NeedsSheet: return director.Texts.Get("room.needs_sheet");
                     case RoomState.Dirty when IsOwnerWorkingHere: return director.Texts.Get("room.cleaning");
                     case RoomState.Dirty when LacksStock: return director.Texts.Get("room.dirty_no_stock");
                     case RoomState.Dirty when IsHalfClean: return director.Texts.Get("room.half_clean", (int)(Work.done * 100));

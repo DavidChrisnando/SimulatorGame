@@ -46,7 +46,7 @@ namespace HotelJuragan.Gameplay
             newMattress.SetActive(room.HasBetterMattress);
             if (fan != null) fan.SetActive(room.HasFan && !room.HasAc); // Null until the neighbourhood is built again.
             foreach (GameObject part in ac) part.SetActive(room.HasAc);
-            mess.SetActive(room.State == RoomState.Dirty);
+            mess.SetActive(room.State == RoomState.Dirty && !director.Game.CanTidySheet(room));
         }
     }
 }

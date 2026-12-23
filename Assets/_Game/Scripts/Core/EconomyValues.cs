@@ -42,6 +42,9 @@ namespace HotelJuragan.Core
         /// <summary>The time runs fast by itself at night, unless there is work.</summary>
         public bool NightsAreQuick;
 
+        /// <summary>After the owner cleaned a room, the player puts the sheet on the bed.</summary>
+        public bool BedsAreMadeByHand;
+
         // Times, in minutes of the game clock.
         public int MinutesBeforeGuestArrives;
         public int FirstStayMinutes;

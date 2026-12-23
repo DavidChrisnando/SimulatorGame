@@ -61,7 +61,8 @@ namespace HotelJuragan.Core
         /// <summary>False if a damaged save holds numbers that can't be true.</summary>
         internal bool IsPossible()
         {
-            return done >= 0 && done < 1 && Enum.IsDefined(typeof(Worker), worker) && Enum.IsDefined(typeof(JobKind), kind)
+            // A cleaned room can wait for its bed to be made. Other work is gone as soon as it is done.
+            return done >= 0 && (done < 1 || (done <= 1 && kind == JobKind.CleanRoom)) && Enum.IsDefined(typeof(Worker), worker) && Enum.IsDefined(typeof(JobKind), kind)
                 && shares != null && shares.All(share => share >= 0) && Math.Abs(shares.Sum() - done) < 0.001;
         }
 

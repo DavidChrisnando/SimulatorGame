@@ -204,7 +204,7 @@ namespace HotelJuragan.UI
             if (problem != ToiletProblem.None && !game.IsToiletLate) return texts.Get(toiletGoal, GameClock.FormatTime(game.Toilet.DueAt));
 
             Room dirty = game.Rooms.FirstOrDefault(room => room.State == RoomState.Dirty);
-            if (dirty != null && !game.WillCleanerClean) return texts.Get("goal.clean", dirty.Number);
+            if (dirty != null && !game.WillCleanerClean) return texts.Get(game.CanTidySheet(dirty) ? "goal.sheet" : "goal.clean", dirty.Number);
             if (needsRepair) return texts.Get("goal.fan_late", fans.BrokenRoom, texts.Cooling(game.Rooms[fans.BrokenRoom - 1]));
             if (problem != ToiletProblem.None) return texts.Get(toiletGoal + "_late");
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.

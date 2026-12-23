@@ -21,6 +21,9 @@ namespace HotelJuragan.Tests
         /// <summary>True lets the owner sweep leaves and invite people, who then always come along.</summary>
         public static bool HasPeopleInStreet { get; set; }
 
+        /// <summary>True makes the owner put the sheet on the bed after cleaning. Otherwise a cleaned room is ready.</summary>
+        public static bool MakesBeds { get; set; }
+
         /// <summary>Starts a new game and skips the title screen.</summary>
         public static IEnumerator LoadNewGame()
         {
@@ -42,6 +45,7 @@ namespace HotelJuragan.Tests
                 // Everybody stays one night without wishes, so a test always sees the same. The scene reads this only once.
                 economy.restChance = economy.longStayChance = economy.wishChance = economy.insistChance = 0f;
                 economy.nightsAreQuick = false;
+                economy.bedsAreMadeByHand = MakesBeds;
                 if (!HasPeopleInStreet) economy.invitesPerDay = 0;
                 economy.inviteChanceWhenTidy = 1f;
                 economy.visitorsOnWeekday = 1;
@@ -65,7 +69,7 @@ namespace HotelJuragan.Tests
         public static void CleanUp()
         {
             Time.timeScale = 1f;
-            EverybodyRests = HasPeopleInStreet = false;
+            EverybodyRests = HasPeopleInStreet = MakesBeds = false;
             // The scene is still running, so it must not write to the real folder from here on.
             foreach (HotelDirector director in Object.FindObjectsByType<HotelDirector>(FindObjectsSortMode.None)) director.enabled = false;
             SaveFile.FolderForTests = null;

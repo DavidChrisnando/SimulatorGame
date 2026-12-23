@@ -123,6 +123,9 @@ namespace HotelJuragan.Core
         /// <summary>Sari can't clean, because there is no sheet or no soap.</summary>
         public event Action CleanerNeedsStock;
 
+        /// <summary>The owner has cleaned this room, and only the bed is left.</summary>
+        public event Action<Room> BedNeedsSheet;
+
         /// <summary>A job is finished, and this worker learned from it.</summary>
         public event Action<SkillGain> SkillGained;
 
@@ -1170,7 +1173,7 @@ namespace HotelJuragan.Core
         /// <summary>The owner starts or continues cleaning. One press is enough, and pressing again changes nothing.</summary>
         public bool StartCleaning(Room room)
         {
-            if (room.State != RoomState.Dirty || IsOwnerBusyWith(room, JobKind.CleanRoom)) return false;
+            if (room.State != RoomState.Dirty || CanTidySheet(room) || IsOwnerBusyWith(room, JobKind.CleanRoom)) return false;
             TakeOver(room, Worker.Owner);
             IsSkipping = false;
             return Done();
@@ -1219,7 +1222,16 @@ namespace HotelJuragan.Core
             if (job.kind == JobKind.Breakfast) FinishCooking(job);
             else if (job.kind == JobKind.Laundry) FinishWashing(job);
             else if (IsRepair(job)) FinishRepair(job);
+            else if (values.BedsAreMadeByHand && job.hasSet) LeaveBedToThePlayer(job);
             else FinishCleaning(job);
+        }
+
+        // The room stays dirty until the bed is made. Sari does that as part of her work.
+        private void LeaveBedToThePlayer(Job job)
+        {
+            job.Pause();
+            Done();
+            BedNeedsSheet?.Invoke(rooms[job.roomNumber - 1]);
         }
 
         /// <summary>The owner finishes the room at once.</summary>
@@ -1296,10 +1308,10 @@ namespace HotelJuragan.Core
         /// <summary>At the last level of cleaning the player may skip the pulling. Earlier, that would make the levels useless.</summary>
         public bool CanFinishSheetQuickly => SkillLevel(Worker.Owner, Skill.Cleaning) >= LastSkillLevel;
 
-        /// <summary>Making the bed neatly needs a fresh sheet and soap.</summary>
-        public bool CanTidySheet(Room room) => room.State == RoomState.Dirty && HasSetFor(room);
+        /// <summary>The room is clean, and the bed waits for its fresh sheet.</summary>
+        public bool CanTidySheet(Room room) => room.State == RoomState.Dirty && (JobIn(room)?.IsDone ?? false);
 
-        /// <summary>Cleans a room with the mini-game. The result is the same as cleaning normally.</summary>
+        /// <summary>The player made the bed, so the room is ready. The old sheet goes to the laundry.</summary>
         public bool TidySheet(Room room)
         {
             if (!CanTidySheet(room)) return false;

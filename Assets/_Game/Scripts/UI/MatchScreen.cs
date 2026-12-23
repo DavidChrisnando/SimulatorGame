@@ -51,6 +51,12 @@ namespace HotelJuragan.UI
         protected abstract void Complete();
         protected abstract void DoNormally();
 
+        /// <summary>The words on the button that closes this without finishing.</summary>
+        protected virtual string NormalWords => director.Texts.Get("game.normal");
+
+        /// <summary>False if the normal action button opens this, so it needs no button of its own.</summary>
+        protected virtual bool HasOpenButton => true;
+
         /// <summary>Where a piece ends up exactly.</summary>
         protected virtual Vector2 TargetOf(int piece) => ((RectTransform)places[PlaceFor(piece)].transform).anchoredPosition;
 
@@ -79,13 +85,13 @@ namespace HotelJuragan.UI
         private void Start()
         {
             SetWords(openButton, OpenWords);
-            SetWords(normalButton, director.Texts.Get("game.normal"));
+            SetWords(normalButton, NormalWords);
             SetWords(quickButton, director.Texts.Get("game.quick"));
         }
 
         private void Update()
         {
-            openButton.gameObject.SetActive(owner.ControlsEnabled && !interactor.IsBusy && IsWorkHere);
+            openButton.gameObject.SetActive(HasOpenButton && owner.ControlsEnabled && !interactor.IsBusy && IsWorkHere);
             if (closeAt >= 0f && Time.time >= closeAt) Close();
         }
 

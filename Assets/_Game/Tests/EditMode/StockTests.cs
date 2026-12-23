@@ -47,21 +47,40 @@ namespace HotelJuragan.Tests
 
         private int Sheets => game.Stock.AmountOf(StockItem.Sheet);
 
-        [Test]
-        public void TidyingTheSheetGivesTheSameResultAndIsLearned()
+        /// <summary>The owner cleans for as long as it takes, and then the bed is left.</summary>
+        private void CleanAndMakeBed()
         {
+            int asked = 0;
+            void Count(Room room) => asked++;
+            game.BedNeedsSheet += Count;
+            Assert.IsFalse(game.TidySheet(Room1), "The room is cleaned first.");
+            Assert.IsTrue(game.StartCleaning(Room1));
+            for (int i = 0; i < 100 && game.IsOwnerWorking; i++) game.PassTime(1);
+            game.BedNeedsSheet -= Count;
+            Assert.AreEqual(1, asked);
+            Assert.AreEqual(RoomState.Dirty, Room1.State);
+            Assert.IsFalse(game.StartCleaning(Room1), "There is nothing left to clean.");
+            game = new HotelGame(values, () => 0.99, game.ToSave());
+            Assert.IsTrue(game.TidySheet(Room1));
+            Assert.AreEqual(RoomState.Ready, Room1.State);
+        }
+
+        [Test]
+        public void TheBedIsMadeAfterCleaning()
+        {
+            values.BedsAreMadeByHand = true;
+            game = new HotelGame(values, () => 0.99, game.ToSave());
             Assert.IsFalse(game.TidySheet(Room1), "The room is clean.");
             for (int i = 0; i < 3; i++)
             {
                 Assert.IsFalse(game.CanFinishSheetQuickly);
-                ServeOneGuest(() => Assert.IsTrue(game.TidySheet(Room1)));
-                Assert.AreEqual(RoomState.Ready, Room1.State);
+                ServeOneGuest(CleanAndMakeBed);
             }
-            Assert.AreEqual(30, game.XpOf(Worker.Owner, Skill.Cleaning), "The mini-game teaches the same as normal cleaning.");
-            Assert.IsFalse(game.CanFinishSheetQuickly, "Only at the last level of cleaning.");
-            int before = Sheets;
-            ServeOneGuest(() => Assert.IsTrue(game.TidySheet(Room1)));
+            Assert.AreEqual(30, game.XpOf(Worker.Owner, Skill.Cleaning), "Each room teaches once.");
+            int before = Sheets, dirty = game.Laundry.Dirty;
+            ServeOneGuest(CleanAndMakeBed);
             Assert.AreEqual(before - 1, Sheets);
+            Assert.AreEqual(dirty + 1, game.Laundry.Dirty);
 
             SaveData save = game.ToSave();
             Assert.AreEqual(4, save.tidySheets);
@@ -71,15 +90,17 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
-        public void WithoutAFreshSheetTheRoomIsCleanedNormally()
+        public void WithoutAFreshSheetThereIsNoBedToMake()
         {
+            values.BedsAreMadeByHand = true;
+            game = new HotelGame(values, () => 0.99, game.ToSave());
             ServeGuests(7);
             Assert.AreEqual(0, Sheets);
             ServeOneGuest(() =>
             {
-                Assert.IsFalse(game.TidySheet(Room1));
-                Assert.AreEqual(RoomState.Dirty, Room1.State);
-                Assert.IsTrue(game.CleanRoom(Room1));
+                Assert.IsTrue(game.StartCleaning(Room1));
+                for (int i = 0; i < 100 && game.IsOwnerWorking; i++) game.PassTime(1);
+                Assert.AreEqual(RoomState.Ready, Room1.State);
             });
             Assert.IsTrue(Room1.HasOldSheets);
             Assert.AreEqual(0, game.TidySheets);

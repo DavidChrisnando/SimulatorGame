@@ -735,8 +735,9 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(120000)]
-        public IEnumerator TheSheetGameCleansTheRoomAndNeverHasTo()
+        public IEnumerator TheBedIsMadeAfterCleaning()
         {
+            TestScene.MakesBeds = true;
             yield return Load();
             game.BuyPlot();
             UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
@@ -750,30 +751,28 @@ namespace HotelJuragan.Tests
             yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
             var sheet = UnityEngine.Object.FindFirstObjectByType<TidySheetScreen>();
             sheet.Open();
-            Assert.IsTrue(sheet.IsOpen);
+            Assert.IsFalse(sheet.IsOpen, "The room is cleaned first.");
+            yield return Press();
+            yield return WaitFor(() => sheet.IsOpen, 12f, "the bed to show when the room is clean");
+            Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State);
             sheet.TapPlace(0);
             sheet.TapPiece(0);
             sheet.TapPlace(1);
             sheet.TapPlace(0);
             Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State, "One corner is still loose.");
+            sheet.WorkNormally(); // Later.
+            Assert.IsTrue(owner.ControlsEnabled);
+            Assert.IsTrue(game.CanTidySheet(game.Rooms[0]));
 
             yield return Reopen();
             Time.timeScale = 1f;
-            Assert.AreEqual(RoomState.Dirty, game.Rooms[0].State, "Closing halfway leaves the room dirty.");
+            Assert.IsTrue(game.CanTidySheet(game.Rooms[0]), "The bed still waits.");
             sheet = UnityEngine.Object.FindFirstObjectByType<TidySheetScreen>();
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
-            sheet.Open();
-            sheet.WorkNormally();
-            Assert.IsTrue(owner.ControlsEnabled);
-            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 10f, "the room to be cleaned normally");
-            Assert.AreEqual(0, game.TidySheets);
-
-            Time.timeScale = 4f;
-            yield return HostUntilDirty();
-            Time.timeScale = 1f;
+            yield return Press();
+            Assert.IsTrue(sheet.IsOpen);
             long minute = game.Clock.Minute;
-            sheet.Open();
             sheet.MovePiece(0, Vector2.zero);
             sheet.DropPiece(0); // Too far away. Nothing is lost.
             sheet.MovePiece(0, new Vector2(310f, 150f));
