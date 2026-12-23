@@ -82,6 +82,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Fans, ACs, guests who ask for a fan, and the technician | `Core/Fans.cs` and "Fans" in `HotelGame`; the choice at the door is `UI/FanConversation.cs`. An AC takes the place of the fan (`Room.HasAc`) and uses the same fault with a longer repair |
 | Prices, length of stay, wishes, saying no | `Core/HotelGame.Prices.cs`; the talk at the table is `UI/GuestConversation.cs`, the page is `AddPrices` in `UI/PhoneScreen.cs` |
 | What a guest liked and minded | `Core/GuestOpinion.cs`. Stars, review and advice all come from `PointsOf` |
+| What guests do during a stay | `Gameplay/GuestLife.cs` for going out, `Gameplay/RoomGuest.cs` for the guest inside, `Gameplay/ChatSpot.cs` for a chat. Only the chat is in the rules |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |
 | The phone (HP) | `UI/PhoneScreen.cs` |

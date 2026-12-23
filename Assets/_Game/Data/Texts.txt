@@ -17,6 +17,7 @@ hint.skip = Nggak mau nunggu? Ketuk Lewati >>
 
 # Action button
 action.talk = Bicara
+action.chat = Ngobrol
 action.build = Bangun
 action.open = Buka Usaha
 
@@ -308,7 +309,22 @@ say.full.1 = Penuh, ya? Lain kali deh.
 say.full.2 = Yah, kamarnya habis. Permisi, ya.
 say.full.3 = Wah, laris. Saya coba tempat lain dulu.
 say.not_clean = Kamarnya belum siap? Saya cari yang lain.
-say.goodbye = Makasih! Lumayan, badan jadi segar lagi.
+say.goodbye.1 = Makasih! Lumayan, badan jadi segar lagi.
+say.goodbye.2 = Pamit, ya. Kapan-kapan saya mampir lagi.
+say.goodbye.3 = Makasih, ya. Enak tempatnya.
+say.goodbye.4 = Kuncinya saya taruh di dalam. Makasih!
+say.goodbye.5 = Saya jalan dulu, ya. Semoga laris!
+say.goodbye_bad.1 = Saya pamit. Lain kali semoga lebih baik.
+say.goodbye_bad.2 = Hmm, ya sudah. Saya pergi dulu.
+# What guests say when they go outside for a moment
+say.out_warung = Mau cari kopi dulu.
+say.out_air = Cari angin sebentar, ah.
+say.out_town = Saya ke kota dulu, nanti balik lagi.
+# A short chat outside. chat_but fills in something from review.complaint.
+say.chat.1 = Tempatnya tenang, saya betah.
+say.chat.2 = Enak ya, tetangganya ramah.
+say.chat.3 = Udaranya enak di sini.
+say.chat_but = Enak kok di sini, cuma {0}.
 say.no_deal = Nggak jadi deh, saya cari tempat lain.
 say.too_expensive = Wah, kemahalan buat saya. Permisi, ya.
 say.no_facility = Sayang nggak ada. Saya cari tempat lain, ya.
@@ -595,6 +611,7 @@ review.praise.3 = Handuk cepat
 review.praise.4 = Dekat toilet
 review.praise.5 = Kamar adem
 review.praise.6 = Murah meriah
+review.praise.7 = Pemilik ramah
 review.complaint.1 = kasur tipis
 review.complaint.2 = nunggu lama
 review.complaint.3 = handuk telat

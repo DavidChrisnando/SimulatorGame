@@ -820,6 +820,21 @@ namespace HotelJuragan.Core
             return Done();
         }
 
+        /// <summary>The owner can have one chat with each guest, while they stay.</summary>
+        public bool CanChatWith(Guest guest) => guest.State == GuestState.Staying && guest.Stay.chattedAt == 0;
+
+        /// <summary>
+        /// A friendly word, which makes a tip more likely. The guest tells what bothers them so far, or None. That is the
+        /// same as what the review will say, so the player can still do something about it.
+        /// </summary>
+        public Complaint ChatWith(Guest guest)
+        {
+            if (!CanChatWith(guest)) return Complaint.None;
+            guest.Stay.chattedAt = Clock.Minute;
+            Done();
+            return GuestOpinion.PointsOf(guest.Stay).Where(point => !point.IsPraise).Select(point => point.Complaint).FirstOrDefault();
+        }
+
         // The toilet
 
         /// <summary>True when guests have started to mind the problem with the toilet.</summary>

@@ -10,7 +10,7 @@ This comes before the open points in BRIEF_AUDIT.md. The numbers live in ECONOMY
 | Declining a guest | **Maaf, nggak bisa** is always the last button. It costs no star | Written |
 | Reviews that open | A tap shows everything the guest liked and minded, what it did to the stars and what helps. Above the list stands the most common complaint | Written |
 | Less Lewati, more to do | Next | |
-| Livelier guests: in the room, to the toilet, a walk | Next | |
+| Livelier guests: in the room, to the toilet, a walk | Awake guests sit on the bed with a newspaper, exercise and look out of the door. They go to the toilet, get some air in the yard or street, have a coffee at Bu Sri's, and on longer stays go into town. **Ngobrol** with a guest outside tells what bothers them while there is still time, and makes a tip more likely. More ways to say goodbye | Written |
 | Making the bed as a small game after cleaning | Next | |
 | Simpler ordering, arrival time, a vehicle, delivery speeds | Next | |
 

@@ -21,7 +21,6 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The AC inside and its machine outside.")]
         [SerializeField] private GameObject[] ac;
         [SerializeField] private GameObject mess;
-        [SerializeField] private GameObject sleepingGuest;
 
         private void Start()
         {
@@ -48,7 +47,6 @@ namespace HotelJuragan.Gameplay
             if (fan != null) fan.SetActive(room.HasFan && !room.HasAc); // Null until the neighbourhood is built again.
             foreach (GameObject part in ac) part.SetActive(room.HasAc);
             mess.SetActive(room.State == RoomState.Dirty);
-            sleepingGuest.SetActive(room.State == RoomState.Occupied);
         }
     }
 }

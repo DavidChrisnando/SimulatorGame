@@ -24,6 +24,9 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Transform tablePoint;
         [Tooltip("Where a guest stands before going in, for Kamar 1, Kamar 2 and so on.")]
         [SerializeField] private Transform[] doorPoints;
+        [SerializeField] private GuestLife guestLife;
+
+        private const int UsualStars = 3;
 
         private static bool startFresh;
 
@@ -33,6 +36,8 @@ namespace HotelJuragan.Gameplay
 
         public HotelGame Game { get; private set; }
         public GameTexts Texts { get; private set; }
+
+        public Vector3 OwnerPosition => owner.transform.position;
 
         /// <summary>True if the player chose Main Baru, so the saved game was ignored.</summary>
         public bool StartedFresh { get; private set; }
@@ -80,7 +85,7 @@ namespace HotelJuragan.Gameplay
             walkableArea.Refresh();
 
             // Guests from a saved game are already in their rooms.
-            foreach (Guest guest in Game.Guests) StartCoroutine(StayAndLeave(guest, TakeActor()));
+            foreach (Guest guest in Game.Guests) StartCoroutine(StayAndLeave(guest, TakeActor(guest)));
             StartCoroutine(SendGuests());
         }
 
@@ -178,7 +183,7 @@ namespace HotelJuragan.Gameplay
         // Read this from top to bottom: it is a guest's whole visit, in order.
         private IEnumerator Visit(Guest guest)
         {
-            GuestActor actor = TakeActor();
+            GuestActor actor = TakeActor(guest);
             actor.Appear(arrivalPoint);
             yield return actor.WalkTo(tablePoint);
 
@@ -190,7 +195,7 @@ namespace HotelJuragan.Gameplay
                 Say(guest, "say.thanks");
                 yield return actor.WalkTo(doorPoints[guest.Room.Number - 1]);
 
-                // Going through the door is not shown. RoomView shows the guest in bed instead.
+                // Going through the door is not shown. From here on RoomGuest shows the guest inside.
                 actor.Disappear();
                 Game.GuestReachesRoom(guest);
                 yield return StayAndLeave(guest, actor);
@@ -204,10 +209,10 @@ namespace HotelJuragan.Gameplay
 
         private IEnumerator StayAndLeave(Guest guest, GuestActor actor)
         {
-            // The game clock ends the stay.
-            yield return new WaitUntil(() => guest.State != GuestState.Staying);
-            actor.Appear(doorPoints[guest.Room.Number - 1]);
-            Say(guest, "say.goodbye");
+            // The game clock ends the stay. A guest who is outside at that moment leaves from there.
+            yield return guestLife.Live(guest, actor);
+            if (!actor.IsVisible) actor.Appear(doorPoints[guest.Room.Number - 1]);
+            Say(guest, RandomLine(guest.Stay.stars < UsualStars ? "say.goodbye_bad" : "say.goodbye"));
             yield return Leave(guest, actor);
         }
 
@@ -229,10 +234,14 @@ namespace HotelJuragan.Gameplay
             }
         }
 
-        private void Say(Guest guest, string id) => GuestSpoke?.Invoke(guest, Texts.Get(id));
+        /// <summary>Shows what a guest says, from Texts.txt.</summary>
+        public void Say(Guest guest, string id, params object[] values) => GuestSpoke?.Invoke(guest, Texts.Get(id, values));
+
+        /// <summary>Picks one of the numbered lines in Texts.txt, however many there are.</summary>
+        public string RandomLine(string id) => $"{id}.{UnityEngine.Random.Range(1, Texts.CountLines(id) + 1)}";
 
         /// <summary>Reuses the body of a guest who has left, or makes one more.</summary>
-        private GuestActor TakeActor()
+        private GuestActor TakeActor(Guest guest)
         {
             GuestActor actor = actors.Find(item => !item.IsTaken);
             if (actor == null)
@@ -241,6 +250,7 @@ namespace HotelJuragan.Gameplay
                 actors.Add(actor);
             }
             actor.StartVisit();
+            actor.GetComponent<ChatSpot>().Guest = guest;
             return actor;
         }
     }

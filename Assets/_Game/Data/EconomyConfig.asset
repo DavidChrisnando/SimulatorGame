@@ -47,6 +47,7 @@ MonoBehaviour:
   tipChance: 0.05
   extraTipChanceForFastTowel: 0.1
   extraTipChanceForBreakfast: 0.1
+  extraTipChanceForChat: 0.15
   highestTip: 25000
   returnChance: 0.35
   fewestDaysAway: 5

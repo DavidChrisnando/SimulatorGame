@@ -38,6 +38,9 @@ namespace HotelJuragan.Core
         public long towelDueAt;
         public long towelGivenAt;
 
+        /// <summary>When the owner had a chat with this guest, or 0.</summary>
+        public long chattedAt;
+
         /// <summary>The player put this guest's breakfast on the tray.</summary>
         public bool servedBreakfast;
 

@@ -566,7 +566,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "fan", fan);
             b.Connect(view, "ac", new Object[] { acInside, acOutside });
             b.Connect(view, "mess", ObjectOf(mess));
-            b.Connect(view, "sleepingGuest", ObjectOf(sleeper));
+            BuildRoomGuest(b, name, room, sleeper);
             var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f), width: 1.7f);
             b.SetNumber(marker, "roomNumber", number);
 
@@ -574,6 +574,28 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "director", director);
             b.SetNumber(spot, "roomNumber", number);
             return frontHides;
+        }
+
+        /// <summary>The guest inside while awake, and the places in the room where they go: the bed, the back wall and the door.</summary>
+        private static void BuildRoomGuest(SceneBuilder b, string name, Transform room, Transform sleeper)
+        {
+            Transform awake = b.Group(name + " awake guest", room, new Vector3(-0.1f, -0.25f, 0.2f), 90f);
+            Person(b, awake, name + " guest", Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f));
+            GameObject newspaper = b.Shape(name + " newspaper", awake, PrimitiveType.Cube, new Vector3(0f, 1.05f, 0.42f), new Vector3(0.5f, 0.36f, 0.02f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false, new Vector3(-20f, 0f, 0f));
+
+            Transform places = b.Group(name + " guest places", room);
+            // On the edge of the bed the legs disappear below the floor, which looks like sitting.
+            Transform bed = b.Group(name + " place bed", places, new Vector3(-0.1f, -0.25f, 0.2f), 90f);
+            Transform back = b.Group(name + " place back", places, new Vector3(0.65f, 0.05f, 0.6f), 200f);
+            Transform door = b.Group(name + " place door", places, new Vector3(0.95f, 0.05f, -1.2f), 180f);
+
+            var guest = SceneBuilder.Need<RoomGuest>(ObjectOf(room));
+            GameObject body = b.Find(name + " guest body");
+            b.Connect(guest, "sleeper", ObjectOf(sleeper));
+            b.Connect(guest, "awake", awake);
+            b.Connect(guest, "shirt", body != null ? body.GetComponent<Renderer>() : null);
+            b.Connect(guest, "places", bed, back, door);
+            b.Connect(guest, "newspaper", newspaper);
         }
 
         /// <summary>A standing fan. The round guard and tilted blades keep it from looking like a cross.</summary>
@@ -704,6 +726,23 @@ namespace HotelJuragan.EditorTools
             b.Connect(director, "arrivalPoint", arrival);
             b.Connect(director, "tablePoint", table);
             b.Connect(director, "doorPoints", door1, door2, door3);
+
+            b.Connect(SceneBuilder.Need<ChatSpot>(guest), "director", director);
+            Transform toilet = b.Group("Point toilet", points, new Vector3(-6.1f, 0f, 7.1f));
+            Transform yard1 = b.Group("Point yard 1", points, new Vector3(1.6f, 0f, 8.2f), 200f);
+            Transform yard2 = b.Group("Point yard 2", points, new Vector3(-2.6f, 0f, 7f), 90f);
+            Transform street = b.Group("Point street", points, new Vector3(8.5f, 0f, 2.6f), 220f);
+            Transform warung = b.Group("Point warung", points, new Vector3(-12.2f, 0f, 3.1f));
+            var life = SceneBuilder.Need<GuestLife>(director != null ? director.gameObject : null);
+            b.Connect(life, "director", director);
+            b.Connect(life, "insides", Enumerable.Range(1, 3).Select(number => b.Find("Kamar " + number)).Where(item => item != null)
+                .Select(item => (Object)item.GetComponent<RoomGuest>()).ToArray());
+            b.Connect(life, "doors", door1, door2, door3);
+            b.Connect(life, "toiletDoor", toilet);
+            b.Connect(life, "airPlaces", yard1, yard2, street);
+            b.Connect(life, "warung", warung);
+            b.Connect(life, "town", arrival);
+            b.Connect(director, "guestLife", life);
         }
 
         /// <summary>Sari and her corner with a broom and a bucket, against the east fence. She looks like a guest until she gets her own model.</summary>

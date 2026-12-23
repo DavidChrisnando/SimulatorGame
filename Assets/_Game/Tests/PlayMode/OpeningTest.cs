@@ -1221,6 +1221,42 @@ namespace HotelJuragan.Tests
             Assert.IsFalse(panel.IsOpen);
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AGuestComesOutsideAndHasAChat()
+        {
+            yield return Load();
+            game.BuyPlot();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestStays(1); // So this guest stays for a whole night.
+            Assert.IsNull(GameObject.Find("Kamar 1 sleeping guest"));
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 60f, "a guest");
+            if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
+            else game.AnswerQuestion();
+            game.AssignRoom(game.Rooms[0]);
+            game.CollectPayment();
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Kamar 1 awake guest"), "Nobody sleeps during the day.");
+
+            Guest guest = game.GuestIn(game.Rooms[0]);
+            yield return WaitFor(() =>
+            {
+                game.BringTowel(game.Rooms[0]); // Only does something when the guest asked.
+                return UnityEngine.Object.FindObjectsByType<ChatSpot>(FindObjectsSortMode.None).Any(spot => spot.ActionLabel == "Ngobrol");
+            }, 90f, "the guest to come outside");
+            Assert.IsNull(GameObject.Find("Kamar 1 awake guest"), "One guest is in one place.");
+            UnityEngine.Object.FindObjectsByType<ChatSpot>(FindObjectsSortMode.None).First(spot => spot.ActionLabel == "Ngobrol").Act();
+            Assert.IsFalse(game.CanChatWith(guest));
+
+            game.StartSkipping();
+            yield return null;
+            yield return WaitFor(() => GameObject.Find("Kamar 1 awake guest") != null || GameObject.Find("Kamar 1 sleeping guest") != null, 2f, "the guest to be in again while the time runs fast");
+        }
+
         private static string ValueInRow(int row) => GameObject.Find($"Phone row {row} value").GetComponent<Text>().text;
 
         [UnityTest]

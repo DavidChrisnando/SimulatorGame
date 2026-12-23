@@ -221,6 +221,24 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void AChatTellsWhatBothersTheGuestAndMakesATipMoreLikely()
+        {
+            values.TipChance = 0;
+            values.ExtraTipChanceForChat = 0.6;
+            Raise(3);
+            Guest guest = Next();
+            Assert.IsFalse(game.CanChatWith(guest));
+            Stay stay = LetStay(guest);
+            Assert.IsTrue(game.CanChatWith(guest));
+            Assert.AreEqual(Complaint.Expensive, game.ChatWith(guest));
+            Assert.IsFalse(game.CanChatWith(guest), "One chat in a stay.");
+            game.GuestFinishesStay(guest);
+            Assert.Greater(stay.tip, 0);
+            Assert.AreEqual(2, stay.stars, "A chat alone gives no star.");
+            Assert.IsTrue(GuestOpinion.PointsOf(stay).Any(point => point.Praise == Praise.Friendly));
+        }
+
+        [Test]
         public void TheReviewShowsEverythingThatChangedTheStars()
         {
             var stay = new Stay

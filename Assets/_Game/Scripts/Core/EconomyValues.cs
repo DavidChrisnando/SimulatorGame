@@ -45,6 +45,7 @@ namespace HotelJuragan.Core
         public double TipChance;
         public double ExtraTipChanceForFastTowel;
         public double ExtraTipChanceForBreakfast;
+        public double ExtraTipChanceForChat;
 
         /// <summary>How often someone who comes for a room is a guest with a good last stay, if there is one.</summary>
         public double ReturnChance;

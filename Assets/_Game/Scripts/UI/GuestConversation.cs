@@ -41,8 +41,8 @@ namespace HotelJuragan.UI
         /// <summary>What an ordinary guest says. It tells how long they want to stay.</summary>
         private string Question(Guest guest)
         {
-            if (guest.Length == StayLength.Rest) return Words(RandomLine("question.rest"));
-            return guest.Length == StayLength.Night ? Words(RandomLine("question")) : Words(RandomLine("question.long"), HotelGame.NightsOf(guest.Length));
+            if (guest.Length == StayLength.Rest) return Words(director.RandomLine("question.rest"));
+            return guest.Length == StayLength.Night ? Words(director.RandomLine("question")) : Words(director.RandomLine("question.long"), HotelGame.NightsOf(guest.Length));
         }
 
         /// <summary>A guest who asks for something. Without it the player gives a discount or risks a star, and some guests insist.</summary>
@@ -112,16 +112,10 @@ namespace HotelJuragan.UI
 
         private static string Quoted(string words) => "\"" + words + "\"";
 
-        /// <summary>Picks one of the numbered lines in Texts.txt, however many there are.</summary>
-        private string RandomLine(string id)
-        {
-            return $"{id}.{Random.Range(1, director.Texts.CountLines(id) + 1)}";
-        }
-
         private void ShowBargain()
         {
             string discount = Rupiah.Format(game.DiscountAmount);
-            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), game.GuestAtTable.MindsRating ? Words("rating.bargain", GameTexts.OneDecimal(game.Rating)) : Words(RandomLine("bargain")),
+            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), game.GuestAtTable.MindsRating ? Words("rating.bargain", GameTexts.OneDecimal(game.Rating)) : Words(director.RandomLine("bargain")),
                 new Choice(Words("bargain.discount", discount), () => AnswerBargain(BargainAnswer.GiveDiscount, "bargain.reply_discount")),
                 new Choice(Words("bargain.keep"), () => AnswerBargain(BargainAnswer.KeepPrice, "bargain.reply_keep")));
         }

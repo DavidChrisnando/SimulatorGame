@@ -17,9 +17,13 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Material[] shirtChoices;
 
         private NavMeshAgent agent;
+        private float standsStillUntil;
 
         /// <summary>True from StartVisit until EndVisit, also while the guest is out of sight in a room.</summary>
         public bool IsTaken { get; private set; }
+
+        public bool IsVisible => gameObject.activeSelf;
+        public Material Shirt => shirt.sharedMaterial;
 
         /// <summary>Starts a new visit with a random shirt.</summary>
         public void StartVisit()
@@ -47,16 +51,28 @@ namespace HotelJuragan.Gameplay
             gameObject.SetActive(false);
         }
 
+        /// <summary>Stops on the way and turns to someone for a moment.</summary>
+        public void StandStill(float seconds, Vector3 lookAt)
+        {
+            standsStillUntil = Time.time + seconds;
+            Vector3 way = lookAt - transform.position;
+            way.y = 0f;
+            if (way.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(way);
+        }
+
         /// <summary>Walks to the target, then turns to face the same way as the target. Stops halfway once stillWanted says no.</summary>
         public IEnumerator WalkTo(Transform target, Func<bool> stillWanted = null)
         {
             float giveUpAt = Time.time + WalkTimeLimit;
             agent.SetDestination(target.position);
+            agent.isStopped = false;
             yield return null;
 
             while (!HasArrived(target.position))
             {
                 if (stillWanted != null && !stillWanted()) yield break;
+                agent.isStopped = Time.time < standsStillUntil;
+                if (agent.isStopped) giveUpAt += Time.deltaTime;
                 if (Time.time > giveUpAt)
                 {
                     // Keeps the game playable, but it is a bug in the scene and needs fixing.

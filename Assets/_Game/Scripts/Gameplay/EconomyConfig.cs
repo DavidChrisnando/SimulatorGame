@@ -32,6 +32,7 @@ namespace HotelJuragan.Gameplay
         [Range(0f, 1f)] public float tipChance = 0.05f;
         [Range(0f, 1f)] public float extraTipChanceForFastTowel = 0.1f;
         [Range(0f, 1f)] public float extraTipChanceForBreakfast = 0.1f;
+        [Range(0f, 1f)] public float extraTipChanceForChat = 0.15f;
         public long highestTip = 25000;
 
         [Header("Guests who come back")]
@@ -260,6 +261,7 @@ namespace HotelJuragan.Gameplay
                 TipChance = tipChance,
                 ExtraTipChanceForFastTowel = extraTipChanceForFastTowel,
                 ExtraTipChanceForBreakfast = extraTipChanceForBreakfast,
+                ExtraTipChanceForChat = extraTipChanceForChat,
                 HighestTip = highestTip,
                 ReturnChance = returnChance,
                 FewestDaysAway = fewestDaysAway,

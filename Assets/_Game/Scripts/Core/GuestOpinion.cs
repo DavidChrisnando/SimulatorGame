@@ -5,7 +5,7 @@ using System.Linq;
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new ones only at the end.
-    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom, GoodPrice }
+    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom, GoodPrice, Friendly }
     public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan, BrokenAc, Expensive, NoAc, NoBreakfast }
 
     /// <summary>One thing a guest liked or minded. Only one of the two is set.</summary>
@@ -62,6 +62,7 @@ namespace HotelJuragan.Core
             Good(stay.Towel == TowelState.OnTime, Praise.FastTowel, 1);
             Good(stay.aboveUsual <= -NoticedPrice, Praise.GoodPrice, 1);
             Good(stay.hadBetterMattress, Praise.SoftMattress, 1);
+            Good(stay.chattedAt > 0, Praise.Friendly, 0);
             Good(!stay.hadOldSheets || points.Count == 0, Praise.Clean, 0);
 
             Bad(stay.Towel == TowelState.Never, Complaint.NoTowel, -2);
@@ -96,7 +97,7 @@ namespace HotelJuragan.Core
             bool fastTowel = stay.Towel == TowelState.OnTime;
             bool noTowel = stay.Towel == TowelState.Never;
             double tipChance = noTowel ? 0 : values.TipChance + (fastTowel ? values.ExtraTipChanceForFastTowel : 0)
-                + (stay.servedBreakfast ? values.ExtraTipChanceForBreakfast : 0);
+                + (stay.servedBreakfast ? values.ExtraTipChanceForBreakfast : 0) + (stay.chattedAt > 0 ? values.ExtraTipChanceForChat : 0);
             if (random() >= tipChance) return;
             double percent = LowestTipPercent + random() * (HighestTipPercent - LowestTipPercent);
             long tip = (long)Math.Round(stay.Total * percent / 100 / TipRounding, MidpointRounding.AwayFromZero) * TipRounding;
