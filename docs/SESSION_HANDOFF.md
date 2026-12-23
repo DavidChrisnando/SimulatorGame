@@ -5,6 +5,7 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 **Updated:** 23 December 2026, evening Melbourne time, by Claude
 
 ## Where things stand
+- **New, not yet run in Unity:** the approved batch "a clear first hour, ready for the phone" (AUTONOMOUS_PROGRESS.md, CHANGELOG.md). It needs Build Neighbourhood, all tests and checks by hand. Until then 5a514d5 stays the version to play. The points below describe 5a514d5.
 - David authorised autonomous development without a deadline, phases 0 to 8. **AUTONOMOUS_PROGRESS.md is the checkpoint: phases, tests and how to continue.**
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged.
 - **5a514d5 with scene 7f6efd7 is the stable version to return to.** In Unity on David's Mac all 341 Edit Mode and 90 Play Mode tests pass, with no Console errors, and so do the checks by hand. It has all phases, 0 to 8: eight rooms, three stars, staff, decoration and the food stall. Known fault: two late reminders in the goal line can lose their last word (AUTONOMOUS_PROGRESS.md).
@@ -28,8 +29,8 @@ By hand: the longest goal line, the truck since parts are joined, and curtains i
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. Results of the long natural game on 5a514d5, and corrections from it.
+1. Results of the long natural game on 5a514d5. Then test the new batch in Unity.
 2. David plays the new version (T-17). PLAYTEST.md has a route of 30 minutes. It needs two saves from the long game, with four and with eight rooms.
-3. A phone build, after David says yes to installing Android support. Performance is unknown until then.
+3. A phone build. It needs about 20 GB free on the Mac, David's yes to installing Android support, a package name and a phone. Changing the product or company name moves the folder of the saved game, so copy the save. Performance is unknown until then.
 4. After the third star there is nothing left to build. The next stage is David's choice.
 5. BRIEF_AUDIT.md lists what remains of the brief.

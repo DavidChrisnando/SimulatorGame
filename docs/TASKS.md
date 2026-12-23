@@ -30,7 +30,7 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 | T-20 | Icons for the breakfast mini-game: 4 foods and 4 drinks | Open | T-11 for colours, and the prototype in `main` |
 | T-21 | Sari the cleaner, a character in Blender, and a check of her words | Blocked | T-16 |
 | T-25 | Interface style from David's pictures: dark green panels, a coral action button, white cards with green progress bars, icons next to words. Decide with David first, because it changes T-11 | Open | T-11 |
-| T-26 | Icons for the badges above the doors: dirty, being cleaned, towel, hot, broken. Later also floor buttons | Open | T-25 |
+| T-26 | Icons above the doors and on the screen. The game has simple drawings of its own now; PLACEHOLDERS.md says how to replace them | Open | T-25 |
 
 T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
 

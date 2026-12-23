@@ -3,6 +3,10 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-23: The start is on the family's own land with Rp5.000.000: tidy it, build Kamar 1, choose one of three signs and open. Pak RT visits after the first payment. Rounder and higher room prices, and faster cleaning.
+- 2026-12-23: Rooms show a small icon and their number instead of a large green label, and quiet rooms only from close by. Money, time, rooms and reviews stand on the screen without dark boxes, with one message at a time. Stars are only for the class of the hotel, reviews are a number.
+- 2026-12-23: From the first star the goal line also offers a second choice, such as the food stall.
+- 2026-12-23: For a phone: landscape only, 30 or 60 pictures a second by choice, a speed display in test versions, and HotelMain is no longer in the build.
 - 2026-12-23: Signs of rooms no longer jump. They glide below what is in their way, and only the floor the owner is on shows rooms that need nothing. The goal also names a room upstairs that needs something.
 - 2026-12-23: Parts with the same material that belong together are joined when the game starts, so a phone has fewer things to draw.
 - 2026-12-23: Signs of rooms no longer cover each other when several have to move, the road sign stands closer to the gate, KEDAI goes when RUMAH MAKAN comes, and "Minta dinilai" is on the first page as soon as it can be tapped.

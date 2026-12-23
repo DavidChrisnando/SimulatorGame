@@ -2,7 +2,37 @@
 
 All values are provisional. The start, up to Kamar 3, was timed in Unity, and everything after it is only simulated. David hasn't playtested them yet.
 
-**Where to look:** the newest numbers are at the end, "Pace with phases 2 to 6", "Decoration" and "Kamar 7 and 8", with the whole game last. Older tables stay for comparison and say from which version they are.
+## Values since the batch "a clear first hour"
+David approved this batch and asked for a rounder start and more relatable room prices (23 December 2026). **These replace every older price, start and cleaning time further down.** Simulated only, not yet played in Unity.
+
+| Item | Before | Now |
+|---|---|---|
+| Starting cash | Rp51.150.000, of which Rp50.000.000 for the plot | **Rp5.000.000**. The land belongs to the family |
+| Kamar 1, with toilet and reception desk | Rp850.000 | Rp4.000.000 |
+| Kamar 2, three steps | Rp1.000.000 | 3 x Rp600.000 = Rp1.800.000 |
+| Kamar 3, three steps | Rp1.800.000 | 3 x Rp700.000 = Rp2.100.000 |
+| Kamar 4, three steps | Rp1.800.000 | 3 x Rp800.000 = Rp2.400.000 |
+| Kamar 5 and 6, each | Rp2.000.000 | 1.200.000 + 1.400.000 = Rp2.600.000 |
+| Kamar 7 and 8, each | Rp2.500.000 | 1.400.000 + 1.600.000 = Rp3.000.000 |
+| Cleaning at levels 1 to 5 | 8 seconds at level 1 | 6, 5, 4, 3 and 2 seconds |
+
+Rp1.000.000 is left after Kamar 1. The land in the west and the steps of the second floor cost the same as before. A saved game keeps its money, rooms and stars. Only a game that hadn't bought the plot yet starts again with Rp5.000.000.
+
+Middle value of 12 simulated games, in minutes. The walking and reading times are guesses.
+| Reached | Follows the goal line | Picks one of the two choices |
+|---|---|---|
+| Kamar 2 | 34 | 34 |
+| First star | 50 | 50 |
+| Kamar 3 | 75 | 92 |
+| Kamar 4 | 126 | 140 |
+| Second star | 153 | 164 |
+| Food stall | later | 172 |
+| Third star | 375 | 329 |
+
+- With Rp3.000.000 for Kamar 2 it took 45 to 54 minutes, because a night brings only Rp75.000. Prices closer to real building costs would need higher room rates too.
+- **A ninth and tenth room do find guests** in a complete hotel. An older remark further down said they wouldn't. An eleventh and twelfth would need 3 to 4 more visitors a day.
+
+**Where to look for the rest:** the newest numbers are at the end, "Pace with phases 2 to 6", "Decoration" and "Kamar 7 and 8", with the whole game last. Older tables stay for comparison and say from which version they are.
 
 ## Room prices
 | Room | Price per night |
@@ -602,7 +632,7 @@ Pace of 8 games with Sari and Dimas from Kamar 4 on, in minutes of play:
 
 The end is faster than the targets, because income grows with every room. Prices stay as they are: David asked not to raise them or add waiting only to stretch the game. More to build after the third star is the better answer.
 
-**No more rooms for now.** With 8 rooms only about one guest a day is turned away, so a ninth room would mostly stand empty without a new source of guests.
+**No more rooms for now.** This stood on the number of guests turned away, which was too simple: see the top of this file.
 
 ### The whole game, from the plot to three stars
 Eight simulated games for each kind of player, without ads. "Goal" buys only what the goal line says, "quick" does the same faster, and "spender" buys anything affordable straight away until the money is gone.

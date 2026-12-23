@@ -76,7 +76,7 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | `Toilet` | Small building, door to the street | 1.7 x 1.7, 2.2 high | Middle of its floor |
 | `Business sign` | The gate with the hotel's name. The name is a text of the game, so leave the board empty | 3.6 wide, board 0.8 high, 2.4 above the ground | Middle of the opening |
 | `Plot` fences, `Side land open`, `West land open` | Fences around the land | 0.9 high, 0.12 thick | Scene positions |
-| `West land sign`, `Sale sign` | TANAH DIJUAL. The words are a text of the game | Board 1.9 x 1.1 and 2.6 x 1.4 | Foot of the post |
+| `West land sign` | TANAH DIJUAL. The words are a text of the game | Board 1.9 x 1.1 | Foot of the post |
 
 ## People
 | Object | What it is | Size in metres | Pivot |
@@ -84,7 +84,16 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | `Owner` | The player | 1.8 high, 0.55 wide | On the floor, between the feet |
 | Guests, `Sari`, `Pak RT`, `Receptionist`, `Technician` | The same body in other clothes. The game changes the colour of a guest's shirt, so keep it a separate object with one material | 1.8 high, 0.55 wide | On the floor, between the feet |
 
-They glide without a walking animation for now. If you want to make one, tell David's side first, because it needs a script.
+They glide without a walking animation for now. The game doesn't play animations yet, so tell David's side before you make them. **Proposed names,** the same for every person: `Idle`, `Walk`, `Work` (cleaning and repairing), `Sleep`, `Talk`. Make `Idle` and `Walk` first, as loops, walking on the spot. All people share one skeleton, so one animation fits everyone.
+
+**Proposed names of prefabs:** the name of the object in the tables without spaces, with a number for a variant, such as `Owner`, `GuestBody1`, `Room1Walls`, `BusinessSign2`.
+
+## Icons
+The game draws its own icons with simple shapes. To use yours, make a square white picture with a transparent background, about 128 x 128, and put it in `Assets/_Game/Data/IconSet` beside the name of the icon. The game gives it its colour. An empty place keeps the drawing. **Every icon needs its own shape,** because not everyone sees the difference between red and green.
+| Names | Where |
+|---|---|
+| `Free`, `Occupied`, `Dirty`, `Working`, `Sheet`, `Broken`, `Request`, `Reserved`, `Building`, `Paper` | Signs above the doors |
+| `Occupied`, `Review`, `Pause`, `North`, `Phone` | On the screen |
 
 ## Decoration (Hias)
 Each place has three styles, and the group of a style is empty except for its look. Replace the inside of a group, and keep the group. All styles of one place need about the same size. The names the player reads are `decor.style` in Texts.txt, so they can follow your designs.

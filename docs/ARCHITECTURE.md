@@ -76,6 +76,11 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | The phone | `UI/PhoneScreen.cs`. A new app needs a value in `PhonePage`, a picture in `UI/AppIcon.cs`, a name in Texts.txt and a place in `BuildPhoneHome` |
 | The wrap-up at midnight | `Core/DaySummary.cs` adds up, `UI/DayRecap.cs` shows it |
 | Shared toilet | `Core/Toilet.cs`, `Gameplay/ToiletSpot.cs` at its door, `UI/ToiletMarker.cs` above it. Rooms use `UI/RoomMarker.cs`; both build on `DoorMarker.cs`. A sign glides down when the goal or the hotel's name is in its way, and fades out where that isn't possible. Signs of the floor the owner isn't on only show if they need the player |
+| Icons | `UI/GameIcon.cs` draws each `Symbol`, `UI/IconSet.cs` holds pictures that replace the drawings, `UI/DrawnIcon.cs` has the shapes it shares with the apps on the phone. A door sign is white and only shows within 7 metres when nothing has to be done; one that needs the player is coloured and shows from everywhere |
+| The goal line and its second choice | `Core/HotelGame.Goals.cs` (what to offer), `UI/GameScreen.cs` (the words) |
+| Messages | `Core/SpeechLine.cs` decides the order. `UI/GameScreen.cs` shows one message at a time: a panel with answers, then important words, then the panel of the thing nearby, then ordinary words |
+| The start on the family land | `Gameplay/TidyLandSpot.cs`, `UI/SignConversation.cs`, `Gameplay/HotelNameSign.cs`. The save field `ownsPlot` now means that the land is tidy |
+| Frame rate on a phone | `UI/FrameRate.cs` |
 | Sari the cleaner | `Core/Cleaner.cs` and "Sari, the cleaner" in `HotelGame`; `Gameplay/CleanerSpot.cs` is her corner, `CleanerView.cs` her body and `UI/CleanerConversation.cs` the talk |
 | Work that takes time | `Core/Job.cs` is one piece of work, "Work that takes time" in `HotelGame` holds the rules. A new kind of work needs a `JobKind`, a row in the `jobs` table of `Data/EconomyConfig` and its own ending, like `FinishCleaning` |
 | Skills and experience | `Core/Skills.cs`; the page is `AddSkills` in `UI/PhoneScreen.cs` |

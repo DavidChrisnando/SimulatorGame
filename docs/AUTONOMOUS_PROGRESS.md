@@ -5,6 +5,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 **Still needs David's yes:** merging into `main`, publishing, buying anything, paid usage, deleting work, overwriting the partner's work, real money features.
 
 ## Now
+**David approved the batch "a clear first hour, ready for the phone" on 23 December, 11:10 PM:** family land, icons above the doors, a calmer screen, stars apart from reviews, a goal line with two choices, faster cleaning, and settings for a phone. No new rooms. All of it is written, and 350 rule tests pass outside Unity. **It hasn't run in Unity yet.** Not covered by the approval: installing Android support, the package name, merging. The points below are about the version before it.
 - **Phase:** 0 to 8 are done and checked in Unity. No new content after this without David. What is left is balancing, testing, performance and corrections.
 - **Current task:** a long natural game on the Mac with 5a514d5, and corrections from it. No new code before its results.
 - **Latest stable commit:** 5a514d5 with scene 7f6efd7 (Unity on David's Mac: 341 Edit Mode and 90 Play Mode tests, no Console errors, checks by hand). Before it: d023133 with scene 2ecf96f, and 4b682e6 with scene cf7c8eb, phases 0 to 6.

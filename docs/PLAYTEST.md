@@ -4,7 +4,7 @@ For David, on the Mac, about 30 minutes. No code needed. Say what you felt, even
 
 You have played the first days of the game. New since then: more land, eight rooms on two floors, bathrooms, two more stars, staff, small troubles, decoration and a food stall. A whole game takes 4 to 6 hours, so this route jumps ahead twice.
 
-**Version:** 5a514d5 with scene 7f6efd7, the newest one that passes all tests and nearly all checks by hand.
+**Version:** the newest one that passed in Unity, see AUTONOMOUS_PROGRESS.md. This guide describes the version with the start on the family land.
 
 ## Before you start
 1. Tell Claude on the Mac: **"Get the playtest ready: the newest version of pull request 1, a copy of my saved game, and the two playtest saves."** Your own game is then safe, and you can ask for it back at the end.
@@ -17,11 +17,11 @@ You have played the first days of the game. New since then: more land, eight roo
 
 ## Part A: a new game, 8 minutes
 Choose **Main Baru**, then **Ya, mulai baru**. This replaces the saved game, so do step 1 above first.
-1. Name the hotel, buy the land from Pak RT, build Kamar 1 and press **Buka Usaha**. Follow the arrow.
+1. Name the hotel, tidy the land, build Kamar 1, press **Buka Usaha** and choose a sign. Follow the arrow.
 2. Serve the first guests, clean, and buy the first thing you can afford. **Lewati >>** makes the time run fast.
 3. Stop after the second wrap-up at midnight.
 
-**Notice:** did you ever not know where to go? Do the signs above the rooms help? They now glide out of the way of the goal, and disappear when there is no space.
+**Notice:** did you ever not know where to go? Do the small icons above the rooms help? A room that needs nothing only shows its icon from close by.
 
 ## Part B: four rooms, 12 minutes
 A hotel with four rooms, before the second floor.
@@ -48,12 +48,12 @@ Nearly the complete hotel.
 3. **What comes after the third star?** Nothing is left to buy. More to do in this hotel, a second place, or first a version on your phone?
 4. **Staff** cost a little more than they bring in, and save you work. Is that a fair deal?
 5. **The weekly tax,** 5% from two weeks after Kamar 2. Keep it, change it or drop it?
-6. **Cleaning** takes 8 seconds at level 1. Too long in the first minutes?
+6. **Cleaning** takes 6 seconds at level 1. Too long in the first minutes?
 7. **The pretend ads:** 50% more profit after a day, and deliveries finished now. Would you tap them, and does the game feel fair without them?
 
 ## If you have more time
 Everything here is optional. Answer only what you noticed.
-- **The start:** you begin with Rp51.150.000. Too easy? Kamar 2 came after about 13 to 19 minutes in earlier measurements, and your first target was 30.
+- **The start:** you begin with Rp5.000.000, and Kamar 1 costs Rp4.000.000. In simulations Kamar 2 comes after about 34 minutes.
 - **Laundry and storage:** nice routine or chore? Are the numbers on the shelf and in the phone clear?
 - **Small games:** making the bed, Pesanan Sarapan, Pilah Cucian and Sambung Kabel. Which would you play again?
 - **Suppliers:** do you ever choose between Kurir, Ekspres and Standar?
