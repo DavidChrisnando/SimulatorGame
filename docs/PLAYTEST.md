@@ -24,7 +24,7 @@ Choose **Main Baru**, then **Ya, mulai baru**. This replaces the saved game, so 
 **Notice:** did you ever not know where to go? Do the small icons above the rooms help? A room that needs nothing only shows its icon from close by.
 
 ## Part B: four rooms, 12 minutes
-A hotel with four rooms, before the second floor.
+A hotel with four rooms, the first star and a rating of 4,7, before the second floor. It opens at midnight on day 43, and a noisy guest needs you straight away. The second star is close.
 1. Walk along the terrace and look into the rooms. At a room's door, look at the choice between an AC and **Kamar mandi dalam**.
 2. On the phone, open **Hias** and buy one place. Then change its style.
 3. Open **Tim** and hire Dimas or Pak Joko. Watch one day of their work.
@@ -34,7 +34,7 @@ A hotel with four rooms, before the second floor.
 **Notice:** are four rooms still fun to look after, or too much running? Is a trouble such as electricity or a noisy guest a nice surprise or a nuisance? Do you always see yourself, upstairs and on the terrace below?
 
 ## Part C: eight rooms, 10 minutes
-Nearly the complete hotel.
+Nearly the complete hotel, from an older test game: day 44, about 11.00, Rp5.000.000, two stars and the second level of the food stall. The third star can already be requested.
 1. Walk from the street to the food stall behind the terrace, and stay until people eat there, from 18.00.
 2. Open **Kamar** on the phone and see what happens in each room.
 3. Look at **Usaha** for the third star. If **Minta dinilai** is there, tap it and walk to the reception.

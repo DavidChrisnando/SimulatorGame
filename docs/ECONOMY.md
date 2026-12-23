@@ -32,6 +32,20 @@ Middle value of 12 simulated games, in minutes. The walking and reading times ar
 - With Rp3.000.000 for Kamar 2 it took 45 to 54 minutes, because a night brings only Rp75.000. Prices closer to real building costs would need higher room rates too.
 - **A ninth and tenth room do find guests** in a complete hotel. An older remark further down said they wouldn't. An eleventh and twelfth would need 3 to 4 more visitors a day.
 
+### Measured with the old prices
+One natural game in Unity on 5a514d5, played by a script without ads or test money, up to day 47 in 80 minutes. It skips time on most days, so a person is slower. No errors and no wrong sums.
+
+| Rooms | Income a day | Food, drinks, supplies | Tax | Wages | Left each day |
+|---|---|---|---|---|---|
+| 1 | Rp118.000 | Rp9.000 | | | Rp109.000 |
+| 2 | Rp250.000 | Rp34.000 | | Rp15.000 | Rp200.000 |
+| 3 | Rp391.000 | Rp53.000 | Rp11.000 | Rp25.000 | Rp302.000 |
+| 4 | Rp601.000 | Rp46.000 | Rp25.000 | Rp50.000 | Rp480.000 |
+
+Averages of full days, without purchases. Kamar 2 at 17.7 minutes (day 12), first star 27.3 (20), Kamar 3 35.2 (25), western land 43.3 (30), Kamar 4 52.6 (35), second star 71.6 (43). The longest wait was 8 minutes, from Kamar 3 to the western land.
+
+**A new room lowers the rating for a while.** Without the better mattress a guest gives 3 stars instead of 4. In 80 simulated games the average falls by 0,3 to 0,5 after a new room opens, and rises again once it has a mattress.
+
 **Where to look for the rest:** the newest numbers are at the end, "Pace with phases 2 to 6", "Decoration" and "Kamar 7 and 8", with the whole game last. Older tables stay for comparison and say from which version they are.
 
 ## Room prices
