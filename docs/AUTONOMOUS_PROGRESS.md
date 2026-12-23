@@ -9,14 +9,16 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 
 ### Tonight
 David, 24 December, 1:35 AM: "continue development overnight see you in the morning". These need no art, no phone and no decision from David. One tested commit each.
-| | Step | Status |
+| | Step | Commit |
 |---|---|---|
 | 1 | Sounds for money, bell, requests, broom and street, with a volume button on the pause screen. Calculated by `Core/SoundMaker.cs`, so there is no licence to check | 0021c97, bell corrected in 019a99b |
 | 2 | Staff bring towels and sweep, depending on their level | 7a7fe86, promises corrected in 019a99b |
-| 3 | Finance page: tax and its date, wages, other costs, net profit | 430acfc, rule tests pass, Unity not yet |
-| 4 | "Keluhan minggu ini" on the phone | 641643a, rule tests pass, Unity not yet |
-| 5 | Phone apps that open step by step, without hiding anything in old saves | 5a69086, rule tests pass, Unity not yet |
-| 6 | Automatic ordering of supplies | c21a64e, rule tests pass, Unity is testing |
+| 3 | Finance page: tax and its date, wages, other costs, net profit | 430acfc |
+| 4 | "Keluhan minggu ini" on the phone | 641643a |
+| 5 | Phone apps that open step by step, without hiding anything in old saves | 5a69086, clearer mark in eaab815 |
+| 6 | Automatic ordering of supplies | c21a64e, easier to find in eaab815 |
+
+All six are done and checked in Unity: **6be5c07 is the stable version** (374 Edit Mode and 97 Play Mode tests, and by hand). Nobody has listened to the sounds yet.
 
 **Not tonight:** Kamar 9 or more, camera or architecture, bed models, guest types, group bookings, merging, installing Android support, buying anything.
 
@@ -57,6 +59,10 @@ David, 24 December, 1:35 AM: "continue development overnight see you in the morn
 | f255015 (calmer room signs, scene 7f6efd7) | compiles | Edit 341/341, Play 88/89. The one failure was a test that counted signs that had faded out; corrected in b81624b |
 | **5a514d5** (signs for each floor, scene 7f6efd7) | rule tests pass | Edit 341/341, Play 90/90, by hand |
 | **aab65c5** (family land, icons, calmer screen, scene 4bbb34b) | rule tests pass | Edit 350/350, Play 93/93, by hand |
+| 7a7fe86 (sounds and staff help) | Edit 358/358 | Edit 358/358, two Play Mode tests failed and were corrected |
+| 019a99b (all six steps, scene 127dbed) | Edit 374/374 | Edit 374/374, Play 95/96. News about an app came before the guest's answer; corrected in eaab815 |
+| **6be5c07** (eaab815 with its scene) | Edit 374/374 | First run: Edit 374/374, Play 96/97, the food stall test failed once. Second run: Edit 374/374, Play 97/97, by hand |
+| after it (fixed frame time in that test) | compiles | not run |
 
 ## Outstanding
 - Not seen by hand: the truck since parts are joined, and curtains in Kamar 8.

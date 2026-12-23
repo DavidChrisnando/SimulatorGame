@@ -2,7 +2,7 @@
 
 Lists only what has been completed and verified. For what comes next, see TASKS.md.
 
-**Current stage:** version 0.1 and the first part of 0.2 are built and are being playtested by David. The stable version is 64cded7
+**Current stage:** version 0.1 and the first part of 0.2 are built and are being playtested by David. The stable version is in SESSION_HANDOFF.md
 
 ## Completed
 Reported by David on 22 December 2026:
@@ -55,3 +55,4 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | Parts joined at the start for fewer drawings, and room signs that glide and follow the floor | 5a514d5, scene 7f6efd7 |
 | Cooking breakfast before 09.00 with the Memasak skill. Not seen by hand: Lewati running through the 09.00 sale | f51713f |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |
+| Sounds (played, but nobody has listened to them), staff who bring towels and sweep, the finance page, complaints of the week, phone apps that open step by step, automatic ordering | 6be5c07 |

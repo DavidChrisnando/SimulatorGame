@@ -5,9 +5,8 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 **Updated:** 24 December 2026, night Melbourne time, by Claude
 
 ## Where things stand
-- **aab65c5 with scene 4bbb34b is the stable version.** In Unity on David's Mac 350 Edit Mode and 93 Play Mode tests pass, with a clean Console. It has phases 0 to 8 and the batch David approved on 23 December: the start on family land, icons above the doors, a calmer screen, a goal line with two choices, rounder prices, faster cleaning and settings for a phone. The remaining hand checks passed too; only the desk of the eight-room hotel wasn't looked at. David played it on 24 December up to day 7, without errors.
-- **David asked to continue overnight** (24 December, 1:35 AM). The list and what is finished are in AUTONOMOUS_PROGRESS.md under "Tonight". Every step is one commit that is tested in Unity before it counts as done.
-- **Written but not yet stable:** all six steps of that list. In Unity 019a99b with scene 127dbed passes 374 of 374 Edit Mode and 95 of 96 Play Mode tests, with a clean Console. The commit after it corrects the failing test's cause (news about a new app came before the guest's answer), makes new apps easier to see, moves automatic ordering to the first page of Belanja, and moves the volume button off the title. It still has to pass in Unity. The scene has to be rebuilt with Build Neighbourhood, or the phone gives errors.
+- **6be5c07 is the stable version** (code eaab815 with its scene). In Unity on David's Mac a full run passed 374 Edit Mode and 97 Play Mode tests, with a clean Console, and the checks by hand passed. It holds phases 0 to 8, the batch David approved on 23 December, and the six steps of the night of 24 December: sounds, staff who bring towels and sweep, the finance page, "Keluhan minggu ini", phone apps that open step by step, and automatic ordering. The list is in AUTONOMOUS_PROGRESS.md. The stable version before it is aab65c5 with scene 4bbb34b, which David played on 24 December up to day 7, without errors.
+- **Newer, not run in Unity: one commit that changes only tests,** plus documents. The food stall test failed once in two full runs of 6be5c07 and then passed three times alone. The guess is that the Mac stuttered during the quick double tap in `Buy()`, so the test now gives those frames a fixed time. The Mac didn't pull or test it, because it is low on disk space. It needs no Build Neighbourhood.
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. Merging, installing Android support, buying and publishing still need David's yes.
 - Old saves keep their money, rooms and stars (five were checked).
 - **Pace:** ECONOMY.md starts with the present prices, the simulation and what was measured.
@@ -26,13 +25,13 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 A real phone, an Android build, performance. How the sounds really sound to a person: they are calculated and only checked by numbers.
 
 ## Risks
-- Android support needs 10.5 GB. The Mac had 9.8 GB free on 23 December.
+- Android support needs 10.5 GB. The Mac had 4.3 GB free in the night of 24 December, so it needs space before more tests too.
 - Changing the product or company name moves the folder of the saved game, so copy the save.
 - The save grows by about 1.3 KB per game day.
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. Run all tests in Unity on the newest commit (374 Edit Mode, 97 Play Mode) and correct what they find. No new features before David has played.
+1. Free disk space on the Mac, then pull the newest commit and run the Play Mode tests once (97). No new features before David has played.
 2. David plays the new version (T-17, PLAYTEST.md).
 3. A phone build, once David has made space, said yes to Android support, and chosen a package name.
 4. The next larger batch needs David's approval. The review has the proposals.
