@@ -263,7 +263,25 @@ namespace HotelJuragan.UI
             }
             StarGoal missing = game.StarGoals().Find(goal => !goal.IsReached);
             if (missing.Need == StarNeed.Restaurant && game.IsRestaurantForSale) return RestaurantGoal();
-            return texts.Get("goal.star." + ((int)missing.Need + 1), game.Stars + 1, GameTexts.OneDecimal(game.RatingForNextStar), missing.Needed);
+            if (missing.Need == StarNeed.Rating) return RatingGoal();
+            if (missing.Need == StarNeed.Mattresses || missing.Need == StarNeed.Cooling)
+            {
+                Upgrade? upgrade = game.NextUpgrade(out Room room);
+                if (upgrade.HasValue && game.Wallet.Balance >= upgrade.Value.Cost) return WordsFor(upgrade.Value, room);
+                if (upgrade.HasValue) return texts.Get("goal.star.buy", game.Stars + 1, texts.Get("goal.upgrade." + ((int)upgrade.Value.Kind + 1)), room.Number, Rupiah.Format(upgrade.Value.Cost));
+            }
+            return texts.Get("goal.star." + ((int)missing.Need + 1), game.Stars + 1, "", missing.Needed, Rupiah.Format(game.DecorCost(DecorSlot.Parking)));
+        }
+
+        /// <summary>Money doesn't help here, so the goal also says what the guests mind most.</summary>
+        private string RatingGoal()
+        {
+            GameTexts texts = director.Texts;
+            string rating = GameTexts.OneDecimal(game.RatingForNextStar);
+            Complaint complaint = game.CommonComplaint(out _);
+            return complaint == Complaint.None
+                ? texts.Get("goal.star.4", game.Stars + 1, rating)
+                : texts.Get("goal.star.rating", game.Stars + 1, rating, texts.Get("review.complaint." + (int)complaint));
         }
 
         private string RestaurantGoal()

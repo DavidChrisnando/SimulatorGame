@@ -851,7 +851,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(2.85f, owner.transform.position.y, 0.15f);
             Assert.IsTrue(GameObject.Find("Terrace upstairs west").GetComponent<RoomRow>().IsOpen);
 
-            // Eight free rooms and a no are one answer too many, so the least useful room is left out.
+            // Eight free rooms and a no all fit.
             Time.timeScale = 4f;
             yield return WaitFor(() => game.GuestAtTable != null, 90f, "a guest");
             Time.timeScale = 1f;
@@ -859,8 +859,119 @@ namespace HotelJuragan.Tests
             Guest guest = game.GuestAtTable;
             director.ServeGuest();
             if (!guest.HasAgreed) panel.Choose(0);
-            StringAssert.StartsWith("Maaf", WordsOnChoice(8));
+            StringAssert.StartsWith("Kamar 8", WordsOnChoice(8));
+            StringAssert.StartsWith("Maaf", WordsOnChoice(9));
             AssertChoicesDontOverlap();
+            panel.Choose(8);
+
+            // The order of the cleaner also has a place for every room.
+            Assert.IsTrue(game.HireCleaner());
+            director.TalkToCleaner();
+            panel.Choose(1);
+            StringAssert.Contains("Kamar 8", WordsOnChoice(9));
+            AssertChoicesDontOverlap();
+            panel.Choose(8);
+            Assert.AreEqual(8, game.Cleaner.FirstRoom);
+        }
+
+        /// <summary>Four rooms with one star and little money. Kamar 4 has nothing extra yet.</summary>
+        private IEnumerator OpenWithPlainKamarFour(System.Action<SaveData> change)
+        {
+            yield return Load();
+            PrepareForStar();
+            game.AddTestMoney(20000000);
+            game.AskForStar();
+            FinishRoom(3);
+            game.BuyMattress(game.Rooms[2]);
+            game.BuyFan(game.Rooms[2]);
+            game.BuyWestLand();
+            FinishRoom(4);
+            SaveData save = game.ToSave();
+            save.minute = GameClock.StartOfDay(6) + 10 * 60;
+            save.plannedDay = 6;
+            save.visitors.Clear();
+            save.transactions.Add(new Transaction { id = save.transactions.Max(item => item.id) + 1, minute = save.minute, amount = 100000 - save.balance, kind = TransactionKind.TestMoney });
+            save.balance = 100000;
+            change(save);
+            Assert.IsNull(save.FindProblem());
+            yield return null; // Saving happens at the end of the frame.
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return null;
+        }
+
+        private static string Plain(string words) => words.Replace('\u00A0', ' ');
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator KamarFourHasItsOwnGoalAndTheBathroomIsInThePriceAndOnTheReceipt()
+        {
+            yield return OpenWithPlainKamarFour(save => save.visitors.Add(save.minute + 90));
+            Time.timeScale = 1f;
+            Assert.AreEqual("Kumpulkan Rp350.000 buat kasur empuk Kamar 4", Plain(WordsOf("Goal words").text));
+            game.AddTestMoney(5000000);
+            yield return null;
+            Assert.AreEqual("Uangmu cukup! Pasang kasur empuk di Kamar 4", Plain(WordsOf("Goal words").text));
+
+            Room fourth = game.Rooms[3];
+            Assert.IsTrue(game.BuyMattress(fourth) && game.BuyFan(fourth) && game.Buy(fourth, UpgradeKind.Bathroom));
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 90f, "a guest");
+            Time.timeScale = 1f;
+            Guest guest = game.GuestAtTable;
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().ServeGuest();
+            if (!guest.HasAgreed) panel.Choose(0);
+            Assert.AreEqual(25000, game.PriceFor(guest, fourth) - game.PriceFor(guest, game.Rooms[0]));
+            StringAssert.StartsWith("Kamar 4", Plain(WordsOnChoice(4)));
+            StringAssert.Contains(Rupiah.Format(game.PriceFor(guest, fourth)), WordsOnChoice(4));
+            panel.Choose(3);
+            Assert.IsNotNull(guest.Stay);
+            Assert.AreEqual(4, guest.Stay.roomNumber);
+            Assert.AreEqual(game.RoomPrice(fourth), guest.Stay.roomPrice);
+
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.History);
+            phone.Tap(0); // The payment that just came in.
+            StringAssert.Contains(Rupiah.Format(game.RoomPrice(fourth)), WordsOf("Phone receipt values").text);
+            phone.Close();
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AGuestOfKamarFourGoesOutAndComesBackAndNeverCrossesTheBathroomWalls()
+        {
+            yield return OpenWithPlainKamarFour(save =>
+            {
+                foreach (RoomSave room in save.rooms.Take(4)) room.extras |= RoomExtras.Bathroom;
+                save.rooms[3].state = RoomState.Occupied;
+                save.stays.Add(new Stay
+                {
+                    number = save.stays.Max(stay => stay.number) + 1, roomNumber = 4, guestNumber = 1, arrivedAt = save.minute - 60, paidAt = save.minute - 30,
+                    checkOutAt = save.minute + 22 * 60, roomPrice = 75000, hadBathroom = true
+                });
+            });
+            Guest guest = game.GuestIn(game.Rooms[3]);
+            for (int number = 1; number <= 4; number++)
+            {
+                string name = "Kamar " + number;
+                Bounds tiles = GameObject.Find(name + " bathroom tiles").GetComponent<Renderer>().bounds;
+                tiles.Expand(new Vector3(0.4f, 5f, 0.4f)); // Half a person around the walls.
+                Vector3[] places = new[] { "bed", "back", "door" }.Select(place => GameObject.Find(name + " place " + place).transform.position).ToArray();
+                for (int i = 0; i < places.Length; i++)
+                {
+                    Vector3 from = places[i], to = places[(i + 1) % places.Length];
+                    for (int step = 0; step <= 20; step++) Assert.IsFalse(tiles.Contains(Vector3.Lerp(from, to, step / 20f)), $"The guest of {name} walks through the bathroom.");
+                }
+            }
+
+            var inside = GameObject.Find("Kamar 4").GetComponent<RoomGuest>();
+            yield return WaitFor(() => inside.IsAsleep || inside.IsAwakeInside, 5f, "the guest to be in the room");
+            yield return WaitFor(() => !inside.IsAsleep && !inside.IsAwakeInside, 90f, "the guest to go out");
+            Assert.AreEqual(GuestState.Staying, guest.State);
+            yield return WaitFor(() => inside.IsAsleep || inside.IsAwakeInside, 90f, "the guest to come back");
+            Assert.AreEqual(GuestState.Staying, guest.State);
+            Assert.AreEqual(RoomState.Occupied, game.Rooms[3].State);
         }
 
         [UnityTest]
@@ -1086,7 +1197,7 @@ namespace HotelJuragan.Tests
         {
             Canvas.ForceUpdateCanvases();
             Rect frame = OnScreen((RectTransform)GameObject.Find("Choice panel").transform, null);
-            var places = Enumerable.Range(1, 8).Select(i => GameObject.Find("Choice " + i)).Where(item => item != null).Select(item => OnScreen((RectTransform)item.transform, null)).ToList();
+            var places = Enumerable.Range(1, ChoicePanel.MostChoices).Select(i => GameObject.Find("Choice " + i)).Where(item => item != null).Select(item => OnScreen((RectTransform)item.transform, null)).ToList();
             places.Add(OnScreen(WordsOf("Choice body").rectTransform, null));
             for (int i = 0; i < places.Count; i++)
             {

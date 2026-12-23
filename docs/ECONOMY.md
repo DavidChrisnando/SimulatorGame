@@ -601,3 +601,17 @@ Pace of 8 games with Sari and Dimas from Kamar 4 on, in minutes of play:
 The end is faster than the targets, because income grows with every room. Prices stay as they are: David asked not to raise them or add waiting only to stretch the game. More to build after the third star is the better answer.
 
 **No more rooms for now.** With 8 rooms only about one guest a day is turned away, so a ninth room would mostly stand empty without a new source of guests.
+
+### The whole game, from the plot to three stars
+Eight simulated games for each kind of player, without ads. "Goal" buys only what the goal line says, "quick" does the same faster, and "spender" buys anything affordable straight away until the money is gone.
+
+| | Goal | Quick | Spender |
+|---|---|---|---|
+| Everything reached (8 of 8 games each) | 372 min | 254 min | 308 min |
+| Longest wait between two purchases | 22 min | 14 min | 11 min |
+| What came after the longest waits | stairs, longer floor, land | the same | stairs, food stall |
+| Longest time without a paying guest | 4,5 min | 2,6 min | 4,1 min |
+
+- **Money can't run out for good.** The balance can touch zero, but guests keep paying, cleaning works without soap and a day later there is money again. This also held for players who never bought supplies, never brought towels and never repaired the toilet.
+- **A bad rating can stop progress, and money doesn't fix it.** Players who ignored every towel and the toilet stayed at 2 rooms and no star, with nothing left to buy. Once they looked after the guests, the first star came after about 19 minutes. The goal line now names the most common complaint, so the player knows what to change.
+- **Buying supplies matters less than towels:** without any orders the first star came at 70 minutes instead of 56.

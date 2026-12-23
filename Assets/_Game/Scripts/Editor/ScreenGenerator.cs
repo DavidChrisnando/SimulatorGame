@@ -82,8 +82,8 @@ namespace HotelJuragan.EditorTools
             Button choice2 = MakeButton(b, "Choice 2", Of(choices), Bottom, new Vector2(0f, 20f), new Vector2(500f, 130f), Green);
             Button choice3 = MakeButton(b, "Choice 3", Of(choices), Bottom, new Vector2(530f, 20f), new Vector2(500f, 130f), Green);
             Button choice4 = MakeButton(b, "Choice 4", Of(choices), Bottom, new Vector2(594f, 20f), new Vector2(385f, 130f), Green);
-            // The second row, for a hotel with more rooms. ChoicePanel puts every button in its place.
-            Button[] moreChoices = Enumerable.Range(5, 4)
+            // The next rows, for a hotel with more rooms. ChoicePanel puts every button in its place.
+            Button[] moreChoices = Enumerable.Range(5, ChoicePanel.MostChoices - 4)
                 .Select(i => MakeButton(b, "Choice " + i, Of(choices), Bottom, new Vector2(-594f + (i - 5) * 396f, 20f), new Vector2(385f, 130f), Green)).ToArray();
 
             Button pause = MakeButton(b, "Pause button", Of(safe), TopRight, new Vector2(-20f, -20f), new Vector2(120f, ButtonHeight), Dark);

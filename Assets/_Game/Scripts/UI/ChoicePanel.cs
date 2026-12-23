@@ -20,11 +20,11 @@ namespace HotelJuragan.UI
         }
     }
 
-    /// <summary>The panel for conversations and offers: a title, some words and up to eight answers, in rows of four.</summary>
+    /// <summary>The panel for conversations and offers: a title, some words and up to nine answers, in rows of four.</summary>
     public sealed class ChoicePanel : MonoBehaviour
     {
-        /// <summary>How many answers fit.</summary>
-        public const int MostChoices = 8;
+        /// <summary>How many answers fit: eight rooms and one more.</summary>
+        public const int MostChoices = 9;
 
         private const int WideButtons = 3;
         private const int ButtonsInRow = 4;

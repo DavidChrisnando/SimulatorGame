@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-23: The goal line shows what the next star costs or what guests mind most, and Sari can put any of eight rooms first.
 - 2026-12-23: Kamar 7 and 8 on a longer second floor, a food stall in three levels, parking, the third star with a real reception, and bookings for a trip. Buttons without enough money are grey.
 - 2026-12-23: Decoration in seven fixed places with three styles each, opened by the first star with Hias on the phone.
 - 2026-12-23: A receptionist and a technician, a phone page with every room, and troubles with electricity, water, WiFi and noisy guests.

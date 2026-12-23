@@ -35,6 +35,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 6ebfe14 (phase 6) | Edit 321/321 | compiles, scene 60ef81a built, tests running |
 | phase 7 | Edit 330/330 | waiting |
 | phase 8 | Edit 341/341 | waiting |
+| goals and tests after it | Edit 341/341 | waiting, Play 78 expected |
 
 ## Outstanding
 - Not tested: a real phone, an Android build, performance.
