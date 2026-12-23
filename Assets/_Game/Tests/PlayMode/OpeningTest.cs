@@ -1240,6 +1240,7 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
             yield return null;
             Assert.IsNotNull(GameObject.Find("Kamar 1 awake guest"), "Nobody sleeps during the day.");
+            Assert.IsFalse(SignOfRoom1().Contains("Zz"));
 
             Guest guest = game.GuestIn(game.Rooms[0]);
             yield return WaitFor(() =>
@@ -1248,13 +1249,31 @@ namespace HotelJuragan.Tests
                 return UnityEngine.Object.FindObjectsByType<ChatSpot>(FindObjectsSortMode.None).Any(spot => spot.ActionLabel == "Ngobrol");
             }, 90f, "the guest to come outside");
             Assert.IsNull(GameObject.Find("Kamar 1 awake guest"), "One guest is in one place.");
-            UnityEngine.Object.FindObjectsByType<ChatSpot>(FindObjectsSortMode.None).First(spot => spot.ActionLabel == "Ngobrol").Act();
+            yield return null;
+            StringAssert.Contains("Keluar", SignOfRoom1());
+            ChatSpot chat = UnityEngine.Object.FindObjectsByType<ChatSpot>(FindObjectsSortMode.None).First(spot => spot.ActionLabel == "Ngobrol");
+            StringAssert.Contains("Kamar 1", chat.InfoBody);
+            chat.Act();
             Assert.IsFalse(game.CanChatWith(guest));
 
             game.StartSkipping();
             yield return null;
             yield return WaitFor(() => GameObject.Find("Kamar 1 awake guest") != null || GameObject.Find("Kamar 1 sleeping guest") != null, 2f, "the guest to be in again while the time runs fast");
         }
+
+        [UnityTest]
+        public IEnumerator EveryRoomSignKnowsWhenItsRoomIsOpen()
+        {
+            yield return Load();
+            RoomRow[] rows = UnityEngine.Object.FindObjectsByType<RoomRow>(FindObjectsSortMode.None);
+            for (int i = 1; i <= 3; i++)
+            {
+                Transform room = GameObject.Find("Kamar " + i).transform;
+                Assert.AreEqual(1, rows.Count(row => row.Has(room)), room.name);
+            }
+        }
+
+        private static string SignOfRoom1() => WordsOf("Kamar 1 marker words").text;
 
         [UnityTest]
         [Timeout(120000)]
@@ -1288,6 +1307,7 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.IsYardTidy);
 
             game.PassTime(150);
+            yield return WaitFor(() => WordsOf("Goal words").text.StartsWith("Kamar kosong"), 2f, "the goal to follow the time");
             InviteSpot passerby = null;
             yield return WaitFor(() =>
             {

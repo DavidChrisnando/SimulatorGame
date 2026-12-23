@@ -29,6 +29,9 @@ namespace HotelJuragan.Gameplay
         private float leaveAt;
         private Vector3 position;
 
+        public bool IsAsleep => sleeper.activeSelf;
+        public bool IsAwakeInside => awake.gameObject.activeSelf;
+
         private void Awake() => Hide();
 
         public void Hide()

@@ -14,6 +14,7 @@ namespace HotelJuragan.Gameplay
         private const float ShortestGap = 5f;
         private const float LongestGap = 12f;
         private const float GapWithoutRoom = 25f;
+        private const float StrollSpeed = 1.3f; // Metres per second, so the owner can catch up.
 
         [SerializeField] private HotelDirector director;
         [Tooltip("Both ends of the street, outside the gateways.")]
@@ -39,6 +40,7 @@ namespace HotelJuragan.Gameplay
             var invitation = actor.GetComponent<InviteSpot>();
             invitation.StartWalk();
             actor.Appear(ends[from]);
+            actor.Stroll(StrollSpeed);
             yield return actor.WalkTo(ends[(from + 1) % ends.Length], () => !invitation.IsAccepted);
             // Someone who comes along is a guest now, and the director takes over the body.
             if (!invitation.IsAccepted) actor.EndVisit();

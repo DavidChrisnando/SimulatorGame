@@ -13,15 +13,19 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Vector2 terraceSize = new Vector2(9f, 3f);
         [SerializeField] private HideWhenBlocking[] fronts;
 
-        private bool isOpen;
+        /// <summary>True while the fronts are hidden, so everyone can see into the rooms.</summary>
+        public bool IsOpen { get; private set; }
+
+        /// <summary>True if the front of this room is one of those that hide here.</summary>
+        public bool Has(Transform room) => System.Array.Exists(fronts, front => front != null && front.transform.IsChildOf(room));
 
         private void Update()
         {
             Vector3 offset = owner.position - transform.position;
             bool inside = Mathf.Abs(offset.x) < terraceSize.x * 0.5f && Mathf.Abs(offset.z) < terraceSize.y * 0.5f;
-            if (inside == isOpen) return;
-            isOpen = inside;
-            foreach (HideWhenBlocking front in fronts) front.SetOpenedUp(isOpen);
+            if (inside == IsOpen) return;
+            IsOpen = inside;
+            foreach (HideWhenBlocking front in fronts) front.SetOpenedUp(IsOpen);
         }
     }
 }

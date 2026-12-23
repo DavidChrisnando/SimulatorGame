@@ -146,11 +146,18 @@ namespace HotelJuragan.UI
             strip.sizeDelta = new Vector2(strip.sizeDelta.x, goalText.preferredHeight + GoalMargin);
         }
 
+        private void ShowGoal()
+        {
+            string goal = CurrentGoal();
+            if (goal == goalText.text) return;
+            goalText.text = goal;
+            FitGoalStrip();
+        }
+
         private void Refresh()
         {
             moneyText.text = Rupiah.Format(game.Wallet.Balance);
-            goalText.text = CurrentGoal();
-            FitGoalStrip();
+            ShowGoal();
 
             int built = game.Rooms.Count(room => room.IsBuilt);
             int inUse = game.Rooms.Count(room => room.State == RoomState.Reserved || room.State == RoomState.Occupied);
@@ -418,6 +425,7 @@ namespace HotelJuragan.UI
             if (shownMinute == game.Clock.Minute) return;
             shownMinute = game.Clock.Minute;
             clockText.text = director.Texts.DayAndTime(shownMinute);
+            ShowGoal(); // Some goals depend on the time, such as inviting people from 08.00.
         }
 
         private void ShowSpot(ActionSpot spot, bool usesTouch)

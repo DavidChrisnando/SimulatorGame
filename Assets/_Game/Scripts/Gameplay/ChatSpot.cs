@@ -17,6 +17,16 @@ namespace HotelJuragan.Gameplay
         public override string ActionLabel => CanChat ? director.Texts.Get("action.chat") : "";
         public override string InfoTitle => CanChat ? director.Texts.GuestName(Guest.Number) : "";
 
+        public override string InfoBody
+        {
+            get
+            {
+                if (!CanChat) return "";
+                long until = Guest.Stay.checkOutAt;
+                return director.Texts.Get("chat.guest", Guest.Room.Number, director.Texts.DayName(GameClock.DayOf(until)), GameClock.FormatTime(until));
+            }
+        }
+
         public override void Act()
         {
             Complaint complaint = director.Game.ChatWith(Guest);

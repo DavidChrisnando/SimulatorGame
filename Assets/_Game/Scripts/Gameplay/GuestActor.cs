@@ -18,6 +18,7 @@ namespace HotelJuragan.Gameplay
 
         private NavMeshAgent agent;
         private float standsStillUntil;
+        private float usualSpeed;
 
         /// <summary>True from StartVisit until EndVisit, also while the guest is out of sight in a room.</summary>
         public bool IsTaken { get; private set; }
@@ -44,7 +45,14 @@ namespace HotelJuragan.Gameplay
             gameObject.SetActive(true);
             agent = GetComponent<NavMeshAgent>();
             agent.Warp(place.position);
+            if (usualSpeed == 0f) usualSpeed = agent.speed;
+            WalkNormally();
         }
+
+        /// <summary>Slower than usual, until WalkNormally or the next time this body appears.</summary>
+        public void Stroll(float speed) => agent.speed = speed;
+
+        public void WalkNormally() => agent.speed = usualSpeed;
 
         public void Disappear()
         {

@@ -226,7 +226,10 @@ game.quick = Selesaikan Cepat
 marker.room = {0}: {1}
 marker.building = ...
 marker.ready = OK
-marker.taken = Zz
+# The guest is still on the way in, or awake in the room. Then asleep, and outside.
+marker.taken = Terisi
+marker.asleep = Zz
+marker.away = Keluar
 marker.dirty = !
 marker.sheet = Seprai
 marker.towel = Handuk
@@ -343,6 +346,7 @@ yard.first = Halamanmu penuh daun. Kalau rapi, orang lewat lebih mau mampir.
 yard.tidy = Halaman sudah rapi. Orang lewat lebih gampang diajak mampir.
 night.quick = Malam sudah tenang, jadi waktu berjalan cepat sampai pagi.
 # A short chat outside. chat_but fills in something from review.complaint.
+chat.guest = Tamu Kamar {0}\nCheck-out {1} sekitar {2}
 say.chat.1 = Tempatnya tenang, saya betah.
 say.chat.2 = Enak ya, tetangganya ramah.
 say.chat.3 = Udaranya enak di sini.
