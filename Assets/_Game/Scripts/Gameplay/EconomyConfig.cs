@@ -174,6 +174,21 @@ namespace HotelJuragan.Gameplay
             new HelperValues { role = HelperRole.Technician, wage = 10000, roomsNeeded = 3 }
         };
 
+        [Header("Decoration in fixed places, chosen with the phone")]
+        [Tooltip("A new place also needs its models in NeighbourhoodGenerator and its words in Texts.txt. The styles only differ in how they look.")]
+        public DecorValues[] decor =
+        {
+            new DecorValues { slot = DecorSlot.Garden, cost = 300000, styles = 3, starsNeeded = 1, priceExtra = 5000 },
+            new DecorValues { slot = DecorSlot.Bench, cost = 150000, styles = 3, starsNeeded = 1, patienceMinutes = 30 },
+            new DecorValues { slot = DecorSlot.Lights, cost = 250000, styles = 3, starsNeeded = 1, tipChance = 0.3f },
+            new DecorValues { slot = DecorSlot.Paint, cost = 800000, styles = 3, starsNeeded = 1, priceExtra = 10000 },
+            new DecorValues { slot = DecorSlot.Terrace, cost = 400000, styles = 3, starsNeeded = 1, drinkers = 4 },
+            new DecorValues { slot = DecorSlot.RoadSign, cost = 350000, styles = 3, starsNeeded = 1, visitorChance = 0.3f, drinkers = 3 },
+            new DecorValues { slot = DecorSlot.Curtains, cost = 600000, styles = 3, starsNeeded = 2, isQuiet = true }
+        };
+        [Tooltip("What another style costs later, as a part of the first price.")]
+        [Range(0, 100)] public int newStylePercent = 25;
+
         [Header("No electricity, water or WiFi, and noisy guests")]
         [Tooltip("One of these happens now and then, counted in days from the last one. A receptionist or a technician at work solves most of them.")]
         public TroubleValues troubles = new TroubleValues
@@ -403,6 +418,8 @@ namespace HotelJuragan.Gameplay
                 TechnicianMinutes = technicianMinutes,
                 RoomExtras = roomExtras,
                 Helpers = helpers,
+                Decor = decor,
+                NewStylePercent = newStylePercent,
                 Troubles = troubles,
                 AcCost = acCost,
                 AcPriceExtra = acPriceExtra,

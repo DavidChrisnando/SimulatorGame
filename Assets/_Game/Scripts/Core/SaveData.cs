@@ -105,6 +105,8 @@ namespace HotelJuragan.Core
 
         public List<Helper> helpers = new List<Helper>(); // Nobody in saves from before phase 6.
 
+        public List<int> decor = new List<int>(); // The style in each place. Empty in saves from before the decoration.
+
         public TroubleSave trouble = new TroubleSave(); // Nothing is wrong in older saves.
 
         // Missing in saves from before the skills. Then everyone starts with no experience, and no work is half done.
@@ -131,6 +133,7 @@ namespace HotelJuragan.Core
             if (cleanerFirstRoom < 0 || cleanerFirstRoom > rooms.Count) return "the cleaner should start in a room that doesn't exist";
             if (cleanerLeftRoom < 0 || cleanerLeftRoom > rooms.Count) return "the cleaner left a room that doesn't exist";
             if (helpers != null && helpers.Select(helper => helper.role).Distinct().Count() != helpers.Count) return "a helper is in it twice";
+            if (decor != null && decor.Any(style => style < 0)) return "a decoration has an unknown style";
             if (!IsTroublePossible()) return "the trouble doesn't fit";
             if (technicianDoneAt != 0 && brokenFanRoom == 0) return "a technician is coming for nothing";
             if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";

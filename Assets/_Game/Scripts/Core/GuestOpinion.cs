@@ -72,7 +72,7 @@ namespace HotelJuragan.Core
             Bad(stay.toiletProblem != ToiletProblem.None, stay.toiletProblem == ToiletProblem.NoPaper ? Complaint.NoPaper : Complaint.DirtyToilet, -1);
             Bad(stay.trouble != TroubleKind.None, ComplaintAbout(stay.trouble), -1);
             Bad(stay.hadOldSheets, Complaint.OldSheets, -1);
-            Bad(stay.paidAt - stay.arrivedAt > SlowServiceMinutes, Complaint.SlowService, -1);
+            Bad(stay.paidAt - stay.arrivedAt > SlowServiceMinutes + stay.extraPatience, Complaint.SlowService, -1);
             Bad(stay.IgnoredMother, Complaint.FarToilet, -1);
             // A broken fan counts once, also for someone who asked for one.
             Bad(stay.IgnoredFan && !stay.fanFailed, Complaint.NoFan, -1);
@@ -107,7 +107,7 @@ namespace HotelJuragan.Core
         }
 
         /// <summary>Decides everything once and writes it in the stay, so loading a saved game can't change it.</summary>
-        internal static void Decide(Stay stay, EconomyValues values, Func<double> random)
+        internal static void Decide(Stay stay, EconomyValues values, Func<double> random, double extraTipChance = 0)
         {
             List<OpinionPoint> points = PointsOf(stay);
             stay.stars = Math.Max(1, Math.Min(5, UsualStars + points.Sum(point => point.Stars)));
@@ -116,7 +116,7 @@ namespace HotelJuragan.Core
 
             bool fastTowel = stay.Towel == TowelState.OnTime;
             bool noTowel = stay.Towel == TowelState.Never;
-            double tipChance = noTowel ? 0 : values.TipChance + (fastTowel ? values.ExtraTipChanceForFastTowel : 0)
+            double tipChance = noTowel ? 0 : values.TipChance + extraTipChance + (fastTowel ? values.ExtraTipChanceForFastTowel : 0)
                 + (stay.servedBreakfast ? values.ExtraTipChanceForBreakfast : 0) + (stay.chattedAt > 0 ? values.ExtraTipChanceForChat : 0);
             if (random() >= tipChance) return;
             double percent = LowestTipPercent + random() * (HighestTipPercent - LowestTipPercent);

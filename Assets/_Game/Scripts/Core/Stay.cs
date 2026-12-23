@@ -22,6 +22,9 @@ namespace HotelJuragan.Core
         /// <summary>When the guest really left, or 0 while they are here.</summary>
         public long leftAt;
 
+        /// <summary>How much longer than others this guest was willing to wait, because there was a bench.</summary>
+        public int extraPatience;
+
         public StayLength length;
 
         /// <summary>The price for the whole stay, before anything was added or taken off.</summary>

@@ -90,6 +90,7 @@ sign.warung = WARUNG BU SRI
 sign.business = PENGINAPAN
 sign.toilet = TOILET
 sign.upstairs = TEMPAT\nTANGGA
+sign.road = SEWA\nKAMAR
 
 # Goals once the business is open
 goal.serve = Layani tamu di meja resepsionis
@@ -141,6 +142,7 @@ goal.star.4 = Syarat Bintang {0}: rata-rata ulasan minimal {1}
 goal.star.5 = Syarat Bintang {0}: empat kamar
 goal.star.6 = Syarat Bintang {0}: dua kamar mandi dalam
 goal.star.ready = Syarat Bintang {0} lengkap! Buka Usaha di HP
+goal.decorate = Percantik hotelmu: {0}. Buka Hias di HP
 goal.keep_going = Layani tamu dan jaga kamar tetap bersih
 
 action.serve = Layani
@@ -575,6 +577,49 @@ skill.highest = Maksimal
 skill.not_used = Belum dipakai
 skill.seconds = {0} dtk
 
+# Decoration. In "why": {0} is the higher price, {1} the extra drinks and {2} the minutes. A style is decor.style.<place>.<number>.
+decor.button = Hias
+decor.title = Hias hotel
+decor.money = Uangmu: {0}
+decor.placed = Terpasang
+decor.sure = Pasang? {0}
+decor.star_needed = Butuh Bintang {0}
+decor.place.1 = Taman depan
+decor.why.1 = Tarif semua kamar +{0} per malam
+decor.place.2 = Bangku tunggu
+decor.why.2 = Tamu betah menunggu {2} menit lebih lama
+decor.place.3 = Lampu halaman
+decor.why.3 = Tamu lebih sering memberi tip
+decor.place.4 = Cat tembok
+decor.why.4 = Tarif semua kamar +{0} per malam
+decor.place.5 = Lantai teras
+decor.why.5 = Warga beli {1} minuman lebih banyak per hari
+decor.place.6 = Papan di jalan
+decor.why.6 = Lebih banyak orang mampir, juga buat minum
+decor.place.7 = Tirai tebal
+decor.why.7 = Tamu tidak lagi terganggu suara berisik
+decor.style.1.1 = Bunga merah
+decor.style.1.2 = Bunga kuning
+decor.style.1.3 = Pagar hijau
+decor.style.2.1 = Kayu
+decor.style.2.2 = Besi putih
+decor.style.2.3 = Bambu
+decor.style.3.1 = Lampu taman
+decor.style.3.2 = Lampion merah
+decor.style.3.3 = Obor bambu
+decor.style.4.1 = Krem hangat
+decor.style.4.2 = Biru laut
+decor.style.4.3 = Merah muda
+decor.style.5.1 = Tegel kunci
+decor.style.5.2 = Papan kayu
+decor.style.5.3 = Batu alam
+decor.style.6.1 = Papan kayu
+decor.style.6.2 = Papan biru
+decor.style.6.3 = Papan merah
+decor.style.7.1 = Hijau
+decor.style.7.2 = Krem
+decor.style.7.3 = Merah tua
+
 # Orang yang bekerja di penginapan, di HP
 team.owner = Pemilik
 team.sari = Bersih-bersih, {0} per hari
@@ -660,6 +705,7 @@ star.have = Hotelmu sudah Bintang {0}
 star.earned = {0} resmi Bintang {1}! Tarif kamar naik {2} per malam.
 star.land = Lahan kosong di sebelah Kamar 1 sekarang boleh kamu pakai buat Kamar 3.
 # From the second star on, offices send guests as long as the reviews stay good.
+star.decor = Sekarang hotelmu bisa dihias! Buka HP, lalu pilih Hias.
 star.offices = Tamu kantor mulai datang! Bayar {0} lebih kalau ada AC dan kamar mandi. Jaga ulasan di atas {1}.
 star.offices_come = Tamu kantor datang\nMereka cari AC dan kamar mandi dalam
 star.offices_wait = Tamu kantor belum mau datang lagi\nPerbaiki ulasanmu dulu
@@ -774,6 +820,7 @@ history.bank_withdrawal = Ambil dari bank
 history.tax = Pajak kamar
 history.ad_bonus = Bonus iklan
 history.bank_interest = Bunga bank
+history.decoration = Hiasan hotel
 history.wage = Upah Sari
 history.wage_receptionist = Upah Dimas, resepsionis
 history.wage_technician = Upah Pak Joko, teknisi

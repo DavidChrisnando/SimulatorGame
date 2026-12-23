@@ -252,7 +252,8 @@ namespace HotelJuragan.UI
             if (!game.IsStarAvailable)
             {
                 Upgrade? upgrade = game.NextUpgrade(out Room room);
-                return upgrade.HasValue ? WordsFor(upgrade.Value, room) : texts.Get("goal.keep_going");
+                if (upgrade.HasValue) return WordsFor(upgrade.Value, room);
+                return game.NextDecor == null ? texts.Get("goal.keep_going") : texts.Get("goal.decorate", texts.Get("decor.place." + ((int)game.NextDecor.slot + 1)));
             }
             StarGoal missing = game.StarGoals().Find(goal => !goal.IsReached);
             return texts.Get("goal.star." + ((int)missing.Need + 1), game.Stars + 1, GameTexts.OneDecimal(game.RatingForNextStar));
@@ -441,7 +442,11 @@ namespace HotelJuragan.UI
             GameTexts texts = director.Texts;
             string name = game.HotelName == "" ? texts.Get("sign.business") : game.HotelName;
             waitingWords.AddImportant(texts.Get("star.earned", name, stars, Rupiah.Format(game.StarPriceExtra)));
-            if (stars == 1) PakRtSays(texts.Get("star.land"));
+            if (stars == 1)
+            {
+                PakRtSays(texts.Get("star.land"));
+                if (game.HasDecor) waitingWords.AddImportant(texts.Get("star.decor"));
+            }
             else waitingWords.AddImportant(texts.Get("star.offices", Rupiah.Format(game.OfficeExtra), GameTexts.OneDecimal(game.RatingForOffices)));
         }
 

@@ -12,6 +12,7 @@ namespace HotelJuragan.Tests
         private EconomyValues values;
         private HotelGame game;
         private Random luck;
+        private Random rareLuck;
         private List<int> endedDays;
         private int faults;
         private int acFaults;
@@ -68,6 +69,12 @@ namespace HotelJuragan.Tests
             values.AcPriceExtra = 30000;
             values.Helpers = new[] { new HelperValues { role = HelperRole.Receptionist, wage = 25000, roomsNeeded = 2 } };
             values.Troubles = new TroubleValues { roomsNeeded = 2, fewestDays = 0.5f, mostDays = 2, minutesToFix = 90, powerCost = 30000, waterCost = 25000, refund = 15000, quietChance = 0.5f };
+            values.Decor = new[]
+            {
+                new DecorValues { slot = DecorSlot.Garden, cost = 300000, styles = 3, starsNeeded = 1, priceExtra = 5000, tipChance = 0.1f },
+                new DecorValues { slot = DecorSlot.Bench, cost = 150000, styles = 3, starsNeeded = 1, patienceMinutes = 30, drinkers = 2, visitorChance = 0.2f }
+            };
+            values.NewStylePercent = 25;
             values.AcTechnicianCost = 50000;
             values.AcTechnicianMinutes = 90;
             values.SkillLevels = new[] { 0, 30, 100, 250, 100000 }; // Nobody reaches the end, so all experience can be counted.
@@ -93,6 +100,13 @@ namespace HotelJuragan.Tests
             game.DayEnded += (summary, wasSkipping) => endedDays.Add(summary.Day);
         }
 
+        /// <summary>These have their own luck, so adding one doesn't change everything else in the game of each seed.</summary>
+        private void PressSomethingRare()
+        {
+            if (rareLuck.Next(2) == 0) game.MoveDisturbedGuest();
+            if (rareLuck.Next(300) == 0) game.Decorate((DecorSlot)rareLuck.Next(2), 1 + rareLuck.Next(3));
+        }
+
         private void PressSomething()
         {
             switch (luck.Next(32))
@@ -107,7 +121,6 @@ namespace HotelJuragan.Tests
                     game.Sweep(luck.Next(3));
                     if (luck.Next(3) == 0) game.SolveTrouble();
                     if (luck.Next(6) == 0) game.AskForQuiet();
-                    if (luck.Next(3) == 0) game.MoveDisturbedGuest();
                     if (luck.Next(3) == 0) game.GiveRefund();
                     if (luck.Next(20) == 0 && !game.Hire(HelperRole.Receptionist)) game.Dismiss(HelperRole.Receptionist);
                     break;
@@ -229,6 +242,7 @@ namespace HotelJuragan.Tests
         public void NothingIsEverPaidTwice(int seed)
         {
             luck = new Random(seed);
+            rareLuck = new Random(seed + 100);
             Use(new HotelGame(values, luck.NextDouble));
             game.BuyPlot();
             game.BuyPlot();
@@ -244,6 +258,7 @@ namespace HotelJuragan.Tests
             while (game.Clock.Day < lastDay)
             {
                 PressSomething();
+                PressSomethingRare();
                 if (luck.Next(3) == 0) game.PassTime(luck.Next(30));
                 if (luck.Next(40) == 0) Reload();
                 CheckMoney();
@@ -256,6 +271,7 @@ namespace HotelJuragan.Tests
                 Assert.IsTrue(game.Stays.Any(stay => RoomPlan.Of(stay.roomNumber).Site == Site.Upstairs));
                 Assert.IsTrue(game.Stays.Any(stay => stay.hadBathroom));
                 Assert.Greater(moves, 0);
+                Assert.Less(Total(TransactionKind.Decoration), 0);
                 Assert.Less(Total(TransactionKind.Utilities), 0);
                 Assert.Less(Total(TransactionKind.ReceptionistWage), 0);
             }

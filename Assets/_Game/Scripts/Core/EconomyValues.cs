@@ -19,6 +19,10 @@ namespace HotelJuragan.Core
         public IReadOnlyList<RoomExtraValues> RoomExtras;
         /// <summary>Who the player can hire next to Sari. Null means nobody.</summary>
         public IReadOnlyList<HelperValues> Helpers;
+        /// <summary>The places for decoration. Null means there are none.</summary>
+        public IReadOnlyList<DecorValues> Decor;
+        /// <summary>What another style costs later, as a part of the first price.</summary>
+        public int NewStylePercent;
         /// <summary>Null means that nothing ever bothers the whole hotel.</summary>
         public TroubleValues Troubles;
         public long MattressCost;

@@ -45,6 +45,8 @@ namespace HotelJuragan.UI
         [Tooltip("The red mark on the shop when something is nearly gone.")]
         [SerializeField] private GameObject stockBadge;
         [SerializeField] private Button homeCloseButton;
+        [Tooltip("Opens the decoration. It appears with the first star.")]
+        [SerializeField] private Button decorButton;
 
         [Header("Inside an app")]
         [SerializeField] private AppIcon appIcon;
@@ -75,6 +77,7 @@ namespace HotelJuragan.UI
         private Worker? shownWorker; // Null while the list of people is shown.
         private Room pricedRoom; // Null while the list of rooms is shown.
         private StockItem? orderedItem; // Null while the list of items is shown.
+        private DecorValues shownDecor; // Null while the list of places is shown.
         private Stay reviewedStay;
         private int firstReview;
         private int shownSeconds = -1;
@@ -114,6 +117,8 @@ namespace HotelJuragan.UI
             closeButton.onClick.AddListener(Close);
             homeCloseButton.onClick.AddListener(Close);
             WordsOn(homeCloseButton).text = texts.Get("phone.close");
+            decorButton.onClick.AddListener(() => OpenApp(PhonePage.Decor));
+            WordsOn(decorButton).text = texts.Get("decor.button");
             WordsOn(backButton).text = texts.Get("phone.back");
             for (int i = 0; i < appButtons.Length; i++)
             {
@@ -195,6 +200,7 @@ namespace HotelJuragan.UI
             chosenOrder = -1;
             pricedRoom = null;
             orderedItem = null;
+            shownDecor = null;
             ShowRows(app, 0);
         }
 
@@ -239,6 +245,12 @@ namespace HotelJuragan.UI
                 chosenOrder = -1;
                 ShowRows(PhonePage.Stock, 0);
             }
+            else if (page == PhonePage.Decor && shownDecor != null)
+            {
+                shownDecor = null;
+                chosenOrder = -1;
+                ShowRows(PhonePage.Decor, 0);
+            }
             else if (page == PhonePage.Skills && shownWorker.HasValue && game.HasTeam)
             {
                 shownWorker = null;
@@ -263,6 +275,7 @@ namespace HotelJuragan.UI
                 + (game.HasBookedGuest ? "\n" + texts.Get("phone.booking", When(game.BookedArrival))
                     : game.Stock.NextDueAt > 0 ? "\n" + texts.Get("phone.delivery", When(game.Stock.NextDueAt)) : "");
             stockBadge.SetActive(game.IsStockLow);
+            decorButton.gameObject.SetActive(game.HasDecor);
             appIcons[(int)PhonePage.Stock].color = game.UsesStock ? Color.white : LockedColour;
             appIcons[(int)PhonePage.Bank].color = game.HasBank ? Color.white : LockedColour;
             shownSeconds = -1; // The next frame shows the work again, if there is any.
@@ -300,12 +313,14 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Bank) AddBank();
             else if (page == PhonePage.Message) AddMessage();
             else if (page == PhonePage.Trouble) AddTrouble();
+            else if (page == PhonePage.Decor) AddDecor();
 
             title.text = texts.Get(TitleOf(page));
             clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty, game.Laundry.InMachine)
                 : page == PhonePage.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
                 : page == PhonePage.Message && game.HasBookingToAnswer ? texts.Get("booking.risk")
                 : page == PhonePage.Trouble && game.HasTroubleToSolve ? texts.Get(game.IsTroubleLate ? "trouble.late" : "trouble.before", GameClock.FormatTime(game.Trouble.DueAt))
+                : page == PhonePage.Decor ? texts.Get("decor.money", Rupiah.Format(game.Wallet.Balance))
                 : page == PhonePage.Skills && shownWorker.HasValue ? texts.Get("worker." + ((int)shownWorker.Value + 1))
                 : texts.DayAndTime(game.Clock.Minute);
             shownSeconds = -1;
@@ -320,7 +335,7 @@ namespace HotelJuragan.UI
                 rowButtons[i].interactable = rows[i].Tapped != null;
             }
             // Money and reviews go back in time, but the other lists only have pages.
-            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message;
+            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Decor;
             WordsOn(newerButton).text = texts.Get(onlyHasPages ? "phone.previous" : "phone.newer");
             WordsOn(olderButton).text = texts.Get(onlyHasPages ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
@@ -351,6 +366,7 @@ namespace HotelJuragan.UI
                 case PhonePage.Bank: return "bank.title";
                 case PhonePage.Message: return "booking.title";
                 case PhonePage.Trouble: return "trouble.title";
+                case PhonePage.Decor: return "decor.title";
                 default: return "phone.title";
             }
         }
@@ -735,6 +751,64 @@ namespace HotelJuragan.UI
             };
         }
 
+        /// <summary>The places for decoration. A tap opens the looks for that place.</summary>
+        private void AddDecor()
+        {
+            if (shownDecor != null)
+            {
+                AddStyles(shownDecor);
+                return;
+            }
+            rowCount = game.Decor.Count;
+            foreach (DecorValues decor in game.Decor.Skip(firstRow).Take(rowButtons.Length))
+            {
+                int style = game.StyleOf(decor.slot);
+                bool isKnown = game.IsDecorKnown(decor);
+                rows.Add(new Row
+                {
+                    Words = DecorInWords(decor),
+                    Value = !isKnown ? texts.Get("decor.star_needed", decor.starsNeeded) : style > 0 ? StyleName(decor, style) : Rupiah.Format(decor.cost),
+                    Tapped = !isKnown ? (Action)null : () =>
+                    {
+                        shownDecor = decor;
+                        chosenOrder = -1;
+                        ShowRows(PhonePage.Decor, 0);
+                    }
+                });
+            }
+        }
+
+        /// <summary>The looks for one place. The first tap asks, and the second one pays.</summary>
+        private void AddStyles(DecorValues decor)
+        {
+            rows.Add(new Row { Words = DecorInWords(decor) });
+            for (int i = 1; i <= decor.styles && rows.Count < rowButtons.Length; i++)
+            {
+                int style = i; // Each row needs its own copy of the number.
+                bool chosen = chosenOrder == style;
+                string price = Rupiah.Format(game.DecorCost(decor.slot));
+                rows.Add(new Row
+                {
+                    Words = StyleName(decor, style),
+                    Value = game.StyleOf(decor.slot) == style ? texts.Get("decor.placed") : chosen ? texts.Get("decor.sure", price) : price,
+                    Tapped = !game.CanDecorate(decor.slot, style) ? (Action)null : () =>
+                    {
+                        chosenOrder = chosen ? -1 : style;
+                        if (chosen) game.Decorate(decor.slot, style);
+                        ShowRows(PhonePage.Decor, 0);
+                    }
+                });
+            }
+        }
+
+        private string DecorInWords(DecorValues decor)
+        {
+            string number = ((int)decor.slot + 1).ToString();
+            return texts.Get("decor.place." + number) + "\n" + texts.Get("decor.why." + number, Rupiah.Format(decor.priceExtra), decor.drinkers, decor.patienceMinutes);
+        }
+
+        private string StyleName(DecorValues decor, int style) => texts.Get("decor.style." + ((int)decor.slot + 1) + "." + style);
+
         private void AddMissed()
         {
             foreach (MissedGuest guest in OnThisPage(game.Missed))
@@ -822,6 +896,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.ReceptionistWage: return "history.wage_receptionist";
                 case TransactionKind.Utilities: return "history.utilities";
                 case TransactionKind.Refund: return "history.refund";
+                case TransactionKind.Decoration: return "history.decoration";
                 case TransactionKind.TechnicianWage: return "history.wage_technician";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";

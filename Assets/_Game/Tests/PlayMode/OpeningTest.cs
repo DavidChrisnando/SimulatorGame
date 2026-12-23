@@ -854,6 +854,50 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator DecorationIsChosenWithThePhoneAndShownInTheHotel()
+        {
+            yield return Load();
+            PrepareForStar();
+            game.AddTestMoney(20000000);
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            Assert.IsNull(GameObject.Find("Phone decor button"), "It comes with the first star.");
+            phone.Close();
+            game.AskForStar();
+            phone.Open();
+            Assert.IsNotNull(GameObject.Find("Phone decor button"));
+
+            phone.OpenApp(PhonePage.Decor);
+            StringAssert.StartsWith("Taman depan", WordsInRow(1));
+            Assert.IsNull(GameObject.Find("Bench style 2"));
+            phone.Tap(1);
+            StringAssert.StartsWith("Kayu", WordsInRow(2));
+            phone.Tap(2);
+            Assert.AreEqual(0, game.StyleOf(DecorSlot.Bench), "The first tap only asks.");
+            phone.Tap(2);
+            Assert.AreEqual(2, game.StyleOf(DecorSlot.Bench));
+            Assert.IsNotNull(GameObject.Find("Bench style 2"));
+            Assert.IsNull(GameObject.Find("Bench style 1"));
+            phone.Back();
+            StringAssert.StartsWith("Taman depan", WordsInRow(1));
+            phone.Close();
+
+            Material Wall(string id) => GameObject.Find(id).GetComponent<Renderer>().sharedMaterial;
+            Material before = Wall("Kamar 1 wall west");
+            Material neighbour = Wall("House walls");
+            Assert.IsTrue(game.Decorate(DecorSlot.Paint, 2));
+            Assert.AreNotEqual(before, Wall("Kamar 1 wall west"));
+            Assert.AreEqual(Wall("Kamar 1 wall west"), Wall("Toilet walls"));
+            Assert.AreEqual(neighbour, Wall("House walls"), "The neighbours keep their colour.");
+
+            yield return null; // Saving happens at the end of the frame.
+            yield return Reopen();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Bench style 2"));
+            Assert.AreNotEqual(before, Wall("Kamar 1 wall west"), "The colour is still there after loading.");
+        }
+
+        [UnityTest]
         [Timeout(120000)]
         public IEnumerator AGuestWhoCantSleepWalksToAnotherRoom()
         {

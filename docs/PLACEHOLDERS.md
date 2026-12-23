@@ -2,16 +2,42 @@
 
 For the partner and their Claude. Everything in the game is made of simple boxes, cylinders and balls for now, built by **Hotel Juragan > Build Neighbourhood**. A better model can take the place of each one without changing any script. The look is the partner's choice; ART_STYLE.md has the style and the export steps.
 
+## Two ways to change the look
+**Only a colour:** open the material in `Assets/_Game/Art/Placeholder/` and change its Base Map colour. Everything with that material changes with it, now and later. This is the quickest way to give the whole game your palette. The list is at the end of this page.
+
+**A real model:** follow the steps below.
+
 ## How to replace one
-1. Export the model as FBX to `Assets/_Game/Art/` and make a prefab of it. One Unity unit is one metre, and forward (the side with the door or the front) is Z minus, towards the street.
-2. In the Neighbourhood scene find the object by the name in the table. Keep that object, because scripts switch it on and off.
-3. Put the prefab inside it, at position 0, 0, 0. Then switch off the placeholder parts inside it (untick them). Don't delete or rename them.
-4. If the placeholder parts had a collider that people walk around, add a simple Box Collider of the same size to the prefab.
-5. Press Play and look at it from close by and from far away. Then run Build Neighbourhood once: your changes must still be there. It only updates objects that nobody changed by hand.
+1. Export the model as FBX to `Assets/_Game/Art/<Category>/`, with the settings in ART_STYLE.md.
+2. Drag the FBX into an empty prefab: right-click in that folder, **Create > Prefab**, open it and put the model in at position 0, 0, 0. Give it your materials there.
+3. In the Neighbourhood scene find the object by the name in the tables (type the name in the Hierarchy's search box). Keep that object, because scripts switch it on and off.
+4. Put the prefab inside it, at position 0, 0, 0. Then switch off the placeholder parts inside it (untick them). Don't delete or rename them.
+5. If people have to walk around the placeholder, it has a collider. Then add one simple Box Collider of about the same size to the prefab. Everything marked "flat" or "no collider" must not get one.
+6. Press Play and look at it from close by and from far away. Then run Build Neighbourhood once: your changes must still be there. It only updates objects that nobody changed by hand.
 
-Do this together with David's side, because the scene has one owner at a time (PROJECT_RULES.md).
+Do this together with David's side, because the scene has one owner at a time (PROJECT_RULES.md). Making the models and prefabs needs no turn: do that whenever you like, on your own branch.
 
-**Materials:** URP Simple Lit, one shared texture or flat colours, and at most two materials for each model. **Triangles:** about 300 for small things, 1.500 for a room or a person.
+## What every prefab needs
+| | Rule |
+|---|---|
+| Scale | 1 Unity unit is 1 metre. Position 0, 0, 0, rotation 0, 0, 0 and scale 1, 1, 1 on the prefab's top object |
+| Direction | The front, such as the side with the door, faces Z minus: towards the street |
+| Pivot | On the floor, in the middle of the base, unless a table says otherwise |
+| Materials | URP Simple Lit, one shared texture sheet or flat colours, at most two for each model. No transparency |
+| Triangles | About 300 for small things, 1.500 for furniture and a room, up to 5.000 for a person. ART_STYLE.md has the limits |
+| Colliders | Only simple boxes. Never a Mesh Collider |
+| Scripts, lights, cameras | None. The game adds what it needs |
+| Parts that move or change | A separate object with its own pivot: a fan's blades turn around their middle, a lamp's bulb is apart from its post, and a guest's shirt has its own material |
+
+## Where to start
+What the player sees most comes first. Each step already looks better on its own.
+1. **People:** `Owner`, one guest body with a separate shirt, `Sari`, `Pak RT`. The others can reuse the guest with other colours.
+2. **A room:** `walls`, `roof and front`, bed with both mattresses. One set works for all rooms.
+3. **The gate and reception:** `Business sign`, `Reception`, the fences.
+4. **The yard:** `Canopy`, `Breakfast display`, `Storage`, `Toilet`.
+5. **Upstairs:** `Stairs`, `Upper floor`.
+6. **Decoration:** three styles for each of the seven places. This is where the most taste is needed.
+7. **The street:** warung, Pak RT's house, gapura, vehicles.
 
 ## The rooms
 Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
@@ -28,14 +54,49 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | `Kamar N water tank` | Tank on the roof, so the street sees that there is a bathroom | 0.9 x 0.9, 1 high | Base centre |
 
 ## Around the rooms
-| Object | What it is | Size in metres |
-|---|---|---|
+| Object | What it is | Size in metres | Pivot |
+|---|---|---|---|
 | `Stairs` | Ten steps with handrails, rising north. Keep `Stairs slope` and the `wall` objects: people walk on and between them | 1.4 wide, 3.6 long, 2.85 high | Its pieces have scene positions |
 | `Upper floor` | Slab, gallery and rails above Kamar 1 and 2, with Kamar 5 and 6 in it. Keep the `wall` objects of the rails | 8 x 5.85, top at 2.85, rails 0.9 high | On the floor, at x 0, z 0 |
-| `Receptionist`, `Technician` | Dimas behind the reception table, and Pak Joko with his toolbox. The same body as a guest | 0.55 wide, 1.8 high | On the floor, between the feet |
 | `Upstairs columns`, `Upstairs beams` | The stronger building. The beams disappear under the floor | Columns 0.2 x 0.2, 2.65 high | Scene positions |
-| `Star 2 look` | Red carpet behind the gate and two palms in golden pots | Carpet 1.4 x 2.5 | At the gate, on the ground |
-| `Side land open`, `West land open` | Fences of the land for Kamar 3 and Kamar 4 | Fence 0.9 high |
-| `West land sign`, `Sale sign` | TANAH DIJUAL | Board 1.9 x 1.1 and 2.6 x 1.4 |
-| `Canopy`, `Breakfast display`, `Storage`, `Toilet`, `Reception` | The furniture and small buildings in the yard | See the object |
-| `Owner`, `Sari`, `Pak RT`, the guests | A capsule with a head. The guest's shirt changes colour, so keep it a separate material | 1.8 high |
+| `Star 2 look` | Red carpet behind the gate and two palms in golden pots. No collider | Carpet 1.4 x 2.5 | At the gate, on the ground |
+| `Reception` | Table with the guest book | 1.8 x 0.7, 0.9 high | Middle of the table, on the ground |
+| `Breakfast display` | Table with a shelf. Keep the eight `Breakfast portion` objects, because the game hides each one that is sold | 2 x 0.8, 1.3 high | Middle of the table, on the ground |
+| `Canopy` | Roof on four posts with a bench. The front is the high side | 3.2 x 2.6, 2.6 high | Middle, on the ground |
+| `Storage` | Shelf, washing machine and basket. Keep the `Clean sheet` and `Dirty sheet` objects and the `drum`, which turns | 2.2 x 0.5, 1.4 high | Middle, against the wall |
+| `Toilet` | Small building, door to the street | 1.7 x 1.7, 2.2 high | Middle of its floor |
+| `Business sign` | The gate with the hotel's name. The name is a text of the game, so leave the board empty | 3.6 wide, board 0.8 high, 2.4 above the ground | Middle of the opening |
+| `Plot` fences, `Side land open`, `West land open` | Fences around the land | 0.9 high, 0.12 thick | Scene positions |
+| `West land sign`, `Sale sign` | TANAH DIJUAL. The words are a text of the game | Board 1.9 x 1.1 and 2.6 x 1.4 | Foot of the post |
+
+## People
+| Object | What it is | Size in metres | Pivot |
+|---|---|---|---|
+| `Owner` | The player | 1.8 high, 0.55 wide | On the floor, between the feet |
+| Guests, `Sari`, `Pak RT`, `Receptionist`, `Technician` | The same body in other clothes. The game changes the colour of a guest's shirt, so keep it a separate object with one material | 1.8 high, 0.55 wide | On the floor, between the feet |
+
+They glide without a walking animation for now. If you want to make one, tell David's side first, because it needs a script.
+
+## Decoration (Hias)
+Each place has three styles, and the group of a style is empty except for its look. Replace the inside of a group, and keep the group. All styles of one place need about the same size. The names the player reads are `decor.style` in Texts.txt, so they can follow your designs.
+| Group in the scene | Styles now | Size in metres | Pivot |
+|---|---|---|---|
+| `Garden style 1`, `2`, `3` | Red flowers, yellow flowers, green hedge, in seven boxes on the front fence. No collider | Box 0.7 x 0.26, up to 0.5 high | Top of the fence, 0.9 above the ground |
+| `Bench style 1`, `2`, `3` | Wood, white iron, bamboo. Needs a collider | 0.45 x 1.6, 0.9 high, back to the east | Middle of the seat, on the ground |
+| `Lights style 1`, `2`, `3` | Garden lamps, red lanterns, bamboo torches, five of each. Everything in `Lights N bulbs` lights up in the evening, the rest does not. No collider | 0.4 wide, up to 1.8 high | Scene positions |
+| `Terrace style 1`, `2`, `3` | Patterned tiles, wooden boards, stone. Flat, no collider | 7.4 x 1.6 before Kamar 1 and 2, and 3.24 x 2.64 under the canopy, 0.06 thick at most | Scene positions |
+| `Road sign style 1`, `2`, `3` | Wooden, blue and red board. The words are a text of the game. No collider | Board 1.7 x 0.8, 2.1 high in all | Foot of the post |
+| `Decor paint` | Not a model: three materials `Wall cream`, `Wall blue` and `Wall pink` that take the place of `Wall`. **A new model with walls must use the material `Wall`,** or it won't be painted | | |
+| `Kamar N window` | A window beside the door, with two curtains. The curtains must use the material `Curtain`, which changes to `Curtain cream` or `Curtain red`. No collider | 0.9 x 0.9, 0.1 deep | Middle of the lower edge |
+
+## Materials
+All of them are in `Assets/_Game/Art/Placeholder/`. Change the colour, but keep the names.
+| Material | Used for |
+|---|---|
+| `Wall`, `Wall cream`, `Wall blue`, `Wall pink` | The hotel's walls and Pak RT's house |
+| `Roof`, `Brick`, `Concrete`, `Floor`, `Tiles`, `Path`, `Soil`, `Ground`, `Asphalt` | Buildings and ground |
+| `Wood`, `Bamboo`, `Metal`, `Gold`, `Sheet` | Furniture, posts and white things |
+| `Accent` | The board with the hotel's name, the new mattress, doors of the bathrooms |
+| `Lamp`, `Lantern`, `Torch`, and each with `lit` | Bulbs during the day and in the evening. The `lit` ones are Unlit, so they seem to glow |
+| `Curtain`, `Flower red`, `Flower yellow`, `Leaves`, `Key tiles`, `Deck`, `Stone` | Decoration |
+| `Skin`, `Guest shirt 1` to `4`, `Sari shirt`, `Sari headscarf`, `Pak RT white shirt` | People |

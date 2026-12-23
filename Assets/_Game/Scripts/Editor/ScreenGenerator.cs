@@ -341,6 +341,7 @@ namespace HotelJuragan.EditorTools
             Stretch(b, "Phone stock badge text", Of(badge), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "!", WordSize, Color.white));
             b.Connect(phone, "stockBadge", badge);
             b.Connect(phone, "homeCloseButton", MakeButton(b, "Phone home close", screen, Bottom, new Vector2(0f, 10f), new Vector2(240f, ButtonHeight), Clear));
+            b.Connect(phone, "decorButton", MakeButton(b, "Phone decor button", screen, BottomLeft, new Vector2(22f, 10f), new Vector2(132f, ButtonHeight), Clear));
         }
 
         private static GameObject CreateShape<T>(bool touchable) where T : MaskableGraphic

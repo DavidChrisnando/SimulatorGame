@@ -207,6 +207,7 @@ namespace HotelJuragan.Core
             SaveUpstairs(save);
             SaveTeam(save);
             save.trouble = Trouble.ToSave();
+            save.decor.AddRange(decorStyles);
             save.adSpeedUpDay = adSpeedUpDay;
             save.adSpeedUps = adSpeedUps;
             save.hasToilet = true;
@@ -260,6 +261,7 @@ namespace HotelJuragan.Core
             RestoreUpstairs(save);
             RestoreTeam(save);
             Trouble.Restore(save.trouble);
+            RestoreDecor(save);
             adSpeedUpDay = save.adSpeedUpDay;
             adSpeedUps = save.adSpeedUps;
             Toilet.Restore(save);
@@ -428,7 +430,7 @@ namespace HotelJuragan.Core
             {
                 plannedDay = Clock.Day;
                 benchUntil = -1; // Yesterday's visitors have gone home.
-                visitors = Demand.PlanVisitors(Clock.Day, RatingEffect, values, demandSeed, Street, ExtraChanceFromPrices, Stars);
+                visitors = Demand.PlanVisitors(Clock.Day, RatingEffect, values, demandSeed, Street, ExtraChanceFromPrices + VisitorChanceFromDecor, Stars);
                 // Someone whose time has already passed today never came.
                 visitors.RemoveAll(minute => minute <= Clock.Minute);
             }
@@ -742,7 +744,7 @@ namespace HotelJuragan.Core
 
         private void SellDrinks()
         {
-            int sold = HasCanopy ? Demand.Drinkers(Clock.Day, values, demandSeed, Street) : 0;
+            int sold = HasCanopy ? Demand.Drinkers(Clock.Day, values, demandSeed, Street) + DrinkersFromDecor : 0;
             if (sold == 0 || !Wallet.TryEarnForToday(sold * values.DrinkPrice, TransactionKind.DrinkSales)) return;
             // Drinks from the storage are already paid for. The warung brings the rest.
             int own = Stock.UseUpTo(StockItem.Drink, sold);
@@ -1012,6 +1014,7 @@ namespace HotelJuragan.Core
             return (room.HasBetterMattress ? values.RoomPriceWithMattress : values.RoomPrice)
                 + (!HasWorkingFan(room) ? 0 : room.HasAc ? values.AcPriceExtra : values.FanPriceExtra)
                 + PriceOfExtras(room)
+                + PriceOfDecor
                 + Stars * values.StarPriceExtra;
         }
 
@@ -1603,6 +1606,7 @@ namespace HotelJuragan.Core
                 arrivedAt = guest.ArrivedAt,
                 paidAt = Clock.Minute,
                 checkOutAt = ChooseCheckOut(!HadPayingGuest, guest.Length),
+                extraPatience = PatienceFromDecor,
                 length = guest.Length,
                 roomPrice = PriceForStay(RoomPrice(guest.Room), guest.Length),
                 aboveUsual = guest.PaysUsualPrice || guest.IsBooked ? 0 : guest.Room.PriceChange,
@@ -1649,7 +1653,7 @@ namespace HotelJuragan.Core
             guest.Room.State = RoomState.Dirty;
             Stay stay = guest.Stay;
             stay.leftAt = Clock.Minute;
-            GuestOpinion.Decide(stay, values, random);
+            GuestOpinion.Decide(stay, values, random, TipChanceFromDecor);
             Move(guest, GuestState.Staying, GuestState.Leaving);
             if (stay.tip > 0 && Wallet.TryEarn(stay.tip, TransactionKind.Tip, stay.roomNumber, stay.number))
             {

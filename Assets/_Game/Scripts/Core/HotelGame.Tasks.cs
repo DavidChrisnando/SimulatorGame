@@ -30,7 +30,7 @@ namespace HotelJuragan.Core
     public sealed partial class HotelGame
     {
         /// <summary>The last minute at which this guest can pay without finding the service slow.</summary>
-        public static long ServeBefore(Guest guest) => guest.ArrivedAt + GuestOpinion.SlowServiceMinutes;
+        public long ServeBefore(Guest guest) => guest.ArrivedAt + GuestOpinion.SlowServiceMinutes + PatienceFromDecor;
 
         /// <summary>
         /// The most urgent first: what can still be done in time, the nearest limit before the others. Then the people who

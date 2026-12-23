@@ -497,7 +497,7 @@ Free to play. Added only after players enjoy the core loop.
 - **Track later:** daily active users, retention, session length, tutorial completion, upgrade progress, ad engagement, revenue per player, crash rate
 
 ## Helpers and troubles (phase 6)
-First guesses, not balanced yet. The numbers are `helpers` and `troubles` in EconomyConfig.
+The wages were checked in "Pace with phases 2 to 6" below. The numbers are `helpers` and `troubles` in EconomyConfig.
 
 | What | Cost | What it does |
 |---|---|---|
@@ -508,3 +508,59 @@ First guesses, not balanced yet. The numbers are `helpers` and `troubles` in Eco
 | Ganti rugi for noise | Rp15.000 | Instead of asking for quiet (works 65% of the time, always after a chat) or another room (free, but the old one has to be cleaned) |
 
 Guests mind a trouble after 90 minutes, for one star. It passes by itself after 10 hours, so it can't end the game.
+
+## Pace with phases 2 to 6 (simulated)
+Simulated on 6ebfe14 with the real rules, 24 games for the pace and 12 for the other tables, without ads. The seconds for walking, talking and making a bed are guesses, so timing a real game matters more. "Quick" always skips waiting at once, "casual" reads and walks slower. Minutes of play, the middle game:
+
+| Reached | Quick | Casual | David's casual target |
+|---|---|---|---|
+| Mattress | 5 | 8 | 8 |
+| Kamar 2 | 21 | 32 | 35 |
+| First star | 31 | 48 | 50 |
+| Kamar 3 | 43 | 69 | 71 |
+| First private bathroom | 58 | 92 | 133 |
+| Kamar 4 | 75 | 121 | 113 |
+| Second star | 88 | 141 | 180 to 300 |
+| Second floor | 107 | 175 | 174 |
+| Kamar 5 | 117 | 193 | 192 |
+| Kamar 6 | 131 | 218 | 216 |
+| AC and bathroom in all six rooms | 168 | 278 | |
+
+The pace is close to the targets, so no price changed. After about 4 hours 40 minutes a casual player has bought everything, and a hotel with six complete rooms earns about Rp1.100.000 a day. Decoration and phase 8 have to give that money a use.
+
+| Rooms, all complete | Income a day | Stays a day | Turned away because full |
+|---|---|---|---|
+| 3 | Rp540.000 | 3,1 | 4,5 |
+| 4 | Rp760.000 | 4,1 | 4,7 |
+| 5 | Rp945.000 | 5,2 | 3,6 |
+| 6 | Rp1.115.000 | 6,1 | 2,7 |
+
+So two more rooms still find guests, but not many more than that without extra demand.
+
+What the helpers do with 4 basic rooms (28 days, quick player; the income without them is Rp604.000 a day and 126 seconds of work):
+
+| Hired | Income a day | Work a day |
+|---|---|---|
+| Sari | -Rp17.000 | -22 seconds |
+| Dimas | -Rp26.000 | -33 seconds |
+| Pak Joko | -Rp6.000 | no difference |
+| All three | -Rp50.000 | -57 seconds |
+
+Nobody earns back the wage in money, and that is on purpose: they buy time. With six rooms all three cost about 7% of the income, halve the work and shorten a day by 16%, so the hotel earns more for each minute of play. Pak Joko is mostly convenience, because repairs are rare. His wage is about what he saves on visits.
+
+## Decoration (phase 7)
+Seven fixed places, bought in the phone's page Hias from the first star on, the curtains from the second. Each has three styles that do the same, so the choice is only about taste. Another style later costs 25% of the price. The numbers are `decor` in EconomyConfig. The gain a day is simulated with 4 basic rooms (income Rp600.000 a day, 24 games, casual player), or calculated where it says so.
+
+| Place | Cost | What it does | Gain a day |
+|---|---|---|---|
+| Taman depan | Rp300.000 | Every room Rp5.000 a night more | Rp21.000 |
+| Bangku tunggu | Rp150.000 | Guests wait 30 minutes longer before the service is slow | Nothing for a quick player, a star now and then for others |
+| Lampu halaman | Rp250.000 | Tip chance +30% | about Rp6.500 (calculated from Rp3.200 at +15%) |
+| Cat tembok | Rp800.000 | Every room Rp10.000 a night more | Rp40.000 |
+| Lantai teras | Rp400.000 | 4 more drinks a day | Rp12.000 |
+| Papan di jalan | Rp350.000 | 3 more drinks a day, and a 30% chance of one more visitor | Rp9.000 (calculated) |
+| Tirai tebal | Rp600.000 | No trouble with noise any more | No money, but fewer interruptions |
+
+- More visitors alone are worth nothing while the hotel is full, so the roadside sign sells drinks as well.
+- Garden and paint pay back in about 14 and 20 days with 4 rooms. Buying them right after the first star moves Kamar 3 from minute 69 to about 81 for a casual player, but Kamar 6 stays at about minute 216.
+- All seven cost Rp2.850.000 and add about 10 to 20 minutes to a complete hotel.

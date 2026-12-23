@@ -5,9 +5,9 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 **Still needs David's yes:** merging into `main`, publishing, buying anything, paid usage, deleting work, overwriting the partner's work, real money features.
 
 ## Now
-- **Phase:** 6, staff, maintenance and guest management, written. Phases 4 to 6 wait for their Unity check, with Build Neighbourhood.
-- **Current task:** Phase 7, decoration.
-- **Next task:** Phase 8, more rooms, business and the third star.
+- **Phase:** 7, decoration, written. It is held back until phases 4 to 6 have run in Unity.
+- **Current task:** Phase 8, more rooms, business and the third star.
+- **Next task:** corrections from the Unity checks, balancing, performance and documentation.
 - **Latest stable commit:** 64cded7 (Unity on David's Mac: 259 Edit Mode and 64 Play Mode tests, and checks by hand).
 
 ## The phases
@@ -20,7 +20,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 4 | Second floor: reinforcement 1.500.000, stairs 2.500.000, Kamar 5 and 6 for 2.000.000 each. Starts with four rooms and an average of 4,0. The view follows the floor the owner is on, so no extra button is needed | Written, rule tests pass, not checked in Unity. Needs Build Neighbourhood |
 | 5 | Second star: 4 rooms, a fan or AC in each, 2 private bathrooms, 4.3 from the latest 10 reviews. It brings guests whose office pays more | Written, rule tests pass, not checked in Unity. Needs Build Neighbourhood |
 | 6 | Dimas the receptionist and Pak Joko the technician, hired in the app Tim. The app Kamar shows what happens in each room, calls the technician and gives Sari a priority. Electricity, water and WiFi fail now and then, and a noisy guest keeps another one awake: ask for quiet, move the guest, or give some money back | Written, rule tests pass, not checked in Unity. Needs Build Neighbourhood |
-| 7 | Decoration in fixed places | |
+| 7 | Seven fixed places with three styles each: garden, bench, lights, wall paint, terrace floor, roadside sign and curtains. Each has a small benefit, another style costs 25%, and building never changes a choice. PLACEHOLDERS.md is now a full guide for the partner | Written, rule tests pass, not checked in Unity. Needs Build Neighbourhood |
 | 8 | Kamar 7 and 8, breakfast counter, parking, third star | |
 
 ## Test results
@@ -33,7 +33,8 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 3c18c65 (phase 3) | Edit 287/287 | Edit 287/287, Play 68/68, by hand running |
 | phase 4 | Edit 295/295 | waiting |
 | b61ce25 (phase 5) | Edit 299/299 | waiting |
-| phase 6 | Edit 321/321 | waiting |
+| 6ebfe14 (phase 6) | Edit 321/321 | waiting |
+| phase 7 | Edit 330/330 | waiting |
 
 ## Outstanding
 - Not tested: a real phone, an Android build, performance.

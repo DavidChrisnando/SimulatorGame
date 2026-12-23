@@ -147,6 +147,11 @@ namespace HotelJuragan.Core
             if (rooms.Count(room => room.IsBuilt) < values.Troubles.roomsNeeded) return;
             TroubleKind kind = Trouble.DueNow(Clock.Minute);
             if (kind == TroubleKind.None) return;
+            if (kind == TroubleKind.Noise && AreRoomsQuiet)
+            {
+                Trouble.End(Clock.Minute); // Nobody hears it. This only plans the next trouble.
+                return;
+            }
             List<Guest> inside = guests.Where(guest => guest.State == GuestState.Staying).ToList();
             if (inside.Count < (kind == TroubleKind.Noise ? 2 : 1)) return; // It waits until there is someone to notice.
             Guest teller = inside[(int)(random() * inside.Count)];

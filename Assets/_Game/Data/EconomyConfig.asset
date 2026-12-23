@@ -169,6 +169,78 @@ MonoBehaviour:
   - role: 1
     wage: 10000
     roomsNeeded: 3
+  decor:
+  - slot: 0
+    cost: 300000
+    styles: 3
+    starsNeeded: 1
+    priceExtra: 5000
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 1
+    cost: 150000
+    styles: 3
+    starsNeeded: 1
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 30
+    isQuiet: 0
+  - slot: 2
+    cost: 250000
+    styles: 3
+    starsNeeded: 1
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0.3
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 3
+    cost: 800000
+    styles: 3
+    starsNeeded: 1
+    priceExtra: 10000
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 4
+    cost: 400000
+    styles: 3
+    starsNeeded: 1
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 4
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 5
+    cost: 350000
+    styles: 3
+    starsNeeded: 1
+    priceExtra: 0
+    visitorChance: 0.3
+    tipChance: 0
+    drinkers: 3
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 6
+    cost: 600000
+    styles: 3
+    starsNeeded: 2
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 1
+  newStylePercent: 25
   troubles:
     roomsNeeded: 3
     fewestDays: 3

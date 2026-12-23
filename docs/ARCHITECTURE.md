@@ -69,6 +69,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | The checklist for a star | `Core/HotelGame.Stars.cs` |
 | The weekly tax | `Core/HotelGame.Tax.cs` |
 | Helpers for a daily wage | `Core/HotelGame.Team.cs`, `Gameplay/TeamView.cs`, and `AddTeam` in `UI/PhoneScreen.cs`. Another one needs a `HelperRole`, a line under `helpers` in `Data/EconomyConfig` and words |
+| Decoration in fixed places | `Core/HotelGame.Decor.cs`, `Gameplay/DecorLooks.cs` and `DecorPaint.cs`, `BuildDecor` in the generator, and `AddDecor` in `UI/PhoneScreen.cs`. Another place needs a `DecorSlot`, a line under `decor` in `Data/EconomyConfig`, models and words |
 | Electricity, water, WiFi and noise | `Core/Trouble.cs` and `Core/HotelGame.Troubles.cs`; the page is `AddTrouble` in `UI/PhoneScreen.cs` |
 | Rewarded ads | Rules in `Core/HotelGame.Ads.cs`, the pretend ad in `UI/AdScreen.cs` |
 | The phone | `UI/PhoneScreen.cs`. A new app needs a value in `PhonePage`, a picture in `UI/AppIcon.cs`, a name in Texts.txt and a place in `BuildPhoneHome` |

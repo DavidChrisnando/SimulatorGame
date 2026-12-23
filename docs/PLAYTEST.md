@@ -43,6 +43,7 @@ Play the route above, then answer these:
 - **Kamar mandi dalam, from the first star:** a room with a mattress and a fan offers an AC or a bathroom at its door. Is that a real choice? Do you see the shower while the front is open, and the orange tank from the street?
 - **The second star:** is the list in Buka Usaha clear, and do guests from an office make you want to keep the reviews high?
 - **Helpers and troubles:** do Dimas and Pak Joko feel worth their wage, and is a trouble every few days fun or a nuisance?
+- **Decoration, from the first star:** press **Hias** on the phone's first screen. Is it clear what each place does? Do you buy it for the effect or for the look, and do you see the difference in the hotel?
 - **The second floor, from four rooms on:** pay for the two steps at the sign between Kamar 2 and the reception. Is it clear where to go? Try the stairs with the joystick and with "Naik". Do you always see yourself, upstairs and on the terrace below?
 - **The bank, from level 3:** 1% for each whole day, at most Rp2.000.000. Would you use it, or is it one task too many?
 - **The pretend ads:** 50% more profit after a day, and deliveries or laundry finished now. Would you tap them as a player, and does the game feel fair without them?

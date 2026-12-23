@@ -60,6 +60,7 @@ namespace HotelJuragan.EditorTools
             BuildCleaner(builder, director);
             BuildTeam(builder, director);
             BuildDeliveries(builder, director);
+            BuildDecor(builder, director);
             var dayLight = SceneBuilder.Need<DayLight>(sun);
             builder.Connect(dayLight, "director", director);
             builder.Connect(dayLight, "view", Camera.main);
@@ -919,6 +920,194 @@ namespace HotelJuragan.EditorTools
             b.Shape(id + " body", tank, PrimitiveType.Cylinder, new Vector3(0f, 0.5f, 0f), new Vector3(0.8f, 0.38f, 0.8f), Colour("Water tank", 0.95f, 0.5f, 0.15f), false);
             b.Shape(id + " lid", tank, PrimitiveType.Cylinder, new Vector3(0f, 0.92f, 0f), new Vector3(0.4f, 0.05f, 0.4f), Colour("Water tank", 0.95f, 0.5f, 0.15f), false);
             return ObjectOf(tank);
+        }
+
+        // Decoration
+
+        /// <summary>
+        /// Seven fixed places with three looks each. They are all in the scene from the start, and the game shows the chosen one.
+        /// To replace a look, put another model in its group and keep the group.
+        /// </summary>
+        private static void BuildDecor(SceneBuilder b, HotelDirector director)
+        {
+            Transform decor = b.Group("Decor");
+            FlowerBoxes(b, director, decor);
+            WaitingBench(b, director, decor);
+            YardLamps(b, director, decor);
+            TerraceFloor(b, director, decor);
+            RoadSign(b, director, decor);
+
+            // Kamar 1, 2 and so on, as long as there are more.
+            var rooms = new List<Transform>();
+            for (int number = 1; b.Find("Kamar " + number) != null; number++) rooms.Add(b.Find("Kamar " + number).transform);
+            GameObject plot = b.Find("Plot");
+            var walls = SceneBuilder.Need<DecorPaint>(ObjectOf(b.Group("Decor paint", decor)));
+            b.Connect(walls, "director", director);
+            b.SetNumber(walls, "place", (int)DecorSlot.Paint + 1);
+            b.Connect(walls, "original", Colour("Wall", 0.72f, 0.82f, 0.76f));
+            b.Connect(walls, "styles", Colour("Wall cream", 0.95f, 0.87f, 0.68f), Colour("Wall blue", 0.55f, 0.74f, 0.88f), Colour("Wall pink", 0.93f, 0.7f, 0.68f));
+            b.Connect(walls, "places", rooms.Select(room => (Object)room).Append(plot != null ? plot.transform : null).ToArray());
+
+            Material cloth = Colour("Curtain", 0.3f, 0.55f, 0.38f);
+            var curtains = SceneBuilder.Need<DecorPaint>(ObjectOf(b.Group("Decor curtains", decor)));
+            b.Connect(curtains, "director", director);
+            b.SetNumber(curtains, "place", (int)DecorSlot.Curtains + 1);
+            b.Connect(curtains, "original", cloth);
+            b.Connect(curtains, "styles", cloth, Colour("Curtain cream", 0.93f, 0.86f, 0.7f), Colour("Curtain red", 0.55f, 0.14f, 0.18f));
+            b.Connect(curtains, "places", rooms.Select(room => (Object)room).ToArray());
+            b.Connect(curtains, "added", rooms.Select(room => (Object)CurtainWindow(b, room, cloth)).ToArray());
+        }
+
+        private static DecorLooks Looks(SceneBuilder b, HotelDirector director, DecorSlot slot, Transform place, params Transform[] looks)
+        {
+            var view = SceneBuilder.Need<DecorLooks>(ObjectOf(place));
+            b.Connect(view, "director", director);
+            b.SetNumber(view, "place", (int)slot + 1);
+            b.Connect(view, "looks", looks.Select(look => (Object)ObjectOf(look)).ToArray());
+            return view;
+        }
+
+        /// <summary>Boxes on top of the front fence, so nobody has to walk around them.</summary>
+        private static void FlowerBoxes(SceneBuilder b, HotelDirector director, Transform decor)
+        {
+            Transform place = b.Group("Decor garden", decor, new Vector3(0f, 0.9f, 4f));
+            Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
+            Material leaves = Colour("Leaves", 0.25f, 0.45f, 0.22f);
+            var flowers = new[] { Colour("Flower red", 0.85f, 0.2f, 0.22f), Colour("Flower yellow", 0.98f, 0.8f, 0.2f), null };
+            var spots = new[] { 2.4f, 3.5f, 4.6f, 5.7f, 6.5f, -2.4f, -6.5f }; // Not in front of the breakfast table.
+            var looks = new Transform[flowers.Length];
+            for (int style = 0; style < looks.Length; style++)
+            {
+                looks[style] = b.Group("Garden style " + (style + 1), place);
+                for (int i = 0; i < spots.Length; i++)
+                {
+                    string id = $"Garden {style + 1} box {i + 1}";
+                    Transform box = b.Group(id, looks[style], new Vector3(spots[i], 0f, 0f));
+                    b.Box(id + " wood", box, Vector3.zero, new Vector3(0.7f, 0.16f, 0.26f), wood, false);
+                    if (flowers[style] == null)
+                    {
+                        b.Box(id + " hedge", box, new Vector3(0f, 0.14f, 0f), new Vector3(0.68f, 0.34f, 0.24f), leaves, false);
+                        continue;
+                    }
+                    b.Shape(id + " leaves", box, PrimitiveType.Sphere, new Vector3(0f, 0.2f, 0f), new Vector3(0.72f, 0.24f, 0.32f), leaves, false);
+                    for (int flower = 0; flower < 3; flower++)
+                    {
+                        b.Shape($"{id} flower {flower + 1}", box, PrimitiveType.Sphere, new Vector3(-0.22f + 0.22f * flower, 0.32f, flower % 2 * -0.06f), new Vector3(0.17f, 0.14f, 0.17f), flowers[style], false);
+                    }
+                }
+            }
+            Looks(b, director, DecorSlot.Garden, place, looks);
+        }
+
+        /// <summary>Against the east fence, beside the reception.</summary>
+        private static void WaitingBench(SceneBuilder b, HotelDirector director, Transform decor)
+        {
+            Transform place = b.Group("Decor bench", decor, new Vector3(6.55f, 0f, 5.6f));
+            var materials = new[] { Colour("Wood", 0.5f, 0.33f, 0.2f), Colour("Sheet", 0.93f, 0.92f, 0.88f), Colour("Bamboo", 0.85f, 0.72f, 0.4f) };
+            var looks = new Transform[materials.Length];
+            for (int style = 0; style < looks.Length; style++)
+            {
+                string id = "Bench " + (style + 1);
+                looks[style] = b.Group("Bench style " + (style + 1), place);
+                b.Box(id + " seat", looks[style], new Vector3(0f, 0.36f, 0f), new Vector3(0.45f, 0.08f, 1.6f), materials[style]);
+                for (int leg = 0; leg < 2; leg++)
+                {
+                    b.Box($"{id} leg {leg + 1}", looks[style], new Vector3(0f, 0f, leg == 0 ? -0.65f : 0.65f), new Vector3(0.4f, 0.36f, 0.08f), materials[style]);
+                }
+                for (int bar = 0; bar <= style; bar++) // One wide board, or two or three thin ones.
+                {
+                    b.Box($"{id} back {bar + 1}", looks[style], new Vector3(0.2f, 0.5f + bar * 0.36f / (style + 1), 0f), new Vector3(0.05f, 0.24f / (style + 1), 1.6f), materials[style], false);
+                }
+            }
+            var view = Looks(b, director, DecorSlot.Bench, place, looks);
+            b.Connect(view, "walkableArea", SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null));
+        }
+
+        /// <summary>Lamps on short posts, away from the paths of the guests.</summary>
+        private static void YardLamps(SceneBuilder b, HotelDirector director, Transform decor)
+        {
+            Transform place = b.Group("Decor lights", decor);
+            var spots = new[] { new Vector3(-1.95f, 0f, 4.35f), new Vector3(1.95f, 0f, 4.35f), new Vector3(-1.3f, 0f, 6.1f), new Vector3(3.35f, 0f, 8.2f), new Vector3(-6.6f, 0f, 4.4f) };
+            var posts = new[] { Colour("Metal", 0.55f, 0.57f, 0.6f), Colour("Wood", 0.5f, 0.33f, 0.2f), Colour("Bamboo", 0.85f, 0.72f, 0.4f) };
+            var off = new[] { Colour("Lamp", 1f, 0.9f, 0.55f), Colour("Lantern", 0.8f, 0.2f, 0.15f), Colour("Torch", 0.95f, 0.6f, 0.2f) };
+            var lit = new[] { Colour("Lamp lit", 1f, 0.85f, 0.45f, "Unlit"), Colour("Lantern lit", 1f, 0.36f, 0.22f, "Unlit"), Colour("Torch lit", 1f, 0.65f, 0.15f, "Unlit") };
+            var heights = new[] { 0.7f, 1.5f, 1.3f };
+            var sizes = new[] { new Vector3(0.26f, 0.26f, 0.26f), new Vector3(0.38f, 0.32f, 0.38f), new Vector3(0.18f, 0.34f, 0.18f) };
+            var looks = new Transform[posts.Length];
+            for (int style = 0; style < looks.Length; style++)
+            {
+                looks[style] = b.Group("Lights style " + (style + 1), place);
+                Transform bulbs = b.Group($"Lights {style + 1} bulbs", looks[style]);
+                for (int i = 0; i < spots.Length; i++)
+                {
+                    string id = $"Lights {style + 1} lamp {i + 1}";
+                    b.Box(id + " post", looks[style], spots[i], new Vector3(0.09f, heights[style], 0.09f), posts[style], false);
+                    b.Shape(id, bulbs, PrimitiveType.Sphere, spots[i] + Vector3.up * (heights[style] + sizes[style].y * 0.4f), sizes[style], off[style], false);
+                }
+                var lamps = SceneBuilder.Need<NightLamps>(ObjectOf(bulbs));
+                b.Connect(lamps, "director", director);
+                b.Connect(lamps, "off", off[style]);
+                b.Connect(lamps, "lit", lit[style]);
+            }
+            Looks(b, director, DecorSlot.Lights, place, looks);
+        }
+
+        /// <summary>In front of Kamar 1 and 2, and under the canopy. Flat, so everyone walks over it.</summary>
+        private static void TerraceFloor(SceneBuilder b, HotelDirector director, Transform decor)
+        {
+            Transform place = b.Group("Decor terrace", decor);
+            var floors = new[] { Colour("Key tiles", 0.86f, 0.8f, 0.68f), Colour("Deck", 0.6f, 0.4f, 0.25f), Colour("Stone", 0.62f, 0.62f, 0.6f) };
+            var details = new[] { Colour("Key tiles dark", 0.6f, 0.25f, 0.2f), Colour("Wood", 0.5f, 0.33f, 0.2f), Colour("Stone light", 0.76f, 0.75f, 0.72f) };
+            var looks = new Transform[floors.Length];
+            for (int style = 0; style < looks.Length; style++)
+            {
+                string id = "Terrace " + (style + 1);
+                looks[style] = b.Group("Terrace style " + (style + 1), place);
+                b.Box(id + " rooms", looks[style], new Vector3(-2.3f, 0f, 10.2f), new Vector3(7.4f, 0.03f, 1.6f), floors[style], false);
+                b.Box(id + " canopy", looks[style], new Vector3(4.8f, 0f, 11.2f), new Vector3(3.24f, 0.06f, 2.64f), floors[style], false);
+                for (int i = 0; i < 14; i++)
+                {
+                    bool isCanopy = i >= 9;
+                    Vector3 spot = isCanopy ? new Vector3(3.6f + (i - 9) * 0.6f, 0.05f, 11.2f) : new Vector3(-5.6f + i * 0.82f, 0.02f, 10.2f);
+                    float depth = isCanopy ? 2.64f : 1.6f;
+                    // Diamonds, the gaps between the boards, or stones of different sizes.
+                    Vector3 size = style == 0 ? new Vector3(0.4f, 0.03f, 0.4f) : style == 1 ? new Vector3(0.04f, 0.03f, depth) : new Vector3(0.5f - i % 3 * 0.08f, 0.03f, 0.55f - i % 2 * 0.15f);
+                    if (style == 2) spot.z += (i % 2 - 0.5f) * depth * 0.45f;
+                    b.Shape($"{id} detail {i + 1}", looks[style], PrimitiveType.Cube, spot, size, details[style], false, new Vector3(0f, style == 0 ? 45f : style == 2 ? i * 35f : 0f, 0f));
+                }
+            }
+            Looks(b, director, DecorSlot.Terrace, place, looks);
+        }
+
+        /// <summary>On the verge at the east corner of the land, where people from both sides see it.</summary>
+        private static void RoadSign(SceneBuilder b, HotelDirector director, Transform decor)
+        {
+            Transform place = b.Group("Decor road sign", decor, new Vector3(7.4f, 0f, 3.2f));
+            var boards = new[] { Colour("Wood", 0.5f, 0.33f, 0.2f), Colour("Accent", 0.15f, 0.55f, 0.65f), Colour("Flower red", 0.85f, 0.2f, 0.22f) };
+            var looks = new Transform[boards.Length];
+            for (int style = 0; style < looks.Length; style++)
+            {
+                string id = "Road sign " + (style + 1);
+                looks[style] = b.Group("Road sign style " + (style + 1), place);
+                b.Box(id + " post", looks[style], Vector3.zero, new Vector3(0.12f, 1.4f, 0.12f), style == 0 ? Colour("Wood", 0.5f, 0.33f, 0.2f) : Colour("Metal", 0.55f, 0.57f, 0.6f), false);
+                b.Box(id + " board", looks[style], new Vector3(0f, 1.3f, 0f), new Vector3(1.7f, 0.8f, 0.08f), boards[style], false);
+                Transform face = b.Group(id + " face", looks[style], new Vector3(0f, 1.7f, -0.06f));
+                ScreenGenerator.SignText(b, id + " text", face, new Vector2(1.6f, 0.75f), Words("sign.road"), 0.32f, Color.white);
+            }
+            Looks(b, director, DecorSlot.RoadSign, place, looks);
+        }
+
+        /// <summary>A window beside the door. It hides together with the front of the room.</summary>
+        private static GameObject CurtainWindow(SceneBuilder b, Transform room, Material cloth)
+        {
+            GameObject front = b.Find(room.name + " roof and front");
+            string id = room.name + " window";
+            Transform window = b.Group(id, front != null ? front.transform : room, new Vector3(-1.175f, 1f, -1.97f));
+            b.Box(id + " frame", window, Vector3.zero, new Vector3(0.9f, 0.9f, 0.05f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+            b.Box(id + " glass", window, new Vector3(0f, 0.06f, -0.02f), new Vector3(0.78f, 0.78f, 0.05f), Colour("Tiles", 0.55f, 0.78f, 0.85f), false);
+            b.Box(id + " curtain 1", window, new Vector3(-0.26f, 0.06f, -0.04f), new Vector3(0.27f, 0.78f, 0.05f), cloth, false);
+            b.Box(id + " curtain 2", window, new Vector3(0.26f, 0.06f, -0.04f), new Vector3(0.27f, 0.78f, 0.05f), cloth, false);
+            return ObjectOf(window);
         }
 
         private static void BuildNeighbours(SceneBuilder b, HotelDirector director)
