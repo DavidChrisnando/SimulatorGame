@@ -18,6 +18,8 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Transform waitingPlace;
         [Tooltip("In front of Kamar 1, Kamar 2 and so on, a little beside the door.")]
         [SerializeField] private Transform[] roomPlaces;
+        [Tooltip("Beside the piles of leaves, in the same order.")]
+        [SerializeField] private Transform[] leafPlaces = new Transform[0];
 
         private IEnumerator Start()
         {
@@ -58,6 +60,8 @@ namespace HotelJuragan.Gameplay
                 int minute = game.Clock.MinuteOfDay;
                 if (game.Level < LevelGoal.CleanerLevel || minute < Cleaner.StartsWork || minute >= Cleaner.EndsWork) return null;
                 if (game.IsCleanerCleaning) return roomPlaces[game.Cleaner.RoomNumber - 1];
+                int pile = game.PileOfCleaner;
+                if (pile >= 0 && pile < leafPlaces.Length) return leafPlaces[pile];
                 // Before she is hired, she waits for an answer. Afterwards she only comes on the days she is paid for.
                 return game.IsCleanerAtWork || !game.Cleaner.IsHired ? waitingPlace : null;
             }

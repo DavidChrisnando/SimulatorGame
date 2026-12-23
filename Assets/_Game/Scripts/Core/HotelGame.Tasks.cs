@@ -44,7 +44,7 @@ namespace HotelJuragan.Core
 
             if (GuestAtTable != null) Add(TaskKind.Serve, 0, ServeBefore(GuestAtTable));
             if (IsBookedGuestWaiting) Add(TaskKind.BookedGuest, Booking.roomNumber, BookedGuestLeavesAt);
-            foreach (Guest guest in guests.Where(IsWaitingForTowel)) Add(TaskKind.Towel, guest.Room.Number, guest.Stay.towelDueAt);
+            foreach (Guest guest in guests.Where(guest => IsWaitingForTowel(guest) && !WillStaffBringTowel(guest))) Add(TaskKind.Towel, guest.Room.Number, guest.Stay.towelDueAt);
             if (Fans.BrokenRoom > 0 && Fans.TechnicianDoneAt == 0 && rooms[Fans.BrokenRoom - 1].State == RoomState.Occupied) Add(TaskKind.Repair, Fans.BrokenRoom, Fans.DueAt);
             if (Toilet.Problem != ToiletProblem.None) Add(TaskKind.Toilet, 0, Toilet.DueAt);
             if (DoesTroubleNeedOwner) Add(TaskKind.Trouble, Trouble.RoomNumber, Trouble.DueAt);

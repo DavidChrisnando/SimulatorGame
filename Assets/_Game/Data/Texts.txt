@@ -70,6 +70,7 @@ room.away.4 = {0} ke kota, nanti balik lagi
 room.check_out = Check-out sekitar {0}
 room.check_out_day = Check-out {0} sekitar {1}
 room.towel = {0} minta handuk\nAntar sebelum {1}
+room.towel_staff = {0} minta handuk\nSebentar lagi diantar
 
 # Clock at the top left, such as "Senin, Hari 1 · 08.00". day.1 is the first day of the week.
 clock = {0}, Hari {1} · {2}
@@ -254,6 +255,9 @@ sari.ready = Siap kalau ada kamar kotor.\nHari ini {0} kamar selesai
 sari.comes = Datang tiap hari jam 08.00,\npulang jam 16.00
 sari.say_home = Uang buat upah saya belum cukup, jadi hari ini saya libur dulu, ya.
 sari.say_washed = Saya pulang dulu, ya. Seprai kotor sudah masuk mesin cuci.
+sari.say_swept = Halaman sudah saya sapu.
+sari.say_can_sweep = Mulai sekarang, kalau kamar sudah bersih, halaman saya sapu juga.
+sari.say_can_bring = Mulai sekarang, handuk buat tamu biar saya yang antar.
 sari.say_stock = Seprai atau sabun habis. Pesan lewat HP, ya.
 
 # The optional mini-game for making the bed
@@ -653,7 +657,9 @@ decor.style.8.3 = Rumput dan batu
 
 # Orang yang bekerja di penginapan, di HP
 team.owner = Pemilik
-team.sari = Bersih-bersih, {0} per hari
+team.sari.1 = Bersihkan kamar, {0} per hari
+team.sari.2 = Kamar dan halaman, {0} per hari
+team.sari.3 = Kamar, halaman, handuk, {0} per hari
 team.sari_free = Belum kerja. Ajak bicara di halaman
 team.skills = Keahlian
 team.hire = Ajak kerja
@@ -664,11 +670,12 @@ helper.name.1 = Dimas, resepsionis
 helper.name.2 = Pak Joko, teknisi
 helper.short.1 = Dimas
 helper.short.2 = Pak Joko
-helper.offer.1 = Melayani tamu 08.00–20.00, {0} per hari
+helper.offer.1 = Tamu dan handuk 08.00–20.00, {0} per hari
 helper.offer.2 = Perbaikan gratis 08.00–20.00, {0} per hari
 helper.today.1 = Hari ini melayani {0} tamu
 helper.today.2 = Hari ini {0} perbaikan
 helper.home = {0} libur hari ini. Uang buat upahnya belum cukup.
+helper.towel = Handuk sudah saya antar ke Kamar {0}.
 helper.served = Tamu sudah saya antar ke Kamar {0}.
 
 # Masalah di seluruh penginapan: 1 listrik, 2 air, 3 WiFi, 4 tamu berisik

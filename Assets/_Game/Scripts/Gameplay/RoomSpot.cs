@@ -166,6 +166,7 @@ namespace HotelJuragan.Gameplay
             Guest guest = Game.GuestIn(Room);
             if (guest == null) return director.Texts.Get("room.taken");
             string name = director.Texts.GuestName(guest.Number);
+            if (NeedsTowel && Game.WillStaffBringTowel(guest)) return director.Texts.Get("room.towel_staff", name);
             if (NeedsTowel) return director.Texts.Get("room.towel", name, GameClock.FormatTime(guest.Stay.towelDueAt));
 
             // So nobody wonders where a guest went.

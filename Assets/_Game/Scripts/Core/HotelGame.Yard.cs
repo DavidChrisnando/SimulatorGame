@@ -33,7 +33,7 @@ namespace HotelJuragan.Core
         /// <summary>Is this pile still there? Counted from 0.</summary>
         public bool HasLeaves(int pile) => leaves[pile];
 
-        /// <summary>The player swept everything today. People from the street are easier to invite then.</summary>
+        /// <summary>Everything is swept today. People from the street are easier to invite then.</summary>
         public bool IsYardTidy => leavesDay == Clock.Day && !leaves.Any(pile => pile);
 
         public bool Sweep(int pile)

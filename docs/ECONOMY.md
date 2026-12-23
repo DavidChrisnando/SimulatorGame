@@ -120,6 +120,7 @@ Claude's proposals, based on David's document of 22 December 2026.
 | Value | Amount |
 |---|---|
 | Towel request | 6 in 10 guests, never the first. 30 to 150 minutes after paying and before 22.00. On time within 60 game minutes |
+| Staff and towels | Dimas brings them from 08.00 to 20.00, Sari from 08.00 to 16.00 once her Kebersihan is level 3. They take 25 game minutes, so it is on time |
 | Tip | 5% chance, 15% after a towel on time, none after a forgotten towel. 3 to 8% of the room payment, rounded to Rp500, at most Rp25.000 |
 | Review | Starts at 3 stars, or 4 with the better mattress. Towel on time +1, late -1, never -2. More than 75 minutes from arriving to paying -1 |
 
@@ -365,6 +366,8 @@ Simulated, 90 games: doing it every day adds about Rp16.000 of tips in 30 days, 
 | 2 Mulai Dikenal | 3 finished stays | Gold frame on the sign |
 | 3 Punya Langganan | 8 finished stays and 1 towel brought | Lamps on the sign |
 | 4 Usaha Keluarga | 12 finished stays, and Kamar 2 or 20 breakfasts sold | Sari in the yard, who may be hired |
+
+**What Sari takes over:** from level 2 of Kebersihan (3 rooms) she sweeps the yard when no room needs her, one pile every 10 game minutes from 08.20. From level 3 (10 rooms) she also brings towels. Her wage stays the same.
 
 **Sari the cleaner** costs Rp15.000 for each day she works, taken once at 08.00. She works until 16.00 and follows the table of times under "Skills", plus one sheet and one soap as usual. Before that she walks: 16 game minutes from the gate, 11 from her corner and 5 from one room to the next. Without enough money she stays home, and nothing is owed. Hiring is optional, and the work can end on any day.
 

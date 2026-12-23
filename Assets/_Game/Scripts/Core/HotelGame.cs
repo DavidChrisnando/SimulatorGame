@@ -348,7 +348,7 @@ namespace HotelJuragan.Core
             && !rooms.Any(room => room.State == RoomState.Building)
             && !IsUpstairsBeingBuilt
             && guests.All(guest => guest.State == GuestState.Staying || guest.State == GuestState.Leaving)
-            && !guests.Any(guest => IsWaitingForTowel(guest) && Clock.Minute <= guest.Stay.towelDueAt)
+            && !guests.Any(guest => IsWaitingForTowel(guest) && Clock.Minute <= guest.Stay.towelDueAt && !WillStaffBringTowel(guest))
             && (guests.Any(guest => guest.State == GuestState.Staying) || rooms.Any(room => room.State == RoomState.Ready) || WillCleanerClean);
 
         public bool StartSkipping()
@@ -390,7 +390,7 @@ namespace HotelJuragan.Core
                 }
                 else if (guest.Stay.towelAskedAt == Clock.Minute)
                 {
-                    IsSkipping = false;
+                    if (!WillStaffBringTowel(guest)) IsSkipping = false;
                     TowelRequested?.Invoke(guest);
                     Done();
                 }
@@ -413,6 +413,7 @@ namespace HotelJuragan.Core
             EmptyTheMachine();
             LetCleanerWork();
             LetHelpersWork();
+            LetStaffBringTowels();
             if (stays.Count < GuestsBeforeDemand) PlanNextGuest();
             else ReceiveVisitors();
             CheckBooking();
@@ -1414,7 +1415,11 @@ namespace HotelJuragan.Core
                 FinishCleaning(job);
             }
             Room next = NextRoomForCleaner;
-            if (next == null || !CanCleanerFinish(next)) return;
+            if (next == null || !CanCleanerFinish(next))
+            {
+                LetCleanerSweep();
+                return;
+            }
             if (!HasSetFor(next))
             {
                 AskForStock();

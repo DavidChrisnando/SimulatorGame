@@ -1498,6 +1498,11 @@ namespace HotelJuragan.EditorTools
             Transform room7 = b.Group("Point Sari room 7", points, new Vector3(-7.1f, Floors.Height, 10.4f));
             Transform room8 = b.Group("Point Sari room 8", points, new Vector3(-11.1f, Floors.Height, 10.4f));
 
+            // Behind each pile, so the leaves stay visible.
+            Transform leaves1 = b.Group("Point Sari leaves 1", points, new Vector3(-1.5f, 0f, 7.9f), 180f);
+            Transform leaves2 = b.Group("Point Sari leaves 2", points, new Vector3(0.9f, 0f, 7.5f), 180f);
+            Transform leaves3 = b.Group("Point Sari leaves 3", points, new Vector3(-3.7f, 0f, 8.3f), 180f);
+
             GameObject sari = b.Ensure("Sari", null, CreateGuest, item => SceneBuilder.Place(item, new Vector3(-9f, 0f, 1f)));
             Person(b, sari != null ? sari.transform : null, "Sari", Colour("Sari shirt", 0.2f, 0.62f, 0.62f), Colour("Sari headscarf", 0.93f, 0.55f, 0.6f));
 
@@ -1507,6 +1512,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "home", home);
             b.Connect(view, "waitingPlace", waiting);
             b.Connect(view, "roomPlaces", room1, room2, room3, room4, room5, room6, room7, room8);
+            b.Connect(view, "leafPlaces", leaves1, leaves2, leaves3);
         }
 
         /// <summary>

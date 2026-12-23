@@ -2955,6 +2955,51 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator SariSweepsTheYard()
+        {
+            yield return Load();
+            game.TidyLand();
+            game.AddTestMoney(5000000);
+            FinishRoom(1);
+            game.OpenBusiness();
+            FinishRoom(2);
+            game.AddTestStays(12);
+            Assert.GreaterOrEqual(game.Level, LevelGoal.CleanerLevel);
+            yield return null;
+            SaveData save = game.ToSave();
+            save.minute = GameClock.StartOfDay(2) + Cleaner.StartsWork - 1;
+            save.plannedDay = 2;
+            save.visitors.Clear();
+            save.cleanerHired = true;
+            save.leavesDay = 2;
+            save.leaves = new List<int> { 0, 1, 2 };
+            var skills = new WorkerSkills { worker = Worker.Sari };
+            skills.xp[(int)Skill.Cleaning] = game.XpForLevel(HotelGame.LevelForTowels);
+            save.workers.Add(skills);
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().enabled = false;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            Transform sari = GameObject.Find("Sari").transform;
+            bool wasBesidePile = false;
+            float limit = Time.time + 40f;
+            while (!game.IsYardTidy && Time.time < limit)
+            {
+                int pile = game.PileOfCleaner;
+                if (pile >= 0)
+                {
+                    Vector3 away = sari.position - GameObject.Find("Point Sari leaves " + (pile + 1)).transform.position;
+                    away.y = 0f;
+                    wasBesidePile |= away.magnitude < 0.6f;
+                }
+                yield return null;
+            }
+            Assert.IsTrue(game.IsYardTidy);
+            Assert.IsTrue(wasBesidePile, "Her body never reached a pile.");
+        }
+
+        [UnityTest]
         [Timeout(120000)]
         public IEnumerator AHappyGuestComesBackAndGetsARoomInTwoTaps()
         {

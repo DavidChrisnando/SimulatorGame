@@ -115,6 +115,8 @@ namespace HotelJuragan.UI
             game.LeavesFell += ShowLeaves;
             game.SuppliesDelivered += ShowBoxes;
             game.YardTidied += ShowTidyYard;
+            game.CleanerSwept += ShowCleanerSwept;
+            game.TowelBrought += ShowTowelBrought;
             game.QuickNightStarted += ShowQuickNight;
             game.TechnicianFinished += ShowTechnician;
             game.BookingAsked += ShowBooking;
@@ -156,6 +158,8 @@ namespace HotelJuragan.UI
                 game.LeavesFell -= ShowLeaves;
                 game.SuppliesDelivered -= ShowBoxes;
                 game.YardTidied -= ShowTidyYard;
+                game.CleanerSwept -= ShowCleanerSwept;
+                game.TowelBrought -= ShowTowelBrought;
                 game.QuickNightStarted -= ShowQuickNight;
                 game.TechnicianFinished -= ShowTechnician;
                 game.BookingAsked -= ShowBooking;
@@ -481,6 +485,11 @@ namespace HotelJuragan.UI
 
         private void ShowCleanerAtHome() => SariSays("sari.say_home");
 
+        private void ShowCleanerSwept() => ShowIfQuiet(director.Texts.Get("sari.name") + ": \"" + director.Texts.Get("sari.say_swept") + "\"");
+
+        private void ShowTowelBrought(Guest guest, HelperRole? helper) =>
+            ShowIfQuiet((helper.HasValue ? NameOf(helper.Value) : director.Texts.Get("sari.name")) + ": \"" + director.Texts.Get("helper.towel", guest.Room.Number) + "\"");
+
         private void ShowCleanerWashed() => SariSays("sari.say_washed");
 
         private void ShowHelperAtHome(HelperRole role) => ShowWords(director.Texts.Get("helper.home", NameOf(role)));
@@ -527,6 +536,8 @@ namespace HotelJuragan.UI
                 string worker = texts.Get("worker." + ((int)gain.Worker + 1));
                 ShowWords(texts.Get("skill.new_level." + ((int)gain.Skill + 1), worker, skill, gain.Level, game.SecondsAtLevel(gain.Job, gain.Level),
                     texts.Get(gain.Job == JobKind.MajorRepair ? "cooling.ac" : "cooling.fan"))); // Only the words about repairs use this.
+                if (gain.Worker == Worker.Sari && gain.Skill == Skill.Cleaning && gain.Level == HotelGame.LevelForSweeping) SariSays("sari.say_can_sweep");
+                if (gain.Worker == Worker.Sari && gain.Skill == Skill.Cleaning && gain.Level == HotelGame.LevelForTowels) SariSays("sari.say_can_bring");
             }
             else if (gain.Worker == Worker.Owner && gain.Level < game.LastSkillLevel) ShowIfQuiet(texts.Get("skill.gain", skill, gain.Xp));
         }

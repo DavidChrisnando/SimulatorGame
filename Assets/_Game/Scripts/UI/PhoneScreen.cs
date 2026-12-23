@@ -447,7 +447,7 @@ namespace HotelJuragan.UI
         {
             foreach (Worker worker in Enum.GetValues(typeof(Worker)))
             {
-                string line = worker == Worker.Owner ? "team.owner" : !game.Cleaner.IsHired ? "team.sari_free" : "team.sari";
+                string line = worker == Worker.Owner ? "team.owner" : !game.Cleaner.IsHired ? "team.sari_free" : "team.sari." + SariDoes;
                 rows.Add(new Row
                 {
                     Words = texts.Get("worker." + ((int)worker + 1)) + "\n" + texts.Get(line, Rupiah.Format(game.CleanerWage)),
@@ -462,6 +462,16 @@ namespace HotelJuragan.UI
             foreach (HelperRole role in Enum.GetValues(typeof(HelperRole)))
             {
                 if (game.HasHelper(role)) rows.Add(HelperRow(role));
+            }
+        }
+
+        // 1: only the rooms, 2: also the yard, 3: also the towels.
+        private int SariDoes
+        {
+            get
+            {
+                int level = game.SkillLevel(Worker.Sari, Skill.Cleaning);
+                return level >= HotelGame.LevelForTowels ? 3 : level >= HotelGame.LevelForSweeping ? 2 : 1;
             }
         }
 

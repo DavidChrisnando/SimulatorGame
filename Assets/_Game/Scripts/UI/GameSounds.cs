@@ -65,7 +65,7 @@ namespace HotelJuragan.UI
             game.DrinksSold += PlaySale;
             game.MealsSold += PlaySale;
             game.GuestSatDown += PlayBell;
-            game.TowelRequested += PlayRequest;
+            game.TowelRequested += PlayTowelRequest;
             game.ToiletNeedsCare += PlayRequest;
             game.FanBroke += PlayRequest;
             game.TroubleStarted += PlayRequest;
@@ -86,7 +86,7 @@ namespace HotelJuragan.UI
             game.DrinksSold -= PlaySale;
             game.MealsSold -= PlaySale;
             game.GuestSatDown -= PlayBell;
-            game.TowelRequested -= PlayRequest;
+            game.TowelRequested -= PlayTowelRequest;
             game.ToiletNeedsCare -= PlayRequest;
             game.FanBroke -= PlayRequest;
             game.TroubleStarted -= PlayRequest;
@@ -133,6 +133,11 @@ namespace HotelJuragan.UI
         private void PlaySale(int count, long amount) => Play(SoundKind.Money);
         private void PlayBell() => Play(SoundKind.Bell);
         private void PlayRequest(Guest guest) => Play(SoundKind.Alert);
+        private void PlayTowelRequest(Guest guest)
+        {
+            if (!game.WillStaffBringTowel(guest)) Play(SoundKind.Alert);
+        }
+
         private void PlayMessage(Booking booking) => Play(SoundKind.Message);
         private void PlayFanfare(int number) => Play(SoundKind.Fanfare);
         private void PlayTap() => Play(SoundKind.Tap);

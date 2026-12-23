@@ -11,8 +11,8 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 David, 24 December, 1:35 AM: "continue development overnight see you in the morning". These need no art, no phone and no decision from David. One tested commit each.
 | | Step | Status |
 |---|---|---|
-| 1 | Sounds for money, bell, requests, broom and street, with a volume button on the pause screen. Calculated by `Core/SoundMaker.cs`, so there is no licence to check | Written, tests outside Unity pass |
-| 2 | Staff bring towels and sweep, depending on their level | |
+| 1 | Sounds for money, bell, requests, broom and street, with a volume button on the pause screen. Calculated by `Core/SoundMaker.cs`, so there is no licence to check | 0021c97, written, rule tests pass, Unity not yet |
+| 2 | Staff bring towels and sweep, depending on their level | Written, rule tests pass, Unity not yet |
 | 3 | Finance page: tax and its date, wages, other costs, net profit | |
 | 4 | "Keluhan minggu ini" on the phone | |
 | 5 | Phone apps that open step by step, without hiding anything in old saves | |
