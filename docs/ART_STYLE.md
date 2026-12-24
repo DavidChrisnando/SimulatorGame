@@ -2,6 +2,8 @@
 
 Simple, colourful, low-poly 3D that is recognisably Indonesian. Clear shapes matter more than detail, because the game is played on small screens.
 
+For the [cozy terrace concept and lighting guide](art/cozy-lighting/README.md), start with Kamar 1. Compare the same doorway at noon and early evening before extending the look to the whole property.
+
 ## Look by hotel stage
 | Stage | Feeling |
 |---|---|

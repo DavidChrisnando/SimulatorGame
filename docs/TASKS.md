@@ -65,6 +65,7 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 ## Claude and technical work
 | ID | Task | Owner | Status | Waiting on |
 |---|---|---|---|---|
+| ART-LIGHT | [Shared graphics and lighting notes](art/cozy-lighting/README.md) for David and Jiliani in `docs/art/cozy-lighting/`, linked from CLAUDE.md and ART_STYLE.md | Codex | Review | Compare the concept with Kamar 1. Unity and Blender work remain separate. |
 | T-02 | Scene Fusion workaround (B-01). Written and tested alone, on branch `scene-fusion-setup`. Not on `main` yet | Claude | Review | |
 | T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
 | T-13 | Build version 0.1 from V0_1_SPEC.md, reusing the first-person prototype where it says so | Claude | Doing | |

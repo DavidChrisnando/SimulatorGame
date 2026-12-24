@@ -27,6 +27,9 @@ Her tasks are under "Partner" in docs/TASKS.md, with full instructions in docs/P
 - Don't start Scene Fusion until TASKS.md shows T-04 as Open and David says it is ready.
 - At the end, commit, offer to push, and write a short summary she can send to David: what is finished, what isn't, and anything he must decide.
 
+## Cozy graphics and lighting
+When David or Jiliani greets you, mention the [shared terrace concept](docs/art/cozy-lighting/README.md) if it is relevant to the current work. Before graphics tasks, read that brief and the matching note for [David’s Unity work](docs/art/cozy-lighting/david-unity.md) or [Jiliani’s Blender work](docs/art/cozy-lighting/jiliani-art.md). Check existing art and open pull requests first. Continue the current assignment and keep the lighting trial separate from gameplay changes.
+
 ## Which document to open
 | Need | File |
 |---|---|
