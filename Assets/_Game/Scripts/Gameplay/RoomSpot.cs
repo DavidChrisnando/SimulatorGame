@@ -58,7 +58,8 @@ namespace HotelJuragan.Gameplay
             {
                 if (Game.IsForSale(Room)) return Game.CanBuild(Room);
                 if (IsOwnerWorkingHere) return false; // It goes on by itself, so there is nothing to press.
-                return Room.State == RoomState.Dirty || NeedsTowel || NeedsRepair || Game.CanBuyMattress(Room) || Game.CanBuyFan(Room)
+                if (Room.State != RoomState.Dirty && NeedsTowel) return Game.HasTowelForGuest;
+                return Room.State == RoomState.Dirty || NeedsRepair || Game.CanBuyMattress(Room) || Game.CanBuyFan(Room)
                     || Game.CanBuyAc(Room) || Game.CanBuyBathroom(Room) || Game.CanBuyBed(Room) || Game.HasChoiceOfUpgrades(Room);
             }
         }
@@ -172,7 +173,7 @@ namespace HotelJuragan.Gameplay
             if (guest == null) return director.Texts.Get("room.taken");
             string name = director.Texts.GuestName(guest.Number);
             if (NeedsTowel && Game.WillStaffBringTowel(guest)) return director.Texts.Get("room.towel_staff", name);
-            if (NeedsTowel) return director.Texts.Get("room.towel", name, GameClock.FormatTime(guest.Stay.towelDueAt));
+            if (NeedsTowel) return director.Texts.Get(Game.HasTowelForGuest ? "room.towel" : "room.towel_fetch", name, GameClock.FormatTime(guest.Stay.towelDueAt));
 
             // So nobody wonders where a guest went.
             string where = inside.Outing != Outing.None ? "room.away." + (int)inside.Outing : inside.IsAsleep ? "room.asleep" : "room.taken_by";

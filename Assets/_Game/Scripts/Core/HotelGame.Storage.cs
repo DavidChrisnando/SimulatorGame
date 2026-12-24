@@ -25,13 +25,22 @@ namespace HotelJuragan.Core
         public bool HasJustStartedStock => stays.Count == values.StaysBeforeStock;
 
         /// <summary>Sheets come back from the laundry, so all of them count and not only the clean ones.</summary>
-        public int SheetsOwned => Stock.AmountOf(StockItem.Sheet) + Laundry.Dirty + Laundry.InMachine;
+        public int SheetsOwned => Stock.AmountOf(StockItem.Sheet) + sheetsInHands + Laundry.Dirty + Laundry.InMachine;
 
         private int Owned(StockItem item) => item == StockItem.Sheet ? SheetsOwned : Stock.AmountOf(item);
 
         /// <summary>True if sheets or soap are nearly gone and no more is on the way.</summary>
         public bool IsStockLow =>
             UsesStock && (Owned(StockItem.Sheet) + Stock.OnTheWay(StockItem.Sheet) <= 1 || Owned(StockItem.Soap) + Stock.OnTheWay(StockItem.Soap) <= 1);
+
+        /// <summary>Enough for every room once more, or not. Sheets that are in the wash don't count, because nobody can use them now.</summary>
+        public SupplyLevel LevelOf(StockItem item)
+        {
+            int amount = Stock.AmountOf(item);
+            return amount == 0 ? SupplyLevel.Empty : amount <= Math.Max(FewSupplies, BuiltRooms) ? SupplyLevel.Low : SupplyLevel.Enough;
+        }
+
+        private const int FewSupplies = 2;
 
         /// <summary>The most of each item that fits in the storage.</summary>
         public int StorageSpace => HasBigStorage ? values.BigStorage : values.SmallStorage;

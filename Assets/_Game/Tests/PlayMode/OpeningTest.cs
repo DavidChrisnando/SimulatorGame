@@ -1862,7 +1862,7 @@ namespace HotelJuragan.Tests
                 yield return WaitFor(() =>
                 {
                     CloseRecap();
-                    game.BringTowel(game.Rooms[0]); // Only does something when the guest asked.
+                    BringTowel(); // Only does something when the guest asked.
                     game.StartSkipping();
                     return game.Rooms[0].State == RoomState.Dirty;
                 }, 90f, "the guest to check out");
@@ -1931,7 +1931,7 @@ namespace HotelJuragan.Tests
                     game.AssignRoom(game.Rooms[0]);
                     game.CollectPayment();
                 }
-                game.BringTowel(game.Rooms[0]);
+                BringTowel();
                 game.StartSkipping();
                 return game.Mornings.Any(morning => morning.day == 2);
             }, 200f, "the next morning");
@@ -2197,6 +2197,13 @@ namespace HotelJuragan.Tests
         /// <summary>The wrap-up at midnight stops the clock until the player closes it.</summary>
         private static void CloseRecap() => UnityEngine.Object.FindFirstObjectByType<DayRecap>().Close();
 
+        /// <summary>From the storage straight to Kamar 1, if the guest there asked for a towel.</summary>
+        private void BringTowel()
+        {
+            if (game.MustVisitStorage) game.UseStorage();
+            game.BringTowel(game.Rooms[0]);
+        }
+
         /// <summary>Serves the guest at the table, and brings the towel if someone waits for it.</summary>
         private void HostGuest()
         {
@@ -2208,7 +2215,7 @@ namespace HotelJuragan.Tests
                 game.AssignRoom(game.Rooms.FirstOrDefault(room => room.State == RoomState.Ready) ?? game.Rooms[0]);
                 game.CollectPayment();
             }
-            game.BringTowel(game.Rooms[0]);
+            BringTowel();
         }
 
         private IEnumerator HostUntilDirty()
@@ -2527,7 +2534,7 @@ namespace HotelJuragan.Tests
             Guest guest = game.GuestIn(game.Rooms[0]);
             yield return WaitFor(() =>
             {
-                game.BringTowel(game.Rooms[0]); // Only does something when the guest asked.
+                BringTowel(); // Only does something when the guest asked.
                 return UnityEngine.Object.FindObjectsByType<ChatSpot>(FindObjectsSortMode.None).Any(spot => spot.ActionLabel == "Ngobrol");
             }, 90f, "the guest to come outside");
             Assert.IsNull(GameObject.Find("Kamar 1 awake guest"), "One guest is in one place.");
@@ -2805,7 +2812,7 @@ namespace HotelJuragan.Tests
             while (game.Clock.Minute < paidAt + 280)
             {
                 game.PassTime(10);
-                game.BringTowel(game.Rooms[0]);
+                BringTowel();
                 yield return null;
                 yield return null;
                 if (GameObject.Find("Kamar 1 sleeping guest") == null) stepsAwake++;
@@ -3010,6 +3017,56 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(3, game.Laundry.InMachine);
             yield return WaitFor(() => !laundry.IsOpen, 3f, "the baskets to close");
             Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheOwnerCarriesATowelFromTheStorageAndTheOldSheetBack()
+        {
+            yield return StandAtTheLaundry();
+            SaveData save = game.ToSave();
+            long now = save.minute;
+            save.papers = 1;
+            save.soaps = 5;
+            save.rooms[0].state = RoomState.Occupied;
+            save.stays.Add(new Stay
+            {
+                number = save.stays.Max(stay => stay.number) + 1, guestNumber = 90, roomNumber = 1, arrivedAt = now - 60, paidAt = now - 50,
+                checkOutAt = now + 1200, roomPrice = 75000, towelAskedAt = now, towelDueAt = now + 60
+            });
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            StringAssert.StartsWith("Ambil handuk di gudang", WordsOf("Goal words").text);
+            Assert.AreEqual("Storage spot", UnityEngine.Object.FindFirstObjectByType<GoalArrow>().Target.name);
+
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
+            Assert.AreEqual("Antar Handuk", interactor.Current.ActionLabel);
+            Assert.IsFalse(interactor.Current.CanAct, "The hands are empty.");
+            StringAssert.Contains("gudang", interactor.Current.InfoBody);
+
+            yield return WalkTo(new Vector3(-2f, 0f, 9.3f));
+            Assert.AreEqual("Ambil Handuk", interactor.Current.ActionLabel);
+            Assert.IsNotNull(GameObject.Find("Storage tiles 4"), "Sheets, dirty sheets, soap and paper.");
+            Assert.IsNull(GameObject.Find("Storage tiles 5"), "No breakfast and no drinks yet.");
+            Assert.AreEqual("1", WordsOf("Storage tiles 4 number").text);
+            Assert.AreNotEqual(GameObject.Find("Storage tiles 3").GetComponent<RoundedShape>().color, GameObject.Find("Storage tiles 4").GetComponent<RoundedShape>().color, "Paper runs low, soap doesn't.");
+            Assert.IsNull(GameObject.Find("Carried towel 1"));
+            Assert.IsNull(GameObject.Find("Hand tiles"));
+            yield return Press();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Carried towel 1"));
+            Assert.IsNull(GameObject.Find("Carried towel 2"));
+            Assert.AreEqual("1", WordsOf("Hand tiles 1 number").text);
+
+            yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
+            Assert.IsNull(GameObject.Find("Storage tiles"), "Only at the storage.");
+            yield return Press();
+            Assert.AreEqual(TowelState.OnTime, game.Stays.Last().Towel);
+            yield return null;
+            Assert.IsNull(GameObject.Find("Carried towel 1"));
         }
 
         [UnityTest]

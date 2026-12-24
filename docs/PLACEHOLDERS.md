@@ -84,6 +84,8 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | Object | What it is | Size in metres | Pivot |
 |---|---|---|---|
 | `Owner` | The player | 1.8 high, 0.55 wide | On the floor, between the feet |
+| `Owner hands` | What the owner carries: `Carried towel`, `Carried paper` and `Carried dirty sheet`, three of each. Keep the objects, the game shows and hides them | About 0.3 | In front of the owner |
+| `Storage paper`, `Storage soap`, `Storage towel` | Three of each on the shelf. The game shows as many rolls and soaps as there are; the towels always stay | About 0.2 | On the shelf |
 | Guests, `Sari`, `Pak RT`, `Receptionist`, `Technician` | The same body in other clothes. The game changes the colour of a guest's shirt, so keep it a separate object with one material | 1.8 high, 0.55 wide | On the floor, between the feet |
 
 They glide without a walking animation for now. The game doesn't play animations yet, so tell David's side before you make them. **Proposed names,** the same for every person: `Idle`, `Walk`, `Work` (cleaning and repairing), `Sleep`, `Talk`. Make `Idle` and `Walk` first, as loops, walking on the spot. All people share one skeleton, so one animation fits everyone.

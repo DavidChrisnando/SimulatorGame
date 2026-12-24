@@ -11,6 +11,8 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private GameObject[] cleanSheets;
         [Tooltip("Heaps in the basket, one for each dirty sheet.")]
         [SerializeField] private GameObject[] dirtySheets;
+        [SerializeField] private GameObject[] papers = new GameObject[0];
+        [SerializeField] private GameObject[] soaps = new GameObject[0];
         [Tooltip("The drum of the machine. It turns while the machine runs.")]
         [SerializeField] private Spin drum;
 
@@ -36,6 +38,8 @@ namespace HotelJuragan.Gameplay
             furniture.SetActive(Game.UsesStock);
             ShowFirst(cleanSheets, Game.Stock.AmountOf(StockItem.Sheet));
             ShowFirst(dirtySheets, Game.Laundry.Dirty);
+            ShowFirst(papers, Game.Stock.AmountOf(StockItem.Paper));
+            ShowFirst(soaps, Game.Stock.AmountOf(StockItem.Soap));
             drum.enabled = Game.Laundry.IsRunning;
         }
 
@@ -44,12 +48,26 @@ namespace HotelJuragan.Gameplay
             for (int i = 0; i < items.Length; i++) items[i].SetActive(i < count);
         }
 
-        public override string ActionLabel => Game.UsesStock && Game.CanWash ? WashingLabel() : "";
+        public override string ActionLabel
+        {
+            get
+            {
+                if (IsOwnerWorkingHere) return WashingLabel();
+                StorageAction action = Game.NextAtStorage;
+                if (action != StorageAction.None) return director.Texts.Get("action.storage." + (int)action);
+                return Game.UsesStock && Game.CanWash ? WashingLabel() : "";
+            }
+        }
+
         public override bool CanAct => !Game.IsOwnerWashing; // It goes on by itself, so there is nothing to press meanwhile.
         public override bool IsOwnerWorkingHere => Game.IsOwnerWashing;
         public override float WorkProgress => IsOwnerWorkingHere ? (float)Game.OwnerProgress : 0f;
         public override void StopWork() => Game.PauseOwnerWork();
-        public override void Act() => Game.StartWashing();
+
+        public override void Act()
+        {
+            if (!Game.UseStorage()) Game.StartWashing();
+        }
 
         /// <summary>The words only change once a second, but the screen asks for them in every frame.</summary>
         private string WashingLabel()
@@ -63,20 +81,9 @@ namespace HotelJuragan.Gameplay
             return washingWords;
         }
 
-        public override string InfoTitle => Game.UsesStock ? director.Texts.Get("storage.name") : "";
-
-        public override string InfoBody
-        {
-            get
-            {
-                Stock stock = Game.Stock;
-                Laundry laundry = Game.Laundry;
-                string sheets = director.Texts.Get("storage.sheets", stock.AmountOf(StockItem.Sheet), laundry.Dirty, stock.AmountOf(StockItem.Soap));
-                string second = laundry.IsRunning ? director.Texts.Get("storage.machine", laundry.InMachine, GameClock.FormatTime(laundry.DoneAt))
-                    : laundry.Dirty > 0 && !Game.HasSoapToWash ? director.Texts.Get("storage.no_soap")
-                    : director.Texts.Get("storage.rest", stock.AmountOf(StockItem.Paper), stock.AmountOf(StockItem.Food), stock.AmountOf(StockItem.Drink));
-                return sheets + "\n" + second;
-            }
-        }
+        // The screen shows what is on the shelf as pictures below this.
+        public override string InfoTitle => !Game.UsesStock ? "" : Game.Laundry.IsRunning
+            ? director.Texts.Get("storage.name_washing", GameClock.FormatTime(Game.Laundry.DoneAt))
+            : director.Texts.Get("storage.name");
     }
 }

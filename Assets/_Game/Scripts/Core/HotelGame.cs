@@ -233,6 +233,7 @@ namespace HotelJuragan.Core
             save.workers.AddRange(skills.Select(worker => worker.Copy()));
             save.hasBreakfastDisplay = HasBreakfastDisplay;
             save.tidySheets = TidySheets;
+            SaveHands(save);
             SaveYard(save);
             SaveBooking(save);
             save.breakfastOrders = OrdersServed;
@@ -288,6 +289,7 @@ namespace HotelJuragan.Core
             BreakfastsSold = (int)(Wallet.Transactions.Where(item => item.kind == TransactionKind.BreakfastSales).Sum(item => item.amount) / Math.Max(1, values.BreakfastPrice));
             HasBreakfastDisplay = save.hasBreakfastDisplay;
             TidySheets = save.tidySheets;
+            RestoreHands(save);
             RestoreYard(save);
             RestoreBooking(save);
             OrdersServed = save.breakfastOrders;
@@ -813,10 +815,21 @@ namespace HotelJuragan.Core
                 && guest.Stay.Towel == TowelState.Waiting && Clock.Minute >= guest.Stay.towelAskedAt;
         }
 
+        /// <summary>The owner gives the guest a towel. From the first stock on, they have to carry one.</summary>
         public bool BringTowel(Room room)
         {
             Guest guest = GuestIn(room);
-            if (!IsWaitingForTowel(guest)) return false;
+            if (!IsWaitingForTowel(guest) || !HasTowelForGuest) return false;
+            if (CarriesByHand)
+            {
+                towelsInHands--;
+                towelsCarried++;
+            }
+            return GiveTowel(guest);
+        }
+
+        private bool GiveTowel(Guest guest)
+        {
             guest.Stay.towelGivenAt = Clock.Minute;
             return Done();
         }
@@ -862,7 +875,12 @@ namespace HotelJuragan.Core
         public bool FixToilet()
         {
             if (Toilet.Problem == ToiletProblem.None) return false;
-            if (Toilet.Problem == ToiletProblem.NoPaper) Stock.UseUpTo(StockItem.Paper, 1);
+            if (Toilet.Problem == ToiletProblem.NoPaper)
+            {
+                if (!HasPaperForToilet) return false;
+                if (papersInHands > 0) papersInHands--;
+                else Stock.UseUpTo(StockItem.Paper, 1);
+            }
             Toilet.Fix(Clock.Minute);
             return Done();
         }
@@ -1259,7 +1277,7 @@ namespace HotelJuragan.Core
             if (job.worker == Worker.Sari) Cleaner.FinishRoom(Clock.Minute);
             room.HasOldSheets = !job.hasSet;
             // The sheet that was on the bed. In the first stays nothing is counted yet.
-            if (job.tookSheet) Laundry.Dirty++;
+            if (job.tookSheet) TakeOldSheet(job.worker);
             room.State = RoomState.Ready;
             Learn(job);
             return Done();

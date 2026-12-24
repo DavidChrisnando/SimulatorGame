@@ -308,6 +308,8 @@ namespace HotelJuragan.Gameplay
         public int daysBetweenBookings = 4;
         [Tooltip("After cleaning a room, the player puts the sheet on the bed.")]
         public bool bedsAreMadeByHand = true;
+        [Tooltip("The owner takes towels and toilet paper from the storage, and brings the dirty sheets there.")]
+        public bool carriesByHand = true;
         [Tooltip("Boxes wait at the gate this many game minutes. Then they come in by themselves. 0 means that orders go straight into the stock.")]
         [Min(0)] public int minutesToFetchBoxes = 120;
 
@@ -358,6 +360,7 @@ namespace HotelJuragan.Gameplay
                 TakesBookings = takesBookings,
                 BookingExtraPercent = bookingExtraPercent,
                 BedsAreMadeByHand = bedsAreMadeByHand,
+                CarriesByHand = carriesByHand,
                 MinutesToFetchBoxes = minutesToFetchBoxes,
                 MinutesBeforeGuestArrives = minutesBeforeGuestArrives,
                 FirstStayMinutes = firstStayMinutes,

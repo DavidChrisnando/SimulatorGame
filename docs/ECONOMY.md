@@ -550,6 +550,22 @@ No star asks for them. The goal line names them only after everything else, so a
 
 So the first five hours stay as they were, there are about 45 more minutes of things to save for near the end, and buying beds early is a real choice: more money later, but the next rooms come later.
 
+## Carrying by hand
+Asked for by David on 24 December 2026. `carriesByHand` in EconomyConfig turns it off. A towel costs nothing and isn't counted in the stock. A roll of paper leaves the stock when the owner takes it. The owner can hold three towels and rolls together, and any number of old sheets.
+
+12 simulated games each, in minutes. The player follows the goal line:
+
+| | By hand off | By hand on |
+|---|---|---|
+| Kamar 2 | 33 | 33 |
+| First star | 47 | 51 |
+| Kamar 4 | 122 | 129 |
+| Second star | 150 | 156 |
+| Kamar 8 | 263 | 271 |
+| Third star | 372 | 381 |
+
+With staff the third star moves from 359 to 362. A day with one room still takes about 2.5 minutes. The way to the storage is estimated, not measured in Unity.
+
 ## Cooking breakfast
 Claude's proposal. The food in the display comes from Bu Sri at Rp9.000 a portion. Once a day, from midnight until the sale at 09.00, the owner can cook instead: one tap, 8 seconds at level 1, with ingredients from the storage. So a portion earns Rp9.500 instead of Rp6.000. With 3 to 4 buyers that is about Rp12.000 a day. Not cooking, or not being ready at 09.00, costs nothing. Lewati doesn't stop for it.
 

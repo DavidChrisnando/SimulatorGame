@@ -47,6 +47,10 @@ namespace HotelJuragan.UI
         [SerializeField] private GameObject infoPanel;
         [SerializeField] private Text infoTitle;
         [SerializeField] private Text infoBody;
+        [Tooltip("The pictures of everything on the shelf, at the storage.")]
+        [SerializeField] private ItemTiles storageTiles;
+        [Tooltip("What the owner carries. It only shows when there is something.")]
+        [SerializeField] private ItemTiles handTiles;
 
         [Header("Camera and phone controls")]
         [SerializeField] private Button northButton;
@@ -227,6 +231,33 @@ namespace HotelJuragan.UI
                 : game.ReviewCount == 0 ? director.Texts.Get("rating.new")
                 : GameTexts.OneDecimal(game.Rating);
             TellAboutRating();
+            ShowItems();
+        }
+
+        private void ShowItems()
+        {
+            if (storageTiles == null || handTiles == null) return; // Until the neighbourhood is built again.
+            storageTiles.Clear();
+            AddSupply(Symbol.Sheet, StockItem.Sheet);
+            storageTiles.Add(Symbol.Laundry, game.Laundry.Dirty);
+            AddSupply(Symbol.Soap, StockItem.Soap);
+            AddSupply(Symbol.Paper, StockItem.Paper);
+            if (game.HasBreakfastDisplay) AddSupply(Symbol.Food, StockItem.Food);
+            if (game.HasCanopy) AddSupply(Symbol.Drink, StockItem.Drink);
+            storageTiles.Show();
+
+            handTiles.Clear();
+            AddCarried(Symbol.Towel, HandItem.Towel);
+            AddCarried(Symbol.Paper, HandItem.Paper);
+            AddCarried(Symbol.Laundry, HandItem.DirtySheet);
+            handTiles.Show();
+        }
+
+        private void AddSupply(Symbol symbol, StockItem item) => storageTiles.Add(symbol, game.Stock.AmountOf(item), game.LevelOf(item));
+
+        private void AddCarried(Symbol symbol, HandItem item)
+        {
+            if (game.InHands(item) > 0) handTiles.Add(symbol, game.InHands(item));
         }
 
         /// <summary>Says once why more or fewer guests will come, when the rating passes a limit.</summary>
@@ -266,6 +297,7 @@ namespace HotelJuragan.UI
             if (canBuyMattress && !game.IsStockLow && !game.HasBreakfastDisplay) return bothNow;
             if (canBuyMattress) return texts.Get(game.IsStockLow ? "goal.mattress_or_stock" : "goal.mattress");
             if (game.Stock.HasBoxesAtGate) return texts.Get("goal.boxes");
+            if (game.MustPutSheets) return texts.Get("goal.put_sheets");
             if (game.ShouldWash) return texts.Get("goal.wash");
             if (game.IsStockLow) return texts.Get("goal.stock");
             // Until it has worked once, so the player knows what to do while a room is empty.
@@ -399,12 +431,14 @@ namespace HotelJuragan.UI
             {
                 case TaskKind.Serve: return task.IsLate ? texts.Get("goal.serve_late") : texts.Get("goal.serve_before", time);
                 case TaskKind.BookedGuest: return texts.Get("goal.booking_late", room, time);
-                case TaskKind.Towel: return task.IsLate ? texts.Get("goal.towel_late", room) : texts.Get("goal.towel", room, time);
+                case TaskKind.Towel:
+                    string towel = game.HasTowelForGuest ? "goal.towel" : "goal.towel_fetch";
+                    return task.IsLate ? texts.Get(towel + "_late", room) : texts.Get(towel, room, time);
                 case TaskKind.Repair:
                     string cooling = texts.Cooling(game.Rooms[room - 1]);
                     return task.IsLate ? texts.Get("goal.fan_late", room, cooling) : texts.Get("goal.fan", room, time, cooling);
                 case TaskKind.Toilet:
-                    string id = game.Toilet.Problem == ToiletProblem.Dirty ? "goal.toilet_dirty" : "goal.no_paper";
+                    string id = game.Toilet.Problem == ToiletProblem.Dirty ? "goal.toilet_dirty" : game.HasPaperForToilet ? "goal.no_paper" : "goal.paper_fetch";
                     return task.IsLate ? texts.Get(id + "_late") : texts.Get(id, time);
                 case TaskKind.Trouble:
                     string about = texts.Get("goal.trouble." + (int)game.Trouble.Kind);
@@ -733,6 +767,7 @@ namespace HotelJuragan.UI
             {
                 infoTitle.text = title;
                 infoBody.text = spot.InfoBody;
+                if (storageTiles != null) storageTiles.gameObject.SetActive(spot is StorageSpot);
             }
         }
 

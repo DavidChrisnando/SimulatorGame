@@ -42,6 +42,7 @@ namespace HotelJuragan.EditorTools
         // text size 16, and 120 is as large as its smallest button (48). Don't go below these. Shorten the words instead.
         private const int WordSize = 40;
         private const float ButtonHeight = 120f;
+        private const int HandKinds = 3; // Towels, paper and dirty sheets.
 
         public static void Build(SceneBuilder b, HotelDirector director, OwnerController owner, FollowCamera followCamera, Transform table, GoalArrow goalArrow)
         {
@@ -85,6 +86,11 @@ namespace HotelJuragan.EditorTools
             GameObject info = NoteBox(b, "Info panel", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 200f));
             Text infoTitle = Label(b, "Info title", Of(info), Top, new Vector2(0f, -15f), new Vector2(860f, 55f), 44, TextAnchor.MiddleCenter, Ink);
             Text infoBody = Label(b, "Info body", Of(info), Top, new Vector2(0f, -75f), new Vector2(860f, 115f), WordSize, TextAnchor.UpperCenter, Ink);
+
+            ItemTiles storageTiles = Tiles(b, "Storage tiles", Rect(b, "Storage tiles", Of(info), Top, new Vector2(0f, -74f), new Vector2(860f, 112f), CreateEmpty), 6, true);
+            GameObject handRow = Rect(b, "Hand tiles", Of(safe), BottomLeft, new Vector2(30f, 410f), new Vector2(414f, 112f), CreateEmpty);
+            ItemTiles handTiles = Tiles(b, "Hand tiles", handRow, HandKinds, false);
+            if (handRow != null) handRow.transform.SetAsFirstSibling(); // Below the phone and the other panels.
 
             GameObject choices = NoteBox(b, "Choice panel", Of(safe), Bottom, new Vector2(0f, 20f), new Vector2(1600f, 390f), true);
             Text choiceTitle = Label(b, "Choice title", Of(choices), Top, new Vector2(0f, -12f), new Vector2(1560f, 54f), 44, TextAnchor.MiddleCenter, Ink);
@@ -185,7 +191,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(edgeArrow, "obstacles", new[]
             {
                 "Money", "Clock", "Goal strip", "Room count icon", "Room count", "Rating icon", "Rating", "Pause button", "North button", "Skip button", "Joystick", "Speech strip",
-                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button"
+                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button", "Hand tiles"
             }.Select(b.Find).Where(item => item != null).Select(item => (Object)item.transform).ToArray());
 
             var titleScreen = SceneBuilder.Need<TitleScreen>(canvas);
@@ -263,6 +269,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "infoPanel", info);
             b.Connect(gameScreen, "infoTitle", infoTitle);
             b.Connect(gameScreen, "infoBody", infoBody);
+            b.Connect(gameScreen, "storageTiles", storageTiles);
+            b.Connect(gameScreen, "handTiles", handTiles);
             b.Connect(gameScreen, "northButton", north);
             b.Connect(gameScreen, "touchControls", touch);
         }
@@ -656,6 +664,32 @@ namespace HotelJuragan.EditorTools
             if (button == null) return null;
             float size = 0.6f * ((RectTransform)button.transform).sizeDelta.y;
             return Icon(b, button.name + " icon", button.transform, Centre, Vector2.zero, size, kind, false);
+        }
+
+        /// <summary>Boxes with a picture and a number, for the storage and for what the owner carries.</summary>
+        private static ItemTiles Tiles(SceneBuilder b, string id, GameObject row, int count, bool isCentred)
+        {
+            if (row == null) return null;
+            var size = new Vector2(134f, 112f);
+            var backs = new Object[count];
+            var icons = new Object[count];
+            var numbers = new Object[count];
+            for (int i = 0; i < count; i++)
+            {
+                string box = id + " " + (i + 1);
+                GameObject back = Rounded(b, box, Of(row), isCentred ? Top : TopLeft, new Vector2(i * 142f, 0f), size, Light, 18f);
+                if (back == null) continue;
+                GameObject icon = Icon(b, box + " icon", Of(back), Top, new Vector2(0f, -7f), 54f, Symbol.Sheet, false);
+                if (icon != null) icon.GetComponent<GameIcon>().color = Ink;
+                backs[i] = back.GetComponent<RoundedShape>();
+                icons[i] = icon != null ? icon.GetComponent<GameIcon>() : null;
+                numbers[i] = Label(b, box + " number", Of(back), Bottom, Vector2.zero, new Vector2(134f, 50f), WordSize, TextAnchor.MiddleCenter, Ink);
+            }
+            var tiles = SceneBuilder.Need<ItemTiles>(row);
+            b.Connect(tiles, "backs", backs);
+            b.Connect(tiles, "icons", icons);
+            b.Connect(tiles, "numbers", numbers);
+            return tiles;
         }
 
         private static GameObject CreateRing()

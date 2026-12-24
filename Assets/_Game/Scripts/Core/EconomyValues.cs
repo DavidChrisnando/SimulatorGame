@@ -71,6 +71,8 @@ namespace HotelJuragan.Core
 
         /// <summary>After the owner cleaned a room, the player puts the sheet on the bed.</summary>
         public bool BedsAreMadeByHand;
+        /// <summary>The owner carries towels, toilet paper and dirty sheets. Otherwise they are simply there.</summary>
+        public bool CarriesByHand;
 
         /// <summary>Boxes wait at the gate this long for the owner. 0 means that orders go straight into the stock.</summary>
         public int MinutesToFetchBoxes;

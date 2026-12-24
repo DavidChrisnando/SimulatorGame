@@ -23,7 +23,9 @@ Choose **Main Baru**, then **Ya, mulai baru**. This replaces the saved game, so 
 
 4. Open the phone (HP) now and then. A new game starts with two apps, and the others come marked "Baru".
 
-**Notice:** did you ever not know where to go? Do the small icons above the rooms help? A room that needs nothing only shows its icon from close by.
+5. When a guest asks for a towel or the toilet needs paper, take it from the storage between the rooms first. Old sheets go back there.
+
+**Notice:** is carrying things more real or only more walking? Did you ever not know where to go? Do the small icons above the rooms help? A room that needs nothing only shows its icon from close by.
 
 ## Part B: four rooms, 12 minutes
 A hotel with four rooms, the first star and a rating of 4,7, before the second floor. It opens at midnight on day 43, and a noisy guest needs you straight away. The second star is close.
@@ -57,7 +59,7 @@ Nearly the complete hotel, from an older test game: day 44, about 11.00, Rp5.000
 ## If you have more time
 Everything here is optional. Answer only what you noticed.
 - **Sounds:** coins, the bell, the broom, birds and crickets. All of them are calculated and nobody has listened to them yet. Which one annoys you? The pause screen has a volume button.
-- **Kamar 2:** three equal steps now. Would you rather pay more for the first and less for the others (Rp800.000, Rp500.000, Rp500.000)? In simulations the longest wait is then about 10 minutes instead of 12.
+- **Kamar 2:** the first step now costs Rp800.000, the other two Rp500.000. Is the first one too far away?
 - **The start:** you begin with Rp5.000.000, and Kamar 1 costs Rp4.000.000. In simulations Kamar 2 comes after about 34 minutes.
 - **Laundry and storage:** nice routine or chore? Are the numbers on the shelf and in the phone clear?
 - **Small games:** making the bed, Pesanan Sarapan, Pilah Cucian and Sambung Kabel. Which would you play again?

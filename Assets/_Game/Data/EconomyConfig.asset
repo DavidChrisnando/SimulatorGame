@@ -82,6 +82,7 @@ MonoBehaviour:
   bookingExtraPercent: 20
   daysBetweenBookings: 4
   bedsAreMadeByHand: 1
+  carriesByHand: 1
   minutesToFetchBoxes: 120
   bargainChance: 0.33
   keepPriceStayChance: 0.85

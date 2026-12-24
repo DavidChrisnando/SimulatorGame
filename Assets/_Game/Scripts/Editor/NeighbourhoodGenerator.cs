@@ -621,11 +621,23 @@ namespace HotelJuragan.EditorTools
                 dirty[i] = b.Shape("Dirty sheet " + (i + 1), furniture, PrimitiveType.Sphere, new Vector3(0.88f + i % 2 * 0.14f, 0.42f + i * 0.09f, -0.1f + i % 3 * 0.06f), new Vector3(0.38f, 0.2f, 0.34f), Colour("Rubbish", 0.4f, 0.36f, 0.25f), false);
             }
 
+            // The lowest board has the toilet paper and the soap.
+            var papers = new Object[3];
+            var soaps = new Object[3];
+            for (int i = 0; i < papers.Length; i++)
+            {
+                papers[i] = b.Shape("Storage paper " + (i + 1), furniture, PrimitiveType.Cylinder, new Vector3(-0.83f + i * 0.14f, 0.24f, -0.06f), new Vector3(0.13f, 0.08f, 0.13f), sheet, false);
+                soaps[i] = b.Box("Storage soap " + (i + 1), furniture, new Vector3(-0.42f + i * 0.1f, 0.15f, -0.06f), new Vector3(0.07f, 0.24f, 0.1f), Colour("Soap", 0.3f, 0.7f, 0.45f), false);
+                b.Box("Storage towel " + (i + 1), furniture, new Vector3(0.3f, 0.85f + i * 0.08f, 0f), new Vector3(0.46f, 0.075f, 0.34f), Colour("Towel", 0.35f, 0.65f, 0.85f), false);
+            }
+
             var spot = SceneBuilder.Need<StorageSpot>(ObjectOf(b.Group("Storage spot", place, new Vector3(0f, 0f, -1.12f))));
             b.Connect(spot, "director", director);
             b.Connect(spot, "furniture", ObjectOf(furniture));
             b.Connect(spot, "cleanSheets", clean);
             b.Connect(spot, "dirtySheets", dirty);
+            b.Connect(spot, "papers", papers);
+            b.Connect(spot, "soaps", soaps);
             b.Connect(spot, "drum", SceneBuilder.Need<Spin>(ObjectOf(drum)));
         }
 
@@ -1693,6 +1705,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(followCamera, "businessSign", sign != null ? sign.GetComponent<HideWhenBlocking>() : null);
 
             SceneBuilder.Need<OwnerInteractor>(owner);
+            BuildHands(b, ownerBody, director);
             ScreenGenerator.Build(b, director, ownerScript, followCamera, b.Group("Money popup spot", null, new Vector3(4.5f, 1.8f, 6.5f)),
                 SceneBuilder.Need<GoalArrow>(b.Find("Goal arrow")));
             return ownerBody;
@@ -1704,6 +1717,26 @@ namespace HotelJuragan.EditorTools
             b.Shape(id + " body", parent, PrimitiveType.Capsule, new Vector3(0f, 0.7f, 0f), new Vector3(0.55f, 0.7f, 0.45f), shirt, false);
             b.Shape(id + " head", parent, PrimitiveType.Sphere, new Vector3(0f, 1.55f, 0f), new Vector3(0.42f, 0.46f, 0.42f), Colour("Skin", 0.72f, 0.52f, 0.38f), false);
             b.Shape(id + " cap", parent, PrimitiveType.Cube, new Vector3(0f, 1.72f, 0.1f), new Vector3(0.36f, 0.08f, 0.5f), cap != null ? cap : Colour("Asphalt", 0.35f, 0.35f, 0.37f), false);
+        }
+
+        /// <summary>Placeholders for everything the owner can carry, in front of the chest and over the left arm.</summary>
+        private static void BuildHands(SceneBuilder b, Transform owner, HotelDirector director)
+        {
+            Transform hands = b.Group("Owner hands", owner, new Vector3(0f, 0.95f, 0.36f));
+            var towels = new Object[HotelGame.HandSpace];
+            var papers = new Object[HotelGame.HandSpace];
+            var dirty = new Object[HotelGame.HandSpace];
+            for (int i = 0; i < HotelGame.HandSpace; i++)
+            {
+                towels[i] = b.Box("Carried towel " + (i + 1), hands, new Vector3(0.1f, i * 0.1f, 0f), new Vector3(0.4f, 0.09f, 0.28f), Colour("Towel", 0.35f, 0.65f, 0.85f), false);
+                papers[i] = b.Shape("Carried paper " + (i + 1), hands, PrimitiveType.Cylinder, new Vector3(-0.22f, 0.1f + i * 0.17f, 0f), new Vector3(0.18f, 0.08f, 0.18f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+                dirty[i] = b.Shape("Carried dirty sheet " + (i + 1), hands, PrimitiveType.Sphere, new Vector3(-0.42f, 0.05f + i * 0.13f, -0.24f), new Vector3(0.36f, 0.24f, 0.44f), Colour("Rubbish", 0.4f, 0.36f, 0.25f), false);
+            }
+            var view = SceneBuilder.Need<HandsView>(ObjectOf(hands));
+            b.Connect(view, "director", director);
+            b.Connect(view, "towels", towels);
+            b.Connect(view, "papers", papers);
+            b.Connect(view, "dirtySheets", dirty);
         }
 
         private static GameObject ObjectOf(Transform item) => item != null ? item.gameObject : null;

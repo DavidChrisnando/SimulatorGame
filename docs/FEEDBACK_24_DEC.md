@@ -1,0 +1,34 @@
+# Feedback of 24 December 2026
+
+What David and Jiliani asked for after playing, and what happened with each point. Prices stay in ECONOMY.md.
+
+## David, 12:43 PM, after days 7 to 12 with one room
+
+| David asked for | Plan or choice | State |
+|---|---|---|
+| Carry things by hand: towels and toilet paper from the storage, old sheets to the laundry | The owner has three places in their hands for towels and paper, and carries any number of old sheets. One press at the storage puts down the sheets and takes everything that is needed now. Staff carry their own things | Written, not run in Unity |
+| Storage that shows things instead of text | Pictures on tiles: green for enough, yellow for low, red for empty. Paper, soap and towels also lie on the shelf | Written, not run in Unity |
+| The most important things on the screen, without the phone | Next, without bringing back the clutter David removed on 23 December | Open |
+| Something to do in the evening, with less Lewati. Events inside and outside the hotel | Small jobs with a little pay | Open |
+| Warung Bu Sri: talk, buy, later own it and its land | Talking, buying and small jobs first. Owning the land needs David's choice | Open, plan first |
+| One bedroom gets repetitive, so progress should be faster | More to earn beside the room, before lower prices | Open, proposal first |
+| Show what is locked and how to unlock it, such as staff | | Open |
+| More furniture, and the player chooses where it goes | Fixed places first, as David preferred on 23 December | Open |
+| Move the rooms and toilets | It touches the layout, saves and the paths of guests | Open, plan first |
+
+## Jiliani's first playtest of 6be5c07
+
+The notes are on the partner's branch: [First play](https://github.com/DavidChrisnando/SimulatorGame/blob/partner/art-01-kamar-1/docs/art/kamar-01/notes.md#first-play). David chooses what is built from them.
+
+| Point | Same as David's? | State |
+|---|---|---|
+| Fault: Sari's offer opens before Sari is there, and a window stays after **Nanti dulu, ya** | New. Not reproduced yet | Open |
+| Best moment: cleaning takes only a few seconds | | Cleaning time stays |
+| Most wanted: another room, and a superior room | Matches faster progress | Open |
+| **Lewati** as 2x speed | Less Lewati, yes. Without Lewati the days would take longer | David decides |
+| See a sign before choosing it | New | Open |
+| Toilet further from the rooms | Moving toilets | Plan first |
+| Laundry in its own room | New, suits carrying by hand | Plan first |
+| More ways to earn at the start | Yes | Open |
+| More people in the street as days pass | New | Open |
+| More kinds of rooms, such as a shared bath, souvenir shop, karaoke, ping pong | Partly | David decides |

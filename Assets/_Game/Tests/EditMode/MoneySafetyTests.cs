@@ -63,6 +63,7 @@ namespace HotelJuragan.Tests
             values.FirstEventDay = 5; // A wedding every nine days, to test bookings well.
             values.DaysBetweenEvents = 3;
             values.BedsAreMadeByHand = true;
+            values.CarriesByHand = true;
             values.MinutesToFetchBoxes = 120;
             values.AcCost = 600000;
             values.RoomExtras = new[]
@@ -147,6 +148,7 @@ namespace HotelJuragan.Tests
                     if (game.GuestAtTable != null && game.MindsPriceOf(game.Rooms[luck.Next(game.Rooms.Count)])) game.AnswerPrice(luck.Next(2) == 0);
                     break;
                 case 25:
+                    game.UseStorage();
                     game.StartWashing();
                     break;
                 case 26:

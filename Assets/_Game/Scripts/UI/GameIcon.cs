@@ -141,6 +141,30 @@ namespace HotelJuragan.UI
                     Box(shape, -0.08f, 0.01f, 0.36f, 0.08f, 0.03f, color);
                     Corners(shape, color, -0.26f, -0.2f, 0.02f, -0.2f, -0.26f, -0.44f);
                     break;
+                case Symbol.Towel: // It hangs over a rail.
+                    Box(shape, 0f, 0.36f, 0.9f, 0.09f, 0.04f, color);
+                    Box(shape, 0f, 0.06f, 0.58f, 0.46f, 0.03f, color);
+                    Box(shape, 0f, -0.31f, 0.58f, 0.16f, 0.03f, color);
+                    break;
+                case Symbol.Laundry: // A full basket.
+                    Corners(shape, color, -0.44f, -0.04f, 0.44f, -0.04f, 0.32f, -0.42f, -0.32f, -0.42f);
+                    Dot(shape, -0.18f, 0.12f, 0.3f, color);
+                    Dot(shape, 0.13f, 0.17f, 0.4f, color);
+                    break;
+                case Symbol.Soap: // A bottle with a pump.
+                    Box(shape, 0f, -0.16f, 0.5f, 0.56f, 0.1f, color);
+                    Box(shape, 0f, 0.18f, 0.14f, 0.16f, 0.02f, color);
+                    Box(shape, -0.09f, 0.32f, 0.38f, 0.12f, 0.04f, color);
+                    break;
+                case Symbol.Food: // A warm bowl.
+                    Box(shape, 0f, -0.02f, 0.88f, 0.1f, 0.04f, color);
+                    Corners(shape, color, 0.38f, -0.1f, 0.18f, -0.4f, -0.18f, -0.4f, -0.38f, -0.1f);
+                    for (int i = -1; i <= 1; i++) Box(shape, 0.2f * i, 0.26f, 0.08f, 0.26f, 0.04f, color);
+                    break;
+                case Symbol.Drink: // A glass with a straw.
+                    Corners(shape, color, -0.3f, 0.14f, 0.3f, 0.14f, 0.21f, -0.42f, -0.21f, -0.42f);
+                    Line(shape, 0.05f, 0.14f, 0.18f, 0.44f, 0.09f, color);
+                    break;
             }
         }
     }

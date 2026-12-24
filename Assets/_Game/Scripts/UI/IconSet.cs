@@ -4,7 +4,7 @@ using UnityEngine;
 namespace HotelJuragan.UI
 {
     /// <summary>The small pictures of the game. The scene stores them as numbers, so add new ones only at the end.</summary>
-    public enum Symbol { None, Free, Occupied, Dirty, Working, Sheet, Broken, Request, Reserved, Building, Paper, Phone, Pause, North, Review }
+    public enum Symbol { None, Free, Occupied, Dirty, Working, Sheet, Broken, Request, Reserved, Building, Paper, Phone, Pause, North, Review, Towel, Laundry, Soap, Food, Drink }
 
     /// <summary>
     /// Pictures that replace the ones drawn by code. Drag a white picture with a clear background into the list and choose what it is for.

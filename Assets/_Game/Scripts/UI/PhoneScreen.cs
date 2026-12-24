@@ -353,7 +353,7 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Decor) AddDecor();
 
             title.text = texts.Get(TitleOf(page));
-            clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty, game.Laundry.InMachine)
+            clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty + game.InHands(HandItem.DirtySheet), game.Laundry.InMachine)
                 : page == PhonePage.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
                 : page == PhonePage.Message && game.HasBookingToAnswer ? texts.Get("booking.risk")
                 : page == PhonePage.Trouble && game.HasTroubleToSolve ? texts.Get(game.IsTroubleLate ? "trouble.late" : "trouble.before", GameClock.FormatTime(game.Trouble.DueAt))

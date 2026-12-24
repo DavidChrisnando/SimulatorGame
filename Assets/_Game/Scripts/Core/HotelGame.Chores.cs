@@ -60,7 +60,7 @@ namespace HotelJuragan.Core
             foreach (Guest guest in guests.Where(IsWaitingForTowel).ToList())
             {
                 if (Clock.Minute < guest.Stay.towelAskedAt + MinutesForStaffTowel) continue;
-                BringTowel(guest.Room);
+                GiveTowel(guest);
                 TowelBrought?.Invoke(guest, BringsReceptionistTowels(Clock.Minute) ? HelperRole.Receptionist : (HelperRole?)null);
             }
         }

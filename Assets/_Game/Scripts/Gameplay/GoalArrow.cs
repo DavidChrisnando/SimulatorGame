@@ -5,7 +5,7 @@ namespace HotelJuragan.Gameplay
 {
     /// <summary>
     /// Floats above the place where a new player has to go next. After the first guest the player knows every place,
-    /// so it comes back only once, for the first laundry.
+    /// so it comes back only for the first towels from the storage and the first laundry.
     /// </summary>
     public sealed class GoalArrow : MonoBehaviour
     {
@@ -31,7 +31,8 @@ namespace HotelJuragan.Gameplay
                 if (game.Rooms[0].State == RoomState.NotBuilt) return firstRoom;
                 if (!game.IsOpen) return game.Rooms[0].State == RoomState.Ready ? gate : null;
                 if (game.GuestAtTable != null) return game.HadPayingGuest ? null : reception;
-                return game.UsesStock && game.Laundry.LoadsWashed == 0 && game.ShouldWash ? laundry : null;
+                if (game.IsLearningToCarry) return laundry; // The storage stands beside the machine.
+                return game.UsesStock && game.Laundry.LoadsWashed == 0 && (game.ShouldWash || game.MustPutSheets) ? laundry : null;
             }
         }
 
