@@ -25,7 +25,7 @@ Jiliani's Kamar 1 is in `Assets/_Game/Art/Rooms/`, made from `Kamar_01.blend` of
 - The back window stands further east than in Jiliani's room, so headboards don't cover it. The chair stands at the second marked place until the player puts furniture there. Sandals lie at the door while the room has a guest.
 - Both owners are in `Assets/_Game/Art/Characters/`, made from pull request 8 (version 9beb8c6) with `ArtSource/Export/export_owner.py`. The two portraits for the choice screen were rendered from the same models. All colours come from the material `Owner colours`.
 - After a change in the .blend, run the script again. The files keep their names, so every room follows.
-- Colours are the materials with the names from the .blend, such as `Kasur Lama`, in the material folder. A new colour also needs a line in `ModelColours` in NeighbourhoodGenerator.cs.
+- All colours of the room models are in one small picture, `Room_Palette.png`, so a phone draws each model once. The export script makes it from the materials in the .blend. Only the walls and the roof tiles keep their own materials, `Wall` and `Roof`.
 - Without the files a newly built scene keeps the simple shapes. To take the models out of a scene that has them, take the files out first, then empty the lists `Models` and `Replaced` on each `Kamar N` and switch off the objects whose names contain `model`.
 - **Direction:** furniture faces Z minus, as the table below says. People are different: they look along Z plus, because they walk that way.
 

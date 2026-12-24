@@ -1066,7 +1066,7 @@ namespace HotelJuragan.Tests
             Renderer[] all = joined.GetComponentsInChildren<Renderer>(true);
             // A part with three colours is drawn three times.
             int drawn = all.Where(item => item.enabled && item.gameObject.activeInHierarchy).Sum(item => item.sharedMaterials.Length);
-            // Worked out from the scene: at most about 640 when joined, and more than 1,000 when every part stays on its own.
+            // Worked out from the scene: at most about 600 when joined, and more than 1,000 when every part stays on its own.
             Assert.Less(drawn, 700, "Too many parts are drawn at the same time in a full hotel.");
             Assert.IsTrue(all.All(item => item.sharedMaterial != null && item.GetComponent<MeshFilter>().sharedMesh != null));
         }

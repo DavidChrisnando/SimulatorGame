@@ -5,27 +5,27 @@ using UnityEngine;
 
 namespace HotelJuragan.Tests
 {
-    /// <summary>The models arrive in Unity with the right size, the right way around and with all their colours.</summary>
+    /// <summary>The models arrive in Unity with the right size, the right way around and with one material, so a phone draws each of them once.</summary>
     public sealed class RoomModelsTest
     {
-        [TestCase("Furniture_BedFrame_01", 2, -0.75f, 0f, -1.05f, 0.75f, 0.35f, 1.05f)]
-        [TestCase("Furniture_Mattress_Old", 3, -0.7f, -0.027f, -1f, 0.7f, 0.205f, 1f)]
-        [TestCase("Furniture_Mattress_New", 2, -0.78f, 0f, -1.05f, 0.78f, 0.492f, 1.05f)]
-        [TestCase("Prop_Fan_01", 2, -0.376f, 0f, -0.24f, 0.376f, 1.476f, 0.24f)]
-        [TestCase("Prop_Fan_Blades_01", 1, -0.302f, -0.224f, -0.046f, 0.302f, 0.31f, 0.046f)]
+        [TestCase("Furniture_BedFrame_01", -0.75f, 0f, -1.05f, 0.75f, 0.35f, 1.05f)]
+        [TestCase("Furniture_Mattress_Old", -0.7f, -0.027f, -1f, 0.7f, 0.205f, 1f)]
+        [TestCase("Furniture_Mattress_New", -0.78f, 0f, -1.05f, 0.78f, 0.492f, 1.05f)]
+        [TestCase("Prop_Fan_01", -0.376f, 0f, -0.24f, 0.376f, 1.476f, 0.24f)]
+        [TestCase("Prop_Fan_Blades_01", -0.302f, -0.224f, -0.046f, 0.302f, 0.31f, 0.046f)]
         // The mess is different on every side, so it also shows a model that is mirrored or turned.
-        [TestCase("Prop_Mess_01", 3, -1.493f, 0.014f, -1.274f, 1.097f, 0.814f, 1.078f)]
-        [TestCase("Room_Door", 2, -0.5f, 0f, -0.08f, 0.5f, 2.1f, 0.03f)]
-        [TestCase("Room_Roof", 1, -1.98f, 2.5f, -2.6f, 1.98f, 2.65f, 2f)]
-        [TestCase("Room_Vents_Dark", 1, -0.48f, 2.18f, -1.965f, 0.48f, 2.42f, -1.945f)]
-        [TestCase("Room_Vents_Blocks", 1, -0.498f, 2.18f, -1.982f, 0.498f, 2.42f, -1.952f)]
-        [TestCase("Room_Skirting", 1, -1.85f, 0.05f, -1.92f, 1.85f, 0.15f, 1.88f)]
-        [TestCase("Room_Window_01", 3, -0.725f, 0f, -0.11f, 0.725f, 1.02f, 0.015f)]
-        [TestCase("Furniture_Chair_Plastic_01", 1, -0.269f, -0.002f, -0.276f, 0.309f, 0.89f, 0.287f)]
-        [TestCase("Prop_Sandals_01", 2, -0.164f, 0f, -0.151f, 0.202f, 0.05f, 0.151f)]
-        public void ModelHasItsSizeDirectionAndColours(string file, int colours, float minX, float minY, float minZ, float maxX, float maxY, float maxZ)
+        [TestCase("Prop_Mess_01", -1.493f, 0.014f, -1.274f, 1.097f, 0.814f, 1.078f)]
+        [TestCase("Room_Door", -0.5f, 0f, -0.08f, 0.5f, 2.1f, 0.03f)]
+        [TestCase("Room_Roof", -1.98f, 2.5f, -2.6f, 1.98f, 2.65f, 2f)]
+        [TestCase("Room_Vents_Dark", -0.48f, 2.18f, -1.965f, 0.48f, 2.42f, -1.945f)]
+        [TestCase("Room_Vents_Blocks", -0.498f, 2.18f, -1.982f, 0.498f, 2.42f, -1.952f)]
+        [TestCase("Room_Skirting", -1.85f, 0.05f, -1.92f, 1.85f, 0.15f, 1.88f)]
+        [TestCase("Room_Window_01", -0.725f, 0f, -0.11f, 0.725f, 1.02f, 0.015f)]
+        [TestCase("Furniture_Chair_Plastic_01", -0.269f, -0.002f, -0.276f, 0.309f, 0.89f, 0.287f)]
+        [TestCase("Prop_Sandals_01", -0.164f, 0f, -0.151f, 0.202f, 0.05f, 0.151f)]
+        public void ModelHasItsSizeDirectionAndOneMaterial(string file, float minX, float minY, float minZ, float maxX, float maxY, float maxZ)
         {
-            Check($"Rooms/{file}", colours, new Vector3(minX, minY, minZ), new Vector3(maxX, maxY, maxZ));
+            Check($"Rooms/{file}", new Vector3(minX, minY, minZ), new Vector3(maxX, maxY, maxZ));
         }
 
         // The owners look along Z plus: the bun and the knot of the head cloth are behind them, at Z minus.
@@ -34,18 +34,18 @@ namespace HotelJuragan.Tests
         public void OwnerStandsOnTheGroundAndLooksForward(string file, float back, float height, float front)
         {
             float half = file == "Character_Owner_01" ? 0.407f : 0.41f;
-            Check($"Characters/{file}", 1, new Vector3(-half, 0f, back), new Vector3(half, height, front));
+            Check($"Characters/{file}", new Vector3(-half, 0f, back), new Vector3(half, height, front));
         }
 
-        private static void Check(string file, int colours, Vector3 min, Vector3 max)
+        private static void Check(string file, Vector3 min, Vector3 max)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Game/Art/{file}.fbx");
             Assert.IsNotNull(model, "The file is missing, or it is only a Git LFS pointer.");
             var filter = model.GetComponentInChildren<MeshFilter>();
             Assert.AreEqual(Vector3.one, filter.transform.lossyScale);
             Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, filter.transform.rotation), 0.1f);
-            Assert.AreEqual(colours, filter.sharedMesh.subMeshCount);
-            Assert.AreEqual(colours, filter.GetComponent<MeshRenderer>().sharedMaterials.Length);
+            Assert.AreEqual(1, filter.sharedMesh.subMeshCount);
+            Assert.AreEqual(1, filter.GetComponent<MeshRenderer>().sharedMaterials.Length);
             Bounds bounds = filter.sharedMesh.bounds;
             Assert.Less(Vector3.Distance(min, bounds.min), 0.01f, $"Smallest corner {bounds.min}");
             Assert.Less(Vector3.Distance(max, bounds.max), 0.01f, $"Largest corner {bounds.max}");

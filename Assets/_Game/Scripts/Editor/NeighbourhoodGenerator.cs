@@ -25,12 +25,6 @@ namespace HotelJuragan.EditorTools
         /// <summary>In the order of OwnerLook.</summary>
         internal static readonly string[] OwnerModels = { "Character_Owner_01", "Character_Owner_02" };
         private const string RoomModelFolder = "Assets/_Game/Art/Rooms";
-        /// <summary>From COLOURS in Jiliani's kamar_01.py.</summary>
-        private static readonly (string colour, string code)[] ModelColours =
-        {
-            ("Kayu Tua", "8A5E3C"), ("Gelap", "4A3A2C"), ("Kasur Lama", "CFC3A6"), ("Kusam", "7C7360"), ("Seprai", "F7F4EC"),
-            ("Hijau Botol", "3F7D5E"), ("Kursi Biru", "2F7FB8"), ("Kuning Papan", "F0C64A"), ("Arang", "3A3D40"), ("Langit", "A9D6EA"),
-        };
         private const string DataFolder = "Assets/_Game/Data";
 
         private static readonly Color DarkInk = new Color(0.12f, 0.1f, 0.1f);
@@ -1118,7 +1112,7 @@ namespace HotelJuragan.EditorTools
         private static Object[] RoomModels(SceneBuilder b, Transform finished, string room)
         {
             string[] files = { "Furniture_BedFrame_01", "Furniture_Mattress_Old", "Furniture_Mattress_New", "Prop_Fan_01", "Prop_Fan_Blades_01", "Prop_Mess_01" };
-            if (files.Any(file => RoomModel(file) == null)) return new Object[0];
+            if (RoomPalette == null || files.Any(file => RoomModel(file) == null)) return new Object[0];
 
             GameObject Model(int file, string id, Transform parent, Vector3 position, bool hasShadow = true)
             {
@@ -1144,7 +1138,7 @@ namespace HotelJuragan.EditorTools
         private static bool RoomShell(SceneBuilder b, Transform finished, Transform walls, Transform front, string room, RoomView view)
         {
             string[] files = { "Room_Door", "Room_Roof", "Room_Vents_Dark", "Room_Vents_Blocks", "Room_Skirting", "Room_Window_01", "Furniture_Chair_Plastic_01", "Prop_Sandals_01" };
-            if (files.Any(file => RoomModel(file) == null)) return false;
+            if (RoomPalette == null || files.Any(file => RoomModel(file) == null)) return false;
 
             PlaceRoomModel(b, files[0], room + " door model", front, new Vector3(0f, 0f, -1.9f));
             PlaceRoomModel(b, files[1], room + " roof model", front, Vector3.zero);
@@ -1160,6 +1154,8 @@ namespace HotelJuragan.EditorTools
             return true;
         }
 
+        private static Texture RoomPalette => AssetDatabase.LoadAssetAtPath<Texture>(RoomModelFolder + "/Room_Palette.png");
+
         private static GameObject RoomModel(string file)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{RoomModelFolder}/{file}.fbx");
@@ -1173,18 +1169,14 @@ namespace HotelJuragan.EditorTools
             return b.Model(id, parent, position, model.GetComponentInChildren<MeshFilter>().sharedMesh, materials, hasShadow);
         }
 
-        /// <summary>The game's own material for a colour of a model, so all models share it and it can be changed in one place.</summary>
+        /// <summary>The game's own material for a model. Almost all of them share one with a small picture of every colour.</summary>
         private static Material ModelColour(Material inFile)
         {
-            string name = inFile != null ? inFile.name : "Seprai";
+            string name = inFile != null ? inFile.name : "";
             if (name == "Krem Kapur") return Colour("Wall", 0.92f, 0.86f, 0.71f); // Changes with the paint that the player buys.
             if (name == "Genteng") return Colour("Roof", 0.71f, 0.34f, 0.23f);
-            foreach ((string colour, string code) in ModelColours)
-            {
-                if (colour == name && ColorUtility.TryParseHtmlString("#" + code, out Color rgb)) return Colour(name, rgb.r, rgb.g, rgb.b);
-            }
-            Debug.LogWarning($"The colour '{name}' of a model isn't in the list ModelColours of NeighbourhoodGenerator, so it is white.");
-            return Colour("Seprai", 0.97f, 0.96f, 0.93f);
+            if (name != "Room colours") Debug.LogWarning($"A model has the material '{name}', which the game doesn't know. Export it with ArtSource/Export, or its colours are wrong.");
+            return PictureColours("Room colours", RoomPalette);
         }
 
         /// <summary>White with a green blanket and a headboard, on the same wooden bed as the first two mattresses.</summary>
@@ -1909,12 +1901,7 @@ namespace HotelJuragan.EditorTools
         {
             if (owner == null || !HasOwnerModels) return;
             // One picture with every colour, so both share one material.
-            Material clothes = Colour("Owner colours", 1f, 1f, 1f);
-            if (clothes.GetTexture("_BaseMap") == null)
-            {
-                clothes.SetTexture("_BaseMap", OwnerPalette);
-                EditorUtility.SetDirty(clothes);
-            }
+            Material clothes = PictureColours("Owner colours", OwnerPalette);
             // Unity keeps a small gap between a character and the ground, so the shoes stand a little lower than the owner itself.
             var feet = new Vector3(0f, -0.05f, 0f);
             var looks = OwnerModels.Select((file, i) => (Object)b.Model("Owner look model " + (i + 1), owner.transform, feet, OwnerModel(file).sharedMesh, new[] { clothes })).ToArray();
@@ -1982,6 +1969,18 @@ namespace HotelJuragan.EditorTools
             material = new Material(Shader.Find("Universal Render Pipeline/" + shader));
             material.SetColor("_BaseColor", new Color(r, g, b));
             AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        /// <summary>A material that takes its colours from a picture.</summary>
+        private static Material PictureColours(string name, Texture picture)
+        {
+            Material material = Colour(name, 1f, 1f, 1f);
+            if (material.GetTexture("_BaseMap") == null)
+            {
+                material.SetTexture("_BaseMap", picture);
+                EditorUtility.SetDirty(material);
+            }
             return material;
         }
 

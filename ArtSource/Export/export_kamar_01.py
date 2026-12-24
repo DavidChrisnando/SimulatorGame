@@ -2,8 +2,9 @@
 
     blender --background --factory-startup --python export_kamar_01.py -- PATH/Kamar_01.blend OUTPUT_FOLDER
 
-Objects that always appear together become one file, because a phone draws one object with two materials faster than
-three objects. The shapes, sizes and materials stay as they are.
+Objects that always appear together become one file, and all colours go into one small picture, Room_Palette.png, because
+a phone draws every colour of an object separately. The shapes, sizes and colours stay as they are.
+Walls and roof tiles keep their own material, so the paint that the player buys and a new roof colour still work.
 The files are turned so that in Unity X stays east and the door side faces Z minus, with rotation 0 and scale 1. That
 is why "Apply Transform" is on here, unlike the settings for people in docs/ART_STYLE.md.
 """
@@ -41,6 +42,55 @@ FILES = {
 }
 
 
+OWN_MATERIAL = {"Krem Kapur", "Genteng"}  # For a file that has nothing else.
+PALETTE = "Room colours"  # The name that NeighbourhoodGenerator looks for.
+CELLS = 4  # In each direction
+CELL_PIXELS = 8
+
+
+class Palette:
+    """One picture with a square for each colour. Every face takes its colour from the middle of a square."""
+
+    def __init__(self):
+        self.colours = []
+        self.material = bpy.data.materials.new(PALETTE)
+
+    def cell_of(self, material):
+        """The place of this colour, counted from the bottom left."""
+        shader = next(node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+        linear = shader.inputs["Base Color"].default_value
+        colour = tuple(12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055 for c in linear[:3])
+        if colour not in self.colours:
+            self.colours.append(colour)
+        index = self.colours.index(colour)
+        assert index < CELLS * CELLS, "The picture has no place left. Make CELLS larger."
+        return index
+
+    def paint(self, mesh):
+        cells = [self.cell_of(material) for material in mesh.materials]
+        layer = mesh.uv_layers.new(name="UVMap")
+        for face in mesh.polygons:
+            cell = cells[face.material_index]
+            for corner in face.loop_indices:
+                layer.data[corner].uv = ((cell % CELLS + 0.5) / CELLS, (cell // CELLS + 0.5) / CELLS)
+            face.material_index = 0
+        mesh.materials.clear()
+        mesh.materials.append(self.material)
+
+    def save(self, path):
+        side = CELLS * CELL_PIXELS
+        image = bpy.data.images.new("Room_Palette", side, side)
+        pixels = []
+        for y in range(side):
+            for x in range(side):
+                cell = y // CELL_PIXELS * CELLS + x // CELL_PIXELS
+                pixels += (*(self.colours[cell] if cell < len(self.colours) else (1, 1, 1)), 1)
+        image.pixels = pixels
+        image.filepath_raw = str(path)
+        image.file_format = "PNG"
+        image.save()
+
+
 def keep_only(mesh, colour):
     """Takes away everything with another material."""
     index = [m.name for m in mesh.materials].index(colour)
@@ -56,13 +106,13 @@ def keep_only(mesh, colour):
     mesh.materials.append(kept)
 
 
-
 def main():
     source, folder = sys.argv[sys.argv.index("--") + 1:]
     bpy.ops.wm.open_mainfile(filepath=str(Path(source).resolve()))
     scene = bpy.data.scenes.new("Export")
     scene.unit_settings.system, scene.unit_settings.scale_length = "METRIC", 1
     bpy.context.window.scene = scene
+    palette = Palette()
     for name, (pivot, parts, *colour) in FILES.items():
         copies = []
         for part in parts:
@@ -86,6 +136,8 @@ def main():
             if item is not model and item.name == name:
                 item.name = name + " original"
         model.name = model.data.name = name
+        if not {material.name for material in model.data.materials} <= OWN_MATERIAL:
+            palette.paint(model.data)
         bpy.ops.export_scene.fbx(
             filepath=str(Path(folder).resolve() / f"{name}.fbx"), use_selection=True, object_types={"MESH"},
             global_scale=1.0, apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS",
@@ -94,6 +146,7 @@ def main():
         model.data.calc_loop_triangles()
         print("EXPORTED", name, len(model.data.loop_triangles), "triangles", [m.name for m in model.data.materials])
         scene.collection.objects.unlink(model)
+    palette.save(Path(folder).resolve() / "Room_Palette.png")
 
 
 main()
