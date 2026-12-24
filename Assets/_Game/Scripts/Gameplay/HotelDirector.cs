@@ -345,14 +345,14 @@ namespace HotelJuragan.Gameplay
             Game.GuestIsGone(guest);
         }
 
-        private static string WordsAtLeaving(Guest guest)
+        private string WordsAtLeaving(Guest guest)
         {
             switch (guest.LeftBecause)
             {
                 case MissedReason.TooExpensive: return "say.too_expensive";
                 case MissedReason.NoFacility: return "say.no_facility";
-                case MissedReason.Declined: return "say.declined";
-                default: return "say.no_deal";
+                case MissedReason.Declined: return RandomLine("say.declined");
+                default: return RandomLine("say.no_deal");
             }
         }
 

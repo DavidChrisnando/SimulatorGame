@@ -80,7 +80,7 @@ namespace HotelJuragan.UI
         {
             Guest guest = game.GuestAtTable;
             // A guest who insisted may walk away and says so.
-            if (game.AnswerWish(withDiscount) && guest.HasAgreed) ChooseRoom(Words(withDiscount ? "bargain.reply_discount" : "fan.reply"));
+            if (game.AnswerWish(withDiscount) && guest.HasAgreed) ChooseRoom(Words(withDiscount ? director.RandomLine("bargain.reply_discount") : "fan.reply"));
         }
 
         /// <summary>One line with what a returning guest remembers. It is always true, because it comes from the last stay.</summary>
@@ -147,7 +147,7 @@ namespace HotelJuragan.UI
         {
             Guest guest = game.GuestAtTable;
             // A guest who doesn't agree walks away and says so.
-            if (game.AnswerBargain(answer) && guest.HasAgreed) ChooseRoom(Words(replyId));
+            if (game.AnswerBargain(answer) && guest.HasAgreed) ChooseRoom(Words(director.RandomLine(replyId)));
         }
 
         private void ChooseRoom(string reply)

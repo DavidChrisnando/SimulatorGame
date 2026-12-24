@@ -375,6 +375,10 @@ guest.name.12 = Pak Agus
 # What an ordinary guest says at the table. The player only chooses the room.
 question.1 = Permisi, masih ada kamar buat semalam?
 question.2 = Saya cari kamar buat semalam. Besok pagi sudah jalan lagi.
+question.3 = Halo, saya mau nginap. Masih ada kamar?
+question.4 = Kata Bu Sri, di sini ada kamar. Masih kosong, Kak?
+question.5 = Saya mau pesan satu kamar, semalam saja.
+question.6 = Semalam saja, Kak. Besok pagi saya jalan lagi.
 # These guests go straight to bed and sleep longer.
 question.tired.1 = Capek banget di jalan. Ada kamar buat malam ini?
 question.tired.2 = Permisi, masih ada kamar? Saya mau langsung tidur, nih.
@@ -411,10 +415,15 @@ question.reply = Oke deh, saya ambil.
 
 # Guests who bargain
 bargain.1 = Permisi, saya cuma numpang tidur. Bisa kurang sedikit nggak harganya?
+bargain.2 = Boleh kurang sedikit nggak, Kak?
+bargain.3 = Uang saya agak mepet. Bisa kurang?
 bargain.discount = Boleh, asal keluar tepat waktu. (-{0})
-bargain.keep = Maaf, harga kamar tetap dihitung semalam.
-bargain.reply_discount = Wah, makasih! Jadi enak nih.
-bargain.reply_keep = Ya sudah, nggak apa-apa. Saya ambil.
+bargain.keep = Maaf, Kak, harganya sudah pas.
+bargain.reply_discount.1 = Wah, makasih! Jadi enak nih.
+bargain.reply_discount.2 = Oke, saya ambil. Makasih, Kak.
+bargain.reply_keep.1 = Ya sudah, nggak apa-apa. Saya ambil.
+bargain.reply_keep.2 = Ya sudah, saya ambil. Makasih, Kak.
+bargain.reply_keep.3 = Boleh, deh. Saya sudah capek di jalan.
 
 # Guests who come back. They remember something true from their last stay. {0} is the room they had.
 return.towel = Saya nginap di sini lagi, ya. Waktu itu di Kamar {0} handuknya cepat diantar.
@@ -459,6 +468,7 @@ say.goodbye.2 = Pamit, ya. Kapan-kapan saya mampir lagi.
 say.goodbye.3 = Makasih, ya. Enak tempatnya.
 say.goodbye.4 = Kuncinya saya taruh di dalam. Makasih!
 say.goodbye.5 = Saya jalan dulu, ya. Semoga laris!
+say.goodbye.6 = Makasih, Kak. Saya mau lanjut jalan.
 say.goodbye_bad.1 = Saya pamit. Lain kali semoga lebih baik.
 say.goodbye_bad.2 = Hmm, ya sudah. Saya pergi dulu.
 # What guests say when they go outside for a moment
@@ -483,10 +493,14 @@ say.chat.1 = Tempatnya tenang, saya betah.
 say.chat.2 = Enak ya, tetangganya ramah.
 say.chat.3 = Udaranya enak di sini.
 say.chat_but = Enak kok di sini, cuma {0}.
-say.no_deal = Nggak jadi deh, saya cari tempat lain.
+say.no_deal.1 = Nggak jadi deh, saya cari tempat lain.
+say.no_deal.2 = Kalau begitu, saya cari yang lain dulu, Kak.
+say.no_deal.3 = Belum cocok, Kak. Makasih, ya.
 say.too_expensive = Wah, kemahalan buat saya. Permisi, ya.
 say.no_facility = Sayang nggak ada. Saya cari tempat lain, ya.
-say.declined = Oh, ya sudah. Saya cari tempat lain.
+say.declined.1 = Oh, ya sudah. Makasih, Kak.
+say.declined.2 = Nggak apa-apa, Kak. Saya cari tempat lain dulu.
+say.declined.3 = Yah, sayang banget. Lain kali saya coba lagi, deh.
 
 # The terrace with a roof and a bench. {1} is the profit for each drink.
 canopy.name = Teras Tunggu

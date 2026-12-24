@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: Guests say more different things, with lines Jiliani wrote for T-12: asking for a room, bargaining, and leaving. Her lines about instalments, jokes and things the player still has to buy are left out. Not yet run in Unity.
 - 2026-12-24: Guests called Mas Bagus look like Jiliani's first guest, with his backpack. The others keep the simple shapes. Not yet run in Unity.
 - 2026-12-24: The room models share one material with a small picture of all colours, so a phone has less to draw. They look the same. Not yet run in Unity.
 - 2026-12-24: After the Unity test of 0f40dfb: full import settings for all new models and pictures (without them Unity showed the models white) and a test that finds missing ones, larger buttons for choosing the owner, the owner's shoes on the ground, the chair closer to the wall, and a guest who lies on the thin mattress instead of above it. Not yet run in Unity.
