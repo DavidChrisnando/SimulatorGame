@@ -195,7 +195,7 @@ namespace HotelJuragan.Gameplay
             new DecorValues { slot = DecorSlot.Garden, cost = 300000, styles = 3, starsNeeded = 1, priceExtra = 5000 },
             new DecorValues { slot = DecorSlot.Bench, cost = 150000, styles = 3, starsNeeded = 1, patienceMinutes = 30 },
             new DecorValues { slot = DecorSlot.Lights, cost = 250000, styles = 3, starsNeeded = 1, tipChance = 0.3f },
-            new DecorValues { slot = DecorSlot.Paint, cost = 800000, styles = 3, starsNeeded = 1, priceExtra = 10000 },
+            new DecorValues { slot = DecorSlot.Paint, cost = 800000, styles = 4, oldStyles = 1, starsNeeded = 1, priceExtra = 10000 },
             new DecorValues { slot = DecorSlot.Terrace, cost = 400000, styles = 3, starsNeeded = 1, drinkers = 4 },
             new DecorValues { slot = DecorSlot.RoadSign, cost = 350000, styles = 3, starsNeeded = 1, visitorChance = 0.3f, drinkers = 3 },
             new DecorValues { slot = DecorSlot.Curtains, cost = 600000, styles = 3, starsNeeded = 2, isQuiet = true },

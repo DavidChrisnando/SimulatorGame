@@ -1327,7 +1327,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(walls, "director", director);
             b.SetNumber(walls, "place", (int)DecorSlot.Paint + 1);
             b.Connect(walls, "original", Colour("Wall", 0.92f, 0.86f, 0.71f));
-            b.Connect(walls, "styles", Colour("Wall mint", 0.72f, 0.82f, 0.76f), Colour("Wall blue", 0.55f, 0.74f, 0.88f), Colour("Wall pink", 0.93f, 0.7f, 0.68f));
+            b.Connect(walls, "styles", Colour("Wall cream", 0.95f, 0.87f, 0.68f), Colour("Wall blue", 0.55f, 0.74f, 0.88f), Colour("Wall pink", 0.93f, 0.7f, 0.68f), Colour("Wall mint", 0.72f, 0.82f, 0.76f));
             b.Connect(walls, "places", rooms.Select(room => (Object)room).Prepend(plot != null ? plot.transform : null).ToArray()); // New rooms come at the end of a list.
 
             Material cloth = Colour("Curtain", 0.3f, 0.55f, 0.38f);

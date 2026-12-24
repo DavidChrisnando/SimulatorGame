@@ -260,7 +260,8 @@ MonoBehaviour:
     isQuiet: 0
   - slot: 3
     cost: 800000
-    styles: 3
+    styles: 4
+    oldStyles: 1
     starsNeeded: 1
     priceExtra: 10000
     visitorChance: 0

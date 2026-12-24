@@ -25,7 +25,7 @@ namespace HotelJuragan.Tests
                 new DecorValues { slot = DecorSlot.Garden, cost = 300000, styles = 3, starsNeeded = 1, priceExtra = 5000 },
                 new DecorValues { slot = DecorSlot.Bench, cost = 150000, styles = 3, starsNeeded = 1, patienceMinutes = 30 },
                 new DecorValues { slot = DecorSlot.Lights, cost = 250000, styles = 3, starsNeeded = 1, tipChance = 1 },
-                new DecorValues { slot = DecorSlot.Paint, cost = 800000, styles = 3, starsNeeded = 1, priceExtra = 10000 },
+                new DecorValues { slot = DecorSlot.Paint, cost = 800000, styles = 4, oldStyles = 1, starsNeeded = 1, priceExtra = 10000 },
                 new DecorValues { slot = DecorSlot.Terrace, cost = 400000, styles = 3, starsNeeded = 1, drinkers = 4 },
                 new DecorValues { slot = DecorSlot.RoadSign, cost = 350000, styles = 3, starsNeeded = 1, visitorChance = 1 },
                 new DecorValues { slot = DecorSlot.Curtains, cost = 600000, styles = 3, starsNeeded = 2, isQuiet = true }
@@ -81,7 +81,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(money - 800000, game.Wallet.Balance);
             Assert.AreEqual(price + 10000, game.RoomPrice(game.Rooms[0]));
             Assert.IsFalse(game.Decorate(DecorSlot.Paint, 2), "It is there already.");
-            Assert.IsFalse(game.Decorate(DecorSlot.Paint, 4), "There are only three.");
+            Assert.IsFalse(game.Decorate(DecorSlot.Paint, 5), "There are only four.");
             Assert.IsFalse(game.Decorate(DecorSlot.Paint, 0));
 
             Assert.IsTrue(game.Decorate(DecorSlot.Paint, 3));
@@ -116,6 +116,24 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(3, game.StyleOf(DecorSlot.Garden));
             Assert.AreEqual(2, game.StyleOf(DecorSlot.RoadSign));
             Assert.AreEqual(0, game.StyleOf(DecorSlot.Bench));
+        }
+
+        [Test]
+        public void WallsThatWerePaintedCreamStayCream()
+        {
+            Load(save =>
+            {
+                save.stars = 1;
+                save.decor = new List<int> { 0, 0, 0, 1 }; // Bought when the walls still started in mint.
+            });
+            Assert.AreEqual(1, game.StyleOf(DecorSlot.Paint));
+            Load();
+            Assert.AreEqual(1, game.StyleOf(DecorSlot.Paint));
+            Assert.AreEqual(200000, game.DecorCost(DecorSlot.Paint), "Another colour costs a part, because the first one is paid.");
+
+            Assert.IsTrue(game.Decorate(DecorSlot.Paint, 4), "Mint is a colour to buy now.");
+            Assert.IsFalse(game.IsStyleForSale(DecorSlot.Paint, 1), "Cream is no longer for sale, because every wall starts cream.");
+            Assert.IsFalse(game.Decorate(DecorSlot.Paint, 1));
         }
 
         [Test]

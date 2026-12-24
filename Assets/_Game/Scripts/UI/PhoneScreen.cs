@@ -918,6 +918,7 @@ namespace HotelJuragan.UI
             for (int i = 1; i <= decor.styles && rows.Count < rowButtons.Length; i++)
             {
                 int style = i; // Each row needs its own copy of the number.
+                if (style <= decor.oldStyles && game.StyleOf(decor.slot) != style) continue;
                 bool chosen = chosenOrder == style;
                 string price = Rupiah.Format(game.DecorCost(decor.slot));
                 rows.Add(new Row

@@ -19,6 +19,8 @@ namespace HotelJuragan.Core
         public long cost;
         /// <summary>How many looks there are to choose from. They all do the same, so the choice is only about taste.</summary>
         public int styles;
+        /// <summary>The first looks that are no longer for sale, for example cream walls since every wall starts cream. Who has one keeps it.</summary>
+        public int oldStyles;
         public int starsNeeded;
         /// <summary>How much more a night costs in every room.</summary>
         public long priceExtra;
@@ -64,7 +66,7 @@ namespace HotelJuragan.Core
         public bool IsStyleForSale(DecorSlot slot, int style)
         {
             DecorValues decor = ValuesOf(slot);
-            return IsOpen && decor != null && IsDecorKnown(decor) && style >= 1 && style <= decor.styles && style != StyleOf(slot);
+            return IsOpen && decor != null && IsDecorKnown(decor) && style > decor.oldStyles && style <= decor.styles && style != StyleOf(slot);
         }
 
         public bool CanDecorate(DecorSlot slot, int style) => IsStyleForSale(slot, style) && Wallet.Balance >= DecorCost(slot);

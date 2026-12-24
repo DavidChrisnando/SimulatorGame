@@ -21,7 +21,7 @@ Do this together with David's side, because the scene has one owner at a time (P
 
 ## Models already in the game's files
 Jiliani's Kamar 1 is in `Assets/_Game/Art/Rooms/`, made from `Kamar_01.blend` of pull request 6 (version 9451039, the same file as in a878a29) with `ArtSource/Export/export_kamar_01.py`. Build Neighbourhood puts them in every room by itself and hides the simple shapes, so the steps above aren't needed for these. **Not yet seen in Unity.**
-- The walls keep their simple shape, which is the same as Jiliani's. Cream (`Wall`) is now their usual colour, and the old mint is the first paint in Hias instead of the cream one.
+- The walls keep their simple shape, which is the same as Jiliani's. Cream (`Wall`) is now their usual colour, and the old mint is a paint in Hias. The cream paint is no longer for sale, but a hotel that has it keeps it.
 - The back window stands further east than in Jiliani's room, so headboards don't cover it. The chair stands at the second marked place until the player puts furniture there. Sandals lie at the door while the room has a guest.
 - Both owners are in `Assets/_Game/Art/Characters/`, made from pull request 8 (version 9beb8c6) with `ArtSource/Export/export_owner.py`. The two portraits for the choice screen were rendered from the same models. All colours come from the material `Owner colours`.
 - After a change in the .blend, run the script again. The files keep their names, so every room follows.
@@ -122,14 +122,14 @@ Each place has three styles, and the group of a style is empty except for its lo
 | `Terrace style 1`, `2`, `3` | Patterned tiles, wooden boards, stone. Flat, no collider | 7.4 x 1.6 before Kamar 1 and 2, and 3.24 x 2.64 under the canopy, 0.06 thick at most | Scene positions |
 | `Road sign style 1`, `2`, `3` | Wooden, blue and red board. The words are a text of the game. No collider | Board 1.7 x 0.8, 2.1 high in all | Foot of the post |
 | `Parking style 1`, `2`, `3` | Asphalt, red bricks, grass with stones. A car, two motorbikes and a sign with P. Nobody can walk there, so no collider | 2.3 x 8.2 | Middle, on the ground |
-| `Decor paint` | Not a model: three materials `Wall mint`, `Wall blue` and `Wall pink` that take the place of `Wall`. **A new model with walls must use the material `Wall`,** or it won't be painted | | |
+| `Decor paint` | Not a model: four materials `Wall cream`, `Wall mint`, `Wall blue` and `Wall pink` that take the place of `Wall`. **A new model with walls must use the material `Wall`,** or it won't be painted | | |
 | `Kamar N window` | A window beside the door, with two curtains. The curtains must use the material `Curtain`, which changes to `Curtain cream` or `Curtain red`. No collider | 0.9 x 0.9, 0.1 deep | Middle of the lower edge |
 
 ## Materials
 All of them are in `Assets/_Game/Art/Placeholder/`. Change the colour, but keep the names.
 | Material | Used for |
 |---|---|
-| `Wall`, `Wall mint`, `Wall blue`, `Wall pink` | The hotel's walls and Pak RT's house |
+| `Wall`, `Wall cream`, `Wall mint`, `Wall blue`, `Wall pink` | The hotel's walls and Pak RT's house |
 | `Roof`, `Brick`, `Concrete`, `Floor`, `Tiles`, `Path`, `Soil`, `Ground`, `Asphalt` | Buildings and ground |
 | `Wood`, `Bamboo`, `Metal`, `Gold`, `Sheet` | Furniture, posts and white things |
 | `Accent` | The board with the hotel's name, the new mattress, doors of the bathrooms |
