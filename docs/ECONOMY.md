@@ -18,6 +18,17 @@ David approved this batch and asked for a rounder start and more relatable room 
 
 Small jobs for Bu Sri are new on 24 December: up to three orders a day from 16.00, Rp15.000 each and Rp20.000 after ten orders. Soap costs Rp3.000 and toilet paper Rp5.000 at the warung. In the simulation, with walks that are guesses, a player who takes three a day has Kamar 2 three to four game days earlier, but at most two minutes sooner. They fill the evening more than they speed up the game. Not played yet.
 
+Furniture is new too, and only calculated, not simulated or played:
+| Piece | Price | Added to a night |
+|---|---|---|
+| Plant | Rp60.000 | Rp2.000 |
+| Desk and stool | Rp120.000 | Rp3.000 |
+| Wardrobe | Rp250.000 | Rp6.000 |
+| TV, from the first star | Rp600.000 | Rp15.000 |
+| Small fridge, from the first star | Rp800.000 | Rp18.000 |
+
+That is 30 to 45 nights to earn a piece back, so a mattress, a fan or Kamar 2 stays the better first step.
+
 Rp1.000.000 is left after Kamar 1. The land in the west and the steps of the second floor cost the same as before. A saved game keeps its money, rooms and stars. Only a game that hadn't bought the plot yet starts again with Rp5.000.000.
 
 Middle value of 12 simulated games, in minutes. The walking and reading times are guesses.

@@ -25,6 +25,8 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The bathroom inside and its water tank on the roof.")]
         [SerializeField] private GameObject[] bathroom = new GameObject[0];
         [SerializeField] private GameObject mess;
+        [Tooltip("Every piece of furniture in every place: first all pieces of place 1 in the order of FurnitureKind, then place 2 and so on.")]
+        [SerializeField] private GameObject[] furniture = new GameObject[0];
 
         private void Start()
         {
@@ -55,6 +57,8 @@ namespace HotelJuragan.Gameplay
             foreach (GameObject part in ac) part.SetActive(room.HasAc);
             bool hasRoof = !director.Game.HasFloorAbove(roomNumber); // Otherwise there is no place for a water tank.
             for (int i = 0; i < bathroom.Length; i++) bathroom[i].SetActive(room.Has(RoomExtras.Bathroom) && (i == 0 || hasRoof));
+            int kinds = furniture.Length / HotelGame.FurniturePlaces;
+            for (int i = 0; i < furniture.Length; i++) furniture[i].SetActive((int)room.FurnitureAt(i / kinds) == i % kinds + 1);
             mess.SetActive(room.State == RoomState.Dirty && !director.Game.CanTidySheet(room));
         }
     }

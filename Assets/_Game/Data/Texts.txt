@@ -1177,3 +1177,24 @@ locked.12 = Pak Joko, teknisi\nPerbaiki kipas dan AC
 locked.13 = Lantai 2\nTempat buat kamar baru di atas
 locked.14 = Gerobak Makan\nJual makan malam buat tamu
 locked.15 = Kasur VIP\nKasur paling nyaman buat tamu
+
+# Furniture. The numbers are those of FurnitureKind and of the place, counted from the back wall.
+furniture.title = Perabot kamar
+furniture.open = Atur perabot\nPilih isi kamar dan tempatnya
+furniture.room = Kamar {0}\nPilih tempat yang mau diisi
+furniture.room_taken = Kamar {0}\nBisa diatur kalau tamunya sudah pulang
+furniture.place.1 = Dekat dinding belakang
+furniture.place.2 = Tengah kamar
+furniture.place.3 = Dekat pintu
+furniture.0 = Kosong
+furniture.1 = Meja dan bangku
+furniture.2 = Tanaman hias
+furniture.3 = Lemari baju
+furniture.4 = TV
+furniture.5 = Kulkas kecil
+furniture.why = Tarif kamar ini +{0} per malam
+furniture.clear = Simpan ke gudang\n{0}
+furniture.free = Gratis
+furniture.move = Pindah ke sini
+furniture.stored = Di gudang: {0}
+history.furniture = Perabot

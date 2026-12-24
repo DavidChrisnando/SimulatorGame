@@ -3272,6 +3272,42 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator ThePlayerChoosesFurnitureAndWhereItStands()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            game.AddTestStays(1);
+            game.AddTestMoney(1000000);
+            Room room = game.Rooms[0];
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Prices);
+            phone.Tap(0);
+            StringAssert.StartsWith("Atur perabot", WordsInRow(5));
+            phone.Tap(4);
+            phone.Tap(1); // The place at the back wall.
+            StringAssert.StartsWith("Tanaman hias", WordsInRow(1));
+            phone.Tap(0);
+            Assert.AreEqual(FurnitureKind.None, room.FurnitureAt(0), "The first tap only asks.");
+            phone.Tap(0);
+            Assert.AreEqual(FurnitureKind.Plant, room.FurnitureAt(0));
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Kamar 1 place 1 plant"));
+            Assert.IsNull(GameObject.Find("Kamar 1 place 1 desk"));
+            Assert.AreEqual("Tanaman hias", ValueInRow(2));
+
+            phone.Tap(3); // The place at the door.
+            phone.Tap(0);
+            Assert.AreEqual(FurnitureKind.Plant, room.FurnitureAt(2));
+            yield return null;
+            Assert.IsNull(GameObject.Find("Kamar 1 place 1 plant"));
+            Assert.IsNotNull(GameObject.Find("Kamar 1 place 3 plant"));
+            phone.Close();
+        }
+
+        [UnityTest]
         [Timeout(60000)]
         public IEnumerator LewatiWorksWhileSariCleans()
         {

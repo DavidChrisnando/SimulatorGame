@@ -63,6 +63,8 @@ Everything here is optional. Answer only what you noticed.
 - **The start:** you begin with Rp5.000.000, and Kamar 1 costs Rp4.000.000. In simulations Kamar 2 comes after about 34 minutes.
 - **Laundry and storage:** nice routine or chore? Are the numbers on the shelf and in the phone clear?
 - **Warung Bu Sri:** after 16.00, bring an order to a neighbour. Is it a nice walk in a quiet evening, or a chore? Is the pay worth it?
+- **Furniture:** in the app Kamar, buy a plant and move it. Is choosing the place fun? Can you see it in the room?
+- **What is locked:** in the app Usaha, tap the reward. Is it clear what to do for the next thing?
 - **Small games:** making the bed, Pesanan Sarapan, Pilah Cucian and Sambung Kabel. Which would you play again?
 - **Suppliers:** do you ever choose between Kurir, Ekspres and Standar?
 - **Bookings:** from day 12 someone books by phone, and after the second star every 4 days. Something to look forward to, or a chore?

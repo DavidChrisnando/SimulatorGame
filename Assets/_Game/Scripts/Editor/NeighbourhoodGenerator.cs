@@ -1017,6 +1017,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "ac", new Object[] { acInside, acOutside });
             b.Connect(view, "bathroom", Bathroom(b, finished, name), WaterTank(b, front, name));
             b.Connect(view, "mess", ObjectOf(mess));
+            b.Connect(view, "furniture", Furniture(b, finished, name));
             BuildRoomGuest(b, name, room, sleeper);
             var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f));
             b.SetNumber(marker, "roomNumber", number);
@@ -1141,6 +1142,57 @@ namespace HotelJuragan.EditorTools
             b.Box(id + " shower arm", bathroom, new Vector3(-0.42f, 1.86f, -0.35f), new Vector3(0.36f, 0.05f, 0.05f), metal, false);
             b.Shape(id + " shower head", bathroom, PrimitiveType.Cylinder, new Vector3(-0.25f, 1.82f, -0.35f), new Vector3(0.24f, 0.03f, 0.24f), metal, false);
             return ObjectOf(bathroom);
+        }
+
+        /// <summary>
+        /// Every piece in every place along the east wall. All of them are at most half a metre deep, so guests can walk past.
+        /// They look to the west. To replace one, put another model in its group and keep the group.
+        /// </summary>
+        private static Object[] Furniture(SceneBuilder b, Transform finished, string room)
+        {
+            Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
+            Material light = Colour("Furniture wood", 0.72f, 0.52f, 0.32f);
+            Material dark = Colour("Screen", 0.1f, 0.12f, 0.15f);
+            Material white = Colour("AC white", 0.94f, 0.95f, 0.96f);
+            Material metal = Colour("Metal", 0.55f, 0.57f, 0.6f);
+            Material leaf = Colour("Leaf", 0.25f, 0.55f, 0.25f);
+            Material pot = Colour("Pot", 0.75f, 0.4f, 0.25f);
+            var all = new List<Object>();
+            for (int place = 0; place < HotelGame.FurniturePlaces; place++)
+            {
+                string at = $"{room} place {place + 1}";
+                Transform spot = b.Group(at + " furniture", finished, new Vector3(1.58f, 0.05f, 0.45f - 0.95f * place));
+
+                Transform desk = b.Group(at + " desk", spot);
+                b.Box(at + " desk top", desk, new Vector3(0f, 0.68f, 0f), new Vector3(0.5f, 0.05f, 0.85f), light, false);
+                b.Box(at + " desk side 1", desk, new Vector3(0f, 0f, 0.38f), new Vector3(0.46f, 0.68f, 0.05f), light, false);
+                b.Box(at + " desk side 2", desk, new Vector3(0f, 0f, -0.38f), new Vector3(0.46f, 0.68f, 0.05f), light, false);
+                b.Box(at + " desk stool", desk, new Vector3(-0.08f, 0f, 0f), new Vector3(0.34f, 0.42f, 0.34f), wood, false);
+
+                Transform plant = b.Group(at + " plant", spot);
+                b.Shape(at + " plant pot", plant, PrimitiveType.Cylinder, new Vector3(0f, 0.2f, 0f), new Vector3(0.36f, 0.2f, 0.36f), pot, false);
+                b.Shape(at + " plant leaves 1", plant, PrimitiveType.Sphere, new Vector3(0f, 0.68f, 0f), new Vector3(0.46f, 0.7f, 0.5f), leaf, false);
+                b.Shape(at + " plant leaves 2", plant, PrimitiveType.Sphere, new Vector3(0.02f, 1.05f, 0.05f), new Vector3(0.3f, 0.45f, 0.32f), leaf, false);
+
+                Transform wardrobe = b.Group(at + " wardrobe", spot);
+                b.Box(at + " wardrobe body", wardrobe, Vector3.zero, new Vector3(0.48f, 1.75f, 0.85f), wood, false);
+                b.Box(at + " wardrobe door 1", wardrobe, new Vector3(-0.25f, 0.1f, 0.2f), new Vector3(0.03f, 1.55f, 0.37f), light, false);
+                b.Box(at + " wardrobe door 2", wardrobe, new Vector3(-0.25f, 0.1f, -0.2f), new Vector3(0.03f, 1.55f, 0.37f), light, false);
+
+                Transform television = b.Group(at + " television", spot);
+                b.Box(at + " television cupboard", television, Vector3.zero, new Vector3(0.45f, 0.5f, 0.85f), light, false);
+                b.Box(at + " television foot", television, new Vector3(0f, 0.5f, 0f), new Vector3(0.14f, 0.08f, 0.3f), metal, false);
+                b.Box(at + " television screen", television, new Vector3(0f, 0.58f, 0f), new Vector3(0.06f, 0.5f, 0.82f), dark, false);
+
+                Transform fridge = b.Group(at + " fridge", spot);
+                b.Box(at + " fridge body", fridge, Vector3.zero, new Vector3(0.48f, 1.05f, 0.55f), white, false);
+                b.Box(at + " fridge line", fridge, new Vector3(-0.245f, 0.68f, 0f), new Vector3(0.01f, 0.02f, 0.55f), metal, false);
+                b.Box(at + " fridge handle", fridge, new Vector3(-0.26f, 0.42f, 0.2f), new Vector3(0.03f, 0.2f, 0.03f), metal, false);
+
+                // In the order of FurnitureKind.
+                foreach (Transform piece in new[] { desk, plant, wardrobe, television, fridge }) all.Add(ObjectOf(piece));
+            }
+            return all.ToArray();
         }
 
         /// <summary>An orange water tank on the roof, so the street can see that this room has a bathroom. It hides together with the roof.</summary>

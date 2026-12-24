@@ -84,6 +84,7 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | Object | What it is | Size in metres | Pivot |
 |---|---|---|---|
 | `Owner` | The player | 1.8 high, 0.55 wide | On the floor, between the feet |
+| `Kamar 1 place 1 furniture` and so on | The marked places in each room, three along the east wall. Each holds `desk`, `plant`, `wardrobe`, `television` and `fridge`. Keep the groups, the game shows and hides them | At most 0.5 deep and 0.85 wide | In every room, looking to the west |
 | `Owner hands` | What the owner carries: `Carried towel`, `Carried paper` and `Carried dirty sheet`, three of each, and `Carried order`, the bag from the warung. Keep the objects, the game shows and hides them | About 0.3 | In front of the owner |
 | `Bu Sri body` | Bu Sri at her warung | 1.6 high | In front of the warung |
 | `Order customer 1` to `3` | Neighbours who wait for an order. Shown only while the owner carries theirs | 1.6 high | At Pak RT's house and at both ends of the street |

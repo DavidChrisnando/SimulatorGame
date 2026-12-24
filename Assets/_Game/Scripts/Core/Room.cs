@@ -38,6 +38,15 @@ namespace HotelJuragan.Core
 
         public bool IsBuilt => State != RoomState.NotBuilt && State != RoomState.Building;
 
+        private readonly FurnitureKind[] furniture = new FurnitureKind[HotelGame.FurniturePlaces];
+
+        /// <summary>What stands in this place, counted from 0 at the back wall. None if it is empty.</summary>
+        public FurnitureKind FurnitureAt(int place) => furniture[place];
+
+        public bool HasFurniture(FurnitureKind kind) => System.Array.IndexOf(furniture, kind) >= 0;
+
+        internal void SetFurniture(int place, FurnitureKind kind) => furniture[place] = kind;
+
         internal Room(int number)
         {
             Number = number;

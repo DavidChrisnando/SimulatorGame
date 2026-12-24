@@ -311,6 +311,17 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The owner takes towels and toilet paper from the storage, and brings the dirty sheets there.")]
         public bool carriesByHand = true;
 
+        [Header("Furniture")]
+        [Tooltip("What the player can put in the marked places of a room.")]
+        public FurnitureValues[] furniture =
+        {
+            new FurnitureValues { kind = FurnitureKind.Plant, cost = 60000, priceExtra = 2000 },
+            new FurnitureValues { kind = FurnitureKind.Desk, cost = 120000, priceExtra = 3000 },
+            new FurnitureValues { kind = FurnitureKind.Wardrobe, cost = 250000, priceExtra = 6000 },
+            new FurnitureValues { kind = FurnitureKind.Television, cost = 600000, priceExtra = 15000, starsNeeded = 1 },
+            new FurnitureValues { kind = FurnitureKind.Fridge, cost = 800000, priceExtra = 18000, starsNeeded = 1 }
+        };
+
         [Header("Warung Bu Sri")]
         [Tooltip("Orders the owner can bring to neighbours each evening. 0 turns talking to Bu Sri off.")]
         [Min(0)] public int warungOrdersPerDay = 3;
@@ -461,6 +472,7 @@ namespace HotelJuragan.Gameplay
                 TechnicianCost = technicianCost,
                 TechnicianMinutes = technicianMinutes,
                 RoomExtras = roomExtras,
+                Furniture = furniture,
                 Helpers = helpers,
                 Restaurant = restaurant,
                 MealPrice = mealPrice,

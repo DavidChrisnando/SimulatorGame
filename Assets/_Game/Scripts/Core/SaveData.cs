@@ -120,6 +120,7 @@ namespace HotelJuragan.Core
         public int warungOrdersDelivered;
         public int towelsCarried; // Over the whole game, so the arrow knows when the player understands it.
 
+        public List<FurnitureKind> storedFurniture = new List<FurnitureKind>(); // Bought, but not in a room. Empty in older saves.
         public int restaurantLevel; // 0 in older saves: no food stall yet.
         public List<int> decor = new List<int>(); // The style in each place. Empty in saves from before the decoration.
 
@@ -150,6 +151,8 @@ namespace HotelJuragan.Core
             if (cleanerLeftRoom < 0 || cleanerLeftRoom > rooms.Count) return "the cleaner left a room that doesn't exist";
             if (helpers != null && helpers.Select(helper => helper.role).Distinct().Count() != helpers.Count) return "a helper is in it twice";
             if (decor != null && decor.Any(style => style < 0)) return "a decoration has an unknown style";
+            if (storedFurniture != null && storedFurniture.Any(kind => kind == FurnitureKind.None || !Enum.IsDefined(typeof(FurnitureKind), kind))) return "the storage has unknown furniture";
+            if (rooms.Any(room => room.furniture != null && room.furniture.Any(kind => !Enum.IsDefined(typeof(FurnitureKind), kind)))) return "a room has unknown furniture";
             if (!IsTroublePossible()) return "the trouble doesn't fit";
             if (technicianDoneAt != 0 && brokenFanRoom == 0) return "a technician is coming for nothing";
             if (brokenFanRoom != 0 && (brokenFanRoom < 0 || brokenFanRoom > rooms.Count || !rooms[brokenFanRoom - 1].hasFan)) return "a fan is broken where none is";
@@ -193,6 +196,7 @@ namespace HotelJuragan.Core
         public bool hasFan;
         public bool hasAc; // Instead of the fan, so only with hasFan.
         public RoomExtras extras; // None in older saves.
+        public List<FurnitureKind> furniture = new List<FurnitureKind>(); // One for each place. Empty in older saves.
         public bool hasOldSheets;
         public int stagesPaid; // Only matters until the room is built.
     }

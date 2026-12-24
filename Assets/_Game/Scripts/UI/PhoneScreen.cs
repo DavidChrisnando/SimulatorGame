@@ -83,6 +83,7 @@ namespace HotelJuragan.UI
         private int firstRow;
         private int chosenOrder = -1;
         private Worker? shownWorker; // Null while the list of people is shown.
+        private int furniturePlace = -1; // Counted from 0. Below 0 while all places of the room are shown.
         private Room pricedRoom; // Null while the list of rooms is shown.
         private StockItem? orderedItem; // Null while the list of items is shown.
         private DecorValues shownDecor; // Null while the list of places is shown.
@@ -263,6 +264,11 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Finance) ShowRows(PhonePage.History, 0);
             else if (page == PhonePage.Complaints) ShowRows(PhonePage.Reviews, 0);
             else if (page == PhonePage.Locked) ShowRows(PhonePage.Level, 0);
+            else if (page == PhonePage.Furniture)
+            {
+                if (furniturePlace < 0) ShowRows(PhonePage.Prices, 0);
+                else ShowPlace(-1);
+            }
             else if (page == PhonePage.Prices && pricedRoom != null)
             {
                 pricedRoom = null;
@@ -343,7 +349,7 @@ namespace HotelJuragan.UI
             }
             page = newPage;
             ShowPanel();
-            appIcon.Show(page == PhonePage.Review || page == PhonePage.Complaints ? PhonePage.Reviews : page == PhonePage.Finance ? PhonePage.History : page == PhonePage.Locked ? PhonePage.Level : page);
+            appIcon.Show(page == PhonePage.Review || page == PhonePage.Complaints ? PhonePage.Reviews : page == PhonePage.Finance ? PhonePage.History : page == PhonePage.Locked ? PhonePage.Level : page == PhonePage.Furniture ? PhonePage.Prices : page);
             firstRow = first;
             rows.Clear();
             rowCount = 0;
@@ -363,13 +369,14 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Trouble) AddTrouble();
             else if (page == PhonePage.Decor) AddDecor();
             else if (page == PhonePage.Locked) AddLocked();
+            else if (page == PhonePage.Furniture) AddFurniture();
 
             title.text = texts.Get(TitleOf(page));
             clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty + game.InHands(HandItem.DirtySheet), game.Laundry.InMachine)
                 : page == PhonePage.Reviews ? texts.Get("rating.effect." + ((int)game.RatingEffect + 1))
                 : page == PhonePage.Message && game.HasBookingToAnswer ? texts.Get("booking.risk")
                 : page == PhonePage.Trouble && game.HasTroubleToSolve ? texts.Get(game.IsTroubleLate ? "trouble.late" : "trouble.before", GameClock.FormatTime(game.Trouble.DueAt))
-                : page == PhonePage.Decor ? texts.Get("decor.money", Rupiah.Format(game.Wallet.Balance))
+                : page == PhonePage.Decor || page == PhonePage.Furniture ? texts.Get("decor.money", Rupiah.Format(game.Wallet.Balance))
                 : page == PhonePage.Skills && shownWorker.HasValue ? texts.Get("worker." + ((int)shownWorker.Value + 1))
                 : texts.DayAndTime(game.Clock.Minute);
             shownSeconds = -1;
@@ -384,7 +391,7 @@ namespace HotelJuragan.UI
                 rowButtons[i].interactable = rows[i].Tapped != null;
             }
             // Money and reviews go back in time, but the other lists only have pages.
-            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Complaints || page == PhonePage.Decor || page == PhonePage.Locked;
+            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Complaints || page == PhonePage.Decor || page == PhonePage.Locked || page == PhonePage.Furniture;
             WordsOn(newerButton).text = texts.Get(onlyHasPages ? "phone.previous" : "phone.newer");
             WordsOn(olderButton).text = texts.Get(onlyHasPages ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
@@ -419,6 +426,7 @@ namespace HotelJuragan.UI
                 case PhonePage.Trouble: return "trouble.title";
                 case PhonePage.Decor: return "decor.title";
                 case PhonePage.Locked: return "locked.title";
+                case PhonePage.Furniture: return "furniture.title";
                 default: return "phone.title";
             }
         }
@@ -1064,6 +1072,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.Utilities: return "history.utilities";
                 case TransactionKind.Refund: return "history.refund";
                 case TransactionKind.Decoration: return "history.decoration";
+                case TransactionKind.Furniture: return "history.furniture";
                 case TransactionKind.Restaurant: return "history.restaurant";
                 case TransactionKind.MealSales: return "history.meal_sales";
                 case TransactionKind.MealCost: return "history.meal_cost";
@@ -1224,6 +1233,7 @@ namespace HotelJuragan.UI
             all.Add(PriceRow("price.up", "+" + step, game.CanChangePrice(room, 1), () => game.ChangePrice(room, 1)));
             all.Add(PriceRow("price.down", "-" + step, game.CanChangePrice(room, -1), () => game.ChangePrice(room, -1)));
             all.Add(PriceRow("price.reset", Rupiah.Format(game.UsualPrice(room)), room.PriceChange != 0, () => game.UseUsualPrice(room)));
+            all.Add(new Row { Words = texts.Get("furniture.open"), Value = FurnitureCount(room), Tapped = () => ShowPlace(-1) });
             // What the room needs now can be arranged from here, without walking to the door.
             if (game.CanRepairFan(room))
             {
@@ -1237,6 +1247,95 @@ namespace HotelJuragan.UI
             all.Add(new Row { Words = texts.Get("price.lengths", Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.Rest)), Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.TwoNights))) });
             rowCount = all.Count;
             rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+        }
+
+        // Furniture
+
+        private void ShowPlace(int place)
+        {
+            furniturePlace = place;
+            chosenOrder = -1;
+            ShowRows(PhonePage.Furniture, 0);
+        }
+
+        private string FurnitureCount(Room room) =>
+            Enumerable.Range(0, HotelGame.FurniturePlaces).Count(place => room.FurnitureAt(place) != FurnitureKind.None) + "/" + HotelGame.FurniturePlaces;
+
+        private string FurnitureName(FurnitureKind kind) => texts.Get("furniture." + (int)kind);
+
+        /// <summary>The marked places of one room, or everything that can stand in one of them.</summary>
+        private void AddFurniture()
+        {
+            Room room = pricedRoom;
+            var all = new List<Row>();
+            if (furniturePlace < 0)
+            {
+                bool canMove = game.CanMoveFurniture(room);
+                all.Add(new Row { Words = texts.Get(canMove ? "furniture.room" : "furniture.room_taken", room.Number) });
+                for (int i = 0; i < HotelGame.FurniturePlaces; i++)
+                {
+                    int place = i; // Each row needs its own copy of the number.
+                    all.Add(new Row
+                    {
+                        Words = texts.Get("furniture.place." + (place + 1)),
+                        Value = FurnitureName(room.FurnitureAt(place)),
+                        Tapped = !canMove ? (Action)null : () => ShowPlace(place)
+                    });
+                }
+            }
+            else
+            {
+                foreach (FurnitureValues item in game.Furniture) all.Add(FurnitureRow(room, item));
+                if (room.FurnitureAt(furniturePlace) != FurnitureKind.None)
+                {
+                    all.Insert(0, new Row { Words = texts.Get("furniture.clear", FurnitureName(room.FurnitureAt(furniturePlace))), Value = texts.Get("furniture.free"), Tapped = () => Put(room, FurnitureKind.None) });
+                }
+            }
+            rowCount = all.Count;
+            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+        }
+
+        /// <summary>Buying asks first. Moving is free, so it happens at once.</summary>
+        private Row FurnitureRow(Room room, FurnitureValues item)
+        {
+            FurnitureKind kind = item.kind;
+            int other = Enumerable.Range(0, HotelGame.FurniturePlaces).FirstOrDefault(place => room.FurnitureAt(place) == kind);
+            bool isInRoom = room.HasFurniture(kind);
+            bool isHere = isInRoom && other == furniturePlace;
+            bool isStored = game.StoredFurniture(kind) > 0;
+            bool isKnown = isInRoom || isStored || game.Stars >= item.starsNeeded;
+            bool chosen = chosenOrder == (int)kind;
+            string price = Rupiah.Format(item.cost);
+            Action tapped = null;
+            if (isInRoom && !isHere) tapped = () =>
+            {
+                game.SwapFurniture(room, furniturePlace, other);
+                ShowPlace(-1);
+            };
+            else if (!isInRoom && isStored) tapped = () => Put(room, kind);
+            else if (game.CanPutFurniture(room, furniturePlace, kind)) tapped = () =>
+            {
+                if (chosen)
+                {
+                    Put(room, kind);
+                    return;
+                }
+                chosenOrder = (int)kind;
+                ShowRows(PhonePage.Furniture, firstRow);
+            };
+            return new Row
+            {
+                Words = FurnitureName(kind) + "\n" + texts.Get("furniture.why", Rupiah.Format(item.priceExtra)),
+                Value = isHere ? texts.Get("decor.placed") : isInRoom ? texts.Get("furniture.move") : isStored ? texts.Get("furniture.stored", game.StoredFurniture(kind))
+                    : !isKnown ? texts.Get("decor.star_needed", item.starsNeeded) : chosen ? texts.Get("decor.sure", price) : price,
+                Tapped = tapped
+            };
+        }
+
+        private void Put(Room room, FurnitureKind kind)
+        {
+            game.PutFurniture(room, furniturePlace, kind);
+            ShowPlace(-1);
         }
 
         private Row PriceRow(string id, string value, bool canTap, Action change)

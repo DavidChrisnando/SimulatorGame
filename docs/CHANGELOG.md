@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: Furniture for the rooms. Each room has three marked places for five pieces: a plant, a desk, a wardrobe, and from the first star a TV or a small fridge. The player chooses what stands where in the app Kamar. Moving is free, also to another room through the storage. Each piece raises the price of its room a little.
 - 2026-12-24: The app Usaha has a page "Segera terbuka" with everything that is still locked and what it needs: a level, a star, more rooms or Sari's skill. The app Tim shows Sari before she can be hired, and later what she can still learn. No condition changed.
 - 2026-12-24: Bu Sri stands at her warung. She sells soap and toilet paper at once, and from 16.00 she has up to three orders a day to bring to a neighbour in the street, for Rp15.000 each and Rp20.000 after ten orders.
 - 2026-12-24: The main screen does more without the phone. A tap on the money, the rooms or the rating opens that app, pictures at the top right show what should be ordered, and a button switches the time between 1x and 2x. Lewati stays. While something waits for the owner, 2x runs at normal speed.

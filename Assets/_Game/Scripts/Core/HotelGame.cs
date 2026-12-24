@@ -211,7 +211,7 @@ namespace HotelJuragan.Core
             };
             foreach (Room room in rooms)
             {
-                save.rooms.Add(new RoomSave { state = StateToSave(room), priceChange = room.PriceChange, hasBetterMattress = room.HasBetterMattress, hasFan = room.HasFan, hasAc = room.HasAc, extras = room.Extras, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid });
+                save.rooms.Add(new RoomSave { state = StateToSave(room), priceChange = room.PriceChange, hasBetterMattress = room.HasBetterMattress, hasFan = room.HasFan, hasAc = room.HasAc, extras = room.Extras, hasOldSheets = room.HasOldSheets, stagesPaid = room.StagesPaid, furniture = Enumerable.Range(0, FurniturePlaces).Select(room.FurnitureAt).ToList() });
             }
             Stock.Save(save);
             Laundry.Save(save);
@@ -220,6 +220,7 @@ namespace HotelJuragan.Core
             save.stars = Stars;
             save.hasWestLand = HasWestLand;
             SaveUpstairs(save);
+            SaveFurniture(save);
             SaveTeam(save);
             SaveApps(save);
             save.ordersAutomatically = OrdersAutomatically;
@@ -318,6 +319,7 @@ namespace HotelJuragan.Core
                 if (!rooms[i].IsBuilt) rooms[i].StagesPaid = Math.Max(0, Math.Min(save.rooms[i].stagesPaid, StageCount(rooms[i]) - 1));
                 if (rooms[i].State == RoomState.Occupied) guests.Add(RestoreGuest(rooms[i], save));
             }
+            RestoreFurniture(save);
             RestoreWork(save);
         }
 
@@ -1078,6 +1080,7 @@ namespace HotelJuragan.Core
             return (room.HasBetterMattress ? values.RoomPriceWithMattress : values.RoomPrice)
                 + (!HasWorkingFan(room) ? 0 : room.HasAc ? values.AcPriceExtra : values.FanPriceExtra)
                 + PriceOfExtras(room)
+                + PriceOfFurniture(room)
                 + PriceOfDecor
                 + Stars * values.StarPriceExtra;
         }

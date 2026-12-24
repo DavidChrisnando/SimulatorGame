@@ -5,6 +5,20 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 **Still needs David's yes:** merging into `main`, publishing, buying anything, paid usage, deleting work, overwriting the partner's work, real money features.
 
 ## Now
+**David's feedback of 24 December,** built in steps after "continue development for 3 more hours" (until 2:30 PM). What each point became is in FEEDBACK_24_DEC.md.
+| | Step | Commit | In Unity |
+|---|---|---|---|
+| 1 | Reviews that name causes, better beds, steps of Kamar 2, sign choice | 42e6270 | Edit 387/387, Play 99/99 |
+| 2 | Carrying by hand, storage with pictures | 5e14b59 | see the row of fd905b3 |
+| 3 | Sari goes home after a no, a look at each sign | 97699b4 | see the row of fd905b3 |
+| 4 | Main screen: apps, what to order, 2x | fd905b3 | running |
+| 5 | Warung Bu Sri | 638eac0 | not run |
+| 6 | What is locked and what it needs | 90869dd | not run |
+| 7 | Furniture in fixed places | the commit after it | not run. Expected Edit 414, Play 104, with Build Neighbourhood |
+
+**Waits for David's yes:** the layout plan (PLAN_LAYOUT.md), the Rp950.000 for older saves (ECONOMY.md), and the land of the warung, which still needs a plan.
+
+### Earlier
 **The batch "a clear first hour, ready for the phone"** (approved 23 December, 11:10 PM) is done and checked in Unity: aab65c5 with scene 4bbb34b, 350 Edit Mode and 93 Play Mode tests.
 
 ### Tonight
