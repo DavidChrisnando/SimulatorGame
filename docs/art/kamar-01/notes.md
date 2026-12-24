@@ -2,7 +2,7 @@
 
 [Open the afternoon plan](README.md) · [Optional prop trial](higgsfield.md)
 
-**Next action** — Start the first Blender preview with the thin and thick mattress. The playtest results are under [First play](#first-play).
+**Next action** — David reviews the room and answers the question under [Handoff to David](#handoff-to-david). The playtest results are under [First play](#first-play).
 
 Claude, read this first on return. Keep prior observations. Update the next action and add a dated entry each time. Only tick what happened. Mark missing tools or saves as pending and continue with an independent task.
 
@@ -12,11 +12,11 @@ Claude, read this first on return. Keep prior observations. Update the next acti
 - [x] Identify the tested game and matching scene. Protect any local save.
 - [x] Play the first ten minutes without hints. Record first impressions.
 - [ ] Try cleaning, HP and an upgrade. Review later floors if available.
-- [ ] Frame Kamar 1. Compare a thin and thick mattress at 640 px.
-- [ ] Add a dirty state. Review the same view again after one change.
-- [ ] Check dimensions, pivots, triangles and materials. Save previews here.
-- [ ] Record whether the optional fan trial was useful, skipped or blocked.
-- [ ] Write the handoff, review the diff and ask Jelly before pushing.
+- [x] Frame Kamar 1. Compare a thin and thick mattress at 640 px.
+- [x] Add a dirty state. Review the same view again after one change.
+- [x] Check dimensions, pivots, triangles and materials in Blender. Save previews here.
+- [x] Record whether the optional fan trial was useful, skipped or blocked.
+- [x] Write the handoff, review the diff and ask Jelly before pushing.
 
 ## First play
 
@@ -96,33 +96,44 @@ Small jobs for the quiet minutes. They should be short, limited each day, and wo
 
 ## Room review
 
-- Which bed looked more valuable without captions? Could I identify the mess? —
-- One detail I changed and why, before and after —
-- Jelly’s preferred version and what she would simplify —
-- Preview filenames and source for each image (concept, Blender or Unity) —
+- **Which bed looks more valuable:** Jiliani approved the pictures, but hasn't said yet whether the better bed is easy to spot at 640 px.
+- **What changed:** the first version had a vent pattern and a calendar on the back wall. Jiliani asked for a window there instead, and then for a more modern one. It now has a slim dark frame, sliding glass and a white roller blind.
+- **Approved version:** the third one, on 24 December 2026.
+- **Pictures:** [01-starter.png](01-starter.png), [02-dirty.png](02-dirty.png) and [03-upgraded.png](03-upgraded.png). All three are Blender renders with the same light, from the game's camera: 11 m away, 38° down, field of view 40°. None is a Unity screenshot.
 
-| Asset | Dimensions in m and pivot | Triangles | Materials and texture size | Game slot or visibility | Checked where |
+Colours are plain materials without textures, from the T-11 palette plus a few neutral tones. Sizes are width x length x height in metres. "Base centre" is the middle of the bottom.
+
+| Asset | Size and pivot | Triangles | Materials | Game slot | Checked where |
 |---|---|---|---|---|---|
-| Frame | | | | Shared | |
-| Thin mattress | | | | oldMattress | |
-| Thick mattress | | | | newMattress | |
-| Mess | | | | mess | |
-| Fan | | | | fan | |
+| `Furniture_BedFrame_01` | 1.50 x 2.10 x 0.35, base centre | 364 | 2 | Shared | Blender |
+| `Furniture_Mattress_Old` | 1.40 x 2.00 x 0.14, base centre | 1,020 | 2 | oldMattress | Blender |
+| `Furniture_Pillow_Old`, `Furniture_Blanket_Old` | 0.62 x 0.38 x 0.10 and 0.62 x 0.34 x 0.06, base centre | 140 and 88 | 1 each | oldMattress | Blender |
+| `Furniture_Mattress_New` | 1.50 x 2.10 x 0.30 with the green piping, 1.48 x 2.08 without, base centre | 284 | 2 | newMattress | Blender |
+| `Furniture_Pillow_New`, `Furniture_Blanket_New` | 1.34 x 0.41 x 0.21 and 1.56 x 0.72 x 0.22, pivot at mattress height | 280 and 216 | 1 and 2 | newMattress | Blender |
+| `Prop_Mess_Blanket`, `Prop_Mess_Litter` | 1.59 x 1.56 x 0.46, and spread over the floor. The litter's pivot is the middle of the room | 776 and 184 | 1 and 2 | mess | Blender |
+| `Prop_Fan_01`, `Prop_Fan_Blades_01` | 0.75 x 0.48 x 1.48, base centre. The blades are separate, with their pivot in the middle, so they can spin | 460 and 176 | 2 and 1 | fan | Blender |
+| `Furniture_Chair_Plastic_01` | 0.48 x 0.50 x 0.89, base centre | 216 | 1 | New, no slot yet | Blender |
+| `Room_Window_01`, `Prop_RollerBlind_01` | 1.45 x 0.07 x 0.99 and 1.44 x 0.07 x 0.32 | 72 and 68 | 2 each | New, no slot yet | Blender |
+| `Prop_Sandals_01` | 0.37 x 0.30 x 0.05, base centre | 136 | 2 | New, no slot yet | Blender |
+
+The floor, walls, door, vents over the door, roof and terrace are in the file too, as separate objects. The mess fits on top of both mattresses, but is only shown on the old one.
 
 ## Fan comparison, optional
 
 | Method | Model, prompt or source and rights | Credits | Creation and cleanup minutes | Triangles and materials | Readable at 640 px? |
 |---|---|---|---|---|---|
-| Blender | | | | | |
-| Higgsfield if approved | | | | | |
+| Blender | Made with the script `kamar_01.py`, no outside source | 0 | Not timed | 636, 2 materials | Yes, in Claude's view |
+| Higgsfield | Skipped | 0 | | | |
 
-Decision and reason, including any skipped trial —
+**Decision:** skipped, because it may cost money and the Blender fan is good enough for now.
 
 ## Handoff to David
 
-- Date and branch —
-- Files ready to review —
-- Observed in Unity or on a real phone —
-- Still unverified or blocked —
-- One decision for David —
-- First action next session —
+- **Date and branch:** 24 December 2026, `partner/art-01-kamar-1`.
+- **Ready to review:** the three pictures above, `ArtSource/Rooms/Kamar_01.blend`, and `ArtSource/Rooms/kamar_01.py`, which builds the file and the pictures again.
+- **Seen in Unity or on a phone:** nothing yet from this room.
+- **Still to do:** the FBX export and the Unity check, because `Assets/_Game` isn't on `main` yet. In the game, the hidden roof may still shade the room, so the colours can look darker than in Blender.
+- **The pillow:** each mattress here has its own pillow. The game now uses one shared pillow at a fixed height, which would sink into the thick mattress.
+- **The window:** it fits under the AC, which starts at 1.75 m, but the wall in the game has no window yet.
+- **One decision for David:** the newest build (`af9b88e`) added a spring bed with a green blanket. This thick mattress has one too, so the two upgrades may look alike. Which one should keep the green?
+- **First action next session:** read David's answer, then prepare the FBX files.
