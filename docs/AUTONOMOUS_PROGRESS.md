@@ -14,7 +14,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 4 | Main screen: apps, what to order, 2x | fd905b3 | running |
 | 5 | Warung Bu Sri | 638eac0 | not run |
 | 6 | What is locked and what it needs | 90869dd | not run |
-| 7 | Furniture in fixed places | the commit after it | not run. Expected Edit 414, Play 104, with Build Neighbourhood |
+| 7 | Furniture in fixed places | 54daf07 | not run. Expected Edit 414, Play 104, with Build Neighbourhood |
 
 **Waits for David's yes:** the layout plan (PLAN_LAYOUT.md), the Rp950.000 for older saves (ECONOMY.md), and the land of the warung, which still needs a plan.
 
