@@ -122276,6 +122276,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.FollowCamera
   config: {fileID: 11400000, guid: f4c4b008a26f24ff7955c1e5a78a7066, type: 2}
   target: {fileID: 993759209}
+  businessSign: {fileID: 977475148}
 --- !u!114 &1243566822
 MonoBehaviour:
   m_ObjectHideFlags: 0
