@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using HotelJuragan.Gameplay;
 using UnityEngine;
 using UnityEngine.UI;
@@ -61,7 +62,8 @@ namespace HotelJuragan.UI
             choices = newChoices;
             title.text = newTitle;
             body.text = newBody;
-            PlaceButtons(newChoices.Length);
+            // Two lines on a button need its full width, so a fourth one then starts a new row.
+            PlaceButtons(newChoices.Length, newChoices.Length > WideButtons && !newChoices.Any(choice => choice.Label.Contains("\n")));
             for (int i = 0; i < buttons.Length; i++)
             {
                 bool used = i < choices.Length;
@@ -83,9 +85,8 @@ namespace HotelJuragan.UI
         }
 
         /// <summary>Three answers have room for wide buttons. More make all of them narrower, and a fifth one starts a second row in a higher panel.</summary>
-        private void PlaceButtons(int count)
+        private void PlaceButtons(int count, bool narrow)
         {
-            bool narrow = count > WideButtons;
             float width = narrow ? 385f : 500f;
             float step = narrow ? 396f : 530f;
             int inRow = narrow ? ButtonsInRow : WideButtons;

@@ -4,9 +4,12 @@ using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    /// <summary>What can be added to a room, on top of the mattress, the fan and the AC. Saved games store these as numbers.</summary>
+    /// <summary>
+    /// What can be added to a room, on top of the first better mattress, the fan and the AC. Saved games store these as numbers.
+    /// The premium bed replaces the spring bed, and the room then has both of these.
+    /// </summary>
     [Flags]
-    public enum RoomExtras { None = 0, Bathroom = 1 }
+    public enum RoomExtras { None = 0, Bathroom = 1, SpringBed = 2, PremiumBed = 4 }
 
     /// <summary>One extra in the EconomyConfig. A new kind also needs a look in RoomView and its words in Texts.txt.</summary>
     [Serializable]
@@ -20,7 +23,7 @@ namespace HotelJuragan.Core
         public int starsNeeded;
     }
 
-    public enum UpgradeKind { Mattress, Fan, Ac, Bathroom }
+    public enum UpgradeKind { Mattress, Fan, Ac, Bathroom, SpringBed, PremiumBed }
 
     /// <summary>Something the player can add to a room now, if there is enough money.</summary>
     public readonly struct Upgrade
@@ -46,6 +49,8 @@ namespace HotelJuragan.Core
         private Upgrade AcUpgrade => new Upgrade(UpgradeKind.Ac, values.AcCost, values.AcPriceExtra - values.FanPriceExtra);
         private Upgrade BathroomUpgrade => new Upgrade(UpgradeKind.Bathroom, BathroomCost, ValuesOf(RoomExtras.Bathroom).priceExtra);
 
+        private Upgrade BedUpgrade(RoomExtras bed) => new Upgrade(bed == RoomExtras.SpringBed ? UpgradeKind.SpringBed : UpgradeKind.PremiumBed, ValuesOf(bed).cost, ValuesOf(bed).priceExtra);
+
         /// <summary>
         /// Everything the player can add to this room now. The mattress comes first and then the fan. After those there is a choice.
         /// </summary>
@@ -56,14 +61,28 @@ namespace HotelJuragan.Core
             if (IsFanForSale(room)) upgrades.Add(FanUpgrade);
             if (IsAcForSale(room)) upgrades.Add(AcUpgrade);
             if (IsBathroomForSale(room)) upgrades.Add(BathroomUpgrade);
+            if (IsBedForSale(room)) upgrades.Add(BedUpgrade(NextBed(room)));
             return upgrades;
         }
 
         /// <summary>
         /// What to save for once every room is built, or null when each room has everything. It doesn't matter if someone is in the room now.
-        /// Every room gets a mattress and a fan before the first one gets more.
+        /// Every room gets a mattress and a fan before the first one gets more. The better beds come last, because no star asks for them.
         /// </summary>
         public Upgrade? NextUpgrade(out Room room)
+        {
+            Upgrade? forStar = NextNeededUpgrade(out room);
+            if (forStar.HasValue) return forStar;
+            foreach (RoomExtras bed in Beds)
+            {
+                room = rooms.Find(one => one.IsBuilt && NextBed(one) == bed);
+                if (room != null && IsExtraKnown(bed)) return BedUpgrade(bed);
+            }
+            return null;
+        }
+
+        /// <summary>The same, but only what the stars ask for.</summary>
+        private Upgrade? NextNeededUpgrade(out Room room)
         {
             room = rooms.Find(one => one.IsBuilt && !one.HasBetterMattress);
             if (room != null) return MattressUpgrade;
@@ -77,7 +96,7 @@ namespace HotelJuragan.Core
         }
 
         /// <summary>True if there is something to choose, so one button isn't enough. The screen asks this in every frame, so it makes no new objects.</summary>
-        public bool HasChoiceOfUpgrades(Room room) => IsAcForSale(room) && IsBathroomForSale(room);
+        public bool HasChoiceOfUpgrades(Room room) => (IsAcForSale(room) ? 1 : 0) + (IsBathroomForSale(room) ? 1 : 0) + (IsBedForSale(room) ? 1 : 0) > 1;
 
         public bool Buy(Room room, UpgradeKind upgrade)
         {
@@ -86,6 +105,8 @@ namespace HotelJuragan.Core
                 case UpgradeKind.Mattress: return BuyMattress(room);
                 case UpgradeKind.Fan: return BuyFan(room);
                 case UpgradeKind.Ac: return BuyAc(room);
+                case UpgradeKind.SpringBed: return NextBed(room) == RoomExtras.SpringBed && BuyExtra(room, RoomExtras.SpringBed, TransactionKind.Bed);
+                case UpgradeKind.PremiumBed: return NextBed(room) == RoomExtras.PremiumBed && BuyExtra(room, RoomExtras.PremiumBed, TransactionKind.Bed);
                 default: return BuyExtra(room, RoomExtras.Bathroom, TransactionKind.Bathroom);
             }
         }
@@ -98,6 +119,18 @@ namespace HotelJuragan.Core
 
         /// <summary>The guest doesn't have to walk far at night: the shared toilet is close, or there is one inside.</summary>
         public static bool HasToiletNear(Room room) => Room.IsNearToilet(room.Number) || room.Has(RoomExtras.Bathroom);
+
+        // Better beds, one after the other
+
+        private static readonly RoomExtras[] Beds = { RoomExtras.SpringBed, RoomExtras.PremiumBed };
+
+        /// <summary>The bed that comes after the one in this room, or None if it has the best one.</summary>
+        private static RoomExtras NextBed(Room room) => !room.Has(RoomExtras.SpringBed) ? RoomExtras.SpringBed : !room.Has(RoomExtras.PremiumBed) ? RoomExtras.PremiumBed : RoomExtras.None;
+
+        public bool IsBedForSale(Room room) => NextBed(room) != RoomExtras.None && IsExtraForSale(room, NextBed(room));
+        public long BedCost(Room room) => ValuesOf(NextBed(room))?.cost ?? 0;
+        public bool CanBuyBed(Room room) => IsBedForSale(room) && Wallet.Balance >= BedCost(room);
+        public bool BuyBed(Room room) => Buy(room, NextBed(room) == RoomExtras.PremiumBed ? UpgradeKind.PremiumBed : UpgradeKind.SpringBed);
 
         // What all extras share
 

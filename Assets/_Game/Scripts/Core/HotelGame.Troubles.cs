@@ -102,6 +102,7 @@ namespace HotelJuragan.Core
             stay.hadFan = HasWorkingFan(to);
             stay.hadAc = to.HasAc;
             stay.hadBetterMattress = to.HasBetterMattress;
+            stay.bed = to.Bed;
             stay.hadOldSheets = to.HasOldSheets;
             stay.hadBathroom = to.Has(RoomExtras.Bathroom);
             stay.missing = Each(stay.missing).Where(one => !Offers(to, one)).Aggregate(Facilities.None, (all, one) => all | one);

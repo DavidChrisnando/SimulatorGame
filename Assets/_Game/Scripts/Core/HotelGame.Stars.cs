@@ -111,7 +111,7 @@ namespace HotelJuragan.Core
         {
             room = null;
             if (Stars == 0 || !IsStarAvailable) return null;
-            if (Stars > 1) return NextUpgrade(out room);
+            if (Stars > 1) return NextNeededUpgrade(out room);
             room = rooms.Find(one => one.IsBuilt && !one.HasFan);
             if (room != null) return room.HasBetterMattress ? FanUpgrade : MattressUpgrade;
             if (rooms.Count(one => one.Has(RoomExtras.Bathroom)) >= BathroomsForSecondStar || !IsExtraKnown(RoomExtras.Bathroom)) return null;

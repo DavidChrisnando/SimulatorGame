@@ -65,7 +65,12 @@ namespace HotelJuragan.Tests
             values.BedsAreMadeByHand = true;
             values.MinutesToFetchBoxes = 120;
             values.AcCost = 600000;
-            values.RoomExtras = new[] { new RoomExtraValues { kind = RoomExtras.Bathroom, cost = 900000, priceExtra = 25000, starsNeeded = 1 } };
+            values.RoomExtras = new[]
+            {
+                new RoomExtraValues { kind = RoomExtras.Bathroom, cost = 900000, priceExtra = 25000, starsNeeded = 1 },
+                new RoomExtraValues { kind = RoomExtras.SpringBed, cost = 750000, priceExtra = 20000, starsNeeded = 1 },
+                new RoomExtraValues { kind = RoomExtras.PremiumBed, cost = 1500000, priceExtra = 35000, starsNeeded = 2 }
+            };
             values.AcPriceExtra = 30000;
             values.Helpers = new[] { new HelperValues { role = HelperRole.Receptionist, wage = 25000, roomsNeeded = 2 } };
             values.Troubles = new TroubleValues { roomsNeeded = 2, fewestDays = 0.5f, mostDays = 2, minutesToFix = 90, powerCost = 30000, waterCost = 25000, refund = 15000, quietChance = 0.5f };
@@ -223,6 +228,7 @@ namespace HotelJuragan.Tests
                 case 23:
                     game.BuyAc(game.Rooms[luck.Next(game.Rooms.Count)]);
                     game.Buy(game.Rooms[luck.Next(game.Rooms.Count)], UpgradeKind.Bathroom);
+                    game.BuyBed(game.Rooms[luck.Next(game.Rooms.Count)]);
                     break;
                 case 22:
                     game.PutRoomFirst(luck.Next(8));
@@ -275,6 +281,7 @@ namespace HotelJuragan.Tests
             {
                 Assert.IsTrue(game.Stays.Any(stay => RoomPlan.Of(stay.roomNumber).Site == Site.Upstairs));
                 Assert.IsTrue(game.Stays.Any(stay => stay.hadBathroom));
+                Assert.IsTrue(game.Stays.Any(stay => stay.bed != RoomExtras.None));
                 Assert.Greater(moves, 0);
                 Assert.Less(Total(TransactionKind.Decoration), 0);
                 Assert.Less(Total(TransactionKind.Restaurant), 0);
@@ -297,7 +304,7 @@ namespace HotelJuragan.Tests
 
         private void OpenAllRooms()
         {
-            game.AddTestMoney(34000000);
+            game.AddTestMoney(52000000); // Enough for the beds too, and the food stall after them.
             SaveData save = game.ToSave();
             save.stars = 2;
             save.upstairsStages = 1; // Then nobody asks how much the guests like the hotel.

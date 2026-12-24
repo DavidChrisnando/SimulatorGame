@@ -41,13 +41,15 @@ namespace HotelJuragan.EditorTools
         [MenuItem(Folder + "Furnish every built room")]
         private static void FurnishRooms()
         {
-            Game.AddTestMoney(20000000);
+            Game.AddTestMoney(35000000);
             foreach (Room room in Game.Rooms)
             {
                 Game.BuyMattress(room);
                 Game.BuyFan(room);
                 Game.BuyAc(room);
                 Game.Buy(room, UpgradeKind.Bathroom);
+                Game.BuyBed(room);
+                Game.BuyBed(room);
             }
         }
 

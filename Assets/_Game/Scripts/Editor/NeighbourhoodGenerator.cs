@@ -1000,6 +1000,7 @@ namespace HotelJuragan.EditorTools
             if (stages.Length > 0) b.Connect(view, "stages", stages);
             b.Connect(view, "oldMattress", oldMattress);
             b.Connect(view, "newMattress", newMattress);
+            b.Connect(view, "betterBeds", SpringBed(b, finished, name), PremiumBed(b, finished, name));
             b.Connect(view, "fan", fan);
             b.Connect(view, "ac", new Object[] { acInside, acOutside });
             b.Connect(view, "bathroom", Bathroom(b, finished, name), WaterTank(b, front, name));
@@ -1073,6 +1074,37 @@ namespace HotelJuragan.EditorTools
             b.Box(id + " body", ac, Vector3.zero, new Vector3(0.75f, 0.55f, 0.3f), Colour("AC white", 0.94f, 0.95f, 0.96f), false);
             b.Shape(id + " grille", ac, PrimitiveType.Cylinder, new Vector3(0f, 0.28f, -0.15f), new Vector3(0.44f, 0.015f, 0.44f), Colour("Metal", 0.55f, 0.57f, 0.6f), false, new Vector3(90f, 0f, 0f));
             return ObjectOf(ac);
+        }
+
+        /// <summary>White with a green blanket and a headboard, on the same wooden bed as the first two mattresses.</summary>
+        private static GameObject SpringBed(SceneBuilder b, Transform finished, string room)
+        {
+            string id = room + " spring bed";
+            Transform bed = b.Group(id, finished, new Vector3(-0.9f, 0.4f, 0.7f));
+            b.Box(id + " mattress", bed, Vector3.zero, new Vector3(1.5f, 0.28f, 2.1f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+            b.Box(id + " pillow", bed, new Vector3(0f, 0.28f, 0.78f), new Vector3(1f, 0.1f, 0.4f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+            b.Box(id + " blanket", bed, new Vector3(0f, 0.01f, -0.4f), new Vector3(1.56f, 0.3f, 1.32f), Colour("Blanket green", 0.35f, 0.58f, 0.42f), false);
+            b.Box(id + " headboard", bed, new Vector3(0f, -0.35f, 1.1f), new Vector3(1.6f, 1.1f, 0.08f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
+            return ObjectOf(bed);
+        }
+
+        /// <summary>Darker than the spring bed, with a high headboard, gold and a lamp beside it, so the best room can be recognised from above.</summary>
+        private static GameObject PremiumBed(SceneBuilder b, Transform finished, string room)
+        {
+            string id = room + " premium bed";
+            Material gold = Colour("Gold", 0.85f, 0.65f, 0.2f);
+            Material red = Colour("Bed red", 0.5f, 0.12f, 0.16f);
+            Transform bed = b.Group(id, finished, new Vector3(-0.9f, 0.4f, 0.7f));
+            b.Box(id + " mattress", bed, Vector3.zero, new Vector3(1.56f, 0.29f, 2.1f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+            b.Box(id + " pillow 1", bed, new Vector3(-0.38f, 0.29f, 0.78f), new Vector3(0.62f, 0.12f, 0.4f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+            b.Box(id + " pillow 2", bed, new Vector3(0.38f, 0.29f, 0.78f), new Vector3(0.62f, 0.12f, 0.4f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+            b.Box(id + " blanket", bed, new Vector3(0f, 0.02f, -0.35f), new Vector3(1.62f, 0.3f, 1.42f), red, false);
+            b.Box(id + " runner", bed, new Vector3(0f, 0.03f, -0.7f), new Vector3(1.64f, 0.31f, 0.35f), gold, false);
+            b.Box(id + " headboard", bed, new Vector3(0f, -0.35f, 1.1f), new Vector3(1.8f, 1.5f, 0.08f), red, false);
+            b.Box(id + " headboard edge", bed, new Vector3(0f, 1.15f, 1.1f), new Vector3(1.86f, 0.07f, 0.1f), gold, false);
+            b.Box(id + " table", bed, new Vector3(1.05f, -0.35f, 0.9f), new Vector3(0.36f, 0.5f, 0.36f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
+            b.Shape(id + " lamp", bed, PrimitiveType.Cylinder, new Vector3(1.05f, 0.33f, 0.9f), new Vector3(0.22f, 0.15f, 0.22f), gold, false);
+            return ObjectOf(bed);
         }
 
         /// <summary>

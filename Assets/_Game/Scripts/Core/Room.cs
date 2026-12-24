@@ -24,6 +24,9 @@ namespace HotelJuragan.Core
 
         public bool Has(RoomExtras extra) => (Extras & extra) != 0;
 
+        /// <summary>The better bed that stands here now, or None.</summary>
+        public RoomExtras Bed => Has(RoomExtras.PremiumBed) ? RoomExtras.PremiumBed : Extras & RoomExtras.SpringBed;
+
         /// <summary>What has to be repaired when it breaks. An AC takes longer than a fan.</summary>
         internal JobKind RepairKind => HasAc ? JobKind.MajorRepair : JobKind.StandardRepair;
 

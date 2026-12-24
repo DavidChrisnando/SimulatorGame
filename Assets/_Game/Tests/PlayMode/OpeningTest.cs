@@ -758,10 +758,53 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Kamar 1 water tank"));
             Assert.IsNull(GameObject.Find("Kamar 2 bathroom"));
 
+            // An AC and a spring bed are left, so there is still a choice.
+            yield return Press();
+            Assert.IsTrue(panel.IsOpen);
+            StringAssert.StartsWith("Spring bed", WordsOnChoice(2));
+            Assert.IsNull(GameObject.Find("Kamar 1 spring bed"));
+            panel.Choose(1);
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Kamar 1 spring bed"));
+            Assert.IsNull(GameObject.Find("Kamar 1 new mattress"));
+            Assert.IsNull(GameObject.Find("Kamar 1 premium bed"));
+
             // Only the AC is left, so the button buys it without a panel.
             yield return Buy();
             Assert.IsTrue(game.Rooms[0].HasAc);
             Assert.IsFalse(panel.IsOpen);
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator ThePremiumBedReplacesTheSpringBedAndAllThreeChoicesFit()
+        {
+            yield return Load();
+            PrepareForStar();
+            game.AskForStar();
+            yield return null;
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
+            yield return Press();
+            Assert.IsTrue(panel.IsOpen);
+            StringAssert.StartsWith("Spring bed", WordsOnChoice(3));
+            StringAssert.Contains("Rp750.000", WordsOnChoice(3));
+            StringAssert.Contains("+Rp20.000", WordsOnChoice(3));
+            StringAssert.StartsWith("Nanti", WordsOnChoice(4));
+            AssertChoicesDontOverlap();
+            panel.Choose(2);
+            Assert.AreEqual(RoomExtras.SpringBed, game.Rooms[0].Bed);
+
+            SaveData save = game.ToSave();
+            save.stars = 2;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Assert.IsNotNull(GameObject.Find("Kamar 1 spring bed"));
+            game.AddTestMoney(2000000);
+            Assert.IsTrue(game.BuyBed(game.Rooms[0]));
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Kamar 1 premium bed"));
+            Assert.IsNull(GameObject.Find("Kamar 1 spring bed"));
         }
 
         [UnityTest]

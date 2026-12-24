@@ -48,6 +48,9 @@ namespace HotelJuragan.Core
 
         public string Cooling(Room room) => Get(room.HasAc ? "cooling.ac" : "cooling.fan");
 
+        /// <summary>The mattress of a room that has at least the soft one.</summary>
+        public string Bed(Room room) => Get(room.Bed == RoomExtras.PremiumBed ? "room.bed.3" : room.Bed == RoomExtras.SpringBed ? "room.bed.2" : "room.bed.1");
+
         /// <summary>The same as "its fan" or "its AC", at the start of a sentence.</summary>
         public string ItsCooling(Room room) => Get(room.HasAc ? "cooling.its_ac" : "cooling.its_fan");
 

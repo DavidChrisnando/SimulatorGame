@@ -55,6 +55,7 @@ namespace HotelJuragan.Gameplay
         [Range(0f, 1f)] public float extraTipChanceForFastTowel = 0.1f;
         [Range(0f, 1f)] public float extraTipChanceForBreakfast = 0.1f;
         [Range(0f, 1f)] public float extraTipChanceForChat = 0.15f;
+        [Range(0f, 1f)] public float extraTipChanceForPremiumBed = 0.1f;
         public long highestTip = 25000;
 
         [Header("Guests who come back")]
@@ -253,7 +254,12 @@ namespace HotelJuragan.Gameplay
 
         [Header("AC, in the place of the fan")]
         [Tooltip("What can be added to a room that has a fan or an AC.")]
-        public RoomExtraValues[] roomExtras = { new RoomExtraValues { kind = RoomExtras.Bathroom, cost = 900000, priceExtra = 25000, starsNeeded = 1 } };
+        public RoomExtraValues[] roomExtras =
+        {
+            new RoomExtraValues { kind = RoomExtras.Bathroom, cost = 900000, priceExtra = 25000, starsNeeded = 1 },
+            new RoomExtraValues { kind = RoomExtras.SpringBed, cost = 750000, priceExtra = 20000, starsNeeded = 1 },
+            new RoomExtraValues { kind = RoomExtras.PremiumBed, cost = 1500000, priceExtra = 35000, starsNeeded = 2 }
+        };
         [Min(0)] public long acCost = 600000;
         [Tooltip("What every guest pays more for a room with an AC that works, instead of the extra for the fan.")]
         [Min(0)] public long acPriceExtra = 30000;
@@ -361,6 +367,7 @@ namespace HotelJuragan.Gameplay
                 ExtraTipChanceForFastTowel = extraTipChanceForFastTowel,
                 ExtraTipChanceForBreakfast = extraTipChanceForBreakfast,
                 ExtraTipChanceForChat = extraTipChanceForChat,
+                ExtraTipChanceForPremiumBed = extraTipChanceForPremiumBed,
                 HighestTip = highestTip,
                 ReturnChance = returnChance,
                 FewestDaysAway = fewestDaysAway,

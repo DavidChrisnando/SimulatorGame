@@ -75,6 +75,8 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(GuestMemory.NewMattress, Says(4, stay => { stay.hotelRooms = 3; stay.hadBetterMattress = false; }, save => save.rooms[0].hasBetterMattress = true));
             Assert.AreEqual(GuestMemory.NewAc, Says(4, stay => stay.hotelRooms = 3, save => save.rooms[0].hasBetterMattress = save.rooms[0].hasFan = save.rooms[0].hasAc = true));
             Assert.AreEqual(GuestMemory.NewBathroom, Says(4, stay => stay.hotelRooms = 3, save => save.rooms[0].extras = RoomExtras.Bathroom));
+            Assert.AreEqual(GuestMemory.NewBed, Says(4, stay => stay.hotelRooms = 3, save => save.rooms[0].extras = RoomExtras.SpringBed));
+            Assert.AreEqual(GuestMemory.NewBed, Says(4, stay => { stay.hotelRooms = 3; stay.bed = RoomExtras.SpringBed; }, save => save.rooms[0].extras = RoomExtras.SpringBed | RoomExtras.PremiumBed));
             Assert.AreEqual(GuestMemory.Towel, Says(4, stay =>
             {
                 stay.hotelRooms = 3;

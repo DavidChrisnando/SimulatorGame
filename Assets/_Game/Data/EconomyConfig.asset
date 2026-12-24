@@ -49,6 +49,14 @@ MonoBehaviour:
     cost: 900000
     priceExtra: 25000
     starsNeeded: 1
+  - kind: 2
+    cost: 750000
+    priceExtra: 20000
+    starsNeeded: 1
+  - kind: 4
+    cost: 1500000
+    priceExtra: 35000
+    starsNeeded: 2
   mattressCost: 350000
   roomPrice: 75000
   roomPriceWithMattress: 100000

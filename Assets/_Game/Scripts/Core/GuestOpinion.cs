@@ -5,7 +5,7 @@ using System.Linq;
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new ones only at the end.
-    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom, GoodPrice, Friendly, Bathroom, Breakfast, FastService, ColdAc }
+    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom, GoodPrice, Friendly, Bathroom, Breakfast, FastService, ColdAc, SpringBed, PremiumBed }
     public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan, BrokenAc, Expensive, NoAc, NoBreakfast, NoBathroom, NoPower, NoWater, NoWifi, Noise }
 
     /// <summary>One thing a guest liked or minded. Only one of the two is set.</summary>
@@ -85,7 +85,10 @@ namespace HotelJuragan.Core
             Good(stay.hadBathroom, Praise.Bathroom, 1);
             Good(stay.Towel == TowelState.OnTime, Praise.FastTowel, 1);
             Good(stay.aboveUsual <= -NoticedPrice, Praise.GoodPrice, 1);
-            Good(stay.hadBetterMattress, Praise.SoftMattress, 1);
+            // One of the three. A better bed makes up for one more thing that went wrong.
+            Good(stay.bed == RoomExtras.PremiumBed, Praise.PremiumBed, 2);
+            Good(stay.bed == RoomExtras.SpringBed, Praise.SpringBed, 2);
+            Good(stay.hadBetterMattress && stay.bed == RoomExtras.None, Praise.SoftMattress, 1);
             // These make a review say what happened. They don't change its score.
             Good(stay.servedBreakfast, Praise.Breakfast, 0);
             Good(stay.hadAc && !stay.fanFailed && !stay.wantedFan, Praise.ColdAc, 0);
@@ -171,7 +174,8 @@ namespace HotelJuragan.Core
             bool fastTowel = stay.Towel == TowelState.OnTime;
             bool noTowel = stay.Towel == TowelState.Never;
             double tipChance = noTowel ? 0 : values.TipChance + extraTipChance + (fastTowel ? values.ExtraTipChanceForFastTowel : 0)
-                + (stay.servedBreakfast ? values.ExtraTipChanceForBreakfast : 0) + (stay.chattedAt > 0 ? values.ExtraTipChanceForChat : 0);
+                + (stay.servedBreakfast ? values.ExtraTipChanceForBreakfast : 0) + (stay.chattedAt > 0 ? values.ExtraTipChanceForChat : 0)
+                + (stay.bed == RoomExtras.PremiumBed ? values.ExtraTipChanceForPremiumBed : 0);
             if (random() >= tipChance) return;
             double percent = LowestTipPercent + random() * (HighestTipPercent - LowestTipPercent);
             long tip = (long)Math.Round(stay.Total * percent / 100 / TipRounding, MidpointRounding.AwayFromZero) * TipRounding;

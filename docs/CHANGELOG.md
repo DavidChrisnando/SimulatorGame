@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: Two better beds for every room: a spring bed from the first star and a Kasur VIP from the second. Each looks different, costs more a night and pleases guests more.
 - 2026-12-24: Reviews say what happened: how late the towel was, how long the guest waited, how much dearer the room was. Good reviews name two things, and the complaints of the week name the rooms.
 - 2026-12-24: Guests who come back notice what is new since their last stay: more rooms, a star, a better mattress, an AC or a bathroom.
 - 2026-12-24: The first step of Kamar 2 costs Rp800.000 and the other two Rp500.000 each. The total stays Rp1.800.000.

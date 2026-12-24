@@ -17,6 +17,8 @@ namespace HotelJuragan.Gameplay
         [Header("Inside")]
         [SerializeField] private GameObject oldMattress;
         [SerializeField] private GameObject newMattress;
+        [Tooltip("The spring bed and the premium bed. Each one replaces the mattress before it.")]
+        [SerializeField] private GameObject[] betterBeds = new GameObject[0];
         [SerializeField] private GameObject fan;
         [Tooltip("The AC inside and its machine outside.")]
         [SerializeField] private GameObject[] ac;
@@ -45,7 +47,10 @@ namespace HotelJuragan.Gameplay
             scaffolding.SetActive(room.State == RoomState.Building);
             finished.SetActive(room.IsBuilt);
             oldMattress.SetActive(!room.HasBetterMattress);
-            newMattress.SetActive(room.HasBetterMattress);
+            // Without these models, until the neighbourhood is built again, the room keeps the soft mattress.
+            int bed = room.Bed == RoomExtras.None || betterBeds.Length == 0 ? -1 : room.Bed == RoomExtras.SpringBed ? 0 : 1;
+            newMattress.SetActive(room.HasBetterMattress && bed < 0);
+            for (int i = 0; i < betterBeds.Length; i++) betterBeds[i].SetActive(i == bed);
             if (fan != null) fan.SetActive(room.HasFan && !room.HasAc); // Null until the neighbourhood is built again.
             foreach (GameObject part in ac) part.SetActive(room.HasAc);
             bool hasRoof = !director.Game.HasFloorAbove(roomNumber); // Otherwise there is no place for a water tank.

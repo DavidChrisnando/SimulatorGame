@@ -528,6 +528,28 @@ Approved by David on 23 December 2026.
 
 It pays for itself in about 36 nights. A room that can get an AC or a bathroom opens a choice at its door, with the price and what each brings.
 
+## Better beds
+Part of the three hours of 24 December 2026. The prices are Claude's, simulated and not yet played.
+
+| | Spring bed | Kasur VIP |
+|---|---|---|
+| Price | Rp750.000 | Rp1.500.000, in place of the spring bed |
+| Needs | The first star, a mattress and a fan or AC | The second star and a spring bed |
+| Effect | Rp20.000 more a night, and 2 stars from the guest instead of 1 for the soft mattress | Rp35.000 more on top of that, the same 2 stars, and a tip 10 percentage points more often (`extraTipChanceForPremiumBed`) |
+
+No star asks for them. The goal line names them only after everything else, so a player finds them at the door.
+
+12 simulated games each, in minutes:
+| | Without beds | With beds |
+|---|---|---|
+| Follows the goal line: Kamar 2 / first star / Kamar 4 / second star / Kamar 8 | 33 / 47 / 122 / 153 / 277 | the same |
+| Third star | 370 | 389 |
+| Everything bought | 380 | 427 |
+| Always buys beds first: Kamar 4 / Kamar 8 / third star | 122 / 277 / 370 | 139 / 303 / 412 |
+| Improves the rooms before building more: Kamar 8 / third star | 286 / 309 | 332 / 351 |
+
+So the first five hours stay as they were, there are about 45 more minutes of things to save for near the end, and buying beds early is a real choice: more money later, but the next rooms come later.
+
 ## Cooking breakfast
 Claude's proposal. The food in the display comes from Bu Sri at Rp9.000 a portion. Once a day, from midnight until the sale at 09.00, the owner can cook instead: one tap, 8 seconds at level 1, with ingredients from the storage. So a portion earns Rp9.500 instead of Rp6.000. With 3 to 4 buyers that is about Rp12.000 a day. Not cooking, or not being ready at 09.00, costs nothing. Lewati doesn't stop for it.
 

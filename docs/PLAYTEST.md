@@ -27,7 +27,7 @@ Choose **Main Baru**, then **Ya, mulai baru**. This replaces the saved game, so 
 
 ## Part B: four rooms, 12 minutes
 A hotel with four rooms, the first star and a rating of 4,7, before the second floor. It opens at midnight on day 43, and a noisy guest needs you straight away. The second star is close.
-1. Walk along the terrace and look into the rooms. At a room's door, look at the choice between an AC and **Kamar mandi dalam**.
+1. Walk along the terrace and look into the rooms. At a room's door, look at the choice between an AC, **Kamar mandi** and a **Spring bed**.
 2. On the phone, open **Hias** and buy one place. Then change its style.
 3. Open **Tim** and hire Dimas or Pak Joko. Watch one day of their work: Dimas also brings towels, and Sari sweeps the leaves once her Kebersihan is level 2.
 4. Follow the goal line to the stairs. Pay for both steps, then climb up with **Naik** and walk along the gallery.

@@ -1666,6 +1666,7 @@ namespace HotelJuragan.Core
                 hadFan = HasWorkingFan(guest.Room),
                 hadAc = guest.Room.HasAc,
                 hadBetterMattress = guest.Room.HasBetterMattress,
+                bed = guest.Room.Bed,
                 hadOldSheets = guest.Room.HasOldSheets,
                 hotelRooms = BuiltRooms,
                 hotelStars = Stars,

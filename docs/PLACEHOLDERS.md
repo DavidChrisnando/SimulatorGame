@@ -51,6 +51,8 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | `Kamar N foundation`, `Kamar N bare walls` | The first two building steps | 3.9 x 3.9 | Middle of the floor |
 | `Kamar N scaffolding` | While the workers are busy | 3.8 x 3.8, 2.8 high | Middle of the floor |
 | `Kamar N old mattress`, `Kamar N new mattress` | Thin and thick mattress on the bed | 1.4 x 2 and 1.48 x 2.08 | Base centre |
+| `Kamar N spring bed` | Mattress, pillow, green blanket and headboard, on the same `Kamar N bed` | 1.6 x 2.2, headboard to 1.15 above the floor | Middle of the bed, 0.4 above the floor |
+| `Kamar N premium bed` | The "Kasur VIP": red and gold, two pillows, high headboard, a small table with a lamp | Bed 1.86 x 2.2, table to 1.23 beside it, headboard to 1.62 above the floor | Middle of the bed, 0.4 above the floor |
 | `Kamar N fan` | Standing fan. The part named `blades` turns | 0.75 wide, 1.5 high | Base centre |
 | `Kamar N AC`, `Kamar N AC machine` | Inside on the back wall, and outside beside the door | About 1 x 0.3 x 0.25 | Centre |
 | `Kamar N bathroom` | Shower, toilet and a door, in the corner beside the room's door. Low walls, so the camera sees inside | 1.3 x 1.4, walls 1.3 high | Middle of its floor |

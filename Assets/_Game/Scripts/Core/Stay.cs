@@ -32,6 +32,8 @@ namespace HotelJuragan.Core
         /// <summary>What the conversation added to the price, or took off it.</summary>
         public long priceChange;
         public bool hadBetterMattress;
+        /// <summary>The better bed of the room, on top of the soft mattress. None in older saves.</summary>
+        public RoomExtras bed;
         public bool hadOldSheets;
         /// <summary>The room had its own bathroom, so this guest never needed the shared toilet.</summary>
         public bool hadBathroom;

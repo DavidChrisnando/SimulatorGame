@@ -97,6 +97,7 @@ namespace HotelJuragan.UI
                 case GuestMemory.MoreRooms: return Words(last.hotelRooms == 1 ? "return.one_room" : "return.few_rooms", last.hotelRooms);
                 case GuestMemory.NewStar: return Words("return.star", game.Stars);
                 case GuestMemory.NewMattress: return Words("return.new_mattress", last.roomNumber);
+                case GuestMemory.NewBed: return Words("return.new_bed", last.roomNumber);
                 case GuestMemory.NewAc: return Words("return.new_ac", last.roomNumber);
                 case GuestMemory.NewBathroom: return Words("return.new_bathroom", last.roomNumber);
                 default: return Words(game.IsFreeFor(guest, game.Rooms[last.roomNumber - 1]) ? "return.same_room" : "return.same_room_taken", last.roomNumber);
