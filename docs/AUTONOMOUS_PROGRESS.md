@@ -12,9 +12,11 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 2 | Carrying by hand, storage with pictures | 5e14b59 | see the row of fd905b3 |
 | 3 | Sari goes home after a no, a look at each sign | 97699b4 | see the row of fd905b3 |
 | 4 | Main screen: apps, what to order, 2x | fd905b3 | Edit 400/400, Play 100/101. The failing test is corrected in 7ebb57e and passes on its own. No second full Play run. **Stable** |
-| 5 | Warung Bu Sri | 638eac0 | not run |
-| 6 | What is locked and what it needs | 90869dd | not run |
-| 7 | Furniture in fixed places | 54daf07 | not run. Expected Edit 414, Play 104, with Build Neighbourhood |
+| 5 | Warung Bu Sri | 638eac0 | see step 7 |
+| 6 | What is locked and what it needs | 90869dd | see step 7 |
+| 7 | Furniture in fixed places | 54daf07 | no result: the run of c1010f7 (steps 5 to 7) hung, cause unknown |
+| 8 | Tests that stop when a loop never ends | 0b3c662 | not run |
+| 9 | Small corrections from playing by hand | bdaf119 | not run. Expected Edit 416, Play 104, with Build Neighbourhood |
 
 **Waits for David's yes:** the layout plan (PLAN_LAYOUT.md), the Rp950.000 for older saves (ECONOMY.md), and the land of the warung, which still needs a plan.
 

@@ -6,7 +6,8 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 
 ## Where things stand
 - **The stable version is 77453d8 plus the corrected test 7ebb57e** (the code of fd905b3 with its scene). In Unity on David's Mac 400 of 400 Edit Mode tests pass. The full Play Mode run passed 100 of 101. The one failure was a test that stood in the wrong place. It is corrected and passes on its own, but there was no second full Play Mode run. Carrying, the sign preview, the main screen, 2x and hiring Sari also work by hand. Before it: 42e6270 (387 and 99, all passed), and 6be5c07.
-- **54daf07 is the newest game code. Its first Unity run has started and has no result yet.** It adds Warung Bu Sri, the list of what is still locked, and furniture. It needs Build Neighbourhood. Expected 414 Edit Mode and 104 Play Mode tests. The rule tests pass outside Unity.
+- **The newest code, bdaf119 with scene 2687e90, has no result from Unity yet.** It adds Warung Bu Sri, the list of what is still locked, furniture, and small corrections (bdaf119, listed in CHANGELOG.md). Expected 416 Edit Mode and 104 Play Mode tests. It needs Build Neighbourhood once more, for the place of the hand pictures.
+- **The first Unity run of it (c1010f7) hung.** It compiled without Console errors and Build Neighbourhood lost nothing, but Edit Mode showed no result for 15 minutes and was cancelled, and Play Mode was stopped before any result. The cause is unknown. Outside Unity all tests finish in about a minute, on .NET and on Mono, the kind of runtime that Unity uses. So a loop in the tests or rules is unlikely. A guess that nobody checked: Unity was waiting for something else, such as a question about saving the freshly built scene, or for memory. Since 0b3c662 a loop in an Edit Mode test that never ends fails with its line.
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. Merging, installing Android support, buying and publishing still need David's yes.
 - Old saves keep their money, rooms and stars, and start without furniture.
 - What became of each point that David and Jiliani raised is in FEEDBACK_24_DEC.md. Prices and what was only simulated are in ECONOMY.md.
@@ -35,7 +36,9 @@ A real phone, an Android build, performance. How the sounds really sound to a pe
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. Read the result of the first Unity run of 54daf07 and fix what it finds.
-2. If it stopped early: run Build Neighbourhood and all tests on 54daf07, then check by hand what AUTONOMOUS_PROGRESS.md lists as not run.
-3. David plays the new version (PLAYTEST.md). A new game shows the present start better than the older save. Copy the save first.
-4. After David's answers: the layout. Still open from the feedback: more events in and around the hotel, and more people in the street as days pass.
+The Mac belongs to David now. The next Unity run waits for a word from David.
+1. David plays the stable version (PLAYTEST.md). A new game shows the present start better than the older save. Copy the save first.
+2. On bdaf119: Build Neighbourhood, save the scene, and restart Unity. Run only `WarungTests` first, then all Edit Mode tests, then Play Mode. If it hangs again, look for an open question in Unity and read the end of Editor.log before stopping it.
+3. By hand: the warung after 16.00, the list in Usaha, furniture, 2x that dims, a message at the storage, and whether the hand pictures leave the "WC" sign free at 16:9.
+4. Someone saw the storage shelf in a new game before it opens. The code hides it and a Play Mode test checks that, so a picture and the steps are needed.
+5. After David's answers: the layout. Still open from the feedback: more events in and around the hotel, and more people in the street as days pass.
