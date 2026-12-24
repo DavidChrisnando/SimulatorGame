@@ -46,6 +46,25 @@ A fast script in Unity on 77fac08: step 1 of Kamar 2 at 0.3 minutes, breakfast 2
 
 A saved game keeps the steps it already paid for. With 800, 500, 500 the player buys the breakfast display and the terrace before the first step, so something new comes sooner. The gain is small: under 2 minutes less waiting.
 
+### Proposal: Kamar 2 sooner (24 December, prices not changed)
+On day 12, David had one room, 12 stays and Rp176.500, and the first step costs Rp800.000. 24 simulated games each, with a player who buys breakfast, mattress, terrace and fan first, doesn't invite or sweep, and also has 12 stays on day 12. "Job" is a small evening job of 20 seconds, once a day.
+
+| Steps (thousands) | Job a day | First step | Kamar 2 finished |
+|---|---|---|---|
+| 800, 500, 500 (now) | none | day 8, 18 min | day 14, 32 min |
+| 800, 500, 500 | Rp20.000 | day 6, 18 min | day 13, 33 min |
+| 800, 500, 500 | Rp30.000 | day 6, 17 min | day 13, 32 min |
+| 500, 600, 700 | none | day 5, 13 min | day 14, 32 min |
+| 500, 600, 700 | Rp20.000 | day 5, 12 min | day 13, 33 min |
+| 800, 300, 300 | none | day 8, 18 min | day 12, 27 min |
+
+- **Income doesn't explain David's day 12.** The simulated player with as many stays has paid the first step by day 8. What David's money was spent on still has to be read from the saved game.
+- **Evening jobs make the evening fuller, not the game faster.** They save about a day, and the player spends the time saved on the jobs. They would need much more than Rp30.000 a day to speed it up.
+- **The smallest change that is felt is the order of the steps.** With 500, 600, 700 the walls of Kamar 2 stand about 5 minutes sooner, for the same total. The longest wait then moves to the end (12,5 instead of 10,3 minutes in the table above).
+- **Only a lower total brings Kamar 2 sooner:** Rp400.000 less saves about 5 minutes.
+
+**Recommendation:** first see where David's money went. If Kamar 2 still feels too far away, use 500, 600, 700 together with the evening jobs. David asked on 23 December to keep the early prices, so this needs David's yes.
+
 ### With staff who sweep and bring towels, and automatic orders (24 December)
 Simulated with the present prices, 12 games, a casual player who leaves these jobs to the staff:
 | | Without the new help | With it |
