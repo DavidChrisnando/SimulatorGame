@@ -779,10 +779,17 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(panel.IsOpen);
             StringAssert.StartsWith("Spring bed", WordsOnChoice(2));
             Assert.IsNull(GameObject.Find("Kamar 1 spring bed"));
+            // The finished model takes the place of the simple shape, and disappears together with it.
+            Assert.IsNotNull(GameObject.Find("Kamar 1 new mattress model"));
+            Assert.IsNull(GameObject.Find("Kamar 1 old mattress model"));
+            Assert.IsFalse(GameObject.Find("Kamar 1 new mattress").GetComponent<Renderer>().enabled);
+            Assert.IsFalse(GameObject.Find("Kamar 1 bed").GetComponent<Renderer>().enabled);
             panel.Choose(1);
             yield return null;
             Assert.IsNotNull(GameObject.Find("Kamar 1 spring bed"));
             Assert.IsNull(GameObject.Find("Kamar 1 new mattress"));
+            Assert.IsNull(GameObject.Find("Kamar 1 new mattress model"));
+            Assert.IsNotNull(GameObject.Find("Kamar 1 bed model"), "The spring bed stands on the same frame.");
             Assert.IsNull(GameObject.Find("Kamar 1 premium bed"));
 
             // Only the AC is left, so the button buys it without a panel.

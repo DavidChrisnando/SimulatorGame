@@ -144,6 +144,21 @@ namespace HotelJuragan.EditorTools
             return Shape(id, parent, PrimitiveType.Cube, bottomCentre + Vector3.up * (size.y * 0.5f), size, material, solid);
         }
 
+        /// <summary>A finished model from an FBX file, without a collider.</summary>
+        public GameObject Model(string id, Transform parent, Vector3 position, Mesh mesh, Material[] materials, bool hasShadow = true)
+        {
+            return Ensure(id, parent,
+                () => new GameObject(id, typeof(MeshFilter), typeof(MeshRenderer)),
+                item =>
+                {
+                    Place(item, position);
+                    item.GetComponent<MeshFilter>().sharedMesh = mesh;
+                    var renderer = item.GetComponent<MeshRenderer>();
+                    renderer.sharedMaterials = materials;
+                    renderer.shadowCastingMode = hasShadow ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                });
+        }
+
         /// <summary>
         /// A phone draws everything that casts a shadow twice. Nobody misses the shadow of a tile on the ground, a thin bar or a flower.
         /// </summary>
@@ -314,6 +329,8 @@ namespace HotelJuragan.EditorTools
             if (renderer != null)
             {
                 text += AssetDatabase.GetAssetPath(renderer.sharedMaterial);
+                // Only models have more than one material, so everything else keeps its fingerprint too.
+                foreach (Material extra in renderer.sharedMaterials.Skip(1)) text += "|" + AssetDatabase.GetAssetPath(extra);
                 // Only this case is written down, so objects from before keep their fingerprint.
                 if (renderer.shadowCastingMode == ShadowCastingMode.Off) text += "|no shadow";
             }

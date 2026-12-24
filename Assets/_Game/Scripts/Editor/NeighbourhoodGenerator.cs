@@ -21,6 +21,13 @@ namespace HotelJuragan.EditorTools
     {
         public const string ScenePath = "Assets/_Game/Scenes/Neighbourhood.unity";
         private const string MaterialFolder = "Assets/_Game/Art/Placeholder";
+        private const string RoomModelFolder = "Assets/_Game/Art/Rooms";
+        /// <summary>From COLOURS in Jiliani's kamar_01.py.</summary>
+        private static readonly (string colour, string code)[] ModelColours =
+        {
+            ("Kayu Tua", "8A5E3C"), ("Gelap", "4A3A2C"), ("Kasur Lama", "CFC3A6"), ("Kusam", "7C7360"), ("Seprai", "F7F4EC"),
+            ("Hijau Botol", "3F7D5E"), ("Kursi Biru", "2F7FB8"), ("Genteng", "B5573A"), ("Kuning Papan", "F0C64A"),
+        };
         private const string DataFolder = "Assets/_Game/Data";
 
         private static readonly Color DarkInk = new Color(0.12f, 0.1f, 0.1f);
@@ -983,9 +990,9 @@ namespace HotelJuragan.EditorTools
             // Fills the slit between the front walls of Kamar 3 and Kamar 1.
             if (number == 3 || number == 4 || number >= 7) b.Box(name + " corner post", front, new Vector3(2f, 0f, -1.9f), new Vector3(0.1f, 2.5f, 0.08f), wall);
 
-            b.Box(name + " bed", finished, new Vector3(-0.9f, 0.05f, 0.7f), new Vector3(1.5f, 0.35f, 2.1f), wood);
+            GameObject bed = b.Box(name + " bed", finished, new Vector3(-0.9f, 0.05f, 0.7f), new Vector3(1.5f, 0.35f, 2.1f), wood);
             GameObject oldMattress = b.Box(name + " old mattress", finished, new Vector3(-0.9f, 0.4f, 0.7f), new Vector3(1.4f, 0.12f, 2f), sheet, false);
-            b.Box(name + " pillow", finished, new Vector3(-0.9f, 0.52f, 1.45f), new Vector3(0.8f, 0.12f, 0.4f), sheet, false);
+            GameObject pillow = b.Box(name + " pillow", finished, new Vector3(-0.9f, 0.52f, 1.45f), new Vector3(0.8f, 0.12f, 0.4f), sheet, false);
             GameObject newMattress = b.Box(name + " new mattress", finished, new Vector3(-0.9f, 0.4f, 0.7f), new Vector3(1.48f, 0.3f, 2.08f), Colour("Accent", 0.15f, 0.55f, 0.65f), false);
 
             Transform mess = b.Group(name + " mess", finished);
@@ -1018,6 +1025,12 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "bathroom", Bathroom(b, finished, name), WaterTank(b, front, name));
             b.Connect(view, "mess", ObjectOf(mess));
             b.Connect(view, "furniture", Furniture(b, finished, name));
+            Object[] models = RoomModels(b, finished, name);
+            if (models.Length > 0)
+            {
+                b.Connect(view, "simpleShapes", bed, oldMattress, newMattress, fan, ObjectOf(mess), pillow);
+                b.Connect(view, "models", models);
+            }
             BuildRoomGuest(b, name, room, sleeper);
             var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f));
             b.SetNumber(marker, "roomNumber", number);
@@ -1087,6 +1100,47 @@ namespace HotelJuragan.EditorTools
             b.Box(id + " body", ac, Vector3.zero, new Vector3(0.75f, 0.55f, 0.3f), Colour("AC white", 0.94f, 0.95f, 0.96f), false);
             b.Shape(id + " grille", ac, PrimitiveType.Cylinder, new Vector3(0f, 0.28f, -0.15f), new Vector3(0.44f, 0.015f, 0.44f), Colour("Metal", 0.55f, 0.57f, 0.6f), false, new Vector3(90f, 0f, 0f));
             return ObjectOf(ac);
+        }
+
+        /// <summary>
+        /// Jiliani's models for the bed, both mattresses, the fan and the mess, in the order of RoomView. Without their files the
+        /// list is empty, and the room keeps its simple shapes. ArtSource/Export makes the files.
+        /// </summary>
+        private static Object[] RoomModels(SceneBuilder b, Transform finished, string room)
+        {
+            string[] files = { "Furniture_BedFrame_01", "Furniture_Mattress_Old", "Furniture_Mattress_New", "Prop_Fan_01", "Prop_Fan_Blades_01", "Prop_Mess_01" };
+            var found = files.Select(file => AssetDatabase.LoadAssetAtPath<GameObject>($"{RoomModelFolder}/{file}.fbx")).ToArray();
+            if (found.Any(file => file == null || file.GetComponentInChildren<MeshFilter>() == null)) return new Object[0];
+
+            GameObject Model(int file, string id, Transform parent, Vector3 position, bool hasShadow = true)
+            {
+                Mesh mesh = found[file].GetComponentInChildren<MeshFilter>().sharedMesh;
+                Material[] materials = found[file].GetComponentInChildren<MeshRenderer>().sharedMaterials.Select(ModelColour).ToArray();
+                return b.Model(id, parent, position, mesh, materials, hasShadow);
+            }
+
+            var onBed = new Vector3(-0.9f, 0.4f, 0.7f);
+            GameObject frame = Model(0, room + " bed model", finished, new Vector3(-0.9f, 0.05f, 0.7f));
+            GameObject oldMattress = Model(1, room + " old mattress model", finished, onBed);
+            GameObject newMattress = Model(2, room + " new mattress model", finished, onBed);
+            Transform fan = b.Group(room + " fan model", finished, new Vector3(1.2f, 0.05f, 1.3f));
+            Model(3, room + " fan model stand", fan, Vector3.zero);
+            GameObject blades = Model(4, room + " fan model blades", fan, new Vector3(0f, 1.1f, -0.06f), false);
+            SceneBuilder.Need<Spin>(blades);
+            GameObject mess = Model(5, room + " mess model", finished, Vector3.zero, false);
+            return new Object[] { frame, oldMattress, newMattress, ObjectOf(fan), mess };
+        }
+
+        /// <summary>The game's own material for a colour of a model, so all models share it and it can be changed in one place.</summary>
+        private static Material ModelColour(Material inFile)
+        {
+            string name = inFile != null ? inFile.name : "Seprai";
+            foreach ((string colour, string code) in ModelColours)
+            {
+                if (colour == name && ColorUtility.TryParseHtmlString("#" + code, out Color rgb)) return Colour(name, rgb.r, rgb.g, rgb.b);
+            }
+            Debug.LogWarning($"The colour '{name}' of a model isn't in the list ModelColours of NeighbourhoodGenerator, so it is white.");
+            return Colour("Seprai", 0.97f, 0.96f, 0.93f);
         }
 
         /// <summary>White with a green blanket and a headboard, on the same wooden bed as the first two mattresses.</summary>
