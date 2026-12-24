@@ -2582,6 +2582,7 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
             yield return null;
             Assert.IsNotNull(GameObject.Find("Kamar 1 sleeping guest"), "Everyone goes to bed first.");
+            Assert.AreEqual(0.52f, GameObject.Find("Kamar 1 sleeper body").GetComponent<Renderer>().bounds.min.y, 0.03f, "On the thin mattress, not above it.");
             Assert.AreEqual(Symbol.Occupied, SignOfRoom1());
 
             Guest guest = game.GuestIn(game.Rooms[0]);

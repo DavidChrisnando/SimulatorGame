@@ -707,7 +707,7 @@ namespace HotelJuragan.EditorTools
                     () => new GameObject("", typeof(RectTransform), typeof(RawImage)), item => item.GetComponent<RawImage>().texture = portrait);
                 frames[i] = frame;
                 pictures[i] = SceneBuilder.Need<Button>(picture);
-                labels[i] = MakeButton(b, id + " button", Of(overlay), Centre, new Vector2(x, -235f), new Vector2(400f, 110f), Grey);
+                labels[i] = MakeButton(b, id + " button", Of(overlay), Centre, new Vector2(x, -240f), new Vector2(400f, 120f), Grey);
             }
             Button start = MakeButton(b, "Owner start button", Of(overlay), Centre, new Vector2(0f, -375f), new Vector2(560f, 120f), Green);
 

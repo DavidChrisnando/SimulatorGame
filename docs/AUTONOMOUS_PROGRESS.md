@@ -17,8 +17,9 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 7 | Furniture in fixed places | 54daf07 | see step 9. The run of c1010f7 hung, most likely because of a test script on the Mac (not proven) |
 | 8 | Tests that stop when a loop never ends | 0b3c662 | see step 9 |
 | 9 | Small corrections from playing by hand | bdaf119 | 53917a5 with scene 7071981: Edit 416/416, Play 103/104. The failing test counted hidden furniture; it is rewritten in step 11 |
-| 10 | Jiliani's models, choice of owner, rooms like Jiliani's Kamar 1, cream paint kept | 261b251, 256ec9c, 145cafb, 937db0e | not run |
-| 11 | Joined parts counted as drawn, words inside buttons, plant on a stool, goal mentions Bu Sri | the commit after 937db0e | not run. Expected Edit 418, Play 122, with Build Neighbourhood |
+| 10 | Jiliani's models, choice of owner, rooms like Jiliani's Kamar 1, cream paint kept | 261b251, 256ec9c, 145cafb, 937db0e | see step 11 |
+| 11 | Joined parts counted as drawn, words inside buttons, plant on a stool, goal mentions Bu Sri | c84da75 | 0f40dfb with import settings written by Unity: Edit 418/418, Play 121/122, hand checks good. The buttons for choosing the owner were too small |
+| 12 | Import settings, larger buttons, shoes, chair, sleeping guest | the commit after 0f40dfb | not run. Expected Edit 419, Play 122, with Build Neighbourhood |
 
 **Waits for David's yes:** the layout plan (PLAN_LAYOUT.md), the Rp950.000 for older saves (ECONOMY.md), and the land of the warung, which still needs a plan.
 

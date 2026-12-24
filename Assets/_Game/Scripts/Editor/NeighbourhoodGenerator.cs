@@ -1027,6 +1027,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "ac", new Object[] { acInside, acOutside });
             b.Connect(view, "bathroom", Bathroom(b, finished, name), WaterTank(b, front, name));
             b.Connect(view, "mess", ObjectOf(mess));
+            b.Connect(view, "sleeper", ObjectOf(sleeper));
             b.Connect(view, "furniture", Furniture(b, finished, name));
             Object[] models = RoomModels(b, finished, name);
             if (models.Length > 0)
@@ -1153,7 +1154,7 @@ namespace HotelJuragan.EditorTools
             PlaceRoomModel(b, files[4], room + " skirting model", walls, Vector3.zero, false);
             // Further east than in Jiliani's room, where the headboards of the better beds would cover a part of it.
             PlaceRoomModel(b, files[5], room + " back window model", walls, new Vector3(0.8f, 0.72f, 1.85f), false);
-            b.Connect(view, "chair", PlaceRoomModel(b, files[6], room + " chair model", finished, new Vector3(1.38f, 0.05f, -0.35f)));
+            b.Connect(view, "chair", PlaceRoomModel(b, files[6], room + " chair model", finished, new Vector3(1.48f, 0.05f, -0.35f)));
             // A little closer to the door than in Jiliani's room, because the storage stands next to Kamar 1. High enough for every terrace floor.
             b.Connect(view, "sandals", PlaceRoomModel(b, files[7], room + " sandals model", finished, new Vector3(0.72f, 0.05f, -2.2f), false));
             return true;
@@ -1914,7 +1915,9 @@ namespace HotelJuragan.EditorTools
                 clothes.SetTexture("_BaseMap", OwnerPalette);
                 EditorUtility.SetDirty(clothes);
             }
-            var looks = OwnerModels.Select((file, i) => (Object)b.Model("Owner look model " + (i + 1), owner.transform, Vector3.zero, OwnerModel(file).sharedMesh, new[] { clothes })).ToArray();
+            // Unity keeps a small gap between a character and the ground, so the shoes stand a little lower than the owner itself.
+            var feet = new Vector3(0f, -0.05f, 0f);
+            var looks = OwnerModels.Select((file, i) => (Object)b.Model("Owner look model " + (i + 1), owner.transform, feet, OwnerModel(file).sharedMesh, new[] { clothes })).ToArray();
             var view = SceneBuilder.Need<OwnerLookView>(owner);
             b.Connect(view, "director", director);
             b.Connect(view, "looks", looks);

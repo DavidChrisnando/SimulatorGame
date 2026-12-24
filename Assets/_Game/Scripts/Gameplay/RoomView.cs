@@ -25,6 +25,8 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The bathroom inside and its water tank on the roof.")]
         [SerializeField] private GameObject[] bathroom = new GameObject[0];
         [SerializeField] private GameObject mess;
+        [Tooltip("The guest in bed. RoomGuest shows and hides it.")]
+        [SerializeField] private GameObject sleeper;
         [Tooltip("Every piece of furniture in every place: first all pieces of place 1 in the order of FurnitureKind, then place 2 and so on.")]
         [SerializeField] private GameObject[] furniture = new GameObject[0];
 
@@ -39,6 +41,7 @@ namespace HotelJuragan.Gameplay
         [Tooltip("In front of the door while the room has a guest.")]
         [SerializeField] private GameObject sandals;
 
+        private const float ThinMattressIsLower = 0.09f; // The guest lies at the right height for all better beds.
         private const int ChairPlace = 1; // Counted from 0.
 
         private void Start()
@@ -73,6 +76,7 @@ namespace HotelJuragan.Gameplay
             for (int i = 0; i < bathroom.Length; i++) bathroom[i].SetActive(room.Has(RoomExtras.Bathroom) && (i == 0 || hasRoof));
             int kinds = furniture.Length / HotelGame.FurniturePlaces;
             for (int i = 0; i < furniture.Length; i++) furniture[i].SetActive((int)room.FurnitureAt(i / kinds) == i % kinds + 1);
+            if (sleeper != null) sleeper.transform.localPosition = room.HasBetterMattress ? Vector3.zero : Vector3.down * ThinMattressIsLower;
             mess.SetActive(room.State == RoomState.Dirty && !director.Game.CanTidySheet(room));
             if (chair != null) chair.SetActive(room.FurnitureAt(ChairPlace) == FurnitureKind.None);
             if (sandals != null) sandals.SetActive(room.State == RoomState.Occupied);

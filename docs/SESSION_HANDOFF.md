@@ -7,7 +7,10 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 ## Where things stand
 - **The stable version is 77453d8 plus the corrected test 7ebb57e** (the code of fd905b3 with its scene). In Unity on David's Mac 400 of 400 Edit Mode tests pass. The full Play Mode run passed 100 of 101. The one failure was a test that stood in the wrong place. It is corrected and passes on its own, but there was no second full Play Mode run. Carrying, the sign preview, the main screen, 2x and hiring Sari also work by hand. Before it: 42e6270 (387 and 99, all passed), and 6be5c07.
 - **53917a5 with scene 7071981 (Warung Bu Sri, the list of what is locked, furniture) passes in Unity:** Edit 416 of 416, Play 103 of 104, hand checks good, no Console errors. The one failure, PartsOfTheHotelAreJoinedToDrawLess, counted hidden furniture. The earlier run that hung was most likely caused by a test script on the Mac (not proven).
-- **The newest code has not run in Unity.** It adds Jiliani's room models, the choice of a girl or boy owner, rooms like Jiliani's Kamar 1, and the small corrections in CHANGELOG.md. Expected 418 Edit Mode and 122 Play Mode tests, after Build Neighbourhood. The new limit for joined parts (700) is worked out from the scene file: about 640 in a full hotel, more than 1,000 without joining.
+- **0f40dfb (Jiliani's room models, a girl or boy owner, rooms like Jiliani's Kamar 1) passes in Unity** with import settings that Unity wrote on the Mac: Edit 418 of 418, Play 121 of 122, hand checks good. The one failure was a button of 110 that must be 120.
+- **The newest code has not run in Unity.** It adds those import settings, a test for them, and the corrections at the top of CHANGELOG.md. Expected 419 Edit Mode and 122 Play Mode tests, after Build Neighbourhood.
+- Draw batches with the phone's settings, measured in the Editor: 429 with the third-star save (363 before the models), 543 with eight full rooms and guests (499 before).
+- **A new model or picture needs a full .meta file from Unity.** One with only an id imports wrongly without any message.
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. Merging, installing Android support, buying and publishing still need David's yes.
 - Old saves keep their money, rooms and stars, and start without furniture.
 - What became of each point that David and Jiliani raised is in FEEDBACK_24_DEC.md. Prices and what was only simulated are in ECONOMY.md.
@@ -39,6 +42,6 @@ A real phone, an Android build, performance. How the sounds really sound to a pe
 The Mac belongs to David now. The next Unity run waits for a word from David.
 1. David plays the stable version (PLAYTEST.md). A new game shows the present start better than the older save. Copy the save first.
 2. On the newest commit: Build Neighbourhood, save the scene, then Edit Mode and Play Mode tests.
-3. By hand: choosing the owner, every room from inside and outside, a save with cream paint, and the draw batches with eight rooms (was 333).
+3. By hand: the owner's shoes, the chair in every room, and a guest asleep on each kind of bed.
 4. David's answer about Jiliani's modern room (pull request 6), and its .blend file.
 5. After David's answers: the layout. Still open from the feedback: more events in and around the hotel, and more people in the street as days pass.
