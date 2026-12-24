@@ -118,6 +118,12 @@ Colours are plain materials without textures, from the T-11 palette plus a few n
 
 The floor, walls, door, vents over the door, roof and terrace are in the file too, as separate objects. The mess fits on top of both mattresses, but is only shown on the old one.
 
+## Idea for the later, modern hotel
+
+![A fully modern room](idea-modern-room.svg)
+
+This is an **idea for later**, when the hotel has grown into the modern one. It does **not** replace the three approved pictures above. It keeps the same room size and places, with white walls, a wooden floor, a slatted wall with warm light, a low bed, a wide window with curtains, a rug and a plant. It is a Blender picture only: the pieces haven't been measured or checked against the limits.
+
 ## Fan comparison, optional
 
 | Method | Model, prompt or source and rights | Credits | Creation and cleanup minutes | Triangles and materials | Readable at 640 px? |
