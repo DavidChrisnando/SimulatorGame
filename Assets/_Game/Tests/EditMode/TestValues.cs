@@ -29,7 +29,7 @@ namespace HotelJuragan.Tests
             {
                 StartingCash = 5000000,
                 FirstRoomCost = 4000000,
-                SecondRoomStages = new long[] { 600000, 600000, 600000 },
+                SecondRoomStages = new long[] { 800000, 500000, 500000 },
                 ThirdRoomStages = new long[] { 700000, 700000, 700000 },
                 MoreRoomStages = new List<long[]> { new long[] { 800000, 800000, 800000 }, new long[] { 1200000, 1400000 }, new long[] { 1200000, 1400000 }, new long[] { 1400000, 1600000 }, new long[] { 1400000, 1600000 } },
                 UpstairsStages = new long[] { 1500000, 2500000, 3000000 },

@@ -15,7 +15,6 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 - The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch. The partner's colours and dialogue are on pull requests 2 and 3.
 
 ## Known and left alone
-- While the player chooses a sign, the panel covers the owner (everything but the cap at 20:9). The sign itself is fully visible, which matters more there.
 - From the far side of the street a goal of three lines can still touch the hotel's name.
 - Two icons above doors can touch for a moment while the owner walks (about 1% of the pictures).
 - A thin line between Kamar 3 and Kamar 1 while the walls are hidden.

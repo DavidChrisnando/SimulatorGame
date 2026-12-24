@@ -3,6 +3,8 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: The first step of Kamar 2 costs Rp800.000 and the other two Rp500.000 each. The total stays Rp1.800.000.
+- 2026-12-24: While the player chooses a sign, the owner and the sign are both in view.
 - 2026-12-24: Supplies can order themselves from level 4: a switch in the shop, off at the start. Each evening at 20.30 it orders what is nearly gone from the cheapest supplier and keeps the wages of the next day.
 - 2026-12-24: A new game starts with two apps on the phone, Uang and Usaha. The others come when they have something to show, marked "Baru" until they are opened. Older saves keep all their apps in the same places.
 - 2026-12-24: "Keluhan minggu ini" in the reviews app: what guests minded in the last seven days, how many, what it cost in the reviews and what helps.

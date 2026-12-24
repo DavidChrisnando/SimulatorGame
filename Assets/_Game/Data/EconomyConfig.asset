@@ -15,9 +15,9 @@ MonoBehaviour:
   startingCash: 5000000
   firstRoomCost: 4000000
   secondRoomStages:
-  - 600000
-  - 600000
-  - 600000
+  - 800000
+  - 500000
+  - 500000
   thirdRoomStages:
   - 700000
   - 700000

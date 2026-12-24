@@ -9,7 +9,7 @@ David approved this batch and asked for a rounder start and more relatable room 
 |---|---|---|
 | Starting cash | Rp51.150.000, of which Rp50.000.000 for the plot | **Rp5.000.000**. The land belongs to the family |
 | Kamar 1, with toilet and reception desk | Rp850.000 | Rp4.000.000 |
-| Kamar 2, three steps | Rp1.000.000 | 3 x Rp600.000 = Rp1.800.000 |
+| Kamar 2, three steps | Rp1.000.000 | 800.000 + 500.000 + 500.000 = Rp1.800.000 |
 | Kamar 3, three steps | Rp1.800.000 | 3 x Rp700.000 = Rp2.100.000 |
 | Kamar 4, three steps | Rp1.800.000 | 3 x Rp800.000 = Rp2.400.000 |
 | Kamar 5 and 6, each | Rp2.000.000 | 1.200.000 + 1.400.000 = Rp2.600.000 |
@@ -35,16 +35,16 @@ Middle value of 12 simulated games, in minutes. The walking and reading times ar
 ### First timing with the new prices
 A fast script in Unity on 77fac08: step 1 of Kamar 2 at 0.3 minutes, breakfast 2.5, step 2 at 9.1, and the money for step 3 at about 16.8 (day 12). So Kamar 2 comes at 17 to 18 minutes for the script, as with the old prices, against 34 simulated for an ordinary player. One room earned about Rp116.000 a day after costs.
 
-**Idea for David, not built: first step dearer.** Same total for Kamar 2, 40 simulated games each. The longest wait is the longest time between two purchases up to Kamar 2.
+**The first step is the dearest one** (since 24 December; before that all three cost Rp600.000). Same total for Kamar 2, 40 simulated games each. The longest wait is the longest time between two purchases up to Kamar 2.
 | Steps (thousands) | Longest wait, ordinary player | Quick player | Kamar 2 finished |
 |---|---|---|---|
-| 600, 600, 600 (now) | 12,0 min | 7,2 min | 33,8 / 21,8 min |
+| 600, 600, 600 (before) | 12,0 min | 7,2 min | 33,8 / 21,8 min |
 | 500, 600, 700 | 12,5 | 7,7 | 33,8 / 21,4 |
 | 700, 600, 500 | 10,8 | 6,7 | 33,9 / 21,7 |
-| **800, 500, 500** | **10,3** | **6,4** | 33,2 / 20,8 |
+| **800, 500, 500 (now)** | **10,3** | **6,4** | 33,2 / 20,8 |
 | 900, 450, 450 | 11,3 | 7,1 | 33,3 / 20,9 |
 
-With 800, 500, 500 the player buys the breakfast display and the terrace before the first step, so something new comes sooner. The gain is small: under 2 minutes less waiting.
+A saved game keeps the steps it already paid for. With 800, 500, 500 the player buys the breakfast display and the terrace before the first step, so something new comes sooner. The gain is small: under 2 minutes less waiting.
 
 ### With staff who sweep and bring towels, and automatic orders (24 December)
 Simulated with the present prices, 12 games, a casual player who leaves these jobs to the staff:

@@ -21,7 +21,7 @@ namespace HotelJuragan.Gameplay
         [Tooltip("With the toilet, the reception table and the sign.")]
         public long firstRoomCost = 4000000;
         [Tooltip("Foundation, walls, then roof and furniture. Each step needs a name in Texts.txt and a look in the scene.")]
-        public long[] secondRoomStages = { 600000, 600000, 600000 };
+        public long[] secondRoomStages = { 800000, 500000, 500000 };
         [Tooltip("The steps of Kamar 3, which is offered after the first star.")]
         public long[] thirdRoomStages = { 700000, 700000, 700000 };
         [Tooltip("The land beyond Kamar 3, for sale once three rooms are open.")]
