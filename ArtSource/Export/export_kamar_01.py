@@ -12,20 +12,49 @@ import sys
 from pathlib import Path
 
 import bpy
+import bmesh
 from mathutils import Matrix, Vector
 
 BED = Vector((-0.9, 0.7, 0.05))
 ON_BED = Vector((-0.9, 0.7, 0.4))
 FAN = Vector((1.2, 1.3, 0.05))
-# File: its pivot in the room, and the objects of the .blend in it.
+ROOM = Vector()  # The middle of the floor
+OWN = None  # The pivot that the object has in the .blend
+# File: its pivot in the room, the objects of the .blend in it, and sometimes the only colour to take from them.
 FILES = {
     "Furniture_BedFrame_01": (BED, ["Furniture_BedFrame_01"]),
     "Furniture_Mattress_Old": (ON_BED, ["Furniture_Mattress_Old", "Furniture_Pillow_Old", "Furniture_Blanket_Old"]),
     "Furniture_Mattress_New": (ON_BED, ["Furniture_Mattress_New", "Furniture_Pillow_New", "Furniture_Blanket_New"]),
     "Prop_Fan_01": (FAN, ["Prop_Fan_01"]),
-    "Prop_Fan_Blades_01": (None, ["Prop_Fan_Blades_01"]),  # Turns around its own pivot, the hub.
-    "Prop_Mess_01": (Vector(), ["Prop_Mess_Blanket", "Prop_Mess_Litter"]),
+    "Prop_Fan_Blades_01": (OWN, ["Prop_Fan_Blades_01"]),  # Turns around its own pivot, the hub.
+    "Prop_Mess_01": (ROOM, ["Prop_Mess_Blanket", "Prop_Mess_Litter"]),
+    "Room_Door": (OWN, ["Room_Door"]),
+    "Room_Roof": (ROOM, ["Room_Roof"]),
+    # The vents are in two files, because only the light part gets the paint that the player buys for the walls.
+    "Room_Vents_Dark": (ROOM, ["Room_Vents_Door"], "Gelap"),
+    "Room_Vents_Blocks": (ROOM, ["Room_Vents_Door"], "Krem Kapur"),
+    # The walls in the game have the same shape, so only their skirting is needed.
+    "Room_Skirting": (ROOM, ["Room_Walls"], "Kayu Tua"),
+    "Room_Window_01": (OWN, ["Room_Window_01", "Prop_RollerBlind_01"]),
+    "Furniture_Chair_Plastic_01": (OWN, ["Furniture_Chair_Plastic_01"]),
+    "Prop_Sandals_01": (OWN, ["Prop_Sandals_01"]),
 }
+
+
+def keep_only(mesh, colour):
+    """Takes away everything with another material."""
+    index = [m.name for m in mesh.materials].index(colour)
+    edit = bmesh.new()
+    edit.from_mesh(mesh)
+    bmesh.ops.delete(edit, geom=[face for face in edit.faces if face.material_index != index], context="FACES")
+    for face in edit.faces:
+        face.material_index = 0
+    edit.to_mesh(mesh)
+    edit.free()
+    kept = mesh.materials[index]
+    mesh.materials.clear()
+    mesh.materials.append(kept)
+
 
 
 def main():
@@ -34,13 +63,15 @@ def main():
     scene = bpy.data.scenes.new("Export")
     scene.unit_settings.system, scene.unit_settings.scale_length = "METRIC", 1
     bpy.context.window.scene = scene
-    for name, (pivot, parts) in FILES.items():
+    for name, (pivot, parts, *colour) in FILES.items():
         copies = []
         for part in parts:
             original = bpy.data.objects[part]
             copy = original.copy()
             copy.data = original.data.copy()
-            copy.data.transform(Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Translation(-(pivot or original.location)) @ original.matrix_basis)
+            if colour:
+                keep_only(copy.data, colour[0])
+            copy.data.transform(Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Translation(-(original.location if pivot is OWN else pivot)) @ original.matrix_basis)
             copy.matrix_basis = Matrix.Identity(4)
             scene.collection.objects.link(copy)
             copies.append(copy)

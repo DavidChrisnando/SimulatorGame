@@ -29,7 +29,7 @@ namespace HotelJuragan.EditorTools
         private static readonly (string colour, string code)[] ModelColours =
         {
             ("Kayu Tua", "8A5E3C"), ("Gelap", "4A3A2C"), ("Kasur Lama", "CFC3A6"), ("Kusam", "7C7360"), ("Seprai", "F7F4EC"),
-            ("Hijau Botol", "3F7D5E"), ("Kursi Biru", "2F7FB8"), ("Genteng", "B5573A"), ("Kuning Papan", "F0C64A"),
+            ("Hijau Botol", "3F7D5E"), ("Kursi Biru", "2F7FB8"), ("Kuning Papan", "F0C64A"), ("Arang", "3A3D40"), ("Langit", "A9D6EA"),
         };
         private const string DataFolder = "Assets/_Game/Data";
 
@@ -657,9 +657,9 @@ namespace HotelJuragan.EditorTools
             Transform place = b.Group("Toilet place", plot, new Vector3(-6.1f, 0f, 8.3f));
             Transform building = b.Group("Toilet", place);
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(building));
-            b.Box("Toilet walls", building, Vector3.zero, new Vector3(1.5f, 2.1f, 1.5f), Colour("Wall", 0.72f, 0.82f, 0.76f));
+            b.Box("Toilet walls", building, Vector3.zero, new Vector3(1.5f, 2.1f, 1.5f), Colour("Wall", 0.92f, 0.86f, 0.71f));
             // The roof ends just in front of the sign, so it doesn't hide the sign from the camera above.
-            b.Box("Toilet roof", building, new Vector3(0f, 2.1f, 0f), new Vector3(1.7f, 0.12f, 1.66f), Colour("Roof", 0.62f, 0.29f, 0.2f));
+            b.Box("Toilet roof", building, new Vector3(0f, 2.1f, 0f), new Vector3(1.7f, 0.12f, 1.66f), Colour("Roof", 0.71f, 0.34f, 0.23f));
             b.Box("Toilet door", building, new Vector3(0f, 0f, -0.77f), new Vector3(0.75f, 1.65f, 0.06f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
             Transform face = b.Group("Toilet sign face", building, new Vector3(0f, 1.84f, -0.78f));
             ScreenGenerator.SignText(b, "Toilet sign text", face, new Vector2(1.3f, 0.35f), Words("sign.toilet"), 0.28f, DarkInk);
@@ -678,7 +678,7 @@ namespace HotelJuragan.EditorTools
             Material brick = Colour("Brick", 0.66f, 0.33f, 0.24f);
             if (!needsFoundation) return new Object[] { ObjectOf(BareWalls(b, name, room, brick, 0f)) };
             Transform foundation = b.Group(name + " foundation", room);
-            b.Box(name + " slab", foundation, Vector3.zero, new Vector3(3.9f, 0.05f, 3.9f), Colour("Floor", 0.78f, 0.72f, 0.62f));
+            b.Box(name + " slab", foundation, Vector3.zero, new Vector3(3.9f, 0.05f, 3.9f), Colour("Floor", 0.74f, 0.72f, 0.67f));
             b.Box(name + " footing west", foundation, new Vector3(-1.9f, 0f, 0f), new Vector3(0.16f, 0.3f, 3.9f), concrete);
             b.Box(name + " footing east", foundation, new Vector3(1.9f, 0f, 0f), new Vector3(0.16f, 0.3f, 3.9f), concrete);
             b.Box(name + " footing back", foundation, new Vector3(0f, 0f, 1.9f), new Vector3(3.7f, 0.3f, 0.16f), concrete);
@@ -738,7 +738,7 @@ namespace HotelJuragan.EditorTools
             const float under = 2.65f; // The top of the roofs below.
             Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
             Material concrete = Colour("Concrete", 0.68f, 0.67f, 0.64f);
-            Material tiles = Colour("Floor", 0.78f, 0.72f, 0.62f);
+            Material tiles = Colour("Floor", 0.74f, 0.72f, 0.67f);
             Material metal = Colour("Metal", 0.55f, 0.57f, 0.6f);
             Transform place = b.Group("Upstairs");
 
@@ -944,9 +944,9 @@ namespace HotelJuragan.EditorTools
         private static HideWhenBlocking BuildRoom(SceneBuilder b, HotelDirector director, int number, float x, Transform upstairs = null)
         {
             Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
-            Material wall = Colour("Wall", 0.72f, 0.82f, 0.76f);
+            Material wall = Colour("Wall", 0.92f, 0.86f, 0.71f);
             Material sheet = Colour("Sheet", 0.93f, 0.92f, 0.88f);
-            Material roof = Colour("Roof", 0.62f, 0.29f, 0.2f);
+            Material roof = Colour("Roof", 0.71f, 0.34f, 0.23f);
             string name = "Kamar " + number;
             Transform room = b.Group(name, upstairs, new Vector3(x, 0f, 13f));
 
@@ -975,7 +975,7 @@ namespace HotelJuragan.EditorTools
 
             // Slightly narrower than 4 metres, so the walls of two rooms don't overlap and flicker.
             Transform finished = b.Group(name + " finished", room);
-            b.Box(name + " floor", finished, Vector3.zero, new Vector3(3.9f, 0.05f, 3.9f), Colour("Floor", 0.78f, 0.72f, 0.62f));
+            b.Box(name + " floor", finished, Vector3.zero, new Vector3(3.9f, 0.05f, 3.9f), Colour("Floor", 0.74f, 0.72f, 0.67f));
             Transform walls = b.Group(name + " walls", finished);
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(walls));
             b.Box(name + " wall west", walls, new Vector3(-1.9f, 0f, 0f), new Vector3(0.1f, 2.5f, 3.9f), wall);
@@ -987,8 +987,8 @@ namespace HotelJuragan.EditorTools
             b.Box(name + " front west", front, new Vector3(-1.175f, 0f, -1.9f), new Vector3(1.35f, 2.5f, 0.1f), wall);
             b.Box(name + " front east", front, new Vector3(1.175f, 0f, -1.9f), new Vector3(1.35f, 2.5f, 0.1f), wall);
             b.Box(name + " above door", front, new Vector3(0f, 2.1f, -1.9f), new Vector3(1f, 0.4f, 0.1f), wall);
-            b.Box(name + " door", front, new Vector3(0f, 0f, -1.9f), new Vector3(1f, 2.1f, 0.06f), wood);
-            b.Box(name + " roof", front, new Vector3(0f, 2.5f, -0.3f), new Vector3(3.96f, 0.15f, 4.6f), roof);
+            GameObject door = b.Box(name + " door", front, new Vector3(0f, 0f, -1.9f), new Vector3(1f, 2.1f, 0.06f), wood);
+            GameObject flatRoof = b.Box(name + " roof", front, new Vector3(0f, 2.5f, -0.3f), new Vector3(3.96f, 0.15f, 4.6f), roof);
 
             // Fills the slit between the front walls of Kamar 3 and Kamar 1.
             if (number == 3 || number == 4 || number >= 7) b.Box(name + " corner post", front, new Vector3(2f, 0f, -1.9f), new Vector3(0.1f, 2.5f, 0.08f), wall);
@@ -1031,9 +1031,14 @@ namespace HotelJuragan.EditorTools
             Object[] models = RoomModels(b, finished, name);
             if (models.Length > 0)
             {
-                b.Connect(view, "simpleShapes", bed, oldMattress, newMattress, fan, ObjectOf(mess), pillow);
+                b.Connect(view, "simpleShapes", bed, oldMattress, newMattress, fan, ObjectOf(mess));
                 b.Connect(view, "models", models);
             }
+            bool hasShell = RoomShell(b, finished, walls, front, name, view);
+            var replaced = new List<Object>();
+            if (models.Length > 0) replaced.Add(pillow);
+            if (hasShell) replaced.AddRange(new[] { door, flatRoof });
+            if (replaced.Count > 0) b.Connect(view, "replaced", replaced.ToArray());
             BuildRoomGuest(b, name, room, sleeper);
             var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f));
             b.SetNumber(marker, "roomNumber", number);
@@ -1112,14 +1117,11 @@ namespace HotelJuragan.EditorTools
         private static Object[] RoomModels(SceneBuilder b, Transform finished, string room)
         {
             string[] files = { "Furniture_BedFrame_01", "Furniture_Mattress_Old", "Furniture_Mattress_New", "Prop_Fan_01", "Prop_Fan_Blades_01", "Prop_Mess_01" };
-            var found = files.Select(file => AssetDatabase.LoadAssetAtPath<GameObject>($"{RoomModelFolder}/{file}.fbx")).ToArray();
-            if (found.Any(file => file == null || file.GetComponentInChildren<MeshFilter>() == null)) return new Object[0];
+            if (files.Any(file => RoomModel(file) == null)) return new Object[0];
 
             GameObject Model(int file, string id, Transform parent, Vector3 position, bool hasShadow = true)
             {
-                Mesh mesh = found[file].GetComponentInChildren<MeshFilter>().sharedMesh;
-                Material[] materials = found[file].GetComponentInChildren<MeshRenderer>().sharedMaterials.Select(ModelColour).ToArray();
-                return b.Model(id, parent, position, mesh, materials, hasShadow);
+                return PlaceRoomModel(b, files[file], id, parent, position, hasShadow);
             }
 
             var onBed = new Vector3(-0.9f, 0.4f, 0.7f);
@@ -1134,10 +1136,48 @@ namespace HotelJuragan.EditorTools
             return new Object[] { frame, oldMattress, newMattress, ObjectOf(fan), mess };
         }
 
+        /// <summary>
+        /// The rest of Jiliani's Kamar 1: door, roof tiles, vents, skirting, back window, chair and sandals. The walls keep their
+        /// simple shape, which is the same as Jiliani's. Returns false without the files.
+        /// </summary>
+        private static bool RoomShell(SceneBuilder b, Transform finished, Transform walls, Transform front, string room, RoomView view)
+        {
+            string[] files = { "Room_Door", "Room_Roof", "Room_Vents_Dark", "Room_Vents_Blocks", "Room_Skirting", "Room_Window_01", "Furniture_Chair_Plastic_01", "Prop_Sandals_01" };
+            if (files.Any(file => RoomModel(file) == null)) return false;
+
+            PlaceRoomModel(b, files[0], room + " door model", front, new Vector3(0f, 0f, -1.9f));
+            PlaceRoomModel(b, files[1], room + " roof model", front, Vector3.zero);
+            PlaceRoomModel(b, files[2], room + " vents model", front, Vector3.zero, false);
+            // With a shadow like the wall, so the game can join both.
+            PlaceRoomModel(b, files[3], room + " vent blocks model", front, Vector3.zero);
+            PlaceRoomModel(b, files[4], room + " skirting model", walls, Vector3.zero, false);
+            // Further east than in Jiliani's room, where the headboards of the better beds would cover a part of it.
+            PlaceRoomModel(b, files[5], room + " back window model", walls, new Vector3(0.8f, 0.72f, 1.85f), false);
+            b.Connect(view, "chair", PlaceRoomModel(b, files[6], room + " chair model", finished, new Vector3(1.38f, 0.05f, -0.35f)));
+            // A little closer to the door than in Jiliani's room, because the storage stands next to Kamar 1. High enough for every terrace floor.
+            b.Connect(view, "sandals", PlaceRoomModel(b, files[7], room + " sandals model", finished, new Vector3(0.72f, 0.05f, -2.2f), false));
+            return true;
+        }
+
+        private static GameObject RoomModel(string file)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{RoomModelFolder}/{file}.fbx");
+            return model != null && model.GetComponentInChildren<MeshFilter>() != null ? model : null;
+        }
+
+        private static GameObject PlaceRoomModel(SceneBuilder b, string file, string id, Transform parent, Vector3 position, bool hasShadow = true)
+        {
+            GameObject model = RoomModel(file);
+            Material[] materials = model.GetComponentInChildren<MeshRenderer>().sharedMaterials.Select(ModelColour).ToArray();
+            return b.Model(id, parent, position, model.GetComponentInChildren<MeshFilter>().sharedMesh, materials, hasShadow);
+        }
+
         /// <summary>The game's own material for a colour of a model, so all models share it and it can be changed in one place.</summary>
         private static Material ModelColour(Material inFile)
         {
             string name = inFile != null ? inFile.name : "Seprai";
+            if (name == "Krem Kapur") return Colour("Wall", 0.92f, 0.86f, 0.71f); // Changes with the paint that the player buys.
+            if (name == "Genteng") return Colour("Roof", 0.71f, 0.34f, 0.23f);
             foreach ((string colour, string code) in ModelColours)
             {
                 if (colour == name && ColorUtility.TryParseHtmlString("#" + code, out Color rgb)) return Colour(name, rgb.r, rgb.g, rgb.b);
@@ -1184,7 +1224,7 @@ namespace HotelJuragan.EditorTools
         private static GameObject Bathroom(SceneBuilder b, Transform finished, string room)
         {
             string id = room + " bathroom";
-            Material wall = Colour("Wall", 0.72f, 0.82f, 0.76f);
+            Material wall = Colour("Wall", 0.92f, 0.86f, 0.71f);
             Material white = Colour("Sheet", 0.93f, 0.92f, 0.88f);
             Material metal = Colour("Metal", 0.55f, 0.57f, 0.6f);
             Transform bathroom = b.Group(id, finished, new Vector3(-1.2f, 0.05f, -1.15f));
@@ -1286,8 +1326,8 @@ namespace HotelJuragan.EditorTools
             var walls = SceneBuilder.Need<DecorPaint>(ObjectOf(b.Group("Decor paint", decor)));
             b.Connect(walls, "director", director);
             b.SetNumber(walls, "place", (int)DecorSlot.Paint + 1);
-            b.Connect(walls, "original", Colour("Wall", 0.72f, 0.82f, 0.76f));
-            b.Connect(walls, "styles", Colour("Wall cream", 0.95f, 0.87f, 0.68f), Colour("Wall blue", 0.55f, 0.74f, 0.88f), Colour("Wall pink", 0.93f, 0.7f, 0.68f));
+            b.Connect(walls, "original", Colour("Wall", 0.92f, 0.86f, 0.71f));
+            b.Connect(walls, "styles", Colour("Wall mint", 0.72f, 0.82f, 0.76f), Colour("Wall blue", 0.55f, 0.74f, 0.88f), Colour("Wall pink", 0.93f, 0.7f, 0.68f));
             b.Connect(walls, "places", rooms.Select(room => (Object)room).Prepend(plot != null ? plot.transform : null).ToArray()); // New rooms come at the end of a list.
 
             Material cloth = Colour("Curtain", 0.3f, 0.55f, 0.38f);
@@ -1494,8 +1534,8 @@ namespace HotelJuragan.EditorTools
 
         private static void BuildNeighbours(SceneBuilder b, HotelDirector director)
         {
-            Material wall = Colour("Wall", 0.72f, 0.82f, 0.76f);
-            Material roof = Colour("Roof", 0.62f, 0.29f, 0.2f);
+            Material wall = Colour("Wall", 0.92f, 0.86f, 0.71f);
+            Material roof = Colour("Roof", 0.71f, 0.34f, 0.23f);
             Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
             Material accent = Colour("Accent", 0.15f, 0.55f, 0.65f);
 
@@ -1704,7 +1744,7 @@ namespace HotelJuragan.EditorTools
             Transform truck = b.Group("Delivery truck", place, start.localPosition);
             Vehicle(b, truck, "Delivery truck", new Vector3(3.6f, 1.5f, 1.5f), 1.1f, 1.7f, Colour("Accent", 0.15f, 0.55f, 0.65f), Colour("Warung wall", 0.9f, 0.76f, 0.42f));
             Transform car = b.Group("Delivery car", place, start.localPosition);
-            Vehicle(b, car, "Delivery car", new Vector3(2.5f, 1.05f, 1.3f), 0.9f, 1.15f, Colour("Sheet", 0.93f, 0.92f, 0.88f), Colour("Roof", 0.62f, 0.29f, 0.2f));
+            Vehicle(b, car, "Delivery car", new Vector3(2.5f, 1.05f, 1.3f), 0.9f, 1.15f, Colour("Sheet", 0.93f, 0.92f, 0.88f), Colour("Roof", 0.71f, 0.34f, 0.23f));
 
             var view = SceneBuilder.Need<DeliveryView>(ObjectOf(place));
             b.Connect(view, "director", director);
@@ -1751,7 +1791,7 @@ namespace HotelJuragan.EditorTools
         {
             const string id = "Delivery motorbike";
             Transform bike = b.Group(id, parent, position);
-            Material red = Colour("Roof", 0.62f, 0.29f, 0.2f);
+            Material red = Colour("Roof", 0.71f, 0.34f, 0.23f);
             b.Shape(id + " front wheel", bike, PrimitiveType.Cylinder, new Vector3(-0.65f, 0.28f, 0f), new Vector3(0.56f, 0.06f, 0.56f), DarkRubber(), false, new Vector3(90f, 0f, 0f));
             b.Shape(id + " back wheel", bike, PrimitiveType.Cylinder, new Vector3(0.6f, 0.28f, 0f), new Vector3(0.56f, 0.06f, 0.56f), DarkRubber(), false, new Vector3(90f, 0f, 0f));
             b.Box(id + " body", bike, new Vector3(0.05f, 0.35f, 0f), new Vector3(1.1f, 0.3f, 0.26f), red, false);

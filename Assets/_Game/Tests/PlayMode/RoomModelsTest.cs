@@ -15,6 +15,14 @@ namespace HotelJuragan.Tests
         [TestCase("Prop_Fan_Blades_01", 1, -0.302f, -0.224f, -0.046f, 0.302f, 0.31f, 0.046f)]
         // The mess is different on every side, so it also shows a model that is mirrored or turned.
         [TestCase("Prop_Mess_01", 3, -1.493f, 0.014f, -1.274f, 1.097f, 0.814f, 1.078f)]
+        [TestCase("Room_Door", 2, -0.5f, 0f, -0.08f, 0.5f, 2.1f, 0.03f)]
+        [TestCase("Room_Roof", 1, -1.98f, 2.5f, -2.6f, 1.98f, 2.65f, 2f)]
+        [TestCase("Room_Vents_Dark", 1, -0.48f, 2.18f, -1.965f, 0.48f, 2.42f, -1.945f)]
+        [TestCase("Room_Vents_Blocks", 1, -0.498f, 2.18f, -1.982f, 0.498f, 2.42f, -1.952f)]
+        [TestCase("Room_Skirting", 1, -1.85f, 0.05f, -1.92f, 1.85f, 0.15f, 1.88f)]
+        [TestCase("Room_Window_01", 3, -0.725f, 0f, -0.11f, 0.725f, 1.02f, 0.015f)]
+        [TestCase("Furniture_Chair_Plastic_01", 1, -0.269f, -0.002f, -0.276f, 0.309f, 0.89f, 0.287f)]
+        [TestCase("Prop_Sandals_01", 2, -0.164f, 0f, -0.151f, 0.202f, 0.05f, 0.151f)]
         public void ModelHasItsSizeDirectionAndColours(string file, int colours, float minX, float minY, float minZ, float maxX, float maxY, float maxZ)
         {
             Check($"Rooms/{file}", colours, new Vector3(minX, minY, minZ), new Vector3(maxX, maxY, maxZ));

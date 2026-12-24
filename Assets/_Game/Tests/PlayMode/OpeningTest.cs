@@ -1039,7 +1039,7 @@ namespace HotelJuragan.Tests
             var joined = UnityEngine.Object.FindFirstObjectByType<JoinedParts>();
             Assert.IsNotNull(joined, "Build Neighbourhood adds it.");
             Renderer[] drawn = joined.GetComponentsInChildren<Renderer>(true);
-            Assert.Less(drawn.Length, 850, "There are more than 1,300 parts in the scene.");
+            Assert.Less(drawn.Length, 1000, "There are more than 1,700 parts in the scene.");
             Assert.IsTrue(drawn.All(item => item.sharedMaterial != null && item.GetComponent<MeshFilter>().sharedMesh != null));
         }
 
@@ -3361,6 +3361,14 @@ namespace HotelJuragan.Tests
             yield return null;
             Assert.IsNull(GameObject.Find("Kamar 1 place 1 plant"));
             Assert.IsNotNull(GameObject.Find("Kamar 1 place 3 plant"));
+
+            Assert.IsNotNull(GameObject.Find("Kamar 1 chair model"));
+            Assert.IsNull(GameObject.Find("Kamar 1 sandals model"), "Nobody is in.");
+            phone.Tap(2); // The place in the middle, where the chair stands.
+            phone.Tap(0);
+            Assert.AreEqual(FurnitureKind.Plant, room.FurnitureAt(1));
+            yield return null;
+            Assert.IsNull(GameObject.Find("Kamar 1 chair model"), "It makes room for furniture.");
             phone.Close();
         }
 

@@ -29,14 +29,21 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private GameObject[] furniture = new GameObject[0];
 
         [Header("Finished models, or empty for the simple shapes")]
-        [Tooltip("The bed frame, old mattress, new mattress, fan and mess, each with its model in the same place of the other list. " +
-                 "Anything after that, such as the simple pillow, is only hidden.")]
+        [Tooltip("The bed frame, old mattress, new mattress, fan and mess, each with its model in the same place of the other list.")]
         [SerializeField] private GameObject[] simpleShapes = new GameObject[0];
         [SerializeField] private GameObject[] models = new GameObject[0];
+        [Tooltip("Simple shapes that are only hidden, because a model that is always there replaces them.")]
+        [SerializeField] private GameObject[] replaced = new GameObject[0];
+        [Tooltip("Stands at the second marked place until the player puts furniture there.")]
+        [SerializeField] private GameObject chair;
+        [Tooltip("In front of the door while the room has a guest.")]
+        [SerializeField] private GameObject sandals;
+
+        private const int ChairPlace = 1; // Counted from 0.
 
         private void Start()
         {
-            if (models.Length > 0) HideSimpleShapes();
+            HideSimpleShapes();
             director.Game.Changed += Refresh;
             Refresh();
         }
@@ -67,6 +74,8 @@ namespace HotelJuragan.Gameplay
             int kinds = furniture.Length / HotelGame.FurniturePlaces;
             for (int i = 0; i < furniture.Length; i++) furniture[i].SetActive((int)room.FurnitureAt(i / kinds) == i % kinds + 1);
             mess.SetActive(room.State == RoomState.Dirty && !director.Game.CanTidySheet(room));
+            if (chair != null) chair.SetActive(room.FurnitureAt(ChairPlace) == FurnitureKind.None);
+            if (sandals != null) sandals.SetActive(room.State == RoomState.Occupied);
             for (int i = 0; i < models.Length; i++)
             {
                 if (models[i] != null && simpleShapes[i] != null) models[i].SetActive(simpleShapes[i].activeSelf);
@@ -76,12 +85,17 @@ namespace HotelJuragan.Gameplay
         /// <summary>They stay in the scene with their colliders. Only their look goes, so a model can always be left out again.</summary>
         private void HideSimpleShapes()
         {
-            for (int i = 0; i < simpleShapes.Length; i++)
+            for (int i = 0; i < models.Length; i++)
             {
-                bool hasModel = i >= models.Length || models[i] != null;
-                if (!hasModel || simpleShapes[i] == null) continue;
-                foreach (Renderer part in simpleShapes[i].GetComponentsInChildren<Renderer>(true)) part.enabled = false;
+                if (models[i] != null) Hide(simpleShapes[i]);
             }
+            foreach (GameObject shape in replaced) Hide(shape);
+        }
+
+        private static void Hide(GameObject shape)
+        {
+            if (shape == null) return;
+            foreach (Renderer part in shape.GetComponentsInChildren<Renderer>(true)) part.enabled = false;
         }
     }
 }

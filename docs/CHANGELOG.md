@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: The rooms follow Jiliani's Kamar 1: cream walls with a skirting, a door with panels, vents above it, roof tiles, a back window, a plastic chair and sandals while a guest is in. The first paint in Hias is mint now, because the walls start cream. Not yet run in Unity.
 - 2026-12-24: The player chooses to be a girl or a boy at the start, with Jiliani's two owners. A game from before asks once. Not yet run in Unity.
 - 2026-12-24: Jiliani's bed frame, thin and thick mattress, fan and mess stand in every room. Not yet run in Unity.
 - 2026-12-24: Small corrections from playing by hand. The 2x button is dimmed while something waits, a message hangs above the storage pictures instead of hiding them, the pictures of what the owner carries stand in a narrow column at the left edge, and the finished terrace no longer takes the button away from Sari.
