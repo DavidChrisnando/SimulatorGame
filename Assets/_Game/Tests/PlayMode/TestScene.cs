@@ -75,6 +75,8 @@ namespace HotelJuragan.Tests
                 JsonUtility.FromJsonOverwrite(usual, economy);
             }
             yield return null;
+            var who = Object.FindFirstObjectByType<OwnerChoiceScreen>();
+            if (who != null) who.Confirm(); // Then the name screen opens.
             Object.FindFirstObjectByType<HotelNameScreen>().Confirm(); // Does nothing if it isn't open.
         }
 

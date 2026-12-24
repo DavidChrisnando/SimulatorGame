@@ -21,6 +21,7 @@ Do this together with David's side, because the scene has one owner at a time (P
 
 ## Models already in the game's files
 Jiliani's bed frame, thin and thick mattress, fan and mess are in `Assets/_Game/Art/Rooms/`, made from `Kamar_01.blend` of pull request 6 (version 9451039) with `ArtSource/Export/export_kamar_01.py`. Build Neighbourhood puts them in every room by itself and hides the simple shapes, so the steps above aren't needed for these. **Not yet seen in Unity.**
+- Both owners are in `Assets/_Game/Art/Characters/`, made from pull request 8 (version 9beb8c6) with `ArtSource/Export/export_owner.py`. The two portraits for the choice screen were rendered from the same models. All colours come from the material `Owner colours`.
 - After a change in the .blend, run the script again. The files keep their names, so every room follows.
 - Colours are the materials with the names from the .blend, such as `Kasur Lama`, in the material folder. A new colour also needs a line in `ModelColours` in NeighbourhoodGenerator.cs.
 - Without the files a newly built scene keeps the simple shapes. To take the models out of a scene that has them, take the files out first, then empty the list `Models` on each `Kamar N` and switch off the objects whose names contain `model`.

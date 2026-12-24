@@ -65,6 +65,7 @@ namespace HotelJuragan.Core
 
         /// <summary>The name the player gave the hotel, or empty if there is none yet.</summary>
         public string HotelName { get; private set; } = "";
+        public OwnerLook OwnerLook { get; private set; }
         /// <summary>The family's land is the player's from the start. Building begins after the rubbish on it is gone.</summary>
         public bool IsLandTidy { get; private set; }
         public bool IsOpen { get; private set; }
@@ -204,6 +205,7 @@ namespace HotelJuragan.Core
                 minute = Clock.Minute,
                 balance = Wallet.Balance,
                 hotelName = HotelName,
+                ownerLook = OwnerLook,
                 ownsPlot = IsLandTidy,
                 signStyle = SignStyle,
                 isOpen = IsOpen,
@@ -269,6 +271,7 @@ namespace HotelJuragan.Core
         private void Restore(SaveData save)
         {
             HotelName = CleanName(save.hotelName);
+            OwnerLook = Enum.IsDefined(typeof(OwnerLook), save.ownerLook) ? save.ownerLook : OwnerLook.NotChosen;
             IsLandTidy = save.ownsPlot;
             SignStyle = Math.Max(0, Math.Min(SignStyles - 1, save.signStyle));
             IsOpen = save.isOpen;
@@ -585,6 +588,14 @@ namespace HotelJuragan.Core
             if (name == "") return false;
             if (name == HotelName) return true;
             HotelName = name;
+            return Done();
+        }
+
+        /// <summary>Who the player wants to be. It only changes how the owner looks.</summary>
+        public bool ChooseOwner(OwnerLook look)
+        {
+            if (look == OwnerLook.NotChosen || !Enum.IsDefined(typeof(OwnerLook), look)) return false;
+            OwnerLook = look;
             return Done();
         }
 

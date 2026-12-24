@@ -1144,6 +1144,10 @@ title.smooth = Gerakan: lebih halus
 test.frame_rate = {0} fps, paling lambat {1} ms
 
 # Naming the hotel. The ideas are filled in one by one, at most 24 letters each. Add more by numbering on.
+owner.title = Kamu mau jadi siapa?
+owner.look.1 = Perempuan
+owner.look.2 = Laki-laki
+owner.start = Mulai
 name.story = Tanah kosong milik keluargamu sudah lama tidak dipakai.\nDengan modal seadanya, kamu mau membangun penginapan kecil di sana.
 name.title = Apa nama penginapanmu?
 name.hint = Ketuk namanya buat mengganti. Nanti tampil di papan depan.

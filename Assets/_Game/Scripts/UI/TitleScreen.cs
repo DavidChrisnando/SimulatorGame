@@ -18,6 +18,8 @@ namespace HotelJuragan.UI
         [SerializeField] private Button eraseButton;
         [SerializeField] private Button pauseButton;
         [SerializeField] private HotelNameScreen nameScreen;
+        [Tooltip("Opens the name screen itself. Empty while the owner has no models to choose from.")]
+        [SerializeField] private OwnerChoiceScreen ownerScreen;
 
         private bool asksToReplace;
         private Color lowerColour;
@@ -56,7 +58,7 @@ namespace HotelJuragan.UI
             overlay.SetActive(false);
             owner.SetBlocked(this, false);
             Time.timeScale = 1f;
-            nameScreen.OpenIfNeeded();
+            if (ownerScreen == null || !ownerScreen.OpenIfNeeded()) nameScreen.OpenIfNeeded();
         }
 
         /// <summary>Lanjutkan.</summary>

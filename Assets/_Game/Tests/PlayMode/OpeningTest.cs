@@ -2864,6 +2864,45 @@ namespace HotelJuragan.Tests
         private static string ValueInRow(int row) => GameObject.Find($"Phone row {row} value").GetComponent<Text>().text;
 
         [UnityTest]
+        public IEnumerator ThePlayerChoosesWhoToBe()
+        {
+            yield return Load();
+            Assert.AreEqual(OwnerLook.Girl, game.OwnerLook, "The first one is already chosen, so one tap is enough.");
+            Assert.IsNotNull(GameObject.Find("Owner look model 1"));
+            Assert.IsNull(GameObject.Find("Owner look model 2"));
+            Assert.IsNull(GameObject.Find("Owner body"), "The simple shape is gone.");
+            Assert.Less(Vector3.Angle(GameObject.Find("Owner look model 1").transform.forward, owner.transform.forward), 1f);
+
+            // An older save has no choice yet: the game asks once, after Lanjutkan.
+            game.TidyLand();
+            SaveData old = game.ToSave();
+            old.ownerLook = OwnerLook.NotChosen;
+            yield return null;
+            SaveFile.Write(old);
+            yield return TestScene.LoadAgain();
+            FindParts();
+            UnityEngine.Object.FindFirstObjectByType<TitleScreen>().PressUpper();
+            var screen = UnityEngine.Object.FindFirstObjectByType<OwnerChoiceScreen>();
+            Assert.IsTrue(screen.IsOpen);
+            Assert.IsFalse(owner.ControlsEnabled);
+            Assert.IsNotNull(GameObject.Find("Owner look 1 frame"));
+            GameObject.Find("Owner look 2 picture").GetComponent<Button>().onClick.Invoke();
+            Assert.IsNull(GameObject.Find("Owner look 1 frame"));
+            Assert.IsNotNull(GameObject.Find("Owner look 2 frame"));
+            screen.Confirm();
+            Assert.IsFalse(screen.IsOpen);
+            Assert.IsFalse(UnityEngine.Object.FindFirstObjectByType<HotelNameScreen>().IsOpen, "The hotel already has a name.");
+            Assert.IsTrue(owner.ControlsEnabled);
+            Assert.AreEqual(OwnerLook.Boy, game.OwnerLook);
+            Assert.IsNotNull(GameObject.Find("Owner look model 2"));
+            Assert.IsNull(GameObject.Find("Owner look model 1"));
+
+            yield return Reopen();
+            Assert.IsFalse(UnityEngine.Object.FindFirstObjectByType<OwnerChoiceScreen>().IsOpen, "It asks only once.");
+            Assert.AreEqual(OwnerLook.Boy, game.OwnerLook);
+        }
+
+        [UnityTest]
         public IEnumerator TheHotelGetsItsOwnNameOnTheBanner()
         {
             yield return Load();

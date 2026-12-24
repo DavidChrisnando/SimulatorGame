@@ -21,6 +21,9 @@ namespace HotelJuragan.EditorTools
     {
         public const string ScenePath = "Assets/_Game/Scenes/Neighbourhood.unity";
         private const string MaterialFolder = "Assets/_Game/Art/Placeholder";
+        internal const string CharacterFolder = "Assets/_Game/Art/Characters";
+        /// <summary>In the order of OwnerLook.</summary>
+        internal static readonly string[] OwnerModels = { "Character_Owner_01", "Character_Owner_02" };
         private const string RoomModelFolder = "Assets/_Game/Art/Rooms";
         /// <summary>From COLOURS in Jiliani's kamar_01.py.</summary>
         private static readonly (string colour, string code)[] ModelColours =
@@ -1832,6 +1835,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(followCamera, "businessSign", sign != null ? sign.GetComponent<HideWhenBlocking>() : null);
 
             SceneBuilder.Need<OwnerInteractor>(owner);
+            BuildOwnerLooks(b, owner, director);
             BuildHands(b, ownerBody, director);
             ScreenGenerator.Build(b, director, ownerScript, followCamera, b.Group("Money popup spot", null, new Vector3(4.5f, 1.8f, 6.5f)),
                 SceneBuilder.Need<GoalArrow>(b.Find("Goal arrow")));
@@ -1846,10 +1850,39 @@ namespace HotelJuragan.EditorTools
             b.Shape(id + " cap", parent, PrimitiveType.Cube, new Vector3(0f, 1.72f, 0.1f), new Vector3(0.36f, 0.08f, 0.5f), cap != null ? cap : Colour("Asphalt", 0.35f, 0.35f, 0.37f), false);
         }
 
+        internal static bool HasOwnerModels => OwnerModels.All(file => OwnerModel(file) != null) && OwnerPalette != null;
+
+        private static Texture OwnerPalette => AssetDatabase.LoadAssetAtPath<Texture>(CharacterFolder + "/Character_Owner_Palette.png");
+
+        private static MeshFilter OwnerModel(string file)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{CharacterFolder}/{file}.fbx");
+            return model != null ? model.GetComponentInChildren<MeshFilter>() : null;
+        }
+
+        /// <summary>Jiliani's girl and boy. Without their files the owner keeps the simple shapes.</summary>
+        private static void BuildOwnerLooks(SceneBuilder b, GameObject owner, HotelDirector director)
+        {
+            if (owner == null || !HasOwnerModels) return;
+            // One picture with every colour, so both share one material.
+            Material clothes = Colour("Owner colours", 1f, 1f, 1f);
+            if (clothes.GetTexture("_BaseMap") == null)
+            {
+                clothes.SetTexture("_BaseMap", OwnerPalette);
+                EditorUtility.SetDirty(clothes);
+            }
+            var looks = OwnerModels.Select((file, i) => (Object)b.Model("Owner look model " + (i + 1), owner.transform, Vector3.zero, OwnerModel(file).sharedMesh, new[] { clothes })).ToArray();
+            var view = SceneBuilder.Need<OwnerLookView>(owner);
+            b.Connect(view, "director", director);
+            b.Connect(view, "looks", looks);
+            b.Connect(view, "simpleShapes", b.Find("Owner body"), b.Find("Owner head"), b.Find("Owner cap"));
+        }
+
         /// <summary>Placeholders for everything the owner can carry, in front of the chest and over the left arm.</summary>
         private static void BuildHands(SceneBuilder b, Transform owner, HotelDirector director)
         {
-            Transform hands = b.Group("Owner hands", owner, new Vector3(0f, 0.95f, 0.36f));
+            // Jiliani's owners are smaller than the simple shapes, so they hold things lower and closer.
+            Transform hands = b.Group("Owner hands", owner, HasOwnerModels ? new Vector3(0f, 0.68f, 0.4f) : new Vector3(0f, 0.95f, 0.36f));
             var towels = new Object[HotelGame.HandSpace];
             var papers = new Object[HotelGame.HandSpace];
             var dirty = new Object[HotelGame.HandSpace];

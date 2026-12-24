@@ -459,6 +459,21 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void TheChosenOwnerIsKept()
+        {
+            Assert.AreEqual(OwnerLook.NotChosen, game.OwnerLook);
+            Assert.IsFalse(game.ChooseOwner(OwnerLook.NotChosen));
+            Assert.IsFalse(game.ChooseOwner((OwnerLook)9));
+            Assert.IsTrue(game.ChooseOwner(OwnerLook.Boy));
+            SaveAndLoad();
+            Assert.AreEqual(OwnerLook.Boy, game.OwnerLook);
+            SaveData strange = game.ToSave();
+            strange.ownerLook = (OwnerLook)9;
+            Assert.IsNull(strange.FindProblem());
+            Assert.AreEqual(OwnerLook.NotChosen, new HotelGame(values, () => nextRandom, strange).OwnerLook, "Then the game asks again.");
+        }
+
+        [Test]
         public void SavesFromBeforeTheClockStillLoad()
         {
             var old = new SaveData { balance = 110000, ownsPlot = true, isOpen = true, hadPayingGuest = true };

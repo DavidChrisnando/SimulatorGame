@@ -17,6 +17,7 @@ namespace HotelJuragan.Core
         public long minute = GameClock.StartMinute; // Saves from before the clock continue on the first morning.
         public long balance;
         public string hotelName = ""; // Missing in older saves. Then the game asks for a name.
+        public OwnerLook ownerLook; // Missing in older saves. Then the game asks once.
         public bool ownsPlot; // Now means that the land is tidy. In older saves the player bought it at that moment.
         public int signStyle;
         public bool isOpen;

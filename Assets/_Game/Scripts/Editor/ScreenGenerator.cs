@@ -236,6 +236,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(nameScreen, "suggestButton", nameIdea);
             b.Connect(nameScreen, "startButton", nameStart);
             b.Connect(titleScreen, "nameScreen", nameScreen);
+            BuildOwnerChoice(b, canvas, naming, director, owner, nameScreen, titleScreen);
 
             var pakRt = SceneBuilder.Need<PakRtConversation>(canvas);
             b.Connect(pakRt, "director", director);
@@ -682,6 +683,45 @@ namespace HotelJuragan.EditorTools
             if (button == null) return null;
             float size = 0.6f * ((RectTransform)button.transform).sizeDelta.y;
             return Icon(b, button.name + " icon", button.transform, Centre, Vector2.zero, size, kind, false);
+        }
+
+        /// <summary>Jiliani's two owners side by side. Without their pictures there is nothing to choose, so the game doesn't ask.</summary>
+        private static void BuildOwnerChoice(SceneBuilder b, GameObject canvas, GameObject naming, HotelDirector director, OwnerController owner,
+            HotelNameScreen nameScreen, TitleScreen titleScreen)
+        {
+            Texture[] portraits = NeighbourhoodGenerator.OwnerModels.Select(file => AssetDatabase.LoadAssetAtPath<Texture>($"{NeighbourhoodGenerator.CharacterFolder}/{file}_Portrait.png")).ToArray();
+            if (naming == null || portraits.Any(portrait => portrait == null) || !NeighbourhoodGenerator.HasOwnerModels) return;
+
+            GameObject overlay = Stretch(b, "Owner screen", naming.transform.parent, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.95f)));
+            Text title = Label(b, "Owner title", Of(overlay), Centre, new Vector2(0f, 425f), new Vector2(1500f, 80f), 64, TextAnchor.MiddleCenter);
+            var pictures = new Object[portraits.Length];
+            var labels = new Object[portraits.Length];
+            var frames = new Object[portraits.Length];
+            for (int i = 0; i < portraits.Length; i++)
+            {
+                string id = "Owner look " + (i + 1);
+                float x = i == 0 ? -260f : 260f;
+                Texture portrait = portraits[i];
+                GameObject frame = Rect(b, id + " frame", Of(overlay), Centre, new Vector2(x, 100f), new Vector2(284f, 544f), () => CreateImage(Green, false));
+                GameObject picture = Rect(b, id + " picture", Of(overlay), Centre, new Vector2(x, 100f), new Vector2(260f, 520f),
+                    () => new GameObject("", typeof(RectTransform), typeof(RawImage)), item => item.GetComponent<RawImage>().texture = portrait);
+                frames[i] = frame;
+                pictures[i] = SceneBuilder.Need<Button>(picture);
+                labels[i] = MakeButton(b, id + " button", Of(overlay), Centre, new Vector2(x, -235f), new Vector2(400f, 110f), Grey);
+            }
+            Button start = MakeButton(b, "Owner start button", Of(overlay), Centre, new Vector2(0f, -375f), new Vector2(560f, 120f), Green);
+
+            var screen = SceneBuilder.Need<OwnerChoiceScreen>(canvas);
+            b.Connect(screen, "director", director);
+            b.Connect(screen, "owner", owner);
+            b.Connect(screen, "overlay", overlay);
+            b.Connect(screen, "title", title);
+            b.Connect(screen, "pictures", pictures);
+            b.Connect(screen, "labels", labels);
+            b.Connect(screen, "frames", frames);
+            b.Connect(screen, "startButton", start);
+            b.Connect(screen, "nameScreen", nameScreen);
+            b.Connect(titleScreen, "ownerScreen", screen);
         }
 
         /// <summary>An invisible button over something that is already on the screen.</summary>
