@@ -10,7 +10,7 @@ Claude, read this first on return. Keep prior observations. Update the next acti
 
 - [ ] Confirm art branch and preserve existing changes. Check available tools.
 - [x] Identify the tested game and matching scene. Protect any local save.
-- [x] Play the first ten minutes without hints. Record first impressions. Best moment and most wanted upgrade still to come.
+- [x] Play the first ten minutes without hints. Record first impressions.
 - [ ] Try cleaning, HP and an upgrade. Review later floors if available.
 - [ ] Frame Kamar 1. Compare a thin and thick mattress at 640 px.
 - [ ] Add a dirty state. Review the same view again after one change.
@@ -22,17 +22,24 @@ Claude, read this first on return. Keep prior observations. Update the next acti
 
 **Save:** there was no saved game on this Mac before the session, so nothing had to be restored.
 
-**Tested:** 24 December 2026, a real play session on Jiliani's Mac, in the copy set up for it (version `6be5c07`, scene `Neighbourhood`, Unity 6000.3.31f1). Still to come from Jiliani: the best moment, the upgrade they most wanted, and any Indonesian line to change.
+**Tested:** 24 December 2026, a real play session on Jiliani's Mac, in the copy set up for it (version `6be5c07`, scene `Neighbourhood`, Unity 6000.3.31f1).
+
+**Best moment:** cleaning takes only a few seconds.
+
+**Most wanted upgrade:** another room, and making the room *superior*. DIRECTION.md already lists a Kamar Superior.
 
 "In the code" is what Claude read in `6be5c07`. Nothing there was changed or reproduced in Unity. "Idea" is a suggestion for David to decide on, and every number in an idea is a guess.
 
 ### Bug: Sari's offer
 
-**What happened:** the conversation started before Sari had arrived, and declining it didn't work.
+**What happened:** the conversation started before Sari had arrived. After a tap on **Nanti dulu, ya**, the window stayed open.
 
 **In the code:**
 - **Talking to nobody:** from level 4, `CleanerSpot` lets the player talk at the broom and bucket at any hour. Sari's body is only there from 08.00 to 16.00 (`CleanerView`). At other times, the conversation opens without her. A comment says the "any hour" part is on purpose.
-- **Declining changes nothing:** **Nanti dulu, ya** closes the panel, but the game doesn't remember the answer. The offer text and the talk button stay, and Sari comes back to wait every day. This probably explains "it doesn't work". If the panel itself didn't close, that is a different bug, and we still need the steps to repeat it.
+- **The window that stays, cause not confirmed:** the button should close the panel with the answers (`ChoicePanel.Choose`), and Claude found no reason in the code why it wouldn't. But a second box, titled **Sari** with the same offer, appears at the bottom of the screen as soon as the first one closes. It stays while the player stands near the broom corner (`CleanerSpot.InfoBody`), so it can look as if the window never closed.
+- **The answer isn't remembered:** the talk button stays, and Sari comes back to wait every day.
+
+**To check in Unity:** press **Nanti dulu, ya** with the mouse, before 08.00 and again while Sari is there. See which of the two boxes stays, and whether it goes away when the player walks off. The Play Mode test for Sari calls `panel.Choose` directly and only hires, so it never clicks this button.
 
 **Idea:** open the conversation only when Sari is standing there. After a no, let Sari say goodbye and go home, and keep the offer in the phone app **Tim**.
 
