@@ -11,6 +11,9 @@ namespace HotelJuragan.Gameplay
         private const float ViewLineRadius = 0.4f;
         // A quarter of the screen's height, for each metre between the camera and the owner.
         private const float RoomForPanel = 0.18f;
+        // While the player chooses a sign, the owner, the sign above them and the panel below them share the screen.
+        private const float RoomForSign = 0.07f;
+        private const float DistanceForSign = 13f;
         // The goal stands at the top of the screen, so the picture is this much lower. The hotel's name at the gate is below it then.
         private const float RoomForGoal = 0.07f;
 
@@ -24,6 +27,8 @@ namespace HotelJuragan.Gameplay
 
         [SerializeField] private WalkAndCameraConfig config;
         [SerializeField] private Transform target;
+        [Tooltip("The hotel's sign at the gate. It stays visible while the player chooses its look.")]
+        [SerializeField] private HideWhenBlocking businessSign;
 
         private readonly RaycastHit[] hits = new RaycastHit[32];
         private readonly HashSet<HideWhenBlocking> hidden = new HashSet<HideWhenBlocking>();
@@ -44,6 +49,9 @@ namespace HotelJuragan.Gameplay
 
         /// <summary>True while a panel covers the bottom of the screen. The picture then moves up, so the people stay visible.</summary>
         public bool PanelIsOpen { get; set; }
+
+        /// <summary>True while that panel is about the sign at the gate, which then has to be in the picture together with the owner.</summary>
+        public bool ShowsSign { get; set; }
 
         /// <summary>
         /// Looks towards something for a few seconds, without losing the owner. It stops as soon as the owner walks or a
@@ -110,7 +118,7 @@ namespace HotelJuragan.Gameplay
         }
 
         /// <summary>How far above the owner the middle of the picture is. Below zero while a panel covers the bottom of the screen.</summary>
-        private Vector3 AboveOwner(Quaternion angle) => angle * Vector3.up * (distance * (PanelIsOpen ? -RoomForPanel : RoomForGoal));
+        private Vector3 AboveOwner(Quaternion angle) => angle * Vector3.up * (distance * (!PanelIsOpen ? RoomForGoal : ShowsSign ? -RoomForSign : -RoomForPanel));
 
         private Vector3 FocusPoint() => target.position + Vector3.up * config.targetHeight;
 
@@ -124,7 +132,8 @@ namespace HotelJuragan.Gameplay
                 ReadMouse();
                 Vector3 wantedFocus = FocusPoint() + GlanceOffset() + AboveOwner(angle);
                 focus = Vector3.SmoothDamp(focus, wantedFocus, ref focusSpeed, config.smoothSeconds);
-                distance = Mathf.SmoothDamp(distance, wantedDistance, ref distanceSpeed, config.smoothSeconds);
+                float metres = PanelIsOpen && ShowsSign ? Mathf.Max(wantedDistance, DistanceForSign) : wantedDistance;
+                distance = Mathf.SmoothDamp(distance, metres, ref distanceSpeed, config.smoothSeconds);
                 angle = Quaternion.Euler(config.downwardAngle.Evaluate(distance), Turn, 0f);
             }
             transform.SetPositionAndRotation(focus - angle * Vector3.forward * distance, angle);
@@ -152,7 +161,7 @@ namespace HotelJuragan.Gameplay
             for (int i = 0; i < count; i++)
             {
                 var item = hits[i].collider.GetComponentInParent<HideWhenBlocking>();
-                if (item != null) blocking.Add(item);
+                if (item != null && !(ShowsSign && item == businessSign)) blocking.Add(item);
                 var floor = hits[i].collider.GetComponentInParent<FloorView>();
                 if (floor != null) floor.CoversOwner();
             }

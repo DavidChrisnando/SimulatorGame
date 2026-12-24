@@ -1657,6 +1657,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(ownerScript, "followCamera", followCamera);
             b.Connect(followCamera, "config", config);
             b.Connect(followCamera, "target", ownerBody);
+            GameObject sign = b.Find("Business sign");
+            b.Connect(followCamera, "businessSign", sign != null ? sign.GetComponent<HideWhenBlocking>() : null);
 
             SceneBuilder.Need<OwnerInteractor>(owner);
             ScreenGenerator.Build(b, director, ownerScript, followCamera, b.Group("Money popup spot", null, new Vector3(4.5f, 1.8f, 6.5f)),

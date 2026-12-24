@@ -305,6 +305,29 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(60000)]
+        public IEnumerator TheOwnerAndTheSignAreBothVisibleWhileThePlayerChoosesASign()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            Transform face = GameObject.Find("Business sign face").transform;
+            foreach (float z in new[] { 2.4f, 5f })
+            {
+                MoveTo(new Vector3(0f, 0.1f, z));
+                yield return new WaitForSeconds(0.5f);
+                UnityEngine.Object.FindFirstObjectByType<HotelDirector>().ChooseSign();
+                yield return new WaitForSeconds(1.5f); // Until the camera stands still.
+                Assert.IsTrue(panel.IsOpen);
+                Rect frame = OnScreen((RectTransform)GameObject.Find("Choice panel").transform, null);
+                float feet = Camera.main.WorldToScreenPoint(owner.transform.position).y;
+                Assert.Greater(feet, frame.yMax, "The panel covers the owner at " + z);
+                Assert.Less(Camera.main.WorldToViewportPoint(face.position + Vector3.up * 0.4f).y, 0.92f, "The sign is too high at " + z);
+                Assert.IsTrue(face.GetComponentInChildren<Canvas>().enabled, "The sign is hidden at " + z);
+            }
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
         public IEnumerator TheHotelCanBeHeard()
         {
             yield return Load();

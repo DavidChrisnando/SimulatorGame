@@ -671,7 +671,8 @@ namespace HotelJuragan.UI
             // They use the same part of the screen, so there is one message at a time.
             speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || (waitingWords.IsImportant && !showsHint));
             speechStrip.SetActive(speechText.enabled && speechText.text != "");
-            followCamera.PanelIsOpen = choicePanel.IsOpen && game.IsOpen; // Before that the player chooses a sign, which has to stay in view.
+            followCamera.PanelIsOpen = choicePanel.IsOpen;
+            followCamera.ShowsSign = choicePanel.IsOpen && !game.IsOpen; // The only choice before the hotel opens.
             ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);
         }
 
