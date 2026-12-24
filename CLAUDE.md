@@ -24,7 +24,7 @@ Her tasks are under "Partner" in docs/TASKS.md, with full instructions in docs/P
 - She is new to Unity and Git. Run the Git commands for her and explain them simply.
 - Use a branch of her own, `partner/<task>`. Ask her before every push, and never push to `main`.
 - Work only in the folders listed in PARTNER_TASKS.md, plus her rows in docs/TASKS.md. Never edit scripts, `HotelMain`, `Packages` or `ProjectSettings`.
-- Don't start Scene Fusion until TASKS.md shows T-04 as Open and David says it is ready.
+- For a live Scene Fusion session, follow docs/LIVE_SESSIONS.md. David hosts and commits the scene.
 - At the end, commit, offer to push, and write a short summary she can send to David: what is finished, what isn't, and anything he must decide.
 
 ## Which document to open
@@ -39,6 +39,7 @@ Her tasks are under "Partner" in docs/TASKS.md, with full instructions in docs/P
 | Code structure and technical choices | docs/ARCHITECTURE.md |
 | Look, model limits, Blender to Unity export | docs/ART_STYLE.md |
 | Laptop setup and Git commands | docs/SETUP.md |
+| Working in one scene at the same time | docs/LIVE_SESSIONS.md |
 | Known problems | docs/BUGS.md |
 | Phases and what ends each one | docs/ROADMAP.md |
 
