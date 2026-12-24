@@ -55,6 +55,10 @@ namespace HotelJuragan.UI
         [SerializeField] private bool alwaysShowTouchControls;
 
         private const float SpeechSeconds = 4f;
+        // Metres around the sign at the gate.
+        private const float ClearOfSign = 0.4f;
+        private const float HalfOfGate = 1f;
+        private const float PlaceBeforeSign = 1.6f;
         private const float QuietBeforeNews = 1.5f;
         private const int FullLines = 3; // In Texts.txt.
         private const int DaysBetweenFull = 3;
@@ -91,6 +95,7 @@ namespace HotelJuragan.UI
             skipButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.skip");
             skipButton.onClick.AddListener(() => game.StartSkipping());
             director.GuestSpoke += ShowSpeech;
+            director.ChooseSignRequested += StandBeforeSign;
             game.GuestMissed += ShowMissed;
             game.BreakfastSold += ShowBreakfast;
             game.SuppliesArrived += ShowDelivery;
@@ -175,6 +180,7 @@ namespace HotelJuragan.UI
                 game.BookedGuestWaits -= ShowBookedGuest;
             }
             if (director != null) director.GuestSpoke -= ShowSpeech;
+            if (director != null) director.ChooseSignRequested -= StandBeforeSign;
         }
 
         /// <summary>The note is only as large as its words, so it covers less of the hotel.</summary>
@@ -674,6 +680,25 @@ namespace HotelJuragan.UI
             followCamera.PanelIsOpen = choicePanel.IsOpen;
             followCamera.ShowsSign = choicePanel.IsOpen && !game.IsOpen; // The only choice before the hotel opens.
             ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);
+        }
+
+        /// <summary>
+        /// While the player chooses a sign, the owner stands in front of it and the camera looks at its front side. From behind,
+        /// the board would hang right in front of the owner's head.
+        /// </summary>
+        private void StandBeforeSign()
+        {
+            Transform sign = followCamera.BusinessSign;
+            if (sign == null) return;
+            followCamera.FaceNorth();
+            Vector3 place = owner.transform.position;
+            if (place.z < sign.position.z - ClearOfSign) return;
+            float x = sign.position.x + Mathf.Clamp(place.x - sign.position.x, -HalfOfGate, HalfOfGate);
+            owner.WalkAlong(new[]
+            {
+                new Vector3(x, place.y, place.z), // First to the opening, so the fence isn't in the way.
+                new Vector3(x, place.y, sign.position.z - PlaceBeforeSign)
+            }, true);
         }
 
         private bool IsAtInformation => owner.ControlsEnabled && interactor.Current != null && interactor.Current.InfoTitle != "";

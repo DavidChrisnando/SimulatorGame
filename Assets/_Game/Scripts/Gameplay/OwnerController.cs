@@ -22,6 +22,7 @@ namespace HotelJuragan.Gameplay
         private Vector3 startPosition;
         private float fallSpeed;
         private float stopsWalkingAt;
+        private bool walksBehindScreens;
 
         /// <summary>Set by the on-screen joystick, from -1 to 1 on each axis.</summary>
         public Vector2 TouchMove { get; set; }
@@ -66,8 +67,10 @@ namespace HotelJuragan.Gameplay
         private void OnDestroy() => moveAction.Dispose();
 
         /// <summary>Walks to these places by itself, until the player moves the owner or a screen opens.</summary>
-        public void WalkAlong(IEnumerable<Vector3> way)
+        /// <param name="behindScreens">An open screen doesn't stop this walk.</param>
+        public void WalkAlong(IEnumerable<Vector3> way, bool behindScreens = false)
         {
+            walksBehindScreens = behindScreens;
             places.Clear();
             foreach (Vector3 place in way) places.Enqueue(place);
             stopsWalkingAt = Time.time + LongestWalk;
@@ -76,7 +79,7 @@ namespace HotelJuragan.Gameplay
         /// <summary>The direction to the next place, or nothing.</summary>
         private Vector3 DirectionOfWay(bool playerMoves)
         {
-            if (playerMoves || !ControlsEnabled || Time.time > stopsWalkingAt) places.Clear();
+            if (playerMoves || (!ControlsEnabled && !walksBehindScreens) || Time.time > stopsWalkingAt) places.Clear();
             while (places.Count > 0)
             {
                 Vector3 offset = places.Peek() - transform.position;

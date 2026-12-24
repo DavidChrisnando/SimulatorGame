@@ -23,6 +23,7 @@ namespace HotelJuragan.UI
             public Action Tapped; // Null for a row that opens nothing.
         }
 
+        private const long MostMinutesInPraise = 20;
         private const int MostNamedRooms = 4; // More of them say little, and don't fit in a row.
         private const int DaysInWeek = 7;
         private const float ReceiptOfferSeconds = 6f;
@@ -1211,9 +1212,9 @@ namespace HotelJuragan.UI
         {
             switch (point.Praise)
             {
-                case Praise.FastTowel: return texts.Get("review.exact.fast_towel", stay.towelGivenAt - stay.towelAskedAt);
+                case Praise.FastTowel: return InMinutes("review.exact.fast_towel", "review.exact.towel_in_time", stay.towelGivenAt - stay.towelAskedAt);
                 case Praise.GoodPrice: return texts.Get("review.exact.cheap", Rupiah.Format(-stay.aboveUsual));
-                case Praise.FastService: return texts.Get("review.exact.fast_service", stay.paidAt - stay.arrivedAt);
+                case Praise.FastService: return InMinutes("review.exact.fast_service", "review.exact.no_queue", stay.paidAt - stay.arrivedAt);
                 case Praise.None: break;
                 default: return InSentence(texts.Get("review.praise." + (int)point.Praise));
             }
@@ -1224,6 +1225,12 @@ namespace HotelJuragan.UI
                 case Complaint.Expensive: return texts.Get("review.exact.expensive", Rupiah.Format(stay.aboveUsual));
                 default: return texts.Get("review.complaint." + (int)point.Complaint);
             }
+        }
+
+        /// <summary>Praise only names the minutes when there are few. "In 58 minutes" would be right, but it doesn't sound like praise.</summary>
+        private string InMinutes(string withNumber, string withoutNumber, long minutes)
+        {
+            return minutes >= 1 && minutes <= MostMinutesInPraise ? texts.Get(withNumber, minutes) : texts.Get(withoutNumber);
         }
 
         private void ShowReceipt(Stay stay)

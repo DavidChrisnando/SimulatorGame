@@ -311,13 +311,24 @@ namespace HotelJuragan.Tests
             game.TidyLand();
             FinishRoom(1);
             Transform face = GameObject.Find("Business sign face").transform;
-            foreach (float z in new[] { 2.4f, 5f })
+            var turning = UnityEngine.Object.FindFirstObjectByType<FollowCamera>();
+            // The board, a little wider and higher. The text hangs just in front of it.
+            var board = new Bounds(face.position + Vector3.forward * 0.06f, new Vector3(3.8f, 0.9f, 0.2f));
+            foreach (float z in new[] { 2.4f, 4.6f, 5.4f })
             {
-                MoveTo(new Vector3(0f, 0.1f, z));
+                MoveTo(new Vector3(z > 5f ? 1.5f : 0f, 0.1f, z)); // Once from the side of the gate, behind the fence.
+                turning.Rotate(z > 5f ? 150f : 0f);
                 yield return new WaitForSeconds(0.5f);
                 UnityEngine.Object.FindFirstObjectByType<HotelDirector>().ChooseSign();
-                yield return new WaitForSeconds(1.5f); // Until the camera stands still.
+                yield return new WaitForSeconds(3f); // Until the owner stands before the sign and the camera stands still.
                 Assert.IsTrue(panel.IsOpen);
+                Vector3 eye = Camera.main.transform.position;
+                foreach (float height in new[] { 0.2f, 1f, 1.8f })
+                {
+                    Vector3 part = owner.transform.position + Vector3.up * height;
+                    bool isCovered = board.IntersectRay(new Ray(eye, part - eye), out float metres) && metres < Vector3.Distance(eye, part);
+                    Assert.IsFalse(isCovered, $"The sign covers the owner at {height} m, from {z}.");
+                }
                 Rect frame = OnScreen((RectTransform)GameObject.Find("Choice panel").transform, null);
                 float feet = Camera.main.WorldToScreenPoint(owner.transform.position).y;
                 Assert.Greater(feet, frame.yMax, "The panel covers the owner at " + z);
@@ -794,6 +805,7 @@ namespace HotelJuragan.Tests
             AssertChoicesDontOverlap();
             panel.Choose(2);
             Assert.AreEqual(RoomExtras.SpringBed, game.Rooms[0].Bed);
+            yield return null; // The game saves itself at the end of the frame, which would replace the save below.
 
             SaveData save = game.ToSave();
             save.stars = 2;

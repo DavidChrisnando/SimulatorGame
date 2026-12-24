@@ -53,6 +53,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>True while that panel is about the sign at the gate, which then has to be in the picture together with the owner.</summary>
         public bool ShowsSign { get; set; }
 
+        /// <summary>Where the hotel's name hangs at the gate, or null until the neighbourhood is built again.</summary>
+        public Transform BusinessSign => businessSign != null ? businessSign.transform : null;
+
         /// <summary>
         /// Looks towards something for a few seconds, without losing the owner. It stops as soon as the owner walks or a
         /// screen opens. Returns false, and does nothing, if one of those is happening now.

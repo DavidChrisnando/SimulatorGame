@@ -987,8 +987,10 @@ complaints.row_rooms = {0}: {1} tamu (Kamar {2})
 complaints.lost = -{0} nilai
 # With what really happened, when a number says more. {0} is minutes or money.
 review.exact.fast_towel = handuk datang dalam {0} menit
+review.exact.towel_in_time = handuk datang tepat waktu
 review.exact.cheap = semalam {0} lebih murah
 review.exact.fast_service = dilayani dalam {0} menit
+review.exact.no_queue = tidak perlu antre lama
 review.exact.slow = baru dapat kamar setelah {0} menit
 review.exact.late_towel = handuk telat {0} menit
 review.exact.expensive = semalam {0} lebih mahal
