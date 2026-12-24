@@ -300,8 +300,7 @@ def batik_uv(point, middle, kind):
     return max(0, min(1, across)), (PATTERN[0] + 2 + height * (PATTERN[1] - PATTERN[0] - 4)) / TEXTURE
 
 
-def finish(model, folder, name):
-    image = paint(folder)
+def finish(model, name, image):
     bm = model.mesh
     low = min(v.co.z for v in bm.verts)
     bmesh.ops.transform(bm, matrix=Matrix.Scale(SCALE, 4) @ Matrix.Translation((0, 0, -low)), verts=bm.verts)
@@ -333,25 +332,44 @@ def finish(model, folder, name):
     return owner
 
 
-def main():
-    folder = Path(sys.argv[sys.argv.index("--") + 1]) if "--" in sys.argv else Path(__file__).resolve().parent
+def save(model, folder):
+    """Writes the .blend, with the picture inside it, and the .fbx with the settings from ART_STYLE.md."""
+    name = model.name
+    bpy.context.view_layer.objects.active = model
+    model.select_set(True)
+    model.data.calc_loop_triangles()
+    print(name, len(model.data.loop_triangles), "triangles,", [round(v, 3) for v in model.dimensions], "metres")
+    bpy.ops.export_scene.fbx(
+        filepath=str(folder / f"{name}.fbx"), use_selection=True, object_types={"MESH", "ARMATURE"},
+        global_scale=1.0, apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS",
+        axis_forward="-Z", axis_up="Y", use_space_transform=True, bake_space_transform=False,
+        use_mesh_modifiers=True, mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
+    for image in bpy.data.images:
+        if image.source == "FILE" or image.is_dirty:
+            image.pack()
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder / f"{name}.blend"))
+
+
+def output_folder(script):
+    """The folder after "--", or the folder of the script."""
+    folder = Path(sys.argv[sys.argv.index("--") + 1]) if "--" in sys.argv else Path(script).parent
     folder = folder.resolve()
     folder.mkdir(parents=True, exist_ok=True)
-    for name in (GIRL, BOY):
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        units = bpy.context.scene.unit_settings
-        units.system, units.scale_length = "METRIC", 1
-        owner = finish(build(name), folder, name)
-        bpy.context.view_layer.objects.active = owner
-        owner.select_set(True)
-        owner.data.calc_loop_triangles()
-        print(name, len(owner.data.loop_triangles), "triangles,", [round(v, 3) for v in owner.dimensions], "metres")
-        bpy.ops.export_scene.fbx(
-            filepath=str(folder / f"{name}.fbx"), use_selection=True, object_types={"MESH", "ARMATURE"},
-            global_scale=1.0, apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS",
-            axis_forward="-Z", axis_up="Y", use_space_transform=True, bake_space_transform=False,
-            use_mesh_modifiers=True, mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
-        bpy.data.images["Character_Owner_Palette"].pack()
-        bpy.ops.wm.save_as_mainfile(filepath=str(folder / f"{name}.blend"))
+    return folder
 
-main()
+
+def empty_file():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    units = bpy.context.scene.unit_settings
+    units.system, units.scale_length = "METRIC", 1
+
+
+def main():
+    folder = output_folder(__file__)
+    for name in (GIRL, BOY):
+        empty_file()
+        save(finish(build(name), name, paint(folder)), folder)
+
+
+if __name__ == "__main__":
+    main()
