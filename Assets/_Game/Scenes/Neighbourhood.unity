@@ -84329,6 +84329,7 @@ MonoBehaviour:
   - {fileID: 974464335}
   - {fileID: 1715851052}
   - {fileID: 369531496}
+  perColumn: 0
   enough: {r: 0.72, g: 0.87, b: 0.68, a: 1}
   low: {r: 1, g: 0.82, b: 0.35, a: 1}
   empty: {r: 0.95, g: 0.5, b: 0.42, a: 1}
@@ -239713,6 +239714,7 @@ MonoBehaviour:
   - {fileID: 2099155179}
   - {fileID: 301037154}
   - {fileID: 358056138}
+  perColumn: 3
   enough: {r: 0.72, g: 0.87, b: 0.68, a: 1}
   low: {r: 1, g: 0.82, b: 0.35, a: 1}
   empty: {r: 0.95, g: 0.5, b: 0.42, a: 1}
@@ -239730,7 +239732,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
   id: Hand tiles
-  fingerprint: '0 0 0 0 0 0 30000 410000 560000 112000 '
+  fingerprint: '0 0 0 0 0 0 30000 410000 276000 352000 '
 --- !u!224 &1835556873
 RectTransform:
   m_ObjectHideFlags: 0
@@ -239752,7 +239754,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 30, y: 410}
-  m_SizeDelta: {x: 560, y: 112}
+  m_SizeDelta: {x: 276, y: 352}
   m_Pivot: {x: 0, y: 0}
 --- !u!1 &1835903785
 GameObject:
@@ -244662,6 +244664,7 @@ MonoBehaviour:
   - {fileID: 1753372682}
   - {fileID: 1231264419}
   - {fileID: 498413143}
+  perColumn: 0
   enough: {r: 0.72, g: 0.87, b: 0.68, a: 1}
   low: {r: 1, g: 0.82, b: 0.35, a: 1}
   empty: {r: 0.95, g: 0.5, b: 0.42, a: 1}
