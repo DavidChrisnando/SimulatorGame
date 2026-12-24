@@ -59,7 +59,7 @@ namespace HotelJuragan.UI
                 if (game.AnswerQuestion()) ChooseRoom(wish);
                 return;
             }
-            panel.Show(NameAndLength(guest), Quoted(wish),
+            panel.Talk(NameAndLength(guest), wish, Words("talk.answer"),
                 new Choice(Words("fan.sorry"), () => AnswerWish(false)),
                 new Choice(Words("fan.discount", Rupiah.Format(game.DiscountAmount)), () => AnswerWish(true)));
         }
@@ -124,7 +124,7 @@ namespace HotelJuragan.UI
                 choices.Add(new Choice(Words("return.discount", other.Number, Rupiah.Format(game.DiscountAmount)), () => TakeOther(true)));
                 choices.Add(new Choice(Words("assign.room", other.Number, Rupiah.Format(game.RoomPrice(other))), () => TakeOther(false)));
             }
-            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), Quoted(Memory(game.GuestAtTable)), choices.ToArray());
+            panel.Talk(NameAndLength(game.GuestAtTable), Memory(game.GuestAtTable), Words("talk.answer"), choices.ToArray());
 
             void TakeOther(bool withDiscount)
             {
@@ -133,12 +133,10 @@ namespace HotelJuragan.UI
             }
         }
 
-        private static string Quoted(string words) => "\"" + words + "\"";
-
         private void ShowBargain()
         {
             string discount = Rupiah.Format(game.DiscountAmount);
-            panel.Show(director.Texts.GuestName(game.GuestAtTable.Number), game.GuestAtTable.MindsRating ? Words("rating.bargain", GameTexts.OneDecimal(game.Rating)) : Words(director.RandomLine("bargain")),
+            panel.Talk(NameAndLength(game.GuestAtTable), game.GuestAtTable.MindsRating ? Words("rating.bargain", GameTexts.OneDecimal(game.Rating)) : Words(director.RandomLine("bargain")), Words("talk.answer"),
                 new Choice(Words("bargain.discount", discount), () => AnswerBargain(BargainAnswer.GiveDiscount, "bargain.reply_discount")),
                 new Choice(Words("bargain.keep"), () => AnswerBargain(BargainAnswer.KeepPrice, "bargain.reply_keep")));
         }
@@ -158,7 +156,6 @@ namespace HotelJuragan.UI
                 return;
             }
             Guest guest = game.GuestAtTable;
-            bool isBack = guest.LastStay != null;
             // The first guest is always welcome, so a new player can't get lost here.
             bool canDecline = game.HadPayingGuest && !guest.IsBooked;
             var choices = new List<Choice>();
@@ -170,7 +167,7 @@ namespace HotelJuragan.UI
                 choices.Add(new Choice(label, () => TakePayment(room)));
             }
             if (canDecline) choices.Add(new Choice(Words("assign.decline"), () => game.DeclineGuest()));
-            panel.Show(isBack ? NameAndLength(guest) : Words("assign.title", Length(guest)), Quoted(isBack ? Memory(guest) : reply), choices.ToArray());
+            panel.Talk(director.Texts.GuestName(guest.Number), guest.LastStay != null ? Memory(guest) : reply, Words("assign.title", Length(guest)), choices.ToArray());
         }
 
         /// <summary>The free rooms by number. If there are more than fit, the ones that miss something for this guest go first, and then the cheapest.</summary>
@@ -201,7 +198,7 @@ namespace HotelJuragan.UI
         {
             Guest guest = game.GuestAtTable;
             string price = Rupiah.Format(game.PriceFor(guest, room));
-            panel.Show(NameAndLength(guest), Quoted(Words("price.too_high", price)),
+            panel.Talk(NameAndLength(guest), Words("price.too_high", price), Words("talk.answer"),
                 new Choice(Words("price.usual", Rupiah.Format(game.PriceForStay(game.UsualPrice(room), guest.Length))), () => Answer(true)),
                 new Choice(Words("price.keep", price), () => Answer(false)));
 

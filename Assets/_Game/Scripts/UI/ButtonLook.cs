@@ -9,10 +9,10 @@ namespace HotelJuragan.UI
         private static readonly Color Unusable = new Color(0.5f, 0.5f, 0.5f);
 
         private const float SideMargin = 18f;
-        private const float TopMargin = 6f;
+        private const float TopMargin = 4f;
         private const int SmallestLetters = 26;
 
-        private static readonly Color UnusableCard = new Color(0.8f, 0.79f, 0.75f); // Dark letters stay readable on it.
+        internal static readonly Color UnusableCard = new Color(0.8f, 0.79f, 0.75f); // Dark letters stay readable on it.
 
         private Graphic image;
         private Color usual;

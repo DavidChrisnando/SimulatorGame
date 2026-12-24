@@ -91,7 +91,7 @@ button.speed = {0}x
 
 # The sign the player chooses when the hotel opens
 sign.choose_now = Papan nama: {0}
-sign.choose_why = Ketuk warnanya buat lihat papannya di gerbang.\nKalau sudah cocok, tekan Pasang dan usahamu langsung buka.
+sign.choose_why = Ketuk warna buat lihat papannya. Pasang, dan usahamu buka.
 sign.style.1 = Biru laut
 sign.style.2 = Kayu cokelat
 sign.style.3 = Putih bersih
@@ -445,6 +445,7 @@ return.clean_first = Saya bersihkan Kamar {0} dulu
 return.discount = Kamar {0}, -{1}
 
 # Giving a room and taking payment
+talk.answer = Jawabanmu
 assign.title = Pilih kamar · {0}
 assign.decline = Maaf, nggak bisa
 assign.room = Kamar {0} ({1})
@@ -911,7 +912,7 @@ stock.confirm = {0}\nKetuk lagi
 storage.name = Gudang dan Cucian
 storage.name_washing = Gudang, cucian beres {0}
 storage.washed = Cucian beres: {0} seprai bersih kembali ke gudang
-storage.start = Mulai sekarang seprai, sabun, handuk, dan tisu ada di gudang. Ambil seperlunya, dan yang kotor taruh di sana, ya.
+storage.start = Mulai sekarang seprai, sabun, handuk, dan tisu ada di gudang. Ambil seperlunya, dan taruh yang kotor di sana.
 storage.bigger = Gudang besar\nMuat {0}, sekali cuci {1}
 stock.arrived = {2} dari {0} sudah sampai: {1}
 

@@ -37,8 +37,8 @@ namespace HotelJuragan.UI
         private void ShowOffer()
         {
             bool startsToday = Game.CleanerStartDay == Game.Clock.Day;
-            panel.Show(Words("sari.name"),
-                Words("sari.greeting", Rupiah.Format(Game.CleanerWage), Rupiah.Format(Game.AverageDailyGain(DaysToCompare))),
+            panel.Talk(Words("sari.name"),
+                Words("sari.greeting", Rupiah.Format(Game.CleanerWage), Rupiah.Format(Game.AverageDailyGain(DaysToCompare))), Words("talk.answer"),
                 new Choice(Words(startsToday ? "sari.hire_today" : "sari.hire_tomorrow"), Hire),
                 new Choice(Words("sari.later"), () => Game.DeclineCleaner()));
         }
@@ -53,7 +53,7 @@ namespace HotelJuragan.UI
             var choices = new List<Choice> { new Choice(Words("sari.keep"), null) };
             if (Game.CanChooseCleanersOrder) choices.Add(new Choice(Words("sari.order"), ShowOrder));
             choices.Add(new Choice(Words("sari.end"), End));
-            panel.Show(Words("sari.name"), Words("sari.status", Rupiah.Format(Game.CleanerWage)), choices.ToArray());
+            panel.Talk(Words("sari.name"), Words("sari.status", Rupiah.Format(Game.CleanerWage)), Words("talk.answer"), choices.ToArray());
         }
 
         /// <summary>Which dirty room comes first.</summary>
@@ -62,7 +62,7 @@ namespace HotelJuragan.UI
             int first = Game.Cleaner.FirstRoom;
             var choices = new List<Choice> { new Choice(Words("sari.order_auto"), () => PutFirst(0)) };
             choices.AddRange(Game.Rooms.Where(room => room.IsBuilt).Select(room => new Choice(Words("sari.order_room", room.Number), () => PutFirst(room.Number))));
-            panel.Show(Words("sari.name"), Words(first == 0 ? "sari.order_now_auto" : "sari.order_now_room", first), choices.ToArray());
+            panel.Talk(Words("sari.name"), Words(first == 0 ? "sari.order_now_auto" : "sari.order_now_room", first), Words("sari.order"), choices.ToArray());
         }
 
         private void PutFirst(int roomNumber)
@@ -78,6 +78,6 @@ namespace HotelJuragan.UI
             if (Game.DismissCleaner()) Reply(Game.IsCleanerAtWork ? "sari.ended_today" : "sari.ended");
         }
 
-        private void Reply(string id, params object[] values) => panel.Show(Words("sari.name"), Words(id, values), new Choice(Words("sari.close"), null));
+        private void Reply(string id, params object[] values) => panel.Talk(Words("sari.name"), Words(id, values), Words("talk.answer"), new Choice(Words("sari.close"), null));
     }
 }

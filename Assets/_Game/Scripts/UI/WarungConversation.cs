@@ -28,7 +28,7 @@ namespace HotelJuragan.UI
 
         private void Greet()
         {
-            panel.Show(Words("warung.name"), Greeting(),
+            panel.Talk(Words("warung.name"), Greeting(), Words("talk.answer"),
                 new Choice(Words("warung.take", Rupiah.Format(Game.WarungOrderPay)), () => Game.TakeOrder(), Game.CanTakeOrder),
                 Offer(StockItem.Soap, "warung.soap"),
                 Offer(StockItem.Paper, "warung.paper"),

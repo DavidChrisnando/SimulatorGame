@@ -335,8 +335,8 @@ namespace HotelJuragan.Tests
                     Assert.IsFalse(isCovered, $"The sign covers the owner at {height} m, from {z}.");
                 }
                 Rect frame = OnScreen((RectTransform)GameObject.Find("Choice panel").transform, null);
-                float feet = Camera.main.WorldToScreenPoint(owner.transform.position).y;
-                Assert.Greater(feet, frame.yMax, "The panel covers the owner at " + z);
+                Assert.Less(Camera.main.WorldToScreenPoint(owner.transform.position + Vector3.right * 0.4f).x, frame.xMin, "The panel covers the owner at " + z);
+                Assert.Less(Camera.main.WorldToScreenPoint(face.position + Vector3.right * 1.9f).x, frame.xMin, "The panel covers the sign at " + z);
                 Assert.Less(Camera.main.WorldToViewportPoint(face.position + Vector3.up * 0.4f).y, 0.92f, "The sign is too high at " + z);
                 Assert.IsTrue(face.GetComponentInChildren<Canvas>().enabled, "The sign is hidden at " + z);
             }
@@ -390,6 +390,44 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(before, AudioListener.volume);
         }
 
+        /// <summary>The longest things that people say, and the most answers there can be.</summary>
+        [UnityTest]
+        public IEnumerator AnswersAndSpeechBubblesFitOnTheScreen()
+        {
+            yield return Load();
+            GameTexts texts = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts;
+            var answer = new Choice(texts.Get("assign.room_fan", 8, "Rp120.000"), null);
+            var said = Enumerable.Range(0, 4).Select(street => texts.Get("street." + street)).ToList();
+            said.Add(texts.Get("sari.greeting", "Rp100.000", "Rp1.250.000"));
+            said.Add(texts.Get("return.mother", "1, 3 atau 4"));
+            foreach (string words in said)
+            {
+                foreach (int count in new[] { 1, 4, 5, ChoicePanel.MostChoices })
+                {
+                    panel.Talk("Bu Ratih \u00b7 2 malam", words, texts.Get("assign.title", texts.Get("length.3")), Enumerable.Repeat(answer, count).ToArray());
+                    yield return null;
+                    AssertChoicesDontOverlap();
+                    Rect answers = OnScreen((RectTransform)GameObject.Find("Choice panel").transform, null);
+                    Rect bubble = OnScreen((RectTransform)GameObject.Find("Talk bubble").transform, null);
+                    Rect line = OnScreen(WordsOf("Talk words").rectTransform, null);
+                    Assert.Less(bubble.xMax, answers.xMin, count + " answers cover: " + words);
+                    Assert.IsTrue(bubble.Contains(line.min) && bubble.Contains(line.max), "Outside the bubble: " + words);
+                    Assert.LessOrEqual(WordsOf("Talk words").preferredHeight, WordsOf("Talk words").rectTransform.rect.height + 1f, words);
+                    Assert.Greater(bubble.yMin, Screen.height * 0.4f, "The bubble hides the people: " + words);
+                    Assert.Less(answers.yMax, OnScreen((RectTransform)GameObject.Find("Rooms card").transform, null).yMin, count + " answers are too high.");
+                }
+            }
+            // Offers without a person have their words in the panel, which makes it higher.
+            foreach (string words in new[] { texts.Get("upgrade.ask", "Rp12.500.000"), texts.Get("sign.choose_why") })
+            {
+                panel.Show("Kamar 1", words, answer, answer, answer, answer);
+                yield return null;
+                Assert.IsNull(GameObject.Find("Talk bubble"), "Nobody says this.");
+                AssertChoicesDontOverlap();
+                Assert.Less(OnScreen((RectTransform)GameObject.Find("Choice panel").transform, null).yMax, OnScreen((RectTransform)GameObject.Find("Rooms card").transform, null).yMin, words);
+            }
+        }
+
         [UnityTest]
         public IEnumerator HintsAndStreetLinesFit()
         {
@@ -404,15 +442,11 @@ namespace HotelJuragan.Tests
                 Assert.LessOrEqual(speech.preferredWidth, speech.rectTransform.rect.width, id + " should fit on one line.");
             }
 
-            panel.Show("", "");
-            Text body = WordsOf("Choice body");
             for (int street = 0; street <= 3; street++)
             {
                 string line = texts.Get("street." + street);
                 speech.text = texts.Get("pakrt.name") + ": \"" + line + "\"";
                 Assert.LessOrEqual(speech.preferredHeight, speech.rectTransform.rect.height, "Street line " + street + " at the bottom");
-                body.text = line;
-                Assert.LessOrEqual(body.preferredHeight, body.rectTransform.rect.height, "Street line " + street + " in Pak RT's panel");
             }
         }
 
@@ -1758,7 +1792,10 @@ namespace HotelJuragan.Tests
             Canvas.ForceUpdateCanvases();
             Rect frame = OnScreen((RectTransform)GameObject.Find("Choice panel").transform, null);
             var places = Enumerable.Range(1, ChoicePanel.MostChoices).Select(i => GameObject.Find("Choice " + i)).Where(item => item != null).Select(item => OnScreen((RectTransform)item.transform, null)).ToList();
-            places.Add(OnScreen(WordsOf("Choice body").rectTransform, null));
+            foreach (string words in new[] { "Choice title", "Choice body" })
+            {
+                if (GameObject.Find(words) != null) places.Add(OnScreen(WordsOf(words).rectTransform, null));
+            }
             for (int i = 0; i < places.Count; i++)
             {
                 Assert.IsTrue(frame.Contains(places[i].min) && frame.Contains(places[i].max), "Place " + i + " is outside the panel.");
@@ -2193,7 +2230,7 @@ namespace HotelJuragan.Tests
             yield return WalkTo(new Vector3(2f, 0f, 7.8f));
             yield return WalkTo(new Vector3(4.5f, 0f, 7.8f));
             yield return Press();
-            StringAssert.Contains("kipas", WordsOf("Choice body").text);
+            StringAssert.Contains("kipas", WordsOf("Talk words").text);
             panel.Choose(1); // No fan, but a discount.
             panel.Choose(0); // Kamar 1.
             Assert.AreEqual(90000, game.Stays[0].Total);
@@ -3598,8 +3635,8 @@ namespace HotelJuragan.Tests
             yield return WalkTo(new Vector3(4.5f, 0f, 7.8f));
             yield return Press();
             Assert.IsTrue(panel.IsOpen);
-            StringAssert.StartsWith("Bu Ratih", WordsOf("Choice title").text);
-            StringAssert.Contains("handuk", WordsOf("Choice body").text);
+            StringAssert.StartsWith("Bu Ratih", WordsOf("Talk name").text);
+            StringAssert.Contains("handuk", WordsOf("Talk words").text);
             panel.Choose(0); // Kamar 1.
             Assert.AreEqual(2, game.Stays.Count);
             Assert.AreEqual(game.Stays[0].guestNumber, game.Stays[1].guestNumber);

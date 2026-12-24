@@ -24,8 +24,6 @@ namespace HotelJuragan.EditorTools
         private static readonly Color Clear = new Color(1f, 1f, 1f, 0.18f);
         private static readonly Color BrightRed = new Color(0.85f, 0.16f, 0.14f);
         private static readonly Color Red = new Color(0.55f, 0.2f, 0.2f);
-        // Words that need a box stand on a light note with dark letters. Money, time and other information needs no box.
-        private static readonly Color Note = new Color(1f, 0.97f, 0.9f, 0.96f);
         private static readonly Color Ink = new Color32(0x2B, 0x2F, 0x36, 0xFF);
         // The colours of Jiliani's screens. Names are from her palette (pull request 2).
         private static readonly Color Cream = new Color32(0xFC, 0xF7, 0xEB, 0xFF);
@@ -72,7 +70,7 @@ namespace HotelJuragan.EditorTools
             b.Retire("Money strip");
             b.Retire("Room count strip");
             b.Retire("Goal");
-            GameObject speechStrip = NoteBox(b, "Speech strip", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 160f));
+            GameObject speechStrip = NoteCard(b, "Speech strip", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 160f));
             // Jiliani's main screen (pull request 7): cream cards with a dark line, a yellow sign for the goal and a coral action button.
             GameObject moneyCard = CardBox(b, "Money card", Of(safe), TopLeft, new Vector2(28f, -18f), new Vector2(380f, 96f), 26f);
             Text money = CardWords(b, "Money", Of(safe), TopLeft, new Vector2(118f, -18f), new Vector2(420f, 96f), 56, Headline);
@@ -125,7 +123,15 @@ namespace HotelJuragan.EditorTools
             {
                 if (item != null) item.transform.SetAsFirstSibling();
             }
-            Text speech = Label(b, "Guest speech", Of(safe), Bottom, new Vector2(-85f, 46f), new Vector2(840f, 148f), WordSize, TextAnchor.MiddleCenter, Ink);
+            Text speech = CardWords(b, "Guest speech", Of(safe), Bottom, new Vector2(-85f, 43f), new Vector2(836f, 154f), WordSize, Plain, TextAnchor.MiddleCenter);
+            if (speech != null)
+            {
+                speech.lineSpacing = 0.85f;
+                speech.verticalOverflow = VerticalWrapMode.Truncate; // A rare fourth line makes the letters smaller instead of sticking out.
+                speech.resizeTextForBestFit = true;
+                speech.resizeTextMinSize = 32;
+                speech.resizeTextMaxSize = WordSize;
+            }
             Button north = CardButton(b, "North button", Of(safe), TopRight, new Vector2(-28f, -152f), new Vector2(120f, ButtonHeight), Color.white, 26f);
             Recolour(IconOn(b, north, Symbol.North), Ink);
             Button action = CardButton(b, "Action button", Of(safe), BottomRight, new Vector2(-40f, 60f), new Vector2(236f, 236f), Coral, 118f, 12f);
@@ -135,9 +141,10 @@ namespace HotelJuragan.EditorTools
             GameObject popup = Rect(b, "Money popup", screen, Centre, Vector2.zero, new Vector2(700f, 130f), () => CreateShadowedText(TextAnchor.MiddleCenter),
                 item => StyleText(item, "", 50, new Color(0.6f, 1f, 0.5f)));
 
-            GameObject info = NoteBox(b, "Info panel", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 200f));
-            Text infoTitle = Label(b, "Info title", Of(info), Top, new Vector2(0f, -15f), new Vector2(860f, 55f), 44, TextAnchor.MiddleCenter, Ink);
-            Text infoBody = Label(b, "Info body", Of(info), Top, new Vector2(0f, -75f), new Vector2(860f, 115f), WordSize, TextAnchor.UpperCenter, Ink);
+            GameObject info = NoteCard(b, "Info panel", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 200f));
+            Text infoTitle = CardWords(b, "Info title", Of(info), Top, new Vector2(0f, -14f), new Vector2(840f, 60f), 46, Headline, TextAnchor.MiddleCenter);
+            Text infoBody = CardWords(b, "Info body", Of(info), Top, new Vector2(0f, -76f), new Vector2(840f, 112f), WordSize, Plain, TextAnchor.UpperCenter);
+            if (infoBody != null) infoBody.lineSpacing = 0.85f;
 
             ItemTiles storageTiles = Tiles(b, "Storage tiles", Rect(b, "Storage tiles", Of(info), Top, new Vector2(0f, -74f), new Vector2(860f, 112f), CreateEmpty), 6, Top, TileHeight);
             GameObject handRow = Rect(b, "Hand tiles", Of(safe), BottomLeft, new Vector2(30f, 356f), new Vector2(276f, 232f), CreateEmpty);
@@ -145,16 +152,34 @@ namespace HotelJuragan.EditorTools
             b.SetNumber(handTiles, "perColumn", 2); // Two rows fit between the stick and Lewati, also on a very wide phone.
             if (handRow != null) handRow.transform.SetAsFirstSibling(); // Below the phone and the other panels.
 
-            GameObject choices = NoteBox(b, "Choice panel", Of(safe), Bottom, new Vector2(0f, 20f), new Vector2(1600f, 390f), true);
-            Text choiceTitle = Label(b, "Choice title", Of(choices), Top, new Vector2(0f, -12f), new Vector2(1560f, 54f), 44, TextAnchor.MiddleCenter, Ink);
-            Text choiceBody = Label(b, "Choice body", Of(choices), Top, new Vector2(0f, -68f), new Vector2(1560f, 150f), WordSize, TextAnchor.MiddleCenter, Ink);
-            Button choice1 = MakeButton(b, "Choice 1", Of(choices), Bottom, new Vector2(-530f, 20f), new Vector2(500f, 130f), Green);
-            Button choice2 = MakeButton(b, "Choice 2", Of(choices), Bottom, new Vector2(0f, 20f), new Vector2(500f, 130f), Green);
-            Button choice3 = MakeButton(b, "Choice 3", Of(choices), Bottom, new Vector2(530f, 20f), new Vector2(500f, 130f), Green);
-            Button choice4 = MakeButton(b, "Choice 4", Of(choices), Bottom, new Vector2(594f, 20f), new Vector2(385f, 130f), Green);
-            // The next rows, for a hotel with more rooms. ChoicePanel puts every button in its place.
-            Button[] moreChoices = Enumerable.Range(5, ChoicePanel.MostChoices - 4)
-                .Select(i => MakeButton(b, "Choice " + i, Of(choices), Bottom, new Vector2(-594f + (i - 5) * 396f, 20f), new Vector2(385f, 130f), Green)).ToArray();
+            // The answers stand at the right, near the thumb, and what a person says in a bubble at the left. ChoicePanel fits both to their words.
+            GameObject choices = NoteCard(b, "Choice panel", Of(safe), BottomRight, new Vector2(-28f, 30f), new Vector2(620f, 500f), true);
+            Text choiceTitle = CardWords(b, "Choice title", Of(choices), TopLeft, new Vector2(24f, -24f), new Vector2(572f, 60f), 46, Headline);
+            Text choiceBody = CardWords(b, "Choice body", Of(choices), TopLeft, new Vector2(24f, -96f), new Vector2(572f, 100f), WordSize, Plain, TextAnchor.UpperLeft);
+            if (choiceBody != null) choiceBody.lineSpacing = 0.85f;
+            Button[] answers = Enumerable.Range(1, ChoicePanel.MostChoices)
+                .Select(i => CardButton(b, "Choice " + i, Of(choices), TopLeft, new Vector2(24f, -96f - (i - 1) * 132f), new Vector2(572f, ButtonHeight), Color.white, 26f)).ToArray();
+            foreach (Button answer in answers.Where(item => item != null))
+            {
+                var words = answer.GetComponentInChildren<Text>(true);
+                words.alignment = TextAnchor.MiddleLeft;
+                words.lineSpacing = 0.7f;
+                words.verticalOverflow = VerticalWrapMode.Truncate; // Unity only makes long words smaller when they may not stick out.
+            }
+            GameObject bubble = CardBox(b, "Talk bubble", Of(safe), TopLeft, new Vector2(100f, -214f), new Vector2(1090f, 200f), 26f);
+            GameObject portrait = Rounded(b, "Talk portrait", Of(bubble), TopLeft, new Vector2(-60f, 6f), new Vector2(160f, 160f), Yellow, 80f);
+            SetRim(portrait, RimWidth);
+            CardIcon(b, "Talk portrait icon", Of(portrait), Centre, Vector2.zero, 100f, Symbol.Occupied);
+            GameObject speakerTag = Rounded(b, "Talk name tag", Of(bubble), TopLeft, new Vector2(124f, -20f), new Vector2(300f, 56f), Yellow, 28f);
+            SetRim(speakerTag, 4f);
+            Text speaker = CardWords(b, "Talk name", Of(bubble), TopLeft, new Vector2(142f, -20f), new Vector2(700f, 56f), WordSize, Headline);
+            Text spoken = CardWords(b, "Talk words", Of(bubble), TopLeft, new Vector2(124f, -82f), new Vector2(900f, 100f), WordSize, Plain, TextAnchor.UpperLeft);
+            if (spoken != null) spoken.lineSpacing = 0.9f;
+            // A new object comes last, on top of the pause screen. This one belongs next to the answers.
+            if (bubble != null && choices != null && bubble.transform.GetSiblingIndex() > choices.transform.GetSiblingIndex())
+            {
+                bubble.transform.SetSiblingIndex(choices.transform.GetSiblingIndex());
+            }
 
             Button pause = CardButton(b, "Pause button", Of(safe), TopRight, new Vector2(-28f, -18f), new Vector2(120f, ButtonHeight), Color.white, 26f);
             Recolour(IconOn(b, pause, Symbol.Pause), Ink);
@@ -220,7 +245,11 @@ namespace HotelJuragan.EditorTools
             b.Connect(choicePanel, "panel", choices);
             b.Connect(choicePanel, "title", choiceTitle);
             b.Connect(choicePanel, "body", choiceBody);
-            b.Connect(choicePanel, "buttons", new Object[] { choice1, choice2, choice3, choice4 }.Concat(moreChoices).ToArray());
+            b.Connect(choicePanel, "buttons", answers.Cast<Object>().ToArray());
+            b.Connect(choicePanel, "bubble", Of(bubble));
+            b.Connect(choicePanel, "speakerTag", Of(speakerTag));
+            b.Connect(choicePanel, "speaker", speaker);
+            b.Connect(choicePanel, "spoken", spoken);
 
             var guests = SceneBuilder.Need<GuestConversation>(canvas);
             b.Connect(guests, "director", director);
@@ -789,10 +818,12 @@ namespace HotelJuragan.EditorTools
 
         private static Transform Of(Component item) => item != null ? item.transform : null;
 
-        /// <summary>A light box with round corners behind words.</summary>
-        private static GameObject NoteBox(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, bool touchable = false)
+        /// <summary>A card behind words. In older scenes it was a picture, which stays there without a colour and can receive the taps.</summary>
+        private static GameObject NoteCard(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, bool touchable = false)
         {
-            return Rect(b, id, parent, anchor, position, size, () => CreateImage(Note, touchable), item => RecolourBox(item, Note));
+            GameObject made = Rect(b, id, parent, anchor, position, size, () => CreateImage(Color.clear, touchable), MakeClear);
+            Card(b, id + " card", Of(made), Cream, 26f, 4f);
+            return made;
         }
 
         /// <summary>Round corners, and a new colour for a box that still has one of the dark colours of older versions.</summary>

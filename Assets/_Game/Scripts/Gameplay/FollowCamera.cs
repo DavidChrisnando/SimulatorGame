@@ -10,9 +10,9 @@ namespace HotelJuragan.Gameplay
     {
         private const float ViewLineRadius = 0.4f;
         // A quarter of the screen's height, for each metre between the camera and the owner.
-        private const float RoomForPanel = 0.18f;
-        // While the player chooses a sign, the owner, the sign above them and the panel below them share the screen.
-        private const float RoomForSign = 0.07f;
+        // A speech bubble stands above the people, and the panel with the answers at their right.
+        private const float RoomForBubble = 0.15f;
+        private const float RoomForPanel = 0.22f;
         private const float DistanceForSign = 13f;
         // The goal stands at the top of the screen, so the picture is this much lower. The hotel's name at the gate is below it then.
         private const float RoomForGoal = 0.07f;
@@ -47,7 +47,7 @@ namespace HotelJuragan.Gameplay
         private Vector3 glance;
         private Vector3 glanceSpeed;
 
-        /// <summary>True while a panel covers the bottom of the screen. The picture then moves up, so the people stay visible.</summary>
+        /// <summary>True while a panel covers the right side of the screen. The picture then moves to the left, so the people stay visible.</summary>
         public bool PanelIsOpen { get; set; }
 
         /// <summary>True while that panel is about the sign at the gate, which then has to be in the picture together with the owner.</summary>
@@ -120,8 +120,8 @@ namespace HotelJuragan.Gameplay
             focus = FocusPoint() + AboveOwner(Quaternion.Euler(config.downwardAngle.Evaluate(distance), Turn, 0f));
         }
 
-        /// <summary>How far above the owner the middle of the picture is. Below zero while a panel covers the bottom of the screen.</summary>
-        private Vector3 AboveOwner(Quaternion angle) => angle * Vector3.up * (distance * (!PanelIsOpen ? RoomForGoal : ShowsSign ? -RoomForSign : -RoomForPanel));
+        /// <summary>How far the middle of the picture is from the owner: above them, and at their right while a panel covers that side.</summary>
+        private Vector3 AboveOwner(Quaternion angle) => angle * new Vector3(PanelIsOpen ? RoomForPanel : 0f, PanelIsOpen && !ShowsSign ? RoomForBubble : RoomForGoal) * distance;
 
         private Vector3 FocusPoint() => target.position + Vector3.up * config.targetHeight;
 

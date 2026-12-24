@@ -121,6 +121,7 @@ namespace HotelJuragan.UI
         private bool shownForTouch;
         private readonly List<string> newApps = new List<string>();
         private float quietSince;
+        private bool ordersGiveWay;
         private bool showsHint;
         private bool knowsNights;
         private int nextFullDay;
@@ -358,9 +359,10 @@ namespace HotelJuragan.UI
             toOrder = game.ItemsToOrder();
             orderTiles.Clear();
             bool isOne = toOrder.Count == 1;
-            orderNote.gameObject.SetActive(isOne);
+            ordersGiveWay = choicePanel.IsOpen; // The answers need this place.
+            orderNote.gameObject.SetActive(isOne && !ordersGiveWay);
             if (isOne) ShowOrderNote(toOrder[0]);
-            else foreach (StockItem item in toOrder) orderTiles.Add(PictureOf(item), game.AmountOwned(item), LevelToOrder(item));
+            else if (!ordersGiveWay) foreach (StockItem item in toOrder) orderTiles.Add(PictureOf(item), game.AmountOwned(item), LevelToOrder(item));
             orderTiles.Show();
         }
 
@@ -851,7 +853,8 @@ namespace HotelJuragan.UI
         {
             bool usesTouch = UsesTouch;
             touchControls.SetActive(usesTouch && owner.ControlsEnabled);
-            northButton.gameObject.SetActive(followCamera.Turn != 0f);
+            northButton.gameObject.SetActive(followCamera.Turn != 0f && !choicePanel.IsOpen);
+            if (ordersGiveWay != choicePanel.IsOpen) ShowItems();
             ShowClock();
             float work = interactor.Current != null ? interactor.Current.WorkProgress : 0f;
             holdRing.fillAmount = work > 0f ? work : interactor.HoldProgress;
