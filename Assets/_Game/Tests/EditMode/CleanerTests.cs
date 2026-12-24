@@ -93,6 +93,32 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void AfterANoSheStaysAwayForAWeekButCanStillBeHired()
+        {
+            OpenHotel();
+            Assert.IsTrue(game.IsCleanerLookingForWork);
+            bool wentHome = false;
+            game.CleanerDeclined += () => wentHome = true;
+            int day = game.Clock.Day;
+            Assert.IsTrue(game.DeclineCleaner());
+            Assert.IsTrue(wentHome);
+            Assert.IsFalse(game.DeclineCleaner(), "One no is enough.");
+            Reload(0);
+            Assert.IsFalse(game.IsCleanerLookingForWork, "The answer is saved.");
+            Assert.IsTrue(game.CanHireCleaner);
+
+            PassUntil(day + Cleaner.DaysUntilSheAsksAgain - 1, 12);
+            Assert.IsFalse(game.IsCleanerLookingForWork);
+            PassUntil(day + Cleaner.DaysUntilSheAsksAgain, 8);
+            Assert.IsTrue(game.IsCleanerLookingForWork);
+
+            Assert.IsTrue(game.HireCleaner());
+            Assert.IsFalse(game.IsCleanerLookingForWork);
+            Assert.IsTrue(game.DismissCleaner());
+            Assert.IsFalse(game.IsCleanerLookingForWork, "She doesn't ask again right after the player ended her work.");
+        }
+
+        [Test]
         public void SheStartsTheNextMorningAndIsPaidOnceADay()
         {
             OpenHotel();

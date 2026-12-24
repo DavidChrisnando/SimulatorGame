@@ -20,19 +20,22 @@ namespace HotelJuragan.Gameplay
             words.resizeTextForBestFit = true;
             words.resizeTextMaxSize = words.fontSize;
             director.Game.Changed += Refresh;
+            director.SignTried += Refresh;
             Refresh();
         }
 
         private void OnDestroy()
         {
-            if (director != null && director.Game != null) director.Game.Changed -= Refresh;
+            if (director == null) return;
+            director.SignTried -= Refresh;
+            if (director.Game != null) director.Game.Changed -= Refresh;
         }
 
         private void Refresh()
         {
             string name = director.Game.HotelName;
             if (name == "") name = director.Texts.Get("sign.business");
-            int style = director.Game.SignStyle;
+            int style = director.TriedSign ?? director.Game.SignStyle;
             for (int i = 0; i < boards.Length; i++) boards[i].SetActive(i == style);
             words.color = letters[style];
             string stars = new string('★', director.Game.Stars);

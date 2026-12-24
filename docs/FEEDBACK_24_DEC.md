@@ -22,11 +22,11 @@ The notes are on the partner's branch: [First play](https://github.com/DavidChri
 
 | Point | Same as David's? | State |
 |---|---|---|
-| Fault: Sari's offer opens before Sari is there, and a window stays after **Nanti dulu, ya** | New. Not reproduced yet | Open |
+| Fault: Sari's offer opens before Sari is there, and a window stays after **Nanti dulu, ya** | New. The likely cause is the note at the broom corner, which showed the same offer again. Now she only talks while she stands there, goes home after a no, asks again after a week, and can always be hired in **Tim** | Written, not run in Unity |
 | Best moment: cleaning takes only a few seconds | | Cleaning time stays |
 | Most wanted: another room, and a superior room | Matches faster progress | Open |
 | **Lewati** as 2x speed | Less Lewati, yes. Without Lewati the days would take longer | David decides |
-| See a sign before choosing it | New | Open |
+| See a sign before choosing it | New. A tap hangs the sign at the gate, and **Pasang** keeps it | Written, not run in Unity |
 | Toilet further from the rooms | Moving toilets | Plan first |
 | Laundry in its own room | New, suits carrying by hand | Plan first |
 | More ways to earn at the start | Yes | Open |

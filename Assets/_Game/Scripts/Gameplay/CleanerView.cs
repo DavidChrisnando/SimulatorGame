@@ -21,12 +21,18 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Beside the piles of leaves, in the same order.")]
         [SerializeField] private Transform[] leafPlaces = new Transform[0];
 
+        // Where she stands now, or null on the way and at home.
+        private Transform reached;
+
+        /// <summary>She stands in her corner, so the owner can talk to her.</summary>
+        public bool IsWaiting => reached != null && reached == waitingPlace;
+
         private IEnumerator Start()
         {
             // The ground she walks on is ready after the first frames.
             yield return null;
             yield return null;
-            Transform reached = WantedPlace;
+            reached = WantedPlace;
             bool isOut = reached != null;
             if (isOut) body.Appear(reached);
 
@@ -62,8 +68,8 @@ namespace HotelJuragan.Gameplay
                 if (game.IsCleanerCleaning) return roomPlaces[game.Cleaner.RoomNumber - 1];
                 int pile = game.PileOfCleaner;
                 if (pile >= 0 && pile < leafPlaces.Length) return leafPlaces[pile];
-                // Before she is hired, she waits for an answer. Afterwards she only comes on the days she is paid for.
-                return game.IsCleanerAtWork || !game.Cleaner.IsHired ? waitingPlace : null;
+                // Before she is hired, she waits for an answer, and goes home after a no. Afterwards she only comes on the days she is paid for.
+                return game.IsCleanerAtWork || game.IsCleanerLookingForWork ? waitingPlace : null;
             }
         }
     }

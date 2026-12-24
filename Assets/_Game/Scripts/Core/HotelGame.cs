@@ -124,6 +124,9 @@ namespace HotelJuragan.Core
         /// <summary>Sari stays home today, because there isn't enough money for her wage.</summary>
         public event Action CleanerStayedHome;
 
+        /// <summary>The player doesn't need Sari now, so she goes home.</summary>
+        public event Action CleanerDeclined;
+
         /// <summary>Sari can't clean, because there is no sheet or no soap.</summary>
         public event Action CleanerNeedsStock;
 
@@ -1352,6 +1355,9 @@ namespace HotelJuragan.Core
         public long CleanerWage => values.CleanerWage;
         public bool CanHireCleaner => Level >= LevelGoal.CleanerLevel && !Cleaner.IsHired;
         public bool IsCleanerAtWork => Cleaner.IsAtWork(Clock.Minute);
+
+        /// <summary>She waits in the yard for an answer. After a no she stays away for a week, and the phone can still hire her.</summary>
+        public bool IsCleanerLookingForWork => CanHireCleaner && (Cleaner.DeclinedDay == 0 || Clock.Day >= Cleaner.DeclinedDay + Cleaner.DaysUntilSheAsksAgain);
         private bool HasCleaningSupplies => !UsesStock || Stock.HasSet;
 
         public bool IsCleanerCleaning => Cleaner.RoomNumber > 0;
@@ -1415,6 +1421,16 @@ namespace HotelJuragan.Core
         {
             if (!CanHireCleaner) return false;
             Cleaner.IsHired = true;
+            Cleaner.DeclinedDay = 0;
+            return Done();
+        }
+
+        /// <summary>Not now. It costs nothing.</summary>
+        public bool DeclineCleaner()
+        {
+            if (!IsCleanerLookingForWork) return false;
+            Cleaner.DeclinedDay = Clock.Day;
+            CleanerDeclined?.Invoke();
             return Done();
         }
 
@@ -1423,6 +1439,7 @@ namespace HotelJuragan.Core
         {
             if (!Cleaner.IsHired) return false;
             Cleaner.IsHired = false;
+            Cleaner.DeclinedDay = Clock.Day;
             return Done();
         }
 

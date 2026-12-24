@@ -4,18 +4,22 @@ using UnityEngine;
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// The corner with the broom and the bucket, where the owner talks to Sari. It appears at the level that unlocks her,
-    /// and works at any hour, so the player never has to wait for her to hire her or to end the work.
+    /// The corner with the broom and the bucket, where the owner talks to Sari. It appears at the level that unlocks her.
+    /// They only talk while she stands there. At any other time, the app Tim on the phone hires her or ends the work.
     /// </summary>
+    [RequireComponent(typeof(CleanerView))]
     public sealed class CleanerSpot : ActionSpot
     {
         [SerializeField] private GameObject corner;
+
+        private CleanerView sariHerself;
 
         private HotelGame Game => director.Game;
         private bool IsUnlocked => Game.Level >= LevelGoal.CleanerLevel;
 
         private void Start()
         {
+            sariHerself = GetComponent<CleanerView>();
             Game.Changed += Refresh;
             Refresh();
         }
@@ -27,9 +31,9 @@ namespace HotelJuragan.Gameplay
 
         private void Refresh() => corner.SetActive(IsUnlocked);
 
-        public override string ActionLabel => IsUnlocked ? director.Texts.Get("action.talk") : "";
+        public override string ActionLabel => IsUnlocked && sariHerself.IsWaiting ? director.Texts.Get("action.talk") : "";
         public override void Act() => director.TalkToCleaner();
-        public override string InfoTitle => IsUnlocked ? director.Texts.Get("sari.name") : "";
+        public override string InfoTitle => IsUnlocked && (Game.Cleaner.IsHired || Game.IsCleanerAtWork || Game.IsCleanerLookingForWork) ? director.Texts.Get("sari.name") : "";
 
         public override string InfoBody
         {
@@ -39,7 +43,7 @@ namespace HotelJuragan.Gameplay
                 if (Game.IsCleanerCleaning) return director.Texts.Get(Game.IsCleanerOnTheWay ? "sari.walking" : "sari.cleaning", sari.RoomNumber, GameClock.FormatTime(Game.CleanerDoneAt));
                 if (Game.IsCleanerWithoutStock) return director.Texts.Get("sari.no_stock");
                 if (Game.IsCleanerAtWork) return director.Texts.Get("sari.ready", sari.RoomsCleaned);
-                return sari.IsHired ? director.Texts.Get("sari.comes") : director.Texts.Get("sari.offer", Rupiah.Format(Game.CleanerWage));
+                return sari.IsHired ? director.Texts.Get("sari.comes") : director.Texts.Get(sariHerself.IsWaiting ? "sari.looks" : "sari.later_today");
             }
         }
     }

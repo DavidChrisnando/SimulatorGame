@@ -164,6 +164,17 @@ namespace HotelJuragan.Gameplay
 
         public void TalkToPakRt() => TalkToPakRtRequested?.Invoke();
 
+        /// <summary>A sign hangs at the gate to look at, before the player decides. Null shows the one the hotel has.</summary>
+        public event Action SignTried;
+
+        public int? TriedSign { get; private set; }
+
+        public void TrySign(int? style)
+        {
+            TriedSign = style;
+            SignTried?.Invoke();
+        }
+
         public void ChooseSign() => ChooseSignRequested?.Invoke();
 
         public void TalkToCleaner() => TalkToCleanerRequested?.Invoke();

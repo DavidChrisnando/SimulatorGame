@@ -69,6 +69,11 @@ namespace HotelJuragan.Tests
             Assert.IsFalse(game.IsOpen);
             Assert.IsFalse(owner.ControlsEnabled);
             panel.Choose(1);
+            Assert.IsNotNull(GameObject.Find("Business sign board wood"), "The sign hangs there to look at.");
+            Assert.IsTrue(panel.IsOpen);
+            Assert.IsFalse(game.IsOpen, "Nothing is decided yet.");
+            panel.Choose(3);
+            Assert.IsFalse(panel.IsOpen);
             Assert.IsTrue(game.IsOpen);
             Assert.AreEqual(1, game.SignStyle);
             Assert.IsNotNull(GameObject.Find("Business sign board wood"));
@@ -2080,15 +2085,27 @@ namespace HotelJuragan.Tests
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(2f, 0f, 8f));
             yield return WalkTo(new Vector3(5.2f, 0f, 8f));
+            var sari = UnityEngine.Object.FindFirstObjectByType<CleanerSpot>();
+            yield return WaitFor(() => sari.ActionLabel != "", 30f, "Sari to reach her corner");
             yield return Press();
             Assert.IsTrue(panel.IsOpen);
+            panel.Choose(1); // Not now.
+            Assert.IsFalse(panel.IsOpen);
+            Assert.IsFalse(game.IsCleanerLookingForWork);
+            yield return null;
+            yield return null;
+            Assert.AreEqual("", sari.ActionLabel, "She goes home, and nobody talks to an empty corner.");
+            Assert.AreEqual("", sari.InfoTitle, "No second window with the offer stays.");
+
+            // She can still be hired later.
+            director.TalkToCleaner();
             panel.Choose(0); // Hire her.
             Assert.IsTrue(game.Cleaner.IsHired);
             panel.Choose(0); // Close her answer.
             Assert.IsFalse(panel.IsOpen);
 
-            // Talk again and put Kamar 2 first.
-            yield return Press();
+            // She goes home until her first morning. Kamar 2 comes first.
+            director.TalkToCleaner();
             panel.Choose(1);
             Assert.IsTrue(panel.IsOpen);
             panel.Choose(2);

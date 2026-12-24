@@ -3,6 +3,8 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: A sign hangs at the gate to look at before the player keeps it with "Pasang".
+- 2026-12-24: Sari only talks while she stands in her corner. After a no she goes home and asks again a week later. The app Tim hires her or ends her work at any hour.
 - 2026-12-24: The owner carries towels and toilet paper from the storage and old sheets to the laundry. What they hold is visible in their hands and at the bottom of the screen. The storage shows pictures on green, yellow or red tiles.
 - 2026-12-24: The owner steps in front of the sign while the player chooses its look, and a good review names the minutes only when they are few.
 - 2026-12-24: Two better beds for every room: a spring bed from the first star and a Kasur VIP from the second. Each looks different, costs more a night and pleases guests more.

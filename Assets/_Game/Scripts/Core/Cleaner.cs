@@ -10,6 +10,7 @@ namespace HotelJuragan.Core
     {
         public const int StartsWork = 8 * 60;
         public const int EndsWork = 16 * 60;
+        public const int DaysUntilSheAsksAgain = 7;
 
         // Game minutes for her walks, a little longer than her body needs at normal speed. The rules use only these, so
         // saving, loading and fast time give the same result as watching her.
@@ -25,6 +26,9 @@ namespace HotelJuragan.Core
 
         /// <summary>The last day she stayed home because there was no money for her wage, or 0.</summary>
         public int AbsentDay { get; internal set; }
+
+        /// <summary>The day the player told her "not now" or ended the work, or 0. She goes home then, and asks again a week later.</summary>
+        public int DeclinedDay { get; internal set; }
 
         /// <summary>The number of the room she is cleaning, or 0.</summary>
         public int RoomNumber { get; private set; }
@@ -99,6 +103,7 @@ namespace HotelJuragan.Core
             IsHired = save.cleanerHired;
             PaidDay = save.cleanerPaidDay;
             AbsentDay = save.cleanerAbsentDay;
+            DeclinedDay = save.cleanerDeclinedDay;
             RoomNumber = save.cleanerRoom;
             FirstRoom = save.cleanerFirstRoom;
             ArrivesAt = save.cleanerArrivesAt;
@@ -114,6 +119,7 @@ namespace HotelJuragan.Core
             save.cleanerHired = IsHired;
             save.cleanerPaidDay = PaidDay;
             save.cleanerAbsentDay = AbsentDay;
+            save.cleanerDeclinedDay = DeclinedDay;
             save.cleanerRoom = RoomNumber;
             save.cleanerFirstRoom = FirstRoom;
             save.cleanerArrivesAt = ArrivesAt;

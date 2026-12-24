@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>The choice between three simple signs. Choosing one also opens the business.</summary>
+    /// <summary>The choice between three simple signs. A tap hangs one at the gate to look at, and "Pasang" keeps it and opens the business.</summary>
     public sealed class SignConversation : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
@@ -21,12 +21,22 @@ namespace HotelJuragan.UI
             if (director != null) director.ChooseSignRequested -= Ask;
         }
 
-        private void Ask()
+        private void Ask() => Try(0);
+
+        private void Try(int shown)
         {
+            director.TrySign(shown);
             GameTexts texts = director.Texts;
-            Choice[] signs = Enumerable.Range(0, HotelGame.SignStyles)
-                .Select(style => new Choice(texts.Get("sign.style." + (style + 1)), () => director.Game.OpenBusiness(style))).ToArray();
-            panel.Show(texts.Get("sign.choose"), texts.Get("sign.choose_why"), signs);
+            var choices = Enumerable.Range(0, HotelGame.SignStyles)
+                .Select(style => new Choice(texts.Get("sign.style." + (style + 1)), () => Try(style))).ToList();
+            choices.Add(new Choice(texts.Get("sign.hang"), () => Hang(shown)));
+            panel.Show(texts.Get("sign.choose_now", texts.Get("sign.style." + (shown + 1))), texts.Get("sign.choose_why"), choices.ToArray());
+        }
+
+        private void Hang(int style)
+        {
+            director.Game.OpenBusiness(style);
+            director.TrySign(null);
         }
     }
 }

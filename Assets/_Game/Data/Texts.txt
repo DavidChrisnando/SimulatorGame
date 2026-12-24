@@ -87,11 +87,12 @@ day.7 = Minggu
 button.skip = Lewati >>
 
 # The sign the player chooses when the hotel opens
-sign.choose = Pilih papan nama
-sign.choose_why = Ini yang pertama dilihat tamu. Setelah dipasang, usahamu langsung buka.
+sign.choose_now = Papan nama: {0}
+sign.choose_why = Ketuk warnanya buat lihat papannya di gerbang.\nKalau sudah cocok, tekan Pasang dan usahamu langsung buka.
 sign.style.1 = Biru laut
 sign.style.2 = Kayu cokelat
 sign.style.3 = Putih bersih
+sign.hang = Pasang
 
 # Signs in the world. Run "Hotel Juragan > Build Neighbourhood" to update them.
 sign.sale = TANAH\nDIJUAL
@@ -274,6 +275,9 @@ sari.cleaning = Sedang membersihkan Kamar {0}.\nSiap jam {1}
 sari.no_stock = Butuh seprai dan sabun.\nPesan lewat HP
 sari.ready = Siap kalau ada kamar kotor.\nHari ini {0} kamar selesai
 sari.comes = Datang tiap hari jam 08.00,\npulang jam 16.00
+sari.looks = Lagi cari kerja bersih-bersih.\nAjak bicara, yuk
+sari.later_today = Datang jam 08.00, pulang jam 16.00.\nBisa juga diajak kerja lewat HP, di Tim
+sari.say_later = Oke, saya pulang dulu. Kalau butuh, ajak saya lewat HP, di Tim.
 sari.say_home = Uang buat upah saya belum cukup, jadi hari ini saya libur dulu, ya.
 sari.say_washed = Saya pulang dulu, ya. Seprai kotor sudah masuk mesin cuci.
 sari.say_swept = Halaman sudah saya sapu.
@@ -695,7 +699,8 @@ team.owner = Pemilik
 team.sari.1 = Bersihkan kamar, {0} per hari
 team.sari.2 = Kamar dan halaman, {0} per hari
 team.sari.3 = Kamar, halaman, handuk, {0} per hari
-team.sari_free = Belum kerja. Ajak bicara di halaman
+team.sari_free = Belum kerja di sini
+team.sari_works = Kerja di sini tiap hari, 08.00–16.00.\nUpahnya {0} per hari
 team.skills = Keahlian
 team.hire = Ajak kerja
 team.end = Berhenti

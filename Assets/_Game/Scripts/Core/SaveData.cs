@@ -95,6 +95,7 @@ namespace HotelJuragan.Core
         public bool cleanerHired;
         public int cleanerPaidDay;
         public int cleanerAbsentDay;
+        public int cleanerDeclinedDay;
         public int cleanerAskedDay;
         public int cleanerRoom;
         public int cleanerFirstRoom; // 0 in older saves: then she chooses herself.

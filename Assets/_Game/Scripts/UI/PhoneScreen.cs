@@ -510,6 +510,26 @@ namespace HotelJuragan.UI
             }
         }
 
+        /// <summary>Hires Sari or ends her work at any hour, also while she is at home. The first tap asks.</summary>
+        private Row SariRow()
+        {
+            const int position = 0;
+            bool isHired = game.Cleaner.IsHired;
+            bool chosen = chosenOrder == position;
+            return new Row
+            {
+                Words = texts.Get(isHired ? "team.sari_works" : "sari.offer", Rupiah.Format(game.CleanerWage)),
+                Value = texts.Get(chosen ? "team.sure" : isHired ? "team.end" : "team.hire"),
+                Tapped = !isHired && !game.CanHireCleaner ? (Action)null : () =>
+                {
+                    if (chosen && isHired) game.DismissCleaner();
+                    else if (chosen) game.HireCleaner();
+                    chosenOrder = chosen ? -1 : position;
+                    ShowRows(PhonePage.Skills, 0);
+                }
+            };
+        }
+
         /// <summary>The first tap asks, and the second one hires or ends the work.</summary>
         private Row HelperRow(HelperRole role)
         {
@@ -544,6 +564,7 @@ namespace HotelJuragan.UI
                 return;
             }
             Worker worker = shownWorker.Value;
+            if (worker == Worker.Sari) rows.Add(SariRow());
             foreach (Skill skill in Enum.GetValues(typeof(Skill)))
             {
                 string name = texts.Get("skill." + ((int)skill + 1));

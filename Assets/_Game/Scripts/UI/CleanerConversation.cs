@@ -40,7 +40,7 @@ namespace HotelJuragan.UI
             panel.Show(Words("sari.name"),
                 Words("sari.greeting", Rupiah.Format(Game.CleanerWage), Rupiah.Format(Game.AverageDailyGain(DaysToCompare))),
                 new Choice(Words(startsToday ? "sari.hire_today" : "sari.hire_tomorrow"), Hire),
-                new Choice(Words("sari.later"), null));
+                new Choice(Words("sari.later"), () => Game.DeclineCleaner()));
         }
 
         private void Hire()
