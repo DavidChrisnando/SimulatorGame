@@ -27,9 +27,11 @@ All are drawings in one style, set in `ArtSource/Characters/people.py` with one 
 
 | Picture | Shows |
 |---|---|
-| [characters](characters.svg) | The owner, Pak RT, Bu Sri, Sari (hijab) and three guests |
+| [characters](characters.svg) | Both owners, Pak RT, Bu Sri, Sari (hijab) and three guests |
 | [special-guests](special-guests.svg) | Mas Budi, a backpacker, a family of four, an office worker, a travel vlogger and an overseas tourist |
 | [everyday-guests](everyday-guests.svg) | 16 examples from the mix-and-match set |
+
+**The owner** can be a girl or a boy, chosen at the start of a new game. The phone screens show the girl. Both come from T-16 (`ArtSource/Characters/character_owner.py`), which replaces the older owner in `people.py`.
 
 **Mix and match:** 16 heads (hair, hijab or hat), 6 skin tones, 4 kinds of eyes, 10 tops and 6 trouser colours give more than 20,000 combinations. Noses, mouths, brows, glasses, beards, build and height vary too. A number always gives the same guest, so a returning guest can keep their look.
 
@@ -38,5 +40,5 @@ All are drawings in one style, set in `ArtSource/Characters/people.py` with one 
 ## Questions for David
 - Is anything missing from the four screens?
 - How many characters can a phone show at once, in the hotel and on the street?
-- The drawings have about 5,700 to 12,400 triangles each. The limit in ART_STYLE.md is 5,000, so they need simplifying before Unity. Is 5,000 still right with more people on the street?
+- Except for the two owners, the drawings have about 5,700 to 12,400 triangles each. The limit in ART_STYLE.md is 5,000, so they need simplifying before Unity. Is 5,000 still right with more people on the street?
 - When does each special guest type start to arrive, and what budget do they have?
