@@ -210,18 +210,6 @@ def armchair():
     return chair
 
 
-def purifier():
-    """A low white air purifier with an open dark top, so nobody mistakes it for a fan or the AC."""
-    device = Part("Prop_Purifier_01", "Seprai", "Arang")
-    device.box((0, 0, 0), (0.36, 0.22, 0.03), 1).box((0, 0, 0.03), (0.44, 0.28, 0.46), 0, 0.06, segments=2)
-    for i in range(4):
-        device.box((0, -0.141, 0.12 + i * 0.05), (0.28, 0.012, 0.018), 1)
-    device.box((0, 0, 0.485), (0.3, 0.15, 0.012), 1)
-    for y in (-0.04, 0, 0.04):
-        device.box((0, y, 0.495), (0.3, 0.014, 0.012))
-    return device
-
-
 def air_conditioner():
     """A slim wall AC, 1.10 metres wide like the one in David's game. Its pivot is at the bottom centre."""
     device = Part("Prop_AC_Modern", "Seprai", "Arang")
@@ -256,7 +244,6 @@ def build_furniture(room):
     rug = Part("Prop_Rug_Modern", "Seprai", "Hijau Botol")
     rug.tube((0, 0, 0), 0.72, 0.012, 1, None, 28).tube((0, 0, 0.004), 0.64, 0.014, 0, None, 28).place(room, (0.62, 0, FLOOR))
     armchair().place(room, (1.3, 0, FLOOR), True).rotation_euler.z = math.radians(-70)
-    purifier().place(room, (1.5, 1.25, FLOOR), True)
     air_conditioner().place(room, (0.98, 1.725, 1.76), True)
 
     plant = Part("Prop_Plant_Modern", "Hijau Botol", "Seprai")

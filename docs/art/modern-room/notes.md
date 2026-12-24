@@ -20,7 +20,6 @@ A later upgrade that players earn. The simple Kamar 1 stays the starting room. *
 | `Prop_Curtains_Modern` | 1.60 x 0.05 x 1.64 | 276 | 2 |
 | `Prop_Rug_Modern` | 1.44 x 1.44 x 0.02 | 216 | 2 |
 | `Prop_Plant_Modern` | 0.66 x 0.72 x 0.99 | 368 | 2 |
-| `Prop_Purifier_01` | 0.44 x 0.29 x 0.51 | 216 | 2 |
 
 ## Added to David's list
 | Object | Size (m) | Triangles | Materials | Why |
@@ -29,7 +28,10 @@ A later upgrade that players earn. The simple Kamar 1 stays the starting room. *
 | `Room_WallLight_Modern` | 1.76 x 0.05 x 0.04 | 12 | 1 | The light above the wall panel. Separate, because the panel already has two materials. |
 | `Room_Front_Modern` | 3.70 x 0.10 x 2.50 | 36 | 1 | The front wall with the door opening. It is hidden in the picture, and there is no new door or roof. |
 
+## Left out of David's list
+`Prop_Purifier_01`: the partner chose to leave the air purifier out, because the room already has an AC. The plan gives it to players with the second star, so David needs to choose whether that reward is only the modern room.
+
 ## Good to know
-- The tall white device in the first picture was a fan. It is gone, because the room has an AC. The air purifier is a new, low design.
+- The tall white device in the first picture was a fan. It is gone, because the room has an AC.
 - The material `Lampu` is a bright colour, not a light. In Unity it needs an emission colour.
-- The armchair and purifier were also placed in a picture of the simple room, and both fit there.
+- The armchair was also placed in a picture of the simple room, and it fits there.
