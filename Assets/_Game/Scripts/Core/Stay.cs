@@ -49,6 +49,10 @@ namespace HotelJuragan.Core
         /// <summary>When the owner had a chat with this guest, or 0.</summary>
         public long chattedAt;
 
+        /// <summary>How the hotel was when this guest paid, so they can notice later what is new. 0 rooms in stays from before this was kept.</summary>
+        public int hotelRooms;
+        public int hotelStars;
+
         /// <summary>The player put this guest's breakfast on the tray.</summary>
         public bool servedBreakfast;
 

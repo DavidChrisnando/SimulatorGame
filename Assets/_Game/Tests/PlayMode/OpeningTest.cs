@@ -2419,7 +2419,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual("Lihat", ValueInRow(1));
             phone.Tap(0);
             StringAssert.StartsWith("1 ulasan", WordsInRow(1));
-            StringAssert.StartsWith("Kasur tipis: 1 tamu", WordsInRow(2));
+            StringAssert.StartsWith("Kasur tipis: 1 tamu (Kamar 1)", WordsInRow(2));
             phone.Back();
             phone.Tap(1); // The only review, below the complaints.
             StringAssert.Contains("Suka: ", GameObject.Find("Phone row 2").GetComponentInChildren<Text>().text);

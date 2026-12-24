@@ -87,11 +87,20 @@ namespace HotelJuragan.UI
         private string Memory(Guest guest)
         {
             Stay last = guest.LastStay;
-            string id = guest.BringsMother ? "return.mother"
-                : last.withMother ? "return.after_mother"
-                : last.Towel == TowelState.OnTime ? "return.towel"
-                : last.servedBreakfast ? "return.breakfast" : "return.mattress";
-            return guest.BringsMother ? Words(id, RoomsNearToilet()) : Words(id, last.roomNumber);
+            switch (game.MemoryOf(guest))
+            {
+                case GuestMemory.BringsMother: return Words("return.mother", RoomsNearToilet());
+                case GuestMemory.Mother: return Words("return.after_mother", last.roomNumber);
+                case GuestMemory.Towel: return Words("return.towel", last.roomNumber);
+                case GuestMemory.Breakfast: return Words("return.breakfast");
+                case GuestMemory.SoftMattress: return Words("return.mattress", last.roomNumber);
+                case GuestMemory.MoreRooms: return Words(last.hotelRooms == 1 ? "return.one_room" : "return.few_rooms", last.hotelRooms);
+                case GuestMemory.NewStar: return Words("return.star", game.Stars);
+                case GuestMemory.NewMattress: return Words("return.new_mattress", last.roomNumber);
+                case GuestMemory.NewAc: return Words("return.new_ac", last.roomNumber);
+                case GuestMemory.NewBathroom: return Words("return.new_bathroom", last.roomNumber);
+                default: return Words(game.IsFreeFor(guest, game.Rooms[last.roomNumber - 1]) ? "return.same_room" : "return.same_room_taken", last.roomNumber);
+            }
         }
 
         /// <summary>The numbers of the rooms that suit the mother, such as "1, 3 atau 4".</summary>

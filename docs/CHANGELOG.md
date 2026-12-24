@@ -3,6 +3,8 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: Reviews say what happened: how late the towel was, how long the guest waited, how much dearer the room was. Good reviews name two things, and the complaints of the week name the rooms.
+- 2026-12-24: Guests who come back notice what is new since their last stay: more rooms, a star, a better mattress, an AC or a bathroom.
 - 2026-12-24: The first step of Kamar 2 costs Rp800.000 and the other two Rp500.000 each. The total stays Rp1.800.000.
 - 2026-12-24: While the player chooses a sign, the owner and the sign are both in view.
 - 2026-12-24: Supplies can order themselves from level 4: a switch in the shop, off at the start. Each evening at 20.30 it orders what is nearly gone from the cheapest supplier and keeps the wages of the next day.

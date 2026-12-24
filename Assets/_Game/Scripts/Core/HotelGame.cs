@@ -1038,9 +1038,10 @@ namespace HotelJuragan.Core
         public List<ComplaintCount> Complaints(int days)
         {
             return stays.Where(stay => stay.stars > 0 && GameClock.DayOf(stay.leftAt) > Clock.Day - days)
-                .SelectMany(GuestOpinion.PointsOf).Where(point => !point.IsPraise)
-                .GroupBy(point => point.Complaint)
-                .Select(group => new ComplaintCount(group.Key, group.Count(), -group.Sum(point => point.Stars)))
+                .SelectMany(stay => GuestOpinion.PointsOf(stay).Where(point => !point.IsPraise).Select(point => (point, stay.roomNumber)))
+                .GroupBy(item => item.point.Complaint)
+                .Select(group => new ComplaintCount(group.Key, group.Count(), -group.Sum(item => item.point.Stars),
+                    GuestOpinion.IsAboutRoom(group.Key) ? group.Select(item => item.roomNumber).Distinct().OrderBy(number => number).ToArray() : new int[0]))
                 .OrderByDescending(item => item.StarsLost).ThenByDescending(item => item.Guests).ToList();
         }
 
@@ -1666,6 +1667,8 @@ namespace HotelJuragan.Core
                 hadAc = guest.Room.HasAc,
                 hadBetterMattress = guest.Room.HasBetterMattress,
                 hadOldSheets = guest.Room.HasOldSheets,
+                hotelRooms = BuiltRooms,
+                hotelStars = Stars,
                 hadBathroom = guest.Room.Has(RoomExtras.Bathroom)
             };
             if (HadPayingGuest) PlanTowelRequest(guest.Stay);

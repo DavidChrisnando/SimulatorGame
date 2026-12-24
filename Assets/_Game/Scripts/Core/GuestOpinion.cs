@@ -5,7 +5,7 @@ using System.Linq;
 namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new ones only at the end.
-    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom, GoodPrice, Friendly, Bathroom }
+    public enum Praise { None, Clean, SoftMattress, FastTowel, NearToilet, CoolRoom, GoodPrice, Friendly, Bathroom, Breakfast, FastService, ColdAc }
     public enum Complaint { None, ThinMattress, SlowService, LateTowel, NoTowel, OldSheets, NoPaper, DirtyToilet, FarToilet, NoFan, BrokenFan, BrokenAc, Expensive, NoAc, NoBreakfast, NoBathroom, NoPower, NoWater, NoWifi, Noise }
 
     /// <summary>One thing a guest liked or minded. Only one of the two is set.</summary>
@@ -34,8 +34,12 @@ namespace HotelJuragan.Core
         /// <summary>How much lower the reviews of these guests are together because of it. 0 if it didn't matter to the score.</summary>
         public readonly int StarsLost;
 
-        internal ComplaintCount(Complaint complaint, int guests, int starsLost)
+        /// <summary>The rooms of these guests by number, or empty if it had nothing to do with their room.</summary>
+        public readonly IReadOnlyList<int> Rooms;
+
+        internal ComplaintCount(Complaint complaint, int guests, int starsLost, IReadOnlyList<int> rooms)
         {
+            Rooms = rooms;
             Complaint = complaint;
             Guests = guests;
             StarsLost = starsLost;
@@ -49,6 +53,9 @@ namespace HotelJuragan.Core
 
         // Minutes from appearing on the street until paying. Walking to the table takes about 20 of them.
         internal const int SlowServiceMinutes = 75;
+
+        /// <summary>Helping someone this soon after they appear on the street is quick.</summary>
+        internal const int FastServiceMinutes = 35;
 
         /// <summary>A price this much above or below the usual one is worth a star.</summary>
         internal const long NoticedPrice = 15000;
@@ -79,6 +86,10 @@ namespace HotelJuragan.Core
             Good(stay.Towel == TowelState.OnTime, Praise.FastTowel, 1);
             Good(stay.aboveUsual <= -NoticedPrice, Praise.GoodPrice, 1);
             Good(stay.hadBetterMattress, Praise.SoftMattress, 1);
+            // These make a review say what happened. They don't change its score.
+            Good(stay.servedBreakfast, Praise.Breakfast, 0);
+            Good(stay.hadAc && !stay.fanFailed && !stay.wantedFan, Praise.ColdAc, 0);
+            Good(stay.paidAt > stay.arrivedAt && stay.paidAt - stay.arrivedAt <= FastServiceMinutes, Praise.FastService, 0);
             Good(stay.chattedAt > 0, Praise.Friendly, 0);
             Good(!stay.hadOldSheets || points.Count == 0, Praise.Clean, 0);
 
@@ -102,6 +113,33 @@ namespace HotelJuragan.Core
         public static Praise MainPraise(Stay stay)
         {
             return stay.praise != Praise.None ? stay.praise : PointsOf(stay).First(point => point.IsPraise).Praise;
+        }
+
+        /// <summary>Something else they liked, for a longer review, or None. It isn't always the same one.</summary>
+        public static Praise SecondPraise(Stay stay)
+        {
+            Praise main = MainPraise(stay);
+            List<Praise> others = PointsOf(stay).Where(point => point.IsPraise && point.Praise != main).Select(point => point.Praise).ToList();
+            return others.Count == 0 ? Praise.None : others[stay.number % others.Count];
+        }
+
+        /// <summary>True if the player can do something about it in the room where this guest slept.</summary>
+        internal static bool IsAboutRoom(Complaint complaint)
+        {
+            switch (complaint)
+            {
+                case Complaint.ThinMattress:
+                case Complaint.FarToilet:
+                case Complaint.NoFan:
+                case Complaint.BrokenFan:
+                case Complaint.NoAc:
+                case Complaint.BrokenAc:
+                case Complaint.NoBathroom:
+                case Complaint.Expensive:
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private static Complaint ComplaintAbout(TroubleKind trouble)

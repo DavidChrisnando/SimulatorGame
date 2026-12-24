@@ -23,6 +23,7 @@ namespace HotelJuragan.UI
             public Action Tapped; // Null for a row that opens nothing.
         }
 
+        private const int MostNamedRooms = 4; // More of them say little, and don't fit in a row.
         private const int DaysInWeek = 7;
         private const float ReceiptOfferSeconds = 6f;
 
@@ -1041,7 +1042,7 @@ namespace HotelJuragan.UI
             {
                 all.Add(new Row
                 {
-                    Words = texts.Get("complaints.row", NameOf(item.Complaint), item.Guests) + "\n" + texts.Get("review.advice." + (int)item.Complaint),
+                    Words = texts.Get(item.Rooms.Count > 0 && item.Rooms.Count <= MostNamedRooms ? "complaints.row_rooms" : "complaints.row", NameOf(item.Complaint), item.Guests, string.Join(", ", item.Rooms)) + "\n" + texts.Get("review.advice." + (int)item.Complaint),
                     Value = item.StarsLost > 0 ? texts.Get("complaints.lost", item.StarsLost) : ""
                 });
             }
@@ -1084,8 +1085,8 @@ namespace HotelJuragan.UI
             };
             foreach (OpinionPoint point in GuestOpinion.PointsOf(stay))
             {
-                string words = point.IsPraise ? texts.Get("review.liked", texts.Get("review.praise." + (int)point.Praise))
-                    : texts.Get("review.minded", texts.Get("review.complaint." + (int)point.Complaint)) + "\n" + texts.Get("review.advice." + (int)point.Complaint);
+                string words = point.IsPraise ? texts.Get("review.liked", Exactly(stay, point))
+                    : texts.Get("review.minded", Exactly(stay, point)) + "\n" + texts.Get("review.advice." + (int)point.Complaint);
                 all.Add(new Row { Words = words, Value = point.Stars == 0 ? "" : (point.Stars > 0 ? "+" : "-") + Math.Abs(point.Stars) });
             }
             all.Add(new Row { Words = texts.Get("review.receipt"), Tapped = () => ShowReceipt(stay) });
@@ -1192,9 +1193,36 @@ namespace HotelJuragan.UI
         private string ReviewWords(Stay stay)
         {
             string praise = texts.Get("review.praise." + (int)GuestOpinion.MainPraise(stay));
-            return stay.complaint == Complaint.None
-                ? texts.Get("review.good", praise)
-                : texts.Get("review.mixed", praise, texts.Get("review.complaint." + (int)stay.complaint));
+            if (stay.complaint != Complaint.None)
+            {
+                int way = 1 + stay.number % texts.CountLines("review.mixed");
+                return texts.Get("review.mixed." + way, praise, texts.Get("review.complaint." + (int)stay.complaint));
+            }
+            Praise second = GuestOpinion.SecondPraise(stay);
+            return second == Praise.None ? texts.Get("review.good", praise) : texts.Get("review.good_both", praise, InSentence(texts.Get("review.praise." + (int)second)));
+        }
+
+        // "Sarapan enak" becomes "sarapan enak", and "AC dingin" stays as it is.
+        private static string InSentence(string words) => words.Length > 1 && char.IsUpper(words[1]) ? words : char.ToLowerInvariant(words[0]) + words.Substring(1);
+
+        /// <summary>What happened to this guest, with the minutes or the money where that says more than the usual words.</summary>
+        private string Exactly(Stay stay, OpinionPoint point)
+        {
+            switch (point.Praise)
+            {
+                case Praise.FastTowel: return texts.Get("review.exact.fast_towel", stay.towelGivenAt - stay.towelAskedAt);
+                case Praise.GoodPrice: return texts.Get("review.exact.cheap", Rupiah.Format(-stay.aboveUsual));
+                case Praise.FastService: return texts.Get("review.exact.fast_service", stay.paidAt - stay.arrivedAt);
+                case Praise.None: break;
+                default: return InSentence(texts.Get("review.praise." + (int)point.Praise));
+            }
+            switch (point.Complaint)
+            {
+                case Complaint.SlowService: return texts.Get("review.exact.slow", stay.paidAt - stay.arrivedAt);
+                case Complaint.LateTowel: return texts.Get("review.exact.late_towel", stay.towelGivenAt - stay.towelDueAt);
+                case Complaint.Expensive: return texts.Get("review.exact.expensive", Rupiah.Format(stay.aboveUsual));
+                default: return texts.Get("review.complaint." + (int)point.Complaint);
+            }
         }
 
         private void ShowReceipt(Stay stay)

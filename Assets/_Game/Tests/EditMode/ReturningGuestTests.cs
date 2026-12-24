@@ -48,6 +48,43 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void AReturningGuestNoticesWhatChanged()
+        {
+            Guest guest = SomeoneComes();
+            Assert.AreEqual(GuestMemory.SameRoom, game.MemoryOf(guest), "An older stay doesn't say how the hotel was.");
+
+            void Then(SaveData save, int number, Action<Stay> change)
+            {
+                values.DaysBetweenMothers = 30;
+                save.stays[1].withMother = true; // So nobody brings their mother now.
+                save.stays[2].number = number;
+                save.stays[2].hotelRooms = 1;
+                change(save.stays[2]);
+            }
+            GuestMemory Says(int number, Action<Stay> change, Action<SaveData> now = null)
+            {
+                Guest someone = SomeoneComes(3, 4, 6, save => { Then(save, number, change); now?.Invoke(save); });
+                return game.MemoryOf(someone);
+            }
+
+            Assert.AreEqual(GuestMemory.MoreRooms, Says(4, stay => { }));
+            Assert.AreEqual(GuestMemory.SameRoom, Says(3, stay => { }), "Not every time.");
+            Assert.AreEqual(GuestMemory.SoftMattress, Says(4, stay => stay.hotelRooms = 3));
+            Assert.AreEqual(GuestMemory.NewStar, Says(4, stay => stay.hotelRooms = 3, save => save.stars = 1));
+            Assert.AreEqual(GuestMemory.SoftMattress, Says(4, stay => { stay.hotelRooms = 3; stay.hotelStars = 1; }, save => save.stars = 1));
+            Assert.AreEqual(GuestMemory.NewMattress, Says(4, stay => { stay.hotelRooms = 3; stay.hadBetterMattress = false; }, save => save.rooms[0].hasBetterMattress = true));
+            Assert.AreEqual(GuestMemory.NewAc, Says(4, stay => stay.hotelRooms = 3, save => save.rooms[0].hasBetterMattress = save.rooms[0].hasFan = save.rooms[0].hasAc = true));
+            Assert.AreEqual(GuestMemory.NewBathroom, Says(4, stay => stay.hotelRooms = 3, save => save.rooms[0].extras = RoomExtras.Bathroom));
+            Assert.AreEqual(GuestMemory.Towel, Says(4, stay =>
+            {
+                stay.hotelRooms = 3;
+                stay.towelAskedAt = stay.paidAt + 10;
+                stay.towelDueAt = stay.paidAt + 70;
+                stay.towelGivenAt = stay.paidAt + 20;
+            }));
+        }
+
+        [Test]
         public void AHappyGuestComesBackAndPaysTheNormalPrice()
         {
             values.BargainChance = 1;

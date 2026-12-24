@@ -49,6 +49,30 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void AComplaintAboutARoomNamesTheRooms()
+        {
+            AddStay(5, stay => stay.hadBetterMattress = false);
+            AddStay(6, stay => { stay.hadBetterMattress = false; stay.roomNumber = 2; });
+            AddStay(7, stay => { stay.hadBetterMattress = false; stay.roomNumber = 2; });
+            AddStay(8, ForgetTowel);
+            var complaints = game.Complaints(7);
+            CollectionAssert.AreEqual(new[] { 1, 2 }, complaints.Single(item => item.Complaint == Complaint.ThinMattress).Rooms);
+            CollectionAssert.IsEmpty(complaints.Single(item => item.Complaint == Complaint.NoTowel).Rooms, "That has nothing to do with the room.");
+        }
+
+        [Test]
+        public void AReviewSaysWhatWasGoodWithoutChangingTheScore()
+        {
+            var stay = new Stay { number = 1, roomNumber = 1, hadBetterMattress = true, arrivedAt = 100, paidAt = 125, leftAt = 900, servedBreakfast = true, hadAc = true };
+            var points = GuestOpinion.PointsOf(stay);
+            CollectionAssert.AreEqual(new[] { Praise.SoftMattress, Praise.Breakfast, Praise.ColdAc, Praise.FastService, Praise.Clean }, points.Select(point => point.Praise));
+            Assert.AreEqual(1, points.Sum(point => point.Stars), "Only the mattress counts, as before.");
+            Assert.AreEqual(Praise.SoftMattress, GuestOpinion.MainPraise(stay));
+            var others = Enumerable.Range(1, 4).Select(number => { stay.number = number; return GuestOpinion.SecondPraise(stay); }).ToList();
+            CollectionAssert.AreEquivalent(new[] { Praise.Breakfast, Praise.ColdAc, Praise.FastService, Praise.Clean }, others, "Reviews differ.");
+        }
+
+        [Test]
         public void WhatCostsMostComesFirst()
         {
             AddStay(3, stay => stay.hadOldSheets = true); // Eight days ago, so not this week.
