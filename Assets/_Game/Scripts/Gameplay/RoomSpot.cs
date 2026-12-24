@@ -16,7 +16,7 @@ namespace HotelJuragan.Gameplay
         private void Awake() => inside = GetComponentInParent<RoomGuest>();
 
         private HotelGame Game => director.Game;
-        private Room Room => Game.Rooms[roomNumber - 1];
+        public Room Room => Game.Rooms[roomNumber - 1];
         private Job Work => Game.JobIn(Room);
         // Sari already has the job while she still walks to the door.
         private bool IsHalfClean => Work != null && Work.done > 0;

@@ -46,10 +46,13 @@ namespace HotelJuragan.UI
 
         public void Clear() => count = 0;
 
-        public void Add(Symbol symbol, int amount, SupplyLevel level) => Add(symbol, amount, level == SupplyLevel.Empty ? empty : level == SupplyLevel.Low ? low : enough);
+        public void Add(Symbol symbol, int amount, SupplyLevel level) => Add(symbol, amount, ColourOf(level));
 
         /// <summary>For something that can't run out.</summary>
         public void Add(Symbol symbol, int amount) => Add(symbol, amount, plain);
+
+        /// <summary>The colour behind a picture of which there is this much left.</summary>
+        public Color ColourOf(SupplyLevel level) => level == SupplyLevel.Empty ? empty : level == SupplyLevel.Low ? low : enough;
 
         private void Add(Symbol symbol, int amount, Color colour)
         {

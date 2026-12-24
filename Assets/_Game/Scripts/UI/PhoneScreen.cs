@@ -35,6 +35,8 @@ namespace HotelJuragan.UI
         [SerializeField] private Button phoneButton;
         [Tooltip("The picture on the button. It makes room for words when there is news.")]
         [SerializeField] private GameObject phoneIcon;
+        [Tooltip("The word below the picture.")]
+        [SerializeField] private Text phoneName;
         [SerializeField] private HotelNameScreen nameScreen;
         [SerializeField] private AdScreen ads;
 
@@ -120,6 +122,7 @@ namespace HotelJuragan.UI
             texts = director.Texts;
             game.GuestPaid += OfferReceipt;
             phoneButtonWords = WordsOn(phoneButton);
+            if (phoneName != null) phoneName.text = texts.Get("phone.button");
             appPlaces = appButtons.Select(button => ((RectTransform)button.transform).anchoredPosition).ToArray();
 
             phoneButton.onClick.AddListener(PressPhoneButton);

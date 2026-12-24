@@ -11,10 +11,10 @@ goal.wait_guest = Tunggu tamu datang
 goal.guest_coming = Tamu pertama lagi jalan ke meja resepsionis
 
 # Help in the first minutes, at the bottom of the screen
-hint.walk_touch = Geser kotak kecil di kiri bawah buat jalan
+hint.walk_touch = Geser lingkaran di kiri bawah buat jalan
 hint.walk_keys = Pakai tombol W A S D atau panah buat jalan
 hint.tap = Ketuk uang, kamar, atau ulasan di atas buat langsung membukanya
-hint.skip = Nggak mau nunggu? Ketuk Lewati >>
+hint.skip = Nggak mau nunggu? Ketuk Lewati
 
 # Action button
 action.give_order = Kasih Pesanan
@@ -86,7 +86,7 @@ day.6 = Sabtu
 day.7 = Minggu
 
 # Makes the time run fast until something happens
-button.skip = Lewati >>
+button.skip = Lewati
 button.speed = {0}x
 
 # The sign the player chooses when the hotel opens
@@ -634,6 +634,7 @@ rating.effect.3 = Rating bagus: tamu lebih banyak
 rating.effect.4 = Rating istimewa: tamu paling banyak
 
 # The owner's phone (HP)
+phone.button = HP
 phone.see_receipt = Lihat\nstruk
 phone.see_trouble = Cek\nHP!
 phone.see_message = Pesan\nbaru
@@ -848,6 +849,9 @@ stock.item.5 = Minuman
 supplier.1 = Bu Sri
 supplier.2 = Grosir Pasar
 supplier.3 = Grosir Ekspres
+# On the main screen, when only this one runs low: its name and how many there are
+stock.left = {0}\ntinggal {1}
+stock.gone = {0}\nhabis
 stock.title = Belanja stok
 auto.title = Belanja otomatis
 auto.about = Tiap 20.30, kalau stok menipis

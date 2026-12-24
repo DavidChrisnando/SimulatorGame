@@ -292,7 +292,7 @@ namespace HotelJuragan.Tests
             yield return Load();
             Transform safe = GameObject.Find("Safe area").transform;
             int phone = safe.Find("Phone").GetSiblingIndex();
-            foreach (string item in new[] { "Money", "Clock", "Room count", "Room count icon", "Rating", "Rating icon", "Goal strip", "Speech strip", "Pause button" })
+            foreach (string item in new[] { "Money", "Money card", "Clock", "Clock card", "Rooms card", "Order note", "Room count", "Room count icon", "Rating", "Rating icon", "Goal strip", "Speech strip", "Pause button" })
             {
                 Assert.Less(safe.Find(item).GetSiblingIndex(), phone, item + " would be drawn on top of the phone.");
             }
@@ -3285,8 +3285,16 @@ namespace HotelJuragan.Tests
             Time.timeScale = 1f;
             yield return null;
 
+            StringAssert.StartsWith("Tisu toilet", WordsOf("Order note words").text);
+            string[] parts = { "Money card", "Clock card", "Speed button", "Skip button", "Goal strip", "Rooms card", "Order note", "Pause button", "Joystick", "Phone button", "Action button" };
+            RectTransform[] shown = parts.Select(GameObject.Find).Where(item => item != null).Select(item => (RectTransform)item.transform).ToArray();
+            for (int i = 0; i < shown.Length; i++)
+            {
+                for (int j = 0; j < i; j++) Assert.IsFalse(OnScreen(shown[i], null).Overlaps(OnScreen(shown[j], null)), $"{shown[i].name} covers {shown[j].name}.");
+            }
+
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
-            foreach (string tap in new[] { "Money tap", "Rooms tap", "Rating tap", "Order tiles 1" })
+            foreach (string tap in new[] { "Money tap", "Rooms tap", "Rating tap", "Order note" })
             {
                 Assert.IsFalse(phone.IsOpen);
                 ClickMiddleOf(tap);
@@ -3314,9 +3322,34 @@ namespace HotelJuragan.Tests
             director.WantsDoubleSpeed = true;
             Assert.AreEqual(usual, director.MinutesPerSecond, 0.001f);
             yield return null;
-            Color waiting = GameObject.Find("Speed button").GetComponent<Button>().image.color;
-            Assert.AreEqual("2x", GameObject.Find("Speed button").GetComponentInChildren<Text>().text);
-            Assert.Less(waiting.r, 0.6f, "Dimmed, because the time runs normally now.");
+            var mark = GameObject.Find("Speed mark").GetComponent<RoundedShape>();
+            Assert.AreEqual("2x", WordsOf("Speed 2").text);
+            Assert.AreEqual(WordsOf("Speed 2").rectTransform.anchoredPosition, mark.rectTransform.anchoredPosition);
+            Assert.Greater(mark.color.b, 0.6f, "Grey instead of yellow, because the time runs normally now.");
+        }
+
+        /// <summary>Longer labels get a wider button. None of them needs smaller letters, also with the key in front on a computer.</summary>
+        [UnityTest]
+        public IEnumerator EveryLabelFitsOnTheActionButton()
+        {
+            yield return Load();
+            GameTexts texts = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts;
+            var look = UnityEngine.Object.FindFirstObjectByType<ActionButtonLook>(FindObjectsInactive.Include);
+            Text words = look.GetComponentInChildren<Text>(true);
+            string[] ids = { "serve", "clean", "cook", "cooking", "clean_room", "wash", "washing", "storage.1", "storage.2", "storage.3", "storage.4", "clean_on", "cleaning", "mattress",
+                "fan", "ac", "bathroom", "bed", "upgrade", "repairing", "towel", "sheet", "paper", "breakfast", "canopy", "land", "up", "again", "give_order", "talk", "chat", "invite",
+                "sweep", "boxes", "build", "tidy", "open" };
+            foreach (string id in ids)
+            {
+                foreach (Symbol picture in new[] { Symbol.None, Symbol.Review })
+                {
+                    string label = texts.Get("action." + id, 88);
+                    look.Show("[E] " + label, picture);
+                    Assert.IsFalse(words.resizeTextForBestFit, label);
+                    look.Show(label, picture);
+                    Assert.IsFalse(words.resizeTextForBestFit, label);
+                }
+            }
         }
 
         [UnityTest]

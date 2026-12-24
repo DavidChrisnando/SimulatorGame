@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: The main screen follows Jiliani's screens (pull requests 2 and 7): cream cards with a dark line, a yellow sign for the goal, 1x and 2x side by side, a round coral action button with a picture, and coloured signs above the doors. Everything that could be tapped still can. The signs keep a picture and a number instead of her words, because David asked for small signs. The fonts are Baloo 2 and Nunito, recognised by eye from her pictures. Not yet run in Unity.
 - 2026-12-24: Guests say more different things, with lines Jiliani wrote for T-12: asking for a room, bargaining, and leaving. Her lines about instalments, jokes and things the player still has to buy are left out. Not yet run in Unity.
 - 2026-12-24: Guests called Mas Bagus look like Jiliani's first guest, with his backpack. The others keep the simple shapes. Not yet run in Unity.
 - 2026-12-24: The room models share one material with a small picture of all colours, so a phone has less to draw. They look the same. Not yet run in Unity.

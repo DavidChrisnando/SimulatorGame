@@ -69,12 +69,10 @@ namespace HotelJuragan.UI
                     Line(shape, -0.34f, 0.02f, -0.07f, -0.25f, 0.15f, color);
                     Line(shape, -0.15f, -0.25f, 0.34f, 0.26f, 0.15f, color);
                     break;
-                case Symbol.Occupied: // A bed from the side.
-                    Box(shape, -0.4f, 0f, 0.09f, 0.62f, 0.03f, color);
-                    Box(shape, 0f, -0.12f, 0.86f, 0.16f, 0.03f, color);
-                    Box(shape, 0.39f, -0.16f, 0.09f, 0.3f, 0.03f, color);
-                    Dot(shape, -0.21f, 0.08f, 0.2f, color);
-                    Box(shape, 0.12f, 0.06f, 0.42f, 0.16f, 0.07f, color);
+                case Symbol.Occupied: // A person.
+                    Dot(shape, 0f, 0.2f, 0.4f, color);
+                    Box(shape, 0f, -0.2f, 0.72f, 0.32f, 0.16f, color);
+                    Box(shape, 0f, -0.31f, 0.72f, 0.18f, 0.03f, color);
                     break;
                 case Symbol.Dirty: // A broom.
                     Line(shape, 0.32f, 0.42f, 0.02f, 0.02f, 0.09f, color);
@@ -165,7 +163,58 @@ namespace HotelJuragan.UI
                     Corners(shape, color, -0.3f, 0.14f, 0.3f, 0.14f, 0.21f, -0.42f, -0.21f, -0.42f);
                     Line(shape, 0.05f, 0.14f, 0.18f, 0.44f, 0.09f, color);
                     break;
+                case Symbol.Money: // A banknote.
+                    Box(shape, 0f, 0.27f, 0.96f, 0.1f, 0.05f, color);
+                    Box(shape, 0f, -0.27f, 0.96f, 0.1f, 0.05f, color);
+                    Box(shape, -0.43f, 0f, 0.1f, 0.62f, 0.05f, color);
+                    Box(shape, 0.43f, 0f, 0.1f, 0.62f, 0.05f, color);
+                    Dot(shape, 0f, 0f, 0.28f, color);
+                    Dot(shape, -0.26f, 0.12f, 0.1f, color);
+                    Dot(shape, 0.26f, -0.12f, 0.1f, color);
+                    break;
+                case Symbol.Clock:
+                    const int parts = 20;
+                    for (int i = 0; i < parts; i++)
+                    {
+                        Vector2 from = OnCircle(i, parts, 0.38f);
+                        Vector2 to = OnCircle(i + 1.2f, parts, 0.38f); // A little too long, so no gap shows between two parts.
+                        Line(shape, from.x, from.y, to.x, to.y, 0.1f, color);
+                    }
+                    Line(shape, 0f, 0.24f, 0f, -0.04f, 0.09f, color);
+                    Line(shape, -0.03f, 0.02f, 0.17f, -0.1f, 0.09f, color);
+                    break;
+                case Symbol.Bed: // A bed from the side.
+                    Box(shape, -0.4f, 0f, 0.09f, 0.62f, 0.03f, color);
+                    Box(shape, 0f, -0.12f, 0.86f, 0.16f, 0.03f, color);
+                    Box(shape, 0.39f, -0.16f, 0.09f, 0.3f, 0.03f, color);
+                    Dot(shape, -0.21f, 0.08f, 0.2f, color);
+                    Box(shape, 0.12f, 0.06f, 0.42f, 0.16f, 0.07f, color);
+                    break;
+                case Symbol.Star:
+                    for (int i = 0; i < 5; i++)
+                    {
+                        Vector2 left = OnCircle(i - 0.5f, 5, 0.23f);
+                        Vector2 tip = OnCircle(i, 5, 0.48f);
+                        Vector2 right = OnCircle(i + 0.5f, 5, 0.23f);
+                        Corners(shape, color, 0f, 0f, left.x, left.y, tip.x, tip.y, right.x, right.y);
+                    }
+                    break;
+                case Symbol.Faster: // Two arrow heads.
+                    for (int i = 0; i < 2; i++)
+                    {
+                        float x = 0.38f * i;
+                        Line(shape, -0.34f + x, 0.32f, 0f + x, -0.04f, 0.12f, color);
+                        Line(shape, -0.34f + x, -0.32f, 0f + x, 0.04f, 0.12f, color);
+                    }
+                    break;
             }
+        }
+
+        /// <summary>A point on a circle, counted clockwise from the top.</summary>
+        private static Vector2 OnCircle(float index, int count, float radius)
+        {
+            float angle = 2f * Mathf.PI * index / count;
+            return new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * radius;
         }
     }
 }

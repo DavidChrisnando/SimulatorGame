@@ -4,7 +4,8 @@ Add a row before committing anything we did not make ourselves, including AI-gen
 
 | Asset | Folder | Source link | Creator | Licence | Commercial use | Credit required | Added by, date |
 |---|---|---|---|---|---|---|---|
-| None yet | | | | | | | |
+| Font Baloo 2 Bold | `Assets/_Game/Art/Fonts` | https://github.com/EkType/Baloo2 (file from npm package @expo-google-fonts/baloo-2 0.4.2) | Ek Type | SIL Open Font License 1.1 | Yes, inside a game. The font itself may not be sold alone | No, but the licence file stays beside it | Claude, 24 Dec 2026 |
+| Font Nunito Bold | `Assets/_Game/Art/Fonts` | https://github.com/googlefonts/nunito (file from npm package @expo-google-fonts/nunito 0.4.2) | The Nunito Project Authors | SIL Open Font License 1.1 | The same | The same | Claude, 24 Dec 2026 |
 
 For AI-generated files, name the tool and plan used, and keep a link to its terms from that date.
 

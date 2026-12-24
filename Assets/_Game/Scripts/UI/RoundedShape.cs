@@ -13,11 +13,25 @@ namespace HotelJuragan.UI
         [SerializeField, Min(0f)] private float radius = 40f;
         [Tooltip("0 fills the box. Anything else draws only an edge this thick.")]
         [SerializeField, Min(0f)] private float edge;
+        [Tooltip("How thick the line around a filled box is. 0 is no line.")]
+        [SerializeField, Min(0f)] private float rim;
+        [SerializeField] private Color rimColour = Color.black;
+        [Tooltip("How far the line continues below the box, which makes a button look thick.")]
+        [SerializeField, Min(0f)] private float drop;
 
         public void Set(float newRadius, float newEdge = 0f)
         {
             radius = newRadius;
             edge = newEdge;
+            SetVerticesDirty();
+        }
+
+        /// <summary>A line around a filled box, and more of it below.</summary>
+        public void SetRim(float thickness, Color colour, float below)
+        {
+            rim = thickness;
+            rimColour = colour;
+            drop = below;
             SetVerticesDirty();
         }
 
@@ -27,7 +41,13 @@ namespace HotelJuragan.UI
             Rect box = rectTransform.rect;
             if (edge <= 0f)
             {
-                AddBox(shape, box, radius, color);
+                if (rim <= 0f)
+                {
+                    AddBox(shape, box, radius, color);
+                    return;
+                }
+                AddBox(shape, new Rect(box.x, box.y - drop, box.width, box.height + drop), radius, rimColour);
+                AddBox(shape, new Rect(box.x + rim, box.y + rim, box.width - 2f * rim, box.height - 2f * rim), Mathf.Max(0f, radius - rim), color);
                 return;
             }
             var inner = new Rect(box.x + edge, box.y + edge, box.width - 2f * edge, box.height - 2f * edge);

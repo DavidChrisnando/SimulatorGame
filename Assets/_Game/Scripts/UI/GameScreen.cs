@@ -14,8 +14,9 @@ namespace HotelJuragan.UI
     {
         // Above and below the words in the goal strip together.
         private const int DishCount = 6; // As many as there are in Texts.txt.
-        private const float GoalMargin = 20f;
-        private const float GoalSideMargin = 56f;
+        private const float GoalMargin = 23f;
+        private const float GoalLineHeight = 45f;
+        private const float GoalSideMargin = 72f;
         private const float NarrowestGoal = 360f;
         private const float GoalStep = 20f;
 
@@ -48,12 +49,27 @@ namespace HotelJuragan.UI
         [SerializeField] private Button ratingTap;
         [Tooltip("Pictures of what should be ordered. A tap opens it in Belanja.")]
         [SerializeField] private ItemTiles orderTiles;
+        [Tooltip("Replaces the pictures while there is only one, with words beside it.")]
+        [SerializeField] private Button orderNote;
+        [SerializeField] private RoundedShape orderNoteBack;
+        [SerializeField] private GameIcon orderNoteIcon;
+        [SerializeField] private Text orderNoteWords;
         [Tooltip("Normal or double speed.")]
         [SerializeField] private Button speedButton;
+        [Tooltip("Stands behind the speed that is chosen now.")]
+        [SerializeField] private RoundedShape speedMark;
+        [Tooltip("1x and 2x.")]
+        [SerializeField] private Text[] speedWords = new Text[0];
+
+        [Header("The cards behind the words, as wide as their words")]
+        [SerializeField] private RectTransform moneyCard;
+        [SerializeField] private RectTransform clockCard;
+        [SerializeField] private RectTransform roomsCard;
+        [SerializeField] private GameObject roomsLine;
 
         [Header("Near something useful")]
         [SerializeField] private Button actionButton;
-        [SerializeField] private Text actionText;
+        [SerializeField] private ActionButtonLook actionLook;
         [Tooltip("Fills up while the player holds the button.")]
         [SerializeField] private Image holdRing;
         [SerializeField] private GameObject infoPanel;
@@ -80,14 +96,16 @@ namespace HotelJuragan.UI
         private const int DaysBetweenFull = 3;
 
         private const int StaysBeforeTapHint = 3;
-        private static readonly Color FastColour = new Color(0.85f, 0.5f, 0.1f);
-        private static readonly Color FastButWaiting = new Color(0.45f, 0.36f, 0.27f);
+        private static readonly Color SpeedColour = new Color32(0xF0, 0xC7, 0x4A, 0xFF);
+        private static readonly Color FastButWaiting = new Color(0.8f, 0.79f, 0.75f);
+        private const float CardStart = 28f; // From the left edge of the screen to the cards.
+        private const float CardMargin = 26f;
+        private const float WholeRoomsCard = 350f; // The same as in ScreenGenerator.
+        private const float RatingPart = 180f;
         private const float AboveStorage = 210f; // The height of the information panel and a small space.
 
         private List<StockItem> toOrder = new List<StockItem>();
-        private Text speedText;
         private int shownSpeed = -1;
-        private Color usualSpeedColour;
         private float usualSpeechHeight, usualStripHeight;
         private readonly SpeechLine waitingWords = new SpeechLine();
         private HotelGame game;
@@ -99,6 +117,7 @@ namespace HotelJuragan.UI
         private bool hasWalked;
         private bool hasSkipped;
         private string shownLabel;
+        private Symbol shownPicture;
         private bool shownForTouch;
         private readonly List<string> newApps = new List<string>();
         private float quietSince;
@@ -118,7 +137,6 @@ namespace HotelJuragan.UI
             knownEffect = game.RatingEffect;
             game.Changed += Refresh;
             northButton.onClick.AddListener(followCamera.FaceNorth);
-            ButtonLook.GiveWordsRoom(actionButton);
             skipButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.skip");
             skipButton.onClick.AddListener(() => game.StartSkipping());
             StartShortcuts();
@@ -173,14 +191,14 @@ namespace HotelJuragan.UI
 
         private void StartShortcuts()
         {
-            if (speedButton == null || orderTiles == null) return; // Until the neighbourhood is built again.
+            if (speedMark == null || orderNote == null) return; // Until the neighbourhood is built again.
             var phone = GetComponent<PhoneScreen>();
             moneyTap.onClick.AddListener(() => phone.OpenAt(PhonePage.History));
             roomsTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Prices));
             ratingTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Reviews));
             orderTiles.Tapped += index => phone.OpenAt(PhonePage.Stock, toOrder[index]);
-            usualSpeedColour = speedButton.image.color;
-            speedText = speedButton.GetComponentInChildren<Text>(true);
+            orderNote.onClick.AddListener(() => phone.OpenAt(PhonePage.Stock, toOrder[0]));
+            for (int i = 0; i < speedWords.Length; i++) speedWords[i].text = director.Texts.Get("button.speed", i + 1);
             speedButton.onClick.AddListener(() =>
             {
                 director.WantsDoubleSpeed = !director.WantsDoubleSpeed;
@@ -191,14 +209,14 @@ namespace HotelJuragan.UI
 
         private void ShowSpeed()
         {
-            if (speedText == null) return; // Until the neighbourhood is built again.
-            // This runs in every frame, so the words and the colour only change with the choice and the tasks.
+            if (speedMark == null) return; // Until the neighbourhood is built again.
+            // This runs in every frame, so the place and the colour only change with the choice and the tasks.
             int look = !director.WantsDoubleSpeed ? 0 : director.IsDoubleNow ? 1 : 2;
             if (look == shownSpeed) return;
             shownSpeed = look;
-            speedText.text = director.Texts.Get("button.speed", look == 0 ? 1 : 2);
+            speedMark.rectTransform.anchoredPosition = speedWords[look == 0 ? 0 : 1].rectTransform.anchoredPosition;
             // Dimmed while the time runs normally although the player chose 2x, because something waits for the owner.
-            speedButton.image.color = look == 0 ? usualSpeedColour : look == 1 ? FastColour : FastButWaiting;
+            speedMark.color = look == 2 ? FastButWaiting : SpeedColour;
         }
 
         private void OnDestroy()
@@ -259,6 +277,7 @@ namespace HotelJuragan.UI
             float width = Mathf.Min(goalText.preferredWidth + 1f, widestGoal);
             SetWidth(words, width);
             float height = goalText.preferredHeight;
+            int lines = goalText.cachedTextGeneratorForLayout.lineCount;
             // Narrower until it would need one more line. So the lines are about as long, and no single word stands alone below.
             while (width - GoalStep > NarrowestGoal)
             {
@@ -267,7 +286,8 @@ namespace HotelJuragan.UI
                 width -= GoalStep;
             }
             SetWidth(words, width);
-            strip.sizeDelta = new Vector2(width + GoalSideMargin, height + GoalMargin);
+            // The letters of this font have much air above and below them, so the lines are counted instead of measured.
+            strip.sizeDelta = new Vector2(width + GoalSideMargin, lines * GoalLineHeight + GoalMargin);
         }
 
         private static void SetWidth(RectTransform item, float width) => item.sizeDelta = new Vector2(width, item.sizeDelta.y);
@@ -284,6 +304,7 @@ namespace HotelJuragan.UI
         private void Refresh()
         {
             moneyText.text = Rupiah.Format(game.Wallet.Balance);
+            FitCard(moneyCard, moneyText);
             ShowGoal();
 
             int built = game.Rooms.Count(room => room.IsBuilt);
@@ -294,8 +315,24 @@ namespace HotelJuragan.UI
             ratingText.text = !game.IsOpen ? ""
                 : game.ReviewCount == 0 ? director.Texts.Get("rating.new")
                 : GameTexts.OneDecimal(game.Rating);
+            FitRoomsCard(built > 0);
             TellAboutRating();
             ShowItems();
+        }
+
+        /// <summary>The right edge of the card stays at the same distance from its words.</summary>
+        private static void FitCard(RectTransform card, Text words)
+        {
+            if (card != null) SetWidth(card, words.rectTransform.anchoredPosition.x - CardStart + words.preferredWidth + CardMargin);
+        }
+
+        /// <summary>Before the hotel opens there is no rating yet, so its part of the card is missing.</summary>
+        private void FitRoomsCard(bool hasRooms)
+        {
+            if (roomsCard == null) return; // Until the neighbourhood is built again.
+            roomsCard.gameObject.SetActive(hasRooms);
+            roomsLine.SetActive(hasRooms && game.IsOpen);
+            SetWidth(roomsCard, game.IsOpen ? WholeRoomsCard : WholeRoomsCard - RatingPart);
         }
 
         private void ShowItems()
@@ -317,11 +354,25 @@ namespace HotelJuragan.UI
             if (game.CarriesOrderTo > 0) handTiles.Add(Symbol.Food, 1);
             handTiles.Show();
 
-            if (orderTiles == null) return;
+            if (orderNote == null) return;
             toOrder = game.ItemsToOrder();
             orderTiles.Clear();
-            foreach (StockItem item in toOrder) orderTiles.Add(PictureOf(item), game.AmountOwned(item), game.AmountOwned(item) == 0 ? SupplyLevel.Empty : SupplyLevel.Low);
+            bool isOne = toOrder.Count == 1;
+            orderNote.gameObject.SetActive(isOne);
+            if (isOne) ShowOrderNote(toOrder[0]);
+            else foreach (StockItem item in toOrder) orderTiles.Add(PictureOf(item), game.AmountOwned(item), LevelToOrder(item));
             orderTiles.Show();
+        }
+
+        private SupplyLevel LevelToOrder(StockItem item) => game.AmountOwned(item) == 0 ? SupplyLevel.Empty : SupplyLevel.Low;
+
+        /// <summary>One thing has space for its name, such as "Sabun tinggal 1".</summary>
+        private void ShowOrderNote(StockItem item)
+        {
+            orderNoteBack.color = orderTiles.ColourOf(LevelToOrder(item));
+            orderNoteIcon.Show(PictureOf(item));
+            int left = game.AmountOwned(item);
+            orderNoteWords.text = director.Texts.Get(left == 0 ? "stock.gone" : "stock.left", director.Texts.Get("stock.item." + ((int)item + 1)), left);
         }
 
         private static Symbol PictureOf(StockItem item)
@@ -859,6 +910,7 @@ namespace HotelJuragan.UI
             if (shownMinute == game.Clock.Minute) return;
             shownMinute = game.Clock.Minute;
             clockText.text = director.Texts.DayAndTime(shownMinute);
+            FitCard(clockCard, clockText);
             ShowGoal(); // Some goals depend on the time, such as inviting people from 08.00.
         }
 
@@ -868,11 +920,13 @@ namespace HotelJuragan.UI
             actionButton.gameObject.SetActive(label != "");
             if (label != "")
             {
-                if (label != shownLabel || usesTouch != shownForTouch)
+                Symbol picture = PictureOf(spot);
+                if (label != shownLabel || usesTouch != shownForTouch || picture != shownPicture)
                 {
                     shownLabel = label;
                     shownForTouch = usesTouch;
-                    actionText.text = usesTouch ? label : "[E] " + label;
+                    shownPicture = picture;
+                    if (actionLook != null) actionLook.Show(usesTouch ? label : "[E] " + label, picture);
                 }
                 ButtonLook.SetUsable(actionButton, spot.CanAct);
             }
@@ -884,6 +938,22 @@ namespace HotelJuragan.UI
                 infoTitle.text = title;
                 infoBody.text = spot.InfoBody;
                 if (storageTiles != null) storageTiles.gameObject.SetActive(spot is StorageSpot);
+            }
+        }
+
+        /// <summary>The picture on the action button. Things that only happen once, such as buying land, have words alone.</summary>
+        private Symbol PictureOf(ActionSpot spot)
+        {
+            switch (spot)
+            {
+                case ReceptionSpot _: case ChatSpot _: case InviteSpot _: case CleanerSpot _: case PakRtSpot _: case WarungSpot _: return Symbol.Review;
+                case RoomSpot room:
+                    Symbol state = RoomMarker.IconOf(game, room.Room);
+                    return state == Symbol.Free || state == Symbol.Occupied || state == Symbol.Reserved ? Symbol.None : state;
+                case ToiletSpot _: return game.Toilet.Problem == ToiletProblem.NoPaper ? Symbol.Paper : Symbol.Dirty;
+                case LeafSpot _: case TidyLandSpot _: return Symbol.Dirty;
+                case BreakfastSpot _: case OrderSpot _: return Symbol.Food;
+                default: return Symbol.None;
             }
         }
 

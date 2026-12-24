@@ -12,7 +12,9 @@ namespace HotelJuragan.UI
         private const float TopMargin = 6f;
         private const int SmallestLetters = 26;
 
-        private Image image;
+        private static readonly Color UnusableCard = new Color(0.8f, 0.79f, 0.75f); // Dark letters stay readable on it.
+
+        private Graphic image;
         private Color usual;
 
         /// <summary>
@@ -35,10 +37,10 @@ namespace HotelJuragan.UI
             {
                 if (usable) return; // Nothing to change until the first time.
                 look = button.gameObject.AddComponent<ButtonLook>();
-                look.image = button.GetComponent<Image>();
+                look.image = button.targetGraphic is RoundedShape ? button.targetGraphic : button.GetComponent<Image>();
                 look.usual = look.image.color;
             }
-            look.image.color = usable ? look.usual : Unusable;
+            look.image.color = usable ? look.usual : look.image is RoundedShape ? UnusableCard : Unusable;
         }
     }
 }

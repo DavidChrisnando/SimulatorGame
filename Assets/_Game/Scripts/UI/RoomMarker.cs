@@ -50,7 +50,7 @@ namespace HotelJuragan.UI
             Show(isOwnerHere ? Symbol.Working : icon, roomNumber.ToString(), needsPlayer);
         }
 
-        private static Symbol IconOf(HotelGame game, Room room)
+        internal static Symbol IconOf(HotelGame game, Room room)
         {
             switch (room.State)
             {

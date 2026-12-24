@@ -9,16 +9,16 @@ namespace HotelJuragan.UI
     /// <summary>
     /// A small sign above a door with an icon. Rooms and the toilet each decide what it shows.
     /// It moves down when something on the screen is in its way, and fades out where that isn't possible.
-    /// A sign that asks the player for something is coloured and shows from far away and from the other floor. The others
-    /// are white, and only show while the owner is close.
+    /// Every state has its own colour and picture, from Jiliani's screens. A sign that asks the player for something shows
+    /// from far away and from the other floor. The others only show while the owner is close.
     /// </summary>
     public abstract class DoorMarker : MonoBehaviour
     {
         // All of these are parts of the screen's height or width.
         private const float HighestOnScreen = 0.86f; // The money is above it.
-        private const float HighestAtLeft = 0.69f; // Lewati is near the left edge.
-        private const float LeftEnds = 0.18f;
-        private const float MiddleStarts = 0.24f;
+        private const float HighestAtLeft = 0.64f; // Lewati is near the left edge.
+        private const float LeftEnds = 0.2f;
+        private const float MiddleStarts = 0.27f;
         private const float FarthestMove = 0.8f; // Enough for a room upstairs, seen from the street.
         // Whatever moved or faded only comes back once it is clearly free, so it never goes back and forth.
         private const float ClearlyFree = 0.02f;
@@ -40,12 +40,12 @@ namespace HotelJuragan.UI
         [SerializeField] private Text label;
 
         [Header("Colours")]
-        [SerializeField] private Color calm = new Color(1f, 1f, 1f, 0.95f);
-        [SerializeField] private Color ink = new Color(0.16f, 0.2f, 0.24f);
-        [SerializeField] private Color free = new Color(0.12f, 0.55f, 0.25f);
-        [SerializeField] private Color dirty = new Color(0.85f, 0.38f, 0.02f);
-        [SerializeField] private Color request = new Color(0.8f, 0.15f, 0.3f);
-        [SerializeField] private Color work = new Color(0.12f, 0.38f, 0.78f);
+        [SerializeField] private Color darkLetters = new Color32(0x2B, 0x2F, 0x36, 0xFF);
+        [SerializeField] private Color freeColour = new Color32(0x30, 0x6B, 0x50, 0xFF);
+        [SerializeField] private Color takenColour = new Color32(0x22, 0x62, 0x8E, 0xFF);
+        [SerializeField] private Color dirtyColour = new Color32(0xF3, 0xA4, 0x3F, 0xFF);
+        [SerializeField] private Color requestColour = new Color32(0xF3, 0x70, 0x5D, 0xFF);
+        [SerializeField] private Color workColour = new Color32(0xF0, 0xC7, 0x4A, 0xFF);
 
         [Tooltip("Words on buildings. A marker moves out of their way.")]
         [SerializeField] private RectTransform[] signs = new RectTransform[0];
@@ -245,9 +245,8 @@ namespace HotelJuragan.UI
             canvas.SetActive(kind != Symbol.None);
             if (kind == Symbol.None) return;
             Color colour = ColourOf(kind);
-            back.color = needsPlayer ? colour : calm;
-            icon.color = needsPlayer ? Color.white : colour;
-            label.color = needsPlayer ? Color.white : ink;
+            back.color = colour;
+            icon.color = label.color = colour == freeColour || colour == takenColour ? Color.white : darkLetters;
             icon.Show(kind);
             label.text = words;
         }
@@ -256,10 +255,11 @@ namespace HotelJuragan.UI
         {
             switch (kind)
             {
-                case Symbol.Free: return free;
-                case Symbol.Dirty: case Symbol.Sheet: case Symbol.Paper: return dirty;
-                case Symbol.Broken: case Symbol.Request: return request;
-                default: return work;
+                case Symbol.Free: return freeColour;
+                case Symbol.Dirty: case Symbol.Sheet: case Symbol.Paper: return dirtyColour;
+                case Symbol.Broken: case Symbol.Request: return requestColour;
+                case Symbol.Working: case Symbol.Building: return workColour;
+                default: return takenColour;
             }
         }
     }
