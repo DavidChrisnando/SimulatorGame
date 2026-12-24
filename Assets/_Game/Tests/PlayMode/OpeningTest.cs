@@ -3153,6 +3153,60 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(90000)]
+        public IEnumerator TheScreenOpensThePhoneAndTheTimeCanRunTwiceAsFast()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            game.AddTestStays(6);
+            yield return null;
+            SaveData save = game.ToSave();
+            save.plannedDay = 2;
+            save.visitors.Clear();
+            save.minute = GameClock.StartOfDay(2) + 9 * 60;
+            save.hadPayingGuest = true;
+            save.hasStock = true;
+            save.sheets = 5;
+            save.soaps = 5;
+            save.papers = 1;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            yield return null;
+
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            foreach (string tap in new[] { "Money tap", "Rooms tap", "Rating tap", "Order tiles 1" })
+            {
+                Assert.IsFalse(phone.IsOpen);
+                ClickMiddleOf(tap);
+                Assert.IsTrue(phone.IsOpen, tap);
+                Assert.IsFalse(owner.ControlsEnabled);
+                phone.Close();
+                yield return null;
+            }
+
+            var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
+            float usual = director.MinutesPerSecond;
+            ClickMiddleOf("Speed button");
+            Assert.AreEqual(2f * usual, director.MinutesPerSecond, 0.001f);
+            ClickMiddleOf("Speed button");
+            Assert.AreEqual(usual, director.MinutesPerSecond, 0.001f);
+
+            // Something waits for the owner, so the time runs normally.
+            ClickMiddleOf("Speed button");
+            yield return null;
+            save = game.ToSave();
+            save.rooms[0].state = RoomState.Dirty;
+            SaveFile.Write(save);
+            yield return Reopen();
+            director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
+            director.WantsDoubleSpeed = true;
+            Assert.AreEqual(usual, director.MinutesPerSecond, 0.001f);
+        }
+
+        [UnityTest]
         [Timeout(60000)]
         public IEnumerator LewatiWorksWhileSariCleans()
         {

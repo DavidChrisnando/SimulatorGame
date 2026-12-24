@@ -1,3 +1,4 @@
+using System;
 using HotelJuragan.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,10 +20,25 @@ namespace HotelJuragan.UI
         [SerializeField] private Color empty = new Color(0.95f, 0.5f, 0.42f);
         [SerializeField] private Color plain = new Color(0.86f, 0.86f, 0.82f);
 
+        /// <summary>The player tapped one of the boxes, counted from 0. Only boxes with a button can be tapped.</summary>
+        public event Action<int> Tapped;
+
         private int count;
 
-        /// <summary>Boxes that hang from the middle of the row stay around it. Others start at the left.</summary>
-        private bool IsCentred => backs.Length > 0 && backs[0].rectTransform.anchorMin.x > 0f;
+        private void Awake()
+        {
+            for (int i = 0; i < backs.Length; i++)
+            {
+                int index = i; // Each button needs its own copy of the number.
+                var button = backs[i].GetComponent<Button>();
+                if (button == null) continue;
+                backs[i].raycastTarget = true;
+                button.onClick.AddListener(() => Tapped?.Invoke(index));
+            }
+        }
+
+        // Where the boxes hang in the row: 0 at the left, 0.5 around the middle, 1 at the right.
+        private float Side => backs.Length > 0 ? backs[0].rectTransform.anchorMin.x : 0f;
 
         public void Clear() => count = 0;
 
@@ -43,7 +59,7 @@ namespace HotelJuragan.UI
         /// <summary>Puts the boxes in their places, after the last one was added.</summary>
         public void Show()
         {
-            float first = IsCentred ? -0.5f * Step * (count - 1) : 0f;
+            float first = -Side * Step * (count - 1);
             for (int i = 0; i < backs.Length; i++)
             {
                 backs[i].gameObject.SetActive(i < count);

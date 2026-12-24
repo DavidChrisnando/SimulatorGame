@@ -13,6 +13,7 @@ goal.guest_coming = Tamu pertama lagi jalan ke meja resepsionis
 # Help in the first minutes, at the bottom of the screen
 hint.walk_touch = Geser kotak kecil di kiri bawah buat jalan
 hint.walk_keys = Pakai tombol W A S D atau panah buat jalan
+hint.tap = Ketuk uang, kamar, atau ulasan di atas buat langsung membukanya
 hint.skip = Nggak mau nunggu? Ketuk Lewati >>
 
 # Action button
@@ -85,6 +86,7 @@ day.7 = Minggu
 
 # Makes the time run fast until something happens
 button.skip = Lewati >>
+button.speed = {0}x
 
 # The sign the player chooses when the hotel opens
 sign.choose_now = Papan nama: {0}

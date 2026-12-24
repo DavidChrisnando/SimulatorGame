@@ -39,6 +39,18 @@ namespace HotelJuragan.UI
         [Tooltip("Makes the time run fast until something needs the player.")]
         [SerializeField] private Button skipButton;
 
+        [Header("Shortcuts to the phone, and the speed")]
+        [Tooltip("Lies over the money and the clock. Opens Uang.")]
+        [SerializeField] private Button moneyTap;
+        [Tooltip("Lies over the number of rooms. Opens Kamar.")]
+        [SerializeField] private Button roomsTap;
+        [Tooltip("Lies over the rating. Opens Ulasan.")]
+        [SerializeField] private Button ratingTap;
+        [Tooltip("Pictures of what should be ordered. A tap opens it in Belanja.")]
+        [SerializeField] private ItemTiles orderTiles;
+        [Tooltip("Normal or double speed.")]
+        [SerializeField] private Button speedButton;
+
         [Header("Near something useful")]
         [SerializeField] private Button actionButton;
         [SerializeField] private Text actionText;
@@ -67,6 +79,11 @@ namespace HotelJuragan.UI
         private const int FullLines = 3; // In Texts.txt.
         private const int DaysBetweenFull = 3;
 
+        private const int StaysBeforeTapHint = 3;
+        private static readonly Color FastColour = new Color(0.85f, 0.5f, 0.1f);
+
+        private List<StockItem> toOrder = new List<StockItem>();
+        private Color usualSpeedColour;
         private readonly SpeechLine waitingWords = new SpeechLine();
         private HotelGame game;
         private float speechStartedAt;
@@ -98,6 +115,7 @@ namespace HotelJuragan.UI
             northButton.onClick.AddListener(followCamera.FaceNorth);
             skipButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.skip");
             skipButton.onClick.AddListener(() => game.StartSkipping());
+            StartShortcuts();
             director.GuestSpoke += ShowSpeech;
             director.ChooseSignRequested += StandBeforeSign;
             game.GuestMissed += ShowMissed;
@@ -140,6 +158,29 @@ namespace HotelJuragan.UI
             speechText.text = "";
             widestGoal = goalText.rectTransform.sizeDelta.x;
             Refresh();
+        }
+
+        private void StartShortcuts()
+        {
+            if (speedButton == null || orderTiles == null) return; // Until the neighbourhood is built again.
+            var phone = GetComponent<PhoneScreen>();
+            moneyTap.onClick.AddListener(() => phone.OpenAt(PhonePage.History));
+            roomsTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Prices));
+            ratingTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Reviews));
+            orderTiles.Tapped += index => phone.OpenAt(PhonePage.Stock, toOrder[index]);
+            usualSpeedColour = speedButton.image.color;
+            speedButton.onClick.AddListener(() =>
+            {
+                director.WantsDoubleSpeed = !director.WantsDoubleSpeed;
+                ShowSpeed();
+            });
+            ShowSpeed();
+        }
+
+        private void ShowSpeed()
+        {
+            speedButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.speed", director.WantsDoubleSpeed ? 2 : 1);
+            speedButton.image.color = director.WantsDoubleSpeed ? FastColour : usualSpeedColour;
         }
 
         private void OnDestroy()
@@ -240,12 +281,12 @@ namespace HotelJuragan.UI
         {
             if (storageTiles == null || handTiles == null) return; // Until the neighbourhood is built again.
             storageTiles.Clear();
-            AddSupply(Symbol.Sheet, StockItem.Sheet);
+            AddSupply(StockItem.Sheet);
             storageTiles.Add(Symbol.Laundry, game.Laundry.Dirty);
-            AddSupply(Symbol.Soap, StockItem.Soap);
-            AddSupply(Symbol.Paper, StockItem.Paper);
-            if (game.HasBreakfastDisplay) AddSupply(Symbol.Food, StockItem.Food);
-            if (game.HasCanopy) AddSupply(Symbol.Drink, StockItem.Drink);
+            AddSupply(StockItem.Soap);
+            AddSupply(StockItem.Paper);
+            if (game.HasBreakfastDisplay) AddSupply(StockItem.Food);
+            if (game.HasCanopy) AddSupply(StockItem.Drink);
             storageTiles.Show();
 
             handTiles.Clear();
@@ -253,9 +294,27 @@ namespace HotelJuragan.UI
             AddCarried(Symbol.Paper, HandItem.Paper);
             AddCarried(Symbol.Laundry, HandItem.DirtySheet);
             handTiles.Show();
+
+            if (orderTiles == null) return;
+            toOrder = game.ItemsToOrder();
+            orderTiles.Clear();
+            foreach (StockItem item in toOrder) orderTiles.Add(PictureOf(item), game.AmountOwned(item), game.AmountOwned(item) == 0 ? SupplyLevel.Empty : SupplyLevel.Low);
+            orderTiles.Show();
         }
 
-        private void AddSupply(Symbol symbol, StockItem item) => storageTiles.Add(symbol, game.Stock.AmountOf(item), game.LevelOf(item));
+        private static Symbol PictureOf(StockItem item)
+        {
+            switch (item)
+            {
+                case StockItem.Sheet: return Symbol.Sheet;
+                case StockItem.Soap: return Symbol.Soap;
+                case StockItem.Paper: return Symbol.Paper;
+                case StockItem.Food: return Symbol.Food;
+                default: return Symbol.Drink;
+            }
+        }
+
+        private void AddSupply(StockItem item) => storageTiles.Add(PictureOf(item), game.Stock.AmountOf(item), game.LevelOf(item));
 
         private void AddCarried(Symbol symbol, HandItem item)
         {
@@ -594,6 +653,7 @@ namespace HotelJuragan.UI
                 PakRtSays(director.Texts.Get("pakrt.welcome"));
                 PakRtSays(director.Texts.Get("street." + (int)game.Street));
             }
+            if (game.Stays.Count == StaysBeforeTapHint && speedButton != null) ShowWords(director.Texts.Get("hint.tap"));
             if (game.HasJustStartedStock) waitingWords.AddImportant(director.Texts.Get("supplier.1") + ": \"" + director.Texts.Get("storage.start") + "\"");
         }
 
@@ -744,6 +804,7 @@ namespace HotelJuragan.UI
         private void ShowClock()
         {
             skipButton.gameObject.SetActive(game.CanSkip && !game.IsSkipping && owner.ControlsEnabled);
+            if (speedButton != null) speedButton.gameObject.SetActive(game.HadPayingGuest && owner.ControlsEnabled);
             if (shownMinute == game.Clock.Minute) return;
             shownMinute = game.Clock.Minute;
             clockText.text = director.Texts.DayAndTime(shownMinute);

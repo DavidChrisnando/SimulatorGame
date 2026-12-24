@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: The main screen does more without the phone. A tap on the money, the rooms or the rating opens that app, pictures at the top right show what should be ordered, and a button switches the time between 1x and 2x. Lewati stays. While something waits for the owner, 2x runs at normal speed.
 - 2026-12-24: A sign hangs at the gate to look at before the player keeps it with "Pasang".
 - 2026-12-24: Sari only talks while she stands in her corner. After a no she goes home and asks again a week later. The app Tim hires her or ends her work at any hour.
 - 2026-12-24: The owner carries towels and toilet paper from the storage and old sheets to the laundry. What they hold is visible in their hands and at the bottom of the screen. The storage shows pictures on green, yellow or red tiles.

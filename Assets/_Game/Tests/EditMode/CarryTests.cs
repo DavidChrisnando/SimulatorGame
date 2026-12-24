@@ -46,6 +46,30 @@ namespace HotelJuragan.Tests
         private int Hands(HandItem item) => game.InHands(item);
 
         [Test]
+        public void TheScreenNamesOnlyWhatShouldBeOrdered()
+        {
+            Open(1, 3, save =>
+            {
+                save.sheets = 5;
+                save.soaps = 3;
+                save.papers = 1;
+            });
+            Assert.AreEqual(new[] { StockItem.Paper }, game.ItemsToOrder().ToArray(), "Without a breakfast table nobody needs food.");
+            Assert.IsTrue(game.OrderSupplies(StockItem.Paper, 0));
+            Assert.IsEmpty(game.ItemsToOrder(), "It is on the way.");
+
+            Open(1, 3, save =>
+            {
+                save.sheets = 0;
+                save.dirtySheets = 5;
+                save.soaps = 0;
+                save.papers = 1;
+            });
+            Assert.AreEqual(new[] { StockItem.Soap, StockItem.Paper }, game.ItemsToOrder().ToArray(), "The emptiest first. Sheets in the wash come back.");
+            Assert.AreEqual(5, game.AmountOwned(StockItem.Sheet));
+        }
+
+        [Test]
         public void ATowelComesFromTheStorage()
         {
             Open(1);

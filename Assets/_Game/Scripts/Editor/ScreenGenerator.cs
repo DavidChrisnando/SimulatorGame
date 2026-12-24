@@ -42,6 +42,7 @@ namespace HotelJuragan.EditorTools
         // text size 16, and 120 is as large as its smallest button (48). Don't go below these. Shorten the words instead.
         private const int WordSize = 40;
         private const float ButtonHeight = 120f;
+        private const float TileHeight = 112f;
         private const int HandKinds = 3; // Towels, paper and dirty sheets.
 
         public static void Build(SceneBuilder b, HotelDirector director, OwnerController owner, FollowCamera followCamera, Transform table, GoalArrow goalArrow)
@@ -63,15 +64,22 @@ namespace HotelJuragan.EditorTools
             GameObject speechStrip = NoteBox(b, "Speech strip", Of(safe), Bottom, new Vector2(-85f, 40f), new Vector2(880f, 160f));
             Text money = Information(b, "Money", Of(safe), TopLeft, new Vector2(28f, -18f), new Vector2(446f, 74f), 56);
             Text clock = Information(b, "Clock", Of(safe), TopLeft, new Vector2(30f, -90f), new Vector2(446f, 52f), WordSize);
-            Button skip = MakeButton(b, "Skip button", Of(safe), TopLeft, new Vector2(20f, -160f), new Vector2(270f, ButtonHeight), Teal);
+            Button skip = MakeButton(b, "Skip button", Of(safe), TopLeft, new Vector2(160f, -160f), new Vector2(270f, ButtonHeight), Teal);
+            Button speed = MakeButton(b, "Speed button", Of(safe), TopLeft, new Vector2(20f, -160f), new Vector2(130f, ButtonHeight), Teal);
             GameObject goalStrip = NoteBox(b, "Goal strip", Of(safe), Top, new Vector2(0f, -18f), new Vector2(820f, 154f));
             Text goal = Label(b, "Goal words", Of(goalStrip), Top, new Vector2(0f, -10f), new Vector2(780f, 140f), WordSize, TextAnchor.UpperCenter, Ink);
-            GameObject countIcon = Icon(b, "Room count icon", Of(safe), TopRight, new Vector2(-300f, -26f), 58f, Symbol.Occupied);
-            Text roomCount = Information(b, "Room count", Of(safe), TopRight, new Vector2(-155f, -20f), new Vector2(130f, 70f), 48);
-            GameObject ratingIcon = Icon(b, "Rating icon", Of(safe), TopRight, new Vector2(-300f, -96f), 58f, Symbol.Review);
-            Text rating = Information(b, "Rating", Of(safe), TopRight, new Vector2(-155f, -90f), new Vector2(130f, 70f), 48);
+            GameObject countIcon = Icon(b, "Room count icon", Of(safe), TopRight, new Vector2(-430f, -51f), 58f, Symbol.Occupied);
+            Text roomCount = Information(b, "Room count", Of(safe), TopRight, new Vector2(-335f, -45f), new Vector2(90f, 70f), 48);
+            GameObject ratingIcon = Icon(b, "Rating icon", Of(safe), TopRight, new Vector2(-270f, -51f), 58f, Symbol.Review);
+            Text rating = Information(b, "Rating", Of(safe), TopRight, new Vector2(-150f, -45f), new Vector2(115f, 70f), 48);
+            Button moneyTap = TapArea(b, "Money tap", Of(safe), TopLeft, new Vector2(20f, -16f), new Vector2(456f, 132f));
+            Button roomsTap = TapArea(b, "Rooms tap", Of(safe), TopRight, new Vector2(-332f, -20f), new Vector2(156f, ButtonHeight));
+            Button ratingTap = TapArea(b, "Rating tap", Of(safe), TopRight, new Vector2(-150f, -20f), new Vector2(178f, ButtonHeight));
+            GameObject orderRow = Rect(b, "Order tiles", Of(safe), TopRight, new Vector2(-150f, -180f), new Vector2(418f, ButtonHeight), CreateEmpty);
+            ItemTiles orderTiles = Tiles(b, "Order tiles", orderRow, 3, TopRight, ButtonHeight, true);
             // New objects come last, on top of the phone and the other panels. These belong below them.
-            foreach (GameObject item in new[] { ratingIcon, countIcon, speechStrip })
+            foreach (GameObject item in new[] { ratingIcon, countIcon, speechStrip, orderRow, speed != null ? speed.gameObject : null }
+                .Concat(new[] { moneyTap, roomsTap, ratingTap }.Select(area => area != null ? area.gameObject : null)))
             {
                 if (item != null) item.transform.SetAsFirstSibling();
             }
@@ -87,9 +95,9 @@ namespace HotelJuragan.EditorTools
             Text infoTitle = Label(b, "Info title", Of(info), Top, new Vector2(0f, -15f), new Vector2(860f, 55f), 44, TextAnchor.MiddleCenter, Ink);
             Text infoBody = Label(b, "Info body", Of(info), Top, new Vector2(0f, -75f), new Vector2(860f, 115f), WordSize, TextAnchor.UpperCenter, Ink);
 
-            ItemTiles storageTiles = Tiles(b, "Storage tiles", Rect(b, "Storage tiles", Of(info), Top, new Vector2(0f, -74f), new Vector2(860f, 112f), CreateEmpty), 6, true);
+            ItemTiles storageTiles = Tiles(b, "Storage tiles", Rect(b, "Storage tiles", Of(info), Top, new Vector2(0f, -74f), new Vector2(860f, 112f), CreateEmpty), 6, Top, TileHeight);
             GameObject handRow = Rect(b, "Hand tiles", Of(safe), BottomLeft, new Vector2(30f, 410f), new Vector2(414f, 112f), CreateEmpty);
-            ItemTiles handTiles = Tiles(b, "Hand tiles", handRow, HandKinds, false);
+            ItemTiles handTiles = Tiles(b, "Hand tiles", handRow, HandKinds, TopLeft, TileHeight);
             if (handRow != null) handRow.transform.SetAsFirstSibling(); // Below the phone and the other panels.
 
             GameObject choices = NoteBox(b, "Choice panel", Of(safe), Bottom, new Vector2(0f, 20f), new Vector2(1600f, 390f), true);
@@ -191,7 +199,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(edgeArrow, "obstacles", new[]
             {
                 "Money", "Clock", "Goal strip", "Room count icon", "Room count", "Rating icon", "Rating", "Pause button", "North button", "Skip button", "Joystick", "Speech strip",
-                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button", "Hand tiles"
+                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button", "Hand tiles", "Order tiles", "Speed button"
             }.Select(b.Find).Where(item => item != null).Select(item => (Object)item.transform).ToArray());
 
             var titleScreen = SceneBuilder.Need<TitleScreen>(canvas);
@@ -271,6 +279,11 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "infoBody", infoBody);
             b.Connect(gameScreen, "storageTiles", storageTiles);
             b.Connect(gameScreen, "handTiles", handTiles);
+            b.Connect(gameScreen, "orderTiles", orderTiles);
+            b.Connect(gameScreen, "speedButton", speed);
+            b.Connect(gameScreen, "moneyTap", moneyTap);
+            b.Connect(gameScreen, "roomsTap", roomsTap);
+            b.Connect(gameScreen, "ratingTap", ratingTap);
             b.Connect(gameScreen, "northButton", north);
             b.Connect(gameScreen, "touchControls", touch);
         }
@@ -666,19 +679,26 @@ namespace HotelJuragan.EditorTools
             return Icon(b, button.name + " icon", button.transform, Centre, Vector2.zero, size, kind, false);
         }
 
+        /// <summary>An invisible button over something that is already on the screen.</summary>
+        private static Button TapArea(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            return SceneBuilder.Need<Button>(Rect(b, id, parent, anchor, position, size, () => CreateImage(Color.clear)));
+        }
+
         /// <summary>Boxes with a picture and a number, for the storage and for what the owner carries.</summary>
-        private static ItemTiles Tiles(SceneBuilder b, string id, GameObject row, int count, bool isCentred)
+        private static ItemTiles Tiles(SceneBuilder b, string id, GameObject row, int count, Vector2 side, float height, bool canTap = false)
         {
             if (row == null) return null;
-            var size = new Vector2(134f, 112f);
+            var size = new Vector2(134f, height);
             var backs = new Object[count];
             var icons = new Object[count];
             var numbers = new Object[count];
             for (int i = 0; i < count; i++)
             {
                 string box = id + " " + (i + 1);
-                GameObject back = Rounded(b, box, Of(row), isCentred ? Top : TopLeft, new Vector2(i * 142f, 0f), size, Light, 18f);
+                GameObject back = Rounded(b, box, Of(row), side, new Vector2(i * 142f, 0f), size, Light, 18f);
                 if (back == null) continue;
+                if (canTap) SceneBuilder.Need<Button>(back);
                 GameObject icon = Icon(b, box + " icon", Of(back), Top, new Vector2(0f, -7f), 54f, Symbol.Sheet, false);
                 if (icon != null) icon.GetComponent<GameIcon>().color = Ink;
                 backs[i] = back.GetComponent<RoundedShape>();

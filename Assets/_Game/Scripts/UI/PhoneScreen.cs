@@ -237,6 +237,16 @@ namespace HotelJuragan.UI
             ShowHome();
         }
 
+        /// <summary>Opens one app straight from the main screen. Nothing happens while the owner is busy or the app isn't there yet.</summary>
+        public void OpenAt(PhonePage app, StockItem? item = null)
+        {
+            if (!owner.ControlsEnabled || IndexOf(game.Apps, (PhoneApp)app) < 0) return;
+            game.SeeApp((PhoneApp)app);
+            owner.SetBlocked(this, true, true);
+            OpenApp(app);
+            if (item.HasValue) OpenItem(item.Value);
+        }
+
         public void Close()
         {
             panel.SetActive(false);

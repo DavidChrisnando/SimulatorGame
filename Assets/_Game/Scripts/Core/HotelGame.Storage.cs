@@ -42,6 +42,27 @@ namespace HotelJuragan.Core
 
         private const int FewSupplies = 2;
 
+        /// <summary>
+        /// What the player should order now, the emptiest first. Sheets in the wash still belong to the hotel, and nothing
+        /// is named that is already on the way or that orders itself.
+        /// </summary>
+        public List<StockItem> ItemsToOrder()
+        {
+            var items = new List<StockItem>();
+            if (!UsesStock || OrdersAutomatically) return items;
+            foreach (StockItem item in Enum.GetValues(typeof(StockItem)))
+            {
+                if (item == StockItem.Food && !HasBreakfastDisplay || item == StockItem.Drink && !HasCanopy) continue;
+                int enough = item == StockItem.Sheet ? BuiltRooms : FewSupplies;
+                if (Owned(item) <= enough && Stock.OnTheWay(item) == 0) items.Add(item);
+            }
+            items.Sort((one, other) => Owned(one) != Owned(other) ? Owned(one).CompareTo(Owned(other)) : one.CompareTo(other));
+            return items;
+        }
+
+        /// <summary>How many the hotel has of this, also in the wash.</summary>
+        public int AmountOwned(StockItem item) => Owned(item);
+
         /// <summary>The most of each item that fits in the storage.</summary>
         public int StorageSpace => HasBigStorage ? values.BigStorage : values.SmallStorage;
 

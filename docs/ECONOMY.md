@@ -58,12 +58,29 @@ On day 12, David had one room, 12 stays and Rp176.500, and the first step costs 
 | 500, 600, 700 | Rp20.000 | day 5, 12 min | day 13, 33 min |
 | 800, 300, 300 | none | day 8, 18 min | day 12, 27 min |
 
-- **Income doesn't explain David's day 12.** The simulated player with as many stays has paid the first step by day 8. What David's money was spent on still has to be read from the saved game.
 - **Evening jobs make the evening fuller, not the game faster.** They save about a day, and the player spends the time saved on the jobs. They would need much more than Rp30.000 a day to speed it up.
-- **The smallest change that is felt is the order of the steps.** With 500, 600, 700 the walls of Kamar 2 stand about 5 minutes sooner, for the same total. The longest wait then moves to the end (12,5 instead of 10,3 minutes in the table above).
-- **Only a lower total brings Kamar 2 sooner:** Rp400.000 less saves about 5 minutes.
+- **The order of the steps changes when the first walls stand, not when Kamar 2 is finished.** Only a lower total does that: Rp400.000 less saves about 5 minutes.
 
-**Recommendation:** first see where David's money went. If Kamar 2 still feels too far away, use 500, 600, 700 together with the evening jobs. David asked on 23 December to keep the early prices, so this needs David's yes.
+**David's saved game comes from the older start.** It had Rp50.000 left after Kamar 1, and a new game has Rp1.000.000. On day 12 it had bought the mattress (350.000), a fan (200.000) and the breakfast table (180.000), no step of Kamar 2, and 18 guests had left because the only room was taken.
+
+A new game with today's prices, 24 simulated games each. The minute when Kamar 2 is finished is the same for 800/500/500, 600/600/600 and 500/600/700:
+
+| What the player buys first | First step paid, with 800 / 600 / 500 | Kamar 2 finished |
+|---|---|---|
+| The room | 1 / 1 / 1 min | day 11, 23 min |
+| Comfort, as David did: mattress, breakfast, fan | 10 / 7 / 5 min | day 12, 28 min |
+| Comfort, terrace and AC | 24 / 22 / 20 min | day 17, 37 min |
+
+The save as it is on day 12, with a one-time gift of the money the old start didn't give:
+
+| Gift | First step paid after | Kamar 2 finished after |
+|---|---|---|
+| None | 5 days, 11 min | 14 days, 29 min |
+| Rp350.000 | 3 days, 5 min | 10 days, 22 min |
+| Rp650.000 | at once | 8 days, 18 min |
+| **Rp950.000, the exact difference** | at once | 5 days, 12 min |
+
+**Recommendation:** keep the prices of new games, because they already bring Kamar 2 after 23 to 28 minutes. Give a save from the older start with only one room Rp950.000 once, as "Bantuan keluarga" in the money history. It needs David's yes, because it changes a saved game.
 
 ### With staff who sweep and bring towels, and automatic orders (24 December)
 Simulated with the present prices, 12 games, a casual player who leaves these jobs to the staff:

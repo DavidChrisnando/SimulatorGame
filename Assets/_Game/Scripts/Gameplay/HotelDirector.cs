@@ -43,7 +43,25 @@ namespace HotelJuragan.Gameplay
         public GameTexts Texts { get; private set; }
 
         /// <summary>How fast the clock runs now.</summary>
-        public float MinutesPerSecond => Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond;
+        public float MinutesPerSecond => Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond * (IsDoubleNow ? 2f : 1f);
+
+        /// <summary>The player wants waiting to take half as long. Unlike Lewati, it doesn't stop by itself.</summary>
+        public bool WantsDoubleSpeed { get; set; }
+
+        /// <summary>While something waits for the owner, or the owner works, the time runs normally, so nobody runs out of time.</summary>
+        public bool IsDoubleNow => WantsDoubleSpeed && !Game.IsOwnerWorking && !NeedsOwner();
+
+        private long checkedMinute = -1;
+        private bool needsOwner;
+
+        // The list of tasks only changes with the time or with a change in the game.
+        private bool NeedsOwner()
+        {
+            if (checkedMinute == Game.Clock.Minute) return needsOwner;
+            checkedMinute = Game.Clock.Minute;
+            needsOwner = Game.Tasks().Count > 0;
+            return needsOwner;
+        }
 
         public Vector3 OwnerPosition => owner.transform.position;
 
@@ -89,6 +107,7 @@ namespace HotelJuragan.Gameplay
 
             Game = new HotelGame(economy.ToValues(), new System.Random().NextDouble, save);
             Game.Changed += () => needsSaving = true;
+            Game.Changed += () => checkedMinute = -1;
             // The player confirmed that the old game may go, so the new one replaces it straight away.
             needsSaving = StartedFresh;
             Game.GuestPaid += LogPace;
