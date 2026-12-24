@@ -118,6 +118,7 @@ namespace HotelJuragan.UI
             knownEffect = game.RatingEffect;
             game.Changed += Refresh;
             northButton.onClick.AddListener(followCamera.FaceNorth);
+            ButtonLook.GiveWordsRoom(actionButton);
             skipButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.skip");
             skipButton.onClick.AddListener(() => game.StartSkipping());
             StartShortcuts();
@@ -382,7 +383,7 @@ namespace HotelJuragan.UI
             if (game.Stock.HasBoxesAtGate) return texts.Get("goal.boxes");
             if (game.MustPutSheets) return texts.Get("goal.put_sheets");
             if (game.ShouldWash) return texts.Get("goal.wash");
-            if (game.IsStockLow) return texts.Get("goal.stock");
+            if (game.IsStockLow) return texts.Get("goal.stock") + (game.CanTakeOrder ? "\n" + texts.Get("goal.warung") : "");
             // Until it has worked once, so the player knows what to do while a room is empty.
             if (game.InvitedGuests == 0 && game.CanInvite) return texts.Get("goal.invite");
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)

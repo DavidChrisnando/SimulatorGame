@@ -1033,14 +1033,42 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(180000)]
         public IEnumerator PartsOfTheHotelAreJoinedToDrawLess()
         {
-            yield return Load();
+            // Eight rooms with everything in them, because looks that the player didn't choose are never drawn.
+            yield return OpenWithSixRooms();
+            while (!game.HasLongFloor)
+            {
+                Assert.IsTrue(game.StartUpstairs());
+                game.FinishUpstairs();
+            }
+            FinishRoom(7);
+            FinishRoom(8);
+            yield return null;
+            SaveData save = game.ToSave();
+            foreach (RoomSave room in save.rooms)
+            {
+                room.hasBetterMattress = room.hasFan = room.hasAc = true;
+                room.extras = RoomExtras.Bathroom | RoomExtras.PremiumBed;
+                room.furniture = new List<FurnitureKind> { FurnitureKind.Television, FurnitureKind.Wardrobe, FurnitureKind.Plant };
+            }
+            save.restaurantLevel = 3;
+            save.decor = Enumerable.Repeat(1, System.Enum.GetValues(typeof(DecorSlot)).Length).ToList();
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Kamar 8 premium bed"));
+            Assert.IsNotNull(GameObject.Find("Kamar 8 place 3 plant"));
+
             var joined = UnityEngine.Object.FindFirstObjectByType<JoinedParts>();
             Assert.IsNotNull(joined, "Build Neighbourhood adds it.");
-            Renderer[] drawn = joined.GetComponentsInChildren<Renderer>(true);
-            Assert.Less(drawn.Length, 1000, "There are more than 1,700 parts in the scene.");
-            Assert.IsTrue(drawn.All(item => item.sharedMaterial != null && item.GetComponent<MeshFilter>().sharedMesh != null));
+            Renderer[] all = joined.GetComponentsInChildren<Renderer>(true);
+            // A part with three colours is drawn three times.
+            int drawn = all.Where(item => item.enabled && item.gameObject.activeInHierarchy).Sum(item => item.sharedMaterials.Length);
+            // Worked out from the scene: at most about 640 when joined, and more than 1,000 when every part stays on its own.
+            Assert.Less(drawn, 700, "Too many parts are drawn at the same time in a full hotel.");
+            Assert.IsTrue(all.All(item => item.sharedMaterial != null && item.GetComponent<MeshFilter>().sharedMesh != null));
         }
 
         [UnityTest]
@@ -3305,6 +3333,33 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(before + pay, game.Wallet.Balance);
             yield return null;
             Assert.IsNull(GameObject.Find("Carried order"));
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator TheGoalRemindsOfTheWarungWhileSoapIsLow()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            game.AddTestStays(4);
+            yield return null;
+            SaveData save = game.ToSave();
+            save.plannedDay = 2;
+            save.visitors.Clear();
+            save.rooms[0].hasBetterMattress = true;
+            save.soaps = 0;
+            save.minute = GameClock.StartOfDay(2) + 15 * 60 + 30;
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return null;
+            Assert.IsTrue(game.IsStockLow);
+            StringAssert.StartsWith("Sabun atau seprai menipis", WordsOf("Goal words").text);
+            StringAssert.DoesNotContain("Bu Sri", WordsOf("Goal words").text);
+            yield return WaitFor(() => game.CanTakeOrder, 30f, "Bu Sri's orders");
+            yield return null;
+            StringAssert.Contains("Bu Sri juga punya pesanan", WordsOf("Goal words").text);
         }
 
         [UnityTest]

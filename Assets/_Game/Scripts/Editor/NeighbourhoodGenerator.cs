@@ -1266,7 +1266,10 @@ namespace HotelJuragan.EditorTools
                 b.Box(at + " desk side 2", desk, new Vector3(0f, 0f, -0.38f), new Vector3(0.46f, 0.68f, 0.05f), light, false);
                 b.Box(at + " desk stool", desk, new Vector3(-0.08f, 0f, 0f), new Vector3(0.34f, 0.42f, 0.34f), wood, false);
 
-                Transform plant = b.Group(at + " plant", spot);
+                // Near the door it stands on a stool, because the storage shelf would hide it in Kamar 1.
+                float stool = place == HotelGame.FurniturePlaces - 1 ? 0.45f : 0f;
+                Transform plant = b.Group(at + " plant", spot, new Vector3(0f, stool, 0f));
+                if (stool > 0f) b.Box(at + " plant stool", plant, new Vector3(0f, -stool, 0f), new Vector3(0.36f, stool, 0.36f), wood, false);
                 b.Shape(at + " plant pot", plant, PrimitiveType.Cylinder, new Vector3(0f, 0.2f, 0f), new Vector3(0.36f, 0.2f, 0.36f), pot, false);
                 b.Shape(at + " plant leaves 1", plant, PrimitiveType.Sphere, new Vector3(0f, 0.68f, 0f), new Vector3(0.46f, 0.7f, 0.5f), leaf, false);
                 b.Shape(at + " plant leaves 2", plant, PrimitiveType.Sphere, new Vector3(0.02f, 1.05f, 0.05f), new Vector3(0.3f, 0.45f, 0.32f), leaf, false);

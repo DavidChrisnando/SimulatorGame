@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-24: Small corrections after the Unity test of 53917a5. Long words on answers and on the action button use two lines instead of touching the edges, a plant near the door stands on a stool, and the goal also mentions Bu Sri's orders while soap or sheets are low. The test for joined parts counts what a full hotel really draws. Not yet run in Unity.
 - 2026-12-24: The rooms follow Jiliani's Kamar 1: cream walls with a skirting, a door with panels, vents above it, roof tiles, a back window, a plastic chair and sandals while a guest is in. Mint is now a paint in Hias in place of cream, because the walls start cream. A hotel that was painted cream stays cream. Not yet run in Unity.
 - 2026-12-24: The player chooses to be a girl or a boy at the start, with Jiliani's two owners. A game from before asks once. Not yet run in Unity.
 - 2026-12-24: Jiliani's bed frame, thin and thick mattress, fan and mess stand in every room. Not yet run in Unity.

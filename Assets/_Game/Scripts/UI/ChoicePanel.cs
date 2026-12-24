@@ -49,6 +49,7 @@ namespace HotelJuragan.UI
             {
                 int index = i; // Each button needs its own copy of the number.
                 buttons[i].onClick.AddListener(() => Choose(index));
+                ButtonLook.GiveWordsRoom(buttons[i]);
             }
             usualHeight = ((RectTransform)panel.transform).sizeDelta.y;
             lowestRow = ((RectTransform)buttons[0].transform).anchoredPosition.y;

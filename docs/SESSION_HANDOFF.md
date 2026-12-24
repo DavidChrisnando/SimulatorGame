@@ -2,17 +2,17 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 24 December 2026, afternoon Melbourne time, by Claude
+**Updated:** 24 December 2026, evening Melbourne time, by Claude
 
 ## Where things stand
 - **The stable version is 77453d8 plus the corrected test 7ebb57e** (the code of fd905b3 with its scene). In Unity on David's Mac 400 of 400 Edit Mode tests pass. The full Play Mode run passed 100 of 101. The one failure was a test that stood in the wrong place. It is corrected and passes on its own, but there was no second full Play Mode run. Carrying, the sign preview, the main screen, 2x and hiring Sari also work by hand. Before it: 42e6270 (387 and 99, all passed), and 6be5c07.
-- **The newest code, bdaf119 with scene 2687e90, has no result from Unity yet.** It adds Warung Bu Sri, the list of what is still locked, furniture, and small corrections (bdaf119, listed in CHANGELOG.md). Expected 416 Edit Mode and 104 Play Mode tests. It needs Build Neighbourhood once more, for the place of the hand pictures.
-- **The first Unity run of it (c1010f7) hung.** It compiled without Console errors and Build Neighbourhood lost nothing, but Edit Mode showed no result for 15 minutes and was cancelled, and Play Mode was stopped before any result. The cause is unknown. Outside Unity all tests finish in about a minute, on .NET and on Mono, the kind of runtime that Unity uses. So a loop in the tests or rules is unlikely. A guess that nobody checked: Unity was waiting for something else, such as a question about saving the freshly built scene, or for memory. Since 0b3c662 a loop in an Edit Mode test that never ends fails with its line.
+- **53917a5 with scene 7071981 (Warung Bu Sri, the list of what is locked, furniture) passes in Unity:** Edit 416 of 416, Play 103 of 104, hand checks good, no Console errors. The one failure, PartsOfTheHotelAreJoinedToDrawLess, counted hidden furniture. The earlier run that hung was most likely caused by a test script on the Mac (not proven).
+- **The newest code has not run in Unity.** It adds Jiliani's room models, the choice of a girl or boy owner, rooms like Jiliani's Kamar 1, and the small corrections in CHANGELOG.md. Expected 418 Edit Mode and 122 Play Mode tests, after Build Neighbourhood. The new limit for joined parts (700) is worked out from the scene file: about 640 in a full hotel, more than 1,000 without joining.
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. Merging, installing Android support, buying and publishing still need David's yes.
 - Old saves keep their money, rooms and stars, and start without furniture.
 - What became of each point that David and Jiliani raised is in FEEDBACK_24_DEC.md. Prices and what was only simulated are in ECONOMY.md.
 - Ads are only simulated. An e-wallet is left out on purpose, see "Bank account" in ECONOMY.md.
-- The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch. The partner's colours and dialogue are on pull requests 2 and 3, and her Kamar 1 is on pull request 5.
+- The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't part of this branch. The partner's work is on pull requests 2, 3 and 5 to 8; the models of 6 and 8 are used here.
 
 ## Waits for David
 1. PLAN_LAYOUT.md: may the toilet and the laundry move between marked places, and does a move cost money?
@@ -38,7 +38,7 @@ A real phone, an Android build, performance. How the sounds really sound to a pe
 ## Next actions
 The Mac belongs to David now. The next Unity run waits for a word from David.
 1. David plays the stable version (PLAYTEST.md). A new game shows the present start better than the older save. Copy the save first.
-2. On bdaf119: Build Neighbourhood, save the scene, and restart Unity. Run only `WarungTests` first, then all Edit Mode tests, then Play Mode. If it hangs again, look for an open question in Unity and read the end of Editor.log before stopping it.
-3. By hand: the warung after 16.00, the list in Usaha, furniture, 2x that dims, a message at the storage, and whether the hand pictures leave the "WC" sign free at 16:9.
-4. Someone saw the storage shelf in a new game before it opens. The code hides it and a Play Mode test checks that, so a picture and the steps are needed.
+2. On the newest commit: Build Neighbourhood, save the scene, then Edit Mode and Play Mode tests.
+3. By hand: choosing the owner, every room from inside and outside, a save with cream paint, and the draw batches with eight rooms (was 333).
+4. David's answer about Jiliani's modern room (pull request 6), and its .blend file.
 5. After David's answers: the layout. Still open from the feedback: more events in and around the hotel, and more people in the street as days pass.

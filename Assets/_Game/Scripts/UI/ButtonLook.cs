@@ -8,8 +8,24 @@ namespace HotelJuragan.UI
     {
         private static readonly Color Unusable = new Color(0.5f, 0.5f, 0.5f);
 
+        private const float SideMargin = 18f;
+        private const float TopMargin = 6f;
+        private const int SmallestLetters = 26;
+
         private Image image;
         private Color usual;
+
+        /// <summary>
+        /// Keeps long words away from the edges of a button. They then use a second line, and smaller letters if even that is too little.
+        /// </summary>
+        public static void GiveWordsRoom(Button button)
+        {
+            var words = button.GetComponentInChildren<Text>(true);
+            words.rectTransform.sizeDelta = new Vector2(-2f * SideMargin, -2f * TopMargin); // It is as large as the button without this.
+            words.resizeTextForBestFit = true;
+            words.resizeTextMinSize = SmallestLetters;
+            words.resizeTextMaxSize = words.fontSize;
+        }
 
         public static void SetUsable(Button button, bool usable)
         {

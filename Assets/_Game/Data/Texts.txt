@@ -141,6 +141,7 @@ goal.clean = Bersihkan Kamar {0} dari depan pintunya
 goal.clean_before = Bersihkan Kamar {0} sebelum {1}
 goal.stock = Sabun atau seprai menipis. Pesan lewat HP
 goal.invite = Kamar kosong. Ajak orang lewat mampir
+goal.warung = Bu Sri juga punya pesanan buat diantar
 goal.deliver = Antar pesanan Bu Sri ke {0}
 goal.boxes = Ambil kiriman di gerbang
 goal.wash = Cuci seprai kotor di antara Kamar 1 dan 2
