@@ -262,6 +262,7 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Review) ShowRows(PhonePage.Reviews, firstReview);
             else if (page == PhonePage.Finance) ShowRows(PhonePage.History, 0);
             else if (page == PhonePage.Complaints) ShowRows(PhonePage.Reviews, 0);
+            else if (page == PhonePage.Locked) ShowRows(PhonePage.Level, 0);
             else if (page == PhonePage.Prices && pricedRoom != null)
             {
                 pricedRoom = null;
@@ -342,7 +343,7 @@ namespace HotelJuragan.UI
             }
             page = newPage;
             ShowPanel();
-            appIcon.Show(page == PhonePage.Review || page == PhonePage.Complaints ? PhonePage.Reviews : page == PhonePage.Finance ? PhonePage.History : page);
+            appIcon.Show(page == PhonePage.Review || page == PhonePage.Complaints ? PhonePage.Reviews : page == PhonePage.Finance ? PhonePage.History : page == PhonePage.Locked ? PhonePage.Level : page);
             firstRow = first;
             rows.Clear();
             rowCount = 0;
@@ -361,6 +362,7 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Message) AddMessage();
             else if (page == PhonePage.Trouble) AddTrouble();
             else if (page == PhonePage.Decor) AddDecor();
+            else if (page == PhonePage.Locked) AddLocked();
 
             title.text = texts.Get(TitleOf(page));
             clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty + game.InHands(HandItem.DirtySheet), game.Laundry.InMachine)
@@ -382,7 +384,7 @@ namespace HotelJuragan.UI
                 rowButtons[i].interactable = rows[i].Tapped != null;
             }
             // Money and reviews go back in time, but the other lists only have pages.
-            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Complaints || page == PhonePage.Decor;
+            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Complaints || page == PhonePage.Decor || page == PhonePage.Locked;
             WordsOn(newerButton).text = texts.Get(onlyHasPages ? "phone.previous" : "phone.newer");
             WordsOn(olderButton).text = texts.Get(onlyHasPages ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
@@ -416,6 +418,7 @@ namespace HotelJuragan.UI
                 case PhonePage.Message: return "booking.title";
                 case PhonePage.Trouble: return "trouble.title";
                 case PhonePage.Decor: return "decor.title";
+                case PhonePage.Locked: return "locked.title";
                 default: return "phone.title";
             }
         }
@@ -444,15 +447,37 @@ namespace HotelJuragan.UI
             {
                 // What the player has achieved so far, because there is no next goal to show.
                 foreach (LevelGoal goal in game.GoalsFor(game.Level)) list.Add(new Row { Words = NameOf(goal), Value = goal.Done.ToString() });
-                list.Add(new Row { Words = texts.Get("level.all_done") });
+                list.Add(WithLocked(texts.Get("level.all_done")));
                 if (game.Stars > 0) list.Add(new Row { Words = texts.Get("star.have", game.Stars) });
                 return list;
             }
             list.Add(new Row { Words = texts.Get("level.next", next, texts.Get("level.name." + next)) });
             foreach (LevelGoal goal in game.GoalsFor(next)) list.Add(new Row { Words = NameOf(goal), Value = CountOf(goal) });
-            list.Add(new Row { Words = texts.Get("level.reward", texts.Get("level.reward." + next)) });
+            list.Add(WithLocked(texts.Get("level.reward", texts.Get("level.reward." + next))));
             return list;
         }
+
+        /// <summary>A row that also leads to everything that is still locked.</summary>
+        private Row WithLocked(string words)
+        {
+            int locked = game.LockedThings().Count;
+            return locked == 0 ? new Row { Words = words }
+                : new Row { Words = words, Value = texts.Get("locked.count", locked), Tapped = () => ShowRows(PhonePage.Locked, 0) };
+        }
+
+        /// <summary>What opens later, with what is still needed for it.</summary>
+        private void AddLocked()
+        {
+            IReadOnlyList<LockedThing> all = game.LockedThings();
+            rowCount = all.Count;
+            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length).Select(LockedRow));
+        }
+
+        private Row LockedRow(LockedThing thing) => new Row
+        {
+            Words = texts.Get("locked." + ((int)thing.Kind + 1)),
+            Value = texts.Get("locked.need." + ((int)thing.Need + 1), thing.Has, thing.Needed)
+        };
 
         /// <summary>Empty before Kamar 2, and while the next star is still far away.</summary>
         private List<Row> StarRows()
@@ -587,6 +612,10 @@ namespace HotelJuragan.UI
                     Value = job.HasValue ? texts.Get("skill.seconds", game.SecondsAtLevel(job.Value, level)) : ""
                 });
             }
+            // Before there is a team, the player sees who can come. With Sari, what she can still learn.
+            rows.AddRange(game.LockedThings()
+                .Where(thing => worker == Worker.Sari ? thing.Need == LockedNeed.SariSkill : thing.Kind == LockedKind.Sari)
+                .Take(rowButtons.Length - rows.Count).Select(LockedRow));
         }
 
         private string SkillInShort(Worker worker, Skill skill, JobKind job, int level)

@@ -3251,6 +3251,27 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator ThePhoneShowsWhatIsLockedAndWhatItNeeds()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Level);
+            phone.Tap(3); // The reward of the next level.
+            Assert.AreEqual("Segera terbuka", WordsOf("Phone title").text);
+            StringAssert.StartsWith("Rekening bank", WordsInRow(1));
+            Assert.AreEqual("Level 1/3", WordsOf("Phone row 1 value").text);
+            phone.Back();
+            Assert.AreEqual("Level usaha", WordsOf("Phone title").text);
+            phone.OpenApp(PhonePage.Skills);
+            StringAssert.StartsWith("Sari", WordsInRow(5));
+            phone.Close();
+        }
+
+        [UnityTest]
         [Timeout(60000)]
         public IEnumerator LewatiWorksWhileSariCleans()
         {

@@ -12,7 +12,7 @@ What David and Jiliani asked for after playing, and what happened with each poin
 | Something to do in the evening, with less Lewati. Events inside and outside the hotel | Bu Sri has up to three orders each evening to bring to neighbours in the street, for a little pay. More events are still to come | First part written, not run in Unity |
 | Warung Bu Sri: talk, buy, later own it and its land | Bu Sri can be talked to, sells soap and toilet paper, and gives small jobs. Owning the land needs David's choice | Written, not run in Unity. The land: plan first |
 | One bedroom gets repetitive, so progress should be faster | A new game already has Kamar 2 after 23 to 28 minutes in the simulation. David's save has the older start with less money, see the proposal in ECONOMY.md | Proposal, needs David's yes |
-| Show what is locked and how to unlock it, such as staff | | Open |
+| Show what is locked and how to unlock it, such as staff | A list in the app Usaha with what each thing still needs, such as Level 2/4. Sari's new tasks need her cleaning skill, and that shows too | Written, not run in Unity |
 | More furniture, and the player chooses where it goes | Fixed places first, as David preferred on 23 December | Open |
 | Move the rooms and toilets | It touches the layout, saves and the paths of guests | Open, plan first |
 

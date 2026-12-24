@@ -1154,3 +1154,26 @@ name.idea.2 = Wisma Bahagia
 name.idea.3 = Omah Santai
 name.idea.4 = Griya Juragan
 name.idea.5 = Losmen Pak Bos
+
+# What opens later. The first line is the name, the second what it does.
+locked.title = Segera terbuka
+locked.count = Terkunci: {0}\nLihat
+locked.need.1 = Level {0}/{1}
+locked.need.2 = Bintang {0}/{1}
+locked.need.3 = Kamar {0}/{1}
+locked.need.4 = Kebersihan {0}/{1}
+locked.1 = Rekening bank\nSimpan uang, dapat bunga tiap hari
+locked.2 = Sari\nBantu bersihkan kamar tiap hari
+locked.3 = Langganan pemasok\nBelanja bisa jalan otomatis
+locked.4 = Sari menyapu halaman\nSari makin jago tiap kali bersih-bersih
+locked.5 = Sari mengantar handuk\nSari makin jago tiap kali bersih-bersih
+locked.6 = Tanah sebelah barat\nTempat buat Kamar 4
+locked.7 = Kamar 3\nBisa dibangun setelah hotelmu berbintang
+locked.8 = Kamar mandi dalam\nTamu nggak perlu keluar kamar
+locked.9 = Spring bed\nTidur tamu lebih nyenyak
+locked.10 = Hias hotel\nPilih cat, lampu, taman, dan lainnya
+locked.11 = Dimas, resepsionis\nTerima tamu dan antar handuk
+locked.12 = Pak Joko, teknisi\nPerbaiki kipas dan AC
+locked.13 = Lantai 2\nTempat buat kamar baru di atas
+locked.14 = Gerobak Makan\nJual makan malam buat tamu
+locked.15 = Kasur VIP\nKasur paling nyaman buat tamu
