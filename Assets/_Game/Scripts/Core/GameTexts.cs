@@ -57,8 +57,15 @@ namespace HotelJuragan.Core
         /// <summary>The same number always gives the same name.</summary>
         public string GuestName(int guestNumber)
         {
+            int line = GuestNameLine(guestNumber);
+            return line == 0 ? "[guest.name]" : Get("guest.name." + line);
+        }
+
+        /// <summary>Which guest.name line in Texts.txt this guest has, from 1. It also decides who has a model of their own.</summary>
+        public int GuestNameLine(int guestNumber)
+        {
             int count = CountLines("guest.name");
-            return count == 0 ? "[guest.name]" : Get("guest.name." + (guestNumber % count + 1));
+            return count == 0 ? 0 : guestNumber % count + 1;
         }
 
         /// <summary>Celebrations take turns through the names in Texts.txt.</summary>

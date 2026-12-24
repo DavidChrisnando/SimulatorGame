@@ -15,6 +15,12 @@ namespace HotelJuragan.Gameplay
 
         [SerializeField] private Renderer shirt;
         [SerializeField] private Material[] shirtChoices;
+        [Tooltip("Jiliani's model of one guest. Empty if there is none.")]
+        [SerializeField] private GameObject ownModel;
+        [Tooltip("Shown for everyone else.")]
+        [SerializeField] private GameObject[] simpleShapes = new GameObject[0];
+        [Tooltip("The guest.name line in Texts.txt of the guest who has the model.")]
+        [SerializeField] private int modelNameLine = 4;
 
         private NavMeshAgent agent;
         private float standsStillUntil;
@@ -28,10 +34,25 @@ namespace HotelJuragan.Gameplay
         public bool IsVisible => gameObject.activeSelf;
         public Material Shirt => shirt.sharedMaterial;
 
-        /// <summary>Starts a new visit with a random shirt.</summary>
-        public void StartVisit()
+        /// <summary>True while this body shows the model instead of the simple shapes.</summary>
+        public bool ShowsModel => ownModel != null && ownModel.activeSelf;
+
+        /// <summary>
+        /// Starts a new visit with a random shirt, or with the model if this guest has one. The line is 0 for someone in the
+        /// street, who has no name yet. They keep the simple shapes when they come along, so nobody changes in front of the player.
+        /// </summary>
+        public void StartVisit(int nameLine)
         {
             IsTaken = true;
+            if (ownModel != null)
+            {
+                bool hasModel = nameLine == modelNameLine;
+                ownModel.SetActive(hasModel);
+                foreach (GameObject shape in simpleShapes)
+                {
+                    if (shape != null) shape.SetActive(!hasModel);
+                }
+            }
             if (shirtChoices.Length > 0) shirt.sharedMaterial = shirtChoices[UnityEngine.Random.Range(0, shirtChoices.Length)];
         }
 

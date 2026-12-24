@@ -2932,6 +2932,33 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator MasBagusHasHisOwnModel()
+        {
+            yield return Load();
+            var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
+            Assert.AreEqual("Mas Bagus", director.Texts.Get("guest.name.4"), "The scene gives the model to this line.");
+            RoomGuest inside = UnityEngine.Object.FindObjectsByType<RoomGuest>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(room => room.name == "Kamar 1");
+            GuestActor body = director.TakeActor(null);
+            Assert.IsFalse(body.ShowsModel, "Someone in the street has no name yet.");
+            foreach (int line in new[] { 4, 1 }) // The same body is used again by the next guest.
+            {
+                body.StartVisit(line);
+                inside.WakeUp(body);
+                bool isHim = line == 4;
+                Assert.AreEqual(isHim, body.ShowsModel);
+                Assert.AreEqual(isHim, IsShown(body.transform, "Guest model"));
+                Assert.AreEqual(!isHim, IsShown(body.transform, "Guest body"));
+                Transform awake = inside.transform.Find("Kamar 1 awake guest");
+                Assert.AreEqual(isHim, IsShown(awake, "Kamar 1 guest model"));
+                Assert.AreEqual(!isHim, IsShown(awake, "Kamar 1 guest body"));
+            }
+            inside.Hide();
+            body.EndVisit();
+        }
+
+        private static bool IsShown(Transform parent, string child) => parent.Find(child).gameObject.activeSelf;
+
+        [UnityTest]
         public IEnumerator TheHotelGetsItsOwnNameOnTheBanner()
         {
             yield return Load();

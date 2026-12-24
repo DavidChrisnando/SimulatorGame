@@ -616,6 +616,7 @@ namespace HotelJuragan.Tests
         {
             var texts = new GameTexts("guest.name.1 = Bu Ratih\nguest.name.2 = Pak Darto");
             Assert.AreEqual("Bu Ratih", texts.GuestName(0));
+            Assert.AreEqual(1, texts.GuestNameLine(0));
             Assert.AreEqual("Pak Darto", texts.GuestName(7));
         }
 

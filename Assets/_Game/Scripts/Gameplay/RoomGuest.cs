@@ -21,6 +21,10 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private GameObject sleeper;
         [SerializeField] private Transform awake;
         [SerializeField] private Renderer shirt;
+        [Tooltip("The same model as outside. Empty if there is none.")]
+        [SerializeField] private GameObject ownModel;
+        [Tooltip("Shown for everyone else.")]
+        [SerializeField] private GameObject[] simpleShapes = new GameObject[0];
         [Tooltip("Where the guest goes when awake. The first one is the edge of the bed.")]
         [SerializeField] private Transform[] places;
         [Tooltip("Held while sitting on the bed.")]
@@ -59,11 +63,19 @@ namespace HotelJuragan.Gameplay
             sleeper.SetActive(true);
         }
 
-        /// <summary>Sits on the bed first, in the same shirt as outside.</summary>
-        public void WakeUp(Material shirtColour)
+        /// <summary>Sits on the bed first, and looks the same as outside.</summary>
+        public void WakeUp(GuestActor outside)
         {
             Hide();
-            shirt.sharedMaterial = shirtColour;
+            shirt.sharedMaterial = outside.Shirt;
+            if (ownModel != null)
+            {
+                ownModel.SetActive(outside.ShowsModel);
+                foreach (GameObject shape in simpleShapes)
+                {
+                    if (shape != null) shape.SetActive(!outside.ShowsModel);
+                }
+            }
             place = 0;
             position = places[0].localPosition;
             awake.SetLocalPositionAndRotation(position, places[0].localRotation);

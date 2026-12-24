@@ -318,7 +318,7 @@ namespace HotelJuragan.Gameplay
             while (true)
             {
                 yield return new WaitUntil(() => Game.IsBookedGuestOutside);
-                GuestActor actor = waiting = TakeActor(null);
+                GuestActor actor = waiting = TakeActor(null, Texts.GuestNameLine(Game.Booking.guestNumber));
                 actor.Appear(Game.IsBookedGuestWaiting ? bookedPoint : arrivalPoint); // Already there in a saved game.
                 yield return actor.WalkTo(bookedPoint, () => waiting == actor && Game.HasBookedGuest);
                 yield return new WaitUntil(() => waiting != actor || !Game.HasBookedGuest);
@@ -377,7 +377,9 @@ namespace HotelJuragan.Gameplay
         public void Bring(GuestActor actor) => invited = actor;
 
         /// <summary>Reuses the body of someone who has left, or makes one more. The guest is null for people who only walk past.</summary>
-        public GuestActor TakeActor(Guest guest)
+        public GuestActor TakeActor(Guest guest) => TakeActor(guest, guest != null ? Texts.GuestNameLine(guest.Number) : 0);
+
+        private GuestActor TakeActor(Guest guest, int nameLine)
         {
             GuestActor actor = actors.Find(item => !item.IsTaken);
             if (actor == null)
@@ -385,7 +387,7 @@ namespace HotelJuragan.Gameplay
                 actor = Instantiate(guestTemplate, guestTemplate.transform.parent);
                 actors.Add(actor);
             }
-            actor.StartVisit();
+            actor.StartVisit(nameLine);
             actor.GetComponent<ChatSpot>().Guest = guest;
             return actor;
         }

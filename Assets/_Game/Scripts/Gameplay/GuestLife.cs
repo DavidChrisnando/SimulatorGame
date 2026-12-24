@@ -79,7 +79,7 @@ namespace HotelJuragan.Gameplay
                     continue;
                 }
 
-                inside.WakeUp(actor.Shirt);
+                inside.WakeUp(actor);
                 long awakeUntil = Game.Clock.Minute + Random.Range(ShortestTimeAwake, LongestTimeAwake);
                 yield return new WaitUntil(() => !IsStaying(guest) || HasMoved() || IsNight || (Game.Clock.Minute >= awakeUntil && !NeedsOwner(guest)));
                 // Someone who only got up for a towel or a repair goes back to bed.

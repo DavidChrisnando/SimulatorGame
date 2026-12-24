@@ -1064,6 +1064,10 @@ namespace HotelJuragan.EditorTools
             b.Connect(guest, "shirt", body != null ? body.GetComponent<Renderer>() : null);
             b.Connect(guest, "places", bed, back, door);
             b.Connect(guest, "newspaper", newspaper);
+            GameObject model = GuestModel(b, awake, name + " guest", Vector3.zero);
+            if (model == null) return;
+            b.Connect(guest, "ownModel", model);
+            b.Connect(guest, "simpleShapes", ShapesOf(b, name + " guest"));
         }
 
         /// <summary>A standing fan. The round guard and tilted blades keep it from looking like a cross.</summary>
@@ -1633,6 +1637,12 @@ namespace HotelJuragan.EditorTools
             var actor = SceneBuilder.Need<GuestActor>(guest);
             Transform shirt = guest != null ? guest.transform.Find("Guest body") : null;
             b.Connect(actor, "shirt", shirt != null ? shirt.GetComponent<Renderer>() : null);
+            GameObject guestModel = GuestModel(b, guest != null ? guest.transform : null, "Guest", new Vector3(0f, -0.05f, 0f));
+            if (guestModel != null)
+            {
+                b.Connect(actor, "ownModel", guestModel);
+                b.Connect(actor, "simpleShapes", ShapesOf(b, "Guest"));
+            }
             b.Connect(actor, "shirtChoices", Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f), Colour("Guest shirt 2", 0.55f, 0.4f, 0.7f),
                 Colour("Guest shirt 3", 0.9f, 0.75f, 0.3f), Colour("Guest shirt 4", 0.35f, 0.6f, 0.4f));
 
@@ -1886,15 +1896,33 @@ namespace HotelJuragan.EditorTools
             b.Shape(id + " cap", parent, PrimitiveType.Cube, new Vector3(0f, 1.72f, 0.1f), new Vector3(0.36f, 0.08f, 0.5f), cap != null ? cap : Colour("Asphalt", 0.35f, 0.35f, 0.37f), false);
         }
 
-        internal static bool HasOwnerModels => OwnerModels.All(file => OwnerModel(file) != null) && OwnerPalette != null;
+        internal static bool HasOwnerModels => OwnerModels.All(file => CharacterModel(file) != null) && OwnerPalette != null;
 
         private static Texture OwnerPalette => AssetDatabase.LoadAssetAtPath<Texture>(CharacterFolder + "/Character_Owner_Palette.png");
 
-        private static MeshFilter OwnerModel(string file)
+        private static MeshFilter CharacterModel(string file)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{CharacterFolder}/{file}.fbx");
             return model != null ? model.GetComponentInChildren<MeshFilter>() : null;
         }
+
+        /// <summary>
+        /// Jiliani's Mas Bagus, next to the simple shapes of a guest and hidden until he comes. Null without his files, and then
+        /// every guest keeps the simple shapes.
+        /// </summary>
+        private static GameObject GuestModel(SceneBuilder b, Transform parent, string id, Vector3 feet)
+        {
+            MeshFilter file = CharacterModel("Character_Guest_01");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture>(CharacterFolder + "/Character_Guest_01_Palette.png");
+            if (parent == null || file == null || picture == null) return null;
+            string name = id + " model";
+            bool isNew = b.Find(name) == null;
+            GameObject model = b.Model(name, parent, feet, file.sharedMesh, new[] { PictureColours("Guest 1 colours", picture) });
+            if (isNew && model != null) model.SetActive(false);
+            return model;
+        }
+
+        private static Object[] ShapesOf(SceneBuilder b, string id) => new Object[] { b.Find(id + " body"), b.Find(id + " head"), b.Find(id + " cap") };
 
         /// <summary>Jiliani's girl and boy. Without their files the owner keeps the simple shapes.</summary>
         private static void BuildOwnerLooks(SceneBuilder b, GameObject owner, HotelDirector director)
@@ -1904,7 +1932,7 @@ namespace HotelJuragan.EditorTools
             Material clothes = PictureColours("Owner colours", OwnerPalette);
             // Unity keeps a small gap between a character and the ground, so the shoes stand a little lower than the owner itself.
             var feet = new Vector3(0f, -0.05f, 0f);
-            var looks = OwnerModels.Select((file, i) => (Object)b.Model("Owner look model " + (i + 1), owner.transform, feet, OwnerModel(file).sharedMesh, new[] { clothes })).ToArray();
+            var looks = OwnerModels.Select((file, i) => (Object)b.Model("Owner look model " + (i + 1), owner.transform, feet, CharacterModel(file).sharedMesh, new[] { clothes })).ToArray();
             var view = SceneBuilder.Need<OwnerLookView>(owner);
             b.Connect(view, "director", director);
             b.Connect(view, "looks", looks);

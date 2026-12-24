@@ -37,6 +37,11 @@ namespace HotelJuragan.Tests
             Check($"Characters/{file}", new Vector3(-half, 0f, back), new Vector3(half, height, front));
         }
 
+        // His backpack is behind him.
+        [Test]
+        public void MasBagusLooksForwardWithHisBackpackBehindHim() =>
+            Check("Characters/Character_Guest_01", new Vector3(-0.427f, 0f, -0.425f), new Vector3(0.427f, 1.727f, 0.293f));
+
         private static void Check(string file, Vector3 min, Vector3 max)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Game/Art/{file}.fbx");
