@@ -310,6 +310,19 @@ namespace HotelJuragan.Gameplay
         public bool bedsAreMadeByHand = true;
         [Tooltip("The owner takes towels and toilet paper from the storage, and brings the dirty sheets there.")]
         public bool carriesByHand = true;
+
+        [Header("Warung Bu Sri")]
+        [Tooltip("Orders the owner can bring to neighbours each evening. 0 turns talking to Bu Sri off.")]
+        [Min(0)] public int warungOrdersPerDay = 3;
+        [Min(0)] public long warungOrderPay = 15000;
+        [Tooltip("After this many orders, each one pays the bonus on top.")]
+        [Min(0)] public int warungOrdersForBonus = 10;
+        [Min(0)] public long warungBonus = 5000;
+        [Tooltip("One piece, there at once. Dearer than every supplier.")]
+        [Min(0)] public long warungSoapPrice = 3000;
+        [Min(0)] public long warungPaperPrice = 5000;
+
+        [Header("Boxes at the gate")]
         [Tooltip("Boxes wait at the gate this many game minutes. Then they come in by themselves. 0 means that orders go straight into the stock.")]
         [Min(0)] public int minutesToFetchBoxes = 120;
 
@@ -361,6 +374,12 @@ namespace HotelJuragan.Gameplay
                 BookingExtraPercent = bookingExtraPercent,
                 BedsAreMadeByHand = bedsAreMadeByHand,
                 CarriesByHand = carriesByHand,
+                WarungOrdersPerDay = warungOrdersPerDay,
+                WarungOrderPay = warungOrderPay,
+                WarungOrdersForBonus = warungOrdersForBonus,
+                WarungBonus = warungBonus,
+                WarungSoapPrice = warungSoapPrice,
+                WarungPaperPrice = warungPaperPrice,
                 MinutesToFetchBoxes = minutesToFetchBoxes,
                 MinutesBeforeGuestArrives = minutesBeforeGuestArrives,
                 FirstStayMinutes = firstStayMinutes,

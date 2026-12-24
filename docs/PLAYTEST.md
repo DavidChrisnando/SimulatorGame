@@ -62,6 +62,7 @@ Everything here is optional. Answer only what you noticed.
 - **Kamar 2:** the first step now costs Rp800.000, the other two Rp500.000. Is the first one too far away?
 - **The start:** you begin with Rp5.000.000, and Kamar 1 costs Rp4.000.000. In simulations Kamar 2 comes after about 34 minutes.
 - **Laundry and storage:** nice routine or chore? Are the numbers on the shelf and in the phone clear?
+- **Warung Bu Sri:** after 16.00, bring an order to a neighbour. Is it a nice walk in a quiet evening, or a chore? Is the pay worth it?
 - **Small games:** making the bed, Pesanan Sarapan, Pilah Cucian and Sambung Kabel. Which would you play again?
 - **Suppliers:** do you ever choose between Kurir, Ekspres and Standar?
 - **Bookings:** from day 12 someone books by phone, and after the second star every 4 days. Something to look forward to, or a chore?

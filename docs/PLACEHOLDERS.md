@@ -84,7 +84,9 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | Object | What it is | Size in metres | Pivot |
 |---|---|---|---|
 | `Owner` | The player | 1.8 high, 0.55 wide | On the floor, between the feet |
-| `Owner hands` | What the owner carries: `Carried towel`, `Carried paper` and `Carried dirty sheet`, three of each. Keep the objects, the game shows and hides them | About 0.3 | In front of the owner |
+| `Owner hands` | What the owner carries: `Carried towel`, `Carried paper` and `Carried dirty sheet`, three of each, and `Carried order`, the bag from the warung. Keep the objects, the game shows and hides them | About 0.3 | In front of the owner |
+| `Bu Sri body` | Bu Sri at her warung | 1.6 high | In front of the warung |
+| `Order customer 1` to `3` | Neighbours who wait for an order. Shown only while the owner carries theirs | 1.6 high | At Pak RT's house and at both ends of the street |
 | `Storage paper`, `Storage soap`, `Storage towel` | Three of each on the shelf. The game shows as many rolls and soaps as there are; the towels always stay | About 0.2 | On the shelf |
 | Guests, `Sari`, `Pak RT`, `Receptionist`, `Technician` | The same body in other clothes. The game changes the colour of a guest's shirt, so keep it a separate object with one material | 1.8 high, 0.55 wide | On the floor, between the feet |
 

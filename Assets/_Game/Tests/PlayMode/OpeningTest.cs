@@ -3207,6 +3207,50 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheOwnerBringsAnOrderFromTheWarungToANeighbour()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            game.AddTestStays(4);
+            yield return null;
+            SaveData save = game.ToSave();
+            save.plannedDay = 2; // Day 2 starts at Pak RT's house.
+            save.visitors.Clear();
+            save.minute = GameClock.StartOfDay(2) + 16 * 60 + 5;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+
+            yield return WalkTo(new Vector3(0f, 0f, 2.5f));
+            yield return WalkTo(new Vector3(-11.6f, 0f, 2.9f));
+            Assert.IsNotNull(GameObject.Find("Bu Sri body"));
+            Assert.IsNull(GameObject.Find("Carried order"));
+            yield return Press();
+            Assert.IsTrue(panel.IsOpen);
+            AssertChoicesDontOverlap();
+            int place = game.NextOrderPlace;
+            panel.Choose(0);
+            Assert.AreEqual(place, game.CarriesOrderTo);
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Carried order"), "The bag is in the owner's hand.");
+            Transform customer = GameObject.Find("Order place " + place).transform;
+            Assert.IsNotNull(GameObject.Find("Order customer " + place), "They wait outside.");
+            Assert.AreEqual(customer, UnityEngine.Object.FindFirstObjectByType<GoalArrow>().Target);
+
+            long before = game.Wallet.Balance;
+            long pay = game.WarungOrderPay;
+            yield return WalkTo(customer.position + Vector3.back * 0.9f);
+            yield return Press();
+            Assert.AreEqual(0, game.CarriesOrderTo);
+            Assert.AreEqual(before + pay, game.Wallet.Balance);
+            yield return null;
+            Assert.IsNull(GameObject.Find("Carried order"));
+        }
+
+        [UnityTest]
         [Timeout(60000)]
         public IEnumerator LewatiWorksWhileSariCleans()
         {

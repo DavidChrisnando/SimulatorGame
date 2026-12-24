@@ -83,6 +83,12 @@ MonoBehaviour:
   daysBetweenBookings: 4
   bedsAreMadeByHand: 1
   carriesByHand: 1
+  warungOrdersPerDay: 3
+  warungOrderPay: 15000
+  warungOrdersForBonus: 10
+  warungBonus: 5000
+  warungSoapPrice: 3000
+  warungPaperPrice: 5000
   minutesToFetchBoxes: 120
   bargainChance: 0.33
   keepPriceStayChance: 0.85

@@ -43,7 +43,7 @@ namespace HotelJuragan.EditorTools
         private const int WordSize = 40;
         private const float ButtonHeight = 120f;
         private const float TileHeight = 112f;
-        private const int HandKinds = 3; // Towels, paper and dirty sheets.
+        private const int HandKinds = 4; // Towels, paper, dirty sheets and an order of the warung.
 
         public static void Build(SceneBuilder b, HotelDirector director, OwnerController owner, FollowCamera followCamera, Transform table, GoalArrow goalArrow)
         {
@@ -96,7 +96,7 @@ namespace HotelJuragan.EditorTools
             Text infoBody = Label(b, "Info body", Of(info), Top, new Vector2(0f, -75f), new Vector2(860f, 115f), WordSize, TextAnchor.UpperCenter, Ink);
 
             ItemTiles storageTiles = Tiles(b, "Storage tiles", Rect(b, "Storage tiles", Of(info), Top, new Vector2(0f, -74f), new Vector2(860f, 112f), CreateEmpty), 6, Top, TileHeight);
-            GameObject handRow = Rect(b, "Hand tiles", Of(safe), BottomLeft, new Vector2(30f, 410f), new Vector2(414f, 112f), CreateEmpty);
+            GameObject handRow = Rect(b, "Hand tiles", Of(safe), BottomLeft, new Vector2(30f, 410f), new Vector2(560f, 112f), CreateEmpty);
             ItemTiles handTiles = Tiles(b, "Hand tiles", handRow, HandKinds, TopLeft, TileHeight);
             if (handRow != null) handRow.transform.SetAsFirstSibling(); // Below the phone and the other panels.
 
@@ -247,6 +247,10 @@ namespace HotelJuragan.EditorTools
             var cleaner = SceneBuilder.Need<CleanerConversation>(canvas);
             b.Connect(cleaner, "director", director);
             b.Connect(cleaner, "panel", choicePanel);
+
+            var warung = SceneBuilder.Need<WarungConversation>(canvas);
+            b.Connect(warung, "director", director);
+            b.Connect(warung, "panel", choicePanel);
 
             var fans = SceneBuilder.Need<FanConversation>(canvas);
             b.Connect(fans, "director", director);

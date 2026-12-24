@@ -12,6 +12,8 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private GameObject[] papers = new GameObject[0];
         [Tooltip("The last one stands for all the rest.")]
         [SerializeField] private GameObject[] dirtySheets = new GameObject[0];
+        [Tooltip("The bag with an order from the warung.")]
+        [SerializeField] private GameObject order;
 
         private void Start()
         {
@@ -29,6 +31,7 @@ namespace HotelJuragan.Gameplay
             Show(towels, HandItem.Towel);
             Show(papers, HandItem.Paper);
             Show(dirtySheets, HandItem.DirtySheet);
+            if (order != null) order.SetActive(director.Game.CarriesOrderTo > 0);
         }
 
         private void Show(GameObject[] items, HandItem kind)

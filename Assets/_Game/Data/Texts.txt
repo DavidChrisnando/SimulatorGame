@@ -17,6 +17,7 @@ hint.tap = Ketuk uang, kamar, atau ulasan di atas buat langsung membukanya
 hint.skip = Nggak mau nunggu? Ketuk Lewati >>
 
 # Action button
+action.give_order = Kasih Pesanan
 action.talk = Bicara
 action.chat = Ngobrol
 action.invite = Ajak Mampir
@@ -140,6 +141,7 @@ goal.clean = Bersihkan Kamar {0} dari depan pintunya
 goal.clean_before = Bersihkan Kamar {0} sebelum {1}
 goal.stock = Sabun atau seprai menipis. Pesan lewat HP
 goal.invite = Kamar kosong. Ajak orang lewat mampir
+goal.deliver = Antar pesanan Bu Sri ke {0}
 goal.boxes = Ambil kiriman di gerbang
 goal.wash = Cuci seprai kotor di antara Kamar 1 dan 2
 goal.put_sheets = Taruh seprai kotor di gudang, lalu cuci
@@ -252,6 +254,30 @@ room.sari = Sari sedang membersihkan, siap jam {0}\nKetuk kalau mau kamu teruska
 
 # Sari, who can clean the rooms from level 4. {0} is her wage. In the greeting, {1} is what the hotel kept on an average day.
 sari.name = Sari
+
+# Warung Bu Sri. {0} is a place, a price or what she pays.
+warung.title = Warung Bu Sri
+warung.name = Bu Sri
+warung.hours = Buka jam 06.00–21.00
+warung.has_orders = Ada pesanan yang bisa diantar.\nSabun dan tisu juga ada
+warung.sells = Ada sabun dan tisu.\nPesanan diantar jam 16.00–21.00
+warung.place.1 = rumah Pak RT
+warung.place.2 = gapura timur
+warung.place.3 = gapura barat
+warung.order = Ada pesanan buat orang di {0}. Mau bantu antar?
+warung.order_regular = Untung ada kamu! Ini buat orang di {0}. Upahnya sudah saya tambah, ya.
+warung.carrying = Pesanannya sudah ditunggu di {0}, ya.
+warung.later = Pesanan biasanya ramai sore, mulai jam 16.00. Mampir lagi, ya!
+warung.no_more = Pesanan hari ini sudah habis. Makasih banyak, ya!
+warung.stock = Stok di gudang: {0} sabun, {1} tisu.
+warung.take = Antar pesanan, dapat {0}
+warung.soap = Beli 1 sabun, {0}
+warung.paper = Beli 1 tisu, {0}
+warung.close = Sudah dulu, ya
+warung.first = Sore-sore begini pesanan ramai. Mau bantu antar? Lumayan buat tambahan. Mampir ke warung, ya!
+warung.ready = Ada pesanan yang perlu diantar. Mampir, ya!
+warung.delivered = Pesanan sampai! Bu Sri kasih upah {0}.
+warung.returned = Sudah malam, jadi pesanannya kamu balikin ke Bu Sri.
 sari.offer = Mau bantu membersihkan kamar.\nUpahnya {0} per hari
 sari.greeting = Saya bersihkan kamar jam 08.00–16.00, pakai seprai dan sabun dari stok.\nUpahnya {0} per hari. Tiga hari ini uangmu naik rata-rata {1} per hari.
 sari.hire_today = Boleh, mulai hari ini
@@ -910,6 +936,7 @@ history.bed = Kasur baru Kamar {0}
 history.technician = Teknisi, Kamar {0}
 history.room = Kamar {0}
 history.tip = Tip
+history.warung_job = Bantu Bu Sri
 history.breakfast_display = Etalase sarapan
 history.breakfast_sales = Jual sarapan
 history.breakfast_food = Bahan sarapan
@@ -1074,6 +1101,7 @@ recap.down = Turun {0} dari kemarin
 recap.same = Sama seperti kemarin
 recap.income = Pemasukan\nKamar\nMakan, minum\nTip
 recap.interest = Bunga bank
+recap.jobs = Bantu Bu Sri
 recap.costs = Pengeluaran\nBahan makanan\nBelanja stok\nUpah staf\nTeknisi
 recap.guests = Tamu menginap: {0}. Terlewat: {1}
 recap.stars = . Nilai ulasan hari ini: {0}

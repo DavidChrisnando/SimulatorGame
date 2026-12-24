@@ -74,6 +74,15 @@ namespace HotelJuragan.Core
         /// <summary>The owner carries towels, toilet paper and dirty sheets. Otherwise they are simply there.</summary>
         public bool CarriesByHand;
 
+        /// <summary>How many orders of the warung the owner can bring to neighbours each evening. 0 closes the warung for the owner.</summary>
+        public int WarungOrdersPerDay;
+        public long WarungOrderPay;
+        /// <summary>After this many orders, Bu Sri pays the bonus on top of each one.</summary>
+        public int WarungOrdersForBonus;
+        public long WarungBonus;
+        public long WarungSoapPrice;
+        public long WarungPaperPrice;
+
         /// <summary>Boxes wait at the gate this long for the owner. 0 means that orders go straight into the stock.</summary>
         public int MinutesToFetchBoxes;
 

@@ -16,6 +16,8 @@ David approved this batch and asked for a rounder start and more relatable room 
 | Kamar 7 and 8, each | Rp2.500.000 | 1.400.000 + 1.600.000 = Rp3.000.000 |
 | Cleaning at levels 1 to 5 | 8 seconds at level 1 | 6, 5, 4, 3 and 2 seconds |
 
+Small jobs for Bu Sri are new on 24 December: up to three orders a day from 16.00, Rp15.000 each and Rp20.000 after ten orders. Soap costs Rp3.000 and toilet paper Rp5.000 at the warung. In the simulation, with walks that are guesses, a player who takes three a day has Kamar 2 three to four game days earlier, but at most two minutes sooner. They fill the evening more than they speed up the game. Not played yet.
+
 Rp1.000.000 is left after Kamar 1. The land in the west and the steps of the second floor cost the same as before. A saved game keeps its money, rooms and stars. Only a game that hadn't bought the plot yet starts again with Rp5.000.000.
 
 Middle value of 12 simulated games, in minutes. The walking and reading times are guesses.

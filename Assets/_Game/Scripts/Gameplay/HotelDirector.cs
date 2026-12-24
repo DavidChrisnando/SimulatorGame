@@ -196,6 +196,11 @@ namespace HotelJuragan.Gameplay
 
         public void ChooseSign() => ChooseSignRequested?.Invoke();
 
+        /// <summary>The player wants to talk to Bu Sri. The screen shows the conversation.</summary>
+        public event Action TalkToBuSriRequested;
+
+        public void TalkToBuSri() => TalkToBuSriRequested?.Invoke();
+
         public void TalkToCleaner() => TalkToCleanerRequested?.Invoke();
 
         public void CheckFan(Room room) => CheckFanRequested?.Invoke(room);

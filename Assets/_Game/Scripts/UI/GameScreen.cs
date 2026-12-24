@@ -134,6 +134,9 @@ namespace HotelJuragan.UI
             game.MealsSold += ShowMeals;
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerDeclined += ShowCleanerDeclined;
+            game.WarungOrdersReady += ShowWarungOrders;
+            game.WarungOrderDelivered += ShowOrderDelivered;
+            game.WarungOrderReturned += ShowOrderReturned;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
             game.HelperStayedHome += ShowHelperAtHome;
             game.ReceptionistServed += ShowServed;
@@ -204,6 +207,9 @@ namespace HotelJuragan.UI
                 game.MealsSold -= ShowMeals;
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerDeclined -= ShowCleanerDeclined;
+                game.WarungOrdersReady -= ShowWarungOrders;
+                game.WarungOrderDelivered -= ShowOrderDelivered;
+                game.WarungOrderReturned -= ShowOrderReturned;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
                 game.HelperStayedHome -= ShowHelperAtHome;
                 game.ReceptionistServed -= ShowServed;
@@ -293,6 +299,7 @@ namespace HotelJuragan.UI
             AddCarried(Symbol.Towel, HandItem.Towel);
             AddCarried(Symbol.Paper, HandItem.Paper);
             AddCarried(Symbol.Laundry, HandItem.DirtySheet);
+            if (game.CarriesOrderTo > 0) handTiles.Add(Symbol.Food, 1);
             handTiles.Show();
 
             if (orderTiles == null) return;
@@ -351,6 +358,7 @@ namespace HotelJuragan.UI
 
             List<HotelTask> tasks = game.Tasks();
             if (tasks.Count > 0) return tasks.Count > 1 ? WordsFor(tasks[0]) + " " + WordsForMore(tasks) : WordsFor(tasks[0]);
+            if (game.CarriesOrderTo > 0) return texts.Get("goal.deliver", texts.Get("warung.place." + game.CarriesOrderTo));
             if (game.HasBookedGuest && game.Clock.Day == game.Booking.day) return texts.Get("goal.booking", game.Booking.roomNumber, GameClock.FormatTime(game.BookedArrival));
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
@@ -592,6 +600,17 @@ namespace HotelJuragan.UI
         private void ShowTaxNews(int days) => PakRtSays(director.Texts.Get(days > 1 ? "tax.soon" : "tax.tomorrow", game.TaxPercent));
 
         private void ShowTax(long amount) => waitingWords.AddImportant(director.Texts.Get("tax.paid", Rupiah.Format(amount)));
+
+        private void ShowWarungOrders(bool isFirstTime)
+        {
+            string words = director.Texts.Get("warung.name") + ": \"" + director.Texts.Get(isFirstTime ? "warung.first" : "warung.ready") + "\"";
+            if (isFirstTime) waitingWords.AddImportant(words);
+            else ShowIfQuiet(words);
+        }
+
+        private void ShowOrderDelivered(long pay) => ShowWords(director.Texts.Get("warung.delivered", Rupiah.Format(pay)));
+
+        private void ShowOrderReturned() => ShowWords(director.Texts.Get("warung.returned"));
 
         private void ShowCleanerDeclined() => SariSays("sari.say_later");
 

@@ -1028,6 +1028,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.Bathroom: return "history.bathroom";
                 case TransactionKind.Bed: return "history.bed";
                 case TransactionKind.Ac: return "history.ac";
+                case TransactionKind.WarungJob: return "history.warung_job";
                 case TransactionKind.Technician: return "history.technician";
                 case TransactionKind.Wage: return "history.wage";
                 case TransactionKind.ReceptionistWage: return "history.wage_receptionist";

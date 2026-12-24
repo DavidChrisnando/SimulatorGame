@@ -9,8 +9,8 @@ What David and Jiliani asked for after playing, and what happened with each poin
 | Carry things by hand: towels and toilet paper from the storage, old sheets to the laundry | The owner has three places in their hands for towels and paper, and carries any number of old sheets. One press at the storage puts down the sheets and takes everything that is needed now. Staff carry their own things | Written, not run in Unity |
 | Storage that shows things instead of text | Pictures on tiles: green for enough, yellow for low, red for empty. Paper, soap and towels also lie on the shelf | Written, not run in Unity |
 | The most important things on the screen, without the phone | What was already there can be tapped: money, rooms and rating open their app. New are the pictures of what should be ordered, which only show when something runs low, and a 1x/2x button | Written, not run in Unity |
-| Something to do in the evening, with less Lewati. Events inside and outside the hotel | Small jobs with a little pay | Open |
-| Warung Bu Sri: talk, buy, later own it and its land | Talking, buying and small jobs first. Owning the land needs David's choice | Open, plan first |
+| Something to do in the evening, with less Lewati. Events inside and outside the hotel | Bu Sri has up to three orders each evening to bring to neighbours in the street, for a little pay. More events are still to come | First part written, not run in Unity |
+| Warung Bu Sri: talk, buy, later own it and its land | Bu Sri can be talked to, sells soap and toilet paper, and gives small jobs. Owning the land needs David's choice | Written, not run in Unity. The land: plan first |
 | One bedroom gets repetitive, so progress should be faster | A new game already has Kamar 2 after 23 to 28 minutes in the simulation. David's save has the older start with less money, see the proposal in ECONOMY.md | Proposal, needs David's yes |
 | Show what is locked and how to unlock it, such as staff | | Open |
 | More furniture, and the player chooses where it goes | Fixed places first, as David preferred on 23 December | Open |
@@ -29,6 +29,6 @@ The notes are on the partner's branch: [First play](https://github.com/DavidChri
 | See a sign before choosing it | New. A tap hangs the sign at the gate, and **Pasang** keeps it | Written, not run in Unity |
 | Toilet further from the rooms | Moving toilets | Plan first |
 | Laundry in its own room | New, suits carrying by hand | Plan first |
-| More ways to earn at the start | Yes | Open |
+| More ways to earn at the start | Yes | Orders for Bu Sri are written, not run in Unity |
 | More people in the street as days pass | New | Open |
 | More kinds of rooms, such as a shared bath, souvenir shop, karaoke, ping pong | Partly | David decides |

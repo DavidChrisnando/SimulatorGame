@@ -18,7 +18,10 @@ namespace HotelJuragan.Core
 
         /// <summary>The part of the income from the bank.</summary>
         public long Interest { get; }
-        public long RoomIncome => Income - Tips - FoodSales - Interest;
+
+        /// <summary>The part of the income from small jobs for neighbours.</summary>
+        public long JobIncome { get; }
+        public long RoomIncome => Income - Tips - FoodSales - Interest - JobIncome;
 
         /// <summary>What the warung got for the breakfast and drinks that were sold. Never below zero.</summary>
         public long FoodCost { get; }
@@ -86,6 +89,10 @@ namespace HotelJuragan.Core
                     case TransactionKind.MealSales:
                         Income += item.amount;
                         FoodSales += item.amount;
+                        break;
+                    case TransactionKind.WarungJob:
+                        Income += item.amount;
+                        JobIncome += item.amount;
                         break;
                     case TransactionKind.BankInterest:
                         Income += item.amount;

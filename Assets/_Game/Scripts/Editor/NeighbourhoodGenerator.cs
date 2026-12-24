@@ -1399,6 +1399,26 @@ namespace HotelJuragan.EditorTools
             Transform warungFace = b.Group("Warung board face", warung, new Vector3(0f, 3.2f, -2.16f));
             ScreenGenerator.SignText(b, "Warung text", warungFace, new Vector2(4.3f, 0.75f), Words("sign.warung"), 0.5f, Color.white);
 
+            Transform buSri = b.Group("Bu Sri", null, new Vector3(-10.8f, 0f, 4.4f), 200f);
+            Person(b, buSri, "Bu Sri", Colour("Bu Sri dress", 0.75f, 0.3f, 0.45f), Colour("Bu Sri headscarf", 0.98f, 0.85f, 0.55f));
+            var talk = SceneBuilder.Need<WarungSpot>(ObjectOf(b.Group("Warung spot", null, new Vector3(-11.6f, 0f, 3.2f))));
+            b.Connect(talk, "director", director);
+            b.Connect(talk, "buSri", ObjectOf(buSri));
+
+            // In the order of warung.place in Texts.txt.
+            var waiting = new[] { new Vector3(11.8f, 0f, 3.2f), new Vector3(17f, 0f, 1.6f), new Vector3(-17f, 0f, 1.6f) };
+            var shirts = new[] { Colour("Flower red", 0.85f, 0.2f, 0.22f), Colour("Accent", 0.15f, 0.55f, 0.65f), Colour("Towel", 0.35f, 0.65f, 0.85f) };
+            for (int i = 0; i < HotelGame.OrderPlaces; i++)
+            {
+                Transform place = b.Group("Order place " + (i + 1), null, waiting[i], 180f);
+                Transform customer = b.Group("Order customer " + (i + 1), place);
+                Person(b, customer, "Order customer " + (i + 1), shirts[i]);
+                var spot = SceneBuilder.Need<OrderSpot>(ObjectOf(place));
+                if (spot != null) spot.Use(i + 1);
+                b.Connect(spot, "director", director);
+                b.Connect(spot, "customer", ObjectOf(customer));
+            }
+
             Transform house = b.Group("Pak RT house", null, new Vector3(13f, 0f, 7f));
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(house));
             b.Box("House walls", house, Vector3.zero, new Vector3(6f, 2.8f, 6f), wall);
@@ -1438,6 +1458,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(goal, "gate", b.Group("Point gate arrow", null, new Vector3(0f, 1.4f, 4f)));
             b.Connect(goal, "reception", TransformOf("Reception spot"));
             b.Connect(goal, "laundry", TransformOf("Storage spot"));
+            b.Connect(goal, "customers", Enumerable.Range(1, HotelGame.OrderPlaces).Select(number => (Object)TransformOf("Order place " + number)).ToArray());
         }
 
         /// <summary>An object made earlier in this run, or null if it isn't there or is switched off.</summary>
@@ -1737,6 +1758,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "towels", towels);
             b.Connect(view, "papers", papers);
             b.Connect(view, "dirtySheets", dirty);
+            b.Connect(view, "order", b.Box("Carried order", hands, new Vector3(0.44f, -0.2f, -0.24f), new Vector3(0.24f, 0.3f, 0.2f), Colour("Bag", 0.92f, 0.35f, 0.3f), false));
         }
 
         private static GameObject ObjectOf(Transform item) => item != null ? item.gameObject : null;

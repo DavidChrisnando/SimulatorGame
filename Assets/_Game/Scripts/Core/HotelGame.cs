@@ -237,6 +237,7 @@ namespace HotelJuragan.Core
             save.hasBreakfastDisplay = HasBreakfastDisplay;
             save.tidySheets = TidySheets;
             SaveHands(save);
+            SaveWarung(save);
             SaveYard(save);
             SaveBooking(save);
             save.breakfastOrders = OrdersServed;
@@ -293,6 +294,7 @@ namespace HotelJuragan.Core
             HasBreakfastDisplay = save.hasBreakfastDisplay;
             TidySheets = save.tidySheets;
             RestoreHands(save);
+            RestoreWarung(save);
             RestoreYard(save);
             RestoreBooking(save);
             OrdersServed = save.breakfastOrders;
@@ -431,6 +433,7 @@ namespace HotelJuragan.Core
             else ReceiveVisitors();
             CheckBooking();
             if (IsGuestDue) IsSkipping = false;
+            RunWarung();
             DropLeaves();
             PassTheNight();
 
