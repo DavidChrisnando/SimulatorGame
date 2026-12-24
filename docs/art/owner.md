@@ -20,11 +20,11 @@ The trousers, shirt, coral and gold come from the T-11 palette. The maroon, skin
 [owner-choice.svg](owner-choice.svg) is a sketch of the choosing screen. Its words: **Kamu mau jadi siapa?**, **Perempuan**, **Laki-laki**, **Kembali**, **Mulai**.
 
 ## Status
-`ArtSource/Characters/character_owner.py` builds both and saves a `.blend`, an `.fbx` and the shared picture:
+The two Blender files are in `ArtSource/Characters/`, with the picture they share. `character_owner.py` in the same folder rebuilds them and also writes the `.fbx` files:
 
 `blender --background --python ArtSource/Characters/character_owner.py -- <folder>`
 
-Jiliani has approved the look. The model files themselves are not in Git yet, because they need Git LFS, which was blocked where they were made. Both FBX files were checked by importing them back into Blender: right size, one material, no holes. **Nothing has been tested in Unity yet.** That waits until `Assets/_Game` is on `main`.
+Jiliani has approved the look. Both FBX files were checked by importing them back into Blender: right size, one material, no holes. They will go into `Assets/_Game/Art/Characters/` once `Assets/_Game` is on `main`. **Nothing has been tested in Unity yet.**
 
 ## Questions for David
 - Can the player choose a girl or a boy when starting a new game? GAME_DESIGN.md already expects a choice of character one day. Which version should it be in?
