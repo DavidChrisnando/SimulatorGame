@@ -118,11 +118,27 @@ Colours are plain materials without textures, from the T-11 palette plus a few n
 
 The floor, walls, door, vents over the door, roof and terrace are in the file too, as separate objects. The mess fits on top of both mattresses, but is only shown on the old one.
 
-## Idea for the later, modern hotel
+## The modern room, a later upgrade
 
-![A fully modern room](idea-modern-room.svg)
+![The modern room](idea-modern-room.svg)
 
-This is an **idea for later**, when the hotel has grown into the modern one. It does **not** replace the three approved pictures above. It keeps the same room size and places, with white walls, a wooden floor, a slatted wall with warm light, a low bed, a wide window with curtains, a rug and a plant. It is a Blender picture only: the pieces haven't been measured or checked against the limits.
+Jiliani's decision on 24 December 2026: this room is a **later upgrade**, for when the hotel has grown. The three approved pictures above stay the look of Kamar 1 for now.
+
+`ArtSource/Rooms/Kamar_Modern.blend` has every piece as a separate object, and `kamar_modern.py` beside it builds the file again. The room has the same size as Kamar 1, and the bed, mattress, pillows, blanket, sandals and terrace stand in the same places. All pieces together have about 3,700 triangles, and none has more than 2 materials. Checked in Blender only, not in Unity.
+
+| New asset | Size in metres and pivot | Triangles | Materials |
+|---|---|---|---|
+| `Modern_Floor`, `Modern_Walls` | 3.88 x 3.88 x 0.05 and 3.90 x 3.90 x 2.50, the middle of the room | 168 and 36 | 2 and 1 |
+| `Modern_SlatWall`, `Modern_WallLight` | 1.76 x 0.05 x 1.62 and 1.76 x 0.05 x 0.04, base centre | 204 and 12 | 2 and 1 |
+| `Modern_Window`, `Modern_Curtains` | 1.34 x 0.06 x 1.00 and 1.60 x 0.04 x 1.68, base centre | 72 and 276 | 2 each |
+| `Furniture_BedFrame_Modern`, `Furniture_Headboard_Modern` | 1.60 x 2.16 x 0.35 and 1.60 x 0.10 x 0.66, base centre | 56 and 432 | 2 and 1 |
+| `Furniture_Chair_Modern` | 0.63 x 0.59 x 0.84, base centre | 512 | 2 |
+| `Furniture_Table_Modern`, `Prop_Lamp_Modern` | 0.36 x 0.35 x 0.44 and 0.21 x 0.20 x 0.36, base centre | 104 and 92 | 2 each |
+| `Prop_Fan_Modern` | 0.32 x 0.32 x 0.96, base centre | 180 | 2 |
+| `Prop_Plant_Modern` | 0.66 x 0.72 x 0.99, base centre | 368 | 2 |
+| `Prop_Rug_Modern` | 1.44 x 1.44 x 0.02, base centre | 216 | 2 |
+
+**For Unity:** the material `Lampu` (the lamp and the wall light) glows in Blender and needs an emission colour there. The curtain rod ends at 1.76 m and the AC starts at 1.75 m, so check that they don't touch. There is no front wall, door or roof for this room yet; it can use the ones of Kamar 1.
 
 ## Fan comparison, optional
 
