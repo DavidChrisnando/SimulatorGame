@@ -38,7 +38,7 @@ namespace HotelJuragan.Tests
 
         private void Build(Room room)
         {
-            while (!room.IsBuilt)
+            while (Loop.Goes(!room.IsBuilt))
             {
                 Assert.IsTrue(game.StartBuilding(room));
                 game.FinishBuilding(room);
@@ -147,7 +147,7 @@ namespace HotelJuragan.Tests
             Load(save => save.stars = 1);
             values.VisitorsOnWeekday = values.VisitorsAtWeekend = 1;
             game.AddTestStays(12);
-            while (!game.IsGuestDue) game.PassTime(1);
+            while (Loop.Goes(!game.IsGuestDue)) game.PassTime(1);
             Guest guest = game.GuestArrives();
             long before = game.ServeBefore(guest);
             Assert.IsTrue(game.Decorate(DecorSlot.Bench, 1));

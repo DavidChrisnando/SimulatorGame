@@ -48,7 +48,7 @@ namespace HotelJuragan.Tests
         private void Build(int number)
         {
             Room room = game.Rooms[number - 1];
-            while (!room.IsBuilt)
+            while (Loop.Goes(!room.IsBuilt))
             {
                 Assert.IsTrue(game.StartBuilding(room));
                 game.FinishBuilding(room);
@@ -191,7 +191,7 @@ namespace HotelJuragan.Tests
             game.GuestReachesRoom(guest);
             long before = game.Wallet.Balance;
             game.PassTime(1);
-            while (game.Fans.BrokenRoom == 0 && game.Clock.MinuteOfDay < 19 * 60) game.PassTime(1);
+            while (Loop.Goes(game.Fans.BrokenRoom == 0 && game.Clock.MinuteOfDay < 19 * 60)) game.PassTime(1);
             Assert.AreEqual(2, game.Fans.BrokenRoom);
             Assert.Greater(game.Fans.TechnicianDoneAt, 0);
             game.PassTime(values.TechnicianMinutes + 1);

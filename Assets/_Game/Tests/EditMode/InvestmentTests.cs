@@ -54,7 +54,7 @@ namespace HotelJuragan.Tests
 
         private static void PlayUntilDay(HotelGame game, int day)
         {
-            while (game.Clock.Day < day) PlayMinute(game);
+            while (Loop.Goes(game.Clock.Day < day)) PlayMinute(game);
         }
 
         /// <summary>What a week brings in, without the price of the investment itself.</summary>
@@ -64,7 +64,7 @@ namespace HotelJuragan.Tests
             PlayUntilDay(game, 2);
             if (choice == Investment.Mattress)
             {
-                while (!game.BuyMattress(game.Rooms[0])) PlayMinute(game);
+                while (Loop.Goes(!game.BuyMattress(game.Rooms[0]))) PlayMinute(game);
             }
             else if (choice == Investment.Breakfast)
             {
@@ -72,7 +72,7 @@ namespace HotelJuragan.Tests
             }
             else if (choice == Investment.NextRoom)
             {
-                while (!game.Rooms[1].IsBuilt)
+                while (Loop.Goes(!game.Rooms[1].IsBuilt))
                 {
                     Assert.IsTrue(game.StartBuilding(game.Rooms[1]));
                     game.FinishBuilding(game.Rooms[1]);
@@ -165,7 +165,7 @@ namespace HotelJuragan.Tests
             PlayUntilDay(game, 2);
             Assert.IsTrue(game.BuyBreakfastDisplay());
             Assert.IsFalse(game.BuyBreakfastDisplay());
-            while (game.Clock.MinuteOfDay < 9 * 60)
+            while (Loop.Goes(game.Clock.MinuteOfDay < 9 * 60))
             {
                 Assert.IsTrue(game.IsBreakfastOut);
                 PlayMinute(game);
@@ -194,9 +194,9 @@ namespace HotelJuragan.Tests
             HotelGame game = OpenHotel(3);
             PlayUntilDay(game, 2);
             game.BuyBreakfastDisplay();
-            while (game.Clock.MinuteOfDay < 9 * 60 + minutesFromSale) PlayMinute(game);
+            while (Loop.Goes(game.Clock.MinuteOfDay < 9 * 60 + minutesFromSale)) PlayMinute(game);
             game = new HotelGame(values, new Random(1).NextDouble, game.ToSave());
-            while (game.Clock.MinuteOfDay < 12 * 60) PlayMinute(game);
+            while (Loop.Goes(game.Clock.MinuteOfDay < 12 * 60)) PlayMinute(game);
             Assert.AreEqual(1, game.Wallet.Transactions.Count(item => item.kind == TransactionKind.BreakfastSales));
             Assert.AreEqual(1, game.Wallet.Transactions.Count(item => item.kind == TransactionKind.BreakfastFood));
             Assert.AreEqual(1, game.Mornings.Count(morning => morning.day == 2));
@@ -242,7 +242,7 @@ namespace HotelJuragan.Tests
             PlayUntilDay(game, 6);
             Assert.IsTrue(game.BuyCanopy());
             Assert.IsFalse(game.BuyCanopy());
-            while (game.Clock.MinuteOfDay < 17 * 60) PlayMinute(game);
+            while (Loop.Goes(game.Clock.MinuteOfDay < 17 * 60)) PlayMinute(game);
             game = new HotelGame(values, new Random(1).NextDouble, game.ToSave());
             Assert.IsTrue(game.HasCanopy);
             PlayUntilDay(game, 7);
@@ -263,10 +263,10 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.BuyCanopy());
             int satDown = 0;
             game.GuestSatDown += () => satDown++;
-            while (game.Rooms[0].State != RoomState.Dirty) game.PassTime(1);
+            while (Loop.Goes(game.Rooms[0].State != RoomState.Dirty)) game.PassTime(1);
             foreach (Guest guest in game.Guests.ToList()) game.GuestIsGone(guest);
             int missedBefore = game.Missed.Count;
-            while (!game.IsSomeoneOnBench) game.PassTime(1);
+            while (Loop.Goes(!game.IsSomeoneOnBench)) game.PassTime(1);
             Assert.AreEqual(missedBefore, game.Missed.Count);
             game.CleanRoom(game.Rooms[0]);
             game.PassTime(11);
@@ -284,7 +284,7 @@ namespace HotelJuragan.Tests
             HotelGame game = OpenHotel(seed);
             PlayUntilDay(game, 6);
             Assert.IsTrue(game.BuyCanopy());
-            while (game.Clock.Day < 20)
+            while (Loop.Goes(game.Clock.Day < 20))
             {
                 game.PassTime(1);
                 foreach (Guest guest in game.Guests.ToList()) game.GuestIsGone(guest);
@@ -300,7 +300,7 @@ namespace HotelJuragan.Tests
             HotelGame game = OpenHotel(4);
             PlayUntilDay(game, 6);
             game.AddTestMoney(1000000);
-            while (!game.StartSkipping()) game.PassTime(1);
+            while (Loop.Goes(!game.StartSkipping())) game.PassTime(1);
             Assert.IsTrue(game.StartBuilding(game.Rooms[1]));
             Assert.IsFalse(game.IsSkipping);
         }
@@ -313,8 +313,8 @@ namespace HotelJuragan.Tests
             HotelGame game = OpenHotel(4);
             PlayUntilDay(game, 6);
             Assert.IsTrue(game.BuyCanopy());
-            while (game.Rooms[0].State != RoomState.Dirty) game.PassTime(1);
-            while (!game.IsSomeoneOnBench) game.PassTime(1);
+            while (Loop.Goes(game.Rooms[0].State != RoomState.Dirty)) game.PassTime(1);
+            while (Loop.Goes(!game.IsSomeoneOnBench)) game.PassTime(1);
             int missedBefore = game.Missed.Count;
             game.PassTime(131);
             Assert.IsFalse(game.IsSomeoneOnBench);
@@ -374,7 +374,7 @@ namespace HotelJuragan.Tests
 
             // From here on nobody cleans.
             int before = game.Missed.Count;
-            while (game.Rooms[0].State != RoomState.Dirty) game.PassTime(1);
+            while (Loop.Goes(game.Rooms[0].State != RoomState.Dirty)) game.PassTime(1);
             game.PassTime(2 * GameClock.MinutesPerDay);
             Assert.IsTrue(game.Missed.Skip(before).Any(guest => guest.reason == MissedReason.NotClean));
         }
@@ -384,7 +384,7 @@ namespace HotelJuragan.Tests
         {
             HotelGame game = OpenHotel(6);
             PlayUntilDay(game, 3);
-            while (!game.IsGuestDue)
+            while (Loop.Goes(!game.IsGuestDue))
             {
                 game.PassTime(1);
                 if (!game.IsGuestDue) foreach (Room room in game.Rooms) game.CleanRoom(room);

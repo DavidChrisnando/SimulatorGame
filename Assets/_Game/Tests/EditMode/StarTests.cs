@@ -24,7 +24,7 @@ namespace HotelJuragan.Tests
 
         private void Build(Room room)
         {
-            while (!room.IsBuilt)
+            while (Loop.Goes(!room.IsBuilt))
             {
                 Assert.IsTrue(game.StartBuilding(room));
                 game.FinishBuilding(room);
@@ -220,7 +220,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(StarNeed.Rating, game.StarGoals().Single(goal => !goal.IsReached).Need);
             Reviews(5);
             game.BuyWestLand();
-            while (!game.HasUpstairs)
+            while (Loop.Goes(!game.HasUpstairs))
             {
                 game.StartUpstairs();
                 game.FinishUpstairs();

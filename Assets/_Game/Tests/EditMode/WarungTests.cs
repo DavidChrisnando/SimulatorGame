@@ -45,7 +45,7 @@ namespace HotelJuragan.Tests
 
         private void PassUntil(int minuteOfDay)
         {
-            while (game.Clock.MinuteOfDay != minuteOfDay) game.PassTime(1);
+            while (Loop.Goes(game.Clock.MinuteOfDay != minuteOfDay)) game.PassTime(1);
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(3, game.Stock.AmountOf(StockItem.Paper));
             Assert.AreEqual(92000, game.Wallet.Balance);
             Assert.IsFalse(game.BuyAtWarung(StockItem.Sheet), "She has no sheets.");
-            while (game.BuyAtWarung(StockItem.Soap)) { }
+            while (Loop.Goes(game.BuyAtWarung(StockItem.Soap))) { }
             Assert.AreEqual(game.StorageSpace, game.Stock.AmountOf(StockItem.Soap));
 
             Open(23 * 60);

@@ -1007,7 +1007,7 @@ namespace HotelJuragan.Tests
             FinishRoom(4);
             while (!game.HasUpstairs)
             {
-                game.StartUpstairs();
+                Assert.IsTrue(game.StartUpstairs());
                 game.FinishUpstairs();
             }
             FinishRoom(5);

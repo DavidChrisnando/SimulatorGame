@@ -28,7 +28,7 @@ namespace HotelJuragan.Tests
 
         private void PassUntil(int day, int hour)
         {
-            while (game.Clock.Minute < GameClock.StartOfDay(day) + hour * 60) game.PassTime(1);
+            while (Loop.Goes(game.Clock.Minute < GameClock.StartOfDay(day) + hour * 60)) game.PassTime(1);
         }
 
         /// <summary>Continues at this time, on a day without visitors.</summary>

@@ -268,7 +268,7 @@ namespace HotelJuragan.Tests
             if (seed == 6 || seed == 7) OpenAllRooms();
 
             int lastDay = isRich ? 60 : 120; // A poor and careless player has few guests, so that game runs longer.
-            while (game.Clock.Day < lastDay)
+            while (Loop.Goes(game.Clock.Day < lastDay))
             {
                 PressSomething();
                 PressSomethingRare();
@@ -311,7 +311,7 @@ namespace HotelJuragan.Tests
             save.stars = 2;
             save.upstairsStages = 1; // Then nobody asks how much the guests like the hotel.
             Use(new HotelGame(values, luck.NextDouble, save));
-            while (game.BuiltRooms < game.Rooms.Count)
+            while (Loop.Goes(game.BuiltRooms < game.Rooms.Count))
             {
                 game.BuyWestLand();
                 game.StartUpstairs();

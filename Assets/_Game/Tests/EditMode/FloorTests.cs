@@ -38,7 +38,7 @@ namespace HotelJuragan.Tests
         private void Build(int number)
         {
             Room room = game.Rooms[number - 1];
-            while (!room.IsBuilt)
+            while (Loop.Goes(!room.IsBuilt))
             {
                 Assert.IsTrue(game.StartBuilding(room));
                 game.FinishBuilding(room);
@@ -47,7 +47,7 @@ namespace HotelJuragan.Tests
 
         private void BuildFloor()
         {
-            while (!game.HasUpstairs)
+            while (Loop.Goes(!game.HasUpstairs))
             {
                 Assert.IsTrue(game.StartUpstairs());
                 Assert.IsTrue(game.FinishUpstairs());

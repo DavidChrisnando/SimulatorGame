@@ -210,7 +210,7 @@ namespace HotelJuragan.Tests
             long spent = 0;
             for (int stage = 1; stage <= 3; stage++)
             {
-                while (!game.CanBuild(Room2)) ServeAndClean(Room1);
+                while (Loop.Goes(!game.CanBuild(Room2))) ServeAndClean(Room1);
                 Assert.AreEqual(RoomState.NotBuilt, Room2.State);
                 long before = game.Wallet.Balance;
                 Assert.IsTrue(game.StartBuilding(Room2));
@@ -313,7 +313,7 @@ namespace HotelJuragan.Tests
             Open();
             for (int stage = 1; stage <= 3; stage++)
             {
-                while (!game.CanBuild(Room2)) ServeAndClean(Room1);
+                while (Loop.Goes(!game.CanBuild(Room2))) ServeAndClean(Room1);
                 game.StartBuilding(Room2);
                 long balance = game.Wallet.Balance;
                 SaveAndLoad(); // While the workers are busy. The step is paid for, so it is done after loading.
@@ -343,7 +343,7 @@ namespace HotelJuragan.Tests
         public void SavingKeepsTheMattress()
         {
             Open();
-            while (!game.CanBuyMattress(Room1)) ServeAndClean(Room1);
+            while (Loop.Goes(!game.CanBuyMattress(Room1))) ServeAndClean(Room1);
             game.BuyMattress(Room1);
             SaveAndLoad();
             Assert.IsTrue(Room1.HasBetterMattress);
@@ -558,7 +558,7 @@ namespace HotelJuragan.Tests
         public void TheBetterMattressGivesABetterReview()
         {
             Open();
-            while (!game.CanBuyMattress(Room1)) ServeAndClean(Room1);
+            while (Loop.Goes(!game.CanBuyMattress(Room1))) ServeAndClean(Room1);
             game.BuyMattress(Room1);
             Guest guest = GuestPaysFor(Room1);
             GuestStaysAndLeaves(guest);
@@ -616,7 +616,7 @@ namespace HotelJuragan.Tests
         public void TransactionsAddUpToTheBalanceAndHaveUniqueIds()
         {
             Open();
-            while (!game.CanBuyMattress(Room1)) ServeAndClean(Room1);
+            while (Loop.Goes(!game.CanBuyMattress(Room1))) ServeAndClean(Room1);
             game.BuyMattress(Room1);
             SaveAndLoad();
             GuestPaysFor(Room1);
@@ -659,7 +659,7 @@ namespace HotelJuragan.Tests
 
             game.PassTime(2 * GameClock.MinutesPerDay);
             Assert.IsTrue(game.CleanRoom(Room1));
-            while (!game.CanBuyMattress(Room1)) ServeAndClean(Room1);
+            while (Loop.Goes(!game.CanBuyMattress(Room1))) ServeAndClean(Room1);
             game.BuyMattress(Room1);
             Stay stay = game.Stays[1];
             Assert.AreEqual("HJ-00002", stay.ReceiptNumber);

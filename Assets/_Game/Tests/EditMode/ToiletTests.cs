@@ -61,7 +61,7 @@ namespace HotelJuragan.Tests
         {
             int calls = 0;
             game.ToiletNeedsCare += guest => calls++;
-            while (game.Stays.Count < 6) PassMinute();
+            while (Loop.Goes(game.Stays.Count < 6)) PassMinute();
             int learnedOn = game.Clock.Day;
             Assert.AreEqual(ToiletProblem.None, game.Toilet.Problem);
             Assert.IsFalse(game.FixToilet());
@@ -92,7 +92,7 @@ namespace HotelJuragan.Tests
         {
             PassUntilProblem();
             Guest guest = game.Guests.First(item => item.State == GuestState.Staying);
-            while (!guest.Stay.HasLeft) PassMinute();
+            while (Loop.Goes(!guest.Stay.HasLeft)) PassMinute();
             Assert.AreEqual(ToiletProblem.NoPaper, guest.Stay.toiletProblem);
             Assert.AreEqual(Complaint.NoPaper, guest.Stay.complaint);
             Assert.AreEqual(2, guest.Stay.stars);
@@ -127,7 +127,7 @@ namespace HotelJuragan.Tests
         [Test]
         public void OnlyTheNeighbourSellsPaper()
         {
-            while (game.Stays.Count < 6) PassMinute();
+            while (Loop.Goes(game.Stays.Count < 6)) PassMinute();
             Assert.IsFalse(game.OrderSupplies(StockItem.Paper, 1));
             long before = game.Wallet.Balance;
             Assert.IsTrue(game.OrderSupplies(StockItem.Paper, 0));

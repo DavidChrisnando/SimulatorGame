@@ -37,7 +37,7 @@ namespace HotelJuragan.Tests
         private void Build(int room)
         {
             game.AddTestMoney(2000000);
-            while (!game.Rooms[room].IsBuilt)
+            while (Loop.Goes(!game.Rooms[room].IsBuilt))
             {
                 Assert.IsTrue(game.StartBuilding(game.Rooms[room]));
                 game.FinishBuilding(game.Rooms[room]);
@@ -60,7 +60,7 @@ namespace HotelJuragan.Tests
 
         private void PassUntil(long minute)
         {
-            while (game.Clock.Minute < minute) game.PassTime(1);
+            while (Loop.Goes(game.Clock.Minute < minute)) game.PassTime(1);
         }
 
         private void GetAsked()
