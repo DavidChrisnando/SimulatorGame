@@ -96,8 +96,9 @@ namespace HotelJuragan.EditorTools
             Text infoBody = Label(b, "Info body", Of(info), Top, new Vector2(0f, -75f), new Vector2(860f, 115f), WordSize, TextAnchor.UpperCenter, Ink);
 
             ItemTiles storageTiles = Tiles(b, "Storage tiles", Rect(b, "Storage tiles", Of(info), Top, new Vector2(0f, -74f), new Vector2(860f, 112f), CreateEmpty), 6, Top, TileHeight);
-            GameObject handRow = Rect(b, "Hand tiles", Of(safe), BottomLeft, new Vector2(30f, 410f), new Vector2(560f, 112f), CreateEmpty);
+            GameObject handRow = Rect(b, "Hand tiles", Of(safe), BottomLeft, new Vector2(30f, 410f), new Vector2(276f, 352f), CreateEmpty);
             ItemTiles handTiles = Tiles(b, "Hand tiles", handRow, HandKinds, TopLeft, TileHeight);
+            b.SetNumber(handTiles, "perColumn", 3); // A narrow column at the edge covers less of the hotel than a row.
             if (handRow != null) handRow.transform.SetAsFirstSibling(); // Below the phone and the other panels.
 
             GameObject choices = NoteBox(b, "Choice panel", Of(safe), Bottom, new Vector2(0f, 20f), new Vector2(1600f, 390f), true);

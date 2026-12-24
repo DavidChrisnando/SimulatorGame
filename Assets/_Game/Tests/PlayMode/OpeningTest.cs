@@ -3073,6 +3073,12 @@ namespace HotelJuragan.Tests
             Assert.AreNotEqual(GameObject.Find("Storage tiles 3").GetComponent<RoundedShape>().color, GameObject.Find("Storage tiles 4").GetComponent<RoundedShape>().color, "Paper runs low, soap doesn't.");
             Assert.IsNull(GameObject.Find("Carried towel 1"));
             Assert.IsNull(GameObject.Find("Hand tiles"));
+            // An important message leaves the pictures visible.
+            UnityEngine.Object.FindFirstObjectByType<GameScreen>().PakRtSays("Halo");
+            yield return WaitFor(() => GameObject.Find("Speech strip") != null, 6f, "Pak RT to say something");
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Storage tiles"));
+            Assert.GreaterOrEqual(((RectTransform)GameObject.Find("Speech strip").transform).anchoredPosition.y, 240f, "Above the pictures.");
             yield return Press();
             yield return null;
             Assert.IsNotNull(GameObject.Find("Carried towel 1"));
@@ -3205,6 +3211,10 @@ namespace HotelJuragan.Tests
             director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
             director.WantsDoubleSpeed = true;
             Assert.AreEqual(usual, director.MinutesPerSecond, 0.001f);
+            yield return null;
+            Color waiting = GameObject.Find("Speed button").GetComponent<Button>().image.color;
+            Assert.AreEqual("2x", GameObject.Find("Speed button").GetComponentInChildren<Text>().text);
+            Assert.Less(waiting.r, 0.6f, "Dimmed, because the time runs normally now.");
         }
 
         [UnityTest]

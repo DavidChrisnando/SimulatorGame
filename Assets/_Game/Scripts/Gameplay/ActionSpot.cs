@@ -26,6 +26,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>True when someone is waiting for the owner here. Then this spot wins from a closer one.</summary>
         public virtual bool IsUrgent => false;
 
+        /// <summary>True when there is only something to read here. Then any other spot in reach wins, also from further away.</summary>
+        public virtual bool GivesWay => false;
+
         /// <summary>How long the player must hold the button. 0 means one press is enough.</summary>
         public virtual float HoldSeconds => 0f;
 
@@ -65,7 +68,10 @@ namespace HotelJuragan.Gameplay
                 float distance = Vector3.Distance(position, spot.transform.position);
                 if (spot == current) distance -= ClearlyCloser;
                 if (spot.ActionLabel == "" && spot.InfoTitle == "") continue;
-                bool isBetter = best == null || (spot.IsUrgent == best.IsUrgent ? distance < bestDistance : spot.IsUrgent);
+                bool isBetter = best == null
+                    || (spot.IsUrgent != best.IsUrgent ? spot.IsUrgent
+                    : spot.GivesWay != best.GivesWay ? best.GivesWay
+                    : distance < bestDistance);
                 if (!isBetter) continue;
                 best = spot;
                 bestDistance = distance;

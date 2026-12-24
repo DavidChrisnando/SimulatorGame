@@ -81,9 +81,14 @@ namespace HotelJuragan.UI
 
         private const int StaysBeforeTapHint = 3;
         private static readonly Color FastColour = new Color(0.85f, 0.5f, 0.1f);
+        private static readonly Color FastButWaiting = new Color(0.45f, 0.36f, 0.27f);
+        private const float AboveStorage = 210f; // The height of the information panel and a small space.
 
         private List<StockItem> toOrder = new List<StockItem>();
+        private Text speedText;
+        private int shownSpeed = -1;
         private Color usualSpeedColour;
+        private float usualSpeechHeight, usualStripHeight;
         private readonly SpeechLine waitingWords = new SpeechLine();
         private HotelGame game;
         private float speechStartedAt;
@@ -159,6 +164,8 @@ namespace HotelJuragan.UI
             game.BookingAsked += ShowBooking;
             game.BookedGuestWaits += ShowBookedGuest;
             speechText.text = "";
+            usualSpeechHeight = speechText.rectTransform.anchoredPosition.y;
+            usualStripHeight = StripPlace.anchoredPosition.y;
             widestGoal = goalText.rectTransform.sizeDelta.x;
             Refresh();
         }
@@ -172,6 +179,7 @@ namespace HotelJuragan.UI
             ratingTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Reviews));
             orderTiles.Tapped += index => phone.OpenAt(PhonePage.Stock, toOrder[index]);
             usualSpeedColour = speedButton.image.color;
+            speedText = speedButton.GetComponentInChildren<Text>(true);
             speedButton.onClick.AddListener(() =>
             {
                 director.WantsDoubleSpeed = !director.WantsDoubleSpeed;
@@ -182,8 +190,14 @@ namespace HotelJuragan.UI
 
         private void ShowSpeed()
         {
-            speedButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("button.speed", director.WantsDoubleSpeed ? 2 : 1);
-            speedButton.image.color = director.WantsDoubleSpeed ? FastColour : usualSpeedColour;
+            if (speedText == null) return; // Until the neighbourhood is built again.
+            // This runs in every frame, so the words and the colour only change with the choice and the tasks.
+            int look = !director.WantsDoubleSpeed ? 0 : director.IsDoubleNow ? 1 : 2;
+            if (look == shownSpeed) return;
+            shownSpeed = look;
+            speedText.text = director.Texts.Get("button.speed", look == 0 ? 1 : 2);
+            // Dimmed while the time runs normally although the player chose 2x, because something waits for the owner.
+            speedButton.image.color = look == 0 ? usualSpeedColour : look == 1 ? FastColour : FastButWaiting;
         }
 
         private void OnDestroy()
@@ -794,6 +808,7 @@ namespace HotelJuragan.UI
             // They use the same part of the screen, so there is one message at a time.
             speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || (waitingWords.IsImportant && !showsHint));
             speechStrip.SetActive(speechText.enabled && speechText.text != "");
+            PlaceSpeech(IsAtStorage ? AboveStorage : 0f);
             followCamera.PanelIsOpen = choicePanel.IsOpen;
             followCamera.ShowsSign = choicePanel.IsOpen && !game.IsOpen; // The only choice before the hotel opens.
             ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);
@@ -818,12 +833,28 @@ namespace HotelJuragan.UI
             }, true);
         }
 
+        private RectTransform StripPlace => (RectTransform)speechStrip.transform;
+
+        /// <summary>Moves the message up while the pictures of the storage need its place.</summary>
+        private void PlaceSpeech(float up)
+        {
+            RectTransform words = speechText.rectTransform;
+            words.anchoredPosition = new Vector2(words.anchoredPosition.x, usualSpeechHeight + up);
+            StripPlace.anchoredPosition = new Vector2(StripPlace.anchoredPosition.x, usualStripHeight + up);
+        }
+
+        private bool IsAtStorage => IsAtInformation && interactor.Current is StorageSpot;
+
         private bool IsAtInformation => owner.ControlsEnabled && interactor.Current != null && interactor.Current.InfoTitle != "";
 
         private void ShowClock()
         {
             skipButton.gameObject.SetActive(game.CanSkip && !game.IsSkipping && owner.ControlsEnabled);
-            if (speedButton != null) speedButton.gameObject.SetActive(game.HadPayingGuest && owner.ControlsEnabled);
+            if (speedButton != null)
+            {
+                speedButton.gameObject.SetActive(game.HadPayingGuest && owner.ControlsEnabled);
+                ShowSpeed();
+            }
             if (shownMinute == game.Clock.Minute) return;
             shownMinute = game.Clock.Minute;
             clockText.text = director.Texts.DayAndTime(shownMinute);
@@ -846,7 +877,7 @@ namespace HotelJuragan.UI
             }
 
             string title = spot != null ? spot.InfoTitle : "";
-            infoPanel.SetActive(title != "" && !(speechText.enabled && speechText.text != ""));
+            infoPanel.SetActive(title != "" && (IsAtStorage || !(speechText.enabled && speechText.text != "")));
             if (title != "")
             {
                 infoTitle.text = title;

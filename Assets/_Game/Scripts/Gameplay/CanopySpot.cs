@@ -31,6 +31,9 @@ namespace HotelJuragan.Gameplay
 
         public override bool IsPurchase => true;
 
+        /// <summary>The finished terrace reaches as far as Sari's corner, and has nothing to press.</summary>
+        public override bool GivesWay => Game.HasCanopy;
+
         public override void Act() => director.BuyCanopy();
 
         public override string InfoTitle => Game.IsCanopyForSale || Game.HasCanopy ? director.Texts.Get("canopy.name") : "";

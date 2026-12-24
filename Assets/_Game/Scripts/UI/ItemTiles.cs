@@ -9,10 +9,14 @@ namespace HotelJuragan.UI
     public sealed class ItemTiles : MonoBehaviour
     {
         private const float Step = 142f; // One box and the space beside it.
+        private const float StepUp = 120f;
 
         [SerializeField] private RoundedShape[] backs = new RoundedShape[0];
         [SerializeField] private GameIcon[] icons = new GameIcon[0];
         [SerializeField] private Text[] numbers = new Text[0];
+
+        [Tooltip("0 puts all boxes in one row. Otherwise they stand on top of each other, this many in one column.")]
+        [SerializeField] private int perColumn;
 
         [Header("Behind the pictures")]
         [SerializeField] private Color enough = new Color(0.72f, 0.87f, 0.68f);
@@ -64,7 +68,9 @@ namespace HotelJuragan.UI
             {
                 backs[i].gameObject.SetActive(i < count);
                 RectTransform place = backs[i].rectTransform;
-                place.anchoredPosition = new Vector2(first + i * Step, place.anchoredPosition.y);
+                place.anchoredPosition = perColumn > 0
+                    ? new Vector2(i / perColumn * Step, (i % perColumn - perColumn + 1) * StepUp) // The first one at the bottom.
+                    : new Vector2(first + i * Step, place.anchoredPosition.y);
             }
             gameObject.SetActive(count > 0);
         }
