@@ -2084,9 +2084,10 @@ namespace HotelJuragan.Tests
 
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(2f, 0f, 8f));
-            yield return WalkTo(new Vector3(5.2f, 0f, 8f));
+            // Out of reach of the reception. A guest who waits there comes first, also when Sari is closer.
+            yield return WalkTo(new Vector3(6.3f, 0f, 8.6f));
             var sari = UnityEngine.Object.FindFirstObjectByType<CleanerSpot>();
-            yield return WaitFor(() => sari.ActionLabel != "", 30f, "Sari to reach her corner");
+            yield return WaitFor(() => interactor.Current == sari && sari.ActionLabel != "", 30f, "Sari to reach her corner");
             yield return Press();
             Assert.IsTrue(panel.IsOpen);
             panel.Choose(1); // Not now.
