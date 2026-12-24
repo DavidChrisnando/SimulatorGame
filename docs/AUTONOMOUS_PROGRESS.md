@@ -11,7 +11,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 1 | Reviews that name causes, better beds, steps of Kamar 2, sign choice | 42e6270 | Edit 387/387, Play 99/99 |
 | 2 | Carrying by hand, storage with pictures | 5e14b59 | see the row of fd905b3 |
 | 3 | Sari goes home after a no, a look at each sign | 97699b4 | see the row of fd905b3 |
-| 4 | Main screen: apps, what to order, 2x | fd905b3 | running |
+| 4 | Main screen: apps, what to order, 2x | fd905b3 | Edit 400/400, Play 100/101. The failing test is corrected in 7ebb57e, not run yet |
 | 5 | Warung Bu Sri | 638eac0 | not run |
 | 6 | What is locked and what it needs | 90869dd | not run |
 | 7 | Furniture in fixed places | 54daf07 | not run. Expected Edit 414, Play 104, with Build Neighbourhood |
