@@ -28,6 +28,8 @@ namespace HotelJuragan.UI
         private const int DaysInWeek = 7;
         private const float ReceiptOfferSeconds = 6f;
 
+        private static readonly Color OnlyToRead = new Color32(0xF1, 0xE8, 0xD2, 0xFF); // A little darker than the page, and white can be tapped.
+
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerController owner;
         [SerializeField] private GameObject panel;
@@ -391,7 +393,9 @@ namespace HotelJuragan.UI
                 if (i >= rows.Count) continue;
                 WordsOn(rowButtons[i]).text = rows[i].Words;
                 rowValues[i].text = rows[i].Value;
-                rowButtons[i].interactable = rows[i].Tapped != null;
+                bool canTap = rows[i].Tapped != null;
+                rowButtons[i].interactable = canTap;
+                rowButtons[i].targetGraphic.color = canTap ? Color.white : OnlyToRead;
             }
             // Money and reviews go back in time, but the other lists only have pages.
             bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Complaints || page == PhonePage.Decor || page == PhonePage.Locked || page == PhonePage.Furniture;
