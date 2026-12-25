@@ -109,3 +109,30 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 6. Walk through the gate at 20.00: the sign hides and the light on the ground stays. Turn and zoom the camera at 20.00: no flicker of the patches, and shadows don't end visibly at the widest zoom.
 7. A power failure in the evening: windows and patches go out.
 8. Batches and triangles with the phone's settings: eight full rooms and the third-star save.
+
+## Third batch: the yard
+26 December 2026, on 73e277b. **Not tested in Unity yet.** It stays on the present plot, is free for the player and changes no prices or saved data.
+
+| When | What the yard gets |
+|---|---|
+| Kamar 1 is finished | A grey stone path from the gate to Kamar 1 and the reception |
+| First star | Stone in the whole yard, and three of Jiliani's terrace pots inside the front fence |
+| Second star | Five more pots, along the east fence and beside the canopy |
+
+- **Stones:** `Paving.cs` makes them as one mesh in Jiliani's grey (Semen) with two tones close to it. The whole yard is about 46 m², 306 stones and about 660 triangles. The soil stays visible in front of the rooms, where the player can buy a terrace floor, and along the fences.
+- **Growth:** `YardView.cs`. An older save gets what belongs to its stars.
+- **Walking:** people walk around the pots. By calculation on the scene of 9cad1f8, straight ways between 26 places stay at least 0.7 m from the middle of every pot, and all 26 can still reach each other. The west fence and the gallery posts have no pots, because people walk there.
+- **Cost, estimated:** 3 to 6 batches and 4,500 to 8,300 triangles, with shadows.
+
+**Expected:** 429 Edit Mode and 142 Play Mode tests, after Build Neighbourhood. The two new ones are in `YardLookTest`. The first build creates the yard, and the second must create and update nothing.
+
+**By hand**
+1. Commit the scene with the new files in `Art/Placeholder`: `Paving.mat`, `Paving colours.asset`, `Yard path.asset`, `Yard paving.asset` and their `.meta` files.
+2. All LookShots pictures with the same saves as the second batch.
+3. A new game: bare soil, then the path when Kamar 1 is finished. A save with one star: the whole yard and three pots.
+4. Turn and zoom the camera, also from the far side of the street: no flicker between soil, stone, carpet and terrace floor, with each terrace floor.
+5. The piles of leaves, the light at the gate and the goal markers are easy to see on the stone.
+6. With eight rooms: walk the owner to every door, the toilet, the stairs, the reception and the restaurant. Watch guests and Sari do the same at fast speed. Nobody walks through a pot or gets stuck.
+7. Batches and triangles with the phone's settings: eight full rooms and the third-star save. Before: 416 and 347 batches, about 118,000 and 81,605 triangles.
+
+**For Jiliani:** grey stone or red brick, the pattern, the pots, one broad-leaf plant and one low flower bed.
