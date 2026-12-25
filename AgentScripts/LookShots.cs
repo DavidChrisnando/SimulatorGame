@@ -7,8 +7,10 @@ using System.Threading.Tasks;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using HotelJuragan.UI;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -18,7 +20,7 @@ using UnityEngine.SceneManagement;
 public static class LookShots
 {
     private const string ScenePath = "Assets/_Game/Scenes/Neighbourhood.unity";
-    private const string PhoneQuality = "Mobile";
+    private const string PhonePipeline = "Assets/Settings/Mobile_RPAsset.asset";
     private static readonly int[] Hours = { 8, 12, 18, 20 };
 
     private sealed class Shot
@@ -57,7 +59,13 @@ public static class LookShots
 
         if (!Only<HotelDirector>().HasProgress) throw new InvalidOperationException("This saved game can't be used. Read the Console.");
         Only<TitleScreen>().PressUpper(); // Lanjutkan
+        // Older saves don't know yet whether the owner is a girl or a boy, and that question would cover every picture.
+        var look = Only<OwnerChoiceScreen>();
+        if (look.IsOpen) look.Confirm();
+        var name = Only<HotelNameScreen>();
+        if (name.IsOpen) name.Confirm();
         await Seconds(2f);
+        if (look.IsOpen || name.IsOpen) throw new InvalidOperationException("A question about the owner or the hotel's name is still open.");
         return "Opened a copy of " + savePath;
     }
 
@@ -71,14 +79,21 @@ public static class LookShots
         var owner = Only<OwnerController>();
         var follow = Only<FollowCamera>();
         List<Canvas> screens = Find<Canvas>().Where(canvas => canvas.isRootCanvas && canvas.enabled && canvas.renderMode != RenderMode.WorldSpace).ToList();
-        int usualQuality = QualitySettings.GetQualityLevel();
-        int phone = Array.IndexOf(QualitySettings.names, PhoneQuality);
-        if (phone < 0) throw new InvalidOperationException("There is no quality level called " + PhoneQuality);
+        var phonePipeline = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(PhonePipeline);
+        if (phonePipeline == null) throw new FileNotFoundException("The phone's render settings are missing: " + PhonePipeline);
+        RenderPipelineAsset usualPipeline = QualitySettings.renderPipeline;
+        float usualDetail = QualitySettings.lodBias;
+        SkinWeights usualWeights = QualitySettings.skinWeights;
+        AnisotropicFiltering usualFiltering = QualitySettings.anisotropicFiltering;
         var blocker = new object();
         int taken = 0;
         try
         {
-            QualitySettings.SetQualityLevel(phone, true);
+            // On a computer, Unity leaves out the quality level called Mobile. So this sets everything that differs from PC.
+            QualitySettings.renderPipeline = phonePipeline;
+            QualitySettings.lodBias = 1f;
+            QualitySettings.skinWeights = SkinWeights.TwoBones;
+            QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
             // The rules stand still now, so nobody comes or goes between the pictures.
             owner.SetBlocked(blocker, true);
             foreach (int hour in Hours)
@@ -104,10 +119,13 @@ public static class LookShots
         finally
         {
             foreach (Canvas screen in screens) if (screen != null) screen.enabled = true;
-            QualitySettings.SetQualityLevel(usualQuality, true);
+            QualitySettings.renderPipeline = usualPipeline;
+            QualitySettings.lodBias = usualDetail;
+            QualitySettings.skinWeights = usualWeights;
+            QualitySettings.anisotropicFiltering = usualFiltering;
             // The controls stay blocked on purpose. The clock was moved without the rules, so stop Play now.
         }
-        return $"{taken} pictures in {folder}, {Screen.width} x {Screen.height}, quality {PhoneQuality}. Stop Play before doing anything else.";
+        return $"{taken} pictures in {folder}, {Screen.width} x {Screen.height}, with the phone's render settings. Stop Play before doing anything else.";
     }
 
     /// <summary>Moves only the clock, without the rules. This game can't be played on afterwards, and is only a copy.</summary>
