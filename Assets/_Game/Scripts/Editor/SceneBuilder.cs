@@ -219,6 +219,22 @@ namespace HotelJuragan.EditorTools
             serialized.ApplyModifiedProperties();
         }
 
+        /// <summary>Like Connect, but also changes a field that is already filled. Only for things that nobody chooses by hand.</summary>
+        public void Replace(Component owner, string field, Object value)
+        {
+            if (owner == null || value == null) return;
+            var serialized = new SerializedObject(owner);
+            SerializedProperty property = serialized.FindProperty(field);
+            if (property == null)
+            {
+                missing.Add($"{owner.GetType().Name}.{field} (no such field)");
+                return;
+            }
+            if (property.objectReferenceValue == value) return;
+            property.objectReferenceValue = value;
+            serialized.ApplyModifiedProperties();
+        }
+
         /// <summary>Sets a number in the Inspector, but only while it is still 0.</summary>
         public void SetNumber(Component owner, string field, int value)
         {

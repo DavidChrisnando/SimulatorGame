@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using HotelJuragan.UI;
@@ -423,6 +424,10 @@ namespace HotelJuragan.Tests
         public IEnumerator AnswersAndSpeechBubblesFitOnTheScreen()
         {
             yield return Load();
+            game.TidyLand();
+            FinishRoom(1); // Without a room its card at the top is hidden.
+            game.OpenBusiness();
+            yield return null;
             GameTexts texts = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts;
             var answer = new Choice(texts.Get("assign.room_fan", 8, "Rp120.000"), null);
             var said = Enumerable.Range(0, 4).Select(street => texts.Get("street." + street)).ToList();
@@ -608,6 +613,8 @@ namespace HotelJuragan.Tests
             }
             foreach (Button button in screen.GetComponentsInChildren<Button>(true))
             {
+                // It is as high as its list, which is empty now. TheScreenOpensThePhoneAndTheTimeCanRunTwiceAsFast measures it.
+                if (button.name == "Order note" && !button.gameObject.activeInHierarchy) continue;
                 Rect size = ((RectTransform)button.transform).rect;
                 Assert.GreaterOrEqual(Mathf.Min(size.width, size.height), 119.9f, button.name);
             }
@@ -891,6 +898,19 @@ namespace HotelJuragan.Tests
             yield return null;
             Assert.IsNotNull(GameObject.Find("Kamar 1 premium bed"));
             Assert.IsNull(GameObject.Find("Kamar 1 spring bed"));
+
+            // The room turns modern together with its bed, and the player's own furniture takes the place of the new pieces.
+            foreach (string item in new[] { "floor model", "wall model", "plant model" }) Assert.IsNotNull(GameObject.Find("Kamar 1 modern " + item), item);
+            Assert.IsNotNull(GameObject.Find("Kamar 1 armchair model"));
+            foreach (string item in new[] { "bed model", "back window model", "chair model" }) Assert.IsNull(GameObject.Find("Kamar 1 " + item), item);
+            Assert.IsNull(GameObject.Find("Kamar 2 modern floor model"));
+            save = game.ToSave();
+            save.rooms[0].furniture = new List<FurnitureKind> { FurnitureKind.None, FurnitureKind.Desk, FurnitureKind.Fridge };
+            SaveFile.Write(save);
+            yield return Reopen();
+            Assert.IsNotNull(GameObject.Find("Kamar 1 place 2 desk"));
+            Assert.IsNull(GameObject.Find("Kamar 1 armchair model"));
+            Assert.IsNull(GameObject.Find("Kamar 1 modern plant model"));
         }
 
         [UnityTest]
@@ -1400,6 +1420,34 @@ namespace HotelJuragan.Tests
             yield return null;
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator PakRtBringsAnOlderGameTheMoneyOfTheFamilyOnce()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            SaveData save = game.ToSave();
+            Transaction opening = save.transactions.First(item => item.kind == TransactionKind.OpeningBalance);
+            opening.amount -= game.FamilyHelp;
+            save.balance -= game.FamilyHelp;
+            Assert.IsNull(save.FindProblem());
+            yield return null; // Saving happens at the end of the frame.
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return null;
+            Assert.IsTrue(panel.IsOpen);
+            StringAssert.Contains("Rp950.000", WordsOf("Talk words").text);
+            Assert.AreEqual(save.balance + 950000, game.Wallet.Balance);
+            panel.Choose(0);
+            Assert.IsFalse(panel.IsOpen);
+            yield return Reopen();
+            yield return null;
+            Assert.IsFalse(panel.IsOpen, "It comes only once.");
+            Assert.AreEqual(save.balance + 950000, game.Wallet.Balance);
+        }
+
         /// <summary>Letters that don't fit on a board disappear without an error. This also covers signs that are still switched off.</summary>
         [UnityTest]
         public IEnumerator TheWordsOnEverySignFitOnItsBoard()
@@ -1636,11 +1684,22 @@ namespace HotelJuragan.Tests
             yield return null;
             Assert.IsNotNull(GameObject.Find("Receptionist"));
             Assert.IsNull(GameObject.Find("Technician"));
+            Assert.IsNotNull(GameObject.Find("Receptionist model"));
+            Assert.IsNull(GameObject.Find("Receptionist uniform model"));
             int stays = game.Stays.Count;
             Time.timeScale = 4f;
             yield return WaitFor(() => game.Stays.Count > stays, 90f, "the receptionist to serve a guest");
             Time.timeScale = 1f;
             Assert.AreEqual(1, game.DoneToday(HelperRole.Receptionist));
+
+            yield return null;
+            save = game.ToSave();
+            save.stars = 2;
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Receptionist uniform model"), "He wears it from the second star on.");
+            Assert.IsNull(GameObject.Find("Receptionist model"));
         }
 
         [UnityTest]
@@ -1852,7 +1911,8 @@ namespace HotelJuragan.Tests
                 Assert.IsTrue(frame.Contains(place.min) && frame.Contains(place.max), list + " " + i + " sticks out.");
                 Text name = WordsOf(list + " " + i + " name");
                 float used = name.rectTransform.anchoredPosition.x + name.preferredWidth + WordsOf(list + " " + i + " amount").preferredWidth;
-                Assert.Less(used, row.rect.width - 20f, name.text + " needs more room.");
+                // Rows in the hands are exactly this wide, apart from rounding.
+                Assert.LessOrEqual(used, row.rect.width - 20f + 0.1f, name.text + " needs more room.");
             }
         }
 
@@ -2644,7 +2704,9 @@ namespace HotelJuragan.Tests
             panel.Choose(2); // Sorry, no.
             Assert.AreEqual(MissedReason.Declined, game.Missed.Last().reason);
             Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
-            yield return WaitFor(() => speech.text.Contains("ya sudah"), 1f, "the guest's answer");
+            GameTexts texts = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts;
+            string[] answers = Enumerable.Range(1, texts.CountLines("say.declined")).Select(line => texts.Get("say.declined." + line)).ToArray();
+            yield return WaitFor(() => answers.Any(speech.text.Contains), 1f, "the guest's answer");
 
             panel.Show("Empat", "", new Choice("1", null), new Choice("2", null), new Choice("3", null), new Choice("4", null));
             Assert.IsNotNull(GameObject.Find("Choice 4"), "Three rooms and a no need four buttons.");
@@ -3053,6 +3115,27 @@ namespace HotelJuragan.Tests
             body.EndVisit();
         }
 
+        /// <summary>A guest's look can change while the game runs. Then someone on a stool must not stand up.</summary>
+        [UnityTest]
+        public IEnumerator EveryGuestKeepsTheirPoseInOtherClothes()
+        {
+            yield return Load();
+            int checkedGuests = 0;
+            foreach (GuestLook look in UnityEngine.Object.FindObjectsByType<GuestLook>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                string pose = look.name.StartsWith("Restaurant diners 2") || look.name.StartsWith("Restaurant diners 3") || look.name.EndsWith("sitting model") ? "_Sit"
+                    : look.name.EndsWith("sleeper model") ? "_Sleep"
+                    : look.name.StartsWith("Kamar") ? "_Room" : "";
+                foreach (string field in new[] { "man", "woman" })
+                {
+                    var mesh = (Mesh)typeof(GuestLook).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(look);
+                    Assert.AreEqual((field == "man" ? "Character_Guest_01" : "Character_Guest_02") + pose, mesh.name, look.name);
+                }
+                checkedGuests++;
+            }
+            Assert.Greater(checkedGuests, 20);
+        }
+
         [UnityTest]
         public IEnumerator FacesStandBesideThePeople()
         {
@@ -3343,7 +3426,9 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Hand list 4"), "Towels, paper, an order and a dirty sheet.");
             StringAssert.Contains("seprai kotor", WordsOf("Hand list 4 name").text);
             AssertListFits("Hand list", "Hand card");
-            Assert.IsFalse(OnScreen((RectTransform)GameObject.Find("Hand card").transform, null).Overlaps(OnScreen((RectTransform)GameObject.Find("Joystick").transform, null)));
+            // On a computer it is switched off, so GameObject.Find would miss it.
+            RectTransform stick = GameObject.Find("Screen").GetComponentsInChildren<RectTransform>(true).First(item => item.name == "Joystick");
+            Assert.IsFalse(OnScreen((RectTransform)GameObject.Find("Hand card").transform, null).Overlaps(OnScreen(stick, null)));
         }
 
         [UnityTest]
@@ -3440,6 +3525,8 @@ namespace HotelJuragan.Tests
             Assert.AreEqual("Tisu", WordsOf("Order list 1 name").text);
             Assert.AreEqual("sisa 1", WordsOf("Order list 1 amount").text);
             AssertListFits("Order list", "Order note");
+            Assert.IsNull(GameObject.Find("Order list 2"), "The note is at its smallest with one thing.");
+            Assert.GreaterOrEqual(((RectTransform)GameObject.Find("Order note").transform).rect.height, 119.9f, "Large enough for a finger.");
             string[] parts = { "Money card", "Clock card", "Speed button", "Skip button", "Goal strip", "Rooms card", "Order note", "Pause button", "Joystick", "Phone button", "Action button" };
             RectTransform[] shown = parts.Select(GameObject.Find).Where(item => item != null).Select(item => (RectTransform)item.transform).ToArray();
             for (int i = 0; i < shown.Length; i++)

@@ -32,6 +32,8 @@ pakrt.name = Pak RT
 # After the first guest has paid. Then he also says his line about the street.
 pakrt.welcome = Selamat, tamu pertamamu sudah masuk! Saya Pak RT, tinggal di sebelah.
 pakrt.close = Siap, Pak!
+# Once, for an older game that began with less money
+family.help = Ada titipan dari keluargamu: {0}. Pesannya, pakai buat bangun Kamar 2, ya!
 
 # Rooms
 room.name = Kamar {0}
@@ -166,7 +168,7 @@ goal.upgrade.2 = kipas
 goal.upgrade.3 = AC
 goal.upgrade.4 = kamar mandi
 goal.upgrade.5 = spring bed
-goal.upgrade.6 = kasur VIP
+goal.upgrade.6 = gaya modern
 goal.build_room = Uangmu cukup! Bangun {0} Kamar {1}
 goal.star.1 = Syarat Bintang {0}: kasur empuk di semua kamar
 goal.star.2 = Syarat Bintang {0}: kipas di semua kamar
@@ -209,6 +211,7 @@ action.bathroom_use.1 = Siram
 action.bathroom_use.2 = Cuci Tangan
 action.bathroom_use.3 = Mandi
 action.bed = Ganti Kasur
+action.modern = Bikin Modern
 action.upgrade = Tingkatkan
 action.fan_check = Cek {0}
 action.repairing = Diperbaiki\n{0} dtk
@@ -236,11 +239,11 @@ room.has_cooling = Tersedia, {0} per malam\n{1} dan {2} terpasang
 # {1} above and in the next lines, by quality
 room.bed.1 = Kasur empuk
 room.bed.2 = Spring bed
-room.bed.3 = Kasur VIP
+room.bed.3 = Kamar modern
 room.spring_offer = Tersedia, {0} per malam\nSpring bed: {1}
 room.spring_offer_short = Tersedia, {0} per malam\nSpring bed: {1} (kurang {2})
-room.premium_offer = Tersedia, {0} per malam\nKasur VIP: {1}
-room.premium_offer_short = Tersedia, {0} per malam\nKasur VIP: {1} (kurang {2})
+room.premium_offer = Tersedia, {0} per malam\nKamar modern: {1}
+room.premium_offer_short = Tersedia, {0} per malam\nKamar modern: {1} (kurang {2})
 room.bathroom_offer = Tersedia, {0} per malam\nKamar mandi dalam: {1}
 room.bathroom_offer_short = Tersedia, {0} per malam\nKamar mandi: {1} (kurang {2})
 room.upgrades = Tersedia, {0} per malam\nMasih ada yang bisa ditingkatkan
@@ -598,7 +601,7 @@ upgrade.2 = Kipas
 upgrade.3 = AC
 upgrade.4 = Kamar mandi
 upgrade.5 = Spring bed
-upgrade.6 = Kasur VIP
+upgrade.6 = Kamar modern
 upgrade.later = Nanti saja
 fan.technician_done = Teknisi: "{1} Kamar {0} sudah beres, Bos!"
 
@@ -1024,6 +1027,7 @@ history.wage_receptionist = Upah Dimas, resepsionis
 history.wage_technician = Upah Pak Joko, teknisi
 history.utilities = Listrik dan air
 history.refund = Ganti rugi, Kamar {0}
+history.family_help = Bantuan keluarga
 history.test = Uang uji coba
 history.other = Lain-lain
 
@@ -1065,7 +1069,7 @@ review.praise.9 = Sarapan enak
 review.praise.10 = Pelayanan cepat
 review.praise.11 = AC dingin
 review.praise.12 = Spring bed nyaman
-review.praise.13 = Kasur VIP mewah
+review.praise.13 = Kamar modern dan nyaman
 review.complaint.1 = kasur tipis
 review.complaint.2 = nunggu lama
 review.complaint.3 = handuk telat
@@ -1245,7 +1249,7 @@ locked.11 = Dimas, resepsionis\nTerima tamu dan antar handuk
 locked.12 = Pak Joko, teknisi\nPerbaiki kipas dan AC
 locked.13 = Lantai 2\nTempat buat kamar baru di atas
 locked.14 = Gerobak Makan\nJual makan malam buat tamu
-locked.15 = Kasur VIP\nKasur paling nyaman buat tamu
+locked.15 = Kamar modern\nKasur terbaik, lantai kayu, kursi empuk
 
 # Furniture. The numbers are those of FurnitureKind and of the place, counted from the back wall.
 furniture.title = Perabot kamar

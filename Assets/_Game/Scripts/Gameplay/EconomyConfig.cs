@@ -20,6 +20,8 @@ namespace HotelJuragan.Gameplay
         public long startingCash = 5000000;
         [Tooltip("With the toilet, the reception table and the sign.")]
         public long firstRoomCost = 4000000;
+        [Tooltip("Once, for a saved game with one room that began with less money. 0 gives nothing.")]
+        public long familyHelp = 950000;
         [Tooltip("Foundation, walls, then roof and furniture. Each step needs a name in Texts.txt and a look in the scene.")]
         public long[] secondRoomStages = { 800000, 500000, 500000 };
         [Tooltip("The steps of Kamar 3, which is offered after the first star.")]
@@ -355,6 +357,7 @@ namespace HotelJuragan.Gameplay
             {
                 StartingCash = startingCash,
                 FirstRoomCost = firstRoomCost,
+                FamilyHelp = familyHelp,
                 SecondRoomStages = secondRoomStages,
                 ThirdRoomStages = thirdRoomStages,
                 WestLandCost = westLandCost,

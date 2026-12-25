@@ -611,7 +611,7 @@ namespace HotelJuragan.UI
                     ? texts.Get("helper.today." + number, game.DoneToday(role))
                     : texts.Get("helper.offer." + number, Rupiah.Format(game.WageOf(role)))),
                 Value = value,
-                Person = role == HelperRole.Receptionist ? Portrait.Dimas : Portrait.PakJoko,
+                Person = role != HelperRole.Receptionist ? Portrait.PakJoko : game.HasUniforms ? Portrait.DimasInUniform : Portrait.Dimas,
                 Tapped = !canTap ? (Action)null : () =>
                 {
                     if (chosen && isHired) game.Dismiss(role);
@@ -1101,6 +1101,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.MealSales: return "history.meal_sales";
                 case TransactionKind.MealCost: return "history.meal_cost";
                 case TransactionKind.TechnicianWage: return "history.wage_technician";
+                case TransactionKind.FamilyHelp: return "history.family_help";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";
             }
