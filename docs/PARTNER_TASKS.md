@@ -23,7 +23,7 @@ Leave scripts, the `Neighbourhood` and `HotelMain` scenes, `Assets/_Game/Data`, 
 
 **For your Claude, before starting:**
 1. If the folder is still on `partner/art-01-kamar-1` or another finished branch, switch to `main` and get the latest version. ART-01 is finished, so its greeting in CLAUDE.md no longer applies.
-2. Look at the open pull requests and `partner/` branches. A task with an open pull request is finished, so take the next one. A branch with work that isn't in `main` and has no pull request comes first.
+2. Look at the open pull requests and `partner/` branches. A task with an open pull request is finished, so take the next one. The exception is T-36: it is finished only when its pull request also has the two plants. A branch with work that isn't in `main` and has no pull request comes first.
 3. Make a new branch from `main` with the name in the task.
 4. Don't edit TASKS.md on the branch, so the pull requests don't conflict.
 
@@ -39,6 +39,32 @@ Leave scripts, the `Neighbourhood` and `HotelMain` scenes, `Assets/_Game/Data`, 
 3. Write better words where a line sounds stiff, as a table with the ID, the old line and the new line. The longest ones just fit, so keep about the same length. Keep `{0}`, `{1}` and `\n`: the game fills in names and numbers there, or starts a new line.
 
 **Finished when** the towel line is decided and you have read all of Sari's lines aloud.
+
+---
+
+## T-36 The hotel yard
+**Goal:** a cosier yard in place of the large area of bare soil. David's side builds a first version now, with grey stone and your terrace pot. It doesn't wait for you, and you can change it afterwards.
+
+![Four pictures: the yard now, grey stone, red brick, and a map with eight pots](art/yard/yard-sketch.jpg)
+
+This sketch is painted over real game pictures. It is not from Unity.
+
+**Branch:** `partner/t-36-yard`. **Write your choices in** `docs/art/yard/notes.md`.
+
+1. **Choose the paving:** grey stone or red brick, and the pattern. Claude suggests grey in your colour Semen `#BDB7AB`, because the orange leaves that Sari sweeps, the red roofs and the red carpet stand out better on it.
+2. **Check the pots.** The map shows eight places: 1 to 3 inside the front fence, 4 to 6 along the east fence, 7 beside the restaurant and 8 beside the breakfast display. Are the places good? Should all eight be the same pot, or do you want a second size or colour? The middle, the west fence and the gallery posts stay empty, because people walk there.
+3. **Model two plants** in your own colours, each at most 500 triangles and 2 materials:
+
+| Plant | Save as |
+|---|---|
+| One with broad leaves, such as a small banana or taro | `ArtSource/Props/Prop_BroadLeafPlant_01.blend` |
+| A low flower bed or ground cover, for the soil along the fences | `ArtSource/Props/Prop_GroundCover_01.blend` |
+
+Follow "Rules for new models" below. Tell David's side in the notes if you use a colour that your other models don't have yet, because then the shared colour picture has to grow. Add a picture of both plants to `docs/art/yard/`.
+
+Steps 1 and 2 are quick and help David's side most. Upload them first if the plants take longer, and add the plants to the same pull request.
+
+**Finished when** both choices are written down and both plants are easy to recognise at the size of a thumbnail.
 
 ---
 

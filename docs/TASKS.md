@@ -22,6 +22,7 @@ Do these from top to bottom, one pull request each. Full instructions are in [PA
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
 | T-21 | Check the words of Sari, and decide whether a guest may say "Makasih, handuknya sudah sampai." after getting a towel | Open | |
+| T-36 | The hotel yard: choose the paving, check the places of the pots, and model two plants | Open | |
 | T-20 | Icons for the breakfast mini-game: 4 foods and 4 drinks | Open | |
 | T-26 | Optional: your own icons above the doors and on the screen, in place of the game's simple drawings | Open | |
 
@@ -34,7 +35,7 @@ An open pull request from a `partner/` branch counts as finished for her, even i
 | T-03 | Unity 6000.3.31f1 on her Mac. She plays the game there | | |
 | T-11 | Colours and mood board | [2](https://github.com/DavidChrisnando/SimulatorGame/pull/2) | Yes |
 | T-12 | First dialogue | [3](https://github.com/DavidChrisnando/SimulatorGame/pull/3) | Partly: the lines that fit the present game |
-| T-15, T-25 | Phone screens, and with them the interface style. David chose hers | [7](https://github.com/DavidChrisnando/SimulatorGame/pull/7) | Main screen, conversations and phone. Title, hotel name, evening recap and mini-games follow (T-35) |
+| T-15, T-25 | Phone screens, and with them the interface style. David chose hers | [7](https://github.com/DavidChrisnando/SimulatorGame/pull/7) | Yes |
 | T-16 | The owner as a girl and a boy | [8](https://github.com/DavidChrisnando/SimulatorGame/pull/8) | Yes |
 | T-19 | The first guest, Mas Bagus | [9](https://github.com/DavidChrisnando/SimulatorGame/pull/9) | Yes |
 | T-30 | The modern room | [10](https://github.com/DavidChrisnando/SimulatorGame/pull/10) | Yes, from the second star. The game keeps its own walls and AC |
