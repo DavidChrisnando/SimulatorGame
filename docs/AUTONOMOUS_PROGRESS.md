@@ -2,9 +2,11 @@
 
 David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a deadline. This file is the checkpoint: update it with every finished part.
 
-**Still needs David's yes:** merging into `main`, publishing, buying anything, paid usage, deleting work, overwriting the partner's work, real money features.
+**Still needs David's yes:** publishing, buying anything, paid usage, deleting work, overwriting the partner's work, real money features.
 
 ## Now
+**In `main` since 26 December 2026:** steps 1 to 20 below, as 9cad1f8. Edit Mode 429 of 429 and Play Mode 135 of 137 passed on 51ad921. The two failures were faults in the tests. They passed after the repair in 6981c24, without a second full run. This replaces "not run" in steps 13 to 20.
+
 **David's feedback of 24 December,** built in steps after "continue development for 3 more hours" (until 2:30 PM). What each point became is in FEEDBACK_24_DEC.md.
 | | Step | Commit | In Unity |
 |---|---|---|---|

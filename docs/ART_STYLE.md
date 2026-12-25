@@ -37,7 +37,7 @@ Avoid photorealism, heavy particles, transparent layers and many real-time light
 - Keep `.blend` files in `ArtSource/`, never in `Assets`, because Unity needs Blender installed to import them. Export an FBX to `Assets/_Game/Art/<Category>/`.
 
 ## Blender to Unity
-Checked on 22 December 2026 with a test shape in Blender 5.3: the exported file had the right size and a scale of 1. Not yet tested in Unity. T-16 does that.
+Checked on 22 December 2026 with a test shape in Blender 5.3: the exported file had the right size and a scale of 1. These are the settings for people. The models in the game were made with the scripts in `ArtSource/Export/`, and rooms and furniture need one other setting, which `export_kamar_01.py` explains.
 
 **Before export:** set scene units to Metric with Unit Scale 1. Select the model, then **Object > Apply > All Transforms**.
 
@@ -76,5 +76,5 @@ bpy.ops.export_scene.fbx(
 - Triangle count is within budget.
 - The Console shows no errors.
 
-## Still to decide
-Colour palette (T-11), interface style (T-15), character proportions (T-16) and logo. David's partner leads these.
+## Decided
+David's partner leads these, and David approved them: the [colours](art/mood-board.md), the [interface style](ui/notes.md) and the [character proportions](art/owner.md). **Still open:** the logo.
