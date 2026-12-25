@@ -23,6 +23,8 @@ namespace HotelJuragan.UI
         [SerializeField] private Text incomeValues;
         [SerializeField] private Text costWords;
         [SerializeField] private Text costValues;
+        [Tooltip("The first line of the four columns above, in the same order. It has thicker letters of its own.")]
+        [SerializeField] private Text[] totals = new Text[0];
         [SerializeField] private Text guests;
         [SerializeField] private Text extra;
         [SerializeField] private Button closeButton;
@@ -80,7 +82,7 @@ namespace HotelJuragan.UI
                 costWords.text += "\n" + texts.Get("history.tax");
                 costValues.text += "\n" + Rupiah.Format(day.TaxCost);
             }
-            BoldFirstLine(incomeWords, incomeValues, costWords, costValues); // The totals.
+            ShowTotals(incomeWords, incomeValues, costWords, costValues);
 
             guests.text = texts.Get("recap.guests", day.GuestsPaid, day.GuestsMissed)
                 + (day.Reviews > 0 ? texts.Get("recap.stars", GameTexts.OneDecimal(day.Stars)) : "");
@@ -134,12 +136,15 @@ namespace HotelJuragan.UI
             return director.Texts.Get(change > 0 ? "recap.up" : change < 0 ? "recap.down" : "recap.same", Rupiah.Format(System.Math.Abs(change)));
         }
 
-        private static void BoldFirstLine(params Text[] columns)
+        /// <summary>Moves the first line of each column to its own text. Bold wouldn't show, because these letters are bold already.</summary>
+        private void ShowTotals(params Text[] columns)
         {
-            foreach (Text column in columns)
+            for (int i = 0; i < totals.Length; i++)
             {
-                int end = column.text.IndexOf('\n');
-                column.text = "<b>" + column.text.Substring(0, end) + "</b>" + column.text.Substring(end);
+                if (totals[i] == null) continue; // Someone deleted it.
+                int end = columns[i].text.IndexOf('\n');
+                totals[i].text = columns[i].text.Substring(0, end);
+                columns[i].text = columns[i].text.Substring(end); // The empty line keeps the others in their place.
             }
         }
 
