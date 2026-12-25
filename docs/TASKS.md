@@ -16,6 +16,30 @@ Status: `Open`, `Doing`, `Blocked`, `Review`, `Done`. Move finished work to PROG
 
 **Claude Code** does implementation, Editor tools, tests, debugging and documentation. **Codex** does reviews, second opinions and separate coding tasks.
 
+## Partner: next steps
+Approved by David on 24 December 2026. Do these in order, one pull request each. Instructions are in [PARTNER_TASKS.md](PARTNER_TASKS.md#next-steps).
+
+| ID | Task | Status | Waiting on |
+|---|---|---|---|
+| T-30 | The modern room in Blender: all its furniture as separate objects | Open | |
+| T-31 | Pak RT, Bu Sri and Sari in Blender: simpler shapes, same look | Open | |
+| T-32 | The spring bed: a new design that isn't green | Open | |
+| T-33 | Dimas and Pak Joko: design them, then make them in Blender | Open | |
+| T-34 | The phone: home screen, one app page and icons | Open | |
+
+**A step with an open pull request is finished for the partner,** even if this table still says Open. Go on with the next one. These rows change to Review and Done on `main`, so her branches don't need to edit this file.
+
+**Finished by the partner and waiting to go into the game.** None of these pull requests is merged yet.
+
+| ID | Work | Pull request |
+|---|---|---|
+| ART-01 | Kamar 1 in Blender and the first playtest | [6](https://github.com/DavidChrisnando/SimulatorGame/pull/6) |
+| T-11 | Colours and mood board, with the starting palette | [2](https://github.com/DavidChrisnando/SimulatorGame/pull/2) |
+| T-12 | First dialogue, fitted to one simple room | [3](https://github.com/DavidChrisnando/SimulatorGame/pull/3) |
+| T-15 | Phone screens and character drawings | [7](https://github.com/DavidChrisnando/SimulatorGame/pull/7) |
+| T-16 | The owner as a girl and a boy | [8](https://github.com/DavidChrisnando/SimulatorGame/pull/8) |
+| T-19 | The first guest, Mas Bagus | [9](https://github.com/DavidChrisnando/SimulatorGame/pull/9) |
+
 ## Partner
 T-11 and T-12 need a small update for the new direction before T-15. Instructions for T-11 to T-21 are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
 
@@ -32,7 +56,7 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 | T-25 | Interface style from David's pictures: dark green panels, a coral action button, white cards with green progress bars, icons next to words. Decide with David first, because it changes T-11 | Open | T-11 |
 | T-26 | Icons above the doors and on the screen. The game has simple drawings of its own now; PLACEHOLDERS.md says how to replace them | Open | T-25 |
 
-T-11 and T-12 don't need Unity, so they can start before T-03 is finished.
+**This table is older.** For T-11 to T-19, the lists under "Partner: next steps" count.
 
 ## David
 | ID | Task | Status | Waiting on |
