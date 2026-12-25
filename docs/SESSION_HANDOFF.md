@@ -5,17 +5,18 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 **Updated:** 26 December 2026, early morning Melbourne time, by Claude
 
 ## Where things stand
-- **The stable version is `main` (f21bee8), with the game of 9cad1f8.** In Unity on David's Mac: Edit 429 of 429. Play 135 of 137, and the two failures were faults in the tests, which pass since 6981c24. There was no second full Play run. The hand checks found nothing that blocks playing, and there were no Console errors. It holds pull request 1 and Jiliani's 2, 3 and 5 to 16.
-- Older stable versions, if one is needed: bd7de52 with scene f20cefc (419 and 122, all passed) and 42e6270 (387 and 99, all passed).
-- **The newest version has not run in Unity.** It is on branch `claude/project-thread-fg436x` in a new draft pull request. It gives the last old screens Jiliani's style and repairs small overlaps on the main screen. Expected Edit 429 and Play 137, after Build Neighbourhood.
-- David approved all of Jiliani's designs on 24 December. Her style is now on every screen except the simulated ad.
-- Draw batches with the phone's settings, measured in the Editor: at 3b3f83e 402 with the third-star save and 513 with eight full rooms and guests.
+- **`main` holds the tested game** (9cad1f8) and all of the partner's work, pull requests 2, 3 and 5 to 17. In Unity on David's Mac 429 of 429 Edit Mode tests passed, and 135 of 137 Play Mode tests. The two failures were faults in the tests. They are repaired and pass, but there was no second full run.
+- That version is open on David's Mac, with the saved game "Omah Santai" as it was. Older stable versions are in AUTONOMOUS_PROGRESS.md.
+- **Not in `main`:** the next version (T-35, on branch `claude/project-thread-fg436x`, not run in Unity, expected Edit 429 and Play 137 after Build Neighbourhood), the second batch of light work (ART-LIGHT), and Scene Fusion on pull request 4.
+- On 26 December David allowed merging into `main` and installing. Only a commit that has passed in Unity goes into `main`. Buying and publishing still need David's yes.
+- The modern room and Dimas' uniform come with the second star. The coordinator chose that, and David can still change it.
+- Draw batches with the phone's settings, measured in the Editor: 407 with the third-star save, 481 with eight full rooms. Triangles with eight full rooms: about 240,000, above the proposed limit of 200,000.
+- Commit `Room colours.mat` and its .meta together with the scene, or the models lose their colours on other laptops.
 - **A new model or picture needs a full .meta file from Unity.** One with only an id imports wrongly without any message.
-- On 26 December David allowed merging into main and installing. Only a commit that has fully passed in Unity goes into main. Buying and publishing still need David's yes.
 - Old saves keep their money, rooms and stars, and start without furniture.
 - What became of each point that David and Jiliani raised is in FEEDBACK_24_DEC.md. Prices and what was only simulated are in ECONOMY.md.
 - Ads are only simulated. An e-wallet is left out on purpose, see "Bank account" in ECONOMY.md.
-- The project uses Unity 6000.3.31f1. Scene Fusion is on pull request 4 and isn't in `main`.
+- The project uses Unity 6000.3.31f1.
 
 ## Waits for David
 1. PLAN_LAYOUT.md: may the toilet and the laundry move between marked places, and does a move cost money?
@@ -38,6 +39,7 @@ A real phone, an Android build, performance. How the sounds really sound to a pe
 - The old 6.7 project "Simulator Game" is not the game project. Never open it in 6000.3.31f1.
 
 ## Next actions
-1. David plays the version on `main` (PLAYTEST.md). A new game shows the present start better than the older save. Copy the save first.
-2. On the newest commit: Build Neighbourhood, save the scene, then Edit Mode and Play Mode tests.
-3. After David's answers: the layout. Still open from the feedback: more events in and around the hotel, and more people in the street as days pass.
+1. David plays the version in `main` (PLAYTEST.md, T-17). A new game shows the present start better than the older save. Copy the save first.
+2. Test the next version in Unity (T-35), then the second batch of light work.
+3. The partner continues with T-21 in TASKS.md.
+4. After David's answers: the layout. Still open from the feedback: more events in and around the hotel, and more people in the street as days pass.

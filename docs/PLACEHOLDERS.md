@@ -1,6 +1,6 @@
 # Placeholders to replace with real models
 
-For the partner and their Claude. Everything in the game is made of simple boxes, cylinders and balls for now, built by **Hotel Juragan > Build Neighbourhood**. A better model can take the place of each one without changing any script. The look is the partner's choice; ART_STYLE.md has the style and the export steps.
+For the partner and their Claude. The people, the furniture, the bathroom and the breakfast displays are Jiliani's models now. Much of the rest is still made of simple boxes, cylinders and balls, built by **Hotel Juragan > Build Neighbourhood**. A better model can take the place of each one without changing any script. The look is the partner's choice; ART_STYLE.md has the style and the export steps.
 
 ## Two ways to change the look
 **Only a colour:** open the material in `Assets/_Game/Art/Placeholder/` and change its Base Map colour. Everything with that material changes with it, now and later. This is the quickest way to give the whole game your palette. The list is at the end of this page.
@@ -20,7 +20,7 @@ Do this together with David's side, because the scene has one owner at a time (P
 **Why the parts look different in the Hierarchy while playing:** the game joins parts with the same material when it starts, to draw less, and names the result `Joined Wood` and so on. After Stop everything is separate again. Always change things while the game is stopped.
 
 ## Models already in the game's files
-Jiliani's Kamar 1 is in `Assets/_Game/Art/Rooms/`, made from `Kamar_01.blend` of pull request 6 (version 9451039, the same file as in a878a29) with `ArtSource/Export/export_kamar_01.py`. Build Neighbourhood puts them in every room by itself and hides the simple shapes, so the steps above aren't needed for these. **Not yet seen in Unity.**
+Jiliani's Kamar 1 is in `Assets/_Game/Art/Rooms/`, made from `Kamar_01.blend` of pull request 6 (version 9451039, the same file as in a878a29) with `ArtSource/Export/export_kamar_01.py`. Build Neighbourhood puts them in every room by itself and hides the simple shapes, so the steps above aren't needed for these.
 - The walls keep their simple shape, which is the same as Jiliani's. Cream (`Wall`) is now their usual colour, and the old mint is a paint in Hias. The cream paint is no longer for sale, but a hotel that has it keeps it.
 - The back window stands further east than in Jiliani's room, so headboards don't cover it. The chair stands at the second marked place until the player puts furniture there. Sandals lie at the door while the room has a guest.
 - Both owners are in `Assets/_Game/Art/Characters/`, made from pull request 8 (version 9beb8c6) with `ArtSource/Export/export_characters.py`. The two portraits for the choice screen were rendered from the same models. All colours come from the material `Owner colours`.
@@ -48,10 +48,10 @@ Jiliani's Kamar 1 is in `Assets/_Game/Art/Rooms/`, made from `Kamar_01.blend` of
 
 ## Where to start
 What the player sees most comes first. Each step already looks better on its own.
-1. **People:** `Owner`, one guest body with a separate shirt, `Sari`, `Pak RT`. The others can reuse the guest with other colours.
-2. **A room:** `walls`, `roof and front`, bed with both mattresses. One set works for all rooms.
+1. **People:** done.
+2. **A room:** done, apart from the simple shape of the walls.
 3. **The gate and reception:** `Business sign`, `Reception`, the fences.
-4. **The yard:** `Canopy`, `Breakfast display`, `Storage`, `Toilet`.
+4. **The yard:** `Canopy`, `Storage`. The breakfast display and the toilet are done.
 5. **Upstairs:** `Stairs`, `Upper floor`.
 6. **Decoration:** three styles for each of the eight places. This is where the most taste is needed.
 7. **The street:** warung, Pak RT's house, gapura, vehicles.

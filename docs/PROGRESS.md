@@ -2,7 +2,7 @@
 
 Lists only what has been completed and verified. For what comes next, see TASKS.md.
 
-**Current stage:** version 0.1 and the first part of 0.2 are built and are being playtested by David. The stable version is in SESSION_HANDOFF.md
+**Current stage:** version 0.1, the first part of 0.2 and the partner's art are in `main`, and David can playtest them. The stable version is in SESSION_HANDOFF.md
 
 ## Completed
 Reported by David on 22 December 2026:
@@ -19,10 +19,10 @@ Verified by Claude on 22 December 2026:
 - The private GitHub repository `SimulatorGame` holds that project, these documents and the Git settings.
 - Claude Code compiles C#, reads the Console, runs the automatic tests and plays the game in Unity on that Mac.
 
-Live collaboration is not working yet. Scene Fusion ran for about 2 minutes alone on David's Mac, but only with a temporary workaround (B-01 in BUGS.md).
+Live collaboration works for two people according to David, tested on 22 December 2026 with a workaround (B-01 in BUGS.md). It isn't in `main` yet, see T-02 and T-04 in TASKS.md.
 
 ## Playable features
-Tested in Unity on David's Mac, with automatic tests and by playing. All of it is on pull request 1. Nothing has run on a phone yet.
+Tested in Unity on David's Mac, with automatic tests and by playing. All of it is in `main`. Nothing has run on a phone yet.
 | Feature | First tested at |
 |---|---|
 | Buying the plot with instalments, building Kamar 1, guests, bargaining, payment, cleaning, a better mattress, Kamar 2, saving and the title screen | b2159ba |
@@ -56,3 +56,4 @@ Tested in Unity on David's Mac, with automatic tests and by playing. All of it i
 | Cooking breakfast before 09.00 with the Memasak skill. Not seen by hand: Lewati running through the 09.00 sale | f51713f |
 | Pesanan Sarapan, and words and buttons sized for a phone | 08d623b |
 | Sounds (played, but nobody has listened to them), staff who bring towels and sweep, the finance page, complaints of the week, phone apps that open step by step, automatic ordering | 6be5c07 |
+| Carrying things by hand, the storage list in words, 1x and 2x, sign preview, Warung Bu Sri, the list of what is locked, furniture, the choice of owner, and the partner's rooms, people, phone, bathroom, breakfast displays and doorway. Also the modern room and Dimas' uniform from the second star, "Bantuan keluarga", and warmer light. Seen by hand in this version: the family's money, the modern room, seated guests, the lantern and the thanks for a towel | 9cad1f8. Its full test run was on 51ad921 |
