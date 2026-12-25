@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>The door of the shared toilet. Everything is done from outside.</summary>
+    /// <summary>The door of the shared bathroom. Everything is done from outside.</summary>
     public sealed class ToiletSpot : ActionSpot
     {
         private const float CleanSeconds = 3f;
@@ -12,6 +12,9 @@ namespace HotelJuragan.Gameplay
 
         [Tooltip("The building. It comes together with Kamar 1.")]
         [SerializeField] private GameObject building;
+
+        [Tooltip("Closes the gap in the fence until the building is there.")]
+        [SerializeField] private GameObject fence;
 
         private HotelGame Game => director.Game;
         private ToiletProblem Problem => Game.Toilet.Problem;
@@ -28,7 +31,11 @@ namespace HotelJuragan.Gameplay
             if (director != null && director.Game != null) director.Game.Changed -= Refresh;
         }
 
-        private void Refresh() => building.SetActive(Game.Rooms[0].IsBuilt);
+        private void Refresh()
+        {
+            building.SetActive(Game.Rooms[0].IsBuilt);
+            if (fence != null) fence.SetActive(!Game.Rooms[0].IsBuilt);
+        }
 
         public override string ActionLabel
         {

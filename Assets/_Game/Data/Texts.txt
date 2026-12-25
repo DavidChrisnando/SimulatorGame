@@ -108,6 +108,7 @@ sign.long_floor = TEMPAT\nKAMAR 7
 sign.restaurant = KEDAI
 sign.restaurant_big = RUMAH MAKAN
 sign.reception = RESEPSI
+sign.breakfast_big = SARAPAN
 sign.parking = P
 
 # Goals once the business is open
@@ -203,6 +204,10 @@ action.mattress = Ganti Kasur
 action.fan = Pasang Kipas
 action.ac = Pasang AC
 action.bathroom = Kamar Mandi
+# In the shared bathroom: the toilet, the sink and the shower.
+action.bathroom_use.1 = Siram
+action.bathroom_use.2 = Cuci Tangan
+action.bathroom_use.3 = Mandi
 action.bed = Ganti Kasur
 action.upgrade = Tingkatkan
 action.fan_check = Cek {0}
@@ -617,6 +622,29 @@ breakfast.cooked = Masakanmu siap, laku sampai 09.00\nUntung {0} tiap porsi laku
 breakfast.cooked_sold = Hari ini kamu masak sendiri\nUntung {0} tiap porsi laku
 breakfast.orders = Tamu memesan sarapan\nLayani sendiri, siapa tahu dapat tip
 breakfast.sold = Sarapan laku {0} porsi. Untung {1}
+# The name cards on the display, from left to right: first the four on the counter, then the four on the shelf.
+breakfast.dish.1 = Nasi\nKuning
+breakfast.dish.2 = Bubur\nAyam
+breakfast.dish.3 = Mi\nGoreng
+breakfast.dish.4 = Nasi\nUduk
+breakfast.dish.5 = Lemper
+breakfast.dish.6 = Kue\nLapis
+breakfast.dish.7 = Klepon
+breakfast.dish.8 = Gorengan
+# The same for the longer display of a hotel with three stars: six on the counter, six on the shelf, then the drinks.
+breakfast.big.1 = Nasi\nKuning
+breakfast.big.2 = Nasi\nUduk
+breakfast.big.3 = Bubur\nAyam
+breakfast.big.4 = Soto\nAyam
+breakfast.big.5 = Mi\nGoreng
+breakfast.big.6 = Roti\nBakar
+breakfast.big.7 = Lemper
+breakfast.big.8 = Kue\nLapis
+breakfast.big.9 = Klepon
+breakfast.big.10 = Gorengan
+breakfast.big.11 = Donat
+breakfast.big.12 = Buah\nPotong
+breakfast.big.13 = Teh &\nKopi
 
 # Paying off the land
 money.tip = +{0} · Tip

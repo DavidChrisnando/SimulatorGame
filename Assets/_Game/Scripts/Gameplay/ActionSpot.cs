@@ -14,6 +14,11 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The owner must be this close, in metres.")]
         [SerializeField] private float reach = 1.8f;
 
+        protected virtual float Reach => reach;
+
+        /// <summary>How much closer another spot has to be, in metres, before it takes the button over.</summary>
+        protected virtual float KeepsButton => ClearlyCloser;
+
         /// <summary>The word on the action button. Empty means there is nothing to do here now.</summary>
         public abstract string ActionLabel { get; }
 
@@ -52,7 +57,7 @@ namespace HotelJuragan.Gameplay
         private void OnDisable() => Active.Remove(this);
 
         /// <summary>Only on the same floor, so nobody uses a room through the ceiling.</summary>
-        public bool IsInReachOf(Vector3 position) => Vector3.Distance(position, transform.position) <= reach && Floors.Of(position) == Floors.Of(transform.position);
+        public bool IsInReachOf(Vector3 position) => Vector3.Distance(position, transform.position) <= Reach && Floors.Of(position) == Floors.Of(transform.position);
 
         /// <summary>
         /// The closest spot within reach that has something to show, or null. An urgent one comes first.
@@ -66,7 +71,7 @@ namespace HotelJuragan.Gameplay
             {
                 if (!spot.IsInReachOf(position)) continue;
                 float distance = Vector3.Distance(position, spot.transform.position);
-                if (spot == current) distance -= ClearlyCloser;
+                if (spot == current) distance -= spot.KeepsButton;
                 if (spot.ActionLabel == "" && spot.InfoTitle == "") continue;
                 bool isBetter = best == null
                     || (spot.IsUrgent != best.IsUrgent ? spot.IsUrgent

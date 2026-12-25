@@ -141,12 +141,40 @@ namespace HotelJuragan.Tests
             int papers = game.Stock.AmountOf(StockItem.Paper);
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
-            yield return WalkTo(new Vector3(-6.1f, 0f, 6.9f));
+            yield return WalkTo(new Vector3(-6.2f, 0f, 6.7f));
+            yield return WalkTo(new Vector3(-6.2f, 0f, 5.5f));
+            Assert.IsNull(GameObject.Find("Toilet").GetComponentInParent<HideWhenBlocking>(), "The bathroom stays visible when the owner is near.");
+            foreach (string house in new[] { "Warung Bu Sri", "Pak RT house" })
+            {
+                Assert.IsNull(GameObject.Find(house).GetComponent<HideWhenBlocking>(), house + " stays in sight.");
+            }
             interactor.PressButton();
             yield return WaitFor(() => game.Toilet.Problem == ToiletProblem.None, 5f, "the toilet to be fixed");
             interactor.ReleaseButton();
             Assert.AreEqual(papers - 1, game.Stock.AmountOf(StockItem.Paper));
             Assert.IsNull(GameObject.Find("Toilet marker canvas"));
+
+            var path = new UnityEngine.AI.NavMeshPath();
+            foreach (string place in new[] { "Point toilet inside", "Point toilet seat", "Point toilet shower" })
+            {
+                Vector3 to = GameObject.Find(place).transform.position;
+                UnityEngine.AI.NavMesh.CalculatePath(GameObject.Find("Point toilet").transform.position, to, UnityEngine.AI.NavMesh.AllAreas, path);
+                Assert.AreEqual(UnityEngine.AI.NavMeshPathStatus.PathComplete, path.status, "Guests can walk to " + place);
+                Assert.Less(Vector3.Distance(path.corners.Last(), to), 0.15f, "The way ends at " + place);
+            }
+
+            var fixtures = UnityEngine.Object.FindFirstObjectByType<BathroomFixtures>();
+            yield return WalkTo(new Vector3(-7.4f, 0f, 5.6f));
+            Assert.AreEqual("Cuci Tangan", interactor.Current.ActionLabel);
+            interactor.PressButton();
+            yield return null;
+            yield return null;
+            interactor.ReleaseButton();
+            Assert.IsTrue(fixtures.IsUsed(BathroomUse.Sink));
+            Assert.IsNotNull(GameObject.Find("Bathroom tap drop 1"), "The water runs.");
+            yield return WaitFor(() => !fixtures.IsUsed(BathroomUse.Sink), 5f, "clean hands");
+            yield return null;
+            Assert.IsNull(GameObject.Find("Bathroom tap drop 1"));
         }
 
         [UnityTest]
@@ -951,6 +979,7 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.HasUpstairs, 8f, "the stairs");
             yield return null;
             Assert.IsNull(GameObject.Find("Upstairs beams"));
+            Assert.IsNull(GameObject.Find("Stairs").GetComponent<HideWhenBlocking>(), "The stairs stay in sight.");
             Assert.IsNotNull(GameObject.Find("Kamar 5 site"));
             foreach (int number in new[] { 5, 6 })
             {
@@ -966,7 +995,7 @@ namespace HotelJuragan.Tests
             var path = new UnityEngine.AI.NavMeshPath();
             foreach (string[] walk in new[]
             {
-                new[] { "Point table", "Point door 5" }, new[] { "Point table", "Point door 6" }, new[] { "Point arrival", "Point door 5" }, new[] { "Point door 6", "Point toilet" },
+                new[] { "Point table", "Point door 5" }, new[] { "Point table", "Point door 6" }, new[] { "Point arrival", "Point door 5" }, new[] { "Point door 6", "Point toilet" }, new[] { "Point toilet", "Point toilet inside" },
                 new[] { "Point Sari waiting", "Point Sari room 5" }, new[] { "Point Sari room 6", "Point Sari room 2" }, new[] { "Point table", "Point door 1" }, new[] { "Point table", "Point door 2" }
             })
             {
@@ -1480,6 +1509,7 @@ namespace HotelJuragan.Tests
             yield return OpenWithSixRooms();
             Assert.IsNotNull(GameObject.Find("Restaurant site"));
             Assert.IsNull(GameObject.Find("Restaurant level 1"));
+            Assert.IsNull(GameObject.Find("Breakfast big display"));
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(0f, 0f, 6f));
             yield return WalkTo(new Vector3(0.6f, 0f, 9.9f));
@@ -1519,6 +1549,13 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Star 3 look"));
             StringAssert.Contains("★★★", WordsOf("Business sign text words").text);
             Assert.IsNotNull(GameObject.Find("Parking style 2"));
+
+            Assert.IsNotNull(GameObject.Find("Breakfast big display"), "The third star brings the longer breakfast display.");
+            Assert.IsNull(GameObject.Find("Breakfast display"));
+            Assert.IsNotNull(GameObject.Find("Breakfast big portion 12"), "The display always looks full.");
+            var path = new UnityEngine.AI.NavMeshPath();
+            UnityEngine.AI.NavMesh.CalculatePath(GameObject.Find("Point table").transform.position, GameObject.Find("Point toilet").transform.position, UnityEngine.AI.NavMesh.AllAreas, path);
+            Assert.AreEqual(UnityEngine.AI.NavMeshPathStatus.PathComplete, path.status, "Guests can still walk to the toilet.");
         }
 
         [UnityTest]
@@ -2028,7 +2065,7 @@ namespace HotelJuragan.Tests
                 game.StartSkipping();
                 return game.Mornings.Any(morning => morning.day == 2);
             }, 200f, "the next morning");
-            Assert.IsNull(GameObject.Find("Breakfast portion 1"), "The food is sold.");
+            Assert.IsNotNull(GameObject.Find("Breakfast portion 1"), "The display always looks full, also after the sale.");
             int sold = game.Mornings.Last().buyers;
             Assert.Greater(sold, 0);
             Assert.AreEqual(sold * 15000, game.Wallet.Transactions.Last(item => item.kind == TransactionKind.BreakfastSales).amount);
@@ -2985,31 +3022,39 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
-        public IEnumerator MasBagusHasHisOwnModel()
+        public IEnumerator GuestsLookLikeTheirNames()
         {
             yield return Load();
+            game.TidyLand();
+            game.AddTestMoney(20000000);
             var director = UnityEngine.Object.FindFirstObjectByType<HotelDirector>();
-            Assert.AreEqual("Mas Bagus", director.Texts.Get("guest.name.4"), "The scene gives the model to this line.");
+            director.Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
             RoomGuest inside = UnityEngine.Object.FindObjectsByType<RoomGuest>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(room => room.name == "Kamar 1");
-            GuestActor body = director.TakeActor(null);
-            Assert.IsFalse(body.ShowsModel, "Someone in the street has no name yet.");
-            foreach (int line in new[] { 4, 1 }) // The same body is used again by the next guest.
+            GuestActor body = director.TakeActor(null, true);
+            foreach (bool isWoman in new[] { true, false, true }) // The same body is used again by the next guest.
             {
-                body.StartVisit(line);
-                inside.WakeUp(body);
-                bool isHim = line == 4;
-                Assert.AreEqual(isHim, body.ShowsModel);
-                Assert.AreEqual(isHim, IsShown(body.transform, "Guest model"));
-                Assert.AreEqual(!isHim, IsShown(body.transform, "Guest body"));
-                Transform awake = inside.transform.Find("Kamar 1 awake guest");
-                Assert.AreEqual(isHim, IsShown(awake, "Kamar 1 guest model"));
-                Assert.AreEqual(!isHim, IsShown(awake, "Kamar 1 guest body"));
+                string file = isWoman ? "Character_Guest_02" : "Character_Guest_01";
+                body.StartVisit(isWoman);
+                Assert.AreEqual(isWoman, body.IsWoman);
+                body.Appear(GameObject.Find("Point arrival").transform);
+                inside.WakeUp(body.Shirt);
+                yield return null;
+                yield return null;
+                Assert.AreEqual(file, MeshIn(body.transform, "Guest model"));
+                Assert.IsFalse(body.transform.Find("Guest body").GetComponent<Renderer>().enabled, "The simple shape is hidden.");
+                Assert.AreEqual(file + "_Sit", MeshIn(inside.transform, "Kamar 1 guest sitting model"));
+                inside.Sleep(body.Shirt);
+                yield return null;
+                yield return null;
+                Assert.AreEqual(file + "_Sleep", MeshIn(inside.transform, "Kamar 1 sleeper model"));
+                inside.Hide();
             }
-            inside.Hide();
             body.EndVisit();
         }
 
-        private static bool IsShown(Transform parent, string child) => parent.Find(child).gameObject.activeSelf;
+        private static string MeshIn(Transform parent, string id) =>
+            parent.GetComponentsInChildren<GuestLook>().Single(look => look.name == id).GetComponent<MeshFilter>().sharedMesh.name;
 
         [UnityTest]
         public IEnumerator TheHotelGetsItsOwnNameOnTheBanner()

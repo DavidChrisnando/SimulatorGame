@@ -29,10 +29,13 @@ namespace HotelJuragan.Gameplay
 
         // Real seconds.
         private const float SecondsInToilet = 6f;
+        private const float SecondsInShower = 9f;
+        private const float SecondsAtSink = 3f;
         private const float ShortestBreak = 8f;
         private const float LongestBreak = 16f;
 
         private const float ToiletChance = 0.4f;
+        private const float ShowerChance = 0.4f; // Of those who go to the bathroom.
         private const float TripChance = 0.3f;
         private const float OutingChance = 0.5f; // The first time awake is always followed by one.
 
@@ -42,6 +45,13 @@ namespace HotelJuragan.Gameplay
         [Tooltip("In front of the doors, in the same order.")]
         [SerializeField] private Transform[] doors;
         [SerializeField] private Transform toiletDoor;
+        [Tooltip("In front of the sink. Empty for a closed building, where the guest is out of sight inside.")]
+        [SerializeField] private Transform toiletInside;
+        [Tooltip("Empty for a bathroom without working facilities.")]
+        [SerializeField] private BathroomFixtures bathroom;
+        [Tooltip("In front of the toilet, and under the shower.")]
+        [SerializeField] private Transform toiletPlace;
+        [SerializeField] private Transform showerPlace;
         [Tooltip("Where someone stands to get some air.")]
         [SerializeField] private Transform[] airPlaces;
         [SerializeField] private Transform warung;
@@ -74,12 +84,12 @@ namespace HotelJuragan.Gameplay
                 }
                 if (IsAsleep())
                 {
-                    inside.Sleep();
+                    inside.Sleep(actor.Shirt);
                     yield return new WaitUntil(() => !IsStaying(guest) || HasMoved() || !IsAsleep());
                     continue;
                 }
 
-                inside.WakeUp(actor);
+                inside.WakeUp(actor.Shirt);
                 long awakeUntil = Game.Clock.Minute + Random.Range(ShortestTimeAwake, LongestTimeAwake);
                 yield return new WaitUntil(() => !IsStaying(guest) || HasMoved() || IsNight || (Game.Clock.Minute >= awakeUntil && !NeedsOwner(guest)));
                 // Someone who only got up for a towel or a repair goes back to bed.
@@ -142,13 +152,40 @@ namespace HotelJuragan.Gameplay
             inside.GoOut(Outing.Toilet);
             isToiletTaken = true;
             yield return actor.WalkTo(toiletDoor, () => StaysOut(guest));
-            if (StaysOut(guest))
+            if (StaysOut(guest) && bathroom != null)
+            {
+                if (Random.value < ShowerChance) yield return UseFixture(guest, actor, BathroomUse.Shower, showerPlace, SecondsInShower);
+                else yield return UseFixture(guest, actor, BathroomUse.Toilet, toiletPlace, SecondsInToilet);
+                yield return UseFixture(guest, actor, BathroomUse.Sink, toiletInside, SecondsAtSink);
+                if (StaysOut(guest)) yield return actor.WalkTo(toiletDoor, () => StaysOut(guest));
+            }
+            else if (StaysOut(guest) && toiletInside != null)
+            {
+                yield return actor.WalkTo(toiletInside, () => StaysOut(guest));
+                if (StaysOut(guest)) yield return Wait(SecondsInToilet, guest);
+                if (StaysOut(guest)) yield return actor.WalkTo(toiletDoor, () => StaysOut(guest));
+            }
+            else if (StaysOut(guest))
             {
                 actor.Disappear();
                 yield return Wait(SecondsInToilet, guest);
                 actor.Appear(toiletDoor);
             }
             isToiletTaken = false;
+        }
+
+        /// <summary>Waits first if the owner is using it.</summary>
+        private IEnumerator UseFixture(Guest guest, GuestActor actor, BathroomUse use, Transform place, float seconds)
+        {
+            if (!StaysOut(guest)) yield break;
+            yield return actor.WalkTo(place, () => StaysOut(guest));
+            yield return new WaitUntil(() => !StaysOut(guest) || !bathroom.IsUsed(use));
+            if (!StaysOut(guest)) yield break;
+            bathroom.Use(use, seconds);
+            if (use == BathroomUse.Toilet) actor.SitDown(bathroom.Seat);
+            yield return Wait(seconds, guest);
+            bathroom.Stop(use);
+            actor.StandUp();
         }
 
         private IEnumerator TakeABreak(Guest guest, GuestActor actor, RoomGuest inside)

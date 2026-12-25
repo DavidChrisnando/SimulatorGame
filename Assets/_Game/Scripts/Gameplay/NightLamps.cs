@@ -40,7 +40,16 @@ namespace HotelJuragan.Gameplay
         private void Switch(bool on)
         {
             isLit = on;
-            foreach (Renderer lamp in lamps) lamp.sharedMaterial = on ? lit : off;
+            foreach (Renderer lamp in lamps)
+            {
+                // Only the glass of a lamp shines, not its frame.
+                Material[] materials = lamp.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    if (materials[i] == off || materials[i] == lit) materials[i] = on ? lit : off;
+                }
+                lamp.sharedMaterials = materials;
+            }
         }
     }
 }

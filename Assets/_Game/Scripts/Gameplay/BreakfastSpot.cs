@@ -3,15 +3,18 @@ using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>The breakfast display beside the gate: buying it, and showing it once it is there.</summary>
+    /// <summary>The breakfast display beside the gate: buying it, and showing it once it is there. The food on it is only for the look and stays all day.</summary>
     public sealed class BreakfastSpot : ActionSpot
     {
         [SerializeField] private GameObject display;
         [Tooltip("The marked piece of ground, shown while the display is for sale.")]
         [SerializeField] private GameObject site;
 
-        [Tooltip("The food, which is gone after the morning's sale.")]
-        [SerializeField] private GameObject[] portions;
+        [Header("The longer display that comes with the third star")]
+        [SerializeField] private GameObject bigDisplay;
+        [SerializeField] private RuntimeNavMesh walkableArea;
+
+        private const int StarForBigDisplay = 3;
 
         private string cookingWords = "";
         private string cookingId;
@@ -32,9 +35,14 @@ namespace HotelJuragan.Gameplay
 
         private void Refresh()
         {
-            display.SetActive(Game.HasBreakfastDisplay);
+            bool isBig = bigDisplay != null && Game.Stars >= StarForBigDisplay;
+            display.SetActive(Game.HasBreakfastDisplay && !isBig);
+            if (bigDisplay != null && bigDisplay.activeSelf != (Game.HasBreakfastDisplay && isBig))
+            {
+                bigDisplay.SetActive(!bigDisplay.activeSelf);
+                if (walkableArea != null) walkableArea.Refresh(); // It is longer, so guests walk around it differently.
+            }
             site.SetActive(Game.IsBreakfastForSale);
-            foreach (GameObject portion in portions) portion.SetActive(Game.IsBreakfastOut);
         }
 
         public override string ActionLabel =>

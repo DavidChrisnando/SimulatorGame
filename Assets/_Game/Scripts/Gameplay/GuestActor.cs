@@ -13,20 +13,19 @@ namespace HotelJuragan.Gameplay
         private const float WalkTimeLimit = 40f;
         private const float ArrivalDistance = 0.15f;
 
+        /// <summary>The place of the first shirt for women in the list. The model follows the shirt.</summary>
+        public const int FirstWoman = 4;
+
         [SerializeField] private Renderer shirt;
+        [Tooltip("First four for men, then the ones for women.")]
         [SerializeField] private Material[] shirtChoices;
-        [Tooltip("Jiliani's model of one guest. Empty if there is none.")]
-        [SerializeField] private GameObject ownModel;
-        [Tooltip("Shown for everyone else.")]
-        [SerializeField] private GameObject[] simpleShapes = new GameObject[0];
-        [Tooltip("The guest.name line in Texts.txt of the guest who has the model.")]
-        [SerializeField] private int modelNameLine = 4;
 
         private NavMeshAgent agent;
         private float standsStillUntil;
         private float usualSpeed;
         private Renderer[] renderers;
         private bool isOutOfSight;
+        private GuestLook look;
 
         /// <summary>True from StartVisit until EndVisit, also while the guest is out of sight in a room.</summary>
         public bool IsTaken { get; private set; }
@@ -34,26 +33,22 @@ namespace HotelJuragan.Gameplay
         public bool IsVisible => gameObject.activeSelf;
         public Material Shirt => shirt.sharedMaterial;
 
-        /// <summary>True while this body shows the model instead of the simple shapes.</summary>
-        public bool ShowsModel => ownModel != null && ownModel.activeSelf;
+        public bool IsWoman => Array.IndexOf(shirtChoices, Shirt) >= FirstWoman;
 
-        /// <summary>
-        /// Starts a new visit with a random shirt, or with the model if this guest has one. The line is 0 for someone in the
-        /// street, who has no name yet. They keep the simple shapes when they come along, so nobody changes in front of the player.
-        /// </summary>
-        public void StartVisit(int nameLine)
+        /// <summary>Starts a new visit with a random shirt.</summary>
+        public void StartVisit(bool isWoman)
         {
             IsTaken = true;
-            if (ownModel != null)
-            {
-                bool hasModel = nameLine == modelNameLine;
-                ownModel.SetActive(hasModel);
-                foreach (GameObject shape in simpleShapes)
-                {
-                    if (shape != null) shape.SetActive(!hasModel);
-                }
-            }
-            if (shirtChoices.Length > 0) shirt.sharedMaterial = shirtChoices[UnityEngine.Random.Range(0, shirtChoices.Length)];
+            Dress(isWoman);
+        }
+
+        /// <summary>Picks a random shirt, and with it the body, so nobody called Bu looks like a man.</summary>
+        public void Dress(bool isWoman)
+        {
+            bool hasBoth = shirtChoices.Length > FirstWoman;
+            int first = hasBoth && isWoman ? FirstWoman : 0;
+            int end = hasBoth && !isWoman ? FirstWoman : shirtChoices.Length;
+            if (end > first) shirt.sharedMaterial = shirtChoices[UnityEngine.Random.Range(first, end)];
         }
 
         public void EndVisit()
@@ -62,8 +57,21 @@ namespace HotelJuragan.Gameplay
             IsTaken = false;
         }
 
+        /// <summary>Shows the guest on a seat, while the body stays where it is. The simple shape can't sit.</summary>
+        public void SitDown(Transform seat)
+        {
+            if (look == null) look = GetComponentInChildren<GuestLook>(true);
+            if (look != null && seat != null) look.SitAt(seat);
+        }
+
+        public void StandUp()
+        {
+            if (look != null) look.StandUp();
+        }
+
         public void Appear(Transform place)
         {
+            StandUp();
             transform.SetPositionAndRotation(place.position, place.rotation);
             gameObject.SetActive(true);
             agent = GetComponent<NavMeshAgent>();
@@ -94,6 +102,7 @@ namespace HotelJuragan.Gameplay
         /// <summary>Walks to the target, then turns to face the same way as the target. Stops halfway once stillWanted says no.</summary>
         public IEnumerator WalkTo(Transform target, Func<bool> stillWanted = null)
         {
+            StandUp();
             float giveUpAt = Time.time + WalkTimeLimit;
             agent.SetDestination(target.position);
             agent.isStopped = false;
