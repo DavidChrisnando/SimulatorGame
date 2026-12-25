@@ -15,6 +15,27 @@ Do this when the person says hello, asks "what's next?" or names a task. They sh
 5. **Say in a few sentences** what changed since last time and which task is next. An unfinished task on their current branch comes first. Otherwise it's the first one in their table that isn't finished or blocked.
 6. **Start that task,** one step at a time. Wait for them where they must choose or do something.
 
+## The specialist team
+You are the **Game Director**: the lead agent who plans, decides and joins the work. Eight specialists in `.claude/agents/` can help. Read docs/AGENT_TEAM.md before you start one. If you are a specialist yourself, follow your own file and that page, and skip the start of session above.
+
+| Work | Specialist |
+|---|---|
+| Light, shadows, shaders, evening mood, weather | `graphics-lighting` |
+| Rules, progression, guests, staff, expansion | `gameplay-engineer` |
+| Screens, phone, icons, feedback | `ui-ux-designer` |
+| Yard, street, plants, placing models | `environment-designer` |
+| Sounds and ambience | `audio-engineer` |
+| Android speed, memory, battery | `performance-engineer` |
+| Tests, bugs, older saves | `qa-tester` |
+| Prices, wages, pace, simulations | `economy-designer` |
+
+- Do small or connected work yourself. Start a specialist when one area needs much reading or a fresh look.
+- **At most three at once,** and only for tasks that don't need each other's results. Never start the whole team for one task.
+- Give each one its files. One file has one writer. If two of them change files at the same time, start each with `isolation: worktree`.
+- Only you control Unity, change scenes, prefabs and settings, join the work and run the final tests.
+- For anything visible, compare pictures from the game before and after, as docs/VISUAL_CHECKS.md describes.
+- When helping David's partner, her limits below apply to the specialists too. Use them for reviews and advice, not for changing scripts or scenes.
+
 ## Helping David
 His tasks are under "David" in docs/TASKS.md. Code tasks are under "Claude and technical work".
 
@@ -38,9 +59,14 @@ Her tasks are under "Partner" in docs/TASKS.md, with full instructions in docs/P
 | Prices, costs, balancing | docs/ECONOMY.md |
 | Code structure and technical choices | docs/ARCHITECTURE.md |
 | Look, model limits, Blender to Unity export | docs/ART_STYLE.md |
+| Placeholder models to replace, with sizes | docs/PLACEHOLDERS.md |
+| Newest feedback, and the plan for the layout (not approved) | docs/FEEDBACK_24_DEC.md, docs/PLAN_LAYOUT.md |
+| Autonomous work: phase, tests, next task | docs/AUTONOMOUS_PROGRESS.md |
 | Laptop setup and Git commands | docs/SETUP.md |
 | Known problems | docs/BUGS.md |
 | Phases and what ends each one | docs/ROADMAP.md |
+| Rules for the specialist team | docs/AGENT_TEAM.md |
+| Comparing the look before and after a change | docs/VISUAL_CHECKS.md |
 
 Open only what the task needs, because usage is limited.
 

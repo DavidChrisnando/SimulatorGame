@@ -3,6 +3,66 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-26: "Bantuan keluarga": a saved game with only Kamar 1 that began with less money than a new game gets Rp950.000 once. Pak RT brings it. Not yet run in Unity.
+- 2026-12-26: The Kasur VIP is now Jiliani's modern room ("Kamar modern"), for the same price and from the same second star: her bed, a wooden floor with a rug, a wall panel, curtains, a blue armchair and a plant. The player's own furniture takes the place of the armchair and the plant. Rooms that already have the Kasur VIP turn modern too. Dimas wears his hotel uniform from the second star, for free. Not yet run in Unity.
+- 2026-12-26: The storage list also shows the towels, its button has a picture of what you take or put there, and the list of what you hold shows all four kinds of things. Not yet run in Unity.
+- 2026-12-26: Faces from Jiliani's models stand in conversations and in the app Tim, every app has a yellow bar at the top, and the first screen of the phone is cream. The guest Mas Dimas is now Mas Raka, because the receptionist is called Dimas. Not yet run in Unity.
+- 2026-12-26: Jiliani's own version of the game (pull request 17) is in. Sari, Dimas, Pak Joko, Pak RT and Bu Sri have their models. Guests are men or women, by their name, and they sit and sleep. The bathroom is a building of its own in the west corner with a toilet, a sink and a shower that work. The breakfast display has dishes with names, and a longer one comes with the third star. The first door has a lantern, a plant pot and a mat. Tested by her on an earlier scene, not yet run in Unity together with the new screens.
+- 2026-12-25: What the owner holds, what is in the storage and what to buy now stand there in words, because David found the small pictures confusing. "Di tangan" says what it is and where it goes ("1 handuk ke Kamar 2"), "Isi gudang" gives every thing its name, with "sisa 1" or "habis", and "Perlu dibeli" names what is nearly gone. Not yet run in Unity.
+- 2026-12-24: The phone uses Jiliani's colours and letters: cream pages with dark words, white rows that can be tapped and darker ones that are only to read, and a night blue first screen. The apps, their places and their words are the same. Not yet run in Unity.
+- 2026-12-24: Conversations follow Jiliani's screens. The answers stand in a panel at the right, near the thumb, and what a person says is in a bubble at the left with their name. The picture moves so the people stay in view between them. Offers without a person, such as better beds, have their words in the panel. Messages at the bottom and the information at doors use the same cream card. Not yet run in Unity.
+- 2026-12-24: The main screen follows Jiliani's screens (pull requests 2 and 7): cream cards with a dark line, a yellow sign for the goal, 1x and 2x side by side, a round coral action button with a picture, and coloured signs above the doors. Everything that could be tapped still can. The signs keep a picture and a number instead of her words, because David asked for small signs. The fonts are Baloo 2 and Nunito, recognised by eye from her pictures. Not yet run in Unity.
+- 2026-12-24: Guests say more different things, with lines Jiliani wrote for T-12: asking for a room, bargaining, and leaving. Her lines about instalments, jokes and things the player still has to buy are left out. Not yet run in Unity.
+- 2026-12-24: Guests called Mas Bagus look like Jiliani's first guest, with his backpack. The others keep the simple shapes. Not yet run in Unity.
+- 2026-12-24: The room models share one material with a small picture of all colours, so a phone has less to draw. They look the same. Not yet run in Unity.
+- 2026-12-24: After the Unity test of 0f40dfb: full import settings for all new models and pictures (without them Unity showed the models white) and a test that finds missing ones, larger buttons for choosing the owner, the owner's shoes on the ground, the chair closer to the wall, and a guest who lies on the thin mattress instead of above it. Not yet run in Unity.
+- 2026-12-24: Small corrections after the Unity test of 53917a5. Long words on answers and on the action button use two lines instead of touching the edges, a plant near the door stands on a stool, and the goal also mentions Bu Sri's orders while soap or sheets are low. The test for joined parts counts what a full hotel really draws. Not yet run in Unity.
+- 2026-12-24: The rooms follow Jiliani's Kamar 1: cream walls with a skirting, a door with panels, vents above it, roof tiles, a back window, a plastic chair and sandals while a guest is in. Mint is now a paint in Hias in place of cream, because the walls start cream. A hotel that was painted cream stays cream. Not yet run in Unity.
+- 2026-12-24: The player chooses to be a girl or a boy at the start, with Jiliani's two owners. A game from before asks once. Not yet run in Unity.
+- 2026-12-24: Jiliani's bed frame, thin and thick mattress, fan and mess stand in every room. Not yet run in Unity.
+- 2026-12-24: Small corrections from playing by hand. The 2x button is dimmed while something waits, a message hangs above the storage pictures instead of hiding them, the pictures of what the owner carries stand in a narrow column at the left edge, and the finished terrace no longer takes the button away from Sari.
+- 2026-12-24: Furniture for the rooms. Each room has three marked places for five pieces: a plant, a desk, a wardrobe, and from the first star a TV or a small fridge. The player chooses what stands where in the app Kamar. Moving is free, also to another room through the storage. Each piece raises the price of its room a little.
+- 2026-12-24: The app Usaha has a page "Segera terbuka" with everything that is still locked and what it needs: a level, a star, more rooms or Sari's skill. The app Tim shows Sari before she can be hired, and later what she can still learn. No condition changed.
+- 2026-12-24: Bu Sri stands at her warung. She sells soap and toilet paper at once, and from 16.00 she has up to three orders a day to bring to a neighbour in the street, for Rp15.000 each and Rp20.000 after ten orders.
+- 2026-12-24: The main screen does more without the phone. A tap on the money, the rooms or the rating opens that app, pictures at the top right show what should be ordered, and a button switches the time between 1x and 2x. Lewati stays. While something waits for the owner, 2x runs at normal speed.
+- 2026-12-24: A sign hangs at the gate to look at before the player keeps it with "Pasang".
+- 2026-12-24: Sari only talks while she stands in her corner. After a no she goes home and asks again a week later. The app Tim hires her or ends her work at any hour.
+- 2026-12-24: The owner carries towels and toilet paper from the storage and old sheets to the laundry. What they hold is visible in their hands and at the bottom of the screen. The storage shows pictures on green, yellow or red tiles.
+- 2026-12-24: The owner steps in front of the sign while the player chooses its look, and a good review names the minutes only when they are few.
+- 2026-12-24: Two better beds for every room: a spring bed from the first star and a Kasur VIP from the second. Each looks different, costs more a night and pleases guests more.
+- 2026-12-24: Reviews say what happened: how late the towel was, how long the guest waited, how much dearer the room was. Good reviews name two things, and the complaints of the week name the rooms.
+- 2026-12-24: Guests who come back notice what is new since their last stay: more rooms, a star, a better mattress, an AC or a bathroom.
+- 2026-12-24: The first step of Kamar 2 costs Rp800.000 and the other two Rp500.000 each. The total stays Rp1.800.000.
+- 2026-12-24: While the player chooses a sign, the owner and the sign are both in view.
+- 2026-12-24: Supplies can order themselves from level 4: a switch in the shop, off at the start. Each evening at 20.30 it orders what is nearly gone from the cheapest supplier and keeps the wages of the next day.
+- 2026-12-24: A new game starts with two apps on the phone, Uang and Usaha. The others come when they have something to show, marked "Baru" until they are opened. Older saves keep all their apps in the same places.
+- 2026-12-24: "Keluhan minggu ini" in the reviews app: what guests minded in the last seven days, how many, what it cost in the reviews and what helps.
+- 2026-12-24: The Uang app starts with Keuangan: net profit, income, wages, other costs of the last seven days, and the next tax with its day and the amount so far.
+- 2026-12-24: Staff take over small jobs. Sari sweeps the yard from level 2 of Kebersihan and brings towels from level 3. Dimas brings towels while he works.
+- 2026-12-24: Sounds for payments, the reception bell, requests, bookings, stars, buttons, the broom, and the street by day and night. The pause screen has a volume button.
+- 2026-12-23: The start is on the family's own land with Rp5.000.000: tidy it, build Kamar 1, choose one of three signs and open. Pak RT visits after the first payment. Rounder and higher room prices, and faster cleaning.
+- 2026-12-23: Rooms show a small icon and their number instead of a large green label, and quiet rooms only from close by. Money, time, rooms and reviews stand on the screen without dark boxes, with one message at a time. Stars are only for the class of the hotel, reviews are a number.
+- 2026-12-23: From the first star the goal line also offers a second choice, such as the food stall.
+- 2026-12-23: For a phone: landscape only, 30 or 60 pictures a second by choice, a speed display in test versions, and HotelMain is no longer in the build.
+- 2026-12-23: Signs of rooms no longer jump. They glide below what is in their way, and only the floor the owner is on shows rooms that need nothing. The goal also names a room upstairs that needs something.
+- 2026-12-23: Parts with the same material that belong together are joined when the game starts, so a phone has fewer things to draw.
+- 2026-12-23: Signs of rooms no longer cover each other when several have to move, the road sign stands closer to the gate, KEDAI goes when RUMAH MAKAN comes, and "Minta dinilai" is on the first page as soon as it can be tapped.
+- 2026-12-23: Small, thin and flat things no longer cast a shadow, so a phone has less to draw.
+- 2026-12-23: The money history names the new room of a guest who was moved, like the receipt.
+- 2026-12-23: The sign at the future stairs shows all its letters, and a test checks that the words on every sign fit.
+- 2026-12-23: The goal line shows what the next star costs or what guests mind most, and Sari can put any of eight rooms first.
+- 2026-12-23: Kamar 7 and 8 on a longer second floor, a food stall in three levels, parking, the third star with a real reception, and bookings for a trip. Buttons without enough money are grey.
+- 2026-12-23: Decoration in seven fixed places with three styles each, opened by the first star with Hias on the phone.
+- 2026-12-23: A receptionist and a technician, a phone page with every room, and troubles with electricity, water, WiFi and noisy guests.
+- 2026-12-23: The second star, with a carpet at the gate and guests whose office pays more for an AC and a bathroom.
+- 2026-12-23: A second floor: a stronger building, stairs, a gallery, and Kamar 5 and Kamar 6 above Kamar 1 and Kamar 2.
+- 2026-12-23: Kamar mandi dalam: a bathroom with a shower for each room, and a choice at the door when a room can be improved in two ways.
+- 2026-12-23: With three rooms the land beyond Kamar 3 is for sale, for Rp1.200.000, and Kamar 4 can be built on it in three steps.
+- 2026-12-23: Bookings pay 20% more and always show their risk, the goal line puts the most urgent task first with its time, and beds can be made quickly from cleaning level 4.
+- 2026-12-23: Someone books a room by phone for the hajatan on day 13.
+- 2026-12-23: David's feedback after playing: room prices, choosy guests, longer and shorter stays, reviews that open, livelier guests, sweeping and inviting, making the bed, and deliveries by vehicle.
+- 2026-12-23: The owner can cook breakfast before 09.00, with the Memasak skill.
+- 2026-12-23: The first two parts of David's new brief: cleaning with one tap and skills, then a fan with guests who ask for it, a fault and a technician.
 - 2026-12-22: The first plot now costs Rp50.000.000, bought with a down payment and instalments. Kamar 2 is cheaper to keep the pace. Not built yet.
 - 2026-12-22: New direction from David: third person, starting with one plot and one room. Added the version 0.1 specification and a new starting economy.
 - 2026-12-22: Split responsibilities between David and his partner, and added instructions for the partner's first tasks.

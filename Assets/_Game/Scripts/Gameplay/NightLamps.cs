@@ -1,0 +1,62 @@
+using HotelJuragan.Core;
+using UnityEngine;
+
+namespace HotelJuragan.Gameplay
+{
+    /// <summary>
+    /// Makes the lamps under this object look lit from evening to morning. It only swaps their material for one that
+    /// ignores the darkness, because real lights are expensive on a phone. A lamp can also have painted patches of light.
+    /// </summary>
+    public sealed class NightLamps : MonoBehaviour
+    {
+        private const int OnFromHour = 18;
+        private const int OffFromHour = 6;
+
+        [SerializeField] private HotelDirector director;
+        [SerializeField] private Material off;
+        [SerializeField] private Material lit;
+        [Tooltip("Patches of light on the wall and the ground, which are only there while the lamps are lit. May stay empty.")]
+        [SerializeField] private GameObject[] glow = new GameObject[0];
+
+        private Renderer[] lamps;
+        private bool isLit;
+
+        private void Start()
+        {
+            lamps = GetComponentsInChildren<Renderer>(true);
+            Switch(IsLitNow());
+        }
+
+        private void Update()
+        {
+            if (IsLitNow() != isLit) Switch(!isLit);
+        }
+
+        private bool IsLitNow()
+        {
+            if (director.Game.Trouble.Kind == TroubleKind.Power) return false;
+            int hour = director.Game.Clock.MinuteOfDay / 60;
+            return hour >= OnFromHour || hour < OffFromHour;
+        }
+
+        private void Switch(bool on)
+        {
+            isLit = on;
+            foreach (Renderer lamp in lamps)
+            {
+                // Only the glass of a lamp shines, not its frame.
+                Material[] materials = lamp.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    if (materials[i] == off || materials[i] == lit) materials[i] = on ? lit : off;
+                }
+                lamp.sharedMaterials = materials;
+            }
+            // The whole object and not its renderer, because HideWhenBlocking switches renderers on again.
+            foreach (GameObject patch in glow)
+            {
+                if (patch != null) patch.SetActive(on);
+            }
+        }
+    }
+}
