@@ -39,8 +39,8 @@ Everything comes from reading code, scene and settings, and from pictures of old
 
 **Proposed limits, not decided:** at most 550 batches with Mobile quality, of which all graphics work together adds at most 25. 200,000 triangles. 25 ms per frame after 20 minutes on a phone.
 
-## Proposed first batch
-Waits for David's yes, and starts once Jiliani's pull request 17 is in the game branch and that version passes its tests.
+## First batch
+Approved by David on 26 December 2026 (Melbourne time). It starts once Jiliani's pull request 17 is in the game branch and that version passes its tests.
 
 | Who | Work | Files |
 |---|---|---|
@@ -51,4 +51,6 @@ Waits for David's yes, and starts once Jiliani's pull request 17 is in the game 
 
 Not in this batch: the towel missing from the storage list, the button without a picture and the hand list that hides a fourth thing. They belong to the storage repair David asked for on 24 December, and the thread that builds the game does them now. The interface work starts after that.
 
-New words go to Jiliani as proposals. Lamp light at the doors comes in the second batch, because it builds on the first one and on her lantern.
+New words go to Jiliani as proposals. Lamp light at the doors follows directly after this batch, because it builds on the new light table and on her lantern. David asked for Jiliani's updates straight away, and the lighting of pull request 15 is one of them. Limits: painted patches only, no real lights, at most 12 batches.
+
+Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Write is on). The characters, the spring bed and the lantern can't yet.
