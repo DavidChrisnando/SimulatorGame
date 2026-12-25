@@ -3285,7 +3285,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual("Pemasukan", WordsOf("Recap income total words").text);
             Assert.AreEqual(Rupiah.Format(day.Income), WordsOf("Recap income total").text);
             Assert.AreEqual(Rupiah.Format(day.Income - day.Profit), WordsOf("Recap cost total").text);
-            foreach (string name in new[] { "title", "profit", "comparison", "income total", "cost total words", "cost total", "income words", "cost words", "cost values", "guests", "extra" })
+            foreach (string name in new[] { "title", "profit", "comparison", "income total words", "income total", "cost total words", "cost total", "income words", "cost words", "cost values", "guests", "extra" })
             {
                 Text text = WordsOf("Recap " + name);
                 Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height, "Recap " + name + " should fit.");

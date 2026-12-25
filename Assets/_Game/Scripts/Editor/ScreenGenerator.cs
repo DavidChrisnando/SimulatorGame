@@ -419,9 +419,9 @@ namespace HotelJuragan.EditorTools
             b.Connect(recap, "incomeValues", Numbers("Recap income values", TopLeft, new Vector2(345f, -255f), new Vector2(285f, 284f), TextAnchor.UpperRight));
             b.Connect(recap, "costWords", Numbers("Recap cost words", TopLeft, new Vector2(710f, -255f), new Vector2(305f, 284f), TextAnchor.UpperLeft));
             b.Connect(recap, "costValues", Numbers("Recap cost values", TopLeft, new Vector2(1015f, -255f), new Vector2(285f, 284f), TextAnchor.UpperRight));
-            // The first line of each column, in thicker letters. These hang 3 lower, so they start higher.
+            // The first line of each column, in thicker letters. These hang 3 lower, so they start higher. One line of them is 64 high.
             Text Total(string id, float x, float width, TextAnchor alignment) =>
-                CardWords(b, id, inside, TopLeft, new Vector2(x, -252f), new Vector2(width, 58f), WordSize, Headline, alignment);
+                CardWords(b, id, inside, TopLeft, new Vector2(x, -252f), new Vector2(width, 66f), WordSize, Headline, alignment);
             b.Connect(recap, "totals", Total("Recap income total words", 40f, 305f, TextAnchor.UpperLeft), Total("Recap income total", 345f, 285f, TextAnchor.UpperRight),
                 Total("Recap cost total words", 710f, 305f, TextAnchor.UpperLeft), Total("Recap cost total", 1015f, 285f, TextAnchor.UpperRight));
             b.Connect(recap, "guests", CardWords(b, "Recap guests", inside, Top, new Vector2(0f, -548f), new Vector2(1280f, 58f), WordSize, Plain, TextAnchor.MiddleCenter));
