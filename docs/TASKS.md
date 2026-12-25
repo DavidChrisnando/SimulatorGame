@@ -21,11 +21,11 @@ Approved by David on 24 December 2026. Do these in order, one pull request each.
 
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
-| T-30 | The modern room in Blender: all its furniture as separate objects | Open | |
-| T-31 | Pak RT, Bu Sri and Sari in Blender: simpler shapes, same look | Open | |
-| T-32 | The spring bed: a new design that isn't green | Open | |
-| T-33 | Dimas and Pak Joko: design them, then make them in Blender | Open | |
-| T-34 | The phone: home screen, one app page and icons | Open | |
+| T-30 | The modern room in Blender: all its furniture as separate objects | Finished, in pull request 10 | |
+| T-31 | Pak RT, Bu Sri and Sari in Blender: simpler shapes, same look | Finished, in pull request 11 | |
+| T-32 | The spring bed: a new design that isn't green | Finished, in pull request 12 | |
+| T-33 | Dimas and Pak Joko: design them, then make them in Blender | Finished, in pull request 13 | |
+| T-34 | The phone: home screen, one app page and icons | Finished, in pull request 14 | |
 
 **A step with an open pull request is finished for the partner,** even if this table still says Open. Go on with the next one. These rows change to Review and Done on `main`, so her branches don't need to edit this file.
 
