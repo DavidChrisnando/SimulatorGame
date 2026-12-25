@@ -390,7 +390,7 @@ namespace HotelJuragan.UI
             }
             orderTiles.Show();
             int more = toOrder.Count - orderTiles.Count;
-            orderTitle.text = more > 0 ? texts.Get("order.title_more", more) : texts.Get("order.title");
+            orderTitle.text = more > 0 ? texts.Get("buy.title_more", more) : texts.Get("buy.title");
             var note = (RectTransform)orderNote.transform;
             note.sizeDelta = new Vector2(note.sizeDelta.x, AboveList + orderTiles.Height + ListMargin);
         }
