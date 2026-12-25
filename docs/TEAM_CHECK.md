@@ -111,7 +111,7 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 8. Batches and triangles with the phone's settings: eight full rooms and the third-star save.
 
 ## Third batch: the yard
-26 December 2026, on 73e277b. **Not tested in Unity yet.** It stays on the present plot, is free for the player and changes no prices or saved data.
+26 December 2026, on 73e277b. **In `main` as 27c73ac:** Edit 429 of 429, Play 142 of 142, and the checks by hand. Still open: a real phone, also for flicker on the paving, the goal arrow on the stone, and a guest who walks to the shared toilet. It stays on the present plot, is free for the player and changes no prices or saved data.
 
 | When | What the yard gets |
 |---|---|

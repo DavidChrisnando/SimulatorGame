@@ -3,7 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
-- 2026-12-26: The yard gets a grey stone path with Kamar 1, stone everywhere and three of Jiliani's terrace pots with the first star, and five more pots with the second (third batch in TEAM_CHECK.md). Not yet run in Unity.
+- 2026-12-26: The yard gets a grey stone path with Kamar 1, stone everywhere and three of Jiliani's terrace pots with the first star, and five more pots with the second (third batch in TEAM_CHECK.md).
 - 2026-12-26: Warmer evenings: honey light at 18.00, mauve until the blue night at 23.00, lit curtain windows, soft shadows and fewer triangles (second batch in TEAM_CHECK.md).
 - 2026-12-26: Small repairs after the hand checks: thicker letters for the totals in the evening recap, "Hias" and "Tutup" together in the middle of the phone, and no "Kamar 1" alone on a line of a goal.
 - 2026-12-26: "Di tangan" moves up while a long storage list is open, and a goal of three lines stands between the clock and the shopping list instead of on them.

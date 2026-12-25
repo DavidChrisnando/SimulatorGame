@@ -5,12 +5,12 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 **Updated:** 26 December 2026, morning Melbourne time, by Claude
 
 ## Where things stand
-- **`main` holds the tested game** (560e95b): Jiliani's style on every screen, the warmer evenings with lit windows and soft shadows, and her pull requests 2, 3 and 5 to 17. In Unity on David's Mac 429 of 429 Edit Mode tests and 140 of 140 Play Mode tests passed, and the checks by hand.
-- The way back if something is wrong: ba476d6, the version before it, which also passed everything.
-- **Not in `main`:** the yard with a stone path and terrace pots, on branch `claude/project-thread-fg436x` (list in TEAM_CHECK.md, third batch). Not run in Unity. Expected: Edit 429 and Play 142 after Build Neighbourhood. Also Scene Fusion on pull request 4.
+- **`main` holds the tested game** (27c73ac): Jiliani's style on every screen, the warmer evenings, the yard with a stone path and terrace pots, and her pull requests 2, 3 and 5 to 17. In Unity on David's Mac 429 of 429 Edit Mode tests and 142 of 142 Play Mode tests passed, and the checks by hand.
+- The way back if something is wrong: 560e95b, the version before it, which also passed everything.
+- **Not in `main`:** only Scene Fusion, on pull request 4. No new version starts until David has seen this one.
 - On 26 December David allowed merging into `main` and installing. Only a commit that has passed in Unity goes into `main`. Buying and publishing still need David's yes.
 - The modern room and Dimas' uniform come with the second star. The coordinator chose that, and David can still change it.
-- Draw batches with the phone's settings, measured in the Editor: 347 with the third-star save, 416 with eight full rooms. Triangles with eight full rooms: about 118,000, below the proposed limit of 200,000. The yard adds a little to both.
+- Draw batches with the phone's settings, measured in the Editor: 347 with the third-star save, 416 with eight full rooms. Triangles with eight full rooms: about 118,000, below the proposed limit of 200,000. Both were measured before the yard, which adds a little.
 - Commit `Room colours.mat` and its .meta together with the scene, or the models lose their colours on other laptops.
 - **A new model or picture needs a full .meta file from Unity.** One with only an id imports wrongly without any message.
 - Old saves keep their money, rooms and stars, and start without furniture.
@@ -30,7 +30,7 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 - With the keyboard, answers in a conversation still need the mouse.
 
 ## Not tested
-A real phone, an Android build, performance. How the sounds really sound to a person. Furniture adds about 400 hidden objects to the scene with eight rooms, so check how long loading takes.
+A real phone, an Android build, performance. On the phone, look also for flicker on the paving. How the sounds really sound to a person. Whether the goal arrow is easy to see on the stone. A guest who walks to the shared toilet across the new yard. Furniture adds about 400 hidden objects to the scene with eight rooms, so check how long loading takes.
 
 ## Risks
 - Android support needs 10.5 GB of free space on the Mac.
@@ -40,6 +40,6 @@ A real phone, an Android build, performance. How the sounds really sound to a pe
 
 ## Next actions
 1. David plays the version in `main` (PLAYTEST.md, T-17). A new game shows the present start better than the older save. Copy the save first.
-2. Test the yard in Unity. The coordinator says when `NeighbourhoodGenerator.cs` is free again.
+2. After that, choose the next version with David. Nobody has `NeighbourhoodGenerator.cs` or the scene reserved now.
 3. The partner continues with her first open task in TASKS.md.
 4. After David's answers: the layout. Still open from the feedback: more events in and around the hotel, and more people in the street as days pass.

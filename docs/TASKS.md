@@ -59,7 +59,7 @@ An open pull request from a `partner/` branch counts as finished for her, even i
 ## Claude and technical work
 | ID | Task | Owner | Status | Waiting on |
 |---|---|---|---|---|
-| ART-LIGHT | [Shared graphics and lighting notes](art/cozy-lighting/README.md) for David and Jiliani. In the game: warmer light, the lantern at Kamar 1, lit evening windows and soft shadows. Next: the yard, after a test in Unity | Claude | Doing | |
+| ART-LIGHT | [Shared graphics and lighting notes](art/cozy-lighting/README.md) for David and Jiliani. In the game: warmer light, the lantern at Kamar 1, lit evening windows, soft shadows, and the yard with a stone path and terrace pots | Claude | Done | |
 | T-02 | Bring Scene Fusion and its workaround (B-01) into `main` | Claude | Review | David's approval of the pull request |
 | T-04 | Test Scene Fusion with both people. Works according to David, and his logs are clean. Still to confirm: renaming, rejoining and moving around the scene | David, partner | Review | |
 | T-35 | The next version: title, hotel name, evening recap and mini-games in the partner's style, and two cards on the main screen that touch each other. In `main` and tested | Claude | Done | |
