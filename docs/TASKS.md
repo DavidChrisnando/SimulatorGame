@@ -45,9 +45,10 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
+| ART-01 | [Jelly’s first playtest and Kamar 1 in Blender](art/kamar-01/README.md) | Open | Read [progress](art/kamar-01/notes.md) first. Compare starter, messy and upgraded views with the T-11 palette from PR #2. |
 | T-03 | Install Unity 6000.3.31f1, clone the repository and open HotelMain without errors (SETUP.md, steps 1 and 2) | Open | T-06 |
-| T-11 | Colour palette and mood board for the rundown penginapan | Open | |
-| T-12 | First dialogue for the receptionist and the first guest | Open | |
+| T-11 | Colour palette and mood board for one simple room that grows into a modern hotel | Review | |
+| T-12 | First dialogue for the receptionist and the first guest | Doing | |
 | T-15 | Phone screen sketches for money, booking and cleaning | Open | T-11 for colours |
 | T-16 | The hotel owner, the character the player controls, in Blender and tested in Unity | Open | T-11 for colours |
 | T-19 | The first guest in Blender | Blocked | T-16 |
@@ -69,6 +70,7 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 ## Claude and technical work
 | ID | Task | Owner | Status | Waiting on |
 |---|---|---|---|---|
+| ART-LIGHT | [Shared graphics and lighting notes](art/cozy-lighting/README.md) for David and Jiliani in `docs/art/cozy-lighting/`, linked from CLAUDE.md and ART_STYLE.md | Codex | Review | Compare the concept with Kamar 1. Unity and Blender work remain separate. |
 | T-02 | Scene Fusion workaround (B-01). Written and tested alone, on branch `scene-fusion-setup`. Not on `main` yet | Claude | Review | |
 | T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
 | T-13 | Version 0.1 and the first part of 0.2, on pull request 1. All phases of the autonomous plan pass the Unity tests and checks by hand (5a514d5, see AUTONOMOUS_PROGRESS.md) | Claude | Review | David's playtest (T-17) |

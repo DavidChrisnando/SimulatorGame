@@ -5,6 +5,15 @@ Hotel Juragan: a third-person Indonesian hotel management game in Unity, Android
 @docs/PROJECT_RULES.md
 @docs/SESSION_HANDOFF.md
 
+## Jelly’s ART-01 greeting
+
+On `partner/art-01-kamar-1`, a greeting such as **Hi**, hello or “what’s next?” starts this routine in place of the generic startup below. This is Jelly’s dedicated art checkout. Respect any explicit different identity or task. Do not ask her to paste a briefing.
+
+1. Check the current branch, `git status` and `git worktree list`. Fetch origin if available. If the checkout is clean and strictly behind its own remote branch, verify ancestry and use `git merge --ff-only origin/partner/art-01-kamar-1`. Keep local work intact. Never auto-commit or merge main during this routine.
+2. If dirty or divergent, leave the checkout alone and compare the local notes with `git show origin/partner/art-01-kamar-1:docs/art/kamar-01/README.md` and the adjacent `notes.md` read-only. Ask about unfamiliar edits before writing. When offline use the local notes and flag that sync is pending.
+3. Re-read the project rules, handoff, ART-01 row in docs/TASKS.md and docs/PARTNER_TASKS.md. Open [Jelly’s afternoon folder](docs/art/kamar-01/README.md) and [progress](docs/art/kamar-01/notes.md). Follow the first unfinished step. Tell her what changed and give one action at a time. Keep Scene Fusion off.
+4. For a read-only GitHub session explicitly identified as Jelly’s, read those same two files from the partner branch. Explain any local step you cannot perform. Keep progress on the art branch and ask Jelly before pushing any work.
+
 ## Start of every session
 Do this when the person says hello, asks "what's next?" or names a task. They shouldn't need to paste a prompt.
 
@@ -47,6 +56,9 @@ Her tasks are under "Partner" in docs/TASKS.md, with full instructions in docs/P
 - Work only in the folders listed in PARTNER_TASKS.md, plus her rows in docs/TASKS.md. Never edit scripts, `HotelMain`, `Packages` or `ProjectSettings`.
 - Don't start Scene Fusion until TASKS.md shows T-04 as Open and David says it is ready.
 - At the end, commit, offer to push, and write a short summary she can send to David: what is finished, what isn't, and anything he must decide.
+
+## Cozy graphics and lighting
+When David or Jiliani greets you, mention the [shared terrace concept](docs/art/cozy-lighting/README.md) if it is relevant to the current work. Before graphics tasks, read that brief and the matching note for [David’s Unity work](docs/art/cozy-lighting/david-unity.md) or [Jiliani’s Blender work](docs/art/cozy-lighting/jiliani-art.md). Check existing art and open pull requests first. Continue the current assignment and keep the lighting trial separate from gameplay changes.
 
 ## Which document to open
 | Need | File |
