@@ -45,8 +45,10 @@ Waits for David's yes, and starts once Jiliani's pull request 17 is in the game 
 | Who | Work | Files |
 |---|---|---|
 | `graphics-lighting` | New light table for the whole day | `DayLight.cs` |
-| `ui-ux-designer` | Towel in the storage list and on the button, a hand list that never hides anything, a small movement when something arrives | `GameScreen.cs`, `ItemTiles.cs`, `RoomMarker.cs`, `DoorMarker.cs`, `ScreenGenerator.cs` |
+| `ui-ux-designer` | Clear feedback: a small movement when something arrives in the hand, and a thank-you when a guest gets the towel | `GameScreen.cs`, `ItemTiles.cs` |
 | `performance-engineer` | Let the fixed models of pull request 17 be joined, to win back batches | `RoomModelImport.cs`, `JoinedParts.cs` |
 | Lead | Pictures and batch numbers before and after, softer shadows as a separate step, joining, tests | `Assets/Settings`, the scene |
+
+Not in this batch: the towel missing from the storage list, the button without a picture and the hand list that hides a fourth thing. They belong to the storage repair David asked for on 24 December, and the thread that builds the game does them now. The interface work starts after that.
 
 New words go to Jiliani as proposals. Lamp light at the doors comes in the second batch, because it builds on the first one and on her lantern.
