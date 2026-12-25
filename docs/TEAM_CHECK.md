@@ -56,7 +56,7 @@ New words go to Jiliani as proposals. Lamp light at the doors follows directly a
 Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Write is on). The characters, the spring bed and the lantern can't yet.
 
 ### Result of the first batch
-26 December 2026, on 3b3f83e. **Written, not tested in Unity.** The C# code compiles here against Unity 2021 libraries and stand-ins for the interface classes. The shader has not been compiled.
+26 December 2026, on 3b3f83e. It passed the tests in Unity and is in `main` (9cad1f8). The table and list below are from before that test.
 
 | Work | Commit | What changed |
 |---|---|---|

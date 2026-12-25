@@ -7,7 +7,7 @@ You have played the first days of the game. New since then: more land, eight roo
 **Version:** the newest one that passed in Unity, see AUTONOMOUS_PROGRESS.md. This guide describes the version with the start on the family land.
 
 ## Before you start
-1. Tell Claude on the Mac: **"Get the playtest ready: the newest version of pull request 1, a copy of my saved game, and the two playtest saves."** Your own game is then safe, and you can ask for it back at the end.
+1. Tell Claude on the Mac: **"Get the playtest ready: the version in main, a copy of my saved game, and the two playtest saves."** Your own game is then safe, and you can ask for it back at the end.
 2. Open the HotelJuragan project in Unity 6000.3.31f1 and the scene `Assets/_Game/Scenes/Neighbourhood`. `HotelMain` is the old test scene.
 3. Press Play.
 

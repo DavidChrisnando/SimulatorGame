@@ -20,7 +20,7 @@ In Unity Hub choose **Add > Add project from disk** and select this folder. The 
 
 If Unity Hub offers to upgrade the project, cancel. It means the wrong Unity version is installed.
 
-**Check:** HotelMain opens, the Console shows no errors, and `git status` lists no changes.
+**Check:** the scene `Assets/_Game/Scenes/Neighbourhood` opens, the Console shows no errors, and `git status` lists no changes.
 
 ## 3. Connect Claude Code to Unity (tested on David's Mac)
 From Unity's guides for the [plugin](https://docs.unity.com/en-us/ai/unity-plugin/claude-code) and the [Pipeline package](https://docs.unity.com/en-us/unity-cli/unity-pipeline/unity-pipeline-package).
