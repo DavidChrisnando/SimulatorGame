@@ -11,6 +11,10 @@ namespace HotelJuragan.Gameplay
         /// <summary>Tests use their own folder, so they never touch a real saved game. Null means the normal place.</summary>
         public static string FolderForTests { get; set; }
 
+        /// <summary>Runs at every start of Play, before the first scene. A test run that was stopped halfway can't leave its folder behind.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void UseTheNormalPlace() => FolderForTests = null;
+
         private static string Folder => FolderForTests ?? Application.persistentDataPath;
         private static string MainPath => Path.Combine(Folder, "save.json");
         private static string BackupPath => Path.Combine(Folder, "save-backup.json");

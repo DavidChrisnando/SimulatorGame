@@ -167,6 +167,10 @@ namespace HotelJuragan.Gameplay
         /// <summary>The next scene that loads ignores the saved game and replaces it with a new one.</summary>
         public static void IgnoreSaveOnNextLoad() => startFresh = true;
 
+        /// <summary>Runs at every start of Play, before the first scene, so a stopped test can't make the next game ignore its save.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ReadTheSaveAgain() => startFresh = false;
+
         public void StartNewGame()
         {
             IgnoreSaveOnNextLoad();
