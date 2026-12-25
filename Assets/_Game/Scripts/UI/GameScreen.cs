@@ -51,9 +51,7 @@ namespace HotelJuragan.UI
         [SerializeField] private ItemTiles orderTiles;
         [Tooltip("Replaces the pictures while there is only one, with words beside it.")]
         [SerializeField] private Button orderNote;
-        [SerializeField] private RoundedShape orderNoteBack;
-        [SerializeField] private GameIcon orderNoteIcon;
-        [SerializeField] private Text orderNoteWords;
+        [SerializeField] private Text orderTitle;
         [Tooltip("Normal or double speed.")]
         [SerializeField] private Button speedButton;
         [Tooltip("Stands behind the speed that is chosen now.")]
@@ -79,6 +77,8 @@ namespace HotelJuragan.UI
         [SerializeField] private ItemTiles storageTiles;
         [Tooltip("What the owner carries. It only shows when there is something.")]
         [SerializeField] private ItemTiles handTiles;
+        [SerializeField] private RectTransform handCard;
+        [SerializeField] private Text handTitle;
 
         [Header("Camera and phone controls")]
         [SerializeField] private Button northButton;
@@ -102,11 +102,14 @@ namespace HotelJuragan.UI
         private const float CardMargin = 26f;
         private const float WholeRoomsCard = 350f; // The same as in ScreenGenerator.
         private const float RatingPart = 180f;
-        private const float AboveStorage = 210f; // The height of the information panel and a small space.
+        private const float AboveList = 66f; // The title of a list and the space around it.
+        private const float ListMargin = 16f;
+        private const float StorageStart = 78f;
+        private const float AboveStorage = 10f; // Between the storage and a message.
 
         private List<StockItem> toOrder = new List<StockItem>();
         private int shownSpeed = -1;
-        private float usualSpeechHeight, usualStripHeight;
+        private float usualSpeechHeight, usualStripHeight, usualInfoHeight;
         private readonly SpeechLine waitingWords = new SpeechLine();
         private HotelGame game;
         private float speechStartedAt;
@@ -186,6 +189,7 @@ namespace HotelJuragan.UI
             speechText.text = "";
             usualSpeechHeight = speechText.rectTransform.anchoredPosition.y;
             usualStripHeight = StripPlace.anchoredPosition.y;
+            usualInfoHeight = InfoPlace.sizeDelta.y;
             widestGoal = goalText.rectTransform.sizeDelta.x;
             Refresh();
         }
@@ -197,8 +201,7 @@ namespace HotelJuragan.UI
             moneyTap.onClick.AddListener(() => phone.OpenAt(PhonePage.History));
             roomsTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Prices));
             ratingTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Reviews));
-            orderTiles.Tapped += index => phone.OpenAt(PhonePage.Stock, toOrder[index]);
-            orderNote.onClick.AddListener(() => phone.OpenAt(PhonePage.Stock, toOrder[0]));
+            orderNote.onClick.AddListener(() => phone.OpenAt(PhonePage.Stock, toOrder.Count == 1 ? toOrder[0] : (StockItem?)null));
             for (int i = 0; i < speedWords.Length; i++) speedWords[i].text = director.Texts.Get("button.speed", i + 1);
             speedButton.onClick.AddListener(() =>
             {
@@ -338,44 +341,63 @@ namespace HotelJuragan.UI
 
         private void ShowItems()
         {
-            if (storageTiles == null || handTiles == null) return; // Until the neighbourhood is built again.
+            if (storageTiles == null || handTiles == null || orderNote == null) return; // Until the neighbourhood is built again.
             storageTiles.Clear();
             AddSupply(StockItem.Sheet);
-            storageTiles.Add(Symbol.Laundry, game.Laundry.Dirty);
+            storageTiles.Add(Symbol.Laundry, director.Texts.Get("item.dirty"), game.Laundry.Dirty.ToString());
             AddSupply(StockItem.Soap);
             AddSupply(StockItem.Paper);
             if (game.HasBreakfastDisplay) AddSupply(StockItem.Food);
             if (game.HasCanopy) AddSupply(StockItem.Drink);
             storageTiles.Show();
 
-            handTiles.Clear();
-            AddCarried(Symbol.Towel, HandItem.Towel);
-            AddCarried(Symbol.Paper, HandItem.Paper);
-            AddCarried(Symbol.Laundry, HandItem.DirtySheet);
-            if (game.CarriesOrderTo > 0) handTiles.Add(Symbol.Food, 1);
-            handTiles.Show();
-
-            if (orderNote == null) return;
-            toOrder = game.ItemsToOrder();
-            orderTiles.Clear();
-            bool isOne = toOrder.Count == 1;
-            ordersGiveWay = choicePanel.IsOpen; // The answers need this place.
-            orderNote.gameObject.SetActive(isOne && !ordersGiveWay);
-            if (isOne) ShowOrderNote(toOrder[0]);
-            else if (!ordersGiveWay) foreach (StockItem item in toOrder) orderTiles.Add(PictureOf(item), game.AmountOwned(item), LevelToOrder(item));
-            orderTiles.Show();
+            ShowHands();
+            ShowOrders();
         }
 
-        private SupplyLevel LevelToOrder(StockItem item) => game.AmountOwned(item) == 0 ? SupplyLevel.Empty : SupplyLevel.Low;
-
-        /// <summary>One thing has space for its name, such as "Sabun tinggal 1".</summary>
-        private void ShowOrderNote(StockItem item)
+        /// <summary>What the owner holds and where it goes. The dirty sheets come last, because they can wait.</summary>
+        private void ShowHands()
         {
-            orderNoteBack.color = orderTiles.ColourOf(LevelToOrder(item));
-            orderNoteIcon.Show(PictureOf(item));
-            int left = game.AmountOwned(item);
-            orderNoteWords.text = director.Texts.Get(left == 0 ? "stock.gone" : "stock.left", director.Texts.Get("stock.item." + ((int)item + 1)), left);
+            GameTexts texts = director.Texts;
+            handTiles.Clear();
+            int towels = game.InHands(HandItem.Towel);
+            if (towels > 0)
+            {
+                string rooms = string.Join(", ", game.Tasks().Where(task => task.Kind == TaskKind.Towel).Take(towels).Select(task => task.RoomNumber));
+                handTiles.Add(Symbol.Towel, rooms == "" ? texts.Get("hand.towel_spare", towels) : texts.Get("hand.towel", towels, rooms));
+            }
+            if (game.InHands(HandItem.Paper) > 0) handTiles.Add(Symbol.Paper, texts.Get("hand.paper", game.InHands(HandItem.Paper)));
+            if (game.CarriesOrderTo > 0) handTiles.Add(Symbol.Food, texts.Get("hand.order", texts.Get("warung.place." + game.CarriesOrderTo)));
+            if (game.InHands(HandItem.DirtySheet) > 0) handTiles.Add(Symbol.Laundry, texts.Get("hand.sheet", game.InHands(HandItem.DirtySheet)));
+            handTiles.Show();
+            if (handTiles.Count == 0) return;
+            handTitle.text = texts.Get("hand.title");
+            handCard.sizeDelta = new Vector2(Mathf.Max(handTiles.FitWords(), handTitle.preferredWidth) + 2f * ListMargin, AboveList + handTiles.Height + ListMargin);
         }
+
+        /// <summary>What is nearly gone and hasn't been ordered yet. A tap opens the shop.</summary>
+        private void ShowOrders()
+        {
+            GameTexts texts = director.Texts;
+            toOrder = game.ItemsToOrder();
+            ordersGiveWay = choicePanel.IsOpen; // The answers need this place.
+            orderNote.gameObject.SetActive(toOrder.Count > 0 && !ordersGiveWay);
+            orderTiles.Clear();
+            foreach (StockItem item in toOrder)
+            {
+                int left = game.AmountOwned(item);
+                orderTiles.Add(PictureOf(item), NameOf(item), AmountInWords(left, true), left == 0 ? SupplyLevel.Empty : SupplyLevel.Low);
+            }
+            orderTiles.Show();
+            int more = toOrder.Count - orderTiles.Count;
+            orderTitle.text = more > 0 ? texts.Get("order.title_more", more) : texts.Get("order.title");
+            var note = (RectTransform)orderNote.transform;
+            note.sizeDelta = new Vector2(note.sizeDelta.x, AboveList + orderTiles.Height + ListMargin);
+        }
+
+        private string NameOf(StockItem item) => director.Texts.Get("item." + ((int)item + 1));
+
+        private string AmountInWords(int amount, bool isLow) => amount == 0 ? director.Texts.Get("item.gone") : isLow ? director.Texts.Get("item.left", amount) : amount.ToString();
 
         private static Symbol PictureOf(StockItem item)
         {
@@ -389,11 +411,11 @@ namespace HotelJuragan.UI
             }
         }
 
-        private void AddSupply(StockItem item) => storageTiles.Add(PictureOf(item), game.Stock.AmountOf(item), game.LevelOf(item));
-
-        private void AddCarried(Symbol symbol, HandItem item)
+        private void AddSupply(StockItem item)
         {
-            if (game.InHands(item) > 0) handTiles.Add(symbol, game.InHands(item));
+            SupplyLevel level = game.LevelOf(item);
+            int amount = game.Stock.AmountOf(item);
+            storageTiles.Add(PictureOf(item), NameOf(item), AmountInWords(amount, level == SupplyLevel.Low), level);
         }
 
         /// <summary>Says once why more or fewer guests will come, when the rating passes a limit.</summary>
@@ -863,10 +885,12 @@ namespace HotelJuragan.UI
             // They use the same part of the screen, so there is one message at a time.
             speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || (waitingWords.IsImportant && !showsHint));
             speechStrip.SetActive(speechText.enabled && speechText.text != "");
-            PlaceSpeech(IsAtStorage ? AboveStorage : 0f);
+            PlaceSpeech(IsAtStorage ? InfoPlace.sizeDelta.y + AboveStorage : 0f);
             followCamera.PanelIsOpen = choicePanel.IsOpen;
             followCamera.ShowsSign = choicePanel.IsOpen && !game.IsOpen; // The only choice before the hotel opens.
             ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);
+            // A message above the storage needs the place of this card for a moment.
+            if (handCard != null) handCard.gameObject.SetActive(handTiles.Count > 0 && !(IsAtStorage && speechStrip.activeSelf));
         }
 
         /// <summary>
@@ -887,6 +911,8 @@ namespace HotelJuragan.UI
                 new Vector3(x, place.y, sign.position.z - PlaceBeforeSign)
             }, true);
         }
+
+        private RectTransform InfoPlace => (RectTransform)infoPanel.transform;
 
         private RectTransform StripPlace => (RectTransform)speechStrip.transform;
 
@@ -940,7 +966,9 @@ namespace HotelJuragan.UI
             {
                 infoTitle.text = title;
                 infoBody.text = spot.InfoBody;
-                if (storageTiles != null) storageTiles.gameObject.SetActive(spot is StorageSpot);
+                bool isStorage = spot is StorageSpot;
+                if (storageTiles != null) storageTiles.gameObject.SetActive(isStorage);
+                InfoPlace.sizeDelta = new Vector2(InfoPlace.sizeDelta.x, isStorage && storageTiles != null ? StorageStart + storageTiles.Height + ListMargin : usualInfoHeight);
             }
         }
 

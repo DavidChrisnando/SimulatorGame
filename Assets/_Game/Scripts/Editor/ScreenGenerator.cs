@@ -47,8 +47,6 @@ namespace HotelJuragan.EditorTools
         // text size 16, and 120 is as large as its smallest button (48). Don't go below these. Shorten the words instead.
         private const int WordSize = 40;
         private const float ButtonHeight = 120f;
-        private const float TileHeight = 112f;
-        private const int HandKinds = 4; // Towels, paper, dirty sheets and an order of the warung.
 
         public static void Build(SceneBuilder b, HotelDirector director, OwnerController owner, FollowCamera followCamera, Transform table, GoalArrow goalArrow)
         {
@@ -107,17 +105,13 @@ namespace HotelJuragan.EditorTools
             Button roomsTap = TapArea(b, "Rooms tap", Of(safe), TopRight, new Vector2(-344f, -18f), new Vector2(168f, ButtonHeight));
             Button ratingTap = TapArea(b, "Rating tap", Of(safe), TopRight, new Vector2(-162f, -18f), new Vector2(180f, ButtonHeight));
 
-            GameObject orderRow = Rect(b, "Order tiles", Of(safe), TopRight, new Vector2(-162f, -152f), new Vector2(418f, ButtonHeight), CreateEmpty);
-            ItemTiles orderTiles = Tiles(b, "Order tiles", orderRow, 3, TopRight, ButtonHeight, true);
-            Button orderNote = CardButton(b, "Order note", Of(safe), TopRight, new Vector2(-162f, -152f), new Vector2(400f, ButtonHeight), Cream, 26f);
-            GameObject noteBack = Rounded(b, "Order note back", Of(orderNote), new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(84f, 84f), Light, 18f);
-            SetRim(noteBack, 4f);
-            GameObject noteIcon = CardIcon(b, "Order note icon", Of(noteBack), Centre, Vector2.zero, 56f, Symbol.Soap);
-            Text noteWords = CardWords(b, "Order note words", Of(orderNote), new Vector2(0f, 0.5f), new Vector2(114f, 0f), new Vector2(276f, 104f), WordSize, Plain);
-            if (noteWords != null) noteWords.lineSpacing = 0.85f;
+            foreach (string old in new[] { "Order tiles", "Hand tiles", "Storage tiles" }) b.Retire(old); // Pictures without names, which nobody understood.
+            Button orderNote = CardButton(b, "Order note", Of(safe), TopRight, new Vector2(-162f, -152f), new Vector2(400f, 140f), Cream, 26f);
+            Text orderTitle = CardWords(b, "Order title words", Of(orderNote), TopLeft, new Vector2(20f, -10f), new Vector2(364f, 52f), WordSize, Headline);
+            ItemTiles orderTiles = Items(b, "Order list", Of(orderNote), new Vector2(16f, -66f), 368f, 2);
 
             // New objects come last, on top of the phone and the other panels. These belong below them, and the cards below everything.
-            foreach (GameObject item in new[] { ratingIcon, countIcon, roomsLine, moneyIcon, clockIcon, speechStrip, orderRow, ObjectOf(orderNote), ObjectOf(speed),
+            foreach (GameObject item in new[] { ratingIcon, countIcon, roomsLine, moneyIcon, clockIcon, speechStrip, ObjectOf(orderNote), ObjectOf(speed),
                 ObjectOf(moneyTap), ObjectOf(roomsTap), ObjectOf(ratingTap), moneyCard, clockCard, roomsCard })
             {
                 if (item != null) item.transform.SetAsFirstSibling();
@@ -145,11 +139,13 @@ namespace HotelJuragan.EditorTools
             Text infoBody = CardWords(b, "Info body", Of(info), Top, new Vector2(0f, -76f), new Vector2(840f, 112f), WordSize, Plain, TextAnchor.UpperCenter);
             if (infoBody != null) infoBody.lineSpacing = 0.85f;
 
-            ItemTiles storageTiles = Tiles(b, "Storage tiles", Rect(b, "Storage tiles", Of(info), Top, new Vector2(0f, -74f), new Vector2(860f, 112f), CreateEmpty), 6, Top, TileHeight);
-            GameObject handRow = Rect(b, "Hand tiles", Of(safe), BottomLeft, new Vector2(30f, 356f), new Vector2(276f, 232f), CreateEmpty);
-            ItemTiles handTiles = Tiles(b, "Hand tiles", handRow, HandKinds, TopLeft, TileHeight);
-            b.SetNumber(handTiles, "perColumn", 2); // Two rows fit between the stick and Lewati, also on a very wide phone.
-            if (handRow != null) handRow.transform.SetAsFirstSibling(); // Below the phone and the other panels.
+            ItemTiles storageTiles = Items(b, "Storage list", Of(info), new Vector2(20f, -78f), 415f, 6);
+            b.SetNumber(storageTiles, "columns", 2);
+            // Three rows fit between the stick and Lewati, also on a very wide phone.
+            GameObject handCard = CardBox(b, "Hand card", Of(safe), BottomLeft, new Vector2(28f, 350f), new Vector2(420f, 140f), 26f);
+            Text handTitle = CardWords(b, "Hand title", Of(handCard), TopLeft, new Vector2(20f, -10f), new Vector2(380f, 52f), WordSize, Headline);
+            ItemTiles handTiles = Items(b, "Hand list", Of(handCard), new Vector2(16f, -66f), 388f, 3);
+            if (handCard != null) handCard.transform.SetAsFirstSibling(); // Below the phone and the other panels.
 
             // The answers stand at the right, near the thumb, and what a person says in a bubble at the left. ChoicePanel fits both to their words.
             GameObject choices = NoteCard(b, "Choice panel", Of(safe), BottomRight, new Vector2(-28f, 30f), new Vector2(620f, 500f), true);
@@ -269,10 +265,10 @@ namespace HotelJuragan.EditorTools
             b.Connect(edgeArrow, "goal", goalArrow);
             b.Connect(edgeArrow, "view", followCamera != null ? followCamera.GetComponent<Camera>() : null);
             b.Connect(edgeArrow, "arrow", Of(pointer));
-            b.Connect(edgeArrow, "obstacles", new[]
+            b.Connect(edgeArrow, "covers", new[]
             {
                 "Money card", "Clock card", "Goal strip", "Rooms card", "Pause button", "North button", "Skip button", "Joystick", "Speech strip",
-                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button", "Hand tiles", "Order tiles", "Order note", "Speed button"
+                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button", "Hand card", "Order note", "Speed button"
             }.Select(b.Find).Where(item => item != null).Select(item => (Object)item.transform).ToArray());
 
             var titleScreen = SceneBuilder.Need<TitleScreen>(canvas);
@@ -363,9 +359,9 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "handTiles", handTiles);
             b.Connect(gameScreen, "orderTiles", orderTiles);
             b.Connect(gameScreen, "orderNote", orderNote);
-            b.Connect(gameScreen, "orderNoteBack", noteBack != null ? noteBack.GetComponent<RoundedShape>() : null);
-            b.Connect(gameScreen, "orderNoteIcon", noteIcon != null ? noteIcon.GetComponent<GameIcon>() : null);
-            b.Connect(gameScreen, "orderNoteWords", noteWords);
+            b.Connect(gameScreen, "orderTitle", orderTitle);
+            b.Connect(gameScreen, "handCard", Of(handCard));
+            b.Connect(gameScreen, "handTitle", handTitle);
             b.Connect(gameScreen, "speedButton", speed);
             b.Connect(gameScreen, "speedMark", speedMark != null ? speedMark.GetComponent<RoundedShape>() : null);
             b.Connect(gameScreen, "speedWords", speeds);
@@ -945,31 +941,32 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>Boxes with a picture and a number, for the storage and for what the owner carries.</summary>
-        private static ItemTiles Tiles(SceneBuilder b, string id, GameObject row, int count, Vector2 side, float height, bool canTap = false)
+        private static ItemTiles Items(SceneBuilder b, string id, Transform card, Vector2 position, float width, int count)
         {
-            if (row == null) return null;
-            var size = new Vector2(134f, height);
+            GameObject list = Rect(b, id, card, TopLeft, position, new Vector2(width, 56f), CreateEmpty);
+            if (list == null) return null;
             var backs = new Object[count];
             var icons = new Object[count];
-            var numbers = new Object[count];
+            var names = new Object[count];
+            var amounts = new Object[count];
             for (int i = 0; i < count; i++)
             {
-                string box = id + " " + (i + 1);
-                GameObject back = Rounded(b, box, Of(row), side, new Vector2(i * 142f, 0f), size, Light, 18f);
+                string row = id + " " + (i + 1);
+                GameObject back = Rounded(b, row, Of(list), TopLeft, new Vector2(0f, -66f * i), new Vector2(width, 56f), Light, 16f);
                 if (back == null) continue;
-                SetRim(back, 4f);
-                if (canTap) SceneBuilder.Need<Button>(back);
-                GameObject icon = Icon(b, box + " icon", Of(back), Top, new Vector2(0f, -7f), 54f, Symbol.Sheet, false);
-                if (icon != null) icon.GetComponent<GameIcon>().color = Ink;
+                GameObject icon = CardIcon(b, row + " icon", Of(back), new Vector2(0f, 0.5f), new Vector2(10f, 0f), 46f, Symbol.Sheet);
                 backs[i] = back.GetComponent<RoundedShape>();
                 icons[i] = icon != null ? icon.GetComponent<GameIcon>() : null;
-                numbers[i] = Label(b, box + " number", Of(back), Bottom, Vector2.zero, new Vector2(134f, 50f), WordSize, TextAnchor.MiddleCenter, Ink);
+                names[i] = CardWords(b, row + " name", Of(back), new Vector2(0f, 0.5f), new Vector2(66f, 0f), new Vector2(300f, 56f), WordSize, Plain);
+                amounts[i] = CardWords(b, row + " amount", Of(back), new Vector2(1f, 0.5f), new Vector2(-14f, 0f), new Vector2(140f, 56f), WordSize, Headline, TextAnchor.MiddleRight);
             }
-            var tiles = SceneBuilder.Need<ItemTiles>(row);
-            b.Connect(tiles, "backs", backs);
-            b.Connect(tiles, "icons", icons);
-            b.Connect(tiles, "numbers", numbers);
-            return tiles;
+            foreach (Text words in names.Concat(amounts).OfType<Text>()) words.horizontalOverflow = HorizontalWrapMode.Overflow; // Always one line.
+            var items = SceneBuilder.Need<ItemTiles>(list);
+            b.Connect(items, "backs", backs);
+            b.Connect(items, "icons", icons);
+            b.Connect(items, "names", names);
+            b.Connect(items, "amounts", amounts);
+            return items;
         }
 
         private static GameObject CreateRing()

@@ -87,7 +87,7 @@ namespace HotelJuragan.Tests
             Rect arrow = BoxOf(GameObject.Find("Edge arrow"));
             Rect safe = BoxOf(GameObject.Find("Safe area"));
             Assert.IsTrue(safe.Contains(arrow.min) && safe.Contains(arrow.max), "It left the screen at turn " + turn);
-            string[] names = { "Money card", "Clock card", "Goal strip", "Rooms card", "Pause button", "North button", "Skip button", "Speed button", "Order tiles", "Order note", "Joystick",
+            string[] names = { "Money card", "Clock card", "Goal strip", "Rooms card", "Pause button", "North button", "Skip button", "Speed button", "Hand card", "Order note", "Joystick",
                 "Speech strip", "Info panel", "Action button", "Phone button" };
             foreach (GameObject item in names.Select(GameObject.Find).Where(item => item != null))
             {

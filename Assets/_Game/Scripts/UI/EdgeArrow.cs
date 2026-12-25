@@ -28,7 +28,7 @@ namespace HotelJuragan.UI
         [SerializeField] private Camera view;
         [SerializeField] private RectTransform arrow;
         [Tooltip("Buttons and words that the arrow stays clear of while they are visible.")]
-        [SerializeField] private RectTransform[] obstacles = new RectTransform[0];
+        [SerializeField] private RectTransform[] covers = new RectTransform[0];
 
         private readonly Vector3[] corners = new Vector3[4];
         private Rect[] taken;
@@ -40,7 +40,7 @@ namespace HotelJuragan.UI
 
         private void Start()
         {
-            taken = new Rect[obstacles.Length];
+            taken = new Rect[covers.Length];
             arrow.gameObject.SetActive(false);
             director.Game.Changed += FindPlace;
             FindPlace();
@@ -95,7 +95,7 @@ namespace HotelJuragan.UI
         private int FindTaken()
         {
             int count = 0;
-            foreach (RectTransform item in obstacles)
+            foreach (RectTransform item in covers)
             {
                 if (item != null && item.gameObject.activeInHierarchy) taken[count++] = BoxOf(item);
             }

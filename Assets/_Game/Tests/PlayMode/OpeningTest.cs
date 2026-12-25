@@ -1803,6 +1803,22 @@ namespace HotelJuragan.Tests
             }
         }
 
+        /// <summary>Every row stays inside its card, and its name doesn't reach the amount.</summary>
+        private static void AssertListFits(string list, string card)
+        {
+            Canvas.ForceUpdateCanvases();
+            Rect frame = OnScreen((RectTransform)GameObject.Find(card).transform, null);
+            for (int i = 1; GameObject.Find(list + " " + i) != null; i++)
+            {
+                var row = (RectTransform)GameObject.Find(list + " " + i).transform;
+                Rect place = OnScreen(row, null);
+                Assert.IsTrue(frame.Contains(place.min) && frame.Contains(place.max), list + " " + i + " sticks out.");
+                Text name = WordsOf(list + " " + i + " name");
+                float used = name.rectTransform.anchoredPosition.x + name.preferredWidth + WordsOf(list + " " + i + " amount").preferredWidth;
+                Assert.Less(used, row.rect.width - 20f, name.text + " needs more room.");
+            }
+        }
+
         /// <summary>The part of the screen that something covers, in pixels, a little smaller because of rounding.</summary>
         private static Rect OnScreen(RectTransform item, Camera view)
         {
@@ -3206,30 +3222,35 @@ namespace HotelJuragan.Tests
 
             yield return WalkTo(new Vector3(-2f, 0f, 9.3f));
             Assert.AreEqual("Ambil Handuk", interactor.Current.ActionLabel);
-            Assert.IsNotNull(GameObject.Find("Storage tiles 4"), "Sheets, dirty sheets, soap and paper.");
-            Assert.IsNull(GameObject.Find("Storage tiles 5"), "No breakfast and no drinks yet.");
-            Assert.AreEqual("1", WordsOf("Storage tiles 4 number").text);
-            Assert.AreNotEqual(GameObject.Find("Storage tiles 3").GetComponent<RoundedShape>().color, GameObject.Find("Storage tiles 4").GetComponent<RoundedShape>().color, "Paper runs low, soap doesn't.");
+            Assert.IsNotNull(GameObject.Find("Storage list 4"), "Sheets, dirty sheets, soap and paper.");
+            Assert.IsNull(GameObject.Find("Storage list 5"), "No breakfast and no drinks yet.");
+            Assert.AreEqual("Tisu", WordsOf("Storage list 4 name").text);
+            Assert.AreEqual("sisa 1", WordsOf("Storage list 4 amount").text);
+            Assert.AreEqual("5", WordsOf("Storage list 3 amount").text);
+            AssertListFits("Storage list", "Info panel");
+            Assert.AreNotEqual(GameObject.Find("Storage list 3").GetComponent<RoundedShape>().color, GameObject.Find("Storage list 4").GetComponent<RoundedShape>().color, "Paper runs low, soap doesn't.");
             Assert.IsNull(GameObject.Find("Carried towel 1"));
-            Assert.IsNull(GameObject.Find("Hand tiles"));
+            Assert.IsNull(GameObject.Find("Hand card"));
             // An important message leaves the pictures visible.
             UnityEngine.Object.FindFirstObjectByType<GameScreen>().PakRtSays("Halo");
             yield return WaitFor(() => GameObject.Find("Speech strip") != null, 6f, "Pak RT to say something");
             yield return null;
-            Assert.IsNotNull(GameObject.Find("Storage tiles"));
-            Assert.GreaterOrEqual(((RectTransform)GameObject.Find("Speech strip").transform).anchoredPosition.y, 240f, "Above the pictures.");
+            Assert.IsNotNull(GameObject.Find("Storage list"));
+            Assert.IsFalse(OnScreen((RectTransform)GameObject.Find("Speech strip").transform, null).Overlaps(OnScreen((RectTransform)GameObject.Find("Info panel").transform, null)), "Above the storage.");
             yield return Press();
             yield return null;
             Assert.IsNotNull(GameObject.Find("Carried towel 1"));
             Assert.IsNull(GameObject.Find("Carried towel 2"));
-            Assert.AreEqual("1", WordsOf("Hand tiles 1 number").text);
-
+            
             yield return WalkTo(new Vector3(-4f, 0f, 9.5f));
-            Assert.IsNull(GameObject.Find("Storage tiles"), "Only at the storage.");
+            Assert.AreEqual("1 handuk ke Kamar 1", WordsOf("Hand list 1 name").text, "What it is and where it goes.");
+            AssertListFits("Hand list", "Hand card");
+            Assert.IsNull(GameObject.Find("Storage list"), "Only at the storage.");
             yield return Press();
             Assert.AreEqual(TowelState.OnTime, game.Stays.Last().Towel);
             yield return null;
             Assert.IsNull(GameObject.Find("Carried towel 1"));
+            Assert.IsNull(GameObject.Find("Hand card"), "The hands are empty again.");
         }
 
         [UnityTest]
@@ -3322,7 +3343,10 @@ namespace HotelJuragan.Tests
             Time.timeScale = 1f;
             yield return null;
 
-            StringAssert.StartsWith("Tisu toilet", WordsOf("Order note words").text);
+            Assert.AreEqual("Perlu dibeli", WordsOf("Order title words").text);
+            Assert.AreEqual("Tisu", WordsOf("Order list 1 name").text);
+            Assert.AreEqual("sisa 1", WordsOf("Order list 1 amount").text);
+            AssertListFits("Order list", "Order note");
             string[] parts = { "Money card", "Clock card", "Speed button", "Skip button", "Goal strip", "Rooms card", "Order note", "Pause button", "Joystick", "Phone button", "Action button" };
             RectTransform[] shown = parts.Select(GameObject.Find).Where(item => item != null).Select(item => (RectTransform)item.transform).ToArray();
             for (int i = 0; i < shown.Length; i++)

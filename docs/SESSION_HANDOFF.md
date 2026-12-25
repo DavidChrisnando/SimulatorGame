@@ -2,13 +2,15 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 24 December 2026, evening Melbourne time, by Claude
+**Updated:** 26 December 2026, early morning Melbourne time, by Claude
 
 ## Where things stand
 - **The stable version is 77453d8 plus the corrected test 7ebb57e** (the code of fd905b3 with its scene). In Unity on David's Mac 400 of 400 Edit Mode tests pass. The full Play Mode run passed 100 of 101. The one failure was a test that stood in the wrong place. It is corrected and passes on its own, but there was no second full Play Mode run. Carrying, the sign preview, the main screen, 2x and hiring Sari also work by hand. Before it: 42e6270 (387 and 99, all passed), and 6be5c07.
 - **53917a5 with scene 7071981 (Warung Bu Sri, the list of what is locked, furniture) passes in Unity:** Edit 416 of 416, Play 103 of 104, hand checks good, no Console errors. The one failure, PartsOfTheHotelAreJoinedToDrawLess, counted hidden furniture. The earlier run that hung was most likely caused by a test script on the Mac (not proven).
 - **0f40dfb (Jiliani's room models, a girl or boy owner, rooms like Jiliani's Kamar 1) passes in Unity** with import settings that Unity wrote on the Mac: Edit 418 of 418, Play 121 of 122, hand checks good. The one failure was a button of 110 that must be 120.
-- **The newest code has not run in Unity.** It adds those import settings, a test for them, and the corrections at the top of CHANGELOG.md. Expected 419 Edit Mode and 122 Play Mode tests, after Build Neighbourhood.
+- **bd7de52 with scene f20cefc passes in Unity:** Edit 419 of 419, Play 122 of 122. Two hand checks are open: long words on buttons at 20:9, and a guest walking past the chair.
+- **The newest code has not run in Unity.** It adds one shared colour picture for the room models, the guest Mas Bagus, more of Jiliani's lines, Jiliani's main screen, conversations and phone colours, and words for what is held, stored and to be bought. Expected 419 Edit Mode and 126 Play Mode tests, after Build Neighbourhood.
+- David approved all of Jiliani's designs on 24 December. Still in the old look: title, name, choice of owner, evening recap and mini-games. Portraits in the speech bubble are a plain icon.
 - Draw batches with the phone's settings, measured in the Editor: 429 with the third-star save (363 before the models), 543 with eight full rooms and guests (499 before).
 - **A new model or picture needs a full .meta file from Unity.** One with only an id imports wrongly without any message.
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. Merging, installing Android support, buying and publishing still need David's yes.
