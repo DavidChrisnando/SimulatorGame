@@ -594,9 +594,8 @@ namespace HotelJuragan.EditorTools
         private static void Diner(SceneBuilder b, Transform place, string id, Material shirt)
         {
             const float stoolHeight = 0.4f;
-            Person(b, place, id, shirt);
-            bool sits = place != null && place.localPosition.y < 0f;
-            if (sits && CharacterFile(SittingFile) != null) GuestModel(b, place, id, shirt, SittingFile, id + " model", stoolHeight - place.localPosition.y);
+            bool sits = place != null && place.localPosition.y < 0f && CharacterFile(SittingFile) != null;
+            Person(b, place, id, shirt, null, sits ? SittingFile : GuestFile, sits ? stoolHeight - place.localPosition.y : 0f);
         }
 
         /// <summary>A shelf with sheets, a basket and a washing machine, against the wall between the two doors.</summary>
@@ -1231,8 +1230,7 @@ namespace HotelJuragan.EditorTools
             Vector3 bedEdge = hasPoses ? new Vector3(-0.33f, 0.52f, 0.2f) : new Vector3(-0.1f, -0.25f, 0.2f);
             Material firstShirt = Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f);
             Transform awake = b.Group(name + " awake guest", room, bedEdge, 90f);
-            Person(b, awake, name + " guest", firstShirt);
-            if (CharacterFile(RoomFile) != null) GuestModel(b, awake, name + " guest", firstShirt, RoomFile, name + " guest model");
+            Person(b, awake, name + " guest", firstShirt, null, CharacterFile(RoomFile) != null ? RoomFile : GuestFile);
             GameObject newspaper = b.Shape(name + " newspaper", awake, PrimitiveType.Cube, hasPoses ? new Vector3(0f, 0.4f, 0.4f) : new Vector3(0f, 1.05f, 0.42f), new Vector3(0.5f, 0.36f, 0.02f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false, new Vector3(hasPoses ? -10f : -20f, 0f, 0f));
 
             Transform places = b.Group(name + " guest places", room);
@@ -2114,14 +2112,14 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>A placeholder body until the partner's character models exist. The cap shows which way it faces.</summary>
-        private static void Person(SceneBuilder b, Transform parent, string id, Material shirt, Material cap = null)
+        private static void Person(SceneBuilder b, Transform parent, string id, Material shirt, Material cap = null, string pose = GuestFile, float height = 0f)
         {
             b.Shape(id + " body", parent, PrimitiveType.Capsule, new Vector3(0f, 0.7f, 0f), new Vector3(0.55f, 0.7f, 0.45f), shirt, false);
             b.Shape(id + " head", parent, PrimitiveType.Sphere, new Vector3(0f, 1.55f, 0f), new Vector3(0.42f, 0.46f, 0.42f), Colour("Skin", 0.72f, 0.52f, 0.38f), false);
             b.Shape(id + " cap", parent, PrimitiveType.Cube, new Vector3(0f, 1.72f, 0.1f), new Vector3(0.36f, 0.08f, 0.5f), cap != null ? cap : Colour("Asphalt", 0.35f, 0.35f, 0.37f), false);
 
             if (CharacterModels.TryGetValue(id, out string file)) CharacterModel(b, parent, id, file, Clothes(file, file + "_Palette"));
-            else if (cap == null && id != "Owner") GuestModel(b, parent, id, shirt, GuestFile, id + " model");
+            else if (cap == null && id != "Owner") GuestModel(b, parent, id, shirt, pose, id + " model", height);
         }
 
         /// <summary>Who has a model of their own. Without its file a person keeps the simple shapes.</summary>
@@ -2176,8 +2174,9 @@ namespace HotelJuragan.EditorTools
             b.Connect(look, "shirt", body.GetComponent<Renderer>());
             b.Connect(look, "shirts", shirts);
             b.Connect(look, "looks", looks);
-            b.Connect(look, "man", man.sharedMesh);
-            b.Connect(look, "woman", woman.sharedMesh);
+            // Scenes built before 26 December have the standing guest here for everyone.
+            b.Replace(look, "man", man.sharedMesh);
+            b.Replace(look, "woman", woman.sharedMesh);
             return model;
         }
 
