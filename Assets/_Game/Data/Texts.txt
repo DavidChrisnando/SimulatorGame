@@ -32,6 +32,8 @@ pakrt.name = Pak RT
 # After the first guest has paid. Then he also says his line about the street.
 pakrt.welcome = Selamat, tamu pertamamu sudah masuk! Saya Pak RT, tinggal di sebelah.
 pakrt.close = Siap, Pak!
+# Once, for an older game that began with less money
+family.help = Ada titipan dari keluargamu: {0}. Pesannya, pakai buat bangun Kamar 2, ya!
 
 # Rooms
 room.name = Kamar {0}
@@ -1025,6 +1027,7 @@ history.wage_receptionist = Upah Dimas, resepsionis
 history.wage_technician = Upah Pak Joko, teknisi
 history.utilities = Listrik dan air
 history.refund = Ganti rugi, Kamar {0}
+history.family_help = Bantuan keluarga
 history.test = Uang uji coba
 history.other = Lain-lain
 

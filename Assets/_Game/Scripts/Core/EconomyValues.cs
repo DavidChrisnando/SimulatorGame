@@ -6,6 +6,8 @@ namespace HotelJuragan.Core
     {
         public long StartingCash;
         public long FirstRoomCost;
+        /// <summary>What an older saved game gets once. 0 gives nothing.</summary>
+        public long FamilyHelp;
         /// <summary>Kamar 2 is built and paid for in steps, so the player sees it grow while saving.</summary>
         public long[] SecondRoomStages;
         public long[] ThirdRoomStages;

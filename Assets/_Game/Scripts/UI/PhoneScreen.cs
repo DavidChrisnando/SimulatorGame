@@ -1101,6 +1101,7 @@ namespace HotelJuragan.UI
                 case TransactionKind.MealSales: return "history.meal_sales";
                 case TransactionKind.MealCost: return "history.meal_cost";
                 case TransactionKind.TechnicianWage: return "history.wage_technician";
+                case TransactionKind.FamilyHelp: return "history.family_help";
                 case TransactionKind.TestMoney: return "history.test";
                 default: return "history.other";
             }

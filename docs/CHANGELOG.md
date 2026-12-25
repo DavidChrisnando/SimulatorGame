@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-26: "Bantuan keluarga": a saved game with only Kamar 1 that began with less money than a new game gets Rp950.000 once. Pak RT brings it. Not yet run in Unity.
 - 2026-12-26: The Kasur VIP is now Jiliani's modern room ("Kamar modern"), for the same price and from the same second star: her bed, a wooden floor with a rug, a wall panel, curtains, a blue armchair and a plant. The player's own furniture takes the place of the armchair and the plant. Rooms that already have the Kasur VIP turn modern too. Dimas wears his hotel uniform from the second star, for free. Not yet run in Unity.
 - 2026-12-26: The storage list also shows the towels, its button has a picture of what you take or put there, and the list of what you hold shows all four kinds of things. Not yet run in Unity.
 - 2026-12-26: Faces from Jiliani's models stand in conversations and in the app Tim, every app has a yellow bar at the top, and the first screen of the phone is cream. The guest Mas Dimas is now Mas Raka, because the receptionist is called Dimas. Not yet run in Unity.

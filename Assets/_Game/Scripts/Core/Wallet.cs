@@ -6,7 +6,7 @@ namespace HotelJuragan.Core
 {
     // Saved games store these as numbers, so add new kinds only at the end.
     // OldInstalment is only in saves from before 23 December 2026, when the land was paid in parts.
-    public enum TransactionKind { OpeningBalance, Land, OldInstalment, BuildRoom, Mattress, RoomPayment, Tip, TestMoney, BreakfastDisplay, BreakfastSales, BreakfastFood, Supplies, Canopy, DrinkSales, DrinkCost, Wage, Fan, Technician, Ac, Storage, BankDeposit, BankWithdrawal, BankInterest, AdBonus, Tax, WestLand, Bathroom, Upstairs, ReceptionistWage, TechnicianWage, Utilities, Refund, Decoration, Restaurant, MealSales, MealCost, Bed, WarungJob, Furniture }
+    public enum TransactionKind { OpeningBalance, Land, OldInstalment, BuildRoom, Mattress, RoomPayment, Tip, TestMoney, BreakfastDisplay, BreakfastSales, BreakfastFood, Supplies, Canopy, DrinkSales, DrinkCost, Wage, Fan, Technician, Ac, Storage, BankDeposit, BankWithdrawal, BankInterest, AdBonus, Tax, WestLand, Bathroom, Upstairs, ReceptionistWage, TechnicianWage, Utilities, Refund, Decoration, Restaurant, MealSales, MealCost, Bed, WarungJob, Furniture, FamilyHelp }
 
     /// <summary>One change of the player's money. Nothing changes it after it is recorded.</summary>
     [Serializable]
@@ -75,6 +75,13 @@ namespace HotelJuragan.Core
         {
             if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
             Record(amount, TransactionKind.WarungJob, 0, 0);
+        }
+
+        /// <summary>The caller makes sure that it comes only once. It never counts as income.</summary>
+        public void ReceiveFamilyHelp(long amount)
+        {
+            if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            Record(amount, TransactionKind.FamilyHelp, 0, 0);
         }
 
         /// <summary>Returns false and changes nothing when there isn't enough money.</summary>

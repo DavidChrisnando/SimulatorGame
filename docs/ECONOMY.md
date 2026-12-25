@@ -93,7 +93,9 @@ The save as it is on day 12, with a one-time gift of the money the old start did
 | Rp650.000 | at once | 8 days, 18 min |
 | **Rp950.000, the exact difference** | at once | 5 days, 12 min |
 
-**Recommendation:** keep the prices of new games, because they already bring Kamar 2 after 23 to 28 minutes. Give a save from the older start with only one room Rp950.000 once, as "Bantuan keluarga" in the money history. It needs David's yes, because it changes a saved game.
+**Built on 26 December, after David's yes to good improvements:** Pak RT brings the Rp950.000 when such a game is opened. Only a game with Kamar 1 alone gets it, and only if at most Rp50.000 was left after building it. `familyHelp` in the EconomyConfig changes the amount, and 0 switches it off.
+
+**Recommendation:** keep the prices of new games, because they already bring Kamar 2 after 23 to 28 minutes. Give a save from the older start with only one room Rp950.000 once, as "Bantuan keluarga" in the money history.
 
 ### With staff who sweep and bring towels, and automatic orders (24 December)
 Simulated with the present prices, 12 games, a casual player who leaves these jobs to the staff:

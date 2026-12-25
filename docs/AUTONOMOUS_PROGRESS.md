@@ -28,7 +28,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 18 | Jiliani's pull requests 10 to 17: live game, shared colours for its models, faces, phone, storage list | 8bbc98a, fa5b20b, 8ea3271, 4a70b97, 8f4195e | not run. Expected: Edit 420, Play 128, with Build Neighbourhood |
 | 19 | Modern room and Dimas' uniform from the second star | the commit after 3b3f83e | Edit 423 pass outside Unity. Not run in Unity. Expected: Edit 423, Play 133, with Build Neighbourhood |
 
-**Waits for David's yes:** the layout plan (PLAN_LAYOUT.md), the Rp950.000 for older saves (ECONOMY.md), and the land of the warung, which still needs a plan.
+**Waits for David's yes:** the layout plan (PLAN_LAYOUT.md) and the land of the warung, which still needs a plan.
 
 ### Earlier
 **The batch "a clear first hour, ready for the phone"** (approved 23 December, 11:10 PM) is done and checked in Unity: aab65c5 with scene 4bbb34b, 350 Edit Mode and 93 Play Mode tests.

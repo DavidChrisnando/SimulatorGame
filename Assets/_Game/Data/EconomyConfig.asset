@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.EconomyConfig
   startingCash: 5000000
   firstRoomCost: 4000000
+  familyHelp: 950000
   secondRoomStages:
   - 800000
   - 500000

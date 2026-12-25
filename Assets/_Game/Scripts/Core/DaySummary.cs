@@ -73,6 +73,7 @@ namespace HotelJuragan.Core
                 {
                     case TransactionKind.OpeningBalance:
                     case TransactionKind.TestMoney:
+                    case TransactionKind.FamilyHelp: // A gift, so the hotel didn't earn it.
                     case TransactionKind.BankDeposit: // Still the player's own money.
                     case TransactionKind.BankWithdrawal:
                         break;

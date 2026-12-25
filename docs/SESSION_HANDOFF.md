@@ -10,12 +10,12 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 - **0f40dfb (Jiliani's room models, a girl or boy owner, rooms like Jiliani's Kamar 1) passes in Unity** with import settings that Unity wrote on the Mac: Edit 418 of 418, Play 121 of 122, hand checks good. The one failure was a button of 110 that must be 120.
 - **bd7de52 with scene f20cefc passes in Unity:** Edit 419 of 419, Play 122 of 122. Two hand checks are open: long words on buttons at 20:9, and a guest walking past the chair.
 - **c149688 has not run in Unity completely.** It adds Jiliani's main screen, conversations and phone colours, and words for what is held, stored and to be bought. Expected 420 Edit Mode and 126 Play Mode tests, after Build Neighbourhood.
-- **The code after it has not run in Unity either.** It joins Jiliani's live game (pull request 17) with these screens, and adds faces and the complete storage list. Expected 420 and 128. The commit after that adds the modern room (pull request 10) and Dimas' uniform (13), both from the second star: expected 423 and 133. The coordinator chose the star, and David can still change it.
+- **The code after it has not run in Unity either.** It joins Jiliani's live game (pull request 17) with these screens, and adds faces and the complete storage list. Expected 420 and 128. The commit after that adds the modern room (pull request 10) and Dimas' uniform (13), both from the second star: expected 423 and 133. The last commit adds the one-time Rp950.000 for older saves with one room: expected 429 and 134. The coordinator chose the star, and David can still change it.
 - The light of pull request 15 waits for the team batch in TEAM_CHECK.md, which owns that work.
 - David approved all of Jiliani's designs on 24 December. Still in the old look: title, name, choice of owner, evening recap and mini-games.
 - Draw batches with the phone's settings, measured in the Editor: 429 with the third-star save (363 before the models), 543 with eight full rooms and guests (499 before).
 - **A new model or picture needs a full .meta file from Unity.** One with only an id imports wrongly without any message.
-- Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. Merging, installing Android support, buying and publishing still need David's yes.
+- Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. On 26 December David allowed merging into main and installing. Only a commit that has fully passed in Unity goes into main. Buying and publishing still need David's yes.
 - Old saves keep their money, rooms and stars, and start without furniture.
 - What became of each point that David and Jiliani raised is in FEEDBACK_24_DEC.md. Prices and what was only simulated are in ECONOMY.md.
 - Ads are only simulated. An e-wallet is left out on purpose, see "Bank account" in ECONOMY.md.
@@ -23,9 +23,8 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 
 ## Waits for David
 1. PLAN_LAYOUT.md: may the toilet and the laundry move between marked places, and does a move cost money?
-2. ECONOMY.md: a one-time Rp950.000 for older saves with one room, such as David's, because they started with less.
-3. Buying the land of the warung. It has no plan yet and comes after the second star.
-4. For the phone: disk space, Android support, a package name and a phone.
+2. Buying the land of the warung. It has no plan yet and comes after the second star.
+3. For the phone: disk space, Android support, a package name and a phone.
 
 ## Known and left alone
 - From the far side of the street a goal of three lines can still touch the hotel's name.

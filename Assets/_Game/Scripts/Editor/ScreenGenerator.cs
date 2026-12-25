@@ -314,6 +314,7 @@ namespace HotelJuragan.EditorTools
             var pakRt = SceneBuilder.Need<PakRtConversation>(canvas);
             b.Connect(pakRt, "director", director);
             b.Connect(pakRt, "panel", choicePanel);
+            b.Connect(pakRt, "owner", owner);
 
             var signs = SceneBuilder.Need<SignConversation>(canvas);
             b.Connect(signs, "director", director);

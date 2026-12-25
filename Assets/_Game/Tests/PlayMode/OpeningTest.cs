@@ -1420,6 +1420,34 @@ namespace HotelJuragan.Tests
             yield return null;
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator PakRtBringsAnOlderGameTheMoneyOfTheFamilyOnce()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            SaveData save = game.ToSave();
+            Transaction opening = save.transactions.First(item => item.kind == TransactionKind.OpeningBalance);
+            opening.amount -= game.FamilyHelp;
+            save.balance -= game.FamilyHelp;
+            Assert.IsNull(save.FindProblem());
+            yield return null; // Saving happens at the end of the frame.
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return null;
+            Assert.IsTrue(panel.IsOpen);
+            StringAssert.Contains("Rp950.000", WordsOf("Talk words").text);
+            Assert.AreEqual(save.balance + 950000, game.Wallet.Balance);
+            panel.Choose(0);
+            Assert.IsFalse(panel.IsOpen);
+            yield return Reopen();
+            yield return null;
+            Assert.IsFalse(panel.IsOpen, "It comes only once.");
+            Assert.AreEqual(save.balance + 950000, game.Wallet.Balance);
+        }
+
         /// <summary>Letters that don't fit on a board disappear without an error. This also covers signs that are still switched off.</summary>
         [UnityTest]
         public IEnumerator TheWordsOnEverySignFitOnItsBoard()
