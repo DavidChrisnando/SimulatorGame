@@ -25,13 +25,6 @@ namespace HotelJuragan.EditorTools
         /// <summary>In the order of OwnerLook.</summary>
         internal static readonly string[] OwnerModels = { "Character_Owner_01", "Character_Owner_02" };
         private const string RoomModelFolder = "Assets/_Game/Art/Rooms";
-        /// <summary>From COLOURS in Jiliani's kamar_01.py.</summary>
-        private static readonly (string colour, string code)[] ModelColours =
-        {
-            ("Kayu Tua", "8A5E3C"), ("Gelap", "4A3A2C"), ("Kasur Lama", "CFC3A6"), ("Kusam", "7C7360"), ("Seprai", "F7F4EC"),
-            ("Hijau Botol", "3F7D5E"), ("Kursi Biru", "2F7FB8"), ("Kuning Papan", "F0C64A"), ("Arang", "3A3D40"), ("Langit", "A9D6EA"),
-            ("Emas Lembut", "B98A3A"), ("Perunggu Tua", "4B382B"), ("Kaca Susu", "FFF0CC"), ("Ubin Krem", "F1E3C2"),
-        };
         private const string DataFolder = "Assets/_Game/Data";
 
         private static readonly Color DarkInk = new Color(0.12f, 0.1f, 0.1f);
@@ -1397,6 +1390,7 @@ namespace HotelJuragan.EditorTools
             string name = inFile != null ? inFile.name : "";
             if (name == "Krem Kapur") return Colour("Wall", 0.92f, 0.86f, 0.71f); // Changes with the paint that the player buys.
             if (name == "Genteng") return Colour("Roof", 0.71f, 0.34f, 0.23f);
+            if (name == "Kaca Susu") return Colour(name, 1f, 0.94f, 0.8f); // The glass of the lantern, which shines in the evening.
             if (name != "Room colours") Debug.LogWarning($"A model has the material '{name}', which the game doesn't know. Export it with ArtSource/Export, or its colours are wrong.");
             return PictureColours("Room colours", RoomPalette);
         }
