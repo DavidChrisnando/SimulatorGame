@@ -104,6 +104,7 @@ namespace HotelJuragan.UI
         private const float RatingPart = 180f;
         private const float AboveList = 66f; // The title of a list and the space around it.
         private const float ListMargin = 16f;
+        private const float TightMargin = 12f; // For a full list without a title.
         private const float StorageStart = 78f;
         private const float AboveStorage = 10f; // Between the storage and a message.
 
@@ -343,6 +344,8 @@ namespace HotelJuragan.UI
         {
             if (storageTiles == null || handTiles == null || orderNote == null) return; // Until the neighbourhood is built again.
             storageTiles.Clear();
+            // Towels never run out. They come first, because they are what the owner fetches here most often.
+            if (game.CarriesByHand) storageTiles.Add(Symbol.Towel, director.Texts.Get("item.towel"), director.Texts.Get("item.always"), SupplyLevel.Enough);
             AddSupply(StockItem.Sheet);
             storageTiles.Add(Symbol.Laundry, director.Texts.Get("item.dirty"), game.Laundry.Dirty.ToString());
             AddSupply(StockItem.Soap);
@@ -371,8 +374,15 @@ namespace HotelJuragan.UI
             if (game.InHands(HandItem.DirtySheet) > 0) handTiles.Add(Symbol.Laundry, texts.Get("hand.sheet", game.InHands(HandItem.DirtySheet)));
             handTiles.Show();
             if (handTiles.Count == 0) return;
+            // With all four kinds there is no room for the title between the stick and Lewati on a very wide phone.
+            bool hasTitle = handTiles.Count < handTiles.Space;
+            float above = hasTitle ? AboveList : TightMargin;
+            float below = hasTitle ? ListMargin : TightMargin;
+            handTitle.gameObject.SetActive(hasTitle);
             handTitle.text = texts.Get("hand.title");
-            handCard.sizeDelta = new Vector2(Mathf.Max(handTiles.FitWords(), handTitle.preferredWidth) + 2f * ListMargin, AboveList + handTiles.Height + ListMargin);
+            var list = (RectTransform)handTiles.transform;
+            list.anchoredPosition = new Vector2(list.anchoredPosition.x, -above);
+            handCard.sizeDelta = new Vector2(Mathf.Max(handTiles.FitWords(), handTitle.preferredWidth) + 2f * ListMargin, above + handTiles.Height + below);
         }
 
         /// <summary>What is nearly gone and hasn't been ordered yet. A tap opens the shop.</summary>
@@ -981,6 +991,9 @@ namespace HotelJuragan.UI
                 case RoomSpot room:
                     Symbol state = RoomMarker.IconOf(game, room.Room);
                     return state == Symbol.Free || state == Symbol.Occupied || state == Symbol.Reserved ? Symbol.None : state;
+                case StorageSpot _:
+                    StorageAction next = game.NextAtStorage;
+                    return next == StorageAction.TakeTowels || next == StorageAction.PrepareTowels ? Symbol.Towel : next == StorageAction.TakePaper ? Symbol.Paper : Symbol.Laundry;
                 case ToiletSpot _: return game.Toilet.Problem == ToiletProblem.NoPaper ? Symbol.Paper : Symbol.Dirty;
                 case LeafSpot _: case TidyLandSpot _: return Symbol.Dirty;
                 case BreakfastSpot _: case OrderSpot _: return Symbol.Food;

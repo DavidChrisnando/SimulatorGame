@@ -139,12 +139,12 @@ namespace HotelJuragan.EditorTools
             Text infoBody = CardWords(b, "Info body", Of(info), Top, new Vector2(0f, -76f), new Vector2(840f, 112f), WordSize, Plain, TextAnchor.UpperCenter);
             if (infoBody != null) infoBody.lineSpacing = 0.85f;
 
-            ItemTiles storageTiles = Items(b, "Storage list", Of(info), new Vector2(20f, -78f), 415f, 6);
+            ItemTiles storageTiles = Items(b, "Storage list", Of(info), new Vector2(20f, -78f), 415f, 8);
             b.SetNumber(storageTiles, "columns", 2);
-            // Three rows fit between the stick and Lewati, also on a very wide phone.
+            // One row for each kind of thing. GameScreen leaves out the title if all four are there.
             GameObject handCard = CardBox(b, "Hand card", Of(safe), BottomLeft, new Vector2(28f, 350f), new Vector2(420f, 140f), 26f);
             Text handTitle = CardWords(b, "Hand title", Of(handCard), TopLeft, new Vector2(20f, -10f), new Vector2(380f, 52f), WordSize, Headline);
-            ItemTiles handTiles = Items(b, "Hand list", Of(handCard), new Vector2(16f, -66f), 388f, 3);
+            ItemTiles handTiles = Items(b, "Hand list", Of(handCard), new Vector2(16f, -66f), 388f, 4);
             if (handCard != null) handCard.transform.SetAsFirstSibling(); // Below the phone and the other panels.
 
             // The answers stand at the right, near the thumb, and what a person says in a bubble at the left. ChoicePanel fits both to their words.

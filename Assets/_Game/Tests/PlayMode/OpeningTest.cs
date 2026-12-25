@@ -3294,13 +3294,16 @@ namespace HotelJuragan.Tests
 
             yield return WalkTo(new Vector3(-2f, 0f, 9.3f));
             Assert.AreEqual("Ambil Handuk", interactor.Current.ActionLabel);
-            Assert.IsNotNull(GameObject.Find("Storage list 4"), "Sheets, dirty sheets, soap and paper.");
-            Assert.IsNull(GameObject.Find("Storage list 5"), "No breakfast and no drinks yet.");
-            Assert.AreEqual("Tisu", WordsOf("Storage list 4 name").text);
-            Assert.AreEqual("sisa 1", WordsOf("Storage list 4 amount").text);
-            Assert.AreEqual("5", WordsOf("Storage list 3 amount").text);
+            Assert.AreEqual(Symbol.Towel, GameObject.Find("Action icon").GetComponent<GameIcon>().Kind);
+            Assert.IsNotNull(GameObject.Find("Storage list 5"), "Towels, sheets, dirty sheets, soap and paper.");
+            Assert.IsNull(GameObject.Find("Storage list 6"), "No breakfast and no drinks yet.");
+            Assert.AreEqual("Handuk", WordsOf("Storage list 1 name").text);
+            Assert.AreEqual("ada", WordsOf("Storage list 1 amount").text);
+            Assert.AreEqual("Tisu", WordsOf("Storage list 5 name").text);
+            Assert.AreEqual("sisa 1", WordsOf("Storage list 5 amount").text);
+            Assert.AreEqual("5", WordsOf("Storage list 4 amount").text);
             AssertListFits("Storage list", "Info panel");
-            Assert.AreNotEqual(GameObject.Find("Storage list 3").GetComponent<RoundedShape>().color, GameObject.Find("Storage list 4").GetComponent<RoundedShape>().color, "Paper runs low, soap doesn't.");
+            Assert.AreNotEqual(GameObject.Find("Storage list 4").GetComponent<RoundedShape>().color, GameObject.Find("Storage list 5").GetComponent<RoundedShape>().color, "Paper runs low, soap doesn't.");
             Assert.IsNull(GameObject.Find("Carried towel 1"));
             Assert.IsNull(GameObject.Find("Hand card"));
             // An important message leaves the pictures visible.
@@ -3323,6 +3326,24 @@ namespace HotelJuragan.Tests
             yield return null;
             Assert.IsNull(GameObject.Find("Carried towel 1"));
             Assert.IsNull(GameObject.Find("Hand card"), "The hands are empty again.");
+        }
+
+        [UnityTest]
+        public IEnumerator EverythingInTheHandsIsInTheList()
+        {
+            yield return StandAtTheLaundry();
+            SaveData save = game.ToSave();
+            save.towelsInHands = 2;
+            save.papersInHands = 1;
+            save.sheetsInHands = 1;
+            save.carriesOrderTo = 1;
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Assert.IsNotNull(GameObject.Find("Hand list 4"), "Towels, paper, an order and a dirty sheet.");
+            StringAssert.Contains("seprai kotor", WordsOf("Hand list 4 name").text);
+            AssertListFits("Hand list", "Hand card");
+            Assert.IsFalse(OnScreen((RectTransform)GameObject.Find("Hand card").transform, null).Overlaps(OnScreen((RectTransform)GameObject.Find("Joystick").transform, null)));
         }
 
         [UnityTest]
