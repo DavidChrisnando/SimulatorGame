@@ -1,0 +1,52 @@
+# First check of the specialist team
+
+25 December 2026. Three reviews of the game at c0cd65b, started together to see whether the team works. They changed nothing.
+
+## What was started
+| Specialist | Model | Time |
+|---|---|---|
+| `graphics-lighting` | claude-opus-5-6 | 2 min 7 s |
+| `performance-engineer` | claude-opus-5-6 | 3 min 8 s |
+| `ui-ux-designer` | claude-sonnet-5-6 | 1 min 47 s |
+
+- **Real and parallel.** They were three separate subagents, started in one step. The models are the ones requested, and each report named the same one. Together they used about 610,000 tokens, most of it reading.
+- **Not started by their own names.** The cloud session had begun before these files existed, one folder above the project, and didn't pick them up. So three general subagents got the right model and were told to read and follow the specialist's file. Their limits on tools and the guard script were therefore instructions only in this check.
+- **The files themselves load.** Claude Code 2.1.358, started inside the project folder, lists all eight. A full run by name, with the guard, is still to be done. The guard was tested only by itself, with 20 example commands.
+
+## What they found
+Everything comes from reading code, scene and settings, and from pictures of older versions. Nothing was checked in Unity or on a phone.
+
+**Stopped the game, already repaired.** The interface review found that `order.title` was in Texts.txt twice, which stops the game when it loads. The thread that builds the game had found it too, and c149688 repairs it.
+
+**Light**
+1. The shade at noon is about four times darker than the sun, so rooms and white sheets look grey. A new table of light and shade colours in `DayLight.cs` repairs most of it and costs a phone nothing.
+2. Lamps glow but light nothing around them. Two small painted patches of light, on the wall and the step, would help.
+3. Shadows are hard and black. Soft sun shadows and a shadow distance of 35 instead of 50 metres are worth a test.
+4. After that: honey-coloured windows, a lower evening sun, and soft dark patches under people and furniture.
+
+**Speed**
+1. The Editor shows PC quality, with effects that Android doesn't get. Pictures and numbers must use Mobile quality.
+2. Draw batches are the tightest limit. Pull request 17 adds 134 drawn objects and 101 more that cast shadows. Several of them can't be joined yet.
+3. No light per lamp and no full-screen contact shading. Painted patches and one soft sun shadow fit.
+4. Before anyone turns on post-processing: the Mobile profile would also turn on bloom and a vignette.
+5. The main screen is one canvas, so the clock makes Unity work out the whole screen again about twice per second.
+
+**Interface**
+1. The new words answer "what do I hold" and "what is low", but not "what do I do at the storage". Towels aren't in the list there, and the button "Ambil Handuk" has no picture.
+2. The hand list has three rows, but four kinds of things are possible. The fourth disappears without a word.
+3. New things in the hand appear without any movement, and delivering a towel gives no thanks.
+4. Title, name, owner choice, evening recap and mini-games still have the old dark look.
+
+**Proposed limits, not decided:** at most 550 batches with Mobile quality, of which all graphics work together adds at most 25. 200,000 triangles. 25 ms per frame after 20 minutes on a phone.
+
+## Proposed first batch
+Waits for David's yes, and starts once Jiliani's pull request 17 is in the game branch and that version passes its tests.
+
+| Who | Work | Files |
+|---|---|---|
+| `graphics-lighting` | New light table for the whole day | `DayLight.cs` |
+| `ui-ux-designer` | Towel in the storage list and on the button, a hand list that never hides anything, a small movement when something arrives | `GameScreen.cs`, `ItemTiles.cs`, `RoomMarker.cs`, `DoorMarker.cs`, `ScreenGenerator.cs` |
+| `performance-engineer` | Let the fixed models of pull request 17 be joined, to win back batches | `RoomModelImport.cs`, `JoinedParts.cs` |
+| Lead | Pictures and batch numbers before and after, softer shadows as a separate step, joining, tests | `Assets/Settings`, the scene |
+
+New words go to Jiliani as proposals. Lamp light at the doors comes in the second batch, because it builds on the first one and on her lantern.
