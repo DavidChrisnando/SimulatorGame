@@ -5,7 +5,7 @@ namespace HotelJuragan.Gameplay
 {
     /// <summary>
     /// Makes the lamps under this object look lit from evening to morning. It only swaps their material for one that
-    /// ignores the darkness, because real lights are expensive on a phone.
+    /// ignores the darkness, because real lights are expensive on a phone. A lamp can also have painted patches of light.
     /// </summary>
     public sealed class NightLamps : MonoBehaviour
     {
@@ -15,6 +15,8 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private HotelDirector director;
         [SerializeField] private Material off;
         [SerializeField] private Material lit;
+        [Tooltip("Patches of light on the wall and the ground, which are only there while the lamps are lit. May stay empty.")]
+        [SerializeField] private GameObject[] glow = new GameObject[0];
 
         private Renderer[] lamps;
         private bool isLit;
@@ -49,6 +51,11 @@ namespace HotelJuragan.Gameplay
                     if (materials[i] == off || materials[i] == lit) materials[i] = on ? lit : off;
                 }
                 lamp.sharedMaterials = materials;
+            }
+            // The whole object and not its renderer, because HideWhenBlocking switches renderers on again.
+            foreach (GameObject patch in glow)
+            {
+                if (patch != null) patch.SetActive(on);
             }
         }
     }

@@ -1276,9 +1276,52 @@ namespace HotelJuragan.EditorTools
             b.Connect(lamp, "director", director);
             b.Connect(lamp, "off", Colour("Kaca Susu", 1f, 0.94f, 0.8f));
             b.Connect(lamp, "lit", Colour("Kaca Susu lit", 1f, 0.85f, 0.5f, "Unlit"));
+            LampGlow(b, lamp, room);
             // High enough for every terrace floor.
             PlaceRoomModel(b, files[1], room + " terrace pot", finished, new Vector3(-1.5f, 0.03f, -2.35f));
             PlaceRoomModel(b, files[2], room + " door mat", finished, new Vector3(0f, 0.04f, -2.22f), false);
+        }
+
+        /// <summary>
+        /// Light of the lantern on the wall and the step: two flat patches without a real light. They belong to the lantern, so they
+        /// hide and disappear with it. Switched off in the scene, because NightLamps only shows them while the lantern is lit.
+        /// </summary>
+        private static void LampGlow(SceneBuilder b, NightLamps lamp, string room)
+        {
+            const string path = "Assets/_Game/Art/Lighting/Lamp glow.mat";
+            if (lamp == null) return; // Someone deleted the lantern.
+            var light = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (light == null)
+            {
+                Debug.LogWarning($"The lantern of {room} lights nothing around it, because {path} is missing.");
+                return;
+            }
+
+            // Not b.Shape: it would give these a shadow.
+            GameObject Patch(string id, Vector3 position, Vector3 rotation, Vector2 size) => b.Ensure(id, lamp.transform,
+                () =>
+                {
+                    GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    Object.DestroyImmediate(quad.GetComponent<Collider>());
+                    quad.GetComponent<Renderer>().receiveShadows = false;
+                    quad.SetActive(false);
+                    return quad;
+                },
+                item =>
+                {
+                    item.transform.localPosition = position;
+                    item.transform.localRotation = Quaternion.Euler(rotation);
+                    item.transform.localScale = new Vector3(size.x, size.y, 1f);
+                    var renderer = item.GetComponent<Renderer>();
+                    renderer.sharedMaterial = light;
+                    renderer.shadowCastingMode = ShadowCastingMode.Off;
+                });
+
+            // Measured from the lantern, which hangs 1.62 metres high. The wall patch is just in front of the door leaf and behind the
+            // front of the curtain window. The step patch is 6 cm above the ground: the terrace floors end at 3.5 cm and the mat at 5.5 cm.
+            GameObject wall = Patch(room + " lantern light wall", new Vector3(0.03f, -0.07f, -0.037f), Vector3.zero, new Vector2(0.7f, 0.7f));
+            GameObject step = Patch(room + " lantern light step", new Vector3(0.21f, -1.56f, -0.465f), new Vector3(90f, 0f, 0f), new Vector2(1.2f, 0.9f));
+            b.Connect(lamp, "glow", wall, step);
         }
 
         /// <summary>A standing fan. The round guard and tilted blades keep it from looking like a cross.</summary>
