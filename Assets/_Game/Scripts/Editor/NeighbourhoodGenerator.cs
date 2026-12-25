@@ -1120,6 +1120,9 @@ namespace HotelJuragan.EditorTools
             Solid(b, id + " wall", parent, middle + Vector3.up * 0.5f, new Vector3(size.x, 1f, size.z));
         }
 
+        /// <summary>From wall to wall, and from the floor to the roof. What is in here is in the shade anyway.</summary>
+        private static readonly Vector3 InsideOfRoom = new Vector3(3.8f, 2.5f, 3.8f);
+
         /// <summary>One room of 4 by 4 metres with its door facing the street. Returns the part that hides to show the inside.</summary>
         private static HideWhenBlocking BuildRoom(SceneBuilder b, HotelDirector director, int number, float x, Transform upstairs = null)
         {
@@ -1155,6 +1158,7 @@ namespace HotelJuragan.EditorTools
 
             // Slightly narrower than 4 metres, so the walls of two rooms don't overlap and flicker.
             Transform finished = b.Group(name + " finished", room);
+            b.Indoors(finished, room, InsideOfRoom);
             b.Box(name + " floor", finished, Vector3.zero, new Vector3(3.9f, 0.05f, 3.9f), Colour("Floor", 0.74f, 0.72f, 0.67f));
             Transform walls = b.Group(name + " walls", finished);
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(walls));
@@ -1239,6 +1243,7 @@ namespace HotelJuragan.EditorTools
             Vector3 bedEdge = hasPoses ? new Vector3(-0.33f, 0.52f, 0.2f) : new Vector3(-0.1f, -0.25f, 0.2f);
             Material firstShirt = Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f);
             Transform awake = b.Group(name + " awake guest", room, bedEdge, 90f);
+            b.Indoors(awake, room, InsideOfRoom); // Only shown in a finished room, and never walks outside it.
             Person(b, awake, name + " guest", firstShirt, null, CharacterFile(RoomFile) != null ? RoomFile : GuestFile);
             GameObject newspaper = b.Shape(name + " newspaper", awake, PrimitiveType.Cube, hasPoses ? new Vector3(0f, 0.4f, 0.4f) : new Vector3(0f, 1.05f, 0.42f), new Vector3(0.5f, 0.36f, 0.02f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false, new Vector3(hasPoses ? -10f : -20f, 0f, 0f));
 
