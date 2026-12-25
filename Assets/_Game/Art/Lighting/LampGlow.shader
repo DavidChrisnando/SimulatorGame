@@ -1,11 +1,13 @@
 // A soft patch of lamp light on a wall or the ground. It only makes brighter what is already drawn there, and it isn't a
 // real light, so it stays cheap on a phone. Use it on Unity's Quad: the light fades to nothing before the edge.
+// With "Evenly lit" at 0 it is round, for a lamp. With more it is a square with soft edges, for a window lit from inside.
 Shader "Hotel Juragan/Lamp Glow"
 {
     Properties
     {
         [MainColor] _BaseColor ("Colour", Color) = (1, 0.62, 0.25, 1)
         _Strength ("Strength", Range(0, 1)) = 0.3
+        _Even ("Evenly lit", Range(0, 0.9)) = 0
     }
 
     SubShader
@@ -33,6 +35,7 @@ Shader "Hotel Juragan/Lamp Glow"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
                 half _Strength;
+                half _Even;
             CBUFFER_END
 
             struct Attributes
@@ -57,7 +60,9 @@ Shader "Hotel Juragan/Lamp Glow"
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                half light = saturate(1.0h - dot(input.fromMiddle, input.fromMiddle));
+                // 0 inside the evenly lit part, and 1 at the edge.
+                half2 fade = max(abs(input.fromMiddle) - _Even, 0.0h) / (1.0h - _Even);
+                half light = saturate(1.0h - dot(fade, fade));
                 return half4(_BaseColor.rgb * (_Strength * light * light), 0.0h);
             }
             ENDHLSL
