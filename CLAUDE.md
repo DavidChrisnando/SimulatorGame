@@ -59,11 +59,11 @@ Her tasks are under "Partner" in docs/TASKS.md, with full instructions in docs/P
 | Prices, costs, balancing | docs/ECONOMY.md |
 | Code structure and technical choices | docs/ARCHITECTURE.md |
 | Look, model limits, Blender to Unity export | docs/ART_STYLE.md |
-| Rules for the specialist team | docs/AGENT_TEAM.md |
-| Comparing the look before and after a change | docs/VISUAL_CHECKS.md |
 | Laptop setup and Git commands | docs/SETUP.md |
 | Known problems | docs/BUGS.md |
 | Phases and what ends each one | docs/ROADMAP.md |
+| Rules for the specialist team | docs/AGENT_TEAM.md |
+| Comparing the look before and after a change | docs/VISUAL_CHECKS.md |
 
 Open only what the task needs, because usage is limited.
 
