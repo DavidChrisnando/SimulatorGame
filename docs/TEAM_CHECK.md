@@ -54,3 +54,25 @@ Not in this batch: the towel missing from the storage list, the button without a
 New words go to Jiliani as proposals. Lamp light at the doors follows directly after this batch, because it builds on the new light table and on her lantern. David asked for Jiliani's updates straight away, and the lighting of pull request 15 is one of them. Limits: painted patches only, no real lights, at most 12 batches.
 
 Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Write is on). The characters, the spring bed and the lantern can't yet.
+
+### Result of the first batch
+26 December 2026, on 3b3f83e. **Written, not tested in Unity.** The C# code compiles here against Unity 2021 libraries and stand-ins for the interface classes. The shader has not been compiled.
+
+| Work | Commit | What changed |
+|---|---|---|
+| Light table | 5500c66 | Warmer sun and lighter shade. A white sheet in the shade goes from 130/129/129 to 156/154/163 at noon (calculated). No cost on a phone |
+| Lantern at Kamar 1 | 788430f | Two painted patches of light, on the wall and the step, from 18.00 to 06.00. Off in a power failure, hidden together with the front. At most 2 more draws |
+| Feedback | d9ea493 | A new row on the hand card pops for 0.22 seconds. A guest thanks the owner for a towel |
+| Drawing | none | No code needed. The models can already be joined, but the saved scene is from before that. Build Neighbourhood brings the gain: by count the small breakfast display goes from 41 drawings to 2, the big one from 59 to 2 |
+
+**Expected:** 420 Edit Mode and 130 Play Mode tests, after Build Neighbourhood. New are `LampGlowTest` and `HandFeedbackTest`.
+
+**For Jiliani to choose:** her own thank-you line. The game now borrows "Wah, makasih! Jadi enak nih." from the bargaining. Proposed: `say.towel_thanks = Makasih, handuknya sudah sampai.` The game uses it as soon as it is in Texts.txt.
+
+**By hand**
+1. Build Neighbourhood twice. The second time creates and updates nothing. Commit the scene together with `Room colours.mat` and its `.meta`, or the models lose their colours on other laptops.
+2. All LookShots pictures, next to the ones from before.
+3. The lantern with each terrace finish, with the mat, and with the curtain window. Turn the camera and look for flicker or a floating edge.
+4. A power failure in the evening, 06.00, 18.00, and fast time through midnight.
+5. Take a towel: only its row pops. Load a game with full hands: nothing pops. Deliver the towel: thanks, then the panel of the room comes back. If staff bring it, only their own line shows.
+6. Batches with Mobile quality at the breakfast display, before and after.
