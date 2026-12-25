@@ -87,6 +87,53 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(bar.enabled);
             Assert.AreEqual(ShadowCastingMode.Off, bar.shadowCastingMode);
         }
+
+        [Test]
+        public void ThingsInsideARoomHaveNoShadow()
+        {
+            var builder = new SceneBuilder(root);
+            Transform room = builder.Group("Room", null, new Vector3(5f, 3f, 0f));
+            Transform inside = builder.Group("Inside", room);
+            builder.Indoors(inside, room, new Vector3(3.8f, 2.5f, 3.8f));
+            ShadowCastingMode Shadow(string id, Transform parent, Vector3 position) =>
+                builder.Box(id, parent, position, new Vector3(0.5f, 0.5f, 0.5f), null).GetComponent<Renderer>().shadowCastingMode;
+
+            Assert.AreEqual(ShadowCastingMode.Off, Shadow("Chair", inside, Vector3.zero));
+            Assert.AreEqual(ShadowCastingMode.On, Shadow("In the wall", inside, new Vector3(1.8f, 0f, 0f)));
+            Assert.AreEqual(ShadowCastingMode.On, Shadow("On the roof", inside, new Vector3(0f, 2.4f, 0f)));
+            Assert.AreEqual(ShadowCastingMode.On, Shadow("Another group", room, Vector3.zero));
+        }
+
+        [Test]
+        public void SmallBallsAreSimplerAndTheOnesChosenByHandStay()
+        {
+            Mesh Ball(string id, float size)
+            {
+                GameObject ball = new SceneBuilder(root).Shape(id, null, PrimitiveType.Sphere, Vector3.zero, Vector3.one * size, null, false);
+                return ball.GetComponent<MeshFilter>().sharedMesh;
+            }
+            int Triangles(Mesh mesh) => mesh.triangles.Length / 3;
+
+            Assert.AreEqual(80, Triangles(Ball("Flower", 0.1f)));
+            Assert.AreEqual(196, Triangles(Ball("Lamp", 0.4f)));
+            Mesh round = Ball("Bush", 1f);
+            Assert.AreEqual(768, Triangles(round));
+            foreach (Mesh mesh in new[] { Ball("Flower", 0.1f), Ball("Lamp", 0.4f) })
+            {
+                Assert.IsTrue(mesh.isReadable, "Or the parts can't be joined.");
+                Assert.AreEqual(1f, mesh.bounds.size.y, 0.001f);
+                Vector3[] points = mesh.vertices;
+                int[] corners = mesh.triangles;
+                for (int i = 0; i < corners.Length; i += 3)
+                {
+                    Vector3 a = points[corners[i]], b = points[corners[i + 1]], c = points[corners[i + 2]];
+                    Assert.Greater(Vector3.Dot(Vector3.Cross(b - a, c - a), a + b + c), 0f, "Every triangle faces outwards.");
+                }
+            }
+
+            root.transform.Find("Lamp").GetComponent<MeshFilter>().sharedMesh = round; // By hand.
+            Assert.AreEqual(round, Ball("Lamp", 0.4f));
+        }
     }
 }
 #endif

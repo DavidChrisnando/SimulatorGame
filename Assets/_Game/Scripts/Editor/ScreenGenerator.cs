@@ -419,6 +419,11 @@ namespace HotelJuragan.EditorTools
             b.Connect(recap, "incomeValues", Numbers("Recap income values", TopLeft, new Vector2(345f, -255f), new Vector2(285f, 284f), TextAnchor.UpperRight));
             b.Connect(recap, "costWords", Numbers("Recap cost words", TopLeft, new Vector2(710f, -255f), new Vector2(305f, 284f), TextAnchor.UpperLeft));
             b.Connect(recap, "costValues", Numbers("Recap cost values", TopLeft, new Vector2(1015f, -255f), new Vector2(285f, 284f), TextAnchor.UpperRight));
+            // The first line of each column, in thicker letters. These hang 3 lower, so they start higher. One line of them is 64 high.
+            Text Total(string id, float x, float width, TextAnchor alignment) =>
+                CardWords(b, id, inside, TopLeft, new Vector2(x, -252f), new Vector2(width, 66f), WordSize, Headline, alignment);
+            b.Connect(recap, "totals", Total("Recap income total words", 40f, 305f, TextAnchor.UpperLeft), Total("Recap income total", 345f, 285f, TextAnchor.UpperRight),
+                Total("Recap cost total words", 710f, 305f, TextAnchor.UpperLeft), Total("Recap cost total", 1015f, 285f, TextAnchor.UpperRight));
             b.Connect(recap, "guests", CardWords(b, "Recap guests", inside, Top, new Vector2(0f, -548f), new Vector2(1280f, 58f), WordSize, Plain, TextAnchor.MiddleCenter));
             b.Connect(recap, "extra", Numbers("Recap extra", Top, new Vector2(0f, -606f), new Vector2(1280f, 106f), TextAnchor.UpperCenter));
             Button close = CardButton(b, "Recap close", inside, Bottom, new Vector2(290f, 30f), new Vector2(500f, 130f), Coral, 26f);
@@ -579,7 +584,7 @@ namespace HotelJuragan.EditorTools
             Stretch(b, "Phone stock badge text", Of(badge), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "!", WordSize, Color.white));
             b.Connect(phone, "stockBadge", badge);
             b.Connect(phone, "homeCloseButton", CardButton(b, "Phone home close", screen, Bottom, new Vector2(0f, 10f), new Vector2(240f, ButtonHeight), Color.white, 26f, 4f));
-            b.Connect(phone, "decorButton", CardButton(b, "Phone decor button", screen, BottomLeft, new Vector2(22f, 10f), new Vector2(132f, ButtonHeight), Color.white, 26f, 4f));
+            b.Connect(phone, "decorButton", CardButton(b, "Phone decor button", screen, Bottom, new Vector2(-128f, 10f), new Vector2(132f, ButtonHeight), Color.white, 26f, 4f));
         }
 
         /// <summary>Letters on the first screen of the phone.</summary>

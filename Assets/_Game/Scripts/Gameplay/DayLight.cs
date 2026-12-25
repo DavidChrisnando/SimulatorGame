@@ -3,8 +3,9 @@ using UnityEngine;
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// Colours the sunlight, the shadows and the sky for the time of day. Nights are blue but never dark,
-    /// so doors, paths and signs stay easy to see. It uses the one light that is already there.
+    /// Colours the sunlight, the shadows and the sky for the time of day: honey before sunset, a warm mauve evening while
+    /// people are still up, and a blue night after 23.00. It is never dark, so doors, paths and signs stay easy to see.
+    /// It uses the one light that is already there.
     /// </summary>
     [RequireComponent(typeof(Light))]
     public sealed class DayLight : MonoBehaviour
@@ -29,6 +30,9 @@ namespace HotelJuragan.Gameplay
 
         private static readonly Color NightSun = new Color(0.62f, 0.7f, 1f);
         private static readonly Color NightShadow = new Color(0.43f, 0.45f, 0.62f);
+        // Early evening: reddish grey instead of blue, so the lamps and windows look at home in it.
+        private static readonly Color DuskSun = new Color(0.92f, 0.78f, 0.86f);
+        private static readonly Color DuskShadow = new Color(0.46f, 0.43f, 0.57f);
         // The shadows are bluish, so the sun has to be clearly warm, or both together look cold on a wall.
         private static readonly Color DaySun = new Color(1f, 0.96f, 0.86f);
         private static readonly Color DayShadow = new Color(0.66f, 0.66f, 0.73f);
@@ -42,8 +46,11 @@ namespace HotelJuragan.Gameplay
             new Moment(6.5f, 0.85f, new Color(1f, 0.74f, 0.5f), new Color(0.58f, 0.55f, 0.66f)),
             new Moment(9f, 0.95f, DaySun, DayShadow),
             new Moment(16f, 0.95f, DaySun, DayShadow),
-            new Moment(18f, 1f, new Color(1f, 0.7f, 0.42f), new Color(0.6f, 0.54f, 0.68f)),
-            new Moment(19.5f, 0.45f, NightSun, NightShadow),
+            // The lilac shadow also lies on what the sun lights. With less green than this in the sun, a cream wall turns pink.
+            new Moment(18f, 1.05f, new Color(1f, 0.87f, 0.46f), new Color(0.6f, 0.54f, 0.68f)),
+            new Moment(19.5f, 0.4f, DuskSun, DuskShadow),
+            new Moment(21.5f, 0.4f, DuskSun, DuskShadow),
+            new Moment(23f, 0.45f, NightSun, NightShadow),
             new Moment(24f, 0.45f, NightSun, NightShadow)
         };
 

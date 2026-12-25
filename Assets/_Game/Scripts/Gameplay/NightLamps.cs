@@ -18,6 +18,9 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Patches of light on the wall and the ground, which are only there while the lamps are lit. May stay empty.")]
         [SerializeField] private GameObject[] glow = new GameObject[0];
 
+        [Tooltip("The hour in the evening when they go out, such as 23 for the windows of people who go to bed. 0 leaves them on until morning.")]
+        [SerializeField, Range(0, 23)] private int bedtime;
+
         private Renderer[] lamps;
         private bool isLit;
 
@@ -36,6 +39,7 @@ namespace HotelJuragan.Gameplay
         {
             if (director.Game.Trouble.Kind == TroubleKind.Power) return false;
             int hour = director.Game.Clock.MinuteOfDay / 60;
+            if (bedtime > OnFromHour) return hour >= OnFromHour && hour < bedtime;
             return hour >= OnFromHour || hour < OffFromHour;
         }
 

@@ -172,10 +172,14 @@ namespace HotelJuragan.EditorTools
                     var sun = holder.AddComponent<Light>();
                     sun.type = LightType.Directional;
                     sun.intensity = 1.2f;
-                    sun.shadows = LightShadows.Hard;
                     return holder;
                 },
-                item => item.transform.localRotation = Quaternion.Euler(50f, 30f, 0f));
+                item =>
+                {
+                    item.transform.localRotation = Quaternion.Euler(50f, 30f, 0f);
+                    // Here and not above, so a scene that already has a sun gets it too.
+                    item.GetComponent<Light>().shadows = LightShadows.Soft;
+                });
         }
 
         private static HotelDirector BuildDirector(SceneBuilder b)
@@ -321,6 +325,10 @@ namespace HotelJuragan.EditorTools
             b.Connect(looks, "looks", ObjectOf(frame), ObjectOf(lamps));
 
             Transform stars = b.Group("Star looks", sign != null ? sign.parent : null, new Vector3(0f, 0f, 4f)); // Not on the sign, which hides near the camera.
+            // On the pavement and just inside the gate, higher than the carpet, which ends at 3.5 cm. Not on the sign either, or the
+            // light would disappear while the owner walks through it.
+            b.Retire("Sign lamps light ground");
+            GroundGlow(b, nightLamps, "Gate light ground", stars, new Vector3(0f, 0.06f, 0f), new Vector2(5f, 3f));
             Transform second = b.Group("Star 2 look", stars);
             b.Box("Star 2 carpet", second, new Vector3(0f, 0f, 1.35f), new Vector3(1.4f, 0.035f, 2.5f), Colour("Carpet", 0.7f, 0.15f, 0.18f), false);
             for (int side = -1; side <= 1; side += 2)
@@ -563,6 +571,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(lamps, "director", director);
             b.Connect(lamps, "off", off);
             b.Connect(lamps, "lit", Colour("Lantern lit", 1f, 0.36f, 0.22f, "Unlit"));
+            // In front of the counter, higher than the floors under the canopy, which end at 6.5 cm.
+            GroundGlow(b, lamps, "Restaurant lanterns light ground", lanterns, new Vector3(0f, 0.08f, -1.25f), new Vector2(3.6f, 1.7f));
             b.Box("Restaurant fridge", house, new Vector3(1.55f, 0f, 0.4f), new Vector3(0.6f, 1.7f, 0.55f), Colour("Accent", 0.15f, 0.55f, 0.65f));
             b.Box("Restaurant fridge glass", house, new Vector3(1.55f, 0.35f, 0.11f), new Vector3(0.48f, 1.2f, 0.03f), Colour("Tiles", 0.55f, 0.78f, 0.85f), false);
 
@@ -1112,6 +1122,9 @@ namespace HotelJuragan.EditorTools
             Solid(b, id + " wall", parent, middle + Vector3.up * 0.5f, new Vector3(size.x, 1f, size.z));
         }
 
+        /// <summary>From wall to wall, and from the floor to the roof. What is in here is in the shade anyway.</summary>
+        private static readonly Vector3 InsideOfRoom = new Vector3(3.8f, 2.5f, 3.8f);
+
         /// <summary>One room of 4 by 4 metres with its door facing the street. Returns the part that hides to show the inside.</summary>
         private static HideWhenBlocking BuildRoom(SceneBuilder b, HotelDirector director, int number, float x, Transform upstairs = null)
         {
@@ -1147,6 +1160,7 @@ namespace HotelJuragan.EditorTools
 
             // Slightly narrower than 4 metres, so the walls of two rooms don't overlap and flicker.
             Transform finished = b.Group(name + " finished", room);
+            b.Indoors(finished, room, InsideOfRoom);
             b.Box(name + " floor", finished, Vector3.zero, new Vector3(3.9f, 0.05f, 3.9f), Colour("Floor", 0.74f, 0.72f, 0.67f));
             Transform walls = b.Group(name + " walls", finished);
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(walls));
@@ -1231,6 +1245,7 @@ namespace HotelJuragan.EditorTools
             Vector3 bedEdge = hasPoses ? new Vector3(-0.33f, 0.52f, 0.2f) : new Vector3(-0.1f, -0.25f, 0.2f);
             Material firstShirt = Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f);
             Transform awake = b.Group(name + " awake guest", room, bedEdge, 90f);
+            b.Indoors(awake, room, InsideOfRoom); // Only shown in a finished room, and never walks outside it.
             Person(b, awake, name + " guest", firstShirt, null, CharacterFile(RoomFile) != null ? RoomFile : GuestFile);
             GameObject newspaper = b.Shape(name + " newspaper", awake, PrimitiveType.Cube, hasPoses ? new Vector3(0f, 0.4f, 0.4f) : new Vector3(0f, 1.05f, 0.42f), new Vector3(0.5f, 0.36f, 0.02f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false, new Vector3(hasPoses ? -10f : -20f, 0f, 0f));
 
@@ -1281,23 +1296,37 @@ namespace HotelJuragan.EditorTools
             PlaceRoomModel(b, files[2], room + " door mat", finished, new Vector3(0f, 0.04f, -2.22f), false);
         }
 
-        /// <summary>
-        /// Light of the lantern on the wall and the step: two flat patches without a real light. They belong to the lantern, so they
-        /// hide and disappear with it. Switched off in the scene, because NightLamps only shows them while the lantern is lit.
-        /// </summary>
+        /// <summary>Light of the lantern on the wall and the step.</summary>
         private static void LampGlow(SceneBuilder b, NightLamps lamp, string room)
         {
-            const string path = "Assets/_Game/Art/Lighting/Lamp glow.mat";
-            if (lamp == null) return; // Someone deleted the lantern.
-            var light = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (light == null)
-            {
-                Debug.LogWarning($"The lantern of {room} lights nothing around it, because {path} is missing.");
-                return;
-            }
+            Material light = LightMaterial("Lamp glow");
+            if (lamp == null || light == null) return; // No lamp means that someone deleted the lantern.
 
-            // Not b.Shape: it would give these a shadow.
-            GameObject Patch(string id, Vector3 position, Vector3 rotation, Vector2 size) => b.Ensure(id, lamp.transform,
+            // Measured from the lantern, which hangs 1.62 metres high. The wall patch is just in front of the door leaf and behind the
+            // front of the curtain window. The step patch is 6 cm above the ground: the terrace floors end at 3.5 cm and the mat at 5.5 cm.
+            GameObject wall = LightPatch(b, room + " lantern light wall", lamp.transform, new Vector3(0.03f, -0.07f, -0.037f), Vector3.zero, new Vector2(0.7f, 0.7f), light);
+            GameObject step = LightPatch(b, room + " lantern light step", lamp.transform, new Vector3(0.21f, -1.56f, -0.615f), new Vector3(90f, 0f, 0f), new Vector2(1.6f, 1.2f), light);
+            b.Connect(lamp, "glow", wall, step);
+        }
+
+        /// <summary>One soft patch of light on the ground for a whole row of lamps.</summary>
+        private static void GroundGlow(SceneBuilder b, NightLamps lamps, string id, Transform parent, Vector3 position, Vector2 size)
+        {
+            Material light = LightMaterial("Lamp glow");
+            if (lamps == null || light == null) return;
+            GameObject patch = LightPatch(b, id, parent, position, new Vector3(90f, 0f, 0f), size, light);
+            b.Connect(lamps, "glow", patch);
+            b.Replace(lamps, "glow.Array.data[0]", patch); // In case the list still has a patch from an older version.
+        }
+
+        /// <summary>
+        /// A flat patch of light without a real light. Inside its lamps, it hides and disappears with them. Switched off in
+        /// the scene, because NightLamps only shows it while they are lit.
+        /// </summary>
+        private static GameObject LightPatch(SceneBuilder b, string id, Transform parent, Vector3 position, Vector3 rotation, Vector2 size, Material light)
+        {
+            // Not b.Shape: it would give this a shadow.
+            return b.Ensure(id, parent,
                 () =>
                 {
                     GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -1315,12 +1344,14 @@ namespace HotelJuragan.EditorTools
                     renderer.sharedMaterial = light;
                     renderer.shadowCastingMode = ShadowCastingMode.Off;
                 });
+        }
 
-            // Measured from the lantern, which hangs 1.62 metres high. The wall patch is just in front of the door leaf and behind the
-            // front of the curtain window. The step patch is 6 cm above the ground: the terrace floors end at 3.5 cm and the mat at 5.5 cm.
-            GameObject wall = Patch(room + " lantern light wall", new Vector3(0.03f, -0.07f, -0.037f), Vector3.zero, new Vector2(0.7f, 0.7f));
-            GameObject step = Patch(room + " lantern light step", new Vector3(0.21f, -1.56f, -0.465f), new Vector3(90f, 0f, 0f), new Vector2(1.2f, 0.9f));
-            b.Connect(lamp, "glow", wall, step);
+        private static Material LightMaterial(string name)
+        {
+            string path = $"Assets/_Game/Art/Lighting/{name}.mat";
+            var light = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (light == null) Debug.LogWarning($"Some lamps light nothing around them, because {path} is missing.");
+            return light;
         }
 
         /// <summary>A standing fan. The round guard and tilted blades keep it from looking like a cross.</summary>
@@ -1620,7 +1651,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(curtains, "original", cloth);
             b.Connect(curtains, "styles", cloth, Colour("Curtain cream", 0.93f, 0.86f, 0.7f), Colour("Curtain red", 0.55f, 0.14f, 0.18f));
             b.Connect(curtains, "places", rooms.Select(room => (Object)room).ToArray());
-            b.Connect(curtains, "added", rooms.Select(room => (Object)CurtainWindow(b, room, cloth)).ToArray());
+            b.Connect(curtains, "added", rooms.Select(room => (Object)CurtainWindow(b, director, room, cloth)).ToArray());
         }
 
         private static DecorLooks Looks(SceneBuilder b, HotelDirector director, DecorSlot slot, Transform place, params Transform[] looks)
@@ -1802,16 +1833,29 @@ namespace HotelJuragan.EditorTools
             Looks(b, director, DecorSlot.Parking, place, looks);
         }
 
-        /// <summary>A window beside the door. It hides together with the front of the room.</summary>
-        private static GameObject CurtainWindow(SceneBuilder b, Transform room, Material cloth)
+        /// <summary>
+        /// A window beside the door. It hides together with the front of the room. In the evening it looks lit from inside until 23.00:
+        /// the glass shines, and one patch of light in front of it does the same for curtains of every colour.
+        /// </summary>
+        private static GameObject CurtainWindow(SceneBuilder b, HotelDirector director, Transform room, Material cloth)
         {
             GameObject front = b.Find(room.name + " roof and front");
             string id = room.name + " window";
             Transform window = b.Group(id, front != null ? front.transform : room, new Vector3(-1.175f, 1f, -1.97f));
             b.Box(id + " frame", window, Vector3.zero, new Vector3(0.9f, 0.9f, 0.05f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
-            b.Box(id + " glass", window, new Vector3(0f, 0.06f, -0.02f), new Vector3(0.78f, 0.78f, 0.05f), Colour("Tiles", 0.55f, 0.78f, 0.85f), false);
+            Material glass = Colour("Tiles", 0.55f, 0.78f, 0.85f);
+            b.Box(id + " glass", window, new Vector3(0f, 0.06f, -0.02f), new Vector3(0.78f, 0.78f, 0.05f), glass, false);
             b.Box(id + " curtain 1", window, new Vector3(-0.26f, 0.06f, -0.04f), new Vector3(0.27f, 0.78f, 0.05f), cloth, false);
             b.Box(id + " curtain 2", window, new Vector3(0.26f, 0.06f, -0.04f), new Vector3(0.27f, 0.78f, 0.05f), cloth, false);
+
+            var lamp = SceneBuilder.Need<NightLamps>(ObjectOf(window));
+            b.Connect(lamp, "director", director);
+            b.Connect(lamp, "off", glass);
+            b.Connect(lamp, "lit", Colour("Window lit", 0.76f, 0.54f, 0.26f, "Unlit")); // Not brighter, because the patch comes on top.
+            b.SetNumber(lamp, "bedtime", 23);
+            Material light = LightMaterial("Window glow");
+            // 2 cm in front of the curtains, which end at 6.5 cm. The lantern's patch on the wall is 7 cm further back.
+            if (window != null && light != null) b.Connect(lamp, "glow", LightPatch(b, id + " light", window, new Vector3(0f, 0.45f, -0.085f), Vector3.zero, new Vector2(1f, 1f), light));
             return ObjectOf(window);
         }
 

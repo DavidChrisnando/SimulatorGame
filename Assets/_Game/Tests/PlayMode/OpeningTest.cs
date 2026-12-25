@@ -1241,7 +1241,7 @@ namespace HotelJuragan.Tests
             SaveFile.Write(save);
             yield return Reopen();
             Time.timeScale = 1f;
-            StringAssert.Contains("(juga Kamar 5)", WordsOf("Goal words").text);
+            StringAssert.Contains("(juga Kamar 5)", Plain(WordsOf("Goal words").text));
             RoomMarker[] markers = UnityEngine.Object.FindObjectsByType<RoomMarker>(FindObjectsSortMode.None);
             // The two places where signs went back and forth before, and the way between them.
             foreach (var place in new[] { new Vector3(-0.1f, 0.1f, 6.9f), new Vector3(-2.2f, 0.1f, -2f), new Vector3(-0.1f, 0.1f, 3f), new Vector3(0f, 0.1f, -0.8f) })
@@ -1483,6 +1483,20 @@ namespace HotelJuragan.Tests
             Assert.GreaterOrEqual(signs, 12, "All signs were looked at.");
         }
 
+        /// <summary>Such as "Kamar 4" alone below a long line.</summary>
+        private static void AssertNoShortLine(Text words)
+        {
+            Canvas.ForceUpdateCanvases();
+            IList<UILineInfo> lines = words.cachedTextGenerator.lines;
+            Assert.Greater(lines.Count, 1);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                int end = i + 1 < lines.Count ? lines[i + 1].startCharIdx : words.text.Length;
+                string line = Plain(words.text.Substring(lines[i].startCharIdx, end - lines[i].startCharIdx)).Trim();
+                Assert.GreaterOrEqual(line.Split(' ').Length, 3, $"\"{line}\" stands alone.");
+            }
+        }
+
         private static string Plain(string words) => words.Replace('\u00A0', ' ');
 
         [UnityTest]
@@ -1496,9 +1510,11 @@ namespace HotelJuragan.Tests
             });
             Time.timeScale = 1f;
             Assert.AreEqual("Kumpulkan Rp350.000 buat kasur empuk Kamar 4\nAtau Bangku tunggu, Rp150.000", Plain(WordsOf("Goal words").text));
+            AssertNoShortLine(WordsOf("Goal words"));
             game.AddTestMoney(5000000);
             yield return null;
             Assert.AreEqual("Uangmu cukup! Pasang kasur empuk di Kamar 4\nAtau pasang Bangku tunggu lewat Hias", Plain(WordsOf("Goal words").text));
+            AssertNoShortLine(WordsOf("Goal words"));
             Assert.IsNotNull(GameObject.Find("Order note"), "Together with the longest goal, the shopping list has to move down.");
             yield return null;
             AssertCardsApart();
@@ -1643,7 +1659,7 @@ namespace HotelJuragan.Tests
                 game.BuyFan(room);
             }
             yield return null;
-            StringAssert.Contains("kamar mandi", WordsOf("Goal words").text);
+            StringAssert.Contains("kamar mandi", Plain(WordsOf("Goal words").text));
             game.Buy(game.Rooms[0], UpgradeKind.Bathroom);
             game.Buy(game.Rooms[1], UpgradeKind.Bathroom);
             SaveData save = game.ToSave();
@@ -1652,7 +1668,7 @@ namespace HotelJuragan.Tests
             SaveFile.Write(save);
             yield return Reopen();
             Assert.IsNull(GameObject.Find("Star 2 look"));
-            StringAssert.StartsWith("Syarat Bintang 2 lengkap", WordsOf("Goal words").text);
+            StringAssert.StartsWith("Syarat Bintang 2 lengkap", Plain(WordsOf("Goal words").text));
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             phone.Open();
             phone.OpenApp(PhonePage.Level);
@@ -1734,7 +1750,10 @@ namespace HotelJuragan.Tests
             phone.Close();
             game.AskForStar();
             phone.Open();
-            Assert.IsNotNull(GameObject.Find("Phone decor button"));
+            Rect decor = OnScreen((RectTransform)GameObject.Find("Phone decor button").transform, null);
+            Rect closing = OnScreen((RectTransform)GameObject.Find("Phone home close").transform, null);
+            Assert.IsFalse(decor.Overlaps(closing));
+            Assert.AreEqual(OnScreen((RectTransform)GameObject.Find("Phone home").transform, null).center.x, 0.5f * (decor.xMin + closing.xMax), 2f, "Together in the middle.");
 
             phone.OpenApp(PhonePage.Decor);
             StringAssert.StartsWith("Taman depan", WordsInRow(1));
@@ -1788,7 +1807,7 @@ namespace HotelJuragan.Tests
             yield return OpenWithTrouble(TroubleKind.Noise, 19);
             yield return WaitFor(() => game.Trouble.Kind == TroubleKind.Noise, 10f, "the noise");
             yield return null;
-            StringAssert.StartsWith("Ada tamu berisik", WordsOf("Goal words").text);
+            StringAssert.StartsWith("Ada tamu berisik", Plain(WordsOf("Goal words").text));
             int old = game.Trouble.RoomNumber;
             GameObject.Find("Phone button").GetComponent<Button>().onClick.Invoke();
             StringAssert.Contains("Kamar " + old, WordsInRow(1));
@@ -2839,7 +2858,7 @@ namespace HotelJuragan.Tests
 
             yield return ContinueOnQuietDay(wedding, 14 * 60 - 1);
             Assert.AreEqual(Symbol.Reserved, SignOfRoom1());
-            StringAssert.Contains("disimpan", WordsOf("Goal words").text);
+            StringAssert.Contains("disimpan", Plain(WordsOf("Goal words").text));
             yield return WaitFor(() => game.GuestAtTable != null, 40f, "the booked guest");
             Assert.IsTrue(game.GuestAtTable.IsBooked);
             Time.timeScale = 1f;
@@ -2940,7 +2959,7 @@ namespace HotelJuragan.Tests
 
             Assert.IsTrue(game.BuyMattress(game.Rooms[0]), "Otherwise the goal is to buy it.");
             game.PassTime(150);
-            yield return WaitFor(() => WordsOf("Goal words").text.StartsWith("Kamar kosong"), 2f, "the goal to follow the time");
+            yield return WaitFor(() => Plain(WordsOf("Goal words").text).StartsWith("Kamar kosong"), 2f, "the goal to follow the time");
             InviteSpot passerby = null;
             yield return WaitFor(() =>
             {
@@ -3263,7 +3282,10 @@ namespace HotelJuragan.Tests
                 int words = WordsOf($"Recap {column} words").text.Split('\n').Length;
                 Assert.AreEqual(words, WordsOf($"Recap {column} values").text.Split('\n').Length, "Each word needs one amount.");
             }
-            foreach (string name in new[] { "title", "profit", "comparison", "income words", "cost words", "cost values", "guests", "extra" })
+            Assert.AreEqual("Pemasukan", WordsOf("Recap income total words").text);
+            Assert.AreEqual(Rupiah.Format(day.Income), WordsOf("Recap income total").text);
+            Assert.AreEqual(Rupiah.Format(day.Income - day.Profit), WordsOf("Recap cost total").text);
+            foreach (string name in new[] { "title", "profit", "comparison", "income total words", "income total", "cost total words", "cost total", "income words", "cost words", "cost values", "guests", "extra" })
             {
                 Text text = WordsOf("Recap " + name);
                 Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height, "Recap " + name + " should fit.");
@@ -3401,7 +3423,7 @@ namespace HotelJuragan.Tests
             SaveFile.Write(save);
             yield return Reopen();
             Time.timeScale = 1f;
-            StringAssert.StartsWith("Ambil handuk di gudang", WordsOf("Goal words").text);
+            StringAssert.StartsWith("Ambil handuk di gudang", Plain(WordsOf("Goal words").text));
             Assert.AreEqual("Storage spot", UnityEngine.Object.FindFirstObjectByType<GoalArrow>().Target.name);
 
             yield return WalkTo(new Vector3(0f, 0f, 3f));
@@ -3702,11 +3724,11 @@ namespace HotelJuragan.Tests
             yield return Reopen();
             yield return null;
             Assert.IsTrue(game.IsStockLow);
-            StringAssert.StartsWith("Sabun atau seprai menipis", WordsOf("Goal words").text);
-            StringAssert.DoesNotContain("Bu Sri", WordsOf("Goal words").text);
+            StringAssert.StartsWith("Sabun atau seprai menipis", Plain(WordsOf("Goal words").text));
+            StringAssert.DoesNotContain("Bu Sri", Plain(WordsOf("Goal words").text));
             yield return WaitFor(() => game.CanTakeOrder, 30f, "Bu Sri's orders");
             yield return null;
-            StringAssert.Contains("Bu Sri juga punya pesanan", WordsOf("Goal words").text);
+            StringAssert.Contains("Bu Sri juga punya pesanan", Plain(WordsOf("Goal words").text));
         }
 
         [UnityTest]

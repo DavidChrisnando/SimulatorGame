@@ -34,6 +34,7 @@ namespace HotelJuragan.UI
         private const int MostNamedRooms = 4; // More of them say little, and don't fit in a row.
         private const int DaysInWeek = 7;
         private const float ReceiptOfferSeconds = 6f;
+        private const float BetweenButtons = 16f;
 
         private static readonly Color OnlyToRead = new Color32(0xF1, 0xE8, 0xD2, 0xFF); // A little darker than the page, and white can be tapped.
 
@@ -331,6 +332,10 @@ namespace HotelJuragan.UI
                     : game.Stock.NextDueAt > 0 ? "\n" + texts.Get("phone.delivery", When(game.Stock.NextDueAt)) : "");
             stockBadge.SetActive(game.IsStockLow);
             decorButton.gameObject.SetActive(game.HasDecor);
+            // The two buttons stand in the middle together, and the one that closes does so alone.
+            var close = (RectTransform)homeCloseButton.transform;
+            float side = game.HasDecor ? 0.5f * (((RectTransform)decorButton.transform).sizeDelta.x + BetweenButtons) : 0f;
+            close.anchoredPosition = new Vector2(side, close.anchoredPosition.y);
             ShowApps();
             shownSeconds = -1; // The next frame shows the work again, if there is any.
         }

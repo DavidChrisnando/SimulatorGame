@@ -125,6 +125,7 @@ namespace HotelJuragan.UI
         private float speechStartedAt;
         private float widestGoal;
         private long shownMinute = -1;
+        private string shownGoal;
         private Vector3 startedAt;
         private RatingEffect knownEffect = RatingEffect.None;
         private bool hasWalked;
@@ -316,11 +317,21 @@ namespace HotelJuragan.UI
 
         private static void SetWidth(RectTransform item, float width) => item.sizeDelta = new Vector2(width, item.sizeDelta.y);
 
+        /// <summary>The last three words stay on one line, so "Kamar 1" never stands alone below the rest.</summary>
+        private static string KeepEndTogether(string line)
+        {
+            string[] words = line.Split(' ');
+            int end = words.Length - 3;
+            if (end < 2) return line; // So short that it fits on one line.
+            return string.Join(" ", words.Take(end)) + " " + string.Join("\u00A0", words.Skip(end));
+        }
+
         private void ShowGoal()
         {
             string goal = CurrentGoal();
-            if (goal == goalText.text) return;
-            goalText.text = goal;
+            if (goal == shownGoal) return;
+            shownGoal = goal;
+            goalText.text = string.Join("\n", goal.Split('\n').Select(KeepEndTogether));
             goalText.transform.parent.gameObject.SetActive(goal != "");
             FitGoalStrip();
         }
