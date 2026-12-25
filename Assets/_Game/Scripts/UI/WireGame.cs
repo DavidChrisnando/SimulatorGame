@@ -1,7 +1,6 @@
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace HotelJuragan.UI
 {
@@ -14,7 +13,7 @@ namespace HotelJuragan.UI
         // Each colour also has its name on it, for players who can't see the difference.
         private static readonly Color[] Colours =
         {
-            new Color(0.75f, 0.2f, 0.2f), new Color(0.7f, 0.52f, 0.05f), new Color(0.15f, 0.4f, 0.75f)
+            new Color32(0xF2, 0x70, 0x5B, 0xFF), new Color32(0xF0, 0xC7, 0x4A, 0xFF), new Color32(0x7F, 0xB4, 0xCF, 0xFF)
         };
 
         private readonly int[] wires = { 0, 1, 2 };
@@ -46,9 +45,7 @@ namespace HotelJuragan.UI
 
         private void Show(Component item, int colour, float strength)
         {
-            Color shown = Colours[colour];
-            shown.a = strength;
-            item.GetComponent<Graphic>().color = shown;
+            Paint(item, Color.Lerp(Color.white, Colours[colour], strength)); // A socket is a paler colour.
             SetWords(item, director.Texts.Get("wire.colour." + (colour + 1)));
         }
 

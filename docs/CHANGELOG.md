@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-26: The last old screens have Jiliani's colours, letters and cards: the title with a yellow sign, the hotel's name, the evening recap and the four mini-games. She has no drawings of these, so the layout and the words are as before. Only the simulated ad keeps its own look. Not yet run in Unity.
 - 2026-12-26: Small corrections after the hand checks of 3b3f83e. The card at the bottom grows when its words need three lines, "Hias" and "Tutup" on the phone and "Kamu mau jadi siapa?" have the new style, messages stay beside the phone, and "Di tangan" stays above four kinds of things where the screen has room. Not yet run in Unity.
 - 2026-12-26: Guests on the stools of the food stall stay seated, and guests in rooms no longer wear their backpack in other clothes. Not yet run in Unity.
 - 2026-12-26: "Bantuan keluarga": a saved game with only Kamar 1 that began with less money than a new game gets Rp950.000 once. Pak RT brings it. Not yet run in Unity.
