@@ -23,7 +23,7 @@ namespace HotelJuragan.UI
 
         private void Greet()
         {
-            panel.Talk(Words("pakrt.name"), Words("street." + (int)director.Game.Street), Words("talk.answer"), new Choice(Words("pakrt.close"), null));
+            panel.Talk(Words("pakrt.name"), Portrait.PakRt, Words("street." + (int)director.Game.Street), Words("talk.answer"), new Choice(Words("pakrt.close"), null));
         }
     }
 }

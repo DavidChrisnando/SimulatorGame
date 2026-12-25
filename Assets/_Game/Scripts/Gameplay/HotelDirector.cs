@@ -380,6 +380,13 @@ namespace HotelJuragan.Gameplay
             return false;
         }
 
+        /// <summary>Which of the looks in GuestActor this guest has, or -1 without a body.</summary>
+        public int LookOf(Guest guest)
+        {
+            GuestActor actor = actors.Find(item => item.IsTaken && item.GetComponent<ChatSpot>().Guest == guest);
+            return actor != null ? actor.Look : -1;
+        }
+
         /// <summary>This person from the street becomes the next guest, and walks to the table from where they are.</summary>
         public void Bring(GuestActor actor) => invited = actor;
 

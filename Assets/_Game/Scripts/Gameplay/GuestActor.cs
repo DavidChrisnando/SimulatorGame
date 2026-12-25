@@ -33,7 +33,10 @@ namespace HotelJuragan.Gameplay
         public bool IsVisible => gameObject.activeSelf;
         public Material Shirt => shirt.sharedMaterial;
 
-        public bool IsWoman => Array.IndexOf(shirtChoices, Shirt) >= FirstWoman;
+        /// <summary>The place of the shirt in the list, which also tells the face. -1 for another shirt.</summary>
+        public int Look => Array.IndexOf(shirtChoices, Shirt);
+
+        public bool IsWoman => Look >= FirstWoman;
 
         /// <summary>Starts a new visit with a random shirt.</summary>
         public void StartVisit(bool isWoman)

@@ -54,6 +54,9 @@ namespace HotelJuragan.UI
         [SerializeField] private RectTransform bubble;
         [SerializeField] private RectTransform speakerTag;
         [SerializeField] private Text speaker;
+        [Tooltip("The face of the person who speaks. Someone without a picture gets the icon.")]
+        [SerializeField] private RawImage face;
+        [SerializeField] private GameObject faceIcon;
         [SerializeField] private Text spoken;
 
         private Choice[] choices = new Choice[0];
@@ -75,8 +78,10 @@ namespace HotelJuragan.UI
         public void Show(string newTitle, string newBody, params Choice[] newChoices) => Open(newTitle, newBody, false, newChoices);
 
         /// <summary>Someone says something, and the player answers.</summary>
-        public void Talk(string name, string words, string newTitle, params Choice[] newChoices)
+        public void Talk(string name, Portrait person, string words, string newTitle, params Choice[] newChoices)
         {
+            bool hasFace = Portraits.Show(face, person);
+            if (faceIcon != null) faceIcon.SetActive(!hasFace);
             speaker.text = name;
             spoken.text = words;
             Open(newTitle, "", true, newChoices);

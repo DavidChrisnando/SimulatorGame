@@ -164,7 +164,8 @@ namespace HotelJuragan.EditorTools
             GameObject bubble = CardBox(b, "Talk bubble", Of(safe), TopLeft, new Vector2(100f, -214f), new Vector2(1090f, 200f), 26f);
             GameObject portrait = Rounded(b, "Talk portrait", Of(bubble), TopLeft, new Vector2(-60f, 6f), new Vector2(160f, 160f), Yellow, 80f);
             SetRim(portrait, RimWidth);
-            CardIcon(b, "Talk portrait icon", Of(portrait), Centre, Vector2.zero, 100f, Symbol.Occupied);
+            GameObject faceIcon = CardIcon(b, "Talk portrait icon", Of(portrait), Centre, Vector2.zero, 100f, Symbol.Occupied);
+            GameObject face = Face(b, "Talk face", Of(portrait), Centre, Vector2.zero, 164f);
             GameObject speakerTag = Rounded(b, "Talk name tag", Of(bubble), TopLeft, new Vector2(124f, -20f), new Vector2(300f, 56f), Yellow, 28f);
             SetRim(speakerTag, 4f);
             Text speaker = CardWords(b, "Talk name", Of(bubble), TopLeft, new Vector2(142f, -20f), new Vector2(700f, 56f), WordSize, Headline);
@@ -245,6 +246,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(choicePanel, "speakerTag", Of(speakerTag));
             b.Connect(choicePanel, "speaker", speaker);
             b.Connect(choicePanel, "spoken", spoken);
+            b.Connect(choicePanel, "face", face != null ? face.GetComponent<RawImage>() : null);
+            b.Connect(choicePanel, "faceIcon", faceIcon);
 
             var guests = SceneBuilder.Need<GuestConversation>(canvas);
             b.Connect(guests, "director", director);
@@ -415,6 +418,10 @@ namespace HotelJuragan.EditorTools
             // An open app: the same phone, turned sideways. The frame is drawn around the screen.
             GameObject panel = Rect(b, "Phone", safe, Centre, Vector2.zero, new Vector2(1500f, 900f), () => CreateImage(Cream), item => item.GetComponent<Image>().color = Cream);
             Transform inside = Of(panel);
+            // Behind the title and the buttons. New objects come last, so it moves to the back.
+            GameObject bar = Rect(b, "Phone bar", inside, Top, Vector2.zero, new Vector2(1500f, 132f), () => CreateImage(Ink, false));
+            Rect(b, "Phone bar colour", Of(bar), Top, Vector2.zero, new Vector2(1500f, 127f), () => CreateImage(Yellow, false));
+            if (bar != null) bar.transform.SetAsFirstSibling();
             GameObject appPicture = Rect(b, "Phone app picture", inside, TopLeft, new Vector2(24f, -12f), new Vector2(108f, 108f), () => CreateShape<AppIcon>(false));
             GivePictures(b, appPicture, "_Tile");
             Text title = CardWords(b, "Phone title", inside, TopLeft, new Vector2(156f, -12f), new Vector2(1100f, 58f), 48, Headline);
@@ -423,10 +430,13 @@ namespace HotelJuragan.EditorTools
 
             var rows = new Object[rowCount];
             var values = new Object[rowCount];
+            var faces = new Object[rowCount];
             for (int i = 0; i < rowCount; i++)
             {
                 string id = "Phone row " + (i + 1);
-                rows[i] = PhoneRowButton(b, id, inside, new Vector2(0f, -132f - 125f * i));
+                rows[i] = PhoneRowButton(b, id, inside, new Vector2(0f, -140f - 125f * i));
+                GameObject face = Face(b, id + " face", Of(((Button)rows[i])?.gameObject), new Vector2(0f, 0.5f), new Vector2(18f, 0f), 108f);
+                faces[i] = face != null ? face.GetComponent<RawImage>() : null;
                 values[i] = CardWords(b, id + " value", Of(((Button)rows[i])?.gameObject), new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(400f, 112f), WordSize, Headline, TextAnchor.MiddleRight);
             }
             Text words = CardWords(b, "Phone receipt words", inside, TopLeft, new Vector2(280f, -150f), new Vector2(420f, 600f), WordSize, Plain, TextAnchor.UpperLeft);
@@ -446,6 +456,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(phone, "closeButton", close);
             b.Connect(phone, "rowButtons", rows);
             b.Connect(phone, "rowValues", values);
+            if (faces.All(item => item != null)) b.Connect(phone, "rowFaces", faces);
             b.Connect(phone, "receiptWords", words);
             b.Connect(phone, "receiptValues", amounts);
             b.Connect(phone, "backButton", back);
@@ -467,6 +478,21 @@ namespace HotelJuragan.EditorTools
             string[] names = { "Uang", "Ulasan", "Terlewat", "Saran", "Usaha", "Tim", "Kamar", "Belanja", "Bank" };
             Object[] pictures = names.Select(name => (Object)AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Game/Art/UI/App_{name}{kind}.png")).ToArray();
             if (icon != null && pictures.All(picture => picture != null)) b.Connect(icon.GetComponent<AppIcon>(), "pictures", pictures);
+        }
+
+        /// <summary>A place for one of the faces in Portraits.png. Null without that picture.</summary>
+        private static GameObject Face(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, float size)
+        {
+            var faces = AssetDatabase.LoadAssetAtPath<Texture>("Assets/_Game/Art/UI/Portraits.png");
+            if (faces == null) return null;
+            return Rect(b, id, parent, anchor, position, new Vector2(size, size), () =>
+            {
+                var made = new GameObject("", typeof(RectTransform), typeof(RawImage));
+                made.GetComponent<RawImage>().texture = faces;
+                made.GetComponent<RawImage>().raycastTarget = false;
+                made.SetActive(false); // Shown together with a person.
+                return made;
+            });
         }
 
         /// <summary>A colour for shapes that are in the scene already. Rounded only colours the ones it makes.</summary>

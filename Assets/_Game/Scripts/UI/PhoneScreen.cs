@@ -21,7 +21,13 @@ namespace HotelJuragan.UI
             public string Words;
             public string Value = "";
             public Action Tapped; // Null for a row that opens nothing.
+            public Portrait Person = Portrait.None;
         }
+
+        // The words in a row, from its left edge.
+        private const float WordsAtEdge = 24f;
+        private const float WordsBesideFace = 140f;
+        private const float WordsEnd = 1024f;
 
         private const long MostMinutesInPraise = 20;
         private const int MostNamedRooms = 4; // More of them say little, and don't fit in a row.
@@ -67,6 +73,8 @@ namespace HotelJuragan.UI
         [SerializeField] private Button closeButton;
         [SerializeField] private Button[] rowButtons;
         [SerializeField] private Text[] rowValues;
+        [Tooltip("The face of a person in a row, in the app Tim.")]
+        [SerializeField] private RawImage[] rowFaces = new RawImage[0];
         [SerializeField] private Text receiptWords;
         [SerializeField] private Text receiptValues;
         [SerializeField] private Button backButton;
@@ -393,6 +401,10 @@ namespace HotelJuragan.UI
                 if (i >= rows.Count) continue;
                 WordsOn(rowButtons[i]).text = rows[i].Words;
                 rowValues[i].text = rows[i].Value;
+                bool hasFace = i < rowFaces.Length && Portraits.Show(rowFaces[i], rows[i].Person);
+                RectTransform place = WordsOn(rowButtons[i]).rectTransform;
+                place.anchoredPosition = new Vector2(hasFace ? WordsBesideFace : WordsAtEdge, place.anchoredPosition.y);
+                place.sizeDelta = new Vector2(WordsEnd - place.anchoredPosition.x, place.sizeDelta.y);
                 bool canTap = rows[i].Tapped != null;
                 rowButtons[i].interactable = canTap;
                 rowButtons[i].targetGraphic.color = canTap ? Color.white : OnlyToRead;
@@ -537,6 +549,7 @@ namespace HotelJuragan.UI
                 {
                     Words = texts.Get("worker." + ((int)worker + 1)) + "\n" + texts.Get(line, Rupiah.Format(game.CleanerWage)),
                     Value = texts.Get("team.skills"),
+                    Person = worker == Worker.Owner ? Portraits.Of(game.OwnerLook) : Portrait.Sari,
                     Tapped = () =>
                     {
                         shownWorker = worker;
@@ -570,6 +583,7 @@ namespace HotelJuragan.UI
             {
                 Words = texts.Get(isHired ? "team.sari_works" : "sari.offer", Rupiah.Format(game.CleanerWage)),
                 Value = texts.Get(chosen ? "team.sure" : isHired ? "team.end" : "team.hire"),
+                Person = Portrait.Sari,
                 Tapped = !isHired && !game.CanHireCleaner ? (Action)null : () =>
                 {
                     if (chosen && isHired) game.DismissCleaner();
@@ -596,6 +610,7 @@ namespace HotelJuragan.UI
                     ? texts.Get("helper.today." + number, game.DoneToday(role))
                     : texts.Get("helper.offer." + number, Rupiah.Format(game.WageOf(role)))),
                 Value = value,
+                Person = role == HelperRole.Receptionist ? Portrait.Dimas : Portrait.PakJoko,
                 Tapped = !canTap ? (Action)null : () =>
                 {
                     if (chosen && isHired) game.Dismiss(role);

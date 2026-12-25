@@ -432,7 +432,7 @@ namespace HotelJuragan.Tests
             {
                 foreach (int count in new[] { 1, 4, 5, ChoicePanel.MostChoices })
                 {
-                    panel.Talk("Bu Ratih \u00b7 2 malam", words, texts.Get("assign.title", texts.Get("length.3")), Enumerable.Repeat(answer, count).ToArray());
+                    panel.Talk("Bu Ratih \u00b7 2 malam", Portrait.GuestLook1, words, texts.Get("assign.title", texts.Get("length.3")), Enumerable.Repeat(answer, count).ToArray());
                     yield return null;
                     AssertChoicesDontOverlap();
                     Rect answers = OnScreen((RectTransform)GameObject.Find("Choice panel").transform, null);
@@ -3051,6 +3051,33 @@ namespace HotelJuragan.Tests
                 inside.Hide();
             }
             body.EndVisit();
+        }
+
+        [UnityTest]
+        public IEnumerator FacesStandBesideThePeople()
+        {
+            yield return OpenWithSixRooms();
+            var panel = UnityEngine.Object.FindFirstObjectByType<ChoicePanel>();
+            panel.Talk("Sari", Portrait.Sari, "Halo", "Jawab", new Choice("Oke", null));
+            var face = GameObject.Find("Talk face").GetComponent<RawImage>();
+            Assert.AreEqual(0.5f, face.uvRect.x, "Sari is the third face in the first row.");
+            Assert.AreEqual(0.75f, face.uvRect.y);
+            Assert.IsNull(GameObject.Find("Talk portrait icon"));
+            panel.Talk("Seseorang", Portrait.None, "Halo", "Jawab", new Choice("Oke", null));
+            Assert.IsNull(GameObject.Find("Talk face"));
+            Assert.IsNotNull(GameObject.Find("Talk portrait icon"));
+            panel.Choose(0);
+
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Skills);
+            Assert.IsNotNull(GameObject.Find("Phone row 1 face"));
+            Assert.IsNotNull(GameObject.Find("Phone row 2 face"));
+            float besideFace = WordsOf("Phone row 1 words").rectTransform.anchoredPosition.x;
+            phone.OpenApp(PhonePage.History);
+            Assert.IsNull(GameObject.Find("Phone row 1 face"));
+            Assert.Less(WordsOf("Phone row 1 words").rectTransform.anchoredPosition.x, besideFace);
+            phone.Close();
         }
 
         private static string MeshIn(Transform parent, string id) =>
