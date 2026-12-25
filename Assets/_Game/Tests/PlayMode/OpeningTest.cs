@@ -2704,7 +2704,9 @@ namespace HotelJuragan.Tests
             panel.Choose(2); // Sorry, no.
             Assert.AreEqual(MissedReason.Declined, game.Missed.Last().reason);
             Assert.AreEqual(RoomState.Ready, game.Rooms[0].State);
-            yield return WaitFor(() => speech.text.Contains("ya sudah"), 1f, "the guest's answer");
+            GameTexts texts = UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Texts;
+            string[] answers = Enumerable.Range(1, texts.CountLines("say.declined")).Select(line => texts.Get("say.declined." + line)).ToArray();
+            yield return WaitFor(() => answers.Any(speech.text.Contains), 1f, "the guest's answer");
 
             panel.Show("Empat", "", new Choice("1", null), new Choice("2", null), new Choice("3", null), new Choice("4", null));
             Assert.IsNotNull(GameObject.Find("Choice 4"), "Three rooms and a no need four buttons.");
@@ -3424,7 +3426,9 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Hand list 4"), "Towels, paper, an order and a dirty sheet.");
             StringAssert.Contains("seprai kotor", WordsOf("Hand list 4 name").text);
             AssertListFits("Hand list", "Hand card");
-            Assert.IsFalse(OnScreen((RectTransform)GameObject.Find("Hand card").transform, null).Overlaps(OnScreen((RectTransform)GameObject.Find("Joystick").transform, null)));
+            // On a computer it is switched off, so GameObject.Find would miss it.
+            RectTransform stick = GameObject.Find("Screen").GetComponentsInChildren<RectTransform>(true).First(item => item.name == "Joystick");
+            Assert.IsFalse(OnScreen((RectTransform)GameObject.Find("Hand card").transform, null).Overlaps(OnScreen(stick, null)));
         }
 
         [UnityTest]
