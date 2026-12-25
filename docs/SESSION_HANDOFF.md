@@ -2,15 +2,15 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 26 December 2026, early morning Melbourne time, by Claude
+**Updated:** 26 December 2026, morning Melbourne time, by Claude
 
 ## Where things stand
-- **`main` holds the tested game** (ba476d6) and all of the partner's work, pull requests 2, 3 and 5 to 17. In Unity on David's Mac 429 of 429 Edit Mode tests and 137 of 137 Play Mode tests passed, and the checks by hand at 16:9 and 20:9.
-- The version before it (9cad1f8) and older stable ones are the way back if something is wrong.
-- **Not in `main`:** the next version on branch `claude/project-thread-fg436x`: warmer evenings and soft shadows (ART-LIGHT) with three small repairs of the screens. An earlier commit of it passed in Unity except for one text in the recap, repaired since. To pass: Edit 429 and Play 140 after Build Neighbourhood. Also Scene Fusion on pull request 4.
+- **`main` holds the tested game** (560e95b): Jiliani's style on every screen, the warmer evenings with lit windows and soft shadows, and her pull requests 2, 3 and 5 to 17. In Unity on David's Mac 429 of 429 Edit Mode tests and 140 of 140 Play Mode tests passed, and the checks by hand.
+- The way back if something is wrong: ba476d6, the version before it, which also passed everything.
+- **Not in `main`:** the yard with a stone path and terrace pots, on branch `claude/project-thread-fg436x` (list in TEAM_CHECK.md, third batch). Not run in Unity. Expected: Edit 429 and Play 142 after Build Neighbourhood. Also Scene Fusion on pull request 4.
 - On 26 December David allowed merging into `main` and installing. Only a commit that has passed in Unity goes into `main`. Buying and publishing still need David's yes.
 - The modern room and Dimas' uniform come with the second star. The coordinator chose that, and David can still change it.
-- Draw batches in the next version with the phone's settings, measured in the Editor: 347 with the third-star save, 416 with eight full rooms. Triangles with eight full rooms: about 118,000, below the proposed limit of 200,000. In `main` these are 407, 481 and 240,000.
+- Draw batches with the phone's settings, measured in the Editor: 347 with the third-star save, 416 with eight full rooms. Triangles with eight full rooms: about 118,000, below the proposed limit of 200,000. The yard adds a little to both.
 - Commit `Room colours.mat` and its .meta together with the scene, or the models lose their colours on other laptops.
 - **A new model or picture needs a full .meta file from Unity.** One with only an id imports wrongly without any message.
 - Old saves keep their money, rooms and stars, and start without furniture.
@@ -40,6 +40,6 @@ A real phone, an Android build, performance. How the sounds really sound to a pe
 
 ## Next actions
 1. David plays the version in `main` (PLAYTEST.md, T-17). A new game shows the present start better than the older save. Copy the save first.
-2. Test the next version in Unity and compare the pictures of the evening (ART-LIGHT).
-3. The partner continues with T-21 in TASKS.md.
+2. Test the yard in Unity. The coordinator says when `NeighbourhoodGenerator.cs` is free again.
+3. The partner continues with her first open task in TASKS.md.
 4. After David's answers: the layout. Still open from the feedback: more events in and around the hotel, and more people in the street as days pass.

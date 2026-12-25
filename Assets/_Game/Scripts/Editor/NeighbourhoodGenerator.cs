@@ -294,6 +294,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(plotView, "businessSign", ObjectOf(sign));
 
             BuildGarden(b, plot, director);
+            BuildYard(b, plot, director);
             BuildLeaves(b, plot, director);
 
             Transform gate = b.Group("Gate spot", null, new Vector3(0f, 0f, 4f));
@@ -440,6 +441,53 @@ namespace HotelJuragan.EditorTools
             var view = SceneBuilder.Need<LandGarden>(ObjectOf(garden));
             b.Connect(view, "director", director);
             b.Connect(view, "pots", pots);
+        }
+
+        /// <summary>
+        /// Grey stones and Jiliani's pots. The pots stand at the edges, beside the ways that people walk. The soil stays visible along
+        /// the fences and in front of the rooms, where the player can buy a terrace floor.
+        /// </summary>
+        private static void BuildYard(SceneBuilder b, Transform plot, HotelDirector director)
+        {
+            const string pot = "Prop_TerracePot_01";
+            if (RoomModel(pot) == null) return;
+            Material[] stone = { PictureColours("Paving", Paving.LoadColours()) };
+            Transform yard = b.Group("Yard", plot);
+            GameObject path = b.Model("Yard path", yard, Vector3.zero, Paving.Load("Yard path",
+                Rect.MinMaxRect(-1f, 4f, 1f, 7.2f), // From the gate
+                Rect.MinMaxRect(-4.8f, 6f, -1f, 7.2f), // behind the breakfast table
+                Rect.MinMaxRect(-4.8f, 7.2f, -3.2f, 9.2f), // to Kamar 1,
+                Rect.MinMaxRect(1f, 5.2f, 5.6f, 6f)), stone, false); // and to the reception.
+            GameObject paving = b.Model("Yard paving", yard, Vector3.zero, Paving.Load("Yard paving",
+                Rect.MinMaxRect(-1.4f, 4f, 1.4f, 5.6f), // The gate
+                Rect.MinMaxRect(-6.8f, 5.6f, 1.5f, 9.2f), // The middle
+                Rect.MinMaxRect(1.4f, 4.8f, 6.2f, 6f), // In front of the reception
+                Rect.MinMaxRect(5.7f, 6f, 6.3f, 8f), // Beside it
+                Rect.MinMaxRect(3.2f, 8f, 6.3f, 9.6f)), stone, false); // Behind it, up to the canopy
+
+            GameObject first = Pots("Yard plants 1", new Vector2(3.6f, 4.55f), new Vector2(4.5f, 4.55f), new Vector2(5.4f, 4.55f));
+            GameObject more = Pots("Yard plants 2", new Vector2(6.65f, 7f), new Vector2(6.65f, 8.75f), new Vector2(6.65f, 9.42f),
+                new Vector2(3.4f, 9.5f), new Vector2(3.4f, 8.85f));
+
+            var view = SceneBuilder.Need<YardView>(ObjectOf(yard));
+            b.Connect(view, "director", director);
+            b.Connect(view, "path", path);
+            b.Connect(view, "paving", paving);
+            b.Connect(view, "firstPlants", first);
+            b.Connect(view, "morePlants", more);
+            b.Connect(view, "walkableArea", SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null));
+
+            GameObject Pots(string id, params Vector2[] places)
+            {
+                Transform group = b.Group(id, yard);
+                for (int i = 0; i < places.Length; i++)
+                {
+                    var place = new Vector3(places[i].x, 0.02f, places[i].y);
+                    PlaceRoomModel(b, pot, $"{id} pot {i + 1}", group, place);
+                    Solid(b, $"{id} pot {i + 1} body", group, place + Vector3.up * 0.3f, new Vector3(0.5f, 0.6f, 0.5f));
+                }
+                return ObjectOf(group);
+            }
         }
 
         /// <summary>Three piles of leaves, away from the places where the owner does other things.</summary>

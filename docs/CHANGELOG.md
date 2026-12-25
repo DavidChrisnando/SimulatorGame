@@ -3,8 +3,9 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
-- 2026-12-26: Warmer evenings: honey light at 18.00, mauve until the blue night at 23.00, lit curtain windows, soft shadows and fewer triangles (second batch in TEAM_CHECK.md). Not yet run in Unity.
-- 2026-12-26: Small repairs after the hand checks: thicker letters for the totals in the evening recap, "Hias" and "Tutup" together in the middle of the phone, and no "Kamar 1" alone on a line of a goal. Not yet run in Unity.
+- 2026-12-26: The yard gets a grey stone path with Kamar 1, stone everywhere and three of Jiliani's terrace pots with the first star, and five more pots with the second (third batch in TEAM_CHECK.md). Not yet run in Unity.
+- 2026-12-26: Warmer evenings: honey light at 18.00, mauve until the blue night at 23.00, lit curtain windows, soft shadows and fewer triangles (second batch in TEAM_CHECK.md).
+- 2026-12-26: Small repairs after the hand checks: thicker letters for the totals in the evening recap, "Hias" and "Tutup" together in the middle of the phone, and no "Kamar 1" alone on a line of a goal.
 - 2026-12-26: "Di tangan" moves up while a long storage list is open, and a goal of three lines stands between the clock and the shopping list instead of on them.
 - 2026-12-26: The last old screens have Jiliani's colours, letters and cards: the title with a yellow sign, the hotel's name, the evening recap and the four mini-games. She has no drawings of these, so the layout and the words are as before. Only the simulated ad keeps its own look.
 - 2026-12-26: Small corrections after the hand checks of 3b3f83e. The card at the bottom grows when its words need three lines, "Hias" and "Tutup" on the phone and "Kamu mau jadi siapa?" have the new style, messages stay beside the phone, and "Di tangan" stays above four kinds of things where the screen has room.
