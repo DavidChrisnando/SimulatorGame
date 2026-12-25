@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace HotelJuragan.Gameplay
+{
+    /// <summary>Walks the hotel owner. "Up" always means away from the camera, for keyboard and touch.</summary>
+    [RequireComponent(typeof(CharacterController))]
+    public sealed class OwnerController : MonoBehaviour
+    {
+        [SerializeField] private WalkAndCameraConfig config;
+        [SerializeField] private FollowCamera followCamera;
+
+        private const float ArrivalDistance = 0.15f;
+        private const float LongestWalk = 6f; // Seconds. Something is in the way after that.
+
+        private readonly Queue<Vector3> places = new Queue<Vector3>();
+        private readonly HashSet<object> blockers = new HashSet<object>();
+        private readonly HashSet<object> workStoppers = new HashSet<object>();
+        private CharacterController body;
+        private InputAction moveAction;
+        private Vector3 startPosition;
+        private float fallSpeed;
+        private float stopsWalkingAt;
+        private bool walksBehindScreens;
+
+        /// <summary>Set by the on-screen joystick, from -1 to 1 on each axis.</summary>
+        public Vector2 TouchMove { get; set; }
+
+        /// <summary>False while a conversation, the phone or a menu is open. The game clock also stands still then.</summary>
+        public bool ControlsEnabled => blockers.Count == 0;
+
+        /// <summary>False while something is open that also stops the owner's work. The phone doesn't: the owner can look at it meanwhile.</summary>
+        public bool CanKeepWorking => workStoppers.Count == 0;
+
+        /// <summary>Each screen blocks and releases the controls for itself, so closing one never releases another's.</summary>
+        public void SetBlocked(object screen, bool blocked, bool workGoesOn = false)
+        {
+            if (blocked) blockers.Add(screen);
+            else blockers.Remove(screen);
+            if (blocked && !workGoesOn) workStoppers.Add(screen);
+            else workStoppers.Remove(screen);
+        }
+
+        private void Awake()
+        {
+            body = GetComponent<CharacterController>();
+            startPosition = transform.position;
+            moveAction = new InputAction("Move", InputActionType.Value);
+            AddMoveKeys("w", "s", "a", "d");
+            AddMoveKeys("upArrow", "downArrow", "leftArrow", "rightArrow");
+        }
+
+        private void AddMoveKeys(string up, string down, string left, string right)
+        {
+            moveAction.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/" + up)
+                .With("Down", "<Keyboard>/" + down)
+                .With("Left", "<Keyboard>/" + left)
+                .With("Right", "<Keyboard>/" + right);
+        }
+
+        private void OnEnable() => moveAction.Enable();
+
+        private void OnDisable() => moveAction.Disable();
+
+        private void OnDestroy() => moveAction.Dispose();
+
+        /// <summary>Walks to these places by itself, until the player moves the owner or a screen opens.</summary>
+        /// <param name="behindScreens">An open screen doesn't stop this walk.</param>
+        public void WalkAlong(IEnumerable<Vector3> way, bool behindScreens = false)
+        {
+            walksBehindScreens = behindScreens;
+            places.Clear();
+            foreach (Vector3 place in way) places.Enqueue(place);
+            stopsWalkingAt = Time.time + LongestWalk;
+        }
+
+        /// <summary>The direction to the next place, or nothing.</summary>
+        private Vector3 DirectionOfWay(bool playerMoves)
+        {
+            if (playerMoves || (!ControlsEnabled && !walksBehindScreens) || Time.time > stopsWalkingAt) places.Clear();
+            while (places.Count > 0)
+            {
+                Vector3 offset = places.Peek() - transform.position;
+                offset.y = 0f;
+                if (offset.magnitude > ArrivalDistance) return offset.normalized;
+                places.Dequeue();
+            }
+            return Vector3.zero;
+        }
+
+        private void Update()
+        {
+            Vector2 input = ControlsEnabled
+                ? Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>() + TouchMove, 1f)
+                : Vector2.zero;
+            Vector3 direction = Quaternion.Euler(0f, followCamera.Turn, 0f) * new Vector3(input.x, 0f, input.y);
+            direction += DirectionOfWay(input != Vector2.zero);
+
+            if (direction.sqrMagnitude > 0.001f)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                    Quaternion.LookRotation(direction), config.turnDegreesPerSecond * Time.deltaTime);
+            }
+
+            // As fast as walking, so the owner stays on the stairs while going down.
+            fallSpeed = body.isGrounded ? -config.walkSpeed : fallSpeed + Physics.gravity.y * Time.deltaTime;
+            body.Move((direction * config.walkSpeed + Vector3.up * fallSpeed) * Time.deltaTime);
+
+            if (transform.position.y < -5f) ReturnToStart();
+        }
+
+        private void ReturnToStart()
+        {
+            // A CharacterController ignores position changes while it is enabled.
+            body.enabled = false;
+            transform.position = startPosition;
+            body.enabled = true;
+            fallSpeed = 0f;
+        }
+    }
+}

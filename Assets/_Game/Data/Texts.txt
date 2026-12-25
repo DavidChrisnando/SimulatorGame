@@ -1,0 +1,1269 @@
+# Every word the player reads. Change the words after "=" and leave the id before it.
+# \n starts a new line. {0} and {1} are filled in by the game, so keep them.
+# These are placeholders until David's partner writes the final versions.
+
+# Current goal, at the top of the screen
+goal.tidy = Rapikan tanah kosong keluargamu
+goal.build = Bangun Kamar 1 di tanahmu
+goal.building = Tunggu tukang menyelesaikan kamar
+goal.open = Buka usahamu di papan nama dekat gerbang
+goal.wait_guest = Tunggu tamu datang
+goal.guest_coming = Tamu pertama lagi jalan ke meja resepsionis
+
+# Help in the first minutes, at the bottom of the screen
+hint.walk_touch = Geser lingkaran di kiri bawah buat jalan
+hint.walk_keys = Pakai tombol W A S D atau panah buat jalan
+hint.tap = Ketuk uang, kamar, atau ulasan di atas buat langsung membukanya
+hint.skip = Nggak mau nunggu? Ketuk Lewati
+
+# Action button
+action.give_order = Kasih Pesanan
+action.talk = Bicara
+action.chat = Ngobrol
+action.invite = Ajak Mampir
+action.sweep = Sapu
+action.boxes = Ambil Barang
+action.build = Bangun
+action.tidy = Rapikan
+action.open = Buka Usaha
+
+# Talking to Pak RT
+pakrt.name = Pak RT
+# After the first guest has paid. Then he also says his line about the street.
+pakrt.welcome = Selamat, tamu pertamamu sudah masuk! Saya Pak RT, tinggal di sebelah.
+pakrt.close = Siap, Pak!
+
+# Rooms
+room.name = Kamar {0}
+# Kamar 1 is built in one step, together with these.
+room.first = Termasuk toilet dan meja resepsionis
+room.empty = Biaya bangun: {0}
+room.empty_short = Biaya bangun: {0} (kurang {1})
+room.stage = Tahap {0} dari {1}: {2}
+stage.1 = fondasi
+stage.2 = dinding
+stage.3 = atap dan perabot
+# Rooms upstairs already stand on a floor.
+stage.up.1 = dinding
+stage.up.2 = atap dan perabot
+# The second floor
+floor.name = Lantai 2
+floor.stage.1 = penguatan bangunan
+floor.stage.2 = tangga dan lantai 2
+floor.price = Harga: {0}
+floor.price_short = Harga: {0} (kurang {1})
+floor.not_liked = Rata-rata ulasan harus {0} dulu.\nSekarang {1}
+floor.done.1 = Bangunanmu sudah kuat. Berikutnya tangga dan lantai 2!
+floor.done.2 = Wah, hotelmu sudah bertingkat! Kamar 5 dan 6 bisa dibangun di atas.
+# The longer floor above Kamar 3 and 4, with six rooms and two stars.
+floor.name_long = Sambungan Lantai 2
+floor.long_offer = Tempat Kamar 7 dan 8
+floor.stage.3 = sambungan lantai 2
+floor.done.3 = Lantai 2 sekarang lebih panjang! Kamar 7 dan 8 bisa dibangun di ujung barat.
+room.building = Sedang Dibangun
+room.taken = Terisi
+room.taken_by = Terisi: {0}
+room.asleep = {0} lagi tidur
+# Where the guest is: the toilet, outside, the warung, in town.
+room.away.1 = {0} ke toilet, sebentar lagi balik
+room.away.2 = {0} cari angin, nanti balik lagi
+room.away.3 = {0} ngopi di warung, nanti balik lagi
+room.away.4 = {0} ke kota, nanti balik lagi
+room.check_out = Check-out sekitar {0}
+room.check_out_day = Check-out {0} sekitar {1}
+room.towel = {0} minta handuk\nAntar sebelum {1}
+room.towel_fetch = {0} minta handuk sebelum {1}\nAmbil dulu di gudang
+room.towel_staff = {0} minta handuk\nSebentar lagi diantar
+
+# Clock at the top left, such as "Senin, Hari 1 · 08.00". day.1 is the first day of the week.
+clock = {0}, Hari {1} · {2}
+day.1 = Senin
+day.2 = Selasa
+day.3 = Rabu
+day.4 = Kamis
+day.5 = Jumat
+day.6 = Sabtu
+day.7 = Minggu
+
+# Makes the time run fast until something happens
+button.skip = Lewati
+button.speed = {0}x
+
+# The sign the player chooses when the hotel opens
+sign.choose_now = Papan nama: {0}
+sign.choose_why = Ketuk warna buat lihat papannya. Pasang, dan usahamu buka.
+sign.style.1 = Biru laut
+sign.style.2 = Kayu cokelat
+sign.style.3 = Putih bersih
+sign.hang = Pasang
+
+# Signs in the world. Run "Hotel Juragan > Build Neighbourhood" to update them.
+sign.sale = TANAH\nDIJUAL
+sign.warung = WARUNG BU SRI
+sign.business = PENGINAPAN
+sign.toilet = TOILET
+sign.upstairs = TEMPAT\nTANGGA
+sign.road = SEWA\nKAMAR
+sign.long_floor = TEMPAT\nKAMAR 7
+sign.restaurant = KEDAI
+sign.restaurant_big = RUMAH MAKAN
+sign.reception = RESEPSI
+sign.breakfast_big = SARAPAN
+sign.parking = P
+
+# Goals once the business is open
+goal.serve = Layani tamu di meja resepsionis
+goal.serve_before = Layani tamu di resepsionis sebelum {0}
+goal.serve_late = Tamu di resepsionis sudah lama menunggu
+goal.more = (+{0} lagi)
+goal.more_upstairs = (juga Kamar {0})
+goal.booking_late = Siapkan Kamar {0} untuk tamu pesanan sebelum {1}
+goal.booking = Kamar {0} disimpan. Tamu pesanan datang {1}
+goal.towel = Antar handuk ke Kamar {0} sebelum {1}
+goal.towel_late = Tamu Kamar {0} masih menunggu handuk
+goal.towel_fetch = Ambil handuk di gudang buat Kamar {0} sebelum {1}
+goal.towel_fetch_late = Ambil handuk di gudang. Tamu Kamar {0} masih menunggu
+goal.fan = {2} Kamar {0} rusak, perbaiki sebelum {1}
+goal.fan_late = {1} Kamar {0} masih rusak. Tamu kepanasan
+goal.no_paper = Isi tisu toilet sebelum {0}
+goal.no_paper_late = Tisu toilet masih habis. Tamu mulai terganggu
+goal.paper_fetch = Ambil tisu di gudang, lalu isi toilet sebelum {0}
+goal.paper_fetch_late = Ambil tisu di gudang buat toilet. Tamu mulai terganggu
+goal.trouble = {0}. Atasi lewat HP sebelum {1}
+goal.trouble_late = {0}. Tamu mulai terganggu
+goal.trouble.1 = Listrik mati
+goal.trouble.2 = Air mati
+goal.trouble.3 = WiFi putus
+goal.trouble.4 = Ada tamu berisik
+goal.toilet_dirty = Bersihkan toilet sebelum {0}
+goal.toilet_dirty_late = Toilet masih kotor. Tamu mulai terganggu
+goal.sheet = Pasang seprai Kamar {0} dari depan pintunya
+goal.clean = Bersihkan Kamar {0} dari depan pintunya
+goal.clean_before = Bersihkan Kamar {0} sebelum {1}
+goal.stock = Sabun atau seprai menipis. Pesan lewat HP
+goal.invite = Kamar kosong. Ajak orang lewat mampir
+goal.warung = Bu Sri juga punya pesanan buat diantar
+goal.deliver = Antar pesanan Bu Sri ke {0}
+goal.boxes = Ambil kiriman di gerbang
+goal.wash = Cuci seprai kotor di antara Kamar 1 dan 2
+goal.put_sheets = Taruh seprai kotor di gudang, lalu cuci
+goal.save_mattress = Kumpulkan {0} buat kasur empuk
+goal.first_choice = Tabung {0} buat kasur, atau beli etalase sarapan {1}
+goal.first_choice_now = Uangmu cukup! Kasur {0} atau etalase sarapan {1}?
+goal.mattress_later = Uangmu cukup buat kasur empuk! Tunggu kamarnya kosong
+goal.mattress_or_stock = Uangmu cukup buat kasur! Tapi stok juga menipis
+goal.mattress = Uangmu cukup! Ganti kasur Kamar 1
+goal.save_room = Kumpulkan {0} buat {1} Kamar {2}
+goal.buy_land = Uangmu cukup! Beli tanah di sebelah Kamar 3
+goal.save_land = Kumpulkan {0} buat tanah baru
+goal.build_floor = Uangmu cukup buat {0}! Ke dekat Kamar 2
+goal.build_floor_long = Uangmu cukup buat {0}! Naik ke lantai 2
+goal.restaurant = Uangmu cukup buat {0}! Ke belakang teras
+goal.save_floor = Kumpulkan {0} buat {1}
+goal.upgrade = Uangmu cukup! Pasang {0} di Kamar {1}
+goal.upgrade.1 = kasur empuk
+goal.upgrade.2 = kipas
+goal.upgrade.3 = AC
+goal.upgrade.4 = kamar mandi
+goal.upgrade.5 = spring bed
+goal.upgrade.6 = kasur VIP
+goal.build_room = Uangmu cukup! Bangun {0} Kamar {1}
+goal.star.1 = Syarat Bintang {0}: kasur empuk di semua kamar
+goal.star.2 = Syarat Bintang {0}: kipas di semua kamar
+goal.star.3 = Syarat Bintang {0}: meja sarapan dan teras
+goal.star.4 = Syarat Bintang {0}: rata-rata ulasan minimal {1}
+goal.star.5 = Syarat Bintang {0}: {2} kamar
+goal.star.6 = Syarat Bintang {0}: dua kamar mandi dalam
+goal.star.7 = Syarat Bintang {0}: AC dan kamar mandi di semua kamar
+goal.star.8 = Syarat Bintang {0}: warung tenda
+goal.star.9 = Bintang {0}: beli tempat parkir {3} di Hias
+goal.star.buy = Syarat Bintang {0}: {1} Kamar {2}, {3}
+goal.star.rating = Bintang {0} butuh ulasan {1}. Keluhan: {2}
+goal.star.ready = Syarat Bintang {0} lengkap!\nBuka Usaha di HP
+goal.decorate = Percantik hotelmu: {0}. Buka Hias di HP
+# The second choice behind the main goal. {0} is a name such as Gerobak Makan and {1} its price.
+goal.or = Atau {0}, {1}
+goal.or_restaurant = Atau beli {0} di belakang teras
+goal.or_decor = Atau pasang {0} lewat Hias
+
+action.serve = Layani
+action.clean = Bersihkan
+action.cook = Masak\n{0} dtk
+action.cooking = Memasak\n{0} dtk
+action.clean_room = Bersihkan\n{0} dtk
+action.wash = Cuci\n{0} dtk
+action.washing = Mencuci\n{0} dtk
+# At the storage. {number} = StorageAction
+action.storage.1 = Taruh Seprai
+action.storage.2 = Ambil Handuk
+action.storage.3 = Ambil Tisu
+action.storage.4 = Siapkan Handuk
+action.clean_on = Lanjutkan\n{0} dtk
+action.cleaning = Dibersihkan\n{0} dtk
+action.mattress = Ganti Kasur
+action.fan = Pasang Kipas
+action.ac = Pasang AC
+action.bathroom = Kamar Mandi
+# In the shared bathroom: the toilet, the sink and the shower.
+action.bathroom_use.1 = Siram
+action.bathroom_use.2 = Cuci Tangan
+action.bathroom_use.3 = Mandi
+action.bed = Ganti Kasur
+action.upgrade = Tingkatkan
+action.fan_check = Cek {0}
+action.repairing = Diperbaiki\n{0} dtk
+action.towel = Antar Handuk
+action.sheet = Pasang Seprai
+action.paper = Isi Tisu
+action.breakfast = Beli Etalase
+action.canopy = Bangun Teras
+action.land = Beli Tanah
+action.up = Naik
+action.down = Turun
+action.again = Ketuk lagi
+
+# Top right corner: rooms in use, then rooms built
+room.count = {0}/{1}
+
+# Rooms, once they are built
+room.offer = Tersedia, {0} per malam\nKasur empuk: {1}
+room.offer_short = Tersedia, {0} per malam\nKasur empuk: {1} (kurang {2})
+room.fan_offer = Tersedia, {0} per malam\nKipas angin: {1}
+room.fan_offer_short = Tersedia, {0} per malam\nKipas angin: {1} (kurang {2})
+room.ac_offer = Tersedia, {0} per malam\nGanti kipas dengan AC: {1}
+room.ac_offer_short = Tersedia, {0} per malam\nAC: {1} (kurang {2})
+room.has_cooling = Tersedia, {0} per malam\n{1} dan {2} terpasang
+# {1} above and in the next lines, by quality
+room.bed.1 = Kasur empuk
+room.bed.2 = Spring bed
+room.bed.3 = Kasur VIP
+room.spring_offer = Tersedia, {0} per malam\nSpring bed: {1}
+room.spring_offer_short = Tersedia, {0} per malam\nSpring bed: {1} (kurang {2})
+room.premium_offer = Tersedia, {0} per malam\nKasur VIP: {1}
+room.premium_offer_short = Tersedia, {0} per malam\nKasur VIP: {1} (kurang {2})
+room.bathroom_offer = Tersedia, {0} per malam\nKamar mandi dalam: {1}
+room.bathroom_offer_short = Tersedia, {0} per malam\nKamar mandi: {1} (kurang {2})
+room.upgrades = Tersedia, {0} per malam\nMasih ada yang bisa ditingkatkan
+room.has_bathroom = Tersedia, {0} per malam\n{1}, {2}, kamar mandi
+room.fan_broken = {1} rusak\nPerbaiki sebelum {0}
+room.fan_half = {2} sudah {0}% beres\nLanjutkan sebelum {1}
+room.technician = {1} rusak\nTeknisi selesai jam {0}
+room.repairing = {0} sedang kamu perbaiki.\nKalau pergi, pekerjaannya berhenti dulu
+room.best = Tersedia, {0} per malam\nKasur empuk terpasang
+room.dirty_no_stock = Seprai atau sabun habis. Jadi lebih lama,\ndan tamu berikutnya pakai seprai lama
+room.dirty = Perlu dibersihkan.\nKetuk sekali, lalu tunggu di dekat pintu
+room.needs_sheet = Sudah bersih.\nTinggal pasang seprai baru
+room.half_clean = Sudah {0}% bersih.\nKetuk untuk melanjutkan
+room.cleaning = Sedang kamu bersihkan.\nKalau pergi, pekerjaannya berhenti dulu
+room.sari_coming = Sari sedang ke sini, siap jam {0}\nKetuk kalau mau kamu bersihkan sendiri
+room.sari = Sari sedang membersihkan, siap jam {0}\nKetuk kalau mau kamu teruskan
+
+# Sari, who can clean the rooms from level 4. {0} is her wage. In the greeting, {1} is what the hotel kept on an average day.
+sari.name = Sari
+
+# Warung Bu Sri. {0} is a place, a price or what she pays.
+warung.title = Warung Bu Sri
+warung.name = Bu Sri
+warung.hours = Buka jam 06.00–21.00
+warung.has_orders = Ada pesanan yang bisa diantar.\nSabun dan tisu juga ada
+warung.sells = Ada sabun dan tisu.\nPesanan diantar jam 16.00–21.00
+warung.place.1 = rumah Pak RT
+warung.place.2 = gapura timur
+warung.place.3 = gapura barat
+warung.order = Ada pesanan buat orang di {0}. Mau bantu antar?
+warung.order_regular = Untung ada kamu! Ini buat orang di {0}. Upahnya sudah saya tambah, ya.
+warung.carrying = Pesanannya sudah ditunggu di {0}, ya.
+warung.later = Pesanan biasanya ramai sore, mulai jam 16.00. Mampir lagi, ya!
+warung.no_more = Pesanan hari ini sudah habis. Makasih banyak, ya!
+warung.stock = Stok di gudang: {0} sabun, {1} tisu.
+warung.take = Antar pesanan, dapat {0}
+warung.soap = Beli 1 sabun, {0}
+warung.paper = Beli 1 tisu, {0}
+warung.close = Sudah dulu, ya
+warung.first = Sore-sore begini pesanan ramai. Mau bantu antar? Lumayan buat tambahan. Mampir ke warung, ya!
+warung.ready = Ada pesanan yang perlu diantar. Mampir, ya!
+warung.delivered = Pesanan sampai! Bu Sri kasih upah {0}.
+warung.returned = Sudah malam, jadi pesanannya kamu balikin ke Bu Sri.
+sari.offer = Mau bantu membersihkan kamar.\nUpahnya {0} per hari
+sari.greeting = Saya bersihkan kamar jam 08.00–16.00, pakai seprai dan sabun dari stok.\nUpahnya {0} per hari. Tiga hari ini uangmu naik rata-rata {1} per hari.
+sari.hire_today = Boleh, mulai hari ini
+sari.hire_tomorrow = Boleh, mulai besok
+sari.later = Nanti dulu, ya
+sari.hired = Siap! Upah saya diambil jam 08.00 pagi. Kalau uangnya belum ada, saya libur dulu. Nggak jadi utang, kok.
+sari.status = Saya datang tiap hari jam 08.00. Upahnya {0} per hari.\nMasih mau dibantu?
+sari.keep = Lanjut, ya
+sari.end = Cukup dulu
+sari.order = Atur prioritas
+sari.order_now_auto = Sekarang otomatis: yang paling lama kotor saya bersihkan dulu.\nMau diatur?
+sari.order_now_room = Sekarang Kamar {0} saya dahulukan.\nMau diganti?
+sari.order_auto = Otomatis
+sari.order_room = Kamar {0} dulu
+sari.order_auto_reply = Oke, saya mulai dari yang paling lama kotor.
+sari.order_room_reply = Siap. Kalau ada beberapa yang kotor, Kamar {0} dulu.
+sari.order_switch = Siap, saya pindah ke Kamar {0} sekarang. Yang tadi saya lanjutkan nanti.
+sari.ended_today = Oke, hari ini saya selesaikan dulu. Kalau butuh lagi, panggil saja.
+sari.ended = Oke. Kalau butuh lagi, panggil saja.
+sari.close = Sip
+sari.walking = Menuju Kamar {0}, siap jam {1}
+sari.cleaning = Sedang membersihkan Kamar {0}.\nSiap jam {1}
+sari.no_stock = Butuh seprai dan sabun.\nPesan lewat HP
+sari.ready = Siap kalau ada kamar kotor.\nHari ini {0} kamar selesai
+sari.comes = Datang tiap hari jam 08.00,\npulang jam 16.00
+sari.looks = Lagi cari kerja bersih-bersih.\nAjak bicara, yuk
+sari.later_today = Datang jam 08.00, pulang jam 16.00.\nBisa juga diajak kerja lewat HP, di Tim
+sari.say_later = Oke, saya pulang dulu. Kalau butuh, ajak saya lewat HP, di Tim.
+sari.say_home = Uang buat upah saya belum cukup, jadi hari ini saya libur dulu, ya.
+sari.say_washed = Saya pulang dulu, ya. Seprai kotor sudah masuk mesin cuci.
+sari.say_swept = Halaman sudah saya sapu.
+sari.say_can_sweep = Mulai sekarang, kalau kamar sudah bersih, halaman saya sapu juga.
+sari.say_can_bring = Mulai sekarang, handuk buat tamu biar saya yang antar.
+sari.say_stock = Seprai atau sabun habis. Pesan lewat HP, ya.
+
+# The optional mini-game for making the bed
+sheet.open = Seprai Rapi
+sheet.title = Seprai Kamar {0}
+sheet.hint = Tarik ujung 1 dan 2 ke kotak di sebelah kanan.\nBisa juga ketuk ujungnya, lalu ketuk kotaknya.
+sheet.done = Rapi! Kamar siap, seprai lama masuk cucian.
+
+# The optional mini-game for breakfast orders, once a day
+order.open = Siapkan Pesanan
+order.title = Pesanan Sarapan
+order.hint = Taruh makanan dan minuman di nampan yang cocok.\nBisa juga ketuk pesanannya, lalu ketuk nampannya.
+order.done = Pas! Tamu senang dilayani langsung.
+order.neighbour = Warga
+order.words = {0}\n{1} + {2}
+order.food.1 = Nasi kuning
+order.food.2 = Lontong
+order.food.3 = Bubur
+order.food.4 = Gorengan
+order.drink.1 = Teh
+order.drink.2 = Kopi
+order.drink.3 = Susu
+order.drink.4 = Jahe hangat
+
+# Both mini-games
+laundry.open = Pilah Cucian
+laundry.title = Pilah Cucian
+laundry.hint = Pisahkan yang putih dan yang berwarna.\nBisa juga ketuk cuciannya, lalu ketuk keranjangnya.
+laundry.done = Beres! Mesin cuci langsung jalan.
+laundry.basket.1 = Putih
+laundry.basket.2 = Berwarna
+laundry.item.1 = Seprai
+laundry.item.2 = Handuk
+laundry.item.3 = Selimut
+laundry.item.4 = Taplak
+wire.open = Sambung Kabel
+wire.title = {0} Kamar {1}
+wire.hint = Sambungkan kabel ke warna yang sama.\nBisa juga ketuk kabelnya, lalu ketuk pasangannya.
+wire.done = Tersambung! {0} nyala lagi.
+wire.colour.1 = Merah
+wire.colour.2 = Kuning
+wire.colour.3 = Biru
+game.normal = Kerjakan Biasa
+game.later = Nanti Saja
+game.quick = Selesaikan Cepat
+
+# Guests get one of these names. Add as many as you like: guest.name.13 and so on.
+guest.name.1 = Bu Ratih
+guest.name.2 = Pak Darto
+guest.name.3 = Mbak Nia
+guest.name.4 = Mas Bagus
+guest.name.5 = Bu Endang
+guest.name.6 = Mas Yoga
+guest.name.7 = Mbak Wulan
+guest.name.8 = Pak Slamet
+guest.name.9 = Mas Raka
+guest.name.10 = Bu Yanti
+guest.name.11 = Mbak Putri
+guest.name.12 = Pak Agus
+
+# What an ordinary guest says at the table. The player only chooses the room.
+question.1 = Permisi, masih ada kamar buat semalam?
+question.2 = Saya cari kamar buat semalam. Besok pagi sudah jalan lagi.
+question.3 = Halo, saya mau nginap. Masih ada kamar?
+question.4 = Kata Bu Sri, di sini ada kamar. Masih kosong, Kak?
+question.5 = Saya mau pesan satu kamar, semalam saja.
+question.6 = Semalam saja, Kak. Besok pagi saya jalan lagi.
+# These guests go straight to bed and sleep longer.
+question.tired.1 = Capek banget di jalan. Ada kamar buat malam ini?
+question.tired.2 = Permisi, masih ada kamar? Saya mau langsung tidur, nih.
+question.tired.3 = Semalam kurang tidur. Ada kamar buat malam ini?
+question.rest.1 = Permisi, bisa sewa kamar beberapa jam? Cuma mau istirahat.
+question.rest.2 = Bus saya baru nanti sore. Boleh numpang tidur sebentar?
+question.rest.3 = Habis nyetir semalaman, nih. Ada kamar buat istirahat sebentar?
+question.long.1 = Saya ada kerjaan di dekat sini. Ada kamar buat {0} malam?
+question.long.2 = Mau jenguk saudara, jadi saya butuh kamar {0} malam.
+
+# How long a guest stays, in the title: a night, a few hours, two nights, three nights
+length.1 = semalam
+length.2 = istirahat 3 jam
+length.3 = 2 malam
+length.4 = 3 malam
+length.of = {0} · {1}
+
+# What guests ask for. One guest can ask for two things.
+wish.fan = pakai kipas
+wish.softmattress = kasurnya empuk
+wish.ac = pakai AC
+wish.breakfast = dapat sarapan
+wish.bathroom = kamar mandinya di dalam
+wish.and = {0} dan {1}
+wish.ask = Permisi, ada kamar yang {0}?
+wish.insist = Saya cuma mau kamar yang {0}. Kalau nggak ada, saya cari yang lain.
+
+# Guests who find the player's price too high
+price.too_high = {0}? Agak mahal, ya. Bisa kurang?
+price.usual = Boleh, harga biasa ({0})
+price.keep = Maaf, tetap {0}
+
+question.reply = Oke deh, saya ambil.
+
+# Guests who bargain
+bargain.1 = Permisi, saya cuma numpang tidur. Bisa kurang sedikit nggak harganya?
+bargain.2 = Boleh kurang sedikit nggak, Kak?
+bargain.3 = Uang saya agak mepet. Bisa kurang?
+bargain.discount = Boleh, asal keluar tepat waktu. (-{0})
+bargain.keep = Maaf, Kak, harganya sudah pas.
+bargain.reply_discount.1 = Wah, makasih! Jadi enak nih.
+bargain.reply_discount.2 = Oke, saya ambil. Makasih, Kak.
+bargain.reply_keep.1 = Ya sudah, nggak apa-apa. Saya ambil.
+bargain.reply_keep.2 = Ya sudah, saya ambil. Makasih, Kak.
+bargain.reply_keep.3 = Boleh, deh. Saya sudah capek di jalan.
+
+# Guests who come back. They remember something true from their last stay. {0} is the room they had.
+return.towel = Saya nginap di sini lagi, ya. Waktu itu di Kamar {0} handuknya cepat diantar.
+return.breakfast = Saya nginap di sini lagi, ya. Waktu itu sarapannya disiapkan langsung.
+return.mattress = Saya nginap di sini lagi, ya. Kasur di Kamar {0} waktu itu empuk.
+return.same_room = Kemarin saya di Kamar {0}. Masih kosong, kan?
+return.same_room_taken = Dulu saya di Kamar {0}. Wah, lagi dipakai orang, ya?
+return.one_room = Dulu saya nginap di sini waktu kamarnya baru satu. Sekarang sudah ramai, ya!
+return.few_rooms = Dulu saya nginap di sini waktu kamarnya baru {0}. Sekarang tambah banyak, ya!
+return.star = Wah, sekarang sudah bintang {0}, ya? Selamat! Saya nginap lagi, ya.
+return.new_mattress = Kasur di Kamar {0} sudah diganti, ya? Dulu tipis banget.
+return.new_bed = Kasur di Kamar {0} baru, ya? Kayak di hotel besar!
+return.new_ac = Kamar {0} sekarang sudah ada AC, ya? Wah, enak dong.
+return.new_bathroom = Kamar {0} sekarang ada kamar mandinya, ya? Nggak perlu keluar lagi, dong.
+return.mother = Kali ini Ibu saya ikut. Kalau bisa di Kamar {0}, ya, biar dekat ke toilet.
+list.or = {0} atau {1}
+return.after_mother = Saya nginap di sini lagi, ya. Kamar {0} waktu itu pas buat Ibu.
+return.clean_first = Saya bersihkan Kamar {0} dulu
+return.discount = Kamar {0}, -{1}
+
+# Giving a room and taking payment
+talk.answer = Jawabanmu
+assign.title = Pilih kamar · {0}
+assign.decline = Maaf, nggak bisa
+assign.room = Kamar {0} ({1})
+assign.room_ac = Kamar {0} + AC ({1})
+assign.room_fan = Kamar {0} + kipas ({1})
+assign.room_fits = Kamar {0}, cocok ({1})
+
+# What guests say while walking away
+say.thanks = Makasih, saya langsung ke kamar ya.
+say.towel = Permisi, boleh minta handuk?
+say.ac_broken = Permisi, AC di kamar saya mati.
+say.fan_broken = Permisi, kipas di kamar saya mati.
+say.no_paper = Permisi, tisu di toilet habis, nih.
+say.toilet_dirty = Toiletnya agak kotor, bisa dibersihkan?
+say.full.1 = Penuh, ya? Lain kali deh.
+say.full.2 = Yah, kamarnya habis. Permisi, ya.
+say.full.3 = Wah, laris. Saya coba tempat lain dulu.
+say.not_clean = Kamarnya belum siap? Saya cari yang lain.
+say.goodbye.1 = Makasih! Lumayan, badan jadi segar lagi.
+say.goodbye.2 = Pamit, ya. Kapan-kapan saya mampir lagi.
+say.goodbye.3 = Makasih, ya. Enak tempatnya.
+say.goodbye.4 = Kuncinya saya taruh di dalam. Makasih!
+say.goodbye.5 = Saya jalan dulu, ya. Semoga laris!
+say.goodbye.6 = Makasih, Kak. Saya mau lanjut jalan.
+say.goodbye_bad.1 = Saya pamit. Lain kali semoga lebih baik.
+say.goodbye_bad.2 = Hmm, ya sudah. Saya pergi dulu.
+# What guests say when they go outside for a moment
+say.out_warung = Mau ngopi di warung dulu, nanti balik lagi.
+say.out_air = Cari angin sebentar, nanti balik lagi.
+say.out_town = Saya ke kota dulu, nanti balik lagi.
+# People in the street who are asked if they want a room
+passerby.name = Orang lewat
+passerby.yes.1 = Boleh deh, kebetulan capek.
+passerby.yes.2 = Wah, pas banget. Saya lagi cari kamar.
+passerby.yes.3 = Kelihatannya enak. Saya mampir, ya.
+passerby.no.1 = Makasih, saya cuma lewat.
+passerby.no.2 = Lain kali, ya. Lagi buru-buru.
+passerby.no.3 = Rumah saya dekat sini, kok.
+# Leaves in the yard, and the night
+yard.first = Halamanmu penuh daun. Kalau rapi, orang lewat lebih mau mampir.
+yard.tidy = Halaman sudah rapi. Orang lewat lebih gampang diajak mampir.
+night.quick = Malam sudah tenang, jadi waktu berjalan cepat sampai pagi.
+# A short chat outside. chat_but fills in something from review.complaint.
+chat.guest = Tamu Kamar {0}\nCheck-out {1} sekitar {2}
+say.chat.1 = Tempatnya tenang, saya betah.
+say.chat.2 = Enak ya, tetangganya ramah.
+say.chat.3 = Udaranya enak di sini.
+say.chat_but = Enak kok di sini, cuma {0}.
+say.no_deal.1 = Nggak jadi deh, saya cari tempat lain.
+say.no_deal.2 = Kalau begitu, saya cari yang lain dulu, Kak.
+say.no_deal.3 = Belum cocok, Kak. Makasih, ya.
+say.too_expensive = Wah, kemahalan buat saya. Permisi, ya.
+say.no_facility = Sayang nggak ada. Saya cari tempat lain, ya.
+say.declined.1 = Oh, ya sudah. Makasih, Kak.
+say.declined.2 = Nggak apa-apa, Kak. Saya cari tempat lain dulu.
+say.declined.3 = Yah, sayang banget. Lain kali saya coba lagi, deh.
+
+# The terrace with a roof and a bench. {1} is the profit for each drink.
+canopy.name = Teras Tunggu
+canopy.offer = Harga: {0}. Untung {1}/gelas\nTamu mau menunggu kamar dibersihkan
+canopy.offer_short = Harga: {0} (kurang {2})\nUntung {1} tiap gelas laku
+land.name = Tanah sebelah barat
+land.offer = Harga: {0}\nCukup buat membangun Kamar 4
+land.offer_short = Harga: {0} (kurang {1})\nCukup buat membangun Kamar 4
+land.bought = Tanah di sebelah Kamar 3 sekarang milikmu! Kamar 4 bisa dibangun di sana.
+canopy.owned = Warga menunggu travel jam 15.00\nUntung {0} tiap gelas laku
+canopy.sold = Minuman di teras laku {0}. Untung {1}
+canopy.waiting = Tamu: "Saya tunggu di teras sampai kamar bersih."
+
+# The food stall behind the terrace, in three levels. {0} is the profit for each meal.
+restaurant.name.1 = Gerobak Makan
+restaurant.name.2 = Warung Tenda
+restaurant.name.3 = Rumah Makan
+restaurant.why.1 = Tamu makan malam di sini. Untung {0}
+restaurant.why.2 = Lebih banyak pembeli. Untung {0}/porsi
+restaurant.why.3 = Paling ramai di sini. Untung {0}/porsi
+restaurant.owned = Buka tiap malam. Untung {0}/porsi
+restaurant.later = Bisa diperbesar kalau hotel sudah Bintang {0}
+restaurant.open = Tamu dan warga makan malam di sini
+restaurant.done.1 = Gerobak makan sudah buka! Tiap malam tamu dan warga bisa makan di sini.
+restaurant.done.2 = Warung tenda sudah siap! Mejanya cukup buat lebih banyak orang.
+restaurant.done.3 = Rumah makanmu resmi buka! Orang dari kampung sebelah juga datang.
+restaurant.sold = Laku {0} porsi {1}. Untung {2}
+# Every day another dish.
+restaurant.dish.1 = nasi goreng
+restaurant.dish.2 = soto ayam
+restaurant.dish.3 = mi goreng
+restaurant.dish.4 = sate ayam
+restaurant.dish.5 = gado-gado
+restaurant.dish.6 = ayam geprek
+
+# What Pak RT says about the street. Each new game gets 1, 2 or 3. Older saves have 0.
+street.0 = Jalan ini campur-campur. Cek HP buat lihat apa yang laku.
+street.1 = Pagi di sini sepi. Tamu suka kasur empuk.
+street.2 = Tiap pagi banyak yang cari sarapan di sini.
+street.3 = Banyak orang luar kota lewat sini cari kamar.
+
+# Celebrations in the neighbourhood. They take turns.
+# Someone books a room by phone, the day before the first kind of celebration (event.name.1). {0} is the time they come.
+booking.title = Pesan
+booking.news = Kak, besok ada hajatan. Masih ada kamar? Jawab di HP, ya.
+booking.ask = Kak, besok ada hajatan. Bisa pesan kamar jam {0}? Saya bayar lebih.
+# From the second star on, also for an ordinary trip.
+booking.news_trip = Kak, besok masih ada kamar? Saya mau pesan. Jawab di HP, ya.
+booking.ask_trip = Kak, bisa pesan kamar buat besok jam {0}? Saya bayar lebih.
+booking.accept = Terima, simpan Kamar {0}\nHarus siap besok jam {1}
+booking.no_room = Kamar {0} masih dipakai besok jam {1}
+booking.decline = Tolak
+booking.thanks = Asyik, makasih! Sampai besok jam {0}, ya.
+booking.held = Kamar {0} disimpan. Tamu yang pulang besok pagi masih boleh masuk
+booking.risk = Kalau nggak siap, dia pergi dan kasih bintang 1
+booking.sorry = Oh, ya sudah. Makasih, Kak.
+booking.here = Saya yang pesan kamar lewat HP kemarin.
+booking.waits = Saya sudah sampai, tapi kamarnya belum siap? Saya tunggu sampai {0}, ya.
+booking.broken = Padahal saya sudah pesan. Saya pergi saja.
+booking.room = Disimpan buat tamu pesanan\nDatang hari ini jam {0}
+# The celebrations take turns. The first one is a wedding.
+event.name.1 = hajatan warga
+event.name.2 = lomba kampung
+event.name.3 = pasar malam
+event.soon = {0} ini ada {1}. Bakal banyak tamu, siap-siap ya!
+event.today = Hari ini {0}! Pasti ramai yang cari kamar dan minum.
+event.note = {1}, Hari {2}: {0}\nLebih ramai tamu dan pembeli
+
+# Fans and ACs: guests who ask for one, and one that breaks. In the sentences with a number in braces, the game puts one of these first four in.
+cooling.fan = Kipas
+cooling.ac = AC
+cooling.its_fan = Kipasnya
+cooling.its_ac = AC-nya
+fan.ask = Panas banget, ya. Ada kamar yang pakai kipas?
+fan.sorry = Maaf, belum ada
+fan.discount = Belum ada, tapi -{0}
+fan.reply = Ya sudah deh, saya coba.
+fan.broken_title = {1} Kamar {0}
+fan.broken = {2} mati. Tamu bisa sabar sampai jam {0}.\nTeknisi butuh {1} menit, dan kamu bisa kerja yang lain.
+fan.repair = Perbaiki sendiri ({0} dtk)
+fan.technician = Panggil teknisi ({0})
+fan.later = Nanti saja
+
+# Improving a room that can get more than one thing. {0} is the name, {1} the price and {2} what a night brings more.
+upgrade.ask = Mau ditambah apa? Uangmu: {0}
+upgrade.offer = {0}: {1}\n+{2} per malam
+upgrade.1 = Kasur empuk
+upgrade.2 = Kipas
+upgrade.3 = AC
+upgrade.4 = Kamar mandi
+upgrade.5 = Spring bed
+upgrade.6 = Kasur VIP
+upgrade.later = Nanti saja
+fan.technician_done = Teknisi: "{1} Kamar {0} sudah beres, Bos!"
+
+# The shared toilet. Everything happens at its door.
+toilet.name = Toilet Bersama
+toilet.fine = Bersih dan siap dipakai\nCadangan tisu: {0}
+toilet.no_paper = Tisu habis\nTahan tombol untuk mengisi
+toilet.fetch = Tisu habis\nAmbil dulu di gudang
+toilet.borrow = Tisu dan cadangannya habis\nTahan lebih lama buat minta ke Bu Sri
+toilet.dirty = Perlu Dibersihkan\nTahan tombol untuk membersihkan
+
+# Breakfast display, west of the gate. {1} is what the player keeps from each portion.
+breakfast.name = Etalase Sarapan
+breakfast.offer = Titipan Bu Sri. Harga etalase: {0}\nUntung {1} tiap porsi laku
+breakfast.offer_short = Harga etalase: {0} (kurang {2})\nUntung {1} tiap porsi laku
+breakfast.owned = Titipan Bu Sri, laku sampai 09.00\nUntung {0} tiap porsi laku
+breakfast.no_food = Untung {0} tiap porsi laku.\nMau masak sendiri? Pesan bahannya lewat HP
+breakfast.can_cook = Untung {0} tiap porsi laku.\nMasak sendiri sebelum 09.00: untung {1}
+breakfast.cooking = Sarapan sedang kamu masak.\nKalau pergi, pekerjaannya berhenti dulu
+breakfast.cooked = Masakanmu siap, laku sampai 09.00\nUntung {0} tiap porsi laku
+breakfast.cooked_sold = Hari ini kamu masak sendiri\nUntung {0} tiap porsi laku
+breakfast.orders = Tamu memesan sarapan\nLayani sendiri, siapa tahu dapat tip
+breakfast.sold = Sarapan laku {0} porsi. Untung {1}
+# The name cards on the display, from left to right: first the four on the counter, then the four on the shelf.
+breakfast.dish.1 = Nasi\nKuning
+breakfast.dish.2 = Bubur\nAyam
+breakfast.dish.3 = Mi\nGoreng
+breakfast.dish.4 = Nasi\nUduk
+breakfast.dish.5 = Lemper
+breakfast.dish.6 = Kue\nLapis
+breakfast.dish.7 = Klepon
+breakfast.dish.8 = Gorengan
+# The same for the longer display of a hotel with three stars: six on the counter, six on the shelf, then the drinks.
+breakfast.big.1 = Nasi\nKuning
+breakfast.big.2 = Nasi\nUduk
+breakfast.big.3 = Bubur\nAyam
+breakfast.big.4 = Soto\nAyam
+breakfast.big.5 = Mi\nGoreng
+breakfast.big.6 = Roti\nBakar
+breakfast.big.7 = Lemper
+breakfast.big.8 = Kue\nLapis
+breakfast.big.9 = Klepon
+breakfast.big.10 = Gorengan
+breakfast.big.11 = Donat
+breakfast.big.12 = Buah\nPotong
+breakfast.big.13 = Teh &\nKopi
+
+# Paying off the land
+money.tip = +{0} · Tip
+
+# Rating at the top right
+rating.new = Baru
+
+# What the rating does. {0} is the rating.
+rating.fewer = Rating turun ke {0}. Tamu berkurang dan minta diskon.
+rating.down = Rating turun ke {0}. Tamu yang datang berkurang.
+rating.up = Rating naik ke {0}! Lebih banyak tamu bakal datang.
+rating.bargain = Ratingnya cuma {0}, ya? Kalau nggak didiskon, saya pikir-pikir dulu.
+rating.effect.1 = Rating di bawah 3: tamu lebih sedikit
+rating.effect.2 = Rating 3,5 ke atas: tamu lebih banyak
+rating.effect.3 = Rating bagus: tamu lebih banyak
+rating.effect.4 = Rating istimewa: tamu paling banyak
+
+# The owner's phone (HP)
+phone.button = HP
+phone.see_receipt = Lihat\nstruk
+phone.see_trouble = Cek\nHP!
+phone.see_message = Pesan\nbaru
+phone.booking = Pesanan: {0}
+phone.title = HP
+phone.close = Tutup
+phone.day = {0}, Hari {1}
+phone.new = Baru
+phone.new_app = Aplikasi baru di HP: {0}
+phone.app.1 = Uang
+phone.app.2 = Ulasan
+phone.app.3 = Terlewat
+phone.app.4 = Saran
+phone.app.5 = Usaha
+phone.app.6 = Tim
+phone.app.7 = Kamar
+phone.app.8 = Belanja
+phone.app.9 = Bank
+phone.back = Kembali
+phone.newer = Lebih baru
+phone.older = Lebih lama
+phone.previous = Sebelumnya
+phone.next = Berikutnya
+phone.home_work = {0}: {1} dtk lagi
+phone.home_room = Kamar {0}
+phone.home_washing = Cucian
+phone.history = Riwayat uang
+phone.delivery = Kiriman: {0}
+phone.reviews = Ulasan tamu
+phone.review = Isi ulasan
+phone.missed = Tamu terlewat
+phone.investments = Mau beli apa dulu?
+phone.empty = Belum ada apa-apa di sini.
+
+# Business levels. The names and rewards are numbered by level.
+phone.level = Level usaha
+phone.skills = Tim
+phone.working = Kamar {0} bersih dalam {1} dtk
+phone.washing = Mesin cuci terisi dalam {0} dtk
+phone.cooking = Sarapan matang dalam {0} dtk
+phone.repairing = {2} Kamar {0} beres dalam {1} dtk
+
+# Skills. The last one isn't used yet.
+worker.1 = Juragan
+worker.2 = Sari
+skill.1 = Kebersihan
+skill.2 = Perbaikan
+skill.3 = Memasak
+skill.4 = Penatu
+skill.row = {0}, Level {1}
+skill.progress = {0}/{1} XP, nanti {2} dtk
+skill.highest = Maksimal
+skill.not_used = Belum dipakai
+skill.seconds = {0} dtk
+
+# Decoration. In "why": {0} is the higher price, {1} the extra drinks and {2} the minutes. A style is decor.style.<place>.<number>.
+decor.button = Hias
+decor.title = Hias hotel
+decor.money = Uangmu: {0}
+decor.placed = Terpasang
+decor.sure = Pasang? {0}
+decor.star_needed = Butuh Bintang {0}
+decor.place.1 = Taman depan
+decor.why.1 = Tarif semua kamar +{0} per malam
+decor.place.2 = Bangku tunggu
+decor.why.2 = Tamu betah menunggu {2} menit lebih lama
+decor.place.3 = Lampu halaman
+decor.why.3 = Tamu lebih sering memberi tip
+decor.place.4 = Cat tembok
+decor.why.4 = Tarif semua kamar +{0} per malam
+decor.place.5 = Lantai teras
+decor.why.5 = Warga beli {1} minuman lebih banyak per hari
+decor.place.6 = Papan di jalan
+decor.why.6 = Lebih banyak orang mampir, juga buat minum
+decor.place.7 = Tirai tebal
+decor.why.7 = Tamu tidak lagi terganggu suara berisik
+decor.place.8 = Tempat parkir
+decor.why.8 = Tarif semua kamar +{0} per malam
+decor.style.1.1 = Bunga merah
+decor.style.1.2 = Bunga kuning
+decor.style.1.3 = Pagar hijau
+decor.style.2.1 = Kayu
+decor.style.2.2 = Besi putih
+decor.style.2.3 = Bambu
+decor.style.3.1 = Lampu taman
+decor.style.3.2 = Lampion merah
+decor.style.3.3 = Obor bambu
+decor.style.4.1 = Krem hangat
+decor.style.4.2 = Biru laut
+decor.style.4.3 = Merah muda
+decor.style.4.4 = Hijau mint
+decor.style.5.1 = Tegel kunci
+decor.style.5.2 = Papan kayu
+decor.style.5.3 = Batu alam
+decor.style.6.1 = Papan kayu
+decor.style.6.2 = Papan biru
+decor.style.6.3 = Papan merah
+decor.style.7.1 = Hijau
+decor.style.7.2 = Krem
+decor.style.7.3 = Merah tua
+decor.style.8.1 = Aspal
+decor.style.8.2 = Paving merah
+decor.style.8.3 = Rumput dan batu
+
+# Orang yang bekerja di penginapan, di HP
+team.owner = Pemilik
+team.sari.1 = Bersihkan kamar, {0} per hari
+team.sari.2 = Kamar dan halaman, {0} per hari
+team.sari.3 = Kamar, halaman, handuk, {0} per hari
+team.sari_free = Belum kerja di sini
+team.sari_works = Kerja di sini tiap hari, 08.00–16.00.\nUpahnya {0} per hari
+team.skills = Keahlian
+team.hire = Ajak kerja
+team.end = Berhenti
+team.sure = Yakin?
+team.rooms_needed = Butuh {0} kamar
+helper.name.1 = Dimas, resepsionis
+helper.name.2 = Pak Joko, teknisi
+helper.short.1 = Dimas
+helper.short.2 = Pak Joko
+helper.offer.1 = Tamu dan handuk 08.00–20.00, {0} per hari
+helper.offer.2 = Perbaikan gratis 08.00–20.00, {0} per hari
+helper.today.1 = Hari ini {0} tamu, kerja sampai 20.00
+helper.today.2 = Hari ini {0} perbaikan, kerja sampai 20.00
+helper.home = {0} libur hari ini. Uang buat upahnya belum cukup.
+helper.towel = Handuk sudah saya antar ke Kamar {0}.
+helper.served = Tamu sudah saya antar ke Kamar {0}.
+
+# Masalah di seluruh penginapan: 1 listrik, 2 air, 3 WiFi, 4 tamu berisik
+trouble.title = Ada masalah
+trouble.none = Semua beres
+trouble.before = Atasi sebelum {0}, biar tamu nggak terganggu
+trouble.late = Tamu sudah terganggu sejak {0}
+trouble.free = Gratis
+trouble.about.1 = Token listrik habis. Lampu dan kipas mati
+trouble.about.2 = Air PAM mati. Tamu nggak bisa mandi
+trouble.about.3 = WiFi putus. Tamu nggak bisa internetan
+trouble.about.4 = {0} di Kamar {1} nggak bisa tidur.\nKamar {2} berisik
+trouble.solve.1 = Isi token listrik
+trouble.solve.2 = Pesan satu tangki air
+trouble.solve.3 = Nyalakan ulang WiFi
+trouble.repaired_at = Pak Joko sedang memperbaiki, beres jam {0}
+trouble.say.1 = Kak, listriknya mati!
+trouble.say.2 = Kak, kok airnya nggak keluar?
+trouble.say.3 = Kak, WiFi-nya putus, ya?
+trouble.say.4 = Kak, kamar sebelah berisik. Saya nggak bisa tidur.
+trouble.over.1 = Listrik sudah nyala lagi.
+trouble.over.2 = Air sudah mengalir lagi.
+trouble.over.3 = WiFi sudah nyambung lagi.
+trouble.over.4 = Sekarang sudah tenang.
+noise.ask = Minta Kamar {0} lebih tenang
+noise.still = Kamar {0} sudah ditegur, tapi masih berisik
+noise.move = Pindahkan ke Kamar {0}, tanpa tambah biaya
+noise.no_room = Belum ada kamar lain yang siap
+noise.refund = Beri ganti rugi
+
+skill.gain = {0} +{1} XP
+skill.new_level.1 = {0}: {1} naik ke Level {2}! Kamar berikutnya cuma {3} dtk.
+skill.new_level.3 = {0}: {1} naik ke Level {2}! Sarapan berikutnya cuma {3} dtk.
+skill.new_level.4 = {0}: {1} naik ke Level {2}! Cucian berikutnya cuma {3} dtk.
+skill.new_level.2 = {0}: {1} naik ke Level {2}! {4} berikutnya cuma {3} dtk.
+level.name.1 = Kamar Pertama
+level.name.2 = Mulai Dikenal
+level.name.3 = Punya Langganan
+level.name.4 = Usaha Keluarga
+level.reward.2 = bingkai emas di papan nama
+level.reward.3 = lampu hias dan rekening bank di HP
+level.reward.4 = Sari di halaman, dan jadi langganan pemasok
+level.now = Level {0}: {1}
+level.next = Berikutnya, Level {0}\n{1}
+level.goal.stays = Tamu selesai menginap
+level.goal.requests = Handuk diantar
+level.goal.rooms = Kamar siap dipakai
+level.goal.breakfasts = Sarapan terjual,\natau bangun Kamar 2
+# The same goals on the first page of the phone, where there is less space
+level.reward = Hadiah\n{0}
+level.reached = Naik ke Level {0}: {1}! Hadiahnya {2}.
+star.goal.1 = Kasur empuk di semua kamar\nBeli di depan pintu kamar
+star.goal.2 = Kipas atau AC di semua kamar\nBeli setelah kasur empuk
+star.goal.3 = Meja sarapan dan teras\nBeli di halaman
+star.goal.4 = Rata-rata ulasan terbaru\nKamar bersih dan handuk cepat membantu
+star.goal.5 = Kamar yang sudah jadi\nBangun kamar berikutnya
+star.goal.6 = Kamar mandi dalam\nPasang di dua kamar
+star.goal.7 = AC dan kamar mandi dalam\nPasang di semua kamar
+star.goal.8 = Tempat makan, minimal warung tenda\nBangun di belakang teras
+star.goal.9 = Tempat parkir\nBuka Hias di HP
+star.rating = {0} (minimal {1})
+star.ask = Penilaian Bintang {0}, gratis\nHadiah: {2}, tarif kamar +{1}
+star.reward.1 = lahan Kamar 3
+star.reward.2 = tamu kantor
+star.reward.3 = turis
+star.not_yet = Belum lengkap
+star.ready = Minta dinilai
+star.have = Hotelmu sudah Bintang {0}
+star.earned = {0} resmi Bintang {1}! Tarif kamar naik {2} per malam.
+star.land = Lahan kosong di sebelah Kamar 1 sekarang boleh kamu pakai buat Kamar 3.
+# From the second star on, offices send guests as long as the reviews stay good.
+star.decor = Sekarang hotelmu bisa dihias! Buka HP, lalu pilih Hias.
+star.offices = Tamu kantor mulai datang! Bayar {0} lebih kalau ada AC dan kamar mandi. Jaga ulasan di atas {1}.
+star.tourists = Turis mulai datang ke hotelmu! Tamu tiap hari bertambah, dan rumah makan bisa dibangun.
+star.offices_come = Tamu kantor datang\nMereka cari AC dan kamar mandi dalam
+star.offices_wait = Tamu kantor belum mau datang lagi\nPerbaiki ulasanmu dulu
+office.ask = Saya dari kantor. Ada kamar ber-AC dengan kamar mandi dalam? Kantor bayar {0} lebih.
+level.all_done = Semua level sudah tercapai.\nLevel berikutnya menyusul
+
+# Sheets, soap and paper. The first tap on an offer chooses it, the second one pays.
+stock.item.1 = Seprai bersih
+stock.item.2 = Sabun
+stock.item.3 = Tisu toilet
+stock.item.4 = Bahan sarapan
+stock.item.5 = Minuman
+supplier.1 = Bu Sri
+supplier.2 = Grosir Pasar
+supplier.3 = Grosir Ekspres
+# On the main screen, when only this one runs low: its name and how many there are
+stock.title = Belanja stok
+auto.title = Belanja otomatis
+auto.about = Tiap 20.30, kalau stok menipis
+auto.on = Nyala
+auto.off = Mati
+auto.ordered = Belanja otomatis: {0} pesanan, {1}
+auto.waits = Belanja otomatis ditunda, uangnya buat upah besok.
+regular = Langganan {0}
+regular.1 = Diantar {0} menit, titipan sarapan {1}
+regular.2 = Semua barangnya {2}% lebih murah
+regular.choose = Pilih
+regular.confirm = Pilih\nKetuk lagi
+regular.now = Langgananmu
+regular.later = Bisa hari {0}
+stock.locked = Belum perlu belanja.\nBu Sri kasih tahu kalau sudah waktunya
+finance.open = Keuangan\nUntung 7 hari terakhir
+finance.title = Keuangan 7 hari
+finance.profit = Untung bersih\nPemasukan dikurangi semua biaya
+finance.income = Pemasukan\nKamar, makan, minum, tip, bunga
+finance.wages = Upah staf\nSekarang {0} per hari
+finance.no_wages = Upah staf\nBelum ada yang kerja
+finance.other = Biaya lain\nBahan, stok, teknisi, pajak
+finance.tax = Pajak berikutnya, sejauh ini\nDibayar {0}, Hari {1}, 10.00
+finance.no_tax = Pajak berikutnya\nBelum ada
+finance.food = Bahan makanan dan minuman
+finance.supplies = Belanja stok, listrik, air
+finance.repairs = Teknisi
+finance.tax_paid = Pajak yang sudah dibayar
+finance.purchases = Belanja buat usaha\nTidak dihitung sebagai biaya
+bank.title = Bank Juragan
+bank.locked = Rekening dibuka di Level {0}
+bank.savings = Tabungan\nMaksimal {0}
+bank.interest = Bunga {0}% tiap tengah malam\nUntuk uang yang disimpan seharian
+bank.deposit = Simpan
+bank.withdraw = Ambil
+bank.withdraw_all = Ambil semua
+stock.laundry = Seprai kotor: {0}. Di mesin cuci: {1}
+stock.have = ada {0}
+stock.order = Pesan
+stock.nothing_coming = Belum ada yang dipesan
+stock.coming = {0} di jalan, sampai {1}
+stock.at_gate = Sudah di gerbang, tinggal diambil
+# Ways to have it delivered: small and fast, large and cheap, in between. The order is the same as the suppliers.
+delivery.1 = Kurir (motor)
+delivery.2 = Standar (truk)
+delivery.3 = Ekspres (mobil)
+delivery.offer = {0}: {1} buah\nSampai {2}
+delivery.came.1 = Permisi, paket! Saya taruh di gerbang, ya.
+delivery.came.2 = Kiriman dari grosir! Barangnya di gerbang, ya.
+delivery.came.3 = Pesanan ekspres sudah sampai di gerbang.
+delivery.boxes = Kiriman
+delivery.contents = Ketuk untuk membawanya ke gudang
+stock.today = hari ini {0}
+stock.tomorrow = besok {0}
+stock.full = Penuh
+stock.confirm = {0}\nKetuk lagi
+storage.name = Isi gudang
+item.1 = Seprai
+item.2 = Sabun
+item.3 = Tisu
+item.4 = Sarapan
+item.5 = Minuman
+item.dirty = Seprai kotor
+item.towel = Handuk
+item.always = ada
+item.left = sisa {0}
+item.gone = habis
+buy.title = Perlu dibeli
+buy.title_more = Perlu dibeli (+{0})
+hand.title = Di tangan
+hand.towel = {0} handuk ke Kamar {1}
+hand.towel_spare = {0} handuk buat nanti
+hand.paper = {0} tisu ke toilet
+hand.order = Pesanan ke {0}
+hand.sheet = {0} seprai kotor ke gudang
+storage.name_washing = Gudang, cucian beres {0}
+storage.washed = Cucian beres: {0} seprai bersih kembali ke gudang
+storage.start = Mulai sekarang seprai, sabun, handuk, dan tisu ada di gudang. Ambil seperlunya, dan taruh yang kotor di sana.
+storage.bigger = Gudang besar\nMuat {0}, sekali cuci {1}
+stock.arrived = {2} dari {0} sudah sampai: {1}
+
+# Why a guest didn't stay
+missed.reason.1 = Kamar penuh
+missed.reason.2 = Belum bersih
+missed.reason.3 = Soal harga
+missed.reason.4 = Kemahalan
+missed.reason.5 = Kurang fasilitas
+missed.reason.6 = Kamu tolak
+missed.reason.7 = Pesanan gagal
+
+# Comparing what to buy first. {0} is the price or the gain for each, {1} is how many there were.
+invest.mattress = Kasur empuk: {0}
+invest.mattress.owned = Kasur empuk: sudah punya
+invest.mattress.why = {0} x {1} malam di Kamar 1
+invest.breakfast = Etalase sarapan: {0}
+invest.breakfast.owned = Etalase sarapan: sudah punya
+invest.breakfast.why = {0} x {1} orang cari sarapan
+invest.canopy = Teras tunggu: {0}
+invest.canopy.owned = Teras tunggu: sudah punya
+invest.canopy.why = {0} x {1} warga cari minum
+invest.room = Kamar {1} lengkap: {0}
+invest.room_land = Tanah + Kamar {1}: {0}
+invest.room_floor = Lantai 2 + Kamar {1}: {0}
+invest.room.owned = Kamar {0}: sudah jadi
+invest.room.why = {0} x {1} tamu ditolak
+invest.note = Tambahan uang kalau kamu sudah\npunya ini selama {0} hari terakhir
+
+# Every kind of money in the history. {0} is the room number.
+history.opening = Saldo awal
+history.land = Tanah
+history.more_land = Tanah sebelah barat
+history.upstairs = Lantai 2
+history.instalment = Cicilan tanah
+history.build = Bangun Kamar {0}
+history.mattress = Kasur Kamar {0}
+history.fan = Kipas Kamar {0}
+history.ac = AC Kamar {0}
+history.bathroom = Kamar mandi Kamar {0}
+history.bed = Kasur baru Kamar {0}
+history.technician = Teknisi, Kamar {0}
+history.room = Kamar {0}
+history.tip = Tip
+history.warung_job = Bantu Bu Sri
+history.breakfast_display = Etalase sarapan
+history.breakfast_sales = Jual sarapan
+history.breakfast_food = Bahan sarapan
+history.canopy = Teras tunggu
+history.drink_sales = Jual minuman
+history.drink_cost = Bahan minuman
+history.supplies = Belanja stok
+history.storage = Gudang besar
+history.bank_deposit = Simpan di bank
+history.bank_withdrawal = Ambil dari bank
+history.tax = Pajak kamar
+history.ad_bonus = Bonus iklan
+history.bank_interest = Bunga bank
+history.decoration = Hiasan hotel
+history.restaurant = Tempat makan
+history.meal_sales = Penjualan makan malam
+history.meal_cost = Bahan makan malam
+history.wage = Upah Sari
+history.wage_receptionist = Upah Dimas, resepsionis
+history.wage_technician = Upah Pak Joko, teknisi
+history.utilities = Listrik dan air
+history.refund = Ganti rugi, Kamar {0}
+history.test = Uang uji coba
+history.other = Lain-lain
+
+# Receipt
+receipt.title = Struk {0}
+receipt.guest = Tamu
+receipt.room = Kamar
+receipt.in = Masuk
+receipt.out = Keluar
+receipt.still_here = Masih menginap
+receipt.length.1 = 1 malam
+receipt.length.2 = Istirahat
+receipt.length.3 = 2 malam
+receipt.length.4 = 3 malam
+receipt.discount = Diskon
+receipt.extra = Tambahan
+receipt.total = Total
+receipt.tip = Tip
+receipt.due = Sisa tagihan
+receipt.paid = LUNAS
+
+# Reviews: something good, and something bad if there was anything. Keep the numbers in order, and the words short: each line must fit in the phone.
+review.score = {0} dari 5
+review.from = {0}, Kamar {1}
+review.good = {0}!
+review.good_both = {0}, {1}!
+review.mixed.1 = {0}, tapi {1}.
+review.mixed.2 = {0}, sayangnya {1}.
+review.mixed.3 = {0}, cuma {1}.
+review.praise.1 = Kamar bersih
+review.praise.2 = Kasur empuk
+review.praise.3 = Handuk cepat
+review.praise.4 = Dekat toilet
+review.praise.5 = Kamar adem
+review.praise.6 = Murah meriah
+review.praise.7 = Pemilik ramah
+review.praise.8 = Kamar mandi dalam
+review.praise.9 = Sarapan enak
+review.praise.10 = Pelayanan cepat
+review.praise.11 = AC dingin
+review.praise.12 = Spring bed nyaman
+review.praise.13 = Kasur VIP mewah
+review.complaint.1 = kasur tipis
+review.complaint.2 = nunggu lama
+review.complaint.3 = handuk telat
+review.complaint.4 = tanpa handuk
+review.complaint.5 = seprai bekas
+review.complaint.6 = tisu habis
+review.complaint.7 = toilet kotor
+review.complaint.8 = toiletnya jauh
+review.complaint.9 = tanpa kipas
+review.complaint.10 = kipas rusak
+review.complaint.11 = AC rusak
+review.complaint.12 = kemahalan
+review.complaint.13 = tanpa AC
+review.complaint.14 = tanpa sarapan
+review.complaint.15 = tanpa kamar mandi
+review.complaint.16 = listrik mati
+review.complaint.17 = air mati
+review.complaint.18 = WiFi putus
+review.complaint.19 = tamu sebelah berisik
+complaints.title = Keluhan minggu ini
+complaints.none = Belum ada. Pertahankan!
+complaints.most = Paling berpengaruh: {0}
+complaints.open = Lihat
+complaints.about = {0} ulasan dalam 7 hari, rata-rata {1}\nPerbaiki yang paling atas dulu
+complaints.row = {0}: {1} tamu
+complaints.row_rooms = {0}: {1} tamu (Kamar {2})
+complaints.lost = -{0} nilai
+# With what really happened, when a number says more. {0} is minutes or money.
+review.exact.fast_towel = handuk datang dalam {0} menit
+review.exact.towel_in_time = handuk datang tepat waktu
+review.exact.cheap = semalam {0} lebih murah
+review.exact.fast_service = dilayani dalam {0} menit
+review.exact.no_queue = tidak perlu antre lama
+review.exact.slow = baru dapat kamar setelah {0} menit
+review.exact.late_towel = handuk telat {0} menit
+review.exact.expensive = semalam {0} lebih mahal
+review.liked = Suka: {0}
+review.minded = Kurang: {0}
+review.receipt = Lihat struk
+
+# What helps against each complaint, in the order of the complaints
+review.advice.1 = Ganti kasurnya di pintu kamar
+review.advice.2 = Layani tamu di meja lebih cepat
+review.advice.3 = Antar handuk sebelum jamnya lewat
+review.advice.4 = Antar handuk kalau diminta
+review.advice.5 = Siapkan seprai bersih dan sabun
+review.advice.6 = Isi tisu toilet lebih cepat
+review.advice.7 = Bersihkan toilet lebih cepat
+review.advice.8 = Beri kamar dekat toilet, atau diskon
+review.advice.9 = Pasang kipas, atau beri diskon
+review.advice.10 = Perbaiki kipas lebih cepat
+review.advice.11 = Perbaiki AC lebih cepat
+review.advice.12 = Turunkan harganya di HP
+review.advice.13 = Pasang AC, atau beri diskon
+review.advice.14 = Beli etalase sarapan, atau beri diskon
+review.advice.15 = Pasang kamar mandi dalam, atau beri diskon
+review.advice.16 = Isi token lebih cepat, atau ajak Dimas kerja
+review.advice.17 = Pesan air lebih cepat, atau ajak Pak Joko kerja
+review.advice.18 = Nyalakan ulang lebih cepat lewat HP
+review.advice.19 = Tegur tamunya, atau pindahkan yang terganggu
+
+# Room prices on the phone. {1} is the usual price.
+price.title = Kamar dan harga
+rooms.row = Kamar {0} · {1}
+rooms.until = {0} sampai {1}
+rooms.day = {0} {1}
+rooms.taken = ada tamu
+rooms.ready = siap
+rooms.booked = sudah dipesan
+rooms.dirty = kotor
+rooms.sheet = tinggal pasang seprai
+rooms.sari = Sari sedang bersih-bersih
+rooms.building = sedang dibangun
+rooms.broken = {0} rusak
+rooms.repairing = {0} sedang diperbaiki
+rooms.call = Panggil teknisi
+rooms.sari_first = Minta Sari ke kamar ini dulu
+rooms.chosen = Sudah
+price.room = Kamar {0} · harga biasa {1}
+price.up = Naikkan
+price.down = Turunkan
+price.reset = Kembali ke harga biasa
+price.lengths = Istirahat 3 jam: {0}\n2 malam: {1}
+price.locked = Bisa diubah setelah tamu pertama
+price.feeling.1 = Murah: tamu lebih puas
+price.feeling.2 = Pas: tamu nggak protes
+price.feeling.3 = Sebagian tamu akan menawar
+price.feeling.4 = Banyak yang pergi, ulasan bisa turun
+price.hotel_name = Ganti nama penginapan
+
+# The wrap-up of the day at midnight. In recap.income and recap.costs, every line belongs to one amount, so keep the order.
+recap.title = Rekap {0}, Hari {1}
+recap.profit = Untung {0}
+recap.loss = Rugi {0}
+recap.first = Hari pertamamu selesai!
+recap.up = Naik {0} dari kemarin
+recap.down = Turun {0} dari kemarin
+recap.same = Sama seperti kemarin
+recap.income = Pemasukan\nKamar\nMakan, minum\nTip
+recap.interest = Bunga bank
+recap.jobs = Bantu Bu Sri
+recap.costs = Pengeluaran\nBahan makanan\nBelanja stok\nUpah staf\nTeknisi
+recap.guests = Tamu menginap: {0}. Terlewat: {1}
+recap.stars = . Nilai ulasan hari ini: {0}
+recap.booking_soon = Besok ada pesanan! {0} datang jam {1} ke Kamar {2}
+recap.booking_kept = Pesanan beres: {0}, {1}
+recap.booking_broken = {0} batal, kamarnya belum siap: nilai 1
+recap.purchases = Belanja buat usaha: {0}
+# {0} is the number of rooms Sari finished, {1} the rooms still waiting for sheets or soap.
+recap.sari = Sari menyelesaikan {0} kamar
+recap.sari_left = Sari menyelesaikan {0} kamar, {1} menunggu stok
+recap.sari_absent = Sari libur, uangnya kurang
+recap.close = Lanjut
+tax.soon = Mulai Senin depan ada pajak {0}% dari uang kamar, dibayar tiap Senin.
+tax.tomorrow = Besok pajak pertama, {0}% dari uang kamar seminggu.
+tax.paid = Pajak kamar minggu lalu dibayar: {0}
+ad.title = IKLAN SIMULASI
+ad.body = Ini cuma contoh, belum ada iklan sungguhan.\nHadiahnya siap dalam {0} detik
+ad.done = Terima kasih sudah menonton!
+ad.stop = Tutup tanpa hadiah
+ad.take = Ambil hadiah
+ad.watch = Tonton iklan
+ad.bonus = Tonton iklan\n+{0}
+ad.bonus_taken = Bonus masuk\n+{0}
+ad.speed_up = Pesanan dan cucian selesai sekarang\nSisa {0} kali hari ini
+
+# Title and pause screen
+title.name = HOTEL JURAGAN
+title.continue = Lanjutkan
+title.new = Main Baru
+title.replace = Permainan yang tersimpan akan diganti. Yakin?
+title.yes = Ya, mulai baru
+title.no = Batal
+title.sound.1 = Suara: keras
+title.sound.2 = Suara: pelan
+title.sound.3 = Suara: mati
+# How smoothly a phone moves. Tapping the button changes it.
+title.save_battery = Gerakan: hemat baterai
+title.smooth = Gerakan: lebih halus
+# Only in a test version on a phone: pictures per second, and the longest wait between two of them.
+test.frame_rate = {0} fps, paling lambat {1} ms
+
+# Naming the hotel. The ideas are filled in one by one, at most 24 letters each. Add more by numbering on.
+owner.title = Kamu mau jadi siapa?
+owner.look.1 = Perempuan
+owner.look.2 = Laki-laki
+owner.start = Mulai
+name.story = Tanah kosong milik keluargamu sudah lama tidak dipakai.\nDengan modal seadanya, kamu mau membangun penginapan kecil di sana.
+name.title = Apa nama penginapanmu?
+name.hint = Ketuk namanya buat mengganti. Nanti tampil di papan depan.
+name.suggest = Ide lain
+name.start = Pakai nama ini
+name.idea.1 = Penginapan Melati
+name.idea.2 = Wisma Bahagia
+name.idea.3 = Omah Santai
+name.idea.4 = Griya Juragan
+name.idea.5 = Losmen Pak Bos
+
+# What opens later. The first line is the name, the second what it does.
+locked.title = Segera terbuka
+locked.count = Terkunci: {0}\nLihat
+locked.need.1 = Level {0}/{1}
+locked.need.2 = Bintang {0}/{1}
+locked.need.3 = Kamar {0}/{1}
+locked.need.4 = Kebersihan {0}/{1}
+locked.1 = Rekening bank\nSimpan uang, dapat bunga tiap hari
+locked.2 = Sari\nBantu bersihkan kamar tiap hari
+locked.3 = Langganan pemasok\nBelanja bisa jalan otomatis
+locked.4 = Sari menyapu halaman\nSari makin jago tiap kali bersih-bersih
+locked.5 = Sari mengantar handuk\nSari makin jago tiap kali bersih-bersih
+locked.6 = Tanah sebelah barat\nTempat buat Kamar 4
+locked.7 = Kamar 3\nBisa dibangun setelah hotelmu berbintang
+locked.8 = Kamar mandi dalam\nTamu nggak perlu keluar kamar
+locked.9 = Spring bed\nTidur tamu lebih nyenyak
+locked.10 = Hias hotel\nPilih cat, lampu, taman, dan lainnya
+locked.11 = Dimas, resepsionis\nTerima tamu dan antar handuk
+locked.12 = Pak Joko, teknisi\nPerbaiki kipas dan AC
+locked.13 = Lantai 2\nTempat buat kamar baru di atas
+locked.14 = Gerobak Makan\nJual makan malam buat tamu
+locked.15 = Kasur VIP\nKasur paling nyaman buat tamu
+
+# Furniture. The numbers are those of FurnitureKind and of the place, counted from the back wall.
+furniture.title = Perabot kamar
+furniture.open = Atur perabot\nPilih isi kamar dan tempatnya
+furniture.room = Kamar {0}\nPilih tempat yang mau diisi
+furniture.room_taken = Kamar {0}\nBisa diatur kalau tamunya sudah pulang
+furniture.place.1 = Dekat dinding belakang
+furniture.place.2 = Tengah kamar
+furniture.place.3 = Dekat pintu
+furniture.0 = Kosong
+furniture.1 = Meja dan bangku
+furniture.2 = Tanaman hias
+furniture.3 = Lemari baju
+furniture.4 = TV
+furniture.5 = Kulkas kecil
+furniture.why = Tarif kamar ini +{0} per malam
+furniture.clear = Simpan ke gudang\n{0}
+furniture.free = Gratis
+furniture.move = Pindah ke sini
+furniture.stored = Di gudang: {0}
+history.furniture = Perabot

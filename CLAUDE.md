@@ -59,6 +59,9 @@ Her tasks are under "Partner" in docs/TASKS.md, with full instructions in docs/P
 | Prices, costs, balancing | docs/ECONOMY.md |
 | Code structure and technical choices | docs/ARCHITECTURE.md |
 | Look, model limits, Blender to Unity export | docs/ART_STYLE.md |
+| Placeholder models to replace, with sizes | docs/PLACEHOLDERS.md |
+| Newest feedback, and the plan for the layout (not approved) | docs/FEEDBACK_24_DEC.md, docs/PLAN_LAYOUT.md |
+| Autonomous work: phase, tests, next task | docs/AUTONOMOUS_PROGRESS.md |
 | Laptop setup and Git commands | docs/SETUP.md |
 | Known problems | docs/BUGS.md |
 | Phases and what ends each one | docs/ROADMAP.md |

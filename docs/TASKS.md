@@ -21,11 +21,11 @@ Approved by David on 24 December 2026. Do these in order, one pull request each.
 
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
-| T-30 | The modern room in Blender: all its furniture as separate objects | Open | |
-| T-31 | Pak RT, Bu Sri and Sari in Blender: simpler shapes, same look | Open | |
-| T-32 | The spring bed: a new design that isn't green | Open | |
-| T-33 | Dimas and Pak Joko: design them, then make them in Blender | Open | |
-| T-34 | The phone: home screen, one app page and icons | Open | |
+| T-30 | The modern room in Blender: all its furniture as separate objects | Finished, in pull request 10 | |
+| T-31 | Pak RT, Bu Sri and Sari in Blender: simpler shapes, same look | Finished, in pull request 11 | |
+| T-32 | The spring bed: a new design that isn't green | Finished, in pull request 12 | |
+| T-33 | Dimas and Pak Joko: design them, then make them in Blender | Finished, in pull request 13 | |
+| T-34 | The phone: home screen, one app page and icons | Finished, in pull request 14 | |
 
 **A step with an open pull request is finished for the partner,** even if this table still says Open. Go on with the next one. These rows change to Review and Done on `main`, so her branches don't need to edit this file.
 
@@ -41,7 +41,7 @@ Approved by David on 24 December 2026. Do these in order, one pull request each.
 | T-19 | The first guest, Mas Bagus | [9](https://github.com/DavidChrisnando/SimulatorGame/pull/9) |
 
 ## Partner
-T-11 and T-12 need a small update for the new direction before T-15. Instructions for T-11 to T-19 are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
+T-11 and T-12 need a small update for the new direction before T-15. Instructions for T-11 to T-21 are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
 
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
@@ -51,6 +51,10 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 | T-15 | Phone screen sketches for money, booking and cleaning | Open | T-11 for colours |
 | T-16 | The hotel owner, the character the player controls, in Blender and tested in Unity | Open | T-11 for colours |
 | T-19 | The first guest in Blender | Blocked | T-16 |
+| T-20 | Icons for the breakfast mini-game: 4 foods and 4 drinks | Open | T-11 for colours, and the prototype in `main` |
+| T-21 | Sari the cleaner, a character in Blender, and a check of her words | Blocked | T-16 |
+| T-25 | Interface style from David's pictures: dark green panels, a coral action button, white cards with green progress bars, icons next to words. Decide with David first, because it changes T-11 | Open | T-11 |
+| T-26 | Icons above the doors and on the screen. The game has simple drawings of its own now; PLACEHOLDERS.md says how to replace them | Open | T-25 |
 
 **This table is older.** For T-11 to T-19, the lists under "Partner: next steps" count.
 
@@ -59,7 +63,7 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 |---|---|---|---|
 | T-10 | Review the version 0.1 values in ECONOMY.md. The prototype uses them unless changed | Review | |
 | T-05 | Review these documents | Review | |
-| T-17 | Playtest version 0.1 and note what is confusing or boring | Blocked | T-13 running in Unity |
+| T-17 | Playtest the game with PLAYTEST.md and note what is confusing or boring | Open | |
 | T-18 | Choose the first three guest types, together with the partner | Open | |
 
 ## Claude and technical work
@@ -67,8 +71,10 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 |---|---|---|---|---|
 | T-02 | Scene Fusion workaround (B-01). Written and tested alone, on branch `scene-fusion-setup`. Not on `main` yet | Claude | Review | |
 | T-04 | Test Scene Fusion with both people | David, partner | Blocked | T-02, T-03 |
-| T-13 | Build version 0.1 from V0_1_SPEC.md, reusing the first-person prototype where it says so | Claude | Doing | |
-| T-08 | Verify C# scripting, compiling and error reading through Claude Code | Claude | Open | |
+| T-13 | Version 0.1 and the first part of 0.2, on pull request 1. All phases of the autonomous plan pass the Unity tests and checks by hand (5a514d5, see AUTONOMOUS_PROGRESS.md) | Claude | Review | David's playtest (T-17) |
+| T-28 | The brief's next parts, one at a time. The list and the suggested first one are in BRIEF_AUDIT.md | Claude | Open | David's playtest (T-17) |
+| T-24 | The joystick covers part of the PENGINAPAN sign, seen from the table. Move or shrink one of them | Claude | Open | David's playtest (T-17) |
+| T-29 | Before the phone build, make fewer small objects in every frame. Allocations for each Update call, measured in the Editor at c0cce9a: GameScreen 9 standing and 3 cleaning (it was 22 and 14), FollowCamera 1, the others 0. What is left is mostly the info panel at a door | Claude | Open | |
 | T-09 | Free disk space on the Mac, add Android Build Support, and run an empty test build on a phone | Claude, David | Open | |
 
 ## Open decisions
