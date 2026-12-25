@@ -2,10 +2,10 @@
 
 How the lead agent compares the look of the game before and after a change, with real pictures from Unity. Specialists read the pictures, but only the lead controls Unity.
 
-**Status, 26 December 2026:** the first 24 pictures were taken with it on David's Mac, on 3b3f83e. That run needed two repairs, for the phone's quality and for the question about the owner. They are in the script now, and this repaired version has not run yet.
+**Status, 26 December 2026:** the script made all 24 pictures twice on David's Mac, before (3b3f83e) and after (51ad921) the first batch. That was a working copy with two repairs, for the phone's quality and for the question about the owner. The version in Git has the same repairs, written again, and has not run yet.
 
 ## The target
-A cosy, polished, stylised Indonesian hotel that a cheap phone can draw. The approved reference is the concept picture and brief of [pull request 15](https://github.com/DavidChrisnando/SimulatorGame/pull/15), in `docs/art/cozy-lighting/` once it is merged. It is a drawing with a closer camera and richer models, so judge mood, colour and focus. Don't expect the same picture. The first doorway pieces are in [pull request 16](https://github.com/DavidChrisnando/SimulatorGame/pull/16).
+A cosy, polished, stylised Indonesian hotel that a cheap phone can draw. The approved reference is the concept picture and brief of [pull request 15](https://github.com/DavidChrisnando/SimulatorGame/pull/15), in `docs/art/cozy-lighting/`. It is a drawing with a closer camera and richer models, so judge mood, colour and focus. Don't expect the same picture. The first doorway pieces, from [pull request 16](https://github.com/DavidChrisnando/SimulatorGame/pull/16), are in the game.
 
 | Time | What it should feel like |
 |---|---|
