@@ -12,8 +12,8 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 - **3b3f83e (Jiliani's live game, faces, storage list) has not passed in Unity:** Edit 420 of 420, Play 124 of 128. The four failures were tests that measured something hidden or were too strict. One more fault was found while checking them: guests on the stools of the food stall stood up, and guests in rooms wore their backpack.
 - **The newest commit has not run in Unity.** It repairs all of that and adds the modern room (pull request 10) and Dimas' uniform (13) from the second star, the one-time Rp950.000 for older saves with one room, and the team's first batch: warmer light, lamp light at Kamar 1, and rows that pop. Expected Edit 429 and Play 137, after Build Neighbourhood. The coordinator chose the star, and David can still change it.
 - Commit `Room colours.mat` and its .meta together with the scene, or the models lose their colours on other laptops.
-- David approved all of Jiliani's designs on 24 December. Still in the old look: title, name, choice of owner, evening recap and mini-games.
-- Draw batches with the phone's settings, measured in the Editor: 429 with the third-star save (363 before the models), 543 with eight full rooms and guests (499 before).
+- David approved all of Jiliani's designs on 24 December. Still in the old look: title, name, evening recap and mini-games.
+- Draw batches with the phone's settings, measured in the Editor: 429 with the third-star save (363 before the models), 543 with eight full rooms and guests (499 before). At 3b3f83e: 402 and 513.
 - **A new model or picture needs a full .meta file from Unity.** One with only an id imports wrongly without any message.
 - Everything is on branch `claude/project-thread-fg436x`, pull request 1, unmerged. On 26 December David allowed merging into main and installing. Only a commit that has fully passed in Unity goes into main. Buying and publishing still need David's yes.
 - Old saves keep their money, rooms and stars, and start without furniture.

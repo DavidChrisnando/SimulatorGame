@@ -335,6 +335,19 @@ namespace HotelJuragan.Tests
             float top = Camera.main.WorldToViewportPoint(name.position + Vector3.up * 0.2f).y;
             const float threeLines = 1f - (18f + 158f) / 1080f; // Where a goal of three lines ends at 16:9.
             Assert.Less(top, threeLines, "The goal covers the name of the hotel at the gate.");
+
+            var screen = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            screen.Open();
+            yield return null;
+            yield return null;
+            var strip = (RectTransform)safe.Find("Speech strip");
+            Rect home = OnScreen((RectTransform)GameObject.Find("Phone home").transform, null);
+            Assert.IsFalse(OnScreen(strip, null).Overlaps(home), "A message runs under the phone.");
+            Assert.Greater(OnScreen(strip, null).xMin, 0f, "The message leaves the screen.");
+            screen.OpenApp(PhonePage.History);
+            yield return null;
+            yield return null;
+            Assert.IsFalse(strip.gameObject.activeSelf, "It would stick out below an open app.");
         }
 
         [UnityTest]
@@ -2146,6 +2159,10 @@ namespace HotelJuragan.Tests
             yield return null;
             yield return null;
             Assert.IsNotNull(GameObject.Find("Breakfast portion 1"));
+            var info = (RectTransform)GameObject.Find("Safe area").transform.Find("Info panel"); // A message can hide it for a moment.
+            Text about = info.Find("Info body").GetComponent<Text>();
+            StringAssert.Contains("09.00", about.text);
+            Assert.LessOrEqual(about.preferredHeight - about.rectTransform.anchoredPosition.y, info.rect.height, "The words fall out of the card.");
             yield return Press();
             Assert.IsTrue(game.IsOwnerCooking, "One tap is enough.");
             yield return WaitFor(() => game.IsBreakfastCooked, 12f, "the breakfast to be ready");
@@ -3428,7 +3445,11 @@ namespace HotelJuragan.Tests
             AssertListFits("Hand list", "Hand card");
             // On a computer it is switched off, so GameObject.Find would miss it.
             RectTransform stick = GameObject.Find("Screen").GetComponentsInChildren<RectTransform>(true).First(item => item.name == "Joystick");
-            Assert.IsFalse(OnScreen((RectTransform)GameObject.Find("Hand card").transform, null).Overlaps(OnScreen(stick, null)));
+            Rect card = OnScreen((RectTransform)GameObject.Find("Hand card").transform, null);
+            Assert.IsFalse(card.Overlaps(OnScreen(stick, null)));
+            Assert.IsFalse(card.Overlaps(OnScreen((RectTransform)GameObject.Find("Safe area").transform.Find("Speed button"), null)));
+            bool isVeryWide = Screen.width > 1.9f * Screen.height;
+            if (!isVeryWide) Assert.IsNotNull(GameObject.Find("Hand title"), "There is room for the title.");
         }
 
         [UnityTest]

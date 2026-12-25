@@ -17,6 +17,7 @@ namespace HotelJuragan.EditorTools
         private static readonly Color PhoneBack = new Color(0.12f, 0.16f, 0.19f, 0.97f);
         private static readonly Color PhoneCase = new Color(0.04f, 0.05f, 0.06f);
         private static readonly Color PhoneWallpaper = new Color32(0xEB, 0xDC, 0xB5, 0xFF); // Krem Kapur
+        private static readonly Color PortraitBack = new Color32(0xFF, 0xF7, 0xE6, 0xFF); // The same as behind the owners in their pictures.
         private static readonly Color RecapBack = new Color(0.06f, 0.08f, 0.11f, 0.98f);
         private static readonly Color AdColour = new Color(0.75f, 0.45f, 0.05f);
         private static readonly Color AdBack = new Color(0.16f, 0.1f, 0.25f);
@@ -554,8 +555,8 @@ namespace HotelJuragan.EditorTools
             GameObject badge = Rounded(b, "Phone stock badge", Of(b.Find("Phone app " + ((int)PhonePage.Stock + 1))), TopRight, new Vector2(16f, 16f), new Vector2(52f, 52f), Red, 26f);
             Stretch(b, "Phone stock badge text", Of(badge), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "!", WordSize, Color.white));
             b.Connect(phone, "stockBadge", badge);
-            b.Connect(phone, "homeCloseButton", MakeButton(b, "Phone home close", screen, Bottom, new Vector2(0f, 10f), new Vector2(240f, ButtonHeight), Grey));
-            b.Connect(phone, "decorButton", MakeButton(b, "Phone decor button", screen, BottomLeft, new Vector2(22f, 10f), new Vector2(132f, ButtonHeight), Grey));
+            b.Connect(phone, "homeCloseButton", CardButton(b, "Phone home close", screen, Bottom, new Vector2(0f, 10f), new Vector2(240f, ButtonHeight), Color.white, 26f, 4f));
+            b.Connect(phone, "decorButton", CardButton(b, "Phone decor button", screen, BottomLeft, new Vector2(22f, 10f), new Vector2(132f, ButtonHeight), Color.white, 26f, 4f));
         }
 
         /// <summary>Letters on the first screen of the phone.</summary>
@@ -956,8 +957,8 @@ namespace HotelJuragan.EditorTools
             Texture[] portraits = NeighbourhoodGenerator.OwnerModels.Select(file => AssetDatabase.LoadAssetAtPath<Texture>($"{NeighbourhoodGenerator.CharacterFolder}/{file}_Portrait.png")).ToArray();
             if (naming == null || portraits.Any(portrait => portrait == null) || !NeighbourhoodGenerator.HasOwnerModels) return;
 
-            GameObject overlay = Stretch(b, "Owner screen", naming.transform.parent, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.95f)));
-            Text title = Label(b, "Owner title", Of(overlay), Centre, new Vector2(0f, 425f), new Vector2(1500f, 80f), 64, TextAnchor.MiddleCenter);
+            GameObject overlay = Stretch(b, "Owner screen", naming.transform.parent, () => CreateImage(PhoneWallpaper), item => item.GetComponent<Image>().color = PhoneWallpaper);
+            Text title = CardWords(b, "Owner title", Of(overlay), Centre, new Vector2(0f, 430f), new Vector2(1500f, 80f), 64, Headline, TextAnchor.MiddleCenter);
             var pictures = new Object[portraits.Length];
             var labels = new Object[portraits.Length];
             var frames = new Object[portraits.Length];
@@ -966,14 +967,20 @@ namespace HotelJuragan.EditorTools
                 string id = "Owner look " + (i + 1);
                 float x = i == 0 ? -260f : 260f;
                 Texture portrait = portraits[i];
-                GameObject frame = Rect(b, id + " frame", Of(overlay), Centre, new Vector2(x, 100f), new Vector2(284f, 544f), () => CreateImage(Green, false));
+                GameObject frame = Rect(b, id + " frame", Of(overlay), Centre, new Vector2(x, 100f), new Vector2(312f, 572f), () => CreateImage(Color.clear, false), MakeClear);
+                Card(b, id + " frame card", Of(frame), Yellow, 40f, 0f);
+                GameObject back = Rounded(b, id + " back", Of(overlay), Centre, new Vector2(x, 100f), new Vector2(280f, 540f), PortraitBack, 26f);
+                SetRim(back, RimWidth);
                 GameObject picture = Rect(b, id + " picture", Of(overlay), Centre, new Vector2(x, 100f), new Vector2(260f, 520f),
                     () => new GameObject("", typeof(RectTransform), typeof(RawImage)), item => item.GetComponent<RawImage>().texture = portrait);
+                // New objects come last. These belong below the picture, and the frame below both.
+                if (back != null) back.transform.SetAsFirstSibling();
+                if (frame != null) frame.transform.SetAsFirstSibling();
                 frames[i] = frame;
                 pictures[i] = SceneBuilder.Need<Button>(picture);
-                labels[i] = MakeButton(b, id + " button", Of(overlay), Centre, new Vector2(x, -240f), new Vector2(400f, 120f), Grey);
+                labels[i] = CardButton(b, id + " button", Of(overlay), Centre, new Vector2(x, -250f), new Vector2(400f, ButtonHeight), Color.white, 26f);
             }
-            Button start = MakeButton(b, "Owner start button", Of(overlay), Centre, new Vector2(0f, -375f), new Vector2(560f, 120f), Green);
+            Button start = CardButton(b, "Owner start button", Of(overlay), Centre, new Vector2(0f, -388f), new Vector2(560f, ButtonHeight), Coral, 26f);
 
             var screen = SceneBuilder.Need<OwnerChoiceScreen>(canvas);
             b.Connect(screen, "director", director);

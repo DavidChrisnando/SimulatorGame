@@ -108,10 +108,15 @@ namespace HotelJuragan.UI
         private const float TightMargin = 12f; // For a full list without a title.
         private const float StorageStart = 78f;
         private const float AboveStorage = 10f; // Between the storage and a message.
+        private const float BesidePhone = 20f; // Between a message and the phone.
+        private const float InfoBodyStart = 76f; // The same as in ScreenGenerator.
+        private const float BelowButton = 8f; // The line under a button is this thick.
 
         private List<StockItem> toOrder = new List<StockItem>();
         private int shownSpeed = -1;
-        private float usualSpeechHeight, usualStripHeight, usualInfoHeight;
+        private float usualSpeechHeight, usualStripHeight, usualInfoHeight, usualSpeechSide;
+        private float shownHandRoom;
+        private PhoneScreen phone;
         private readonly SpeechLine waitingWords = new SpeechLine();
         private HotelGame game;
         private float speechStartedAt;
@@ -194,9 +199,11 @@ namespace HotelJuragan.UI
             game.TechnicianFinished += ShowTechnician;
             game.BookingAsked += ShowBooking;
             game.BookedGuestWaits += ShowBookedGuest;
+            phone = GetComponent<PhoneScreen>();
             speechText.text = "";
             usualSpeechHeight = speechText.rectTransform.anchoredPosition.y;
             usualStripHeight = StripPlace.anchoredPosition.y;
+            usualSpeechSide = StripPlace.anchoredPosition.x;
             usualInfoHeight = InfoPlace.sizeDelta.y;
             widestGoal = goalText.rectTransform.sizeDelta.x;
             Refresh();
@@ -205,7 +212,6 @@ namespace HotelJuragan.UI
         private void StartShortcuts()
         {
             if (speedMark == null || orderNote == null) return; // Until the neighbourhood is built again.
-            var phone = GetComponent<PhoneScreen>();
             moneyTap.onClick.AddListener(() => phone.OpenAt(PhonePage.History));
             roomsTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Prices));
             ratingTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Reviews));
@@ -403,8 +409,9 @@ namespace HotelJuragan.UI
             shownOrder = order;
             hasShownHands = true;
             if (handTiles.Count == 0) return;
-            // With all four kinds there is no room for the title between the stick and Lewati on a very wide phone.
-            bool hasTitle = handTiles.Count < handTiles.Space;
+            // On a very wide phone there is no room for the title above all four kinds.
+            shownHandRoom = HandRoom;
+            bool hasTitle = AboveList + handTiles.Height + ListMargin <= shownHandRoom;
             float above = hasTitle ? AboveList : TightMargin;
             float below = hasTitle ? ListMargin : TightMargin;
             handTitle.gameObject.SetActive(hasTitle);
@@ -412,6 +419,17 @@ namespace HotelJuragan.UI
             var list = (RectTransform)handTiles.transform;
             list.anchoredPosition = new Vector2(list.anchoredPosition.x, -above);
             handCard.sizeDelta = new Vector2(Mathf.Max(handTiles.FitWords(), handTitle.preferredWidth) + 2f * ListMargin, above + handTiles.Height + below);
+        }
+
+        /// <summary>How high the card of the hands can be before it reaches the button for the speed.</summary>
+        private float HandRoom
+        {
+            get
+            {
+                var speed = (RectTransform)speedButton.transform;
+                float buttonEnd = ((RectTransform)handCard.parent).rect.height + speed.anchoredPosition.y - speed.sizeDelta.y - BelowButton;
+                return buttonEnd - handCard.anchoredPosition.y;
+            }
         }
 
         /// <summary>For the row that was added last. What a saved game already holds didn't just arrive.</summary>
@@ -964,6 +982,7 @@ namespace HotelJuragan.UI
             touchControls.SetActive(usesTouch && owner.ControlsEnabled);
             northButton.gameObject.SetActive(followCamera.Turn != 0f && !choicePanel.IsOpen);
             if (ordersGiveWay != choicePanel.IsOpen) ShowItems();
+            if (handTiles.Count > 0 && !Mathf.Approximately(shownHandRoom, HandRoom)) ShowHands(); // The screen got another shape.
             ShowClock();
             float work = interactor.Current != null ? interactor.Current.WorkProgress : 0f;
             holdRing.fillAmount = work > 0f ? work : interactor.HoldProgress;
@@ -971,7 +990,7 @@ namespace HotelJuragan.UI
             if (!choicePanel.IsOpen) ShowNextWords();
             TellAboutNewApps();
             // They use the same part of the screen, so there is one message at a time.
-            speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || showsThanks || (waitingWords.IsImportant && !showsHint));
+            speechText.enabled = !choicePanel.IsOpen && !phone.ShowsPage && (!IsAtInformation || showsThanks || (waitingWords.IsImportant && !showsHint));
             speechStrip.SetActive(speechText.enabled && speechText.text != "");
             PlaceSpeech(IsAtStorage ? InfoPlace.sizeDelta.y + AboveStorage : 0f);
             followCamera.PanelIsOpen = choicePanel.IsOpen;
@@ -1004,12 +1023,19 @@ namespace HotelJuragan.UI
 
         private RectTransform StripPlace => (RectTransform)speechStrip.transform;
 
-        /// <summary>Moves the message up while the pictures of the storage need its place.</summary>
+        /// <summary>Moves the message up while the storage needs its place, and to the left while the phone does.</summary>
         private void PlaceSpeech(float up)
         {
-            RectTransform words = speechText.rectTransform;
-            words.anchoredPosition = new Vector2(words.anchoredPosition.x, usualSpeechHeight + up);
-            StripPlace.anchoredPosition = new Vector2(StripPlace.anchoredPosition.x, usualStripHeight + up);
+            float side = usualSpeechSide;
+            RectTransform home = phone.HomePlace;
+            if (home != null)
+            {
+                float middle = StripPlace.localPosition.x - StripPlace.anchoredPosition.x; // Both lie in the same parent.
+                float mostRight = home.localPosition.x + home.rect.xMin - BesidePhone - StripPlace.rect.xMax - middle;
+                side = Mathf.Min(side, mostRight);
+            }
+            speechText.rectTransform.anchoredPosition = new Vector2(side, usualSpeechHeight + up);
+            StripPlace.anchoredPosition = new Vector2(side, usualStripHeight + up);
         }
 
         private bool IsAtStorage => IsAtInformation && interactor.Current is StorageSpot;
@@ -1056,7 +1082,8 @@ namespace HotelJuragan.UI
                 infoBody.text = spot.InfoBody;
                 bool isStorage = spot is StorageSpot;
                 if (storageTiles != null) storageTiles.gameObject.SetActive(isStorage);
-                InfoPlace.sizeDelta = new Vector2(InfoPlace.sizeDelta.x, isStorage && storageTiles != null ? StorageStart + storageTiles.Height + ListMargin : usualInfoHeight);
+                InfoPlace.sizeDelta = new Vector2(InfoPlace.sizeDelta.x, isStorage && storageTiles != null ? StorageStart + storageTiles.Height + ListMargin
+                    : Mathf.Max(usualInfoHeight, InfoBodyStart + infoBody.preferredHeight + ListMargin)); // Three lines need a higher card.
             }
         }
 

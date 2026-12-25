@@ -19,8 +19,9 @@ namespace HotelJuragan.UI
         [SerializeField] private GameObject[] frames;
         [SerializeField] private Button startButton;
         [SerializeField] private HotelNameScreen nameScreen;
-        [SerializeField] private Color chosenColour = new Color(0.2f, 0.6f, 0.3f);
-        [SerializeField] private Color otherColour = new Color(0.35f, 0.38f, 0.4f);
+
+        // Kuning Papan, like everything that is chosen.
+        private static readonly Color ChosenColour = new Color32(0xF0, 0xC7, 0x4A, 0xFF);
 
         private int chosen;
 
@@ -56,7 +57,7 @@ namespace HotelJuragan.UI
             chosen = look;
             for (int i = 0; i < labels.Length; i++)
             {
-                labels[i].image.color = i == chosen ? chosenColour : otherColour;
+                labels[i].targetGraphic.color = i == chosen ? ChosenColour : Color.white;
                 frames[i].SetActive(i == chosen);
             }
         }

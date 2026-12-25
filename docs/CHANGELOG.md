@@ -3,6 +3,8 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-26: Small corrections after the hand checks of 3b3f83e. The card at the bottom grows when its words need three lines, "Hias" and "Tutup" on the phone and "Kamu mau jadi siapa?" have the new style, messages stay beside the phone, and "Di tangan" stays above four kinds of things where the screen has room. Not yet run in Unity.
+- 2026-12-26: Guests on the stools of the food stall stay seated, and guests in rooms no longer wear their backpack in other clothes. Not yet run in Unity.
 - 2026-12-26: "Bantuan keluarga": a saved game with only Kamar 1 that began with less money than a new game gets Rp950.000 once. Pak RT brings it. Not yet run in Unity.
 - 2026-12-26: The Kasur VIP is now Jiliani's modern room ("Kamar modern"), for the same price and from the same second star: her bed, a wooden floor with a rug, a wall panel, curtains, a blue armchair and a plant. The player's own furniture takes the place of the armchair and the plant. Rooms that already have the Kasur VIP turn modern too. Dimas wears his hotel uniform from the second star, for free. Not yet run in Unity.
 - 2026-12-26: The storage list also shows the towels, its button has a picture of what you take or put there, and the list of what you hold shows all four kinds of things. Not yet run in Unity.
