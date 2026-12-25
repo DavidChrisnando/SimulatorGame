@@ -87,6 +87,7 @@ namespace HotelJuragan.UI
         [SerializeField] private bool alwaysShowTouchControls;
 
         private const float SpeechSeconds = 4f;
+        private const float ThanksSeconds = 3f;
         // Metres around the sign at the gate.
         private const float ClearOfSign = 0.4f;
         private const float HalfOfGate = 1f;
@@ -129,6 +130,12 @@ namespace HotelJuragan.UI
         private bool showsHint;
         private bool knowsNights;
         private int nextFullDay;
+        // What the hand list showed last, so only what arrives moves.
+        private int shownTowels, shownPapers, shownSheets, shownOrder;
+        private bool hasShownHands;
+        private readonly List<Guest> expectingTowel = new List<Guest>();
+        private Guest toThank;
+        private bool showsThanks;
 
         private void Awake()
         {
@@ -322,6 +329,7 @@ namespace HotelJuragan.UI
                 : GameTexts.OneDecimal(game.Rating);
             FitRoomsCard(built > 0);
             TellAboutRating();
+            NoticeTowels();
             ShowItems();
         }
 
@@ -364,15 +372,36 @@ namespace HotelJuragan.UI
             GameTexts texts = director.Texts;
             handTiles.Clear();
             int towels = game.InHands(HandItem.Towel);
+            int papers = game.InHands(HandItem.Paper);
+            int sheets = game.InHands(HandItem.DirtySheet);
+            int order = game.CarriesOrderTo;
             if (towels > 0)
             {
                 string rooms = string.Join(", ", game.Tasks().Where(task => task.Kind == TaskKind.Towel).Take(towels).Select(task => task.RoomNumber));
                 handTiles.Add(Symbol.Towel, rooms == "" ? texts.Get("hand.towel_spare", towels) : texts.Get("hand.towel", towels, rooms));
+                PopIf(towels > shownTowels);
             }
-            if (game.InHands(HandItem.Paper) > 0) handTiles.Add(Symbol.Paper, texts.Get("hand.paper", game.InHands(HandItem.Paper)));
-            if (game.CarriesOrderTo > 0) handTiles.Add(Symbol.Food, texts.Get("hand.order", texts.Get("warung.place." + game.CarriesOrderTo)));
-            if (game.InHands(HandItem.DirtySheet) > 0) handTiles.Add(Symbol.Laundry, texts.Get("hand.sheet", game.InHands(HandItem.DirtySheet)));
+            if (papers > 0)
+            {
+                handTiles.Add(Symbol.Paper, texts.Get("hand.paper", papers));
+                PopIf(papers > shownPapers);
+            }
+            if (order > 0)
+            {
+                handTiles.Add(Symbol.Food, texts.Get("hand.order", texts.Get("warung.place." + order)));
+                PopIf(shownOrder == 0);
+            }
+            if (sheets > 0)
+            {
+                handTiles.Add(Symbol.Laundry, texts.Get("hand.sheet", sheets));
+                PopIf(sheets > shownSheets);
+            }
             handTiles.Show();
+            shownTowels = towels;
+            shownPapers = papers;
+            shownSheets = sheets;
+            shownOrder = order;
+            hasShownHands = true;
             if (handTiles.Count == 0) return;
             // With all four kinds there is no room for the title between the stick and Lewati on a very wide phone.
             bool hasTitle = handTiles.Count < handTiles.Space;
@@ -383,6 +412,45 @@ namespace HotelJuragan.UI
             var list = (RectTransform)handTiles.transform;
             list.anchoredPosition = new Vector2(list.anchoredPosition.x, -above);
             handCard.sizeDelta = new Vector2(Mathf.Max(handTiles.FitWords(), handTitle.preferredWidth) + 2f * ListMargin, above + handTiles.Height + below);
+        }
+
+        /// <summary>For the row that was added last. What a saved game already holds didn't just arrive.</summary>
+        private void PopIf(bool arrived)
+        {
+            if (arrived && hasShownHands) handTiles.Pop(handTiles.Count - 1);
+        }
+
+        /// <summary>The game has no event for a towel from the owner, so this sees who got the one they were going to ask for.</summary>
+        private void NoticeTowels()
+        {
+            for (int i = expectingTowel.Count - 1; i >= 0; i--)
+            {
+                Guest guest = expectingTowel[i];
+                if (guest.Stay.towelGivenAt > 0) toThank = guest;
+                else if (guest.State == GuestState.Staying) continue;
+                expectingTowel.RemoveAt(i);
+            }
+            foreach (Guest guest in game.Guests)
+            {
+                if (guest.State == GuestState.Staying && guest.Stay.towelAskedAt > 0 && guest.Stay.towelGivenAt == 0 && !expectingTowel.Contains(guest)) expectingTowel.Add(guest);
+            }
+        }
+
+        /// <summary>
+        /// The thanks come at once, also at the door where ordinary words wait. Urgent words go first, and then the thanks are
+        /// left out, because later nobody knows what they were for.
+        /// </summary>
+        private void SayThanks()
+        {
+            Guest guest = toThank;
+            toThank = null;
+            bool urgentNow = waitingWords.HasImportant || (speechText.text != "" && waitingWords.IsImportant && !showsHint && !showsThanks);
+            if (guest == null || urgentNow) return;
+            string id = director.Texts.Has("say.towel_thanks") ? "say.towel_thanks" : "bargain.reply_discount.1";
+            speechText.text = SpeechOf(guest.Number, director.Texts.Get(id));
+            speechStartedAt = Time.time;
+            showsThanks = true;
+            showsHint = false;
         }
 
         /// <summary>What is nearly gone and hasn't been ordered yet. A tap opens the shop.</summary>
@@ -738,8 +806,11 @@ namespace HotelJuragan.UI
 
         private void ShowCleanerSwept() => ShowIfQuiet(director.Texts.Get("sari.name") + ": \"" + director.Texts.Get("sari.say_swept") + "\"");
 
-        private void ShowTowelBrought(Guest guest, HelperRole? helper) =>
+        private void ShowTowelBrought(Guest guest, HelperRole? helper)
+        {
+            if (toThank == guest) toThank = null; // Whoever brought it tells about it instead.
             ShowIfQuiet((helper.HasValue ? NameOf(helper.Value) : director.Texts.Get("sari.name")) + ": \"" + director.Texts.Get("helper.towel", guest.Room.Number) + "\"");
+        }
 
         private void ShowCleanerWashed() => SariSays("sari.say_washed");
 
@@ -846,6 +917,12 @@ namespace HotelJuragan.UI
 
         private void ShowNextWords()
         {
+            if (showsThanks)
+            {
+                if (!waitingWords.HasImportant && Time.time - speechStartedAt < ThanksSeconds) return;
+                showsThanks = false;
+                speechText.text = "";
+            }
             string hint = Hint();
             if (showsHint && (hint == "" || waitingWords.Count > 0))
             {
@@ -890,10 +967,11 @@ namespace HotelJuragan.UI
             ShowClock();
             float work = interactor.Current != null ? interactor.Current.WorkProgress : 0f;
             holdRing.fillAmount = work > 0f ? work : interactor.HoldProgress;
+            if (toThank != null && !choicePanel.IsOpen) SayThanks();
             if (!choicePanel.IsOpen) ShowNextWords();
             TellAboutNewApps();
             // They use the same part of the screen, so there is one message at a time.
-            speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || (waitingWords.IsImportant && !showsHint));
+            speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || showsThanks || (waitingWords.IsImportant && !showsHint));
             speechStrip.SetActive(speechText.enabled && speechText.text != "");
             PlaceSpeech(IsAtStorage ? InfoPlace.sizeDelta.y + AboveStorage : 0f);
             followCamera.PanelIsOpen = choicePanel.IsOpen;
