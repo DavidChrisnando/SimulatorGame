@@ -27,7 +27,8 @@ namespace HotelJuragan.UI
         // The words in a row, from its left edge.
         private const float WordsAtEdge = 24f;
         private const float WordsBesideFace = 140f;
-        private const float WordsEnd = 1024f;
+        private const float WordsWidth = 1000f;
+        private const float WidthBesideFace = 990f; // Short values stand behind these.
 
         private const long MostMinutesInPraise = 20;
         private const int MostNamedRooms = 4; // More of them say little, and don't fit in a row.
@@ -404,7 +405,7 @@ namespace HotelJuragan.UI
                 bool hasFace = i < rowFaces.Length && Portraits.Show(rowFaces[i], rows[i].Person);
                 RectTransform place = WordsOn(rowButtons[i]).rectTransform;
                 place.anchoredPosition = new Vector2(hasFace ? WordsBesideFace : WordsAtEdge, place.anchoredPosition.y);
-                place.sizeDelta = new Vector2(WordsEnd - place.anchoredPosition.x, place.sizeDelta.y);
+                place.sizeDelta = new Vector2(hasFace ? WidthBesideFace : WordsWidth, place.sizeDelta.y);
                 bool canTap = rows[i].Tapped != null;
                 rowButtons[i].interactable = canTap;
                 rowButtons[i].targetGraphic.color = canTap ? Color.white : OnlyToRead;
