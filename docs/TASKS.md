@@ -46,8 +46,8 @@ T-11 and T-12 need a small update for the new direction before T-15. Instruction
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
 | T-03 | Install Unity 6000.3.31f1, clone the repository and open HotelMain without errors (SETUP.md, steps 1 and 2) | Open | T-06 |
-| T-11 | Colour palette and mood board for the rundown penginapan | Open | |
-| T-12 | First dialogue for the receptionist and the first guest | Open | |
+| T-11 | Colour palette and mood board for one simple room that grows into a modern hotel | Review | |
+| T-12 | First dialogue for the receptionist and the first guest | Doing | |
 | T-15 | Phone screen sketches for money, booking and cleaning | Open | T-11 for colours |
 | T-16 | The hotel owner, the character the player controls, in Blender and tested in Unity | Open | T-11 for colours |
 | T-19 | The first guest in Blender | Blocked | T-16 |
