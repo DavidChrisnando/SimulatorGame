@@ -1212,6 +1212,7 @@ namespace HotelJuragan.EditorTools
             if (models.Length > 0) replaced.Add(pillow);
             if (hasShell) replaced.AddRange(new[] { door, flatRoof });
             if (replaced.Count > 0) b.Connect(view, "replaced", replaced.ToArray());
+            if (models.Length > 0 && hasShell) ModernRoom(b, finished, walls, name, view);
             if (number == 1) CosyDoorway(b, director, finished, front, name);
             BuildRoomGuest(b, name, room, sleeper, view);
             var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f));
@@ -1409,7 +1410,28 @@ namespace HotelJuragan.EditorTools
             return ObjectOf(bed);
         }
 
-        /// <summary>Darker than the spring bed, with a high headboard, gold and a lamp beside it, so the best room can be recognised from above.</summary>
+        /// <summary>
+        /// Jiliani's modern room, which the player gets together with the best bed: a wooden floor with a rug, a wall panel, a window with
+        /// curtains, an armchair and a plant. The bed itself is in PremiumBed. Without its files the room stays as it is.
+        /// </summary>
+        private static void ModernRoom(SceneBuilder b, Transform finished, Transform walls, string room, RoomView view)
+        {
+            string[] files = { "Room_Modern_Floor", "Room_Modern_Wall", "Furniture_Armchair_01", "Prop_Plant_Modern", ModernBedFile };
+            if (files.Any(file => RoomModel(file) == null)) return;
+
+            GameObject floor = PlaceRoomModel(b, files[0], room + " modern floor model", finished, Vector3.zero, false);
+            GameObject wall = PlaceRoomModel(b, files[1], room + " modern wall model", walls, Vector3.zero, false);
+            b.Connect(view, "modern", floor, wall);
+            b.Connect(view, "beforeModern", b.Find(room + " bed model"), b.Find(room + " back window model"));
+            // Further from the back wall than in Jiliani's room, so it doesn't stand in furniture at the first marked place.
+            b.Connect(view, "armchair", PlaceRoomModel(b, files[2], room + " armchair model", finished, new Vector3(1.45f, 0.05f, -0.45f)));
+            b.Connect(view, "modernPlant", PlaceRoomModel(b, files[3], room + " modern plant model", finished, new Vector3(1.5f, 0.05f, -1.48f)));
+        }
+
+        /// <summary>
+        /// The best bed, with a small table and a lamp beside it. Jiliani's modern bed also has its own frame. Without its file it is
+        /// made of boxes: darker than the spring bed, with a high headboard and gold, so the best room can be recognised from above.
+        /// </summary>
         private static GameObject PremiumBed(SceneBuilder b, Transform finished, string room)
         {
             string id = room + " premium bed";
@@ -1425,6 +1447,10 @@ namespace HotelJuragan.EditorTools
             b.Box(id + " headboard edge", bed, new Vector3(0f, 1.15f, 1.1f), new Vector3(1.86f, 0.07f, 0.1f), gold, false);
             b.Box(id + " table", bed, new Vector3(1.05f, -0.35f, 0.9f), new Vector3(0.36f, 0.5f, 0.36f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
             b.Shape(id + " lamp", bed, PrimitiveType.Cylinder, new Vector3(1.05f, 0.33f, 0.9f), new Vector3(0.22f, 0.15f, 0.22f), gold, false);
+            if (RoomPalette != null && RoomModel(ModernBedFile) != null && PlaceRoomModel(b, ModernBedFile, id + " model", bed, Vector3.zero) != null)
+            {
+                HideShapes(b, new[] { "mattress", "pillow 1", "pillow 2", "blanket", "runner", "headboard", "headboard edge", "table", "lamp" }.Select(part => id + " " + part).ToArray());
+            }
             return ObjectOf(bed);
         }
 
@@ -1912,6 +1938,13 @@ namespace HotelJuragan.EditorTools
             var view = SceneBuilder.Need<TeamView>(ObjectOf(team));
             b.Connect(view, "director", director);
             b.Connect(view, "receptionist", ObjectOf(receptionist));
+            GameObject batik = b.Find("Receptionist model");
+            GameObject uniform = batik == null ? null : CharacterModel(b, receptionist, "Receptionist", UniformFile, Clothes(UniformFile, UniformFile + "_Palette"), "Receptionist uniform model");
+            if (uniform != null)
+            {
+                b.Connect(view, "batik", batik);
+                b.Connect(view, "uniform", uniform);
+            }
             b.Connect(view, "technician", technician);
             b.Connect(view, "doors", Enumerable.Range(1, RoomPlan.Count).Select(number => (Object)TransformOf("Point Sari room " + number)).ToArray());
         }
@@ -2129,6 +2162,8 @@ namespace HotelJuragan.EditorTools
             { "Receptionist", "Character_Dimas_01" }, { "Technician", "Character_PakJoko_01" },
         };
 
+        private const string ModernBedFile = "Furniture_Bed_Modern";
+        private const string UniformFile = "Character_Dimas_02"; // The same body as Character_Dimas_01.
         private const string BathroomFile = "Room_Bathroom_01";
         private const string GuestFile = "Character_Guest_01";
         private const string RoomFile = "Character_Guest_01_Room"; // Without the backpack.

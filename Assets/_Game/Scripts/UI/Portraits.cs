@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace HotelJuragan.UI
 {
     /// <summary>The faces in Portraits.png, from the top left to the bottom right. After GuestLook1 come the other seven looks of guests.</summary>
-    public enum Portrait { None = -1, OwnerGirl, OwnerBoy, Sari, BuSri, PakRt, PakJoko, Dimas, GuestLook1 = 8 }
+    public enum Portrait { None = -1, OwnerGirl, OwnerBoy, Sari, BuSri, PakRt, PakJoko, Dimas, DimasInUniform, GuestLook1 }
 
     /// <summary>Shows one of Jiliani's people in a small round picture. All of them are in one picture file.</summary>
     public static class Portraits

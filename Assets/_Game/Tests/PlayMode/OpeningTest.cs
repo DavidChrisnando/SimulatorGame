@@ -898,6 +898,19 @@ namespace HotelJuragan.Tests
             yield return null;
             Assert.IsNotNull(GameObject.Find("Kamar 1 premium bed"));
             Assert.IsNull(GameObject.Find("Kamar 1 spring bed"));
+
+            // The room turns modern together with its bed, and the player's own furniture takes the place of the new pieces.
+            foreach (string item in new[] { "floor model", "wall model", "plant model" }) Assert.IsNotNull(GameObject.Find("Kamar 1 modern " + item), item);
+            Assert.IsNotNull(GameObject.Find("Kamar 1 armchair model"));
+            foreach (string item in new[] { "bed model", "back window model", "chair model" }) Assert.IsNull(GameObject.Find("Kamar 1 " + item), item);
+            Assert.IsNull(GameObject.Find("Kamar 2 modern floor model"));
+            save = game.ToSave();
+            save.rooms[0].furniture = new List<FurnitureKind> { FurnitureKind.None, FurnitureKind.Desk, FurnitureKind.Fridge };
+            SaveFile.Write(save);
+            yield return Reopen();
+            Assert.IsNotNull(GameObject.Find("Kamar 1 place 2 desk"));
+            Assert.IsNull(GameObject.Find("Kamar 1 armchair model"));
+            Assert.IsNull(GameObject.Find("Kamar 1 modern plant model"));
         }
 
         [UnityTest]
@@ -1643,11 +1656,22 @@ namespace HotelJuragan.Tests
             yield return null;
             Assert.IsNotNull(GameObject.Find("Receptionist"));
             Assert.IsNull(GameObject.Find("Technician"));
+            Assert.IsNotNull(GameObject.Find("Receptionist model"));
+            Assert.IsNull(GameObject.Find("Receptionist uniform model"));
             int stays = game.Stays.Count;
             Time.timeScale = 4f;
             yield return WaitFor(() => game.Stays.Count > stays, 90f, "the receptionist to serve a guest");
             Time.timeScale = 1f;
             Assert.AreEqual(1, game.DoneToday(HelperRole.Receptionist));
+
+            yield return null;
+            save = game.ToSave();
+            save.stars = 2;
+            SaveFile.Write(save);
+            yield return Reopen();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Receptionist uniform model"), "He wears it from the second star on.");
+            Assert.IsNull(GameObject.Find("Receptionist model"));
         }
 
         [UnityTest]

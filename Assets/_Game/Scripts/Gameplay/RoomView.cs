@@ -44,12 +44,22 @@ namespace HotelJuragan.Gameplay
         [Tooltip("In front of the door while the room has a guest.")]
         [SerializeField] private GameObject sandals;
 
+        [Header("The modern room, which comes with the best bed. Empty for the simple shapes")]
+        [Tooltip("The wooden floor with its rug, and what hangs on the back wall.")]
+        [SerializeField] private GameObject[] modern = new GameObject[0];
+        [Tooltip("The old bed frame and the old window, which the modern room replaces.")]
+        [SerializeField] private GameObject[] beforeModern = new GameObject[0];
+        [Tooltip("Stand at the second and the third marked place until the player puts furniture there.")]
+        [SerializeField] private GameObject armchair;
+        [SerializeField] private GameObject modernPlant;
+
         private const float ThinMattressIsLower = 0.09f; // The guest lies at the right height for all better beds.
         // Under the head of the sleeping guest, for the old mattress, the new one, the spring bed and the premium bed.
         // The last two have two pillows, and the guest takes the one at the wall.
         private static readonly Vector3[] HeadPlaces = { new Vector3(-0.9f, 0.68f, 1.42f), new Vector3(-0.9f, 0.84f, 1.42f), new Vector3(-1.2f, 0.91f, 1.42f), new Vector3(-1.2f, 0.88f, 1.42f) };
         private static readonly float[] SeatHeights = { 0.52f, 0.69f, 0.78f, 0.73f };
         private const int ChairPlace = 1; // Counted from 0.
+        private const int PlantPlace = 2;
 
         private void Start()
         {
@@ -88,12 +98,18 @@ namespace HotelJuragan.Gameplay
             if (sleepingModel != null) sleepingModel.localPosition = HeadPlaces[height] - sleeper.transform.localPosition;
             if (bedEdge != null) bedEdge.localPosition = new Vector3(bedEdge.localPosition.x, SeatHeights[height], bedEdge.localPosition.z);
             mess.SetActive(room.State == RoomState.Dirty && !director.Game.CanTidySheet(room));
-            if (chair != null) chair.SetActive(room.FurnitureAt(ChairPlace) == FurnitureKind.None);
+            bool isModern = modern.Length > 0 && room.Bed == RoomExtras.PremiumBed;
+            bool hasSeat = room.FurnitureAt(ChairPlace) == FurnitureKind.None;
+            if (chair != null) chair.SetActive(hasSeat && !isModern);
+            if (armchair != null) armchair.SetActive(hasSeat && isModern);
+            if (modernPlant != null) modernPlant.SetActive(isModern && room.FurnitureAt(PlantPlace) == FurnitureKind.None);
+            foreach (GameObject part in modern) part.SetActive(isModern);
             if (sandals != null) sandals.SetActive(room.State == RoomState.Occupied);
             for (int i = 0; i < models.Length; i++)
             {
                 if (models[i] != null && simpleShapes[i] != null) models[i].SetActive(simpleShapes[i].activeSelf);
             }
+            foreach (GameObject part in beforeModern) part.SetActive(!isModern); // After the models, because the bed frame is one of them.
         }
 
         /// <summary>They stay in the scene with their colliders. Only their look goes, so a model can always be left out again.</summary>

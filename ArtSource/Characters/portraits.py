@@ -19,7 +19,7 @@ HEAD = 0.86  # Metres that fit in the picture, from the shoulders to above the h
 # The FBX file and the picture with its colours.
 PEOPLE = [
     ("Owner_01", "Owner_Palette"), ("Owner_02", "Owner_Palette"), ("Sari_01", "Sari_01_Palette"), ("BuSri_01", "BuSri_01_Palette"),
-    ("PakRT_01", "PakRT_01_Palette"), ("PakJoko_01", "PakJoko_01_Palette"), ("Dimas_01", "Dimas_01_Palette"), None,
+    ("PakRT_01", "PakRT_01_Palette"), ("PakJoko_01", "PakJoko_01_Palette"), ("Dimas_01", "Dimas_01_Palette"), ("Dimas_02", "Dimas_02_Palette"),
     *[(f"Guest_0{body}", f"Guest_0{body}_Look_{look}") for body in (1, 2) for look in (1, 2, 3, 4)],
 ]
 

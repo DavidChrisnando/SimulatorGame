@@ -23,6 +23,11 @@ namespace HotelJuragan.Tests
         [TestCase("Room_Window_01", -0.725f, 0f, -0.11f, 0.725f, 1.02f, 0.015f)]
         [TestCase("Furniture_Chair_Plastic_01", -0.269f, -0.002f, -0.276f, 0.309f, 0.89f, 0.287f)]
         [TestCase("Prop_Sandals_01", -0.164f, 0f, -0.151f, 0.202f, 0.05f, 0.151f)]
+        [TestCase("Room_Modern_Floor", -1.943f, 0.04f, -1.94f, 1.943f, 0.074f, 1.94f)]
+        [TestCase("Room_Modern_Wall", -1.83f, 0.05f, 1.73f, 1.79f, 1.72f, 1.865f)]
+        [TestCase("Furniture_Bed_Modern", -0.8f, -0.35f, -1.08f, 1.22f, 0.66f, 1.105f)]
+        [TestCase("Furniture_Armchair_01", -0.357f, 0f, -0.38f, 0.357f, 0.838f, 0.371f)]
+        [TestCase("Prop_Plant_Modern", -0.329f, 0f, -0.359f, 0.329f, 0.987f, 0.359f)]
         public void ModelHasItsSizeDirectionAndOneMaterial(string file, float minX, float minY, float minZ, float maxX, float maxY, float maxZ)
         {
             Check($"Rooms/{file}", new Vector3(minX, minY, minZ), new Vector3(maxX, maxY, maxZ));

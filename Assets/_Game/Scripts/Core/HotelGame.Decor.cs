@@ -42,10 +42,15 @@ namespace HotelJuragan.Core
         private int[] decorStyles = new int[0]; // By the number of the place. 0 means nothing is there yet.
 
         /// <summary>The place that has a new look.</summary>
+        private const int StarForUniforms = 2;
+
         public event Action<DecorSlot> Decorated;
 
         /// <summary>True once there is something to decorate: from the first star on.</summary>
         public bool HasDecor => IsOpen && Decor.Any(IsDecorKnown);
+
+        /// <summary>From the second star on the receptionist wears a hotel uniform. It is free and changes nothing else.</summary>
+        public bool HasUniforms => Stars >= StarForUniforms;
 
         /// <summary>Every place that this version of the game has, in the order of the EconomyConfig.</summary>
         public IReadOnlyList<DecorValues> Decor => values.Decor ?? Array.Empty<DecorValues>();

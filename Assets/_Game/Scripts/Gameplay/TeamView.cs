@@ -14,6 +14,9 @@ namespace HotelJuragan.Gameplay
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private GameObject receptionist;
+        [Tooltip("Dimas in his batik shirt, and in the hotel uniform that he gets with the second star. Empty for the simple shapes.")]
+        [SerializeField] private GameObject batik;
+        [SerializeField] private GameObject uniform;
         [SerializeField] private Transform technician;
         [Tooltip("Beside the doors, for Kamar 1, Kamar 2 and so on.")]
         [SerializeField] private Transform[] doors;
@@ -27,6 +30,11 @@ namespace HotelJuragan.Gameplay
         {
             HotelGame game = director.Game;
             Show(receptionist, game.IsAtWork(HelperRole.Receptionist));
+            if (batik != null && uniform != null)
+            {
+                Show(batik, !game.HasUniforms);
+                Show(uniform, game.HasUniforms);
+            }
 
             Fans fans = game.Fans;
             bool works = fans.BrokenRoom > 0 && fans.TechnicianDoneAt > 0 && game.Clock.Minute >= fans.TechnicianDoneAt - MinutesAtWork;

@@ -580,7 +580,7 @@ It pays for itself in about 36 nights. A room that can get an AC or a bathroom o
 ## Better beds
 Part of the three hours of 24 December 2026. The prices are Claude's, simulated and not yet played.
 
-| | Spring bed | Kasur VIP |
+| | Spring bed | Kamar modern (was Kasur VIP) |
 |---|---|---|
 | Price | Rp750.000 | Rp1.500.000, in place of the spring bed |
 | Needs | The first star, a mattress and a fan or AC | The second star and a spring bed |

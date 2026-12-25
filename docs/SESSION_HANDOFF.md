@@ -10,8 +10,8 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 - **0f40dfb (Jiliani's room models, a girl or boy owner, rooms like Jiliani's Kamar 1) passes in Unity** with import settings that Unity wrote on the Mac: Edit 418 of 418, Play 121 of 122, hand checks good. The one failure was a button of 110 that must be 120.
 - **bd7de52 with scene f20cefc passes in Unity:** Edit 419 of 419, Play 122 of 122. Two hand checks are open: long words on buttons at 20:9, and a guest walking past the chair.
 - **c149688 has not run in Unity completely.** It adds Jiliani's main screen, conversations and phone colours, and words for what is held, stored and to be bought. Expected 420 Edit Mode and 126 Play Mode tests, after Build Neighbourhood.
-- **The code after it has not run in Unity either.** It joins Jiliani's live game (pull request 17) with these screens, and adds faces and the complete storage list. Expected 420 and 128.
-- Not taken over, because David decides: the modern room (pull request 10) and Dimas' hotel uniform (13). The light of pull request 15 waits for the team batch in TEAM_CHECK.md, which owns that work.
+- **The code after it has not run in Unity either.** It joins Jiliani's live game (pull request 17) with these screens, and adds faces and the complete storage list. Expected 420 and 128. The commit after that adds the modern room (pull request 10) and Dimas' uniform (13), both from the second star: expected 423 and 133. The coordinator chose the star, and David can still change it.
+- The light of pull request 15 waits for the team batch in TEAM_CHECK.md, which owns that work.
 - David approved all of Jiliani's designs on 24 December. Still in the old look: title, name, choice of owner, evening recap and mini-games.
 - Draw batches with the phone's settings, measured in the Editor: 429 with the third-star save (363 before the models), 543 with eight full rooms and guests (499 before).
 - **A new model or picture needs a full .meta file from Unity.** One with only an id imports wrongly without any message.
@@ -47,5 +47,4 @@ The Mac belongs to David now. The next Unity run waits for a word from David.
 1. David plays the stable version (PLAYTEST.md). A new game shows the present start better than the older save. Copy the save first.
 2. On the newest commit: Build Neighbourhood, save the scene, then Edit Mode and Play Mode tests.
 3. By hand: the owner's shoes, the chair in every room, and a guest asleep on each kind of bed.
-4. David's answer about when the modern room (pull request 10) and Dimas' uniform (13) come.
-5. After David's answers: the layout. Still open from the feedback: more events in and around the hotel, and more people in the street as days pass.
+4. After David's answers: the layout. Still open from the feedback: more events in and around the hotel, and more people in the street as days pass.

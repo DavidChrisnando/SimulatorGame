@@ -48,7 +48,8 @@ namespace HotelJuragan.Gameplay
                 if (Game.IsFanForSale(Room)) return director.Texts.Get("action.fan");
                 if (Game.IsAcForSale(Room)) return director.Texts.Get("action.ac");
                 if (Game.IsBathroomForSale(Room)) return director.Texts.Get("action.bathroom");
-                return Game.IsBedForSale(Room) ? director.Texts.Get("action.bed") : "";
+                if (!Game.IsBedForSale(Room)) return "";
+                return director.Texts.Get(Room.Bed == RoomExtras.None ? "action.bed" : "action.modern");
             }
         }
 

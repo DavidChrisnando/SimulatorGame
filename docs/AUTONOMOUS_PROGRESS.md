@@ -26,6 +26,7 @@ David authorised this work on 23 December 2026, 5:26 PM Melbourne, without a dea
 | 16 | Words for what is held, stored and to be bought (David, 24 December) | the commit after 5ac1f34 | not run, same counts as step 15 |
 | 17 | Towels, sheets and lists: an id that was in Texts.txt twice, with a test | c149688 | c0cd65b stopped in Build Neighbourhood because of it. Expected: Edit 420, Play 126 |
 | 18 | Jiliani's pull requests 10 to 17: live game, shared colours for its models, faces, phone, storage list | 8bbc98a, fa5b20b, 8ea3271, 4a70b97, 8f4195e | not run. Expected: Edit 420, Play 128, with Build Neighbourhood |
+| 19 | Modern room and Dimas' uniform from the second star | the commit after 3b3f83e | Edit 423 pass outside Unity. Not run in Unity. Expected: Edit 423, Play 133, with Build Neighbourhood |
 
 **Waits for David's yes:** the layout plan (PLAN_LAYOUT.md), the Rp950.000 for older saves (ECONOMY.md), and the land of the warung, which still needs a plan.
 
