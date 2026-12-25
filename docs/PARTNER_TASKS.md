@@ -2,6 +2,12 @@
 
 Instructions for the tasks under "Partner" in [TASKS.md](TASKS.md), written so that you and your Claude can start from here. You choose the look and the words. Claude helps with ideas, files and technical steps.
 
+## ART-01 Kamar 1 in Blender
+
+**Jelly (@jellyjiwi), [open your afternoon folder](art/kamar-01/README.md).** The first playtest, Blender steps, optional Foreman and Higgsfield trials, and [progress notes](art/kamar-01/notes.md) are together there. Open the updated `partner/art-01-kamar-1` checkout in Claude Code and say **Hi**. Keep Scene Fusion off.
+
+---
+
 ## How to work
 1. Open the project folder in Claude Code and say **"I'm David's partner, what's next?"** Claude gets the latest version, tells you what changed and starts your next task. After the first time, "what's next?" is enough.
 2. Claude saves your work on your own branch, such as `partner/t-11-colours`, and asks before uploading it.
