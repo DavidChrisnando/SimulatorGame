@@ -18,8 +18,7 @@ namespace HotelJuragan.EditorTools
         private static readonly Color PhoneCase = new Color(0.04f, 0.05f, 0.06f);
         private static readonly Color PhoneWallpaper = new Color32(0xEB, 0xDC, 0xB5, 0xFF); // Krem Kapur
         private static readonly Color PortraitBack = new Color32(0xFF, 0xF7, 0xE6, 0xFF); // The same as behind the owners in their pictures.
-        private static readonly Color RecapBack = new Color(0.06f, 0.08f, 0.11f, 0.98f);
-        private static readonly Color AdColour = new Color(0.75f, 0.45f, 0.05f);
+        private static readonly Color OnlyToRead = new Color32(0xF1, 0xE8, 0xD2, 0xFF); // The same as in PhoneScreen.
         private static readonly Color AdBack = new Color(0.16f, 0.1f, 0.25f);
         private static readonly Color OldGlass = new Color(1f, 1f, 1f, 0.18f); // Buttons on the dark wallpaper of before.
         private static readonly Color BrightRed = new Color(0.85f, 0.16f, 0.14f);
@@ -393,23 +392,40 @@ namespace HotelJuragan.EditorTools
         /// <summary>The wrap-up of the day: the profit on top, income on the left, costs on the right.</summary>
         private static void BuildRecap(SceneBuilder b, DayRecap recap, Transform safe, HotelDirector director, OwnerController owner)
         {
-            GameObject panel = Rect(b, "Recap panel", safe, Centre, Vector2.zero, new Vector2(1340f, 880f), () => CreateImage(RecapBack),
-                item => item.GetComponent<Image>().color = RecapBack); // Nothing behind it may mix with the numbers.
+            GameObject panel = Rect(b, "Recap panel", safe, Centre, Vector2.zero, new Vector2(1340f, 880f), () => CreateImage(Color.clear), MakeClear);
             Transform inside = Of(panel);
+            // Behind the numbers, in the colour of the rows on the phone that are only to read.
+            foreach (float x in new[] { 20f, 690f })
+            {
+                GameObject column = Rounded(b, x < 100f ? "Recap income card" : "Recap cost card", inside, TopLeft, new Vector2(x, -248f), new Vector2(630f, 296f), OnlyToRead, 20f);
+                if (column != null) column.transform.SetAsFirstSibling();
+            }
+            Card(b, "Recap card", inside, Cream, 30f, 8f);
+
+            Text Numbers(string id, Vector2 anchor, Vector2 position, Vector2 size, TextAnchor alignment)
+            {
+                Text made = CardWords(b, id, inside, anchor, position, size, WordSize, Plain, alignment);
+                if (made != null) made.lineSpacing = 0.8f; // Six lines fit.
+                return made;
+            }
+
             b.Connect(recap, "director", director);
             b.Connect(recap, "owner", owner);
             b.Connect(recap, "overlay", panel);
-            b.Connect(recap, "title", Label(b, "Recap title", inside, Top, new Vector2(0f, -16f), new Vector2(1280f, 56f), 44, TextAnchor.MiddleCenter));
-            b.Connect(recap, "profit", Label(b, "Recap profit", inside, Top, new Vector2(0f, -78f), new Vector2(1280f, 96f), 76, TextAnchor.MiddleCenter));
-            b.Connect(recap, "comparison", Label(b, "Recap comparison", inside, Top, new Vector2(0f, -178f), new Vector2(1280f, 52f), WordSize, TextAnchor.MiddleCenter));
-            b.Connect(recap, "incomeWords", Label(b, "Recap income words", inside, TopLeft, new Vector2(40f, -250f), new Vector2(330f, 282f), WordSize, TextAnchor.UpperLeft));
-            b.Connect(recap, "incomeValues", Label(b, "Recap income values", inside, TopLeft, new Vector2(370f, -250f), new Vector2(260f, 282f), WordSize, TextAnchor.UpperRight));
-            b.Connect(recap, "costWords", Label(b, "Recap cost words", inside, TopLeft, new Vector2(710f, -250f), new Vector2(330f, 282f), WordSize, TextAnchor.UpperLeft));
-            b.Connect(recap, "costValues", Label(b, "Recap cost values", inside, TopLeft, new Vector2(1040f, -250f), new Vector2(260f, 282f), WordSize, TextAnchor.UpperRight));
-            b.Connect(recap, "guests", Label(b, "Recap guests", inside, Top, new Vector2(0f, -540f), new Vector2(1280f, 52f), WordSize, TextAnchor.MiddleCenter));
-            b.Connect(recap, "extra", Label(b, "Recap extra", inside, Top, new Vector2(0f, -598f), new Vector2(1280f, 100f), WordSize, TextAnchor.UpperCenter));
-            b.Connect(recap, "closeButton", MakeButton(b, "Recap close", inside, Bottom, new Vector2(290f, 30f), new Vector2(500f, 130f), Green));
-            b.Connect(recap, "adButton", MakeButton(b, "Recap ad button", inside, Bottom, new Vector2(-290f, 30f), new Vector2(500f, 130f), AdColour));
+            b.Connect(recap, "title", CardWords(b, "Recap title", inside, Top, new Vector2(0f, -12f), new Vector2(1280f, 74f), 44, Headline, TextAnchor.MiddleCenter));
+            b.Connect(recap, "profit", CardWords(b, "Recap profit", inside, Top, new Vector2(0f, -70f), new Vector2(1280f, 126f), 76, Headline, TextAnchor.MiddleCenter));
+            b.Connect(recap, "comparison", CardWords(b, "Recap comparison", inside, Top, new Vector2(0f, -184f), new Vector2(1280f, 58f), WordSize, Plain, TextAnchor.MiddleCenter));
+            b.Connect(recap, "incomeWords", Numbers("Recap income words", TopLeft, new Vector2(40f, -255f), new Vector2(305f, 284f), TextAnchor.UpperLeft));
+            b.Connect(recap, "incomeValues", Numbers("Recap income values", TopLeft, new Vector2(345f, -255f), new Vector2(285f, 284f), TextAnchor.UpperRight));
+            b.Connect(recap, "costWords", Numbers("Recap cost words", TopLeft, new Vector2(710f, -255f), new Vector2(305f, 284f), TextAnchor.UpperLeft));
+            b.Connect(recap, "costValues", Numbers("Recap cost values", TopLeft, new Vector2(1015f, -255f), new Vector2(285f, 284f), TextAnchor.UpperRight));
+            b.Connect(recap, "guests", CardWords(b, "Recap guests", inside, Top, new Vector2(0f, -548f), new Vector2(1280f, 58f), WordSize, Plain, TextAnchor.MiddleCenter));
+            b.Connect(recap, "extra", Numbers("Recap extra", Top, new Vector2(0f, -606f), new Vector2(1280f, 106f), TextAnchor.UpperCenter));
+            Button close = CardButton(b, "Recap close", inside, Bottom, new Vector2(290f, 30f), new Vector2(500f, 130f), Coral, 26f);
+            Button offer = CardButton(b, "Recap ad button", inside, Bottom, new Vector2(-290f, 30f), new Vector2(500f, 130f), Yellow, 26f);
+            if (offer != null) offer.GetComponentInChildren<Text>(true).lineSpacing = 0.7f; // This font has much air between its lines.
+            b.Connect(recap, "closeButton", close);
+            b.Connect(recap, "adButton", offer);
             b.Connect(recap, "ads", recap.GetComponent<AdScreen>());
         }
 

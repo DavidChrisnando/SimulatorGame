@@ -9,8 +9,8 @@ namespace HotelJuragan.UI
     /// <summary>The wrap-up of the day at midnight: the profit, where it came from and how the guests felt. Closing it continues skipping, if the player was doing that.</summary>
     public sealed class DayRecap : MonoBehaviour
     {
-        private static readonly Color GoodColour = new Color(0.55f, 0.95f, 0.5f);
-        private static readonly Color BadColour = new Color(1f, 0.6f, 0.5f);
+        private static readonly Color GoodColour = new Color(0.12f, 0.42f, 0.22f); // Dark enough for the cream card.
+        private static readonly Color BadColour = new Color(0.7f, 0.18f, 0.12f);
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerController owner;
@@ -102,7 +102,7 @@ namespace HotelJuragan.UI
             var place = (RectTransform)closeButton.transform;
             float side = -((RectTransform)adButton.transform).anchoredPosition.x;
             place.anchoredPosition = new Vector2(bonus > 0 ? side : 0f, place.anchoredPosition.y);
-            adButton.interactable = true;
+            ButtonLook.SetUsable(adButton, true);
             adButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("ad.bonus", Rupiah.Format(bonus));
         }
 
@@ -110,7 +110,7 @@ namespace HotelJuragan.UI
         {
             long bonus = director.Game.AdBonus;
             if (!director.Game.ClaimAdBonus()) return;
-            adButton.interactable = false;
+            ButtonLook.SetUsable(adButton, false);
             adButton.GetComponentInChildren<Text>(true).text = director.Texts.Get("ad.bonus_taken", Rupiah.Format(bonus));
         }
 
