@@ -74,7 +74,9 @@ namespace HotelJuragan.Tests
             Assert.AreEqual("Curtain cream", GameObject.Find("Kamar 1 window").GetComponentsInChildren<Renderer>().Select(part => part.sharedMaterial.name).FirstOrDefault(name => name.StartsWith("Curtain")), "The light leaves the chosen curtains alone.");
             Renderer window = GameObject.Find("Kamar 1 window light").GetComponent<Renderer>();
             AssertHidesWith(Front(), window);
-            AssertHidesWith(GameObject.Find("Business sign").GetComponent<HideWhenBlocking>(), GameObject.Find("Sign lamps light ground").GetComponent<Renderer>());
+            Renderer gate = GameObject.Find("Gate light ground").GetComponent<Renderer>();
+            GameObject.Find("Business sign").GetComponent<HideWhenBlocking>().SetBlocksCamera(true);
+            Assert.IsTrue(gate.enabled && gate.gameObject.activeInHierarchy, "The light at the gate stays while the owner walks through it.");
 
             yield return Open(20, TroubleKind.Power);
             AssertWindow(false, "in a power failure");
@@ -105,7 +107,7 @@ namespace HotelJuragan.Tests
 
         private static void AssertGroundLights(bool on, string when)
         {
-            foreach (string name in new[] { "Sign lamps light ground", "Restaurant lanterns light ground" }) Assert.AreEqual(on, GameObject.Find(name) != null, $"{name} {when}");
+            foreach (string name in new[] { "Gate light ground", "Restaurant lanterns light ground" }) Assert.AreEqual(on, GameObject.Find(name) != null, $"{name} {when}");
         }
 
         private static void AssertHidesWith(HideWhenBlocking item, Renderer light)

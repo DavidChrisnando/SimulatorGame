@@ -78,7 +78,13 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 6. Batches with Mobile quality at the breakfast display, before and after.
 
 ## Second batch
-26 December 2026, on main at 41239d4. **Written, not tested in Unity.** The C# code compiles here against stand-ins. The shader has not been compiled. All colours and triangles below are calculated.
+26 December 2026. **4a40353 ran in Unity on David's Mac** as part of 5142368: Edit 429 of 429, Play 139 of 140, and the one failure was a text of the evening recap, not this work. A second build changed nothing. The colours and percentages in the table are calculated.
+
+**Measured with the phone's settings:** eight full rooms by day went from 481 to 416 draw batches and from 239,717 to about 118,000 triangles. At 20.00 they need 382 batches, or 413 with curtains. The third-star save went from 407 to 347 batches and from 132,973 to 81,605 triangles.
+
+**The pictures:** the walls at 18.00 are cream and honey instead of pink, the shade is lilac, and 20.00 is warm with clear lights. Compared with the concept, the biggest differences left are not light: the large bare yard and the empty road.
+
+**Corrected afterwards, not tested in Unity:** the light at the gate disappeared together with the sign when the owner walked through it. It is now `Gate light ground`, beside the sign. The glow around the windows is a little smaller.
 
 | Work | What changed |
 |---|---|
@@ -100,6 +106,6 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 3. Kamar 1 at 20.00, 22.00 and 23.00: windows go dark at 23.00, the lantern stays on.
 4. Look into a room with the walls hidden, with guests awake and asleep, by day: is any shadow missing that you would notice?
 5. Flowers, leaves and lamps from close by: still round?
-6. Turn and zoom the camera at 20.00: no flicker of the patches, and shadows don't end visibly at the widest zoom.
+6. Walk through the gate at 20.00: the sign hides and the light on the ground stays. Turn and zoom the camera at 20.00: no flicker of the patches, and shadows don't end visibly at the widest zoom.
 7. A power failure in the evening: windows and patches go out.
 8. Batches and triangles with the phone's settings: eight full rooms and the third-star save.
