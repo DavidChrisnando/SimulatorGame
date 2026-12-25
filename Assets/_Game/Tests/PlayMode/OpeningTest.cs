@@ -335,6 +335,19 @@ namespace HotelJuragan.Tests
             float top = Camera.main.WorldToViewportPoint(name.position + Vector3.up * 0.2f).y;
             const float threeLines = 1f - (18f + 158f) / 1080f; // Where a goal of three lines ends at 16:9.
             Assert.Less(top, threeLines, "The goal covers the name of the hotel at the gate.");
+
+            var screen = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            screen.Open();
+            yield return null;
+            yield return null;
+            var strip = (RectTransform)safe.Find("Speech strip");
+            Rect home = OnScreen((RectTransform)GameObject.Find("Phone home").transform, null);
+            Assert.IsFalse(OnScreen(strip, null).Overlaps(home), "A message runs under the phone.");
+            Assert.Greater(OnScreen(strip, null).xMin, 0f, "The message leaves the screen.");
+            screen.OpenApp(PhonePage.History);
+            yield return null;
+            yield return null;
+            Assert.IsFalse(strip.gameObject.activeSelf, "It would stick out below an open app.");
         }
 
         [UnityTest]
@@ -1476,12 +1489,19 @@ namespace HotelJuragan.Tests
         [Timeout(120000)]
         public IEnumerator KamarFourHasItsOwnGoalAndTheBathroomIsInThePriceAndOnTheReceipt()
         {
-            yield return OpenWithPlainKamarFour(save => save.visitors.Add(save.minute + 90));
+            yield return OpenWithPlainKamarFour(save =>
+            {
+                save.visitors.Add(save.minute + 90);
+                save.papers = 1; // For the shopping list.
+            });
             Time.timeScale = 1f;
             Assert.AreEqual("Kumpulkan Rp350.000 buat kasur empuk Kamar 4\nAtau Bangku tunggu, Rp150.000", Plain(WordsOf("Goal words").text));
             game.AddTestMoney(5000000);
             yield return null;
             Assert.AreEqual("Uangmu cukup! Pasang kasur empuk di Kamar 4\nAtau pasang Bangku tunggu lewat Hias", Plain(WordsOf("Goal words").text));
+            Assert.IsNotNull(GameObject.Find("Order note"), "Together with the longest goal, the shopping list has to move down.");
+            yield return null;
+            AssertCardsApart();
 
             Room fourth = game.Rooms[3];
             Assert.IsTrue(game.BuyMattress(fourth) && game.BuyFan(fourth) && game.Buy(fourth, UpgradeKind.Bathroom));
@@ -1899,6 +1919,17 @@ namespace HotelJuragan.Tests
             }
         }
 
+        /// <summary>No card or button of the main screen lies on another one.</summary>
+        private static void AssertCardsApart()
+        {
+            string[] parts = { "Money card", "Clock card", "Speed button", "Skip button", "Goal strip", "Rooms card", "Order note", "Pause button", "Joystick", "Phone button", "Action button" };
+            RectTransform[] shown = parts.Select(GameObject.Find).Where(item => item != null).Select(item => (RectTransform)item.transform).ToArray();
+            for (int i = 0; i < shown.Length; i++)
+            {
+                for (int j = 0; j < i; j++) Assert.IsFalse(OnScreen(shown[i], null).Overlaps(OnScreen(shown[j], null)), $"{shown[i].name} covers {shown[j].name}.");
+            }
+        }
+
         /// <summary>Every row stays inside its card, and its name doesn't reach the amount.</summary>
         private static void AssertListFits(string list, string card)
         {
@@ -2146,6 +2177,10 @@ namespace HotelJuragan.Tests
             yield return null;
             yield return null;
             Assert.IsNotNull(GameObject.Find("Breakfast portion 1"));
+            var info = (RectTransform)GameObject.Find("Safe area").transform.Find("Info panel"); // A message can hide it for a moment.
+            Text about = info.Find("Info body").GetComponent<Text>();
+            StringAssert.Contains("09.00", about.text);
+            Assert.LessOrEqual(about.preferredHeight - about.rectTransform.anchoredPosition.y, info.rect.height, "The words fall out of the card.");
             yield return Press();
             Assert.IsTrue(game.IsOwnerCooking, "One tap is enough.");
             yield return WaitFor(() => game.IsBreakfastCooked, 12f, "the breakfast to be ready");
@@ -3420,6 +3455,9 @@ namespace HotelJuragan.Tests
             save.papersInHands = 1;
             save.sheetsInHands = 1;
             save.carriesOrderTo = 1;
+            save.hasBreakfastDisplay = true;
+            save.hasCanopy = true;
+            Assert.IsNull(save.FindProblem());
             yield return null;
             SaveFile.Write(save);
             yield return Reopen();
@@ -3428,7 +3466,19 @@ namespace HotelJuragan.Tests
             AssertListFits("Hand list", "Hand card");
             // On a computer it is switched off, so GameObject.Find would miss it.
             RectTransform stick = GameObject.Find("Screen").GetComponentsInChildren<RectTransform>(true).First(item => item.name == "Joystick");
-            Assert.IsFalse(OnScreen((RectTransform)GameObject.Find("Hand card").transform, null).Overlaps(OnScreen(stick, null)));
+            Rect card = OnScreen((RectTransform)GameObject.Find("Hand card").transform, null);
+            Assert.IsFalse(card.Overlaps(OnScreen(stick, null)));
+            Assert.IsFalse(card.Overlaps(OnScreen((RectTransform)GameObject.Find("Safe area").transform.Find("Speed button"), null)));
+            bool isVeryWide = Screen.width > 1.9f * Screen.height;
+            if (!isVeryWide) Assert.IsNotNull(GameObject.Find("Hand title"), "There is room for the title.");
+
+            // The longest list of the storage is higher than where the hands begin.
+            MoveTo(new Vector3(-2f, 0.1f, 9.3f));
+            yield return WaitFor(() => GameObject.Find("Storage list 7") != null, 2f, "the storage");
+            yield return WaitFor(() => GameObject.Find("Hand list 4") != null, 15f, "messages above the storage to go");
+            Rect storage = OnScreen((RectTransform)GameObject.Find("Info panel").transform, null);
+            for (int i = 1; i <= 4; i++) Assert.IsFalse(OnScreen((RectTransform)GameObject.Find("Hand list " + i).transform, null).Overlaps(storage), "The storage covers row " + i);
+            if (!isVeryWide) Assert.IsFalse(OnScreen((RectTransform)GameObject.Find("Hand card").transform, null).Overlaps(storage), "The storage covers the hands.");
         }
 
         [UnityTest]
@@ -3527,12 +3577,7 @@ namespace HotelJuragan.Tests
             AssertListFits("Order list", "Order note");
             Assert.IsNull(GameObject.Find("Order list 2"), "The note is at its smallest with one thing.");
             Assert.GreaterOrEqual(((RectTransform)GameObject.Find("Order note").transform).rect.height, 119.9f, "Large enough for a finger.");
-            string[] parts = { "Money card", "Clock card", "Speed button", "Skip button", "Goal strip", "Rooms card", "Order note", "Pause button", "Joystick", "Phone button", "Action button" };
-            RectTransform[] shown = parts.Select(GameObject.Find).Where(item => item != null).Select(item => (RectTransform)item.transform).ToArray();
-            for (int i = 0; i < shown.Length; i++)
-            {
-                for (int j = 0; j < i; j++) Assert.IsFalse(OnScreen(shown[i], null).Overlaps(OnScreen(shown[j], null)), $"{shown[i].name} covers {shown[j].name}.");
-            }
+            AssertCardsApart();
 
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             foreach (string tap in new[] { "Money tap", "Rooms tap", "Rating tap", "Order note" })

@@ -27,7 +27,7 @@ namespace HotelJuragan.UI
         {
             overlay.SetActive(false);
             nameField.characterLimit = HotelGame.LongestName;
-            nameField.onValueChanged.AddListener(typed => startButton.interactable = HotelGame.CleanName(typed) != "");
+            nameField.onValueChanged.AddListener(typed => ButtonLook.SetUsable(startButton, HotelGame.CleanName(typed) != ""));
             suggestButton.onClick.AddListener(SuggestNext);
             startButton.onClick.AddListener(Confirm);
         }

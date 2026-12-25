@@ -107,6 +107,12 @@ namespace HotelJuragan.UI
 
         public bool IsOpen => panel.activeSelf || homePanel.activeSelf;
 
+        /// <summary>An open app lies over the middle of the screen.</summary>
+        public bool ShowsPage => panel.activeSelf;
+
+        /// <summary>The first screen of the phone, or null while it isn't there.</summary>
+        public RectTransform HomePlace => homePanel.activeSelf ? (RectTransform)homePanel.transform : null;
+
         private void Awake()
         {
             phoneKey = new InputAction("Phone", InputActionType.Button, "<Keyboard>/h");

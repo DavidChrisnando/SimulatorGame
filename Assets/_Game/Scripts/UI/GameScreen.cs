@@ -108,10 +108,18 @@ namespace HotelJuragan.UI
         private const float TightMargin = 12f; // For a full list without a title.
         private const float StorageStart = 78f;
         private const float AboveStorage = 10f; // Between the storage and a message.
+        private const float BesidePhone = 20f; // Between a message and the phone.
+        private const float InfoBodyStart = 76f; // The same as in ScreenGenerator.
+        private const float BetweenCards = 8f;
+        private const float SpareGoalMargin = 20f; // The sign of the goal can do with this much less beside its words.
+        private const float MostDown = 32f; // The storage may come this much closer to the edge of the screen.
+        private const float BelowButton = 8f; // The line under a button is this thick.
 
         private List<StockItem> toOrder = new List<StockItem>();
         private int shownSpeed = -1;
-        private float usualSpeechHeight, usualStripHeight, usualInfoHeight;
+        private float usualSpeechHeight, usualStripHeight, usualInfoHeight, usualSpeechSide;
+        private float shownHandRoom, usualHandHeight, usualInfoPlace, usualNotePlace;
+        private PhoneScreen phone;
         private readonly SpeechLine waitingWords = new SpeechLine();
         private HotelGame game;
         private float speechStartedAt;
@@ -194,10 +202,15 @@ namespace HotelJuragan.UI
             game.TechnicianFinished += ShowTechnician;
             game.BookingAsked += ShowBooking;
             game.BookedGuestWaits += ShowBookedGuest;
+            phone = GetComponent<PhoneScreen>();
             speechText.text = "";
             usualSpeechHeight = speechText.rectTransform.anchoredPosition.y;
             usualStripHeight = StripPlace.anchoredPosition.y;
+            usualSpeechSide = StripPlace.anchoredPosition.x;
             usualInfoHeight = InfoPlace.sizeDelta.y;
+            usualInfoPlace = InfoPlace.anchoredPosition.y;
+            if (handCard != null) usualHandHeight = handCard.anchoredPosition.y;
+            if (orderNote != null) usualNotePlace = ((RectTransform)orderNote.transform).anchoredPosition.y;
             widestGoal = goalText.rectTransform.sizeDelta.x;
             Refresh();
         }
@@ -205,7 +218,6 @@ namespace HotelJuragan.UI
         private void StartShortcuts()
         {
             if (speedMark == null || orderNote == null) return; // Until the neighbourhood is built again.
-            var phone = GetComponent<PhoneScreen>();
             moneyTap.onClick.AddListener(() => phone.OpenAt(PhonePage.History));
             roomsTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Prices));
             ratingTap.onClick.AddListener(() => phone.OpenAt(PhonePage.Reviews));
@@ -403,8 +415,9 @@ namespace HotelJuragan.UI
             shownOrder = order;
             hasShownHands = true;
             if (handTiles.Count == 0) return;
-            // With all four kinds there is no room for the title between the stick and Lewati on a very wide phone.
-            bool hasTitle = handTiles.Count < handTiles.Space;
+            // On a very wide phone there is no room for the title above all four kinds.
+            shownHandRoom = HandRoom;
+            bool hasTitle = AboveList + handTiles.Height + ListMargin <= shownHandRoom;
             float above = hasTitle ? AboveList : TightMargin;
             float below = hasTitle ? ListMargin : TightMargin;
             handTitle.gameObject.SetActive(hasTitle);
@@ -412,6 +425,17 @@ namespace HotelJuragan.UI
             var list = (RectTransform)handTiles.transform;
             list.anchoredPosition = new Vector2(list.anchoredPosition.x, -above);
             handCard.sizeDelta = new Vector2(Mathf.Max(handTiles.FitWords(), handTitle.preferredWidth) + 2f * ListMargin, above + handTiles.Height + below);
+        }
+
+        /// <summary>How high the card of the hands can be before it reaches the button for the speed.</summary>
+        private float HandRoom
+        {
+            get
+            {
+                var speed = (RectTransform)speedButton.transform;
+                float buttonEnd = ((RectTransform)handCard.parent).rect.height + speed.anchoredPosition.y - speed.sizeDelta.y - BelowButton;
+                return buttonEnd - handCard.anchoredPosition.y;
+            }
         }
 
         /// <summary>For the row that was added last. What a saved game already holds didn't just arrive.</summary>
@@ -971,12 +995,14 @@ namespace HotelJuragan.UI
             if (!choicePanel.IsOpen) ShowNextWords();
             TellAboutNewApps();
             // They use the same part of the screen, so there is one message at a time.
-            speechText.enabled = !choicePanel.IsOpen && (!IsAtInformation || showsThanks || (waitingWords.IsImportant && !showsHint));
+            speechText.enabled = !choicePanel.IsOpen && !phone.ShowsPage && (!IsAtInformation || showsThanks || (waitingWords.IsImportant && !showsHint));
             speechStrip.SetActive(speechText.enabled && speechText.text != "");
             PlaceSpeech(IsAtStorage ? InfoPlace.sizeDelta.y + AboveStorage : 0f);
             followCamera.PanelIsOpen = choicePanel.IsOpen;
             followCamera.ShowsSign = choicePanel.IsOpen && !game.IsOpen; // The only choice before the hotel opens.
             ShowSpot(owner.ControlsEnabled ? interactor.Current : null, usesTouch);
+            PlaceHands();
+            PlaceGoal();
             // A message above the storage needs the place of this card for a moment.
             if (handCard != null) handCard.gameObject.SetActive(handTiles.Count > 0 && !(IsAtStorage && speechStrip.activeSelf));
         }
@@ -1004,12 +1030,65 @@ namespace HotelJuragan.UI
 
         private RectTransform StripPlace => (RectTransform)speechStrip.transform;
 
-        /// <summary>Moves the message up while the pictures of the storage need its place.</summary>
+        /// <summary>Moves the message up while the storage needs its place, and to the left while the phone does.</summary>
         private void PlaceSpeech(float up)
         {
-            RectTransform words = speechText.rectTransform;
-            words.anchoredPosition = new Vector2(words.anchoredPosition.x, usualSpeechHeight + up);
-            StripPlace.anchoredPosition = new Vector2(StripPlace.anchoredPosition.x, usualStripHeight + up);
+            float side = usualSpeechSide;
+            RectTransform home = phone.HomePlace;
+            if (home != null)
+            {
+                float middle = StripPlace.localPosition.x - StripPlace.anchoredPosition.x; // Both lie in the same parent.
+                float mostRight = home.localPosition.x + home.rect.xMin - BesidePhone - StripPlace.rect.xMax - middle;
+                side = Mathf.Min(side, mostRight);
+            }
+            speechText.rectTransform.anchoredPosition = new Vector2(side, usualSpeechHeight + up);
+            StripPlace.anchoredPosition = new Vector2(side, usualStripHeight + up);
+        }
+
+        /// <summary>
+        /// A long list of the storage is as high as where the hands begin. The hands move up as far as the button for the speed allows,
+        /// and the storage makes up for the rest.
+        /// </summary>
+        private void PlaceHands()
+        {
+            if (handCard == null) return; // Until the neighbourhood is built again.
+            float over = 0f;
+            float raise = 0f;
+            if (IsAtStorage && handTiles.Count > 0 && handCard.localPosition.x + handCard.rect.xMax > InfoPlace.localPosition.x + InfoPlace.rect.xMin)
+            {
+                over = Mathf.Max(0f, usualInfoPlace + InfoPlace.sizeDelta.y + BetweenCards - usualHandHeight);
+                float room = HandRoom + handCard.anchoredPosition.y - usualHandHeight;
+                raise = Mathf.Clamp(room - handTiles.Height - 2f * TightMargin, 0f, over);
+            }
+            handCard.anchoredPosition = new Vector2(handCard.anchoredPosition.x, usualHandHeight + raise);
+            InfoPlace.anchoredPosition = new Vector2(InfoPlace.anchoredPosition.x, usualInfoPlace - Mathf.Min(over - raise, MostDown));
+            if (handTiles.Count > 0 && !Mathf.Approximately(shownHandRoom, HandRoom)) ShowHands(); // With or without its title.
+        }
+
+        /// <summary>A goal of more than one line reaches the height of the clock and of the shopping list, so it stands between them.</summary>
+        private void PlaceGoal()
+        {
+            if (clockCard == null || roomsCard == null || orderNote == null) return; // Until the neighbourhood is built again.
+            var strip = (RectTransform)goalText.transform.parent;
+            var note = (RectTransform)orderNote.transform;
+            float whole = ((RectTransform)strip.parent).rect.width;
+            float end = strip.sizeDelta.y - strip.anchoredPosition.y; // Down from the top of the screen.
+            float width = goalText.rectTransform.sizeDelta.x + GoalSideMargin;
+            float side = 0f;
+            bool isBesideClock = strip.gameObject.activeSelf && end + BetweenCards > -clockCard.anchoredPosition.y;
+            if (isBesideClock)
+            {
+                // In steps, so the sign doesn't tremble while the time changes.
+                float left = GoalStep * Mathf.Ceil((clockCard.anchoredPosition.x + clockCard.sizeDelta.x + BetweenCards) / GoalStep);
+                float right = whole + roomsCard.anchoredPosition.x - BetweenCards;
+                width = Mathf.Clamp(right - left, width - SpareGoalMargin, width);
+                side = Mathf.Max(0f, left + 0.5f * width - 0.5f * whole);
+                side = Mathf.Min(side, Mathf.Max(0f, right - 0.5f * width - 0.5f * whole));
+            }
+            strip.sizeDelta = new Vector2(width, strip.sizeDelta.y);
+            strip.anchoredPosition = new Vector2(side, strip.anchoredPosition.y);
+            bool isAboveNote = isBesideClock && 0.5f * whole + side + 0.5f * width + BetweenCards > whole + note.anchoredPosition.x - note.sizeDelta.x;
+            note.anchoredPosition = new Vector2(note.anchoredPosition.x, isAboveNote ? Mathf.Min(usualNotePlace, -end - BetweenCards) : usualNotePlace);
         }
 
         private bool IsAtStorage => IsAtInformation && interactor.Current is StorageSpot;
@@ -1056,7 +1135,8 @@ namespace HotelJuragan.UI
                 infoBody.text = spot.InfoBody;
                 bool isStorage = spot is StorageSpot;
                 if (storageTiles != null) storageTiles.gameObject.SetActive(isStorage);
-                InfoPlace.sizeDelta = new Vector2(InfoPlace.sizeDelta.x, isStorage && storageTiles != null ? StorageStart + storageTiles.Height + ListMargin : usualInfoHeight);
+                InfoPlace.sizeDelta = new Vector2(InfoPlace.sizeDelta.x, isStorage && storageTiles != null ? StorageStart + storageTiles.Height + ListMargin
+                    : Mathf.Max(usualInfoHeight, InfoBodyStart + infoBody.preferredHeight + ListMargin)); // Three lines need a higher card.
             }
         }
 

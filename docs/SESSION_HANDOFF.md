@@ -7,7 +7,7 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 ## Where things stand
 - **`main` holds the tested game** (9cad1f8) and all of the partner's work, pull requests 2, 3 and 5 to 17. In Unity on David's Mac 429 of 429 Edit Mode tests passed, and 135 of 137 Play Mode tests. The two failures were faults in the tests. They are repaired and pass, but there was no second full run.
 - That version is open on David's Mac, with the saved game "Omah Santai" as it was. Older stable versions are in AUTONOMOUS_PROGRESS.md.
-- **Not in `main`:** the next version (T-35), the second batch of light work (ART-LIGHT), and Scene Fusion on pull request 4.
+- **Not in `main`:** the next version (T-35, on branch `claude/project-thread-fg436x`, not run in Unity, expected Edit 429 and Play 137 after Build Neighbourhood), the second batch of light work (ART-LIGHT), and Scene Fusion on pull request 4.
 - On 26 December David allowed merging into `main` and installing. Only a commit that has passed in Unity goes into `main`. Buying and publishing still need David's yes.
 - The modern room and Dimas' uniform come with the second star. The coordinator chose that, and David can still change it.
 - Draw batches with the phone's settings, measured in the Editor: 407 with the third-star save, 481 with eight full rooms. Triangles with eight full rooms: about 240,000, above the proposed limit of 200,000.

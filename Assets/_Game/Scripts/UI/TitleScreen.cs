@@ -29,7 +29,7 @@ namespace HotelJuragan.UI
         private void Start()
         {
             title.text = director.Texts.Get("title.name");
-            lowerColour = lowerButton.image.color;
+            lowerColour = lowerButton.targetGraphic.color;
             upperButton.onClick.AddListener(PressUpper);
             eraseButton.onClick.AddListener(PressErase);
             lowerButton.onClick.AddListener(PressLower);
@@ -88,7 +88,7 @@ namespace HotelJuragan.UI
             upperButton.gameObject.SetActive(!ask);
             eraseButton.gameObject.SetActive(ask);
             // Keeping the saved game is the safe choice, so it gets the main colour.
-            lowerButton.image.color = ask ? upperButton.image.color : lowerColour;
+            lowerButton.targetGraphic.color = ask ? upperButton.targetGraphic.color : lowerColour;
             lowerButton.gameObject.SetActive(director.HasProgress);
         }
 

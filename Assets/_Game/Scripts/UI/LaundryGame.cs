@@ -1,6 +1,5 @@
 using HotelJuragan.Gameplay;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace HotelJuragan.UI
 {
@@ -13,10 +12,8 @@ namespace HotelJuragan.UI
         private const int Baskets = 2;
         private const float SideOfBasket = 122f;
         private static readonly Vector2 HalfBasket = new Vector2(250f, 120f);
-        private static readonly Color White = new Color(0.92f, 0.93f, 0.95f);
-        private static readonly Color DarkWords = new Color(0.1f, 0.12f, 0.15f);
-        private static readonly Color BasketColour = new Color(0.2f, 0.25f, 0.3f);
-        private static readonly Color[] Colours = { new Color(0.75f, 0.25f, 0.25f), new Color(0.2f, 0.4f, 0.75f) };
+        private static readonly Color BasketColour = new Color32(0xD9, 0xB5, 0x82, 0xFF);
+        private static readonly Color[] Colours = { new Color32(0xF2, 0x70, 0x5B, 0xFF), new Color32(0x7F, 0xB4, 0xCF, 0xFF) }; // Koral Juragan, Kaca Langit
 
         // Pieces 0 and 1 of this list are white, 2 and 3 have a colour. Each time they lie in another order.
         private readonly int[] items = { 0, 1, 2, 3 };
@@ -47,13 +44,12 @@ namespace HotelJuragan.UI
             for (int i = 0; i < places.Length; i++)
             {
                 SetWords(places[i], director.Texts.Get("laundry.basket." + (i + 1)));
-                places[i].GetComponent<Graphic>().color = BasketColour;
+                Paint(places[i], BasketColour);
             }
             for (int i = 0; i < pieces.Length; i++)
             {
                 SetWords(pieces[i], director.Texts.Get("laundry.item." + (items[i] + 1)));
-                pieces[i].GetComponent<Graphic>().color = PlaceFor(i) == 0 ? White : Colours[items[i] - Baskets];
-                pieces[i].GetComponentInChildren<Text>(true).color = PlaceFor(i) == 0 ? DarkWords : Color.white;
+                Paint(pieces[i], PlaceFor(i) == 0 ? Color.white : Colours[items[i] - Baskets]);
             }
         }
 

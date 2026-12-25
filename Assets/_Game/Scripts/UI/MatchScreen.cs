@@ -193,6 +193,9 @@ namespace HotelJuragan.UI
             }
         }
 
+        /// <summary>The colour of a piece or a place. Its card shows it, because the object itself only receives the taps.</summary>
+        protected static void Paint(Component holder, Color colour) => holder.GetComponentInChildren<RoundedShape>(true).color = colour;
+
         protected static void SetWords(Component holder, string words) => holder.GetComponentInChildren<Text>(true).text = words;
     }
 }

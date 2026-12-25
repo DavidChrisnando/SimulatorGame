@@ -14,11 +14,10 @@ namespace HotelJuragan.EditorTools
         private static readonly Color Light = new Color(1f, 1f, 1f, 0.35f);
         private static readonly Color DarkPanel = new Color(0f, 0f, 0f, 0.8f);
         private static readonly Color Grey = new Color(0.35f, 0.38f, 0.4f);
-        private static readonly Color PhoneBack = new Color(0.12f, 0.16f, 0.19f, 0.97f);
         private static readonly Color PhoneCase = new Color(0.04f, 0.05f, 0.06f);
         private static readonly Color PhoneWallpaper = new Color32(0xEB, 0xDC, 0xB5, 0xFF); // Krem Kapur
-        private static readonly Color RecapBack = new Color(0.06f, 0.08f, 0.11f, 0.98f);
-        private static readonly Color AdColour = new Color(0.75f, 0.45f, 0.05f);
+        private static readonly Color PortraitBack = new Color32(0xFF, 0xF7, 0xE6, 0xFF); // The same as behind the owners in their pictures.
+        private static readonly Color OnlyToRead = new Color32(0xF1, 0xE8, 0xD2, 0xFF); // The same as in PhoneScreen.
         private static readonly Color AdBack = new Color(0.16f, 0.1f, 0.25f);
         private static readonly Color OldGlass = new Color(1f, 1f, 1f, 0.18f); // Buttons on the dark wallpaper of before.
         private static readonly Color BrightRed = new Color(0.85f, 0.16f, 0.14f);
@@ -28,12 +27,13 @@ namespace HotelJuragan.EditorTools
         private static readonly Color Cream = new Color32(0xFC, 0xF7, 0xEB, 0xFF);
         private static readonly Color Coral = new Color32(0xF2, 0x70, 0x5B, 0xFF); // Koral Juragan
         private static readonly Color Yellow = new Color32(0xF0, 0xC7, 0x4A, 0xFF); // Kuning Papan
+        private static readonly Color HoneyWood = new Color32(0xB9, 0x85, 0x53, 0xFF); // Kayu Madu
+        private static readonly Color GlassBlue = new Color32(0x7F, 0xB4, 0xCF, 0xFF); // Kaca Langit
         private static readonly Color DarkGold = new Color32(0x89, 0x63, 0x00, 0xFF);
         private const string FontFolder = "Assets/_Game/Art/Fonts";
         private const string Headline = "Baloo2-Bold";
         private const string Plain = "Nunito-Bold";
         private const float RimWidth = 5f;
-        private static readonly Color Green = new Color(0.2f, 0.6f, 0.3f);
 
         private static readonly Vector2 Centre = new Vector2(0.5f, 0.5f);
         private static readonly Vector2 Top = new Vector2(0.5f, 1f);
@@ -199,24 +199,31 @@ namespace HotelJuragan.EditorTools
             b.Connect(ads, "closeButton", MakeButton(b, "Ad close button", Of(adOverlay), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Grey));
 
             // Created last, so it covers everything else.
-            GameObject title = Stretch(b, "Title screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
-            Text titleName = Label(b, "Title name", Of(title), Centre, new Vector2(0f, 245f), new Vector2(1500f, 160f), 110, TextAnchor.MiddleCenter);
-            Text titleMessage = Label(b, "Title message", Of(title), Centre, new Vector2(0f, 110f), new Vector2(1500f, 100f), WordSize, TextAnchor.MiddleCenter);
-            Button upper = MakeButton(b, "Title upper button", Of(title), Centre, new Vector2(0f, -40f), new Vector2(560f, 130f), Green);
-            Button lower = MakeButton(b, "Title lower button", Of(title), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Grey);
+            GameObject title = WholeScreen(b, "Title screen", screen);
+            // The name of the game hangs there like the painted sign of the goal.
+            GameObject titleSign = Rounded(b, "Title sign", Of(title), Centre, new Vector2(0f, 245f), new Vector2(920f, 160f), Yellow, 22f);
+            SetRim(titleSign, RimWidth, 8f);
+            Rounded(b, "Title nail 1", Of(titleSign), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(14f, 14f), Ink, 7f);
+            Rounded(b, "Title nail 2", Of(titleSign), new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(14f, 14f), Ink, 7f);
+            if (titleSign != null) titleSign.transform.SetAsFirstSibling();
+            Text titleName = CardWords(b, "Title name", Of(title), Centre, new Vector2(0f, 245f), new Vector2(1500f, 160f), 110, Headline, TextAnchor.MiddleCenter);
+            Text titleMessage = CardWords(b, "Title message", Of(title), Centre, new Vector2(0f, 100f), new Vector2(1500f, 100f), WordSize, Plain, TextAnchor.MiddleCenter);
+            Button upper = CardButton(b, "Title upper button", Of(title), Centre, new Vector2(0f, -40f), new Vector2(560f, 130f), Coral, 26f);
+            Button lower = CardButton(b, "Title lower button", Of(title), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Color.white, 26f);
 
-            Button smooth = MakeButton(b, "Frame rate button", Of(title), TopRight, new Vector2(-40f, -40f), new Vector2(560f, ButtonHeight), Grey);
-            Button volume = MakeButton(b, "Volume button", Of(title), BottomRight, new Vector2(-40f, 40f), new Vector2(560f, ButtonHeight), Grey);
+            Button smooth = CardButton(b, "Frame rate button", Of(title), TopRight, new Vector2(-40f, -40f), new Vector2(560f, ButtonHeight), Color.white, 26f);
+            Button volume = CardButton(b, "Volume button", Of(title), BottomRight, new Vector2(-40f, 40f), new Vector2(560f, ButtonHeight), Color.white, 26f);
             Text frameRateWords = Information(b, "Frame rate words", Of(safe), TopLeft, new Vector2(28f, -350f), new Vector2(640f, 52f), WordSize);
-            Button erase = MakeButton(b, "Title erase button", Of(title), Centre, new Vector2(0f, -360f), new Vector2(560f, 130f), Red);
+            Button erase = CardButton(b, "Title erase button", Of(title), Centre, new Vector2(0f, -360f), new Vector2(560f, 130f), Color.white, 26f);
 
-            GameObject naming = Stretch(b, "Name screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
-            Text nameStory = Label(b, "Name story", Of(naming), Centre, new Vector2(0f, 440f), new Vector2(1500f, 110f), WordSize, TextAnchor.MiddleCenter);
-            Text nameTitle = Label(b, "Name title", Of(naming), Centre, new Vector2(0f, 330f), new Vector2(1500f, 90f), 64, TextAnchor.MiddleCenter);
-            Text nameHint = Label(b, "Name hint", Of(naming), Centre, new Vector2(0f, 240f), new Vector2(1500f, 60f), WordSize, TextAnchor.MiddleCenter);
+            GameObject naming = WholeScreen(b, "Name screen", screen);
+            Text nameStory = CardWords(b, "Name story", Of(naming), Centre, new Vector2(0f, 425f), new Vector2(1500f, 110f), WordSize, Plain, TextAnchor.MiddleCenter);
+            if (nameStory != null) nameStory.lineSpacing = 0.85f;
+            Text nameTitle = CardWords(b, "Name title", Of(naming), Centre, new Vector2(0f, 320f), new Vector2(1500f, 90f), 64, Headline, TextAnchor.MiddleCenter);
+            Text nameHint = CardWords(b, "Name hint", Of(naming), Centre, new Vector2(0f, 240f), new Vector2(1500f, 60f), WordSize, Plain, TextAnchor.MiddleCenter);
             InputField nameField = MakeInputField(b, "Name field", Of(naming), Centre, new Vector2(0f, 120f), new Vector2(900f, 130f));
-            Button nameIdea = MakeButton(b, "Name suggest button", Of(naming), Centre, new Vector2(-300f, -50f), new Vector2(560f, 130f), Grey);
-            Button nameStart = MakeButton(b, "Name start button", Of(naming), Centre, new Vector2(300f, -50f), new Vector2(560f, 130f), Green);
+            Button nameIdea = CardButton(b, "Name suggest button", Of(naming), Centre, new Vector2(-300f, -50f), new Vector2(560f, 130f), Color.white, 26f);
+            Button nameStart = CardButton(b, "Name start button", Of(naming), Centre, new Vector2(300f, -50f), new Vector2(560f, 130f), Coral, 26f);
 
             if (frameRateWords != null && safe != null && frameRateWords.transform.parent != safe.transform)
             {
@@ -385,23 +392,40 @@ namespace HotelJuragan.EditorTools
         /// <summary>The wrap-up of the day: the profit on top, income on the left, costs on the right.</summary>
         private static void BuildRecap(SceneBuilder b, DayRecap recap, Transform safe, HotelDirector director, OwnerController owner)
         {
-            GameObject panel = Rect(b, "Recap panel", safe, Centre, Vector2.zero, new Vector2(1340f, 880f), () => CreateImage(RecapBack),
-                item => item.GetComponent<Image>().color = RecapBack); // Nothing behind it may mix with the numbers.
+            GameObject panel = Rect(b, "Recap panel", safe, Centre, Vector2.zero, new Vector2(1340f, 880f), () => CreateImage(Color.clear), MakeClear);
             Transform inside = Of(panel);
+            // Behind the numbers, in the colour of the rows on the phone that are only to read.
+            foreach (float x in new[] { 20f, 690f })
+            {
+                GameObject column = Rounded(b, x < 100f ? "Recap income card" : "Recap cost card", inside, TopLeft, new Vector2(x, -248f), new Vector2(630f, 296f), OnlyToRead, 20f);
+                if (column != null) column.transform.SetAsFirstSibling();
+            }
+            Card(b, "Recap card", inside, Cream, 30f, 8f);
+
+            Text Numbers(string id, Vector2 anchor, Vector2 position, Vector2 size, TextAnchor alignment)
+            {
+                Text made = CardWords(b, id, inside, anchor, position, size, WordSize, Plain, alignment);
+                if (made != null) made.lineSpacing = 0.8f; // Six lines fit.
+                return made;
+            }
+
             b.Connect(recap, "director", director);
             b.Connect(recap, "owner", owner);
             b.Connect(recap, "overlay", panel);
-            b.Connect(recap, "title", Label(b, "Recap title", inside, Top, new Vector2(0f, -16f), new Vector2(1280f, 56f), 44, TextAnchor.MiddleCenter));
-            b.Connect(recap, "profit", Label(b, "Recap profit", inside, Top, new Vector2(0f, -78f), new Vector2(1280f, 96f), 76, TextAnchor.MiddleCenter));
-            b.Connect(recap, "comparison", Label(b, "Recap comparison", inside, Top, new Vector2(0f, -178f), new Vector2(1280f, 52f), WordSize, TextAnchor.MiddleCenter));
-            b.Connect(recap, "incomeWords", Label(b, "Recap income words", inside, TopLeft, new Vector2(40f, -250f), new Vector2(330f, 282f), WordSize, TextAnchor.UpperLeft));
-            b.Connect(recap, "incomeValues", Label(b, "Recap income values", inside, TopLeft, new Vector2(370f, -250f), new Vector2(260f, 282f), WordSize, TextAnchor.UpperRight));
-            b.Connect(recap, "costWords", Label(b, "Recap cost words", inside, TopLeft, new Vector2(710f, -250f), new Vector2(330f, 282f), WordSize, TextAnchor.UpperLeft));
-            b.Connect(recap, "costValues", Label(b, "Recap cost values", inside, TopLeft, new Vector2(1040f, -250f), new Vector2(260f, 282f), WordSize, TextAnchor.UpperRight));
-            b.Connect(recap, "guests", Label(b, "Recap guests", inside, Top, new Vector2(0f, -540f), new Vector2(1280f, 52f), WordSize, TextAnchor.MiddleCenter));
-            b.Connect(recap, "extra", Label(b, "Recap extra", inside, Top, new Vector2(0f, -598f), new Vector2(1280f, 100f), WordSize, TextAnchor.UpperCenter));
-            b.Connect(recap, "closeButton", MakeButton(b, "Recap close", inside, Bottom, new Vector2(290f, 30f), new Vector2(500f, 130f), Green));
-            b.Connect(recap, "adButton", MakeButton(b, "Recap ad button", inside, Bottom, new Vector2(-290f, 30f), new Vector2(500f, 130f), AdColour));
+            b.Connect(recap, "title", CardWords(b, "Recap title", inside, Top, new Vector2(0f, -12f), new Vector2(1280f, 74f), 44, Headline, TextAnchor.MiddleCenter));
+            b.Connect(recap, "profit", CardWords(b, "Recap profit", inside, Top, new Vector2(0f, -70f), new Vector2(1280f, 126f), 76, Headline, TextAnchor.MiddleCenter));
+            b.Connect(recap, "comparison", CardWords(b, "Recap comparison", inside, Top, new Vector2(0f, -184f), new Vector2(1280f, 58f), WordSize, Plain, TextAnchor.MiddleCenter));
+            b.Connect(recap, "incomeWords", Numbers("Recap income words", TopLeft, new Vector2(40f, -255f), new Vector2(305f, 284f), TextAnchor.UpperLeft));
+            b.Connect(recap, "incomeValues", Numbers("Recap income values", TopLeft, new Vector2(345f, -255f), new Vector2(285f, 284f), TextAnchor.UpperRight));
+            b.Connect(recap, "costWords", Numbers("Recap cost words", TopLeft, new Vector2(710f, -255f), new Vector2(305f, 284f), TextAnchor.UpperLeft));
+            b.Connect(recap, "costValues", Numbers("Recap cost values", TopLeft, new Vector2(1015f, -255f), new Vector2(285f, 284f), TextAnchor.UpperRight));
+            b.Connect(recap, "guests", CardWords(b, "Recap guests", inside, Top, new Vector2(0f, -548f), new Vector2(1280f, 58f), WordSize, Plain, TextAnchor.MiddleCenter));
+            b.Connect(recap, "extra", Numbers("Recap extra", Top, new Vector2(0f, -606f), new Vector2(1280f, 106f), TextAnchor.UpperCenter));
+            Button close = CardButton(b, "Recap close", inside, Bottom, new Vector2(290f, 30f), new Vector2(500f, 130f), Coral, 26f);
+            Button offer = CardButton(b, "Recap ad button", inside, Bottom, new Vector2(-290f, 30f), new Vector2(500f, 130f), Yellow, 26f);
+            if (offer != null) offer.GetComponentInChildren<Text>(true).lineSpacing = 0.7f; // This font has much air between its lines.
+            b.Connect(recap, "closeButton", close);
+            b.Connect(recap, "adButton", offer);
             b.Connect(recap, "ads", recap.GetComponent<AdScreen>());
         }
 
@@ -554,8 +578,8 @@ namespace HotelJuragan.EditorTools
             GameObject badge = Rounded(b, "Phone stock badge", Of(b.Find("Phone app " + ((int)PhonePage.Stock + 1))), TopRight, new Vector2(16f, 16f), new Vector2(52f, 52f), Red, 26f);
             Stretch(b, "Phone stock badge text", Of(badge), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "!", WordSize, Color.white));
             b.Connect(phone, "stockBadge", badge);
-            b.Connect(phone, "homeCloseButton", MakeButton(b, "Phone home close", screen, Bottom, new Vector2(0f, 10f), new Vector2(240f, ButtonHeight), Grey));
-            b.Connect(phone, "decorButton", MakeButton(b, "Phone decor button", screen, BottomLeft, new Vector2(22f, 10f), new Vector2(132f, ButtonHeight), Grey));
+            b.Connect(phone, "homeCloseButton", CardButton(b, "Phone home close", screen, Bottom, new Vector2(0f, 10f), new Vector2(240f, ButtonHeight), Color.white, 26f, 4f));
+            b.Connect(phone, "decorButton", CardButton(b, "Phone decor button", screen, BottomLeft, new Vector2(22f, 10f), new Vector2(132f, ButtonHeight), Color.white, 26f, 4f));
         }
 
         /// <summary>Letters on the first screen of the phone.</summary>
@@ -603,13 +627,14 @@ namespace HotelJuragan.EditorTools
         private static void BuildTidySheet(SceneBuilder b, TidySheetScreen tidy, Transform safe, HotelDirector director, OwnerController owner)
         {
             Button open = CardButton(b, "Sheet button", safe, BottomRight, new Vector2(-40f, 445f), new Vector2(360f, ButtonHeight), Color.white, 26f);
-            GameObject panel = Rect(b, "Sheet game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
+            GameObject panel = GamePanel(b, "Sheet", safe, out Text title, out Text hint);
             Transform inside = Of(panel);
-            Text title = Label(b, "Sheet title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
-            Text hint = Label(b, "Sheet hint", inside, Top, new Vector2(0f, -85f), new Vector2(1140f, 100f), WordSize, TextAnchor.MiddleCenter);
-            GameObject bed = Rect(b, "Sheet bed", inside, Centre, new Vector2(0f, -10f), new Vector2(820f, 480f), () => CreateImage(new Color(0.55f, 0.4f, 0.28f)));
+            GameObject frame = Rounded(b, "Sheet bed frame", inside, Centre, new Vector2(0f, -10f), new Vector2(840f, 500f), Ink, 18f);
+            if (frame != null) frame.transform.SetSiblingIndex(1); // Between the card and the bed.
+            GameObject bed = Rect(b, "Sheet bed", inside, Centre, new Vector2(0f, -10f), new Vector2(820f, 480f), () => CreateImage(HoneyWood), item => item.GetComponent<Image>().color = HoneyWood);
             GameObject sheet = Stretch(b, "Sheet cloth", Of(bed), CreateSheet);
-            Rect(b, "Sheet pillow", Of(bed), Centre, new Vector2(-340f, 0f), new Vector2(100f, 380f), () => CreateImage(new Color(0.75f, 0.85f, 0.9f), false));
+            GameObject pillow = Rect(b, "Sheet pillow", Of(bed), Centre, new Vector2(-340f, 0f), new Vector2(100f, 380f), () => CreateImage(Color.clear, false), MakeClear);
+            Card(b, "Sheet pillow card", Of(pillow), GlassBlue, 26f, 0f);
 
             var ends = new[] { new Vector2(340f, 180f), new Vector2(340f, -180f) };
             var starts = new[] { new Vector2(-90f, 110f), new Vector2(-170f, -90f) };
@@ -617,14 +642,16 @@ namespace HotelJuragan.EditorTools
             var corners = new Object[2];
             for (int i = 0; i < 2; i++)
             {
-                places[i] = MakeButton(b, "Sheet place " + (i + 1), Of(bed), Centre, ends[i], new Vector2(160f, 160f), Light);
+                places[i] = CardButton(b, "Sheet place " + (i + 1), Of(bed), Centre, ends[i], new Vector2(160f, 160f), Cream, 26f, 0f);
             }
             for (int i = 0; i < 2; i++)
             {
                 string id = "Sheet corner " + (i + 1);
-                GameObject corner = Rect(b, id, Of(bed), Centre, starts[i], new Vector2(120f, 120f), () => CreateImage(Green));
-                Rect(b, id + " number", Of(corner), Centre, Vector2.zero, new Vector2(120f, 120f), () => CreateShadowedText(TextAnchor.MiddleCenter),
-                    item => StyleText(item, (i + 1).ToString(), 50, Color.white));
+                GameObject corner = Rect(b, id, Of(bed), Centre, starts[i], new Vector2(120f, 120f), () => CreateImage(Color.clear), MakeClear);
+                Card(b, id + " card", Of(corner), Yellow, 26f, 6f);
+                GameObject cornerNumber = Rect(b, id + " number", Of(corner), Centre, Vector2.zero, new Vector2(120f, 120f), () => CreateShadowedText(TextAnchor.MiddleCenter),
+                    item => StyleText(item, (i + 1).ToString(), 50, Ink));
+                SetLetters(cornerNumber, Headline);
                 var handle = SceneBuilder.Need<MatchPiece>(corner);
                 b.Connect(handle, "screen", tidy);
                 b.SetNumber(handle, "number", i);
@@ -639,25 +666,24 @@ namespace HotelJuragan.EditorTools
         private static void BuildBreakfastOrders(SceneBuilder b, BreakfastOrderScreen screen, Transform safe, HotelDirector director, OwnerController owner)
         {
             Button open = CardButton(b, "Order button", safe, BottomRight, new Vector2(-40f, 445f), new Vector2(360f, ButtonHeight), Color.white, 26f);
-            GameObject panel = Rect(b, "Order game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
+            GameObject panel = GamePanel(b, "Order", safe, out Text title, out Text hint);
             Transform inside = Of(panel);
-            Text title = Label(b, "Order title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
-            Text hint = Label(b, "Order hint", inside, Top, new Vector2(0f, -85f), new Vector2(1140f, 100f), WordSize, TextAnchor.MiddleCenter);
 
             var trays = new Object[2];
             var words = new Object[2];
             for (int i = 0; i < 2; i++)
             {
                 float x = i == 0 ? -290f : 290f;
-                words[i] = Label(b, "Order words " + (i + 1), inside, Centre, new Vector2(x, 190f), new Vector2(560f, 100f), WordSize, TextAnchor.MiddleCenter);
-                trays[i] = MakeButton(b, "Order tray " + (i + 1), inside, Centre, new Vector2(x, 30f), new Vector2(500f, 190f), Light);
+                Text order = CardWords(b, "Order words " + (i + 1), inside, Centre, new Vector2(x, 190f), new Vector2(560f, 100f), WordSize, Plain, TextAnchor.MiddleCenter);
+                if (order != null) order.lineSpacing = 0.8f;
+                words[i] = order;
+                trays[i] = CardButton(b, "Order tray " + (i + 1), inside, Centre, new Vector2(x, 30f), new Vector2(500f, 190f), HoneyWood, 40f);
             }
             var pieces = new Object[4];
             for (int i = 0; i < 4; i++)
             {
                 string id = "Order piece " + (i + 1);
-                GameObject piece = Rect(b, id, inside, Centre, new Vector2(-427f + 285f * i, -190f), new Vector2(230f, ButtonHeight), () => CreateImage(Green));
-                Stretch(b, id + " words", Of(piece), () => CreateShadowedText(TextAnchor.MiddleCenter), item => StyleText(item, "", WordSize, Color.white));
+                GameObject piece = WordPiece(b, id, inside, new Vector2(-427f + 285f * i, -190f));
                 var handle = SceneBuilder.Need<MatchPiece>(piece);
                 b.Connect(handle, "screen", screen);
                 b.SetNumber(handle, "number", i);
@@ -673,16 +699,14 @@ namespace HotelJuragan.EditorTools
         {
             const float width = 1160f;
             Button open = CardButton(b, id + " button", safe, BottomRight, new Vector2(-40f, 445f), new Vector2(360f, ButtonHeight), Color.white, 26f);
-            GameObject panel = Rect(b, id + " game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(PhoneBack));
+            GameObject panel = GamePanel(b, id, safe, out Text title, out Text hint);
             Transform inside = Of(panel);
-            Text title = Label(b, id + " title", inside, Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, TextAnchor.MiddleCenter);
-            Text hint = Label(b, id + " hint", inside, Top, new Vector2(0f, -85f), new Vector2(1140f, 100f), WordSize, TextAnchor.MiddleCenter);
 
             var places = new Object[placeCount];
             for (int i = 0; i < placeCount; i++)
             {
                 float step = width / placeCount;
-                Button place = MakeButton(b, $"{id} place {i + 1}", inside, Centre, new Vector2((i - (placeCount - 1) * 0.5f) * step, 80f), new Vector2(Mathf.Min(500f, step - 40f), 240f), Light);
+                Button place = CardButton(b, $"{id} place {i + 1}", inside, Centre, new Vector2((i - (placeCount - 1) * 0.5f) * step, 80f), new Vector2(Mathf.Min(500f, step - 40f), 240f), Color.white, 40f);
                 Text words = place != null ? place.GetComponentInChildren<Text>(true) : null;
                 if (words != null) words.alignment = TextAnchor.UpperCenter; // The pieces cover the middle.
                 places[i] = place;
@@ -692,14 +716,33 @@ namespace HotelJuragan.EditorTools
             {
                 string name = $"{id} piece {i + 1}";
                 var start = new Vector2((i - (pieceCount - 1) * 0.5f) * width / pieceCount, -190f);
-                GameObject piece = Rect(b, name, inside, Centre, start, new Vector2(230f, ButtonHeight), () => CreateImage(Green));
-                Stretch(b, name + " words", Of(piece), () => CreateShadowedText(TextAnchor.MiddleCenter), item => StyleText(item, "", WordSize, Color.white));
+                GameObject piece = WordPiece(b, name, inside, start);
                 var handle = SceneBuilder.Need<MatchPiece>(piece);
                 b.Connect(handle, "screen", screen);
                 b.SetNumber(handle, "number", i);
                 pieces[i] = Of(piece);
             }
             ConnectMatch(b, screen, id, director, owner, open, panel, title, hint, pieces, places);
+        }
+
+        /// <summary>The cream card of a mini-game, with its title and what to do.</summary>
+        private static GameObject GamePanel(SceneBuilder b, string id, Transform safe, out Text title, out Text hint)
+        {
+            GameObject panel = Rect(b, id + " game", safe, Centre, Vector2.zero, new Vector2(1200f, 880f), () => CreateImage(Color.clear), MakeClear);
+            Card(b, id + " game card", Of(panel), Cream, 30f, 8f);
+            title = CardWords(b, id + " title", Of(panel), Top, new Vector2(0f, -20f), new Vector2(1140f, 60f), 44, Headline, TextAnchor.MiddleCenter);
+            hint = CardWords(b, id + " hint", Of(panel), Top, new Vector2(0f, -85f), new Vector2(1140f, 100f), WordSize, Plain, TextAnchor.MiddleCenter);
+            if (hint != null) hint.lineSpacing = 0.8f;
+            return panel;
+        }
+
+        /// <summary>Something to drag, with words on it. The root receives the taps and the card shows the colour.</summary>
+        private static GameObject WordPiece(SceneBuilder b, string id, Transform inside, Vector2 start)
+        {
+            GameObject piece = Rect(b, id, inside, Centre, start, new Vector2(240f, ButtonHeight), () => CreateImage(Color.clear), MakeClear);
+            Card(b, id + " card", Of(piece), Yellow, 26f, 6f);
+            SetLetters(Stretch(b, id + " words", Of(piece), () => CreateShadowedText(TextAnchor.MiddleCenter), item => StyleText(item, "", WordSize, Ink)), Headline);
+            return piece;
         }
 
         /// <summary>What every mini-game needs, with the two buttons at the bottom of its panel.</summary>
@@ -715,8 +758,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(screen, "hint", hint);
             b.Connect(screen, "pieces", pieces);
             b.Connect(screen, "places", places);
-            b.Connect(screen, "normalButton", MakeButton(b, id + " normal button", Of(panel), Bottom, new Vector2(-260f, 25f), new Vector2(480f, ButtonHeight), Grey));
-            b.Connect(screen, "quickButton", MakeButton(b, id + " quick button", Of(panel), Bottom, new Vector2(260f, 25f), new Vector2(480f, ButtonHeight), Green));
+            b.Connect(screen, "normalButton", CardButton(b, id + " normal button", Of(panel), Bottom, new Vector2(-260f, 25f), new Vector2(480f, ButtonHeight), Color.white, 26f));
+            b.Connect(screen, "quickButton", CardButton(b, id + " quick button", Of(panel), Bottom, new Vector2(260f, 25f), new Vector2(480f, ButtonHeight), Coral, 26f));
         }
 
         private static GameObject CreateArrow()
@@ -949,6 +992,12 @@ namespace HotelJuragan.EditorTools
             return Icon(b, button.name + " icon", button.transform, Centre, Vector2.zero, size, kind, false);
         }
 
+        /// <summary>A screen that covers the whole game, in the colour of the phone's wallpaper.</summary>
+        private static GameObject WholeScreen(SceneBuilder b, string id, Transform parent)
+        {
+            return Stretch(b, id, parent, () => CreateImage(PhoneWallpaper), item => item.GetComponent<Image>().color = PhoneWallpaper);
+        }
+
         /// <summary>Jiliani's two owners side by side. Without their pictures there is nothing to choose, so the game doesn't ask.</summary>
         private static void BuildOwnerChoice(SceneBuilder b, GameObject canvas, GameObject naming, HotelDirector director, OwnerController owner,
             HotelNameScreen nameScreen, TitleScreen titleScreen)
@@ -956,8 +1005,8 @@ namespace HotelJuragan.EditorTools
             Texture[] portraits = NeighbourhoodGenerator.OwnerModels.Select(file => AssetDatabase.LoadAssetAtPath<Texture>($"{NeighbourhoodGenerator.CharacterFolder}/{file}_Portrait.png")).ToArray();
             if (naming == null || portraits.Any(portrait => portrait == null) || !NeighbourhoodGenerator.HasOwnerModels) return;
 
-            GameObject overlay = Stretch(b, "Owner screen", naming.transform.parent, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.95f)));
-            Text title = Label(b, "Owner title", Of(overlay), Centre, new Vector2(0f, 425f), new Vector2(1500f, 80f), 64, TextAnchor.MiddleCenter);
+            GameObject overlay = WholeScreen(b, "Owner screen", naming.transform.parent);
+            Text title = CardWords(b, "Owner title", Of(overlay), Centre, new Vector2(0f, 430f), new Vector2(1500f, 80f), 64, Headline, TextAnchor.MiddleCenter);
             var pictures = new Object[portraits.Length];
             var labels = new Object[portraits.Length];
             var frames = new Object[portraits.Length];
@@ -966,14 +1015,20 @@ namespace HotelJuragan.EditorTools
                 string id = "Owner look " + (i + 1);
                 float x = i == 0 ? -260f : 260f;
                 Texture portrait = portraits[i];
-                GameObject frame = Rect(b, id + " frame", Of(overlay), Centre, new Vector2(x, 100f), new Vector2(284f, 544f), () => CreateImage(Green, false));
+                GameObject frame = Rect(b, id + " frame", Of(overlay), Centre, new Vector2(x, 100f), new Vector2(312f, 572f), () => CreateImage(Color.clear, false), MakeClear);
+                Card(b, id + " frame card", Of(frame), Yellow, 40f, 0f);
+                GameObject back = Rounded(b, id + " back", Of(overlay), Centre, new Vector2(x, 100f), new Vector2(280f, 540f), PortraitBack, 26f);
+                SetRim(back, RimWidth);
                 GameObject picture = Rect(b, id + " picture", Of(overlay), Centre, new Vector2(x, 100f), new Vector2(260f, 520f),
                     () => new GameObject("", typeof(RectTransform), typeof(RawImage)), item => item.GetComponent<RawImage>().texture = portrait);
+                // New objects come last. These belong below the picture, and the frame below both.
+                if (back != null) back.transform.SetAsFirstSibling();
+                if (frame != null) frame.transform.SetAsFirstSibling();
                 frames[i] = frame;
                 pictures[i] = SceneBuilder.Need<Button>(picture);
-                labels[i] = MakeButton(b, id + " button", Of(overlay), Centre, new Vector2(x, -240f), new Vector2(400f, 120f), Grey);
+                labels[i] = CardButton(b, id + " button", Of(overlay), Centre, new Vector2(x, -250f), new Vector2(400f, ButtonHeight), Color.white, 26f);
             }
-            Button start = MakeButton(b, "Owner start button", Of(overlay), Centre, new Vector2(0f, -375f), new Vector2(560f, 120f), Green);
+            Button start = CardButton(b, "Owner start button", Of(overlay), Centre, new Vector2(0f, -388f), new Vector2(560f, ButtonHeight), Coral, 26f);
 
             var screen = SceneBuilder.Need<OwnerChoiceScreen>(canvas);
             b.Connect(screen, "director", director);
@@ -1137,9 +1192,13 @@ namespace HotelJuragan.EditorTools
         /// <summary>A white box to type in. On a phone, tapping it opens the keyboard.</summary>
         private static InputField MakeInputField(SceneBuilder b, string id, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
         {
-            GameObject made = Rect(b, id, parent, anchor, position, size, () => CreateImage(Color.white));
-            GameObject words = Stretch(b, id + " text", Of(made), () => CreateText(TextAnchor.MiddleCenter),
-                item => StyleText(item, "", 56, new Color(0.1f, 0.12f, 0.15f)));
+            // Not inside the box, because Unity draws the line where you type below everything in there.
+            GameObject back = Rounded(b, id + " back", parent, anchor, position, size, Color.white, 26f);
+            SetRim(back, RimWidth);
+            if (back != null) back.transform.SetAsFirstSibling();
+            GameObject made = Rect(b, id, parent, anchor, position, size, () => CreateImage(Color.clear), MakeClear);
+            GameObject words = Stretch(b, id + " text", Of(made), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "", 56, Ink));
+            SetLetters(words, Headline);
             var field = SceneBuilder.Need<InputField>(made);
             b.Connect(field, "m_TextComponent", words != null ? words.GetComponent<Text>() : null);
             return field;
