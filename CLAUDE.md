@@ -5,14 +5,8 @@ Hotel Juragan: a third-person Indonesian hotel management game in Unity, Android
 @docs/PROJECT_RULES.md
 @docs/SESSION_HANDOFF.md
 
-## Jelly’s ART-01 greeting
-
-On `partner/art-01-kamar-1`, a greeting such as **Hi**, hello or “what’s next?” starts this routine in place of the generic startup below. This is Jelly’s dedicated art checkout. Respect any explicit different identity or task. Do not ask her to paste a briefing.
-
-1. Check the current branch, `git status` and `git worktree list`. Fetch origin if available. If the checkout is clean and strictly behind its own remote branch, verify ancestry and use `git merge --ff-only origin/partner/art-01-kamar-1`. Keep local work intact. Never auto-commit or merge main during this routine.
-2. If dirty or divergent, leave the checkout alone and compare the local notes with `git show origin/partner/art-01-kamar-1:docs/art/kamar-01/README.md` and the adjacent `notes.md` read-only. Ask about unfamiliar edits before writing. When offline use the local notes and flag that sync is pending.
-3. Re-read the project rules, handoff, ART-01 row in docs/TASKS.md and docs/PARTNER_TASKS.md. Open [Jelly’s afternoon folder](docs/art/kamar-01/README.md) and [progress](docs/art/kamar-01/notes.md). Follow the first unfinished step. Tell her what changed and give one action at a time. Keep Scene Fusion off.
-4. For a read-only GitHub session explicitly identified as Jelly’s, read those same two files from the partner branch. Explain any local step you cannot perform. Keep progress on the art branch and ask Jelly before pushing any work.
+## If the folder is still on `partner/art-01-kamar-1`
+ART-01 is finished and in `main`. When David's partner (Jelly, Jiliani) says hello or "what's next?" there, protect unsaved work as in step 2 below. Then switch to `main`, get the latest version, and read docs/TASKS.md and docs/PARTNER_TASKS.md for the next task. Keep the old branch.
 
 ## Start of every session
 Do this when the person says hello, asks "what's next?" or names a task. They shouldn't need to paste a prompt.
