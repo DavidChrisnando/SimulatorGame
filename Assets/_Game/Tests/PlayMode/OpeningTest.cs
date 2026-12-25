@@ -144,6 +144,10 @@ namespace HotelJuragan.Tests
             yield return WalkTo(new Vector3(-6.2f, 0f, 6.7f));
             yield return WalkTo(new Vector3(-6.2f, 0f, 5.5f));
             Assert.IsNull(GameObject.Find("Toilet").GetComponentInParent<HideWhenBlocking>(), "The bathroom stays visible when the owner is near.");
+            foreach (string house in new[] { "Warung Bu Sri", "Pak RT house" })
+            {
+                Assert.IsNull(GameObject.Find(house).GetComponent<HideWhenBlocking>(), house + " stays in sight.");
+            }
             interactor.PressButton();
             yield return WaitFor(() => game.Toilet.Problem == ToiletProblem.None, 5f, "the toilet to be fixed");
             interactor.ReleaseButton();
@@ -941,6 +945,7 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => game.HasUpstairs, 8f, "the stairs");
             yield return null;
             Assert.IsNull(GameObject.Find("Upstairs beams"));
+            Assert.IsNull(GameObject.Find("Stairs").GetComponent<HideWhenBlocking>(), "The stairs stay in sight.");
             Assert.IsNotNull(GameObject.Find("Kamar 5 site"));
             foreach (int number in new[] { 5, 6 })
             {
@@ -1513,7 +1518,7 @@ namespace HotelJuragan.Tests
 
             Assert.IsNotNull(GameObject.Find("Breakfast big display"), "The third star brings the longer breakfast display.");
             Assert.IsNull(GameObject.Find("Breakfast display"));
-            Assert.IsNull(GameObject.Find("Breakfast big portion 12"), "Breakfast is over in the evening.");
+            Assert.IsNotNull(GameObject.Find("Breakfast big portion 12"), "The display always looks full.");
             var path = new UnityEngine.AI.NavMeshPath();
             UnityEngine.AI.NavMesh.CalculatePath(GameObject.Find("Point table").transform.position, GameObject.Find("Point toilet").transform.position, UnityEngine.AI.NavMesh.AllAreas, path);
             Assert.AreEqual(UnityEngine.AI.NavMeshPathStatus.PathComplete, path.status, "Guests can still walk to the toilet.");
@@ -2007,7 +2012,7 @@ namespace HotelJuragan.Tests
                 game.StartSkipping();
                 return game.Mornings.Any(morning => morning.day == 2);
             }, 200f, "the next morning");
-            Assert.IsNull(GameObject.Find("Breakfast portion 1"), "The food is sold.");
+            Assert.IsNotNull(GameObject.Find("Breakfast portion 1"), "The display always looks full, also after the sale.");
             int sold = game.Mornings.Last().buyers;
             Assert.Greater(sold, 0);
             Assert.AreEqual(sold * 15000, game.Wallet.Transactions.Last(item => item.kind == TransactionKind.BreakfastSales).amount);

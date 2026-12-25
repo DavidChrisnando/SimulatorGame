@@ -9,6 +9,7 @@ namespace HotelJuragan.EditorTools
 {
     /// <summary>
     /// Covers the Game window with a start button while the game isn't running. The still picture there looks like a frozen game.
+    /// It also keeps the picture sharp: resetting the windows switches "Low Resolution Aspect Ratios" on again, which blurs it.
     /// Only the editor window is changed: the scene, the saved game and the phone version stay as they are.
     /// </summary>
     [InitializeOnLoad]
@@ -18,6 +19,10 @@ namespace HotelJuragan.EditorTools
         private const double SecondsBetweenLooks = 0.25;
 
         private static readonly Type GameWindow = typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
+        /// <summary>Unity's own switch, which has no public name. Without it the picture stays as it is.</summary>
+        private static readonly PropertyInfo LowResolution = GameWindow?.GetProperty("lowResolutionForAspectRatios",
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
         private static readonly MethodInfo TestsRun = AppDomain.CurrentDomain.GetAssemblies()
             .Select(item => item.GetType("UnityEditor.TestTools.TestRunner.Api.TestRunnerApi")).FirstOrDefault(item => item != null)
             ?.GetMethod("IsRunActive", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
@@ -42,10 +47,19 @@ namespace HotelJuragan.EditorTools
             bool isNeeded = IsNeeded;
             foreach (EditorWindow window in Resources.FindObjectsOfTypeAll(GameWindow).Cast<EditorWindow>())
             {
+                KeepSharp(window);
                 VisualElement panel = window.rootVisualElement.Q(PanelName);
                 if (isNeeded && panel == null) window.rootVisualElement.Add(NewPanel());
                 else if (!isNeeded && panel != null) panel.RemoveFromHierarchy();
             }
+        }
+
+        private static void KeepSharp(EditorWindow window)
+        {
+            if (LowResolution == null || !LowResolution.CanRead || !LowResolution.CanWrite || LowResolution.PropertyType != typeof(bool)) return;
+            if (!(bool)LowResolution.GetValue(window)) return;
+            LowResolution.SetValue(window, false);
+            window.Repaint();
         }
 
         private static VisualElement NewPanel()

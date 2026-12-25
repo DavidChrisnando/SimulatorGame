@@ -32285,29 +32285,7 @@ MonoBehaviour:
   reach: 1.8
   display: {fileID: 391978406}
   site: {fileID: 858363670}
-  portions:
-  - {fileID: 836759883}
-  - {fileID: 895588636}
-  - {fileID: 846827956}
-  - {fileID: 1070426093}
-  - {fileID: 2044705983}
-  - {fileID: 110113254}
-  - {fileID: 2038339832}
-  - {fileID: 2090289257}
   bigDisplay: {fileID: 1512119578}
-  bigPortions:
-  - {fileID: 2131631391}
-  - {fileID: 1955653895}
-  - {fileID: 737977027}
-  - {fileID: 1828770471}
-  - {fileID: 1563088885}
-  - {fileID: 299486534}
-  - {fileID: 1346559747}
-  - {fileID: 1484590307}
-  - {fileID: 2051465007}
-  - {fileID: 873380495}
-  - {fileID: 1464598416}
-  - {fileID: 418860481}
   walkableArea: {fileID: 1960386001}
 --- !u!114 &217134003
 MonoBehaviour:
@@ -79552,8 +79530,8 @@ RectTransform:
   m_Children:
   - {fileID: 2027895392}
   - {fileID: 786717522}
-  - {fileID: 40009636}
   - {fileID: 232751443}
+  - {fileID: 40009636}
   - {fileID: 1250342301}
   - {fileID: 334316945}
   - {fileID: 2105403908}
@@ -114543,6 +114521,15 @@ MonoBehaviour:
     - {fileID: 237330911}
     - {fileID: 1714202822}
     - {fileID: 1235111309}
+    - {fileID: 1055446812}
+    - {fileID: 1073542421}
+    - {fileID: 1022593905}
+    - {fileID: 106863707}
+    - {fileID: 1983765200}
+    - {fileID: 1809739361}
+    - {fileID: 1437736941}
+    - {fileID: 1432090266}
+    - {fileID: 67321778}
   - owner: {fileID: 2061631832}
     parts:
     - {fileID: 522352848}
@@ -114589,6 +114576,14 @@ MonoBehaviour:
     - {fileID: 576917670}
     - {fileID: 460575659}
     - {fileID: 1710819989}
+    - {fileID: 836759886}
+    - {fileID: 895588639}
+    - {fileID: 846827959}
+    - {fileID: 1070426096}
+    - {fileID: 2044705986}
+    - {fileID: 110113257}
+    - {fileID: 2038339835}
+    - {fileID: 2090289260}
     - {fileID: 1122129923}
     - {fileID: 1330657116}
     - {fileID: 1990605310}
@@ -114602,17 +114597,29 @@ MonoBehaviour:
     parts:
     - {fileID: 741098821}
     - {fileID: 397312272}
+    - {fileID: 2131631393}
     - {fileID: 1915202190}
+    - {fileID: 1955653897}
     - {fileID: 1937306339}
+    - {fileID: 737977029}
     - {fileID: 537093970}
+    - {fileID: 1828770473}
     - {fileID: 1155801376}
+    - {fileID: 1563088887}
     - {fileID: 2006898713}
+    - {fileID: 299486536}
     - {fileID: 1356888347}
+    - {fileID: 1346559749}
     - {fileID: 430945696}
+    - {fileID: 1484590309}
     - {fileID: 1279262427}
+    - {fileID: 2051465009}
     - {fileID: 2001343085}
+    - {fileID: 873380497}
     - {fileID: 17371626}
+    - {fileID: 1464598418}
     - {fileID: 205205446}
+    - {fileID: 418860483}
     - {fileID: 1391273060}
     - {fileID: 2139174531}
   - owner: {fileID: 886522109}
@@ -115269,19 +115276,6 @@ MonoBehaviour:
     parts:
     - {fileID: 1029667377}
     - {fileID: 1413429516}
-  - owner: {fileID: 1277571265}
-    parts:
-    - {fileID: 1055446812}
-    - {fileID: 1073542421}
-    - {fileID: 1022593905}
-    - {fileID: 106863707}
-  - owner: {fileID: 2094560724}
-    parts:
-    - {fileID: 1983765200}
-    - {fileID: 1809739361}
-    - {fileID: 1437736941}
-    - {fileID: 1432090266}
-    - {fileID: 67321778}
   - owner: {fileID: 1172267452}
     parts:
     - {fileID: 2067757775}
@@ -185395,7 +185389,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1251347259}
   - component: {fileID: 1251347261}
-  - component: {fileID: 1251347260}
   m_Layer: 0
   m_Name: Stairs
   m_TagString: Untagged
@@ -185446,18 +185439,6 @@ Transform:
   - {fileID: 2129143118}
   m_Father: {fileID: 803931449}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1251347260
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1251347258}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 005669e367ad450482ca977d802fa906, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.HideWhenBlocking
 --- !u!114 &1251347261
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -188745,7 +188726,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1277571265}
   - component: {fileID: 1277571267}
-  - component: {fileID: 1277571266}
   m_Layer: 0
   m_Name: Warung Bu Sri
   m_TagString: Untagged
@@ -188773,18 +188753,6 @@ Transform:
   - {fileID: 966197333}
   m_Father: {fileID: 733709423}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1277571266
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1277571264}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 005669e367ad450482ca977d802fa906, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.HideWhenBlocking
 --- !u!114 &1277571267
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -310629,7 +310597,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2094560724}
   - component: {fileID: 2094560726}
-  - component: {fileID: 2094560725}
   m_Layer: 0
   m_Name: Pak RT house
   m_TagString: Untagged
@@ -310657,18 +310624,6 @@ Transform:
   - {fileID: 67321776}
   m_Father: {fileID: 733709423}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2094560725
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2094560723}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 005669e367ad450482ca977d802fa906, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.HideWhenBlocking
 --- !u!114 &2094560726
 MonoBehaviour:
   m_ObjectHideFlags: 0

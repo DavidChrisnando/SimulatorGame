@@ -807,8 +807,8 @@ namespace HotelJuragan.EditorTools
                 PlaceRoomModel(b, "Furniture_Etalase_01", "Breakfast display model", display, Vector3.zero);
                 HideShapes(b, "Breakfast table", "Breakfast shelf", "Breakfast shelf west leg", "Breakfast shelf east leg"); // The table stays solid.
             }
-            var portions = new Object[8];
-            for (int i = 0; i < portions.Length; i++)
+            const int dishes = 8;
+            for (int i = 0; i < dishes; i++)
             {
                 // Four on the table and four on the shelf.
                 bool upper = i >= 4;
@@ -817,20 +817,19 @@ namespace HotelJuragan.EditorTools
                 if (RoomModel(dish) != null)
                 {
                     position = new Vector3(-0.69f + i % 4 * 0.46f, upper ? 1.285f : 0.925f, upper ? 0.12f : -0.17f);
-                    portions[i] = Portion(b, dish, "Breakfast portion " + (i + 1), display, position);
+                    Portion(b, dish, "Breakfast portion " + (i + 1), display, position);
                     DishName(b, "Breakfast name " + (i + 1), "breakfast.dish." + (i + 1), display, new Vector3(position.x, upper ? 1.135f : 0.775f, upper ? -0.095f : -0.425f),
                         Colour("Seprai", 0.97f, 0.96f, 0.93f), DarkInk);
                     continue;
                 }
-                portions[i] = b.Shape("Breakfast portion " + (i + 1), display, PrimitiveType.Sphere, position, new Vector3(0.3f, 0.2f, 0.26f), food, false);
+                b.Shape("Breakfast portion " + (i + 1), display, PrimitiveType.Sphere, position, new Vector3(0.3f, 0.2f, 0.26f), food, false);
             }
 
             var spot = SceneBuilder.Need<BreakfastSpot>(ObjectOf(b.Group("Breakfast spot", place, new Vector3(0f, 0f, 1f))));
             b.Connect(spot, "director", director);
             b.Connect(spot, "display", ObjectOf(display));
-            b.Connect(spot, "portions", portions);
             b.Connect(spot, "site", ObjectOf(site));
-            SmallWords(b, display, "Breakfast name ", portions.Length);
+            SmallWords(b, display, "Breakfast name ", dishes);
             BuildBigBreakfast(b, place, spot, director);
         }
 
@@ -858,12 +857,11 @@ namespace HotelJuragan.EditorTools
             ScreenGenerator.SignText(b, "Breakfast big text", face, new Vector2(3f, 0.3f), Words("sign.breakfast_big"), 0.24f, new Color(0.96f, 0.78f, 0.38f));
 
             // Six on the counter and six on the shelf, at the PLACES of breakfast_hotel.py.
-            var portions = new Object[dishes];
             for (int i = 0; i < dishes; i++)
             {
                 bool upper = i >= 6;
                 float x = -1.445f + i % 6 * 0.47f;
-                portions[i] = Portion(b, Dish(i + 1), "Breakfast big portion " + (i + 1), display, new Vector3(x, upper ? 1.28f : 0.927f, upper ? 0.13f : -0.17f));
+                Portion(b, Dish(i + 1), "Breakfast big portion " + (i + 1), display, new Vector3(x, upper ? 1.28f : 0.927f, upper ? 0.13f : -0.17f));
                 DishName(b, "Breakfast big name " + (i + 1), "breakfast.big." + (i + 1), display, new Vector3(x, upper ? 1.135f : 0.775f, upper ? -0.095f : -0.425f), card, Color.white);
             }
             DishName(b, "Breakfast big name 13", "breakfast.big.13", display, new Vector3(1.38f, 0.775f, -0.425f), card, Color.white);
@@ -871,11 +869,10 @@ namespace HotelJuragan.EditorTools
             SmallWords(b, display, "Breakfast big name ", dishes + 1);
 
             b.Connect(spot, "bigDisplay", ObjectOf(display));
-            b.Connect(spot, "bigPortions", portions);
             b.Connect(spot, "walkableArea", SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null));
         }
 
-        /// <summary>A card with the name of a dish, on the front edge of the counter or the shelf. It stays when the dish is sold.</summary>
+        /// <summary>A card with the name of a dish, on the front edge of the counter or the shelf.</summary>
         private static void DishName(SceneBuilder b, string id, string words, Transform display, Vector3 bottomCentre, Material card, Color ink)
         {
             const float scale = 0.2f; // The letters are made large and then shrunk, or they would be blurred.
@@ -1048,7 +1045,7 @@ namespace HotelJuragan.EditorTools
             const float start = 6.1f;
             const float length = 3.6f;
             const float rise = Floors.Height;
-            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(stairs));
+            StayInSight(stairs); // Someone behind them shows between the open steps.
             for (int i = 0; i < steps; i++)
             {
                 b.Box("Stairs step " + (i + 1), stairs, new Vector3(x, (i + 1) * rise / steps - 0.1f, start + (i + 0.5f) * length / steps), new Vector3(width - 0.1f, 0.1f, length / steps), concrete, false);
@@ -1080,6 +1077,12 @@ namespace HotelJuragan.EditorTools
                     b.Box($"{id} post {i + 1}", stairs, new Vector3(edge.x, part * rise, start + part * length), new Vector3(0.05f, 0.9f, 0.05f), wood, false);
                 }
             }
+        }
+
+        /// <summary>Takes away the hiding that an earlier version gave to this part.</summary>
+        private static void StayInSight(Transform part)
+        {
+            if (part != null && part.TryGetComponent(out HideWhenBlocking hides)) Undo.DestroyObjectImmediate(hides);
         }
 
         /// <summary>One at the foot of the stairs and one at the top. Each walks the owner to the other end.</summary>
@@ -1761,7 +1764,7 @@ namespace HotelJuragan.EditorTools
             Material accent = Colour("Accent", 0.15f, 0.55f, 0.65f);
 
             Transform warung = b.Group("Warung Bu Sri", null, new Vector3(-13f, 0f, 6f));
-            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(warung));
+            StayInSight(warung);
             b.Box("Warung walls", warung, new Vector3(0f, 0f, 0.4f), new Vector3(6f, 2.6f, 3.2f), Colour("Warung wall", 0.9f, 0.76f, 0.42f));
             b.Box("Warung roof", warung, new Vector3(0f, 2.6f, 0f), new Vector3(6.6f, 0.2f, 4.4f), roof);
             b.Box("Warung counter", warung, new Vector3(0f, 0f, -1.5f), new Vector3(3.4f, 1f, 0.6f), wood);
@@ -1790,7 +1793,7 @@ namespace HotelJuragan.EditorTools
             }
 
             Transform house = b.Group("Pak RT house", null, new Vector3(13f, 0f, 7f));
-            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(house));
+            StayInSight(house);
             b.Box("House walls", house, Vector3.zero, new Vector3(6f, 2.8f, 6f), wall);
             b.Box("House roof", house, new Vector3(0f, 2.8f, 0f), new Vector3(6.8f, 0.25f, 6.8f), roof);
             b.Box("House roof top", house, new Vector3(0f, 3.05f, 0f), new Vector3(4.2f, 0.6f, 4.2f), roof);
