@@ -23,6 +23,7 @@ namespace HotelJuragan.EditorTools
         private readonly List<string> keptByHand = new List<string>();
         private readonly List<string> skipped = new List<string>();
         private readonly List<string> missing = new List<string>();
+        private readonly List<(Transform part, Transform room, Vector3 size)> indoors = new List<(Transform, Transform, Vector3)>();
 
         public SceneBuilder(GeneratedRoot root)
         {
@@ -116,6 +117,42 @@ namespace HotelJuragan.EditorTools
             return made != null ? made.transform : null;
         }
 
+        /// <summary>
+        /// Shapes and models made after this inside the part have no shadow while they are inside the room. Its roof and walls
+        /// keep the sun out and still cast their own shadow while they are hidden, so nobody can see the difference.
+        /// </summary>
+        /// <param name="part">Only what is in this group. It must never show without the roof and walls.</param>
+        /// <param name="size">The room up to the middle of its walls. The room's own position is the middle of its floor.</param>
+        public void Indoors(Transform part, Transform room, Vector3 size)
+        {
+            if (part != null && room != null) indoors.Add((part, room, size));
+        }
+
+        private bool IsIndoors(GameObject item)
+        {
+            foreach ((Transform part, Transform room, Vector3 size) in indoors)
+            {
+                if (item.transform.IsChildOf(part) && IsInside(item, room, size)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Worked out from the mesh, because a renderer only knows its place for certain while it is switched on.</summary>
+        private static bool IsInside(GameObject item, Transform room, Vector3 size)
+        {
+            Mesh mesh = item.GetComponent<MeshFilter>().sharedMesh;
+            if (mesh == null) return false;
+            Matrix4x4 toRoom = room.worldToLocalMatrix * item.transform.localToWorldMatrix;
+            for (int corner = 0; corner < 8; corner++)
+            {
+                var side = new Vector3((corner & 1) * 2 - 1, (corner & 2) - 1, (corner & 4) / 2 - 1);
+                Vector3 place = toRoom.MultiplyPoint3x4(mesh.bounds.center + Vector3.Scale(mesh.bounds.extents, side));
+                // Not checked below the floor, because the sleeping guest only gets the height of the bed in the game.
+                if (Mathf.Abs(place.x) > size.x * 0.5f || Mathf.Abs(place.z) > size.z * 0.5f || place.y > size.y) return false;
+            }
+            return true;
+        }
+
         /// <summary>A basic shape. Without "solid" it has no collider, so nothing bumps into it.</summary>
         public GameObject Shape(string id, Transform parent, PrimitiveType type, Vector3 position, Vector3 size,
             Material material, bool solid = true, Vector3 rotation = default)
@@ -132,9 +169,10 @@ namespace HotelJuragan.EditorTools
                     item.transform.localPosition = position;
                     item.transform.localRotation = Quaternion.Euler(rotation);
                     item.transform.localScale = size;
+                    if (type == PrimitiveType.Sphere) SmallBall.Fit(item.GetComponent<MeshFilter>(), size);
                     var renderer = item.GetComponent<Renderer>();
                     renderer.sharedMaterial = material;
-                    renderer.shadowCastingMode = HasVisibleShadow(size) ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                    renderer.shadowCastingMode = HasVisibleShadow(size) && !IsIndoors(item) ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 });
         }
 
@@ -155,7 +193,7 @@ namespace HotelJuragan.EditorTools
                     item.GetComponent<MeshFilter>().sharedMesh = mesh;
                     var renderer = item.GetComponent<MeshRenderer>();
                     renderer.sharedMaterials = materials;
-                    renderer.shadowCastingMode = hasShadow ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                    renderer.shadowCastingMode = hasShadow && !IsIndoors(item) ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 });
         }
 
@@ -319,7 +357,7 @@ namespace HotelJuragan.EditorTools
             return ids.Count == 0 ? "" : $"\n{title}: {string.Join(", ", ids)}";
         }
 
-        /// <summary>A short text describing position, size, material and words, used to notice changes made by hand.</summary>
+        /// <summary>A short text describing position, size, material, shadow and words, used to notice changes made by hand.</summary>
         private static string FingerprintOf(GameObject item)
         {
             // Unity itself controls the size of a canvas, so its values mean nothing here.
@@ -349,6 +387,8 @@ namespace HotelJuragan.EditorTools
                 foreach (Material extra in renderer.sharedMaterials.Skip(1)) text += "|" + AssetDatabase.GetAssetPath(extra);
                 // Only this case is written down, so objects from before keep their fingerprint.
                 if (renderer.shadowCastingMode == ShadowCastingMode.Off) text += "|no shadow";
+                // The same for these, so Unity's round ball stays if someone puts it back by hand.
+                if (item.TryGetComponent(out MeshFilter filter) && SmallBall.IsOne(filter.sharedMesh)) text += "|" + filter.sharedMesh.name;
             }
             var words = item.GetComponent<Text>();
             if (words != null) text += $"{words.text}|{words.fontSize}|{ColorUtility.ToHtmlStringRGBA(words.color)}";
