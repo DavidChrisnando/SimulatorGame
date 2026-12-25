@@ -15,6 +15,9 @@ namespace HotelJuragan.UI
         private const float GapWhenSkipping = 3f; // Otherwise a day in a few seconds would be one long rattle.
         private const float LoopFade = 1.5f; // How much a repeating sound changes its volume in a second.
         private const float BroomFade = 8f;
+        private const float WaterFade = 4f;
+        private const float WaterFullWithin = 3f; // Metres.
+        private const float WaterSilentFrom = 9f;
         private const int NightStarts = 19 * 60;
         private const int NightEnds = 5 * 60;
 
@@ -23,6 +26,8 @@ namespace HotelJuragan.UI
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerInteractor interactor;
+        [Tooltip("Its water can be heard close by.")]
+        [SerializeField] private BathroomFixtures bathroom;
         [Tooltip("On the pause screen.")]
         [SerializeField] private Button volumeButton;
         [Tooltip("Recordings that replace the calculated sounds.")]
@@ -35,6 +40,7 @@ namespace HotelJuragan.UI
         private AudioSource day;
         private AudioSource night;
         private AudioSource broom;
+        private AudioSource water;
 
         /// <summary>How often a sound was started. Only for tests.</summary>
         public int TimesPlayed(SoundKind kind) => counts.TryGetValue(kind, out int count) ? count : 0;
@@ -56,6 +62,7 @@ namespace HotelJuragan.UI
             day = NewLoop(SoundKind.Day);
             night = NewLoop(SoundKind.Night);
             broom = NewLoop(SoundKind.Broom);
+            water = NewLoop(SoundKind.Water);
             foreach (Button button in GetComponentsInChildren<Button>(true)) button.onClick.AddListener(PlayTap);
             volumeButton.onClick.AddListener(ChangeVolume);
             ApplyVolume();
@@ -158,6 +165,17 @@ namespace HotelJuragan.UI
             Fade(day, isNight ? 0f : 1f, LoopFade);
             Fade(night, isNight ? 1f : 0f, LoopFade);
             Fade(broom, OwnerSweeps ? 1f : 0f, BroomFade);
+            Fade(water, WaterVolume, WaterFade);
+        }
+
+        private float WaterVolume
+        {
+            get
+            {
+                if (Time.timeScale == 0f || bathroom == null || !bathroom.IsWaterRunning) return 0f;
+                float distance = Vector3.Distance(interactor.transform.position, bathroom.transform.position);
+                return Mathf.InverseLerp(WaterSilentFrom, WaterFullWithin, distance);
+            }
         }
 
         private bool OwnerSweeps

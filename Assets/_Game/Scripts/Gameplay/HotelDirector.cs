@@ -63,6 +63,8 @@ namespace HotelJuragan.Gameplay
             return needsOwner;
         }
 
+        public OwnerController Owner => owner;
+
         public Vector3 OwnerPosition => owner.transform.position;
 
         /// <summary>True if the player chose Main Baru, so the saved game was ignored.</summary>
@@ -289,6 +291,11 @@ namespace HotelJuragan.Gameplay
                 yield return null;
                 yield return null;
             }
+            // Someone invited from the street already has a body, so a new guest gets a name that fits it. An earlier guest keeps their name.
+            if (actor.IsWoman != Texts.IsWoman(guest.Number) && !Game.Rename(guest, number => Texts.IsWoman(number) == actor.IsWoman))
+            {
+                actor.Dress(Texts.IsWoman(guest.Number));
+            }
             actor.GetComponent<ChatSpot>().Guest = guest;
             yield return actor.WalkTo(tablePoint);
 
@@ -318,7 +325,7 @@ namespace HotelJuragan.Gameplay
             while (true)
             {
                 yield return new WaitUntil(() => Game.IsBookedGuestOutside);
-                GuestActor actor = waiting = TakeActor(null);
+                GuestActor actor = waiting = TakeActor(null, Texts.IsWoman(Game.Booking.guestNumber));
                 actor.Appear(Game.IsBookedGuestWaiting ? bookedPoint : arrivalPoint); // Already there in a saved game.
                 yield return actor.WalkTo(bookedPoint, () => waiting == actor && Game.HasBookedGuest);
                 yield return new WaitUntil(() => waiting != actor || !Game.HasBookedGuest);
@@ -376,8 +383,11 @@ namespace HotelJuragan.Gameplay
         /// <summary>This person from the street becomes the next guest, and walks to the table from where they are.</summary>
         public void Bring(GuestActor actor) => invited = actor;
 
-        /// <summary>Reuses the body of someone who has left, or makes one more. The guest is null for people who only walk past.</summary>
-        public GuestActor TakeActor(Guest guest)
+        /// <summary>
+        /// Reuses the body of someone who has left, or makes one more. The guest is null for people who only walk past, who are a man
+        /// or a woman by chance unless it is given. A guest looks like their name.
+        /// </summary>
+        public GuestActor TakeActor(Guest guest, bool? isWoman = null)
         {
             GuestActor actor = actors.Find(item => !item.IsTaken);
             if (actor == null)
@@ -385,7 +395,7 @@ namespace HotelJuragan.Gameplay
                 actor = Instantiate(guestTemplate, guestTemplate.transform.parent);
                 actors.Add(actor);
             }
-            actor.StartVisit();
+            actor.StartVisit(guest != null ? Texts.IsWoman(guest.Number) : isWoman ?? UnityEngine.Random.value < 0.5f);
             actor.GetComponent<ChatSpot>().Guest = guest;
             return actor;
         }

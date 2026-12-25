@@ -23,6 +23,10 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Renderer shirt;
         [Tooltip("Where the guest goes when awake. The first one is the edge of the bed.")]
         [SerializeField] private Transform[] places;
+        [Tooltip("The floor beside the bed, where the guest stands up and sits down. Empty for the simple shape, which can't sit.")]
+        [SerializeField] private Transform bedside;
+        [SerializeField] private GameObject standingModel;
+        [SerializeField] private GameObject sittingModel;
         [Tooltip("Held while sitting on the bed.")]
         [SerializeField] private GameObject newspaper;
         [Tooltip("The place in the list where the guest does some exercise, counted from 0.")]
@@ -53,9 +57,11 @@ namespace HotelJuragan.Gameplay
             awake.gameObject.SetActive(false);
         }
 
-        public void Sleep()
+        /// <summary>Without a shirt the guest keeps the last one.</summary>
+        public void Sleep(Material shirtColour = null)
         {
             Hide();
+            if (shirtColour != null) shirt.sharedMaterial = shirtColour;
             sleeper.SetActive(true);
         }
 
@@ -65,10 +71,24 @@ namespace HotelJuragan.Gameplay
             Hide();
             shirt.sharedMaterial = shirtColour;
             place = 0;
-            position = places[0].localPosition;
-            awake.SetLocalPositionAndRotation(position, places[0].localRotation);
+            position = StopAt(0);
+            awake.SetLocalPositionAndRotation(places[0].localPosition, places[0].localRotation);
+            ShowSitting(true);
             PlanStop();
             awake.gameObject.SetActive(true);
+        }
+
+        private bool CanSit => bedside != null;
+
+        /// <summary>Where the guest walks to. For the bed that is the floor beside it.</summary>
+        private Vector3 StopAt(int index) => index == 0 && CanSit ? bedside.localPosition : places[index].localPosition;
+
+        private void ShowSitting(bool sits)
+        {
+            newspaper.SetActive(sits);
+            if (!CanSit) return;
+            standingModel.SetActive(!sits);
+            sittingModel.SetActive(sits);
         }
 
         private void PlanStop() => leaveAt = Time.time + Random.Range(ShortestStop, LongestStop);
@@ -76,7 +96,7 @@ namespace HotelJuragan.Gameplay
         private void Update()
         {
             if (!awake.gameObject.activeSelf) return;
-            Vector3 target = places[place].localPosition;
+            Vector3 target = StopAt(place);
             bool hasArrived = position == target;
             if (!hasArrived)
             {
@@ -86,6 +106,15 @@ namespace HotelJuragan.Gameplay
             else if (Time.time > leaveAt)
             {
                 place = (place + Random.Range(1, places.Length)) % places.Length; // Never the same place twice.
+                hasArrived = false;
+            }
+
+            bool sits = hasArrived && place == 0;
+            ShowSitting(sits);
+            if (sits && CanSit)
+            {
+                awake.SetLocalPositionAndRotation(places[0].localPosition, places[0].localRotation);
+                return;
             }
 
             bool exercises = hasArrived && place == exercisePlace;
@@ -94,7 +123,6 @@ namespace HotelJuragan.Gameplay
             way.y = 0f;
             Quaternion facing = way.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(way) : places[place].localRotation;
             awake.SetLocalPositionAndRotation(position + Vector3.up * height, Quaternion.RotateTowards(awake.localRotation, facing, TurnSpeed * Time.deltaTime));
-            newspaper.SetActive(hasArrived && place == 0);
         }
     }
 }

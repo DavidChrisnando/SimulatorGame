@@ -30,6 +30,7 @@ namespace HotelJuragan.EditorTools
         {
             ("Kayu Tua", "8A5E3C"), ("Gelap", "4A3A2C"), ("Kasur Lama", "CFC3A6"), ("Kusam", "7C7360"), ("Seprai", "F7F4EC"),
             ("Hijau Botol", "3F7D5E"), ("Kursi Biru", "2F7FB8"), ("Kuning Papan", "F0C64A"), ("Arang", "3A3D40"), ("Langit", "A9D6EA"),
+            ("Emas Lembut", "B98A3A"), ("Perunggu Tua", "4B382B"), ("Kaca Susu", "FFF0CC"), ("Ubin Krem", "F1E3C2"),
         };
         private const string DataFolder = "Assets/_Game/Data";
 
@@ -233,7 +234,7 @@ namespace HotelJuragan.EditorTools
             // The 3 metre opening in the front is the gate.
             b.Box("Fence front west", plot, new Vector3(-4.25f, 0f, 4f), new Vector3(5.5f, 0.9f, 0.12f), fence);
             b.Box("Fence front east", plot, new Vector3(4.25f, 0f, 4f), new Vector3(5.5f, 0.9f, 0.12f), fence);
-            GameObject westFence = b.Box("Fence west", plot, new Vector3(-7f, 0f, 9.5f), new Vector3(0.12f, 0.9f, 11f), fence);
+            GameObject westFence = b.Box("Fence west", plot, new Vector3(-7f, 0f, 11f), new Vector3(0.12f, 0.9f, 8f), fence);
             BuildSideLand(b, plot, director, westFence, fence);
             b.Box("Fence east", plot, new Vector3(7f, 0f, 9.5f), new Vector3(0.12f, 0.9f, 11f), fence);
             b.Box("Fence back", plot, new Vector3(0f, 0f, 15f), new Vector3(14f, 0.9f, 0.12f), fence);
@@ -332,7 +333,7 @@ namespace HotelJuragan.EditorTools
             for (int side = -1; side <= 1; side += 2)
             {
                 string id = side < 0 ? "Star 2 palm west" : "Star 2 palm east";
-                Transform palm = b.Group(id, second, new Vector3(side * 1.95f, 0f, 0.5f));
+                Transform palm = b.Group(id, second, new Vector3(side * 1.6f, 0f, 0.5f)); // Its leaves end before the longer breakfast display.
                 b.Shape(id + " pot", palm, PrimitiveType.Cylinder, new Vector3(0f, 0.22f, 0f), new Vector3(0.5f, 0.22f, 0.5f), gold, false);
                 b.Shape(id + " trunk", palm, PrimitiveType.Cylinder, new Vector3(0f, 0.85f, 0f), new Vector3(0.12f, 0.45f, 0.12f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
                 for (int i = 0; i < 6; i++)
@@ -374,13 +375,13 @@ namespace HotelJuragan.EditorTools
             return look;
         }
 
-        /// <summary>The land for Kamar 3, west of Kamar 1 and behind the warung. The toilet stands south-east of it.</summary>
+        /// <summary>The land for Kamar 3, west of Kamar 1 and behind the warung. The bathroom stands south of it.</summary>
         private static void BuildSideLand(SceneBuilder b, Transform plot, HotelDirector director, GameObject oldFence, Material fence)
         {
             Transform place = b.Group("Side land", plot);
             Transform open = b.Group("Side land open", place);
             b.Box("Side land soil", open, new Vector3(-8.6f, 0f, 11.95f), new Vector3(3.2f, 0.02f, 6.1f), Colour("Soil", 0.6f, 0.48f, 0.34f), false);
-            b.Box("Side fence south east", open, new Vector3(-7f, 0f, 6.45f), new Vector3(0.12f, 0.9f, 4.9f), fence);
+            b.Box("Side fence south east", open, new Vector3(-7f, 0f, 7.95f), new Vector3(0.12f, 0.9f, 1.9f), fence);
             b.Box("Side fence front", open, new Vector3(-8.6f, 0f, 8.9f), new Vector3(3.2f, 0.9f, 0.12f), fence);
             b.Box("Side fence west", open, new Vector3(-10.2f, 0f, 11.95f), new Vector3(0.12f, 0.9f, 6.1f), fence);
             b.Box("Side fence back", open, new Vector3(-8.6f, 0f, 15f), new Vector3(3.2f, 0.9f, 0.12f), fence);
@@ -486,7 +487,7 @@ namespace HotelJuragan.EditorTools
 
             Transform neighbours = b.Group("Canopy neighbours", canopy);
             Person(b, b.Group("Neighbour 1", neighbours, new Vector3(-0.9f, 0f, 0.35f), 180f), "Neighbour 1", Colour("Guest shirt 4", 0.35f, 0.6f, 0.4f));
-            Person(b, b.Group("Neighbour 2", neighbours, new Vector3(-0.2f, 0f, 0.35f), 160f), "Neighbour 2", Colour("Guest shirt 3", 0.9f, 0.75f, 0.3f));
+            Person(b, b.Group("Neighbour 2", neighbours, new Vector3(-0.2f, 0f, 0.35f), 160f), "Neighbour 2", GuestShirts[6]);
             Transform waiting = b.Group("Canopy waiting guest", canopy, new Vector3(0.8f, 0f, 0.35f), 180f);
             Person(b, waiting, "Waiting guest", Colour("Guest shirt 2", 0.55f, 0.4f, 0.7f));
 
@@ -591,9 +592,18 @@ namespace HotelJuragan.EditorTools
             string id = "Restaurant diners " + level;
             Transform group = b.Group(id, place);
             var shirts = new[] { Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f), Colour("Guest shirt 2", 0.55f, 0.4f, 0.7f), Colour("Guest shirt 3", 0.9f, 0.75f, 0.3f), Colour("Guest shirt 4", 0.35f, 0.6f, 0.4f) };
-            Person(b, b.Group(id + " a", group, first, firstTurn), id + " a", shirts[level % 4]);
-            Person(b, b.Group(id + " b", group, second, secondTurn), id + " b", shirts[(level + 2) % 4]);
+            Diner(b, b.Group(id + " a", group, first, firstTurn), id + " a", shirts[level % 4]);
+            Diner(b, b.Group(id + " b", group, second, secondTurn), id + " b", GuestShirts[FirstWoman + level % 4]);
             return group;
+        }
+
+        /// <summary>The first two stand at the cart. The others sit on the stools, where the simple shape stands below the ground.</summary>
+        private static void Diner(SceneBuilder b, Transform place, string id, Material shirt)
+        {
+            const float stoolHeight = 0.4f;
+            Person(b, place, id, shirt);
+            bool sits = place != null && place.localPosition.y < 0f;
+            if (sits && OwnerModel(SittingFile) != null) GuestModel(b, place, id, shirt, SittingFile, id + " model", stoolHeight - place.localPosition.y);
         }
 
         /// <summary>A shelf with sheets, a basket and a washing machine, against the wall between the two doors.</summary>
@@ -651,24 +661,104 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "drum", SceneBuilder.Need<Spin>(ObjectOf(drum)));
         }
 
-        /// <summary>A small building west of the path, with its door to the street. The inside is never shown.</summary>
+        /// <summary>
+        /// Jiliani's bathroom, in its own corner between the warung and the yard, with its door in the east. It has no roof over it,
+        /// so the inside is always visible. The walls are made here, because their outside changes with the paint that the player buys.
+        /// </summary>
         private static void BuildToilet(SceneBuilder b, Transform plot, HotelDirector director)
         {
-            Transform place = b.Group("Toilet place", plot, new Vector3(-6.1f, 0f, 8.3f));
+            Material wall = Colour("Wall", 0.92f, 0.86f, 0.71f);
+            Transform place = b.Group("Toilet place", plot, new Vector3(-8.25f, 0f, 5.6f));
             Transform building = b.Group("Toilet", place);
-            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(building));
-            b.Box("Toilet walls", building, Vector3.zero, new Vector3(1.5f, 2.1f, 1.5f), Colour("Wall", 0.92f, 0.86f, 0.71f));
-            // The roof ends just in front of the sign, so it doesn't hide the sign from the camera above.
-            b.Box("Toilet roof", building, new Vector3(0f, 2.1f, 0f), new Vector3(1.7f, 0.12f, 1.66f), Colour("Roof", 0.71f, 0.34f, 0.23f));
-            b.Box("Toilet door", building, new Vector3(0f, 0f, -0.77f), new Vector3(0.75f, 1.65f, 0.06f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
-            Transform face = b.Group("Toilet sign face", building, new Vector3(0f, 1.84f, -0.78f));
-            ScreenGenerator.SignText(b, "Toilet sign text", face, new Vector2(1.3f, 0.35f), Words("sign.toilet"), 0.28f, DarkInk);
-            // Lower than a room's marker, so there is space between it and the word on the wall.
-            ScreenGenerator.DoorSign<ToiletMarker>(b, director, place, "Toilet marker", new Vector3(0f, 2.9f, -0.8f), 1.2f);
+            // The walls towards the street and the door are low, so the inside can always be seen. An older version hid the whole building.
+            if (building != null && building.TryGetComponent(out HideWhenBlocking hides)) Undo.DestroyObjectImmediate(hides);
+            b.Retire("Toilet roof"); // The first toilet was a closed box.
+            b.Retire("Toilet door");
+            b.Box("Toilet walls", building, new Vector3(0f, 0f, 1.3f), new Vector3(2.5f, 1.95f, 0.1f), wall);
+            b.Box("Toilet wall west", building, new Vector3(-1.2f, 0f, 0f), new Vector3(0.1f, 1.95f, 2.5f), wall);
+            b.Box("Toilet wall street", building, new Vector3(0f, 0f, -1.3f), new Vector3(2.5f, 0.8f, 0.1f), wall);
+            // Not solid up to the door, or the opening would be too narrow for the guests. Invisible walls stand further back.
+            b.Box("Toilet wall behind door", building, new Vector3(1.2f, 0f, 0.78f), new Vector3(0.1f, 1.95f, 0.94f), wall, false);
+            b.Box("Toilet wall before door", building, new Vector3(1.2f, 0f, -0.9f), new Vector3(0.1f, 0.8f, 0.7f), wall, false);
+            Solid(b, "Toilet solid behind door", building, new Vector3(1.2f, 1f, 0.85f), new Vector3(0.1f, 2f, 0.8f));
+            Solid(b, "Toilet solid before door", building, new Vector3(1.2f, 1f, -0.98f), new Vector3(0.1f, 2f, 0.54f));
+            Solid(b, "Toilet solid sink", building, new Vector3(0.55f, 0.5f, 0.9f), new Vector3(1.2f, 1f, 0.7f));
+            Solid(b, "Toilet solid glass", building, new Vector3(-0.22f, 1f, 0.85f), new Vector3(0.06f, 2f, 0.8f)); // Shorter than the glass, so guests can walk past the bench into the shower.
+            Solid(b, "Toilet solid bench", building, new Vector3(-0.98f, 0.5f, -0.67f), new Vector3(0.34f, 1f, 1.06f));
+            if (RoomModel(BathroomFile) != null) PlaceRoomModel(b, BathroomFile, "Toilet bathroom model", building, Vector3.zero);
+            if (RoomModel(BathroomFile) != null) BuildFixtures(b, building, director);
 
-            var spot = SceneBuilder.Need<ToiletSpot>(ObjectOf(b.Group("Toilet spot", place, new Vector3(0f, 0f, -1.3f))));
+            Transform face = b.Group("Toilet sign face", building, new Vector3(0f, 0.42f, -1.4f)); // On the wooden board towards the street.
+            ScreenGenerator.SignText(b, "Toilet sign text", face, new Vector2(1.3f, 0.35f), Words("sign.toilet"), 0.28f, Color.white);
+            ScreenGenerator.DoorSign<ToiletMarker>(b, director, place, "Toilet marker", new Vector3(1.1f, 2.5f, -0.1f), 1.2f);
+
+            // Closes the yard until the bathroom is there.
+            GameObject fence = b.Box("Toilet fence", place, new Vector3(1.25f, 0f, -0.1f), new Vector3(0.12f, 0.9f, 3f), Colour("Wood", 0.5f, 0.33f, 0.2f));
+
+            var spot = SceneBuilder.Need<ToiletSpot>(ObjectOf(b.Group("Toilet spot", place, new Vector3(2f, 0f, -0.1f))));
             b.Connect(spot, "director", director);
             b.Connect(spot, "building", ObjectOf(building));
+            b.Connect(spot, "fence", fence);
+        }
+
+        /// <summary>
+        /// What makes the toilet, the sink and the shower of Room_Bathroom_01 work: water, steam, a curtain, and a place for the owner
+        /// at each of them. All of it is hidden until someone uses it, except the open curtain.
+        /// </summary>
+        private static void BuildFixtures(SceneBuilder b, Transform building, HotelDirector director)
+        {
+            Material water = Colour("Langit", 0.66f, 0.84f, 0.92f);
+            Material white = Colour("Seprai", 0.97f, 0.96f, 0.93f);
+            var fixtures = SceneBuilder.Need<BathroomFixtures>(ObjectOf(building));
+            Transform place = b.Group("Bathroom fixtures", building);
+            b.Connect(fixtures, "seat", b.Group("Bathroom seat", place, new Vector3(0.17f, 0.51f, 0.76f), 180f));
+
+            Transform flush = b.Group("Bathroom flush", place, new Vector3(0.17f, 0.485f, 0.78f));
+            b.Shape("Bathroom flush water", flush, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.28f, 0.005f, 0.28f), water, false);
+            for (int i = 0; i < 3; i++)
+            {
+                b.Shape("Bathroom flush foam " + (i + 1), flush, PrimitiveType.Cube, Quaternion.Euler(0f, i * 120f, 0f) * new Vector3(0.07f, 0.008f, 0f),
+                    new Vector3(0.1f, 0.006f, 0.025f), white, false, new Vector3(0f, i * 120f + 35f, 0f));
+            }
+            b.Connect(fixtures, "flushWater", flush);
+
+            var tap = new Object[4];
+            for (int i = 0; i < tap.Length; i++) tap[i] = Of(b.Shape("Bathroom tap drop " + (i + 1), place, PrimitiveType.Cube, new Vector3(0.86f, 0.95f, 1.07f), new Vector3(0.02f, 0.06f, 0.02f), water, false));
+            b.Connect(fixtures, "tapDrops", tap);
+
+            var shower = new Object[16];
+            for (int i = 0; i < shower.Length; i++)
+            {
+                Vector3 way = Quaternion.Euler(0f, i * 137.5f, 0f) * Vector3.forward * (0.15f * Mathf.Sqrt((i + 0.5f) / shower.Length));
+                shower[i] = Of(b.Shape("Bathroom shower drop " + (i + 1), place, PrimitiveType.Cube, new Vector3(-0.7f, 1.72f, 0.85f) + way, new Vector3(0.014f, 0.14f, 0.014f), water, false));
+            }
+            b.Connect(fixtures, "showerDrops", shower);
+
+            var steam = new Object[6];
+            for (int i = 0; i < steam.Length; i++)
+            {
+                steam[i] = Of(b.Shape("Bathroom steam " + (i + 1), place, PrimitiveType.Sphere, new Vector3(-0.98f + i % 3 * 0.28f, 1.5f, 0.55f + i % 2 * 0.3f), Vector3.one * (0.09f + i % 3 * 0.02f), white, false));
+            }
+            b.Connect(fixtures, "steamPuffs", steam);
+
+            b.Box("Bathroom curtain rail", place, new Vector3(-0.69f, 1.84f, 0.26f), new Vector3(0.92f, 0.025f, 0.025f), Colour("Emas Lembut", 0.73f, 0.54f, 0.23f), false);
+            var folds = new Object[10];
+            for (int i = 0; i < folds.Length; i++)
+            {
+                bool even = i % 2 == 0;
+                folds[i] = Of(b.Box("Bathroom curtain fold " + (i + 1), place, new Vector3(-1.09f + i * 0.089f, 0.2f, even ? 0.25f : 0.275f), new Vector3(0.095f, 1.64f, 0.02f), even ? white : water, false));
+            }
+            b.Connect(fixtures, "folds", folds);
+
+            var spots = new[] { new Vector3(0.1f, 0f, 0.5f), new Vector3(0.86f, 0f, 0.5f), new Vector3(-0.7f, 0f, 0.7f) };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var spot = SceneBuilder.Need<BathroomSpot>(ObjectOf(b.Group("Bathroom spot " + (i + 1), place, spots[i])));
+                b.Connect(spot, "director", director);
+                b.Connect(spot, "fixtures", fixtures);
+                b.SetNumber(spot, "number", i + 1);
+                if (i == 2) b.Connect(spot, "standsAt", b.Group("Bathroom shower place", place, new Vector3(-0.7f, 0f, 0.95f)));
+            }
         }
 
         /// <summary>What a room looks like between its steps: a foundation, then bare brick walls on top of it. Upstairs there are only the walls.</summary>
@@ -712,12 +802,26 @@ namespace HotelJuragan.EditorTools
             b.Box("Breakfast shelf", display, new Vector3(0f, 1.2f, 0.1f), new Vector3(1.8f, 0.04f, 0.5f), Colour("Metal", 0.55f, 0.57f, 0.6f), false);
             b.Box("Breakfast shelf west leg", display, new Vector3(-0.88f, 0.85f, 0.1f), new Vector3(0.05f, 0.35f, 0.5f), wood, false);
             b.Box("Breakfast shelf east leg", display, new Vector3(0.88f, 0.85f, 0.1f), new Vector3(0.05f, 0.35f, 0.5f), wood, false);
+            if (RoomModel("Furniture_Etalase_01") != null)
+            {
+                PlaceRoomModel(b, "Furniture_Etalase_01", "Breakfast display model", display, Vector3.zero);
+                HideShapes(b, "Breakfast table", "Breakfast shelf", "Breakfast shelf west leg", "Breakfast shelf east leg"); // The table stays solid.
+            }
             var portions = new Object[8];
             for (int i = 0; i < portions.Length; i++)
             {
-                // Nasi kuning in paper: four on the table and four on the shelf.
+                // Four on the table and four on the shelf.
                 bool upper = i >= 4;
                 var position = new Vector3(-0.66f + i % 4 * 0.44f, upper ? 1.3f : 0.93f, upper ? 0.1f : -0.18f);
+                string dish = $"Prop_Breakfast_{i + 1:00}";
+                if (RoomModel(dish) != null)
+                {
+                    position = new Vector3(-0.69f + i % 4 * 0.46f, upper ? 1.285f : 0.925f, upper ? 0.12f : -0.17f);
+                    portions[i] = Portion(b, dish, "Breakfast portion " + (i + 1), display, position);
+                    DishName(b, "Breakfast name " + (i + 1), "breakfast.dish." + (i + 1), display, new Vector3(position.x, upper ? 1.135f : 0.775f, upper ? -0.095f : -0.425f),
+                        Colour("Seprai", 0.97f, 0.96f, 0.93f), DarkInk);
+                    continue;
+                }
                 portions[i] = b.Shape("Breakfast portion " + (i + 1), display, PrimitiveType.Sphere, position, new Vector3(0.3f, 0.2f, 0.26f), food, false);
             }
 
@@ -726,6 +830,79 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "display", ObjectOf(display));
             b.Connect(spot, "portions", portions);
             b.Connect(spot, "site", ObjectOf(site));
+            SmallWords(b, display, "Breakfast name ", portions.Length);
+            BuildBigBreakfast(b, place, spot, director);
+        }
+
+        /// <summary>The words on the name cards disappear while they are too far away to read.</summary>
+        private static void SmallWords(SceneBuilder b, Transform display, string id, int count)
+        {
+            Object[] words = Enumerable.Range(1, count).Select(number => b.Find(id + number + " text")).Where(item => item != null)
+                .Select(item => (Object)item.GetComponent<Canvas>()).ToArray();
+            if (words.Length > 0) b.Connect(SceneBuilder.Need<SmallPrint>(ObjectOf(display)), "words", words);
+        }
+
+        /// <summary>The longer display that replaces the first one with the third star. Without its models the first one stays.</summary>
+        private static void BuildBigBreakfast(SceneBuilder b, Transform place, BreakfastSpot spot, HotelDirector director)
+        {
+            const int dishes = 12;
+            string Dish(int number) => $"Prop_Breakfast_Hotel_{number:00}";
+            if (RoomModel("Furniture_Etalase_02") == null || Enumerable.Range(1, dishes).Any(number => RoomModel(Dish(number)) == null)) return;
+
+            Material card = Colour("Arang", 0.23f, 0.24f, 0.25f);
+            Transform display = b.Group("Breakfast big display", place, new Vector3(0.5f, 0f, 0f)); // Nearer to the gate, so the way to the toilet stays free.
+            b.Box("Breakfast big table", display, Vector3.zero, new Vector3(3.3f, 0.92f, 0.8f), Colour("Wood", 0.5f, 0.33f, 0.2f));
+            PlaceRoomModel(b, "Furniture_Etalase_02", "Breakfast big display model", display, Vector3.zero);
+            HideShapes(b, "Breakfast big table"); // It stays solid.
+            Transform face = b.Group("Breakfast big face", display, new Vector3(0f, 1.84f, 0.27f));
+            ScreenGenerator.SignText(b, "Breakfast big text", face, new Vector2(3f, 0.3f), Words("sign.breakfast_big"), 0.24f, new Color(0.96f, 0.78f, 0.38f));
+
+            // Six on the counter and six on the shelf, at the PLACES of breakfast_hotel.py.
+            var portions = new Object[dishes];
+            for (int i = 0; i < dishes; i++)
+            {
+                bool upper = i >= 6;
+                float x = -1.445f + i % 6 * 0.47f;
+                portions[i] = Portion(b, Dish(i + 1), "Breakfast big portion " + (i + 1), display, new Vector3(x, upper ? 1.28f : 0.927f, upper ? 0.13f : -0.17f));
+                DishName(b, "Breakfast big name " + (i + 1), "breakfast.big." + (i + 1), display, new Vector3(x, upper ? 1.135f : 0.775f, upper ? -0.095f : -0.425f), card, Color.white);
+            }
+            DishName(b, "Breakfast big name 13", "breakfast.big.13", display, new Vector3(1.38f, 0.775f, -0.425f), card, Color.white);
+
+            SmallWords(b, display, "Breakfast big name ", dishes + 1);
+
+            b.Connect(spot, "bigDisplay", ObjectOf(display));
+            b.Connect(spot, "bigPortions", portions);
+            b.Connect(spot, "walkableArea", SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null));
+        }
+
+        /// <summary>A card with the name of a dish, on the front edge of the counter or the shelf. It stays when the dish is sold.</summary>
+        private static void DishName(SceneBuilder b, string id, string words, Transform display, Vector3 bottomCentre, Material card, Color ink)
+        {
+            const float scale = 0.2f; // The letters are made large and then shrunk, or they would be blurred.
+            var size = new Vector2(0.33f, 0.15f);
+            b.Box(id + " card", display, bottomCentre, new Vector3(size.x, size.y, 0.015f), card, false);
+            Vector3 front = bottomCentre + new Vector3(0f, size.y * 0.5f, -0.012f);
+            GameObject face = b.Ensure(id + " face", display, () => new GameObject(), item =>
+            {
+                SceneBuilder.Place(item, front);
+                item.transform.localScale = Vector3.one * scale;
+            });
+            if (face != null) ScreenGenerator.SignText(b, id + " text", face.transform, size / scale, Words(words), 0.062f / scale, ink);
+        }
+
+        /// <summary>One of the breakfast dishes. Older scenes have a simple shape with this name, which turns into the model.</summary>
+        private static GameObject Portion(SceneBuilder b, string file, string id, Transform parent, Vector3 position)
+        {
+            GameObject model = RoomModel(file);
+            Mesh mesh = model.GetComponentInChildren<MeshFilter>().sharedMesh;
+            Material[] materials = model.GetComponentInChildren<MeshRenderer>().sharedMaterials.Select(ModelColour).ToArray();
+            return b.Ensure(id, parent, () => new GameObject(id, typeof(MeshFilter), typeof(MeshRenderer)), item =>
+            {
+                SceneBuilder.Place(item, position);
+                item.transform.localScale = Vector3.one;
+                item.GetComponent<MeshFilter>().sharedMesh = mesh;
+                item.GetComponent<MeshRenderer>().sharedMaterials = materials;
+            });
         }
 
         /// <summary>
@@ -1040,7 +1217,8 @@ namespace HotelJuragan.EditorTools
             if (models.Length > 0) replaced.Add(pillow);
             if (hasShell) replaced.AddRange(new[] { door, flatRoof });
             if (replaced.Count > 0) b.Connect(view, "replaced", replaced.ToArray());
-            BuildRoomGuest(b, name, room, sleeper);
+            if (number == 1) CosyDoorway(b, director, finished, front, name);
+            BuildRoomGuest(b, name, room, sleeper, view);
             var marker = ScreenGenerator.DoorSign<RoomMarker>(b, director, room, name + " marker", new Vector3(0f, 3.4f, -2.2f));
             b.SetNumber(marker, "roomNumber", number);
 
@@ -1051,15 +1229,19 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>The guest inside while awake, and the places in the room where they go: the bed, the back wall and the door.</summary>
-        private static void BuildRoomGuest(SceneBuilder b, string name, Transform room, Transform sleeper)
+        private static void BuildRoomGuest(SceneBuilder b, string name, Transform room, Transform sleeper, RoomView view)
         {
-            Transform awake = b.Group(name + " awake guest", room, new Vector3(-0.1f, -0.25f, 0.2f), 90f);
-            Person(b, awake, name + " guest", Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f));
-            GameObject newspaper = b.Shape(name + " newspaper", awake, PrimitiveType.Cube, new Vector3(0f, 1.05f, 0.42f), new Vector3(0.5f, 0.36f, 0.02f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false, new Vector3(-20f, 0f, 0f));
+            bool hasPoses = OwnerModel(SittingFile) != null && OwnerModel(SleepingFile) != null;
+            Vector3 bedEdge = hasPoses ? new Vector3(-0.33f, 0.52f, 0.2f) : new Vector3(-0.1f, -0.25f, 0.2f);
+            Material firstShirt = Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f);
+            Transform awake = b.Group(name + " awake guest", room, bedEdge, 90f);
+            Person(b, awake, name + " guest", firstShirt);
+            if (OwnerModel(RoomFile) != null) GuestModel(b, awake, name + " guest", firstShirt, RoomFile, name + " guest model");
+            GameObject newspaper = b.Shape(name + " newspaper", awake, PrimitiveType.Cube, hasPoses ? new Vector3(0f, 0.4f, 0.4f) : new Vector3(0f, 1.05f, 0.42f), new Vector3(0.5f, 0.36f, 0.02f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false, new Vector3(hasPoses ? -10f : -20f, 0f, 0f));
 
             Transform places = b.Group(name + " guest places", room);
-            // On the edge of the bed the legs disappear below the floor, which looks like sitting.
-            Transform bed = b.Group(name + " place bed", places, new Vector3(-0.1f, -0.25f, 0.2f), 90f);
+            // The simple shape can't bend. On the edge of the bed its legs disappear below the floor, which looks like sitting.
+            Transform bed = b.Group(name + " place bed", places, bedEdge, 90f);
             Transform back = b.Group(name + " place back", places, new Vector3(0.65f, 0.05f, 0.6f), 200f);
             Transform door = b.Group(name + " place door", places, new Vector3(0.95f, 0.05f, -1.2f), 180f);
 
@@ -1070,6 +1252,37 @@ namespace HotelJuragan.EditorTools
             b.Connect(guest, "shirt", body != null ? body.GetComponent<Renderer>() : null);
             b.Connect(guest, "places", bed, back, door);
             b.Connect(guest, "newspaper", newspaper);
+
+            if (!hasPoses) return;
+            GameObject sitting = GuestModel(b, awake, name + " guest", firstShirt, SittingFile, name + " guest sitting model");
+            GameObject sleeping = GuestModel(b, sleeper, name + " guest", firstShirt, SleepingFile, name + " sleeper model");
+            GameObject standing = b.Find(name + " guest model");
+            if (sitting == null || sleeping == null || standing == null) return;
+            HideShapes(b, name + " sleeper body", name + " sleeper head");
+            b.Connect(guest, "bedside", b.Group(name + " place bedside", places, new Vector3(0.15f, 0.05f, 0.2f), 90f));
+            b.Connect(guest, "standingModel", standing);
+            b.Connect(guest, "sittingModel", sitting);
+            b.Connect(view, "sleepingModel", sleeping.transform);
+            b.Connect(view, "bedEdge", bed);
+        }
+
+        /// <summary>
+        /// Jiliani's lantern, plant pot and door mat. The lantern hides together with the front of the room, and only its glass
+        /// lights up in the evening. Kept clear of the curtain window, the AC machine and the way to the door.
+        /// </summary>
+        private static void CosyDoorway(SceneBuilder b, HotelDirector director, Transform finished, Transform front, string room)
+        {
+            string[] files = { "Prop_PorchLantern_01", "Prop_TerracePot_01", "Prop_DoorMat_01" };
+            if (files.Any(file => RoomModel(file) == null)) return;
+
+            GameObject lantern = PlaceRoomModel(b, files[0], room + " porch lantern", front, new Vector3(-0.61f, 1.62f, -1.95f), false);
+            var lamp = SceneBuilder.Need<NightLamps>(lantern);
+            b.Connect(lamp, "director", director);
+            b.Connect(lamp, "off", Colour("Kaca Susu", 1f, 0.94f, 0.8f));
+            b.Connect(lamp, "lit", Colour("Kaca Susu lit", 1f, 0.85f, 0.5f, "Unlit"));
+            // High enough for every terrace floor.
+            PlaceRoomModel(b, files[1], room + " terrace pot", finished, new Vector3(-1.5f, 0.03f, -2.35f));
+            PlaceRoomModel(b, files[2], room + " door mat", finished, new Vector3(0f, 0.04f, -2.22f), false);
         }
 
         /// <summary>A standing fan. The round guard and tilted blades keep it from looking like a cross.</summary>
@@ -1187,7 +1400,7 @@ namespace HotelJuragan.EditorTools
             return Colour("Seprai", 0.97f, 0.96f, 0.93f);
         }
 
-        /// <summary>White with a green blanket and a headboard, on the same wooden bed as the first two mattresses.</summary>
+        /// <summary>Jiliani's spring bed in soft gold, on the same wooden bed as the first two mattresses. Without its file it is made of boxes.</summary>
         private static GameObject SpringBed(SceneBuilder b, Transform finished, string room)
         {
             string id = room + " spring bed";
@@ -1196,6 +1409,10 @@ namespace HotelJuragan.EditorTools
             b.Box(id + " pillow", bed, new Vector3(0f, 0.28f, 0.78f), new Vector3(1f, 0.1f, 0.4f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
             b.Box(id + " blanket", bed, new Vector3(0f, 0.01f, -0.4f), new Vector3(1.56f, 0.3f, 1.32f), Colour("Blanket green", 0.35f, 0.58f, 0.42f), false);
             b.Box(id + " headboard", bed, new Vector3(0f, -0.35f, 1.1f), new Vector3(1.6f, 1.1f, 0.08f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
+            if (RoomModel("Furniture_SpringBed_01") != null && PlaceRoomModel(b, "Furniture_SpringBed_01", id + " model", bed, Vector3.zero) != null)
+            {
+                HideShapes(b, id + " mattress", id + " pillow", id + " blanket", id + " headboard");
+            }
             return ObjectOf(bed);
         }
 
@@ -1641,8 +1858,7 @@ namespace HotelJuragan.EditorTools
             var actor = SceneBuilder.Need<GuestActor>(guest);
             Transform shirt = guest != null ? guest.transform.Find("Guest body") : null;
             b.Connect(actor, "shirt", shirt != null ? shirt.GetComponent<Renderer>() : null);
-            b.Connect(actor, "shirtChoices", Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f), Colour("Guest shirt 2", 0.55f, 0.4f, 0.7f),
-                Colour("Guest shirt 3", 0.9f, 0.75f, 0.3f), Colour("Guest shirt 4", 0.35f, 0.6f, 0.4f));
+            b.Connect(actor, "shirtChoices", GuestShirts);
 
             var walkable = SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null);
             b.Connect(walkable, "ignored", owner);
@@ -1657,7 +1873,8 @@ namespace HotelJuragan.EditorTools
             var street = SceneBuilder.Need<StreetLife>(director != null ? director.gameObject : null);
             b.Connect(street, "director", director);
             b.Connect(street, "ends", b.Group("Point street west", points, new Vector3(-19f, 0f, -0.8f), 270f), b.Group("Point street east", points, new Vector3(19f, 0f, -0.8f), 90f));
-            Transform toilet = b.Group("Point toilet", points, new Vector3(-6.1f, 0f, 7.1f));
+            Transform toilet = b.Group("Point toilet", points, new Vector3(-6.3f, 0f, 5.5f), 270f);
+            Transform sink = b.Group("Point toilet inside", points, new Vector3(-7.65f, 0f, 5.65f));
             Transform yard1 = b.Group("Point yard 1", points, new Vector3(0.7f, 0f, 8.2f), 200f);
             Transform yard2 = b.Group("Point yard 2", points, new Vector3(-2.6f, 0f, 7f), 90f);
             Transform verge = b.Group("Point street", points, new Vector3(8.5f, 0f, 2.6f), 220f);
@@ -1668,6 +1885,21 @@ namespace HotelJuragan.EditorTools
                 .Select(item => (Object)item.GetComponent<RoomGuest>()).ToArray());
             b.Connect(life, "doors", door1, door2, door3, door4, door5, door6, door7, door8);
             b.Connect(life, "toiletDoor", toilet);
+            if (RoomModel(BathroomFile) != null) b.Connect(life, "toiletInside", sink);
+            GameObject bathroom = b.Find("Toilet");
+            if (bathroom != null && bathroom.TryGetComponent(out BathroomFixtures fixtures))
+            {
+                b.Connect(life, "bathroom", fixtures);
+                b.Connect(life, "toiletPlace", b.Group("Point toilet seat", points, new Vector3(-8.08f, 0f, 5.75f), 180f));
+                b.Connect(life, "showerPlace", b.Group("Point toilet shower", points, new Vector3(-8.95f, 0f, 6.4f), 180f));
+            }
+            GameObject guestModel = b.Find("Guest model");
+            MeshFilter manSits = OwnerModel(SittingFile), womanSits = OwnerModel(WomanFile(SittingFile));
+            if (guestModel != null && guestModel.TryGetComponent(out GuestLook guestLook) && manSits != null && womanSits != null)
+            {
+                b.Connect(guestLook, "manSitting", manSits.sharedMesh);
+                b.Connect(guestLook, "womanSitting", womanSits.sharedMesh);
+            }
             b.Connect(life, "airPlaces", yard1, yard2, verge);
             b.Connect(life, "warung", warung);
             b.Connect(life, "town", arrival);
@@ -1892,6 +2124,103 @@ namespace HotelJuragan.EditorTools
             b.Shape(id + " body", parent, PrimitiveType.Capsule, new Vector3(0f, 0.7f, 0f), new Vector3(0.55f, 0.7f, 0.45f), shirt, false);
             b.Shape(id + " head", parent, PrimitiveType.Sphere, new Vector3(0f, 1.55f, 0f), new Vector3(0.42f, 0.46f, 0.42f), Colour("Skin", 0.72f, 0.52f, 0.38f), false);
             b.Shape(id + " cap", parent, PrimitiveType.Cube, new Vector3(0f, 1.72f, 0.1f), new Vector3(0.36f, 0.08f, 0.5f), cap != null ? cap : Colour("Asphalt", 0.35f, 0.35f, 0.37f), false);
+
+            if (CharacterModels.TryGetValue(id, out string file)) CharacterModel(b, parent, id, file, Clothes(file, file + "_Palette"));
+            else if (cap == null && id != "Owner") GuestModel(b, parent, id, shirt, GuestFile, id + " model");
+        }
+
+        /// <summary>Who has a model of their own. Without its file a person keeps the simple shapes.</summary>
+        private static readonly Dictionary<string, string> CharacterModels = new Dictionary<string, string>
+        {
+            { "Sari", "Character_Sari_01" }, { "Bu Sri", "Character_BuSri_01" }, { "Pak RT", "Character_PakRT_01" },
+            { "Receptionist", "Character_Dimas_01" }, { "Technician", "Character_PakJoko_01" },
+        };
+
+        private const string BathroomFile = "Room_Bathroom_01";
+        private const string GuestFile = "Character_Guest_01";
+        private const string RoomFile = "Character_Guest_01_Room"; // Without the backpack.
+        private const string SittingFile = "Character_Guest_01_Sit"; // The origin is the seat.
+        private const string SleepingFile = "Character_Guest_01_Sleep"; // The origin is under the head.
+
+        /// <summary>The place of the first woman in GuestShirts. The shirt also decides between the two bodies.</summary>
+        private const int FirstWoman = GuestActor.FirstWoman;
+
+        /// <summary>The file with the same pose for a woman.</summary>
+        private static string WomanFile(string file) => file.Replace(GuestFile, "Character_Guest_02");
+
+        /// <summary>The shirts that have a matching picture: Character_Guest_01_Look_1 and so on for men, and then the same of 02 for women.</summary>
+        private static Material[] GuestShirts => new[]
+        {
+            Colour("Guest shirt 1", 0.85f, 0.45f, 0.3f), Colour("Guest shirt 2", 0.55f, 0.4f, 0.7f),
+            Colour("Guest shirt 3", 0.9f, 0.75f, 0.3f), Colour("Guest shirt 4", 0.35f, 0.6f, 0.4f),
+            Colour("Guest shirt 5", 0.18f, 0.55f, 0.53f), Colour("Guest shirt 6", 0.85f, 0.55f, 0.6f),
+            Colour("Guest shirt 7", 0.91f, 0.6f, 0.29f), Colour("Guest shirt 8", 0.29f, 0.4f, 0.6f)
+        };
+
+        /// <summary>
+        /// Everyone without a model of their own looks like Mas Bagus or Mbak Nia, in a jacket that matches the shirt. The file gives the pose.
+        /// </summary>
+        private static GameObject GuestModel(SceneBuilder b, Transform parent, string id, Material shirt, string file, string modelId, float height = 0f)
+        {
+            Material[] shirts = GuestShirts;
+            Material[] looks = shirts.Select((_, i) =>
+            {
+                string body = i < FirstWoman ? GuestFile : WomanFile(GuestFile);
+                int number = i < FirstWoman ? i + 1 : i - FirstWoman + 1;
+                return Clothes(body + " look " + number, body + "_Look_" + number);
+            }).ToArray();
+            MeshFilter man = OwnerModel(file), woman = OwnerModel(WomanFile(file));
+            if (man == null || woman == null || looks.Any(look => look == null)) return null;
+            int index = System.Array.IndexOf(shirts, shirt);
+            // Other shirts, such as those of the customers who wait for an order, always get the same look.
+            if (index < 0) index = id[id.Length - 1] % 2 * FirstWoman + id[id.Length - 1] % 4;
+            GameObject model = CharacterModel(b, parent, id, index < FirstWoman ? file : WomanFile(file), looks[index], modelId, height);
+            GameObject body = b.Find(id + " body");
+            if (model == null || body == null) return model;
+            var look = SceneBuilder.Need<GuestLook>(model);
+            b.Connect(look, "shirt", body.GetComponent<Renderer>());
+            b.Connect(look, "shirts", shirts);
+            b.Connect(look, "looks", looks);
+            b.Connect(look, "man", man.sharedMesh);
+            b.Connect(look, "woman", woman.sharedMesh);
+            return model;
+        }
+
+        /// <summary>
+        /// Puts a model in place of the simple shapes. The shapes stay, but invisible, because scripts and tests look for them.
+        /// </summary>
+        private static GameObject CharacterModel(SceneBuilder b, Transform parent, string id, string file, Material clothes, string modelId = null, float height = 0f)
+        {
+            MeshFilter mesh = OwnerModel(file);
+            if (parent == null || mesh == null || clothes == null) return null;
+            GameObject model = b.Model(modelId ?? id + " model", parent, Vector3.up * height, mesh.sharedMesh, new[] { clothes });
+            if (model != null) HideShapes(b, id + " body", id + " head", id + " cap");
+            return model;
+        }
+
+        private static void HideShapes(SceneBuilder b, params string[] ids)
+        {
+            foreach (string id in ids)
+            {
+                GameObject shape = b.Find(id);
+                if (shape == null || !shape.TryGetComponent(out Renderer renderer) || !renderer.enabled) continue;
+                renderer.enabled = false;
+                EditorUtility.SetDirty(renderer);
+            }
+        }
+
+        /// <summary>A material with the picture of a character, or null without that picture.</summary>
+        private static Material Clothes(string name, string picture)
+        {
+            var palette = AssetDatabase.LoadAssetAtPath<Texture>($"{CharacterFolder}/{picture}.png");
+            if (palette == null) return null;
+            Material clothes = Colour(name + " colours", 1f, 1f, 1f);
+            if (clothes.GetTexture("_BaseMap") == null)
+            {
+                clothes.SetTexture("_BaseMap", palette);
+                EditorUtility.SetDirty(clothes);
+            }
+            return clothes;
         }
 
         internal static bool HasOwnerModels => OwnerModels.All(file => OwnerModel(file) != null) && OwnerPalette != null;
@@ -1947,6 +2276,8 @@ namespace HotelJuragan.EditorTools
         }
 
         private static GameObject ObjectOf(Transform item) => item != null ? item.gameObject : null;
+
+        private static Transform Of(GameObject item) => item != null ? item.transform : null;
 
         private static GameObject CreateOwner()
         {

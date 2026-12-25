@@ -22,16 +22,28 @@ namespace HotelJuragan.UI
         private static readonly Color DecorBack = new Color(0.4f, 0.65f, 0.25f);
 
         [SerializeField] private PhonePage app;
+        [Tooltip("Jiliani's pictures, in the order of PhonePage. An app without one keeps its drawing.")]
+        [SerializeField] private Texture2D[] pictures = new Texture2D[0];
+
+        private Texture2D Picture => (int)app < pictures.Length ? pictures[(int)app] : null;
+
+        public override Texture mainTexture => Picture != null ? Picture : base.mainTexture;
 
         public void Show(PhonePage newApp)
         {
             app = newApp;
             SetVerticesDirty();
+            SetMaterialDirty(); // The picture may be another one.
         }
 
         protected override void OnPopulateMesh(VertexHelper shape)
         {
             shape.Clear();
+            if (Picture != null)
+            {
+                AddPicture(shape);
+                return;
+            }
             if ((int)app >= Backs.Length && app != PhonePage.Message && app != PhonePage.Trouble && app != PhonePage.Decor) return;
             // "color" dims the whole picture while the app can't be used yet.
             Color back = (app == PhonePage.Message ? MessageBack : app == PhonePage.Trouble ? TroubleBack : app == PhonePage.Decor ? DecorBack : Backs[(int)app]) * color;
@@ -99,6 +111,19 @@ namespace HotelJuragan.UI
                     Box(shape, 0f, -0.25f, 0.62f, 0.09f, 0.02f, color);
                     break;
             }
+        }
+
+        private void AddPicture(VertexHelper shape)
+        {
+            Rect all = rectTransform.rect;
+            float half = 0.5f * Mathf.Min(all.width, all.height);
+            for (int i = 0; i < 4; i++)
+            {
+                var corner = new Vector2(i == 1 || i == 2 ? 1f : 0f, i >= 2 ? 1f : 0f);
+                shape.AddVert(all.center + (corner * 2f - Vector2.one) * half, color, corner);
+            }
+            shape.AddTriangle(0, 3, 2);
+            shape.AddTriangle(0, 2, 1);
         }
     }
 }

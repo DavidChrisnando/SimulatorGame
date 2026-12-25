@@ -61,6 +61,13 @@ namespace HotelJuragan.Core
             return count == 0 ? "[guest.name]" : Get("guest.name." + (guestNumber % count + 1));
         }
 
+        /// <summary>True for names that start with Bu or Mbak.</summary>
+        public bool IsWoman(int guestNumber)
+        {
+            string name = GuestName(guestNumber);
+            return name.StartsWith("Bu ") || name.StartsWith("Mbak ");
+        }
+
         /// <summary>Celebrations take turns through the names in Texts.txt.</summary>
         public string EventName(int number)
         {

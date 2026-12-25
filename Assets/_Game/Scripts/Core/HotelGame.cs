@@ -1583,6 +1583,21 @@ namespace HotelJuragan.Core
             return guest;
         }
 
+        /// <summary>Gives a new guest the next number that fits. False for someone who has been here or booked, because their name is known.</summary>
+        public bool Rename(Guest guest, Func<int, bool> fits)
+        {
+            const int numbers = 1000;
+            if (guest.LastStay != null || guest.IsBooked) return false;
+            for (int i = 0; i < numbers; i++)
+            {
+                int number = (guest.Number + i) % numbers;
+                if (!fits(number)) continue;
+                guest.Number = number;
+                return true;
+            }
+            return false;
+        }
+
         private bool IsLastStay(Stay stay) => !stays.Any(other => other.number > stay.number && other.guestNumber == stay.guestNumber);
 
         /// <summary>A returning guest agrees to the normal price without asking anything.</summary>

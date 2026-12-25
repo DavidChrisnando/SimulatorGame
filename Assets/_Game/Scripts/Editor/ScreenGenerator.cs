@@ -17,11 +17,11 @@ namespace HotelJuragan.EditorTools
         private static readonly Color PhoneBack = new Color(0.12f, 0.16f, 0.19f, 0.97f);
         private static readonly Color PhoneRow = new Color(0.22f, 0.28f, 0.32f);
         private static readonly Color PhoneCase = new Color(0.04f, 0.05f, 0.06f);
-        private static readonly Color PhoneWallpaper = new Color(0.1f, 0.33f, 0.36f);
+        private static readonly Color PhoneWallpaper = new Color(0.922f, 0.863f, 0.71f);
         private static readonly Color RecapBack = new Color(0.06f, 0.08f, 0.11f, 0.98f);
         private static readonly Color AdColour = new Color(0.75f, 0.45f, 0.05f);
         private static readonly Color AdBack = new Color(0.16f, 0.1f, 0.25f);
-        private static readonly Color Clear = new Color(1f, 1f, 1f, 0.18f);
+        private static readonly Color OldGlass = new Color(1f, 1f, 1f, 0.18f); // Buttons on the dark wallpaper of before.
         private static readonly Color BrightRed = new Color(0.85f, 0.16f, 0.14f);
         private static readonly Color Red = new Color(0.55f, 0.2f, 0.2f);
         // Words that need a box stand on a light note with dark letters. Money, time and other information needs no box.
@@ -135,7 +135,7 @@ namespace HotelJuragan.EditorTools
 
             // Created last, so it covers everything else.
             GameObject title = Stretch(b, "Title screen", screen, () => CreateImage(new Color(0.05f, 0.08f, 0.1f, 0.85f)));
-            Text titleName = Label(b, "Title name", Of(title), Centre, new Vector2(0f, 260f), new Vector2(1500f, 160f), 110, TextAnchor.MiddleCenter);
+            Text titleName = Label(b, "Title name", Of(title), Centre, new Vector2(0f, 245f), new Vector2(1500f, 160f), 110, TextAnchor.MiddleCenter);
             Text titleMessage = Label(b, "Title message", Of(title), Centre, new Vector2(0f, 110f), new Vector2(1500f, 100f), WordSize, TextAnchor.MiddleCenter);
             Button upper = MakeButton(b, "Title upper button", Of(title), Centre, new Vector2(0f, -40f), new Vector2(560f, 130f), Green);
             Button lower = MakeButton(b, "Title lower button", Of(title), Centre, new Vector2(0f, -200f), new Vector2(560f, 130f), Grey);
@@ -217,6 +217,8 @@ namespace HotelJuragan.EditorTools
             var sounds = SceneBuilder.Need<GameSounds>(canvas);
             b.Connect(sounds, "director", director);
             b.Connect(sounds, "interactor", owner != null ? owner.GetComponent<OwnerInteractor>() : null);
+            GameObject bathroom = b.Find("Toilet");
+            if (bathroom != null && bathroom.TryGetComponent(out BathroomFixtures fixtures)) b.Connect(sounds, "bathroom", fixtures);
             b.Connect(sounds, "volumeButton", volume);
             b.Connect(sounds, "replacements", NeighbourhoodGenerator.Data<SoundSet>("SoundSet"));
 
@@ -329,6 +331,7 @@ namespace HotelJuragan.EditorTools
             GameObject panel = Rect(b, "Phone", safe, Centre, Vector2.zero, new Vector2(1500f, 900f), () => CreateImage(PhoneBack));
             Transform inside = Of(panel);
             GameObject appPicture = Rect(b, "Phone app picture", inside, TopLeft, new Vector2(24f, -12f), new Vector2(108f, 108f), () => CreateShape<AppIcon>(false));
+            GivePictures(b, appPicture, "_Tile");
             Text title = Label(b, "Phone title", inside, TopLeft, new Vector2(156f, -12f), new Vector2(1100f, 58f), 44, TextAnchor.MiddleLeft);
             Text clock = Label(b, "Phone clock", inside, TopLeft, new Vector2(156f, -70f), new Vector2(1100f, 52f), WordSize, TextAnchor.MiddleLeft);
             Button close = MakeButton(b, "Phone close", inside, TopRight, new Vector2(-20f, -6f), new Vector2(160f, ButtonHeight), Grey);
@@ -370,6 +373,28 @@ namespace HotelJuragan.EditorTools
             Rounded(b, "Phone frame", inside, Centre, Vector2.zero, new Vector2(1544f, 944f), PhoneCase, 44f, 24f);
         }
 
+        /// <summary>
+        /// Jiliani's pictures of the nine apps, in the order of PhonePage. On the dark page of an open app they stand on a cream tile.
+        /// </summary>
+        private static void GivePictures(SceneBuilder b, GameObject icon, string kind = "")
+        {
+            string[] names = { "Uang", "Ulasan", "Terlewat", "Saran", "Usaha", "Tim", "Kamar", "Belanja", "Bank" };
+            Object[] pictures = names.Select(name => (Object)AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Game/Art/UI/App_{name}{kind}.png")).ToArray();
+            if (icon != null && pictures.All(picture => picture != null)) b.Connect(icon.GetComponent<AppIcon>(), "pictures", pictures);
+        }
+
+        /// <summary>A colour for shapes that are in the scene already. Rounded only colours the ones it makes.</summary>
+        private static void Repaint(SceneBuilder b, Color colour, params string[] ids)
+        {
+            foreach (string id in ids)
+            {
+                GameObject shape = b.Find(id);
+                if (shape == null || shape.GetComponent<RoundedShape>().color == colour) continue;
+                shape.GetComponent<RoundedShape>().color = colour;
+                EditorUtility.SetDirty(shape.GetComponent<RoundedShape>());
+            }
+        }
+
         /// <summary>The first screen of the phone: the time, the day and nine apps.</summary>
         private static void BuildPhoneHome(SceneBuilder b, PhoneScreen phone, Transform safe)
         {
@@ -384,10 +409,12 @@ namespace HotelJuragan.EditorTools
             Rounded(b, "Phone battery", screen, TopRight, new Vector2(-46f, -16f), new Vector2(50f, 26f), Color.white, 7f, 3f);
             Rounded(b, "Phone battery charge", screen, TopRight, new Vector2(-59f, -22f), new Vector2(31f, 14f), Color.white, 2f);
             Rounded(b, "Phone battery tip", screen, TopRight, new Vector2(-39f, -24f), new Vector2(5f, 10f), Color.white, 2f);
+            Repaint(b, PhoneWallpaper, "Phone wallpaper");
+            Repaint(b, Ink, "Phone signal 1", "Phone signal 2", "Phone signal 3", "Phone signal 4", "Phone battery", "Phone battery charge", "Phone battery tip");
 
             b.Connect(phone, "homePanel", home);
-            b.Connect(phone, "homeClock", Label(b, "Phone home clock", screen, Top, new Vector2(0f, -44f), new Vector2(520f, 106f), 92, TextAnchor.MiddleCenter));
-            b.Connect(phone, "homeLine", Label(b, "Phone home line", screen, Top, new Vector2(0f, -148f), new Vector2(530f, 98f), WordSize, TextAnchor.UpperCenter));
+            b.Connect(phone, "homeClock", Label(b, "Phone home clock", screen, Top, new Vector2(0f, -44f), new Vector2(520f, 106f), 92, TextAnchor.MiddleCenter, Ink));
+            b.Connect(phone, "homeLine", Label(b, "Phone home line", screen, Top, new Vector2(0f, -148f), new Vector2(530f, 98f), WordSize, TextAnchor.UpperCenter, Ink));
 
             var apps = new Object[appCount];
             var names = new Object[appCount];
@@ -398,8 +425,9 @@ namespace HotelJuragan.EditorTools
                 var place = new Vector2(180f * (i % 3 - 1), -248f - 176f * (i / 3));
                 GameObject app = Rect(b, id, screen, Top, place, new Vector2(120f, ButtonHeight), () => CreateShape<AppIcon>(true));
                 if (app != null) app.GetComponent<AppIcon>().Show((PhonePage)i);
+                GivePictures(b, app);
                 apps[i] = SceneBuilder.Need<Button>(app);
-                names[i] = Label(b, id + " name", Of(app), Bottom, new Vector2(0f, -50f), new Vector2(178f, 48f), WordSize, TextAnchor.MiddleCenter);
+                names[i] = Label(b, id + " name", Of(app), Bottom, new Vector2(0f, -50f), new Vector2(178f, 48f), WordSize, TextAnchor.MiddleCenter, Ink);
                 marks[i] = NewMark(b, id + " new", app, new Vector2(98f, 52f), "");
             }
             b.Connect(phone, "appButtons", apps);
@@ -410,8 +438,8 @@ namespace HotelJuragan.EditorTools
             GameObject badge = Rounded(b, "Phone stock badge", Of(b.Find("Phone app " + ((int)PhonePage.Stock + 1))), TopRight, new Vector2(16f, 16f), new Vector2(52f, 52f), Red, 26f);
             Stretch(b, "Phone stock badge text", Of(badge), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "!", WordSize, Color.white));
             b.Connect(phone, "stockBadge", badge);
-            b.Connect(phone, "homeCloseButton", MakeButton(b, "Phone home close", screen, Bottom, new Vector2(0f, 10f), new Vector2(240f, ButtonHeight), Clear));
-            b.Connect(phone, "decorButton", MakeButton(b, "Phone decor button", screen, BottomLeft, new Vector2(22f, 10f), new Vector2(132f, ButtonHeight), Clear));
+            b.Connect(phone, "homeCloseButton", MakeButton(b, "Phone home close", screen, Bottom, new Vector2(0f, 10f), new Vector2(240f, ButtonHeight), Grey));
+            b.Connect(phone, "decorButton", MakeButton(b, "Phone decor button", screen, BottomLeft, new Vector2(22f, 10f), new Vector2(132f, ButtonHeight), Grey));
         }
 
         /// <summary>A bright mark on the corner of a button, for something the player hasn't seen yet.</summary>
@@ -641,7 +669,7 @@ namespace HotelJuragan.EditorTools
         private static void Recolour(GameObject item, Color colour)
         {
             var image = item.GetComponent<Image>();
-            if (image.color == Dark || image.color == DarkPanel) image.color = colour;
+            if (image.color == Dark || image.color == DarkPanel || image.color == OldGlass) image.color = colour;
             if (image.sprite != null) return;
             image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             image.type = Image.Type.Sliced;

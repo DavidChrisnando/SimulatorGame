@@ -13,7 +13,11 @@ namespace HotelJuragan.Gameplay
         private const float WalkTimeLimit = 40f;
         private const float ArrivalDistance = 0.15f;
 
+        /// <summary>The place of the first shirt for women in the list. The model follows the shirt.</summary>
+        public const int FirstWoman = 4;
+
         [SerializeField] private Renderer shirt;
+        [Tooltip("First four for men, then the ones for women.")]
         [SerializeField] private Material[] shirtChoices;
 
         private NavMeshAgent agent;
@@ -21,6 +25,7 @@ namespace HotelJuragan.Gameplay
         private float usualSpeed;
         private Renderer[] renderers;
         private bool isOutOfSight;
+        private GuestLook look;
 
         /// <summary>True from StartVisit until EndVisit, also while the guest is out of sight in a room.</summary>
         public bool IsTaken { get; private set; }
@@ -28,11 +33,22 @@ namespace HotelJuragan.Gameplay
         public bool IsVisible => gameObject.activeSelf;
         public Material Shirt => shirt.sharedMaterial;
 
+        public bool IsWoman => Array.IndexOf(shirtChoices, Shirt) >= FirstWoman;
+
         /// <summary>Starts a new visit with a random shirt.</summary>
-        public void StartVisit()
+        public void StartVisit(bool isWoman)
         {
             IsTaken = true;
-            if (shirtChoices.Length > 0) shirt.sharedMaterial = shirtChoices[UnityEngine.Random.Range(0, shirtChoices.Length)];
+            Dress(isWoman);
+        }
+
+        /// <summary>Picks a random shirt, and with it the body, so nobody called Bu looks like a man.</summary>
+        public void Dress(bool isWoman)
+        {
+            bool hasBoth = shirtChoices.Length > FirstWoman;
+            int first = hasBoth && isWoman ? FirstWoman : 0;
+            int end = hasBoth && !isWoman ? FirstWoman : shirtChoices.Length;
+            if (end > first) shirt.sharedMaterial = shirtChoices[UnityEngine.Random.Range(first, end)];
         }
 
         public void EndVisit()
@@ -41,8 +57,21 @@ namespace HotelJuragan.Gameplay
             IsTaken = false;
         }
 
+        /// <summary>Shows the guest on a seat, while the body stays where it is. The simple shape can't sit.</summary>
+        public void SitDown(Transform seat)
+        {
+            if (look == null) look = GetComponentInChildren<GuestLook>(true);
+            if (look != null && seat != null) look.SitAt(seat);
+        }
+
+        public void StandUp()
+        {
+            if (look != null) look.StandUp();
+        }
+
         public void Appear(Transform place)
         {
+            StandUp();
             transform.SetPositionAndRotation(place.position, place.rotation);
             gameObject.SetActive(true);
             agent = GetComponent<NavMeshAgent>();
@@ -73,6 +102,7 @@ namespace HotelJuragan.Gameplay
         /// <summary>Walks to the target, then turns to face the same way as the target. Stops halfway once stillWanted says no.</summary>
         public IEnumerator WalkTo(Transform target, Func<bool> stillWanted = null)
         {
+            StandUp();
             float giveUpAt = Time.time + WalkTimeLimit;
             agent.SetDestination(target.position);
             agent.isStopped = false;

@@ -3,7 +3,7 @@ using System;
 namespace HotelJuragan.Core
 {
     /// <summary>Each sound in the game. Add new ones at the end, because SoundSet uses the numbers.</summary>
-    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night }
+    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water }
 
     /// <summary>
     /// Calculates every sound of the game, so there are no files whose licence matters. SoundSet can replace each one with a recording.
@@ -15,7 +15,7 @@ namespace HotelJuragan.Core
         public const int Rate = 22050;
 
         /// <summary>These go on until something stops them, so their end has to fit their beginning.</summary>
-        public static bool IsLoop(SoundKind kind) => kind == SoundKind.Broom || kind == SoundKind.Day || kind == SoundKind.Night;
+        public static bool IsLoop(SoundKind kind) => kind == SoundKind.Broom || kind == SoundKind.Day || kind == SoundKind.Night || kind == SoundKind.Water;
 
         public static float[] Make(SoundKind kind)
         {
@@ -38,6 +38,7 @@ namespace HotelJuragan.Core
                 case SoundKind.Fanfare: return Notes(0.14, 0.9, 523, 659, 784, 1047);
                 case SoundKind.Broom: return Broom();
                 case SoundKind.Day: return Day();
+                case SoundKind.Water: return Finish(Wind(3, 21, 0.6), 0.25f);
                 default: return Night();
             }
         }

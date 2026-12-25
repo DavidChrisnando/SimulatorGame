@@ -141,12 +141,36 @@ namespace HotelJuragan.Tests
             int papers = game.Stock.AmountOf(StockItem.Paper);
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
-            yield return WalkTo(new Vector3(-6.1f, 0f, 6.9f));
+            yield return WalkTo(new Vector3(-6.2f, 0f, 6.7f));
+            yield return WalkTo(new Vector3(-6.2f, 0f, 5.5f));
+            Assert.IsNull(GameObject.Find("Toilet").GetComponentInParent<HideWhenBlocking>(), "The bathroom stays visible when the owner is near.");
             interactor.PressButton();
             yield return WaitFor(() => game.Toilet.Problem == ToiletProblem.None, 5f, "the toilet to be fixed");
             interactor.ReleaseButton();
             Assert.AreEqual(papers - 1, game.Stock.AmountOf(StockItem.Paper));
             Assert.IsNull(GameObject.Find("Toilet marker canvas"));
+
+            var path = new UnityEngine.AI.NavMeshPath();
+            foreach (string place in new[] { "Point toilet inside", "Point toilet seat", "Point toilet shower" })
+            {
+                Vector3 to = GameObject.Find(place).transform.position;
+                UnityEngine.AI.NavMesh.CalculatePath(GameObject.Find("Point toilet").transform.position, to, UnityEngine.AI.NavMesh.AllAreas, path);
+                Assert.AreEqual(UnityEngine.AI.NavMeshPathStatus.PathComplete, path.status, "Guests can walk to " + place);
+                Assert.Less(Vector3.Distance(path.corners.Last(), to), 0.15f, "The way ends at " + place);
+            }
+
+            var fixtures = UnityEngine.Object.FindFirstObjectByType<BathroomFixtures>();
+            yield return WalkTo(new Vector3(-7.4f, 0f, 5.6f));
+            Assert.AreEqual("Cuci Tangan", interactor.Current.ActionLabel);
+            interactor.PressButton();
+            yield return null;
+            yield return null;
+            interactor.ReleaseButton();
+            Assert.IsTrue(fixtures.IsUsed(BathroomUse.Sink));
+            Assert.IsNotNull(GameObject.Find("Bathroom tap drop 1"), "The water runs.");
+            yield return WaitFor(() => !fixtures.IsUsed(BathroomUse.Sink), 5f, "clean hands");
+            yield return null;
+            Assert.IsNull(GameObject.Find("Bathroom tap drop 1"));
         }
 
         [UnityTest]
@@ -932,7 +956,7 @@ namespace HotelJuragan.Tests
             var path = new UnityEngine.AI.NavMeshPath();
             foreach (string[] walk in new[]
             {
-                new[] { "Point table", "Point door 5" }, new[] { "Point table", "Point door 6" }, new[] { "Point arrival", "Point door 5" }, new[] { "Point door 6", "Point toilet" },
+                new[] { "Point table", "Point door 5" }, new[] { "Point table", "Point door 6" }, new[] { "Point arrival", "Point door 5" }, new[] { "Point door 6", "Point toilet" }, new[] { "Point toilet", "Point toilet inside" },
                 new[] { "Point Sari waiting", "Point Sari room 5" }, new[] { "Point Sari room 6", "Point Sari room 2" }, new[] { "Point table", "Point door 1" }, new[] { "Point table", "Point door 2" }
             })
             {
@@ -1446,6 +1470,7 @@ namespace HotelJuragan.Tests
             yield return OpenWithSixRooms();
             Assert.IsNotNull(GameObject.Find("Restaurant site"));
             Assert.IsNull(GameObject.Find("Restaurant level 1"));
+            Assert.IsNull(GameObject.Find("Breakfast big display"));
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(0f, 0f, 6f));
             yield return WalkTo(new Vector3(0.6f, 0f, 9.9f));
@@ -1485,6 +1510,13 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Star 3 look"));
             StringAssert.Contains("★★★", WordsOf("Business sign text words").text);
             Assert.IsNotNull(GameObject.Find("Parking style 2"));
+
+            Assert.IsNotNull(GameObject.Find("Breakfast big display"), "The third star brings the longer breakfast display.");
+            Assert.IsNull(GameObject.Find("Breakfast display"));
+            Assert.IsNull(GameObject.Find("Breakfast big portion 12"), "Breakfast is over in the evening.");
+            var path = new UnityEngine.AI.NavMeshPath();
+            UnityEngine.AI.NavMesh.CalculatePath(GameObject.Find("Point table").transform.position, GameObject.Find("Point toilet").transform.position, UnityEngine.AI.NavMesh.AllAreas, path);
+            Assert.AreEqual(UnityEngine.AI.NavMeshPathStatus.PathComplete, path.status, "Guests can still walk to the toilet.");
         }
 
         [UnityTest]

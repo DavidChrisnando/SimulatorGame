@@ -27,6 +27,9 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private GameObject mess;
         [Tooltip("The guest in bed. RoomGuest shows and hides it.")]
         [SerializeField] private GameObject sleeper;
+        [Tooltip("The model of the guest in bed, and where the awake guest sits. Both follow the height of the bed.")]
+        [SerializeField] private Transform sleepingModel;
+        [SerializeField] private Transform bedEdge;
         [Tooltip("Every piece of furniture in every place: first all pieces of place 1 in the order of FurnitureKind, then place 2 and so on.")]
         [SerializeField] private GameObject[] furniture = new GameObject[0];
 
@@ -42,6 +45,10 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private GameObject sandals;
 
         private const float ThinMattressIsLower = 0.09f; // The guest lies at the right height for all better beds.
+        // Under the head of the sleeping guest, for the old mattress, the new one, the spring bed and the premium bed.
+        // The last two have two pillows, and the guest takes the one at the wall.
+        private static readonly Vector3[] HeadPlaces = { new Vector3(-0.9f, 0.68f, 1.42f), new Vector3(-0.9f, 0.84f, 1.42f), new Vector3(-1.2f, 0.91f, 1.42f), new Vector3(-1.2f, 0.88f, 1.42f) };
+        private static readonly float[] SeatHeights = { 0.52f, 0.69f, 0.78f, 0.73f };
         private const int ChairPlace = 1; // Counted from 0.
 
         private void Start()
@@ -77,6 +84,9 @@ namespace HotelJuragan.Gameplay
             int kinds = furniture.Length / HotelGame.FurniturePlaces;
             for (int i = 0; i < furniture.Length; i++) furniture[i].SetActive((int)room.FurnitureAt(i / kinds) == i % kinds + 1);
             if (sleeper != null) sleeper.transform.localPosition = room.HasBetterMattress ? Vector3.zero : Vector3.down * ThinMattressIsLower;
+            int height = !room.HasBetterMattress ? 0 : bed + 2;
+            if (sleepingModel != null) sleepingModel.localPosition = HeadPlaces[height] - sleeper.transform.localPosition;
+            if (bedEdge != null) bedEdge.localPosition = new Vector3(bedEdge.localPosition.x, SeatHeights[height], bedEdge.localPosition.z);
             mess.SetActive(room.State == RoomState.Dirty && !director.Game.CanTidySheet(room));
             if (chair != null) chair.SetActive(room.FurnitureAt(ChairPlace) == FurnitureKind.None);
             if (sandals != null) sandals.SetActive(room.State == RoomState.Occupied);

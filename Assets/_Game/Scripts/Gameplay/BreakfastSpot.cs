@@ -13,6 +13,13 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The food, which is gone after the morning's sale.")]
         [SerializeField] private GameObject[] portions;
 
+        [Header("The longer display that comes with the third star")]
+        [SerializeField] private GameObject bigDisplay;
+        [SerializeField] private GameObject[] bigPortions = new GameObject[0];
+        [SerializeField] private RuntimeNavMesh walkableArea;
+
+        private const int StarForBigDisplay = 3;
+
         private string cookingWords = "";
         private string cookingId;
         private int cookingSeconds;
@@ -32,9 +39,16 @@ namespace HotelJuragan.Gameplay
 
         private void Refresh()
         {
-            display.SetActive(Game.HasBreakfastDisplay);
+            bool isBig = bigDisplay != null && Game.Stars >= StarForBigDisplay;
+            display.SetActive(Game.HasBreakfastDisplay && !isBig);
+            if (bigDisplay != null && bigDisplay.activeSelf != (Game.HasBreakfastDisplay && isBig))
+            {
+                bigDisplay.SetActive(!bigDisplay.activeSelf);
+                if (walkableArea != null) walkableArea.Refresh(); // It is longer, so guests walk around it differently.
+            }
             site.SetActive(Game.IsBreakfastForSale);
             foreach (GameObject portion in portions) portion.SetActive(Game.IsBreakfastOut);
+            foreach (GameObject portion in bigPortions) portion.SetActive(Game.IsBreakfastOut);
         }
 
         public override string ActionLabel =>
