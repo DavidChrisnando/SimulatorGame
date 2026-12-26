@@ -781,6 +781,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(visit, "panel", Object.FindFirstObjectByType<ChoicePanel>(FindObjectsInactive.Include));
             b.Connect(visit, "dark", dark != null ? dark.GetComponent<CanvasGroup>() : null);
             b.Connect(visit, "midwife", midwife);
+            GameObject gateway = b.Find("Gapura east");
+            b.Connect(visit, "gateway", gateway != null ? gateway.GetComponent<HideWhenBlocking>() : null);
         }
 
         /// <summary>The cream card of a mini-game, with its title and what to do.</summary>

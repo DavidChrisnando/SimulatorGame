@@ -14,6 +14,7 @@ namespace HotelJuragan.UI
         private const float SecondsBefore = 1.1f; // The bump itself takes a second.
         private const float SecondsOfFading = 0.5f;
         private const float SecondsInTheDark = 0.7f;
+        private const float StillThere = 0.3f; // Metres. After that the gateway is back, because its post is solid.
         private const int Opens = 7 * 60;
         private const int Closes = 17 * 60;
 
@@ -23,11 +24,14 @@ namespace HotelJuragan.UI
         [Tooltip("Covers the whole screen, and also catches the taps.")]
         [SerializeField] private CanvasGroup dark;
         [SerializeField] private GameObject midwife;
+        [Tooltip("Its post covers the sign of the clinic for someone who wakes up there.")]
+        [SerializeField] private HideWhenBlocking gateway;
 
         /// <summary>On the pavement in front of the midwife. The post of the gateway reaches to x 19.35, and past x 20 the owner is outside.</summary>
         public static readonly Vector3 WakesAt = new Vector3(19.9f, 0f, 3.4f);
 
         private bool wasThere;
+        private bool justWoke;
 
         /// <summary>True from the bump until the midwife speaks.</summary>
         public bool IsBusy { get; private set; }
@@ -50,6 +54,10 @@ namespace HotelJuragan.UI
             // At night she comes out for the owner, and goes in again when the talk is over.
             bool isOut = IsBusy || panel.IsOpen && midwife.activeSelf || minute >= Opens && minute < Closes;
             if (midwife.activeSelf != isOut) midwife.SetActive(isOut);
+
+            if (!justWoke || IsBusy || panel.IsOpen || Vector3.Distance(director.Owner.transform.position, WakesAt) < StillThere) return;
+            justWoke = false;
+            followCamera.AlsoHides = null;
         }
 
         /// <summary>Brings the owner to the clinic. Does nothing while it is already happening.</summary>
@@ -67,6 +75,8 @@ namespace HotelJuragan.UI
             dark.gameObject.SetActive(true);
             yield return Fade(0f, 1f);
             owner.MoveTo(WakesAt, Quaternion.identity); // Towards the clinic, so the player sees where they are.
+            justWoke = true;
+            followCamera.AlsoHides = gateway;
             followCamera.FaceNorth();
             followCamera.JumpToOwner();
             yield return new WaitForSeconds(SecondsInTheDark);

@@ -53,6 +53,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>True while that panel is about the sign at the gate, which then has to be in the picture together with the owner.</summary>
         public bool ShowsSign { get; set; }
 
+        /// <summary>Something that hides although it doesn't cover the owner, because it covers what the player should see now. Usually null.</summary>
+        public HideWhenBlocking AlsoHides { get; set; }
+
         /// <summary>Where the hotel's name hangs at the gate, or null until the neighbourhood is built again.</summary>
         public Transform BusinessSign => businessSign != null ? businessSign.transform : null;
 
@@ -177,6 +180,8 @@ namespace HotelJuragan.Gameplay
                 var floor = hits[i].collider.GetComponentInParent<FloorView>();
                 if (floor != null) floor.CoversOwner();
             }
+
+            if (AlsoHides != null) blocking.Add(AlsoHides);
 
             foreach (HideWhenBlocking item in hidden)
             {

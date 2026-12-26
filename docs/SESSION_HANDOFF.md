@@ -2,13 +2,17 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 26 December 2026, evening Melbourne time, by Claude
+**Updated:** 27 December 2026, morning Melbourne time, by Claude
 
 ## Where things stand
 - **`main` holds the tested game** (33fe5f8, pull request 26). New since 8152dc9: rain with puddles and someone who shelters under the roof, people who walk with legs and arms, new houses, gates and vehicles, sparrows, fireflies and wind. Prices, star requirements and hotel size are the same.
 - In Unity on David's Mac 497 of 497 Edit Mode tests and 169 of 169 Play Mode tests passed.
 - The way back if something is wrong: 8152dc9 (pull request 28), and before that 80308ad.
-- **Not in `main`: round two,** on the branch `claude/project-thread-fg436x` with its own pull request. A daybed and a tap for the owner, exercise on Sunday and a singer on Friday, four stories of the neighbours, visible movements, more houses, trees, animals and traffic, a sky and music. Expected: Edit 520, Play 189. The hand checks are under "Round two" in TEAM_CHECK.md. It has not run in Unity yet. Scene Fusion is on pull request 4.
+- **Not in `main`: the next version,** on `claude/project-thread-fg436x` (pull request 34): phone with pictures, toilet inside the fence, the path behind the hotel, clinic, solid vehicles, simpler early look.
+  - 997f18b ran in Unity on 27 December: Edit 535 of 535, Play 248 of 253, hand checks good.
+  - **The newest commit after it has not run in Unity.** Outside Unity it compiles and 535 Edit tests pass. It repairs the five failed Play tests (sink button, words on the path gates, three tests), the people who hid the toilet sign and looked alike, the gateway post in front of the clinic sign, and the empty phone page.
+  - Missing: night puddles are almost invisible at 20.00 and 21.00.
+  - **Next run:** Build Neighbourhood twice (the second changes 0). First OpeningTest, KampungLookTest, HouseLookTest, ClosedRoomsTest, GatheringLookTest, PathBehindTest and PhoneLookTest, then everything. Expected Edit 535, Play 254. By hand: "Cuci Tangan" just inside the door, Friday 20.00 at the TOILET sign, the word KLINIK after a hit, "Cerita tamu" without stories. Merge only after all of it passed.
 - **David decided on 26 December:** Penginapan Melati with its simple room is the early game. Everything richer is an upgrade or furniture that the player chooses. The third star keeps needing the complete hotel. The list is in OPTIONAL_UPGRADES.md.
 - On 26 December David allowed merging into `main` and installing. Only a commit that has passed in Unity goes into `main`. Buying and publishing still need David's yes.
 - The modern room and Dimas' uniform can be chosen from the second star. The coordinator chose that, and David can still change it.
@@ -44,6 +48,6 @@ Still open from before: A real phone, an Android build, performance. On the phon
 
 ## Next actions
 1. David plays the version in `main` (PLAYTEST.md, T-17). A new game shows the present start better than the older save. Copy the save first.
-2. After that, choose the next version with David. Round two changes the scripts, `NeighbourhoodGenerator` and the scene, so nobody else edits those until it is merged.
+2. After that, choose the next version with David. The next version changes the scripts, `NeighbourhoodGenerator` and the scene, so nobody else edits those until it is merged.
 3. The partner continues with her first open task in TASKS.md.
 4. After David's answers: the layout. Still open from the feedback: buying the land of the warung.

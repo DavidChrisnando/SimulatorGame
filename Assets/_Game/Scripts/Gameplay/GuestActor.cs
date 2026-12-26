@@ -89,6 +89,12 @@ namespace HotelJuragan.Gameplay
             if (end > first) shirt.sharedMaterial = shirtChoices[UnityEngine.Random.Range(first, end)];
         }
 
+        /// <summary>One look from the list, for people who stand together and shouldn't be twins.</summary>
+        public void DressAs(int number)
+        {
+            if (number < shirtChoices.Length) shirt.sharedMaterial = shirtChoices[number];
+        }
+
         public void EndVisit()
         {
             Disappear();

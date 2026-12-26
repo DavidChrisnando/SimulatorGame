@@ -118,6 +118,9 @@ namespace HotelJuragan.Tests
             Assert.IsFalse(director.IsOwnerOutside, "The clock keeps its usual speed.");
             Assert.IsNotNull(GameObject.Find("Midwife"));
             Assert.IsNull(GameObject.Find("Clinic dark"));
+            var gateway = GameObject.Find("Gapura east").GetComponent<HideWhenBlocking>();
+            yield return null;
+            Assert.IsTrue(gateway.IsHidden, "Its post would cover the sign of the clinic.");
             Assert.LessOrEqual(game.Clock.Minute - minute, 1, "The clock stood still.");
             Assert.AreEqual(balance, game.Wallet.Balance);
             yield return new WaitForSecondsRealtime(0.5f);
@@ -125,6 +128,9 @@ namespace HotelJuragan.Tests
             yield return null;
             yield return null;
             Assert.IsTrue(owner.ControlsEnabled);
+            owner.MoveTo(new Vector3(16f, 0f, 0f), Quaternion.identity);
+            for (int i = 0; i < 90 && gateway.IsHidden; i++) yield return null; // The camera follows softly.
+            Assert.IsFalse(gateway.IsHidden, "It is back as soon as the owner walks.");
         }
 
         /// <summary>Everything solid between the owner and the camera hides, so nothing covers them for long.</summary>

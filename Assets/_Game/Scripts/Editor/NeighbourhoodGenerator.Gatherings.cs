@@ -9,13 +9,13 @@ namespace HotelJuragan.EditorTools
         /// <summary>
         /// On the pavement west of the gate, because guests arrive from the east. Nobody stands on the road, and Pak RT keeps his place
         /// at x 2, and the boxes of the supplier theirs at x -1. They stand along the fence and not over the open gutter, so others
-        /// can pass between them and the gutter. All of them look at one point on the kerb.
+        /// can pass between them and the gutter. All of them look at one point on the kerb. The gap at x -5.5 is for the sign of the toilet.
         /// </summary>
         private static void BuildGatherings(SceneBuilder b, HotelDirector director, Transform west, Transform east)
         {
             Transform points = b.Group("Gathering points");
             var kerb = new Vector3(-3.5f, 0f, 1.6f);
-            var places = new[] { new Vector3(-3.5f, 0f, 3.55f), new Vector3(-2.4f, 0f, 3.55f), new Vector3(-4.6f, 0f, 3.55f), new Vector3(-5.7f, 0f, 3.55f) };
+            var places = new[] { new Vector3(-3.5f, 0f, 3.55f), new Vector3(-2.4f, 0f, 3.55f), new Vector3(-4.6f, 0f, 3.55f), new Vector3(-6.6f, 0f, 3.55f) };
             var front = StandingPlaces(b, points, "Exercise", null, places);
             var music = StandingPlaces(b, points, "Music", kerb, places);
 
@@ -25,7 +25,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(gathering, "ends", west, east);
             b.Connect(gathering, "exercisePlaces", front);
             b.Connect(gathering, "musicPlaces", music);
-            b.Connect(gathering, "guestPlace", b.Group("Point gathering guest", points, new Vector3(-6.8f, 0f, 3.55f), 150f));
+            b.Connect(gathering, "guestPlace", b.Group("Point gathering guest", points, new Vector3(-7.7f, 0f, 3.55f), 150f));
             b.Connect(gathering, "guitar", ObjectOf(guitar));
 
             var spot = SceneBuilder.Need<GatheringSpot>(ObjectOf(b.Group("Gathering spot", null, new Vector3(-3f, 0f, 2.9f))));

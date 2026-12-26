@@ -93,6 +93,9 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => PeopleWho(PersonMove.PlayGuitar) == 1, 2f, "the singer, who is there already");
             Assert.AreEqual(3, PeopleWho(PersonMove.Clap) + PeopleWho(PersonMove.Dance));
             Assert.IsTrue(guitar.activeInHierarchy);
+            int[] looks = Object.FindObjectsByType<GuestActor>(FindObjectsSortMode.None)
+                .Where(actor => WalkMotion.Of(actor) != null && WalkMotion.Of(actor).Playing is PersonMove.PlayGuitar or PersonMove.Clap or PersonMove.Dance).Select(actor => actor.Look).ToArray();
+            CollectionAssert.AllItemsAreUnique(looks, "Nobody has a twin.");
             Assert.Less(Vector3.Distance(guitar.transform.position, GameObject.Find("Point music 1").transform.position), 0.3f);
             Assert.AreEqual(director.Texts.Get("action.join_music"), spot.ActionLabel);
 
@@ -111,9 +114,11 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(NavMeshPathStatus.PathComplete, way.status);
             Transform[] places = GameObject.Find("Gathering points").GetComponentsInChildren<Transform>().Where(item => item.name.StartsWith("Point ")).ToArray();
             Assert.AreEqual(9, places.Length);
+            float sign = GameObject.Find("Point toilet").transform.position.x - 1.8f; // On the fence, see BuildToilet.
             foreach (Transform place in places)
             {
                 Assert.IsTrue(NavMesh.SamplePosition(place.position, out _, 0.15f, NavMesh.AllAreas), "Something stands at " + place.name);
+                Assert.Greater(Mathf.Abs(place.position.x - sign), 0.85f, place.name + " covers the sign of the toilet.");
                 for (int i = 1; i < way.corners.Length; i++)
                 {
                     Assert.Greater(DistanceToLine(place.position, way.corners[i - 1], way.corners[i]), 0.55f, "In the way of arriving guests: " + place.name);

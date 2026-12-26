@@ -414,7 +414,7 @@ Two places differ from her notes. The banana plant near the reception stands a l
 10. Buy the lamps and the road sign: nobody on the pavement walks through them.
 
 ## Round three, third part: repairs, lighter shadows, simpler things
-27 December 2026, on top of everything above. **Written, not yet run in Unity.** Expected for everything together: Edit 535, Play 253. Outside Unity everything compiles and all 535 Edit tests passed.
+27 December 2026, on top of everything above. **Written, not yet run in Unity.** Expected for everything together: Edit 535, Play 254 (the newest results are in SESSION_HANDOFF.md). Outside Unity everything compiles and all 535 Edit tests passed.
 
 **The failures of 66d9f43**
 - `AMoveShowsAndEndsByItsTime`: a small fault of the game. For a frame a person already stood in the picture, but still had the long bounds of a sleeper. That shows on a fast computer. A move now ends as soon as nothing of it is left in the picture.

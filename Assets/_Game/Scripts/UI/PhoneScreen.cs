@@ -445,11 +445,13 @@ appIcon.Show(AppOf(page), PictureOf(HeaderOf(page)));
                 : page == PhonePage.Skills && shownWorker.HasValue ? texts.Get("worker." + ((int)shownWorker.Value + 1))
                 : texts.DayAndTime(game.Clock.Minute);
             shownSeconds = -1;
-            receiptWords.text = rows.Count == 0 && page != PhonePage.Map ? texts.Get("phone.empty") : "";
+            bool isEmpty = rows.Count == 0 && page != PhonePage.Map;
+            if (isEmpty) rows.Add(new PhoneRow { Words = texts.Get("phone.empty"), Picture = EmptyPictureOf(page) });
+            receiptWords.text = "";
             receiptValues.text = "";
             for (int i = 0; i < rowViews.Length; i++)
             {
-                if (i < rows.Count) rowViews[i].Show(rows[i], PictureOf(rows[i].Picture), HasCards, i, rows.Count);
+                if (i < rows.Count) rowViews[i].Show(rows[i], PictureOf(rows[i].Picture), HasCards || isEmpty, i, rows.Count);
                 else rowViews[i].Hide();
             }
             // Money and reviews go back in time, but the other lists only have pages.
@@ -479,6 +481,10 @@ appIcon.Show(AppOf(page), PictureOf(HeaderOf(page)));
         /// <summary>The picture beside the title of a page that isn't one of the nine apps.</summary>
         private static PhonePicture HeaderOf(PhonePage page) => page == PhonePage.Map ? PhonePicture.Map
             : page == PhonePage.Decor ? PhonePicture.Paint : page == PhonePage.Message ? PhonePicture.Message : PhonePicture.None;
+
+        /// <summary>On the one card of a page that has nothing yet.</summary>
+        private static PhonePicture EmptyPictureOf(PhonePage page) => page == PhonePage.Stories ? PhonePicture.Story : page == PhonePage.Missed ? PhonePicture.Guests
+            : page == PhonePage.Message ? PhonePicture.Message : page == PhonePage.History ? PhonePicture.Receipt : PhonePicture.AllGood;
 
         /// <summary>Pages where the player chooses something show large cards. Long lists and long sentences stay lines.</summary>
         private bool HasCards => page == PhonePage.Stock || page == PhonePage.Bank || page == PhonePage.Investments || page == PhonePage.Missed || page == PhonePage.Trouble

@@ -55,7 +55,13 @@ namespace HotelJuragan.Gameplay
                 Gathering gathering = Ahead;
                 Transform[] places = gathering == Gathering.Music ? musicPlaces : exercisePlaces;
                 StartCoroutine(Announce(gathering));
-                for (int i = 0; i < places.Length; i++) StartCoroutine(Attend(gathering, places[i], i == 0, isThereAlready));
+                int firstLook = Random.Range(0, GuestActor.FirstWoman);
+                for (int i = 0; i < places.Length; i++)
+                {
+                    // Men and women by turns, and nobody looks like someone else.
+                    int look = i % 2 * GuestActor.FirstWoman + (firstLook + i / 2) % GuestActor.FirstWoman;
+                    StartCoroutine(Attend(gathering, places[i], i == 0, isThereAlready, look));
+                }
                 yield return new WaitUntil(() => people == 0); // They stay until it is over.
                 HasStarted = false;
                 isThereAlready = false;
@@ -72,7 +78,7 @@ namespace HotelJuragan.Gameplay
             if (gathering == Gathering.Music && before <= HotelGame.MusicStarts) director.Say(null, "gathering.music.start");
         }
 
-        private IEnumerator Attend(Gathering gathering, Transform place, bool isFirst, bool isThereAlready)
+        private IEnumerator Attend(Gathering gathering, Transform place, bool isFirst, bool isThereAlready, int look)
         {
             people++;
             bool GoesOn() => Ahead == gathering;
@@ -81,6 +87,7 @@ namespace HotelJuragan.Gameplay
             {
                 Transform end = ends[Random.Range(0, ends.Length)];
                 GuestActor actor = director.TakeActor(null);
+                actor.DressAs(look);
                 actor.Appear(isThereAlready ? place : end);
                 bool sings = gathering == Gathering.Music && isFirst;
                 if (sings) singer = actor;

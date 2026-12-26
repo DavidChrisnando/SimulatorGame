@@ -86,6 +86,20 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(120000)]
+        public IEnumerator AnEmptyPageShowsOneCardWithAPicture()
+        {
+            yield return OpenHotel(0, 12, 12);
+            phone.OpenApp(PhonePage.Stories);
+            PhoneRowView card = Rows().Single();
+            Assert.AreEqual("Belum ada apa-apa di sini.", WordsIn(card).text);
+            Assert.IsNotNull(card.Picture);
+            Assert.AreEqual(0f, ((RectTransform)card.transform).anchoredPosition.x, 0.01f, "In the middle.");
+            yield return CheckPages("The empty page");
+            phone.Close();
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
         public IEnumerator ABrokenFanMarksTheAppOfTheRooms()
         {
             yield return OpenHotel(0, 12, 12);
