@@ -101,6 +101,28 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(120000)]
+        public IEnumerator TheOwnerSingsAndDancesToMusic()
+        {
+            yield return OpenHotel();
+            var sounds = Object.FindFirstObjectByType<GameSounds>();
+            yield return WalkTo(new Vector3(0f, 0f, 3f));
+            yield return WalkTo(new Vector3(-0.6f, 0f, 6.5f));
+            yield return WalkTo(rest.transform.position);
+            Assert.IsNull(sounds.MusicNow);
+            rest.Begin(Moment.Sing);
+            yield return WaitFor(() => sounds.MusicNow == SoundKind.Song, 5f, "the song");
+            rest.Act();
+            yield return WaitFor(() => sounds.MusicNow == null, 5f, "the end of the song");
+            rest.Begin(Moment.Dance);
+            yield return WaitFor(() => sounds.MusicNow == SoundKind.Dance, 5f, "the music to dance to");
+            Object.FindFirstObjectByType<TitleScreen>().Open();
+            for (float until = Time.realtimeSinceStartup + 5f; sounds.MusicNow != null && Time.realtimeSinceStartup < until;) yield return null;
+            Assert.IsNull(sounds.MusicNow, "The pause screen is quiet.");
+            Time.timeScale = 1f;
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
         public IEnumerator TheyAreThereFromTheFirstRoomOnAndBlockNobody()
         {
             yield return TestScene.LoadNewGame();

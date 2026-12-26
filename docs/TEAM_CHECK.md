@@ -260,3 +260,25 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 
 ## Pictures of ec3cefd from Unity
 26 December 2026. The lead judged the houses, vehicles, street, small life, rain and evening light in pictures from Unity: **good.** One thing was not: puddles were large, pale and flat. They are now smaller, softer, darker and mirror clouds (`CozyRain.hlsl` only, no change in tests, triangles or draws). **By hand:** one picture of the street in rain at 15.00 and at 20.00, and one 40 minutes after the rain.
+
+## Round two: a livelier kampung
+26 December 2026, after David's wish for more surroundings, animals and movements. **Written, not yet run in Unity.** It already contains version 0.1's 8427f61 (daybed, tap, gatherings, stories).
+
+- **Surroundings:** six houses, a repair shop, wells, laundry, vegetables, rice fields, trees and nine electricity poles (`NeighbourhoodGenerator.Kampung.cs`).
+- **Animals and traffic:** hens and chicks, rooster, doves, swallows, evening flock, egret, a sleeping cat, a gecko, dragonflies. Two motorbikes, a car, a becak and a food cart pass by and wait for people (`AnimalLife.cs`, `TrafficLife.cs`).
+- **Movements:** `WalkMotion.Play` shows Pet, Wash, Sit, Sleep, Dance, Sing, Exercise, Stretch, Wave, Clap, Sweep, Drink, LookAround and PlayGuitar (`CozyMoves.hlsl`). Everybody but the owner looks around, stretches and waves by themselves (`MoveNow.cs`).
+- **Sound:** a hummed song, dance, exercise and guitar music, tap water, rooster, clucks, engine, becak bell.
+- **Light:** a sky with clouds, sun, moon and stars, haze in the distance, wind and cloud shadows over the grass, warm window light, five street lamps.
+
+**Expected:** Edit 520, Play 189 (counted from the test attributes).
+
+**Commit with the scene:** every new file in `Art/Placeholder` and `Art/Lighting` with its .meta: `Kampung ...`, `Animals around the hotel`, `Passing ...`, `Living Things.mat`, `Evening lights shape` and new colours.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing. No shader error in the Console.
+2. Pictures at 06.30, 12.00, 18.30, 20.00 and 23.00 from the usual camera, zoomed out, and with a low camera turned to all four sides. Nothing covers the owner, and the hotel stays clear in the haze.
+3. Batches and triangles with eight full rooms, dry at 20.00 and in rain. The limit is 200,000 triangles.
+4. The daybed: sit, lie down (head on the cushion), sing, dance, exercise, and walk away in the middle of each. Wash hands, pet the cat, sweep leaves.
+5. Stand in the south lane while a vehicle comes: it stops. Order a delivery: nothing drives through the truck.
+6. Friday evening: the singer's hands are at the guitar. Sunday morning: people exercise on the beat.
+7. Listen to every piece of music, and to pause and volume. Music stops when the owner walks away.

@@ -59,6 +59,7 @@ namespace HotelJuragan.EditorTools
             HideWhenBlocking front7 = BuildRoom(builder, director, 7, -8f, upstairs);
             HideWhenBlocking front8 = BuildRoom(builder, director, 8, -12f, upstairs);
             BuildNeighbours(builder, director);
+            Transform kampung = BuildKampung(builder, director);
             BuildGoalArrow(builder, director);
             BuildEdges(builder);
             Transform owner = BuildOwnerAndCamera(builder, director);
@@ -75,7 +76,10 @@ namespace HotelJuragan.EditorTools
             builder.Connect(dayLight, "view", Camera.main);
             BuildLampLights(builder, director, sun, owner);
             BuildRain(builder, director, sun, owner);
+            BuildSky(builder, sun);
+            BuildEveningLights(builder, director);
             BuildSmallLife(builder, director);
+            BuildLivingThings(builder, director);
 
             var row = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace", null, new Vector3(-2f, 0f, 9.75f))));
             builder.Connect(row, "owner", owner);
@@ -108,7 +112,7 @@ namespace HotelJuragan.EditorTools
                 if (goalStrip != null) builder.Connect(marker, "goalStrip", goalStrip.transform);
             }
             GameObject rubbish = builder.Find("Plot rubbish"); // Each piece shrinks on its own.
-            builder.ListJoinedParts(rubbish != null ? rubbish.transform : null);
+            builder.ListJoinedParts(rubbish != null ? rubbish.transform : null, kampung); // The kampung stays in sides, so what is out of the picture isn't drawn.
             builder.Report();
 
             Undo.CollapseUndoOperations(undoGroup);
@@ -1996,6 +2000,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(street, "ends", b.Group("Point street west", points, new Vector3(-19f, 0f, -0.8f), 270f), b.Group("Point street east", points, new Vector3(19f, 0f, -0.8f), 90f));
             BuildShelter(b, director, TransformOf("Point street west"), TransformOf("Point street east"));
             BuildGatherings(b, director, TransformOf("Point street west"), TransformOf("Point street east"));
+            BuildHandThings(b);
             Transform toilet = b.Group("Point toilet", points, new Vector3(-6.3f, 0f, 5.5f), 270f);
             Transform sink = b.Group("Point toilet inside", points, new Vector3(-7.65f, 0f, 5.65f));
             Transform yard1 = b.Group("Point yard 1", points, new Vector3(0.7f, 0f, 8.2f), 200f);

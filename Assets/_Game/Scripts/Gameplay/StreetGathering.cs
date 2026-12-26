@@ -85,7 +85,7 @@ namespace HotelJuragan.Gameplay
                 bool claps = Random.value < 0.5f;
                 while (GoesOn())
                 {
-                    if (body != null) body.Play(gathering == Gathering.Exercise ? PersonMove.Exercise : sings ? PersonMove.Sing : claps ? PersonMove.Clap : PersonMove.Dance);
+                    if (body != null) body.Play(gathering == Gathering.Exercise ? PersonMove.Exercise : sings ? PersonMove.PlayGuitar : claps ? PersonMove.Clap : PersonMove.Dance);
                     claps = !claps;
                     float until = Time.time + Random.Range(ShortestMove, LongestMove);
                     yield return new WaitUntil(() => !GoesOn() || (gathering == Gathering.Music && !sings && Time.time > until));

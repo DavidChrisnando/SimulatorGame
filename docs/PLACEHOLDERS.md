@@ -124,6 +124,17 @@ Placeholders in the existing game colours and close to Jiliani's palette. They a
 | `Delivery truck model` | Box truck | 3.6 x 1.5, 1.95 high | The same |
 | `Parking N motorbike M model`, `Delivery motorbike model` | Bebek. The courier's has a box | 1.9 x 0.7, 1.35 high | The same |
 
+**The kampung around the hotel.** `KampungShapes.cs` places everything and `PlantShapes.cs` makes the plants. Under the object `Kampung` each side (north, west, east, south) has two meshes with the material `House colours`: `Kampung north model` with a shadow, and `Kampung north far model` for flat and far things without one. `Kampung windows model` is the glass of all houses, lit from 18.00 to 23.00. After a change in the code, delete the `Kampung *.asset` files in `Art/Placeholder` and run Build Neighbourhood. To put in a real model, David's side takes that piece out of the code.
+| What | Where, x and z | Size in metres |
+|---|---|---|
+| Six neighbours' houses, limasan or pelana, with a porch | North -15.5, -1 and 13 at 26. West -30, 11.6. South -9.5 and 8.5 at -14.6 | Walls about 6.4 x 4.6, 4.3 high |
+| Workshop (bengkel) | 28.8, 10.4 | 6 x 4.4, 4.1 high |
+| Wells, water tank, washing, coops, vegetables, bricks, fences | Around the houses | Below 4.6 high |
+| Trees, palms, bananas, bamboo, two rice fields | On all sides. A row of far trees at about 40 from the gate | Up to 8.8 high |
+| Electricity | Nine poles that continue the two in `StreetShapes.cs`. Birds can sit on `WirePerches` | 4.6 high |
+
+Nothing has a collider. Keep the rule of `MayBeHigh`: low near people, so nothing hides the owner.
+
 ## People
 | Object | What it is | Size in metres | Pivot |
 |---|---|---|---|

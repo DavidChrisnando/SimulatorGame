@@ -49,7 +49,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(rest, "director", director);
             b.Connect(rest, "bed", ObjectOf(bed));
             b.Connect(rest, "seat", b.Group("Daybed seat", place, new Vector3(0.3f, 0f, 0f), 90f));
-            b.Connect(rest, "pillow", b.Group("Daybed pillow", place, new Vector3(0.03f, height, 0f), 180f));
+            b.Connect(rest, "pillow", b.Group("Daybed pillow", place, new Vector3(0.03f, height, 0.6f)));
             b.Connect(rest, "beside", b.Group("Daybed beside", place, new Vector3(0.95f, 0.05f, 0f), 180f));
         }
 

@@ -11,6 +11,9 @@ float4 _CozyUpstairs; // Where the hotel has floors above each other: x is its e
 // Colours at the end: dark parts lean to the first one and bright parts to the second one.
 half4 _CozyDark;    // a: how rich the colours are. 0 changes nothing.
 half4 _CozyBright;
+// Far things melt into the sky. SkyLook.cs sets it for each hour, around the place that the camera looks at, so what is close stays clear.
+half4 _CozyHaze;        // a: how much thicker it is just above the ground, like morning mist.
+float4 _CozyHazeFrom;   // x and y: that place, z and w: how it grows with the distance. All 0 before the game has started: no haze.
 
 // The nearest lamps, four at a time, because a phone works out four numbers as fast as one. They go from west to east, so
 // the lamps of one group lie together. The light of a group never leaves its box, and most of the picture is outside of it.
@@ -71,6 +74,29 @@ half3 CozyLamps(float3 place, half3 normal)
     return light;
 }
 
+// The soft lights of EveningLights.shader. SkyLook.cs and LampLights.cs set them.
+half4 _CozyEvening;             // x: how brightly they shine, y: 1 until the neighbours go to bed.
+float4 _CozyHalo[COZY_LAMPS];   // Where a lamp near the owner hangs. w: how wide its halo is, 0 for none.
+half4 _CozyHaloLight[COZY_LAMPS];
+
+/// The light of an old lamp, which is never quite still. Every place has its own.
+half CozyFlicker(float3 place, float seconds)
+{
+    float own = place.x * 1.7 + place.z * 2.3;
+    return half(1.0 + 0.03 * sin(seconds * 2.1 + own) + 0.018 * sin(seconds * 5.7 + own * 3.0));
+}
+
+/// How much light is here: 0 at the edge, 1 in the middle. "even" makes a patch lit evenly, such as in front of a window. A halo
+/// ("kind" above 0) is bright in its middle and thin around it.
+half CozyGlowShape(half2 fromMiddle, half even, half kind)
+{
+    half2 fade = max(abs(fromMiddle) - even, 0.0) / (1.0 - even);
+    half light = saturate(1.0 - dot(fade, fade));
+    light *= light;
+    half middle = light * light;
+    return kind > 0.5 ? 0.35 * light + 0.65 * middle * middle : light;
+}
+
 /// Where the picture with the soft marks lies on this surface: flat on the ground, upright on walls. One copy is 4 metres wide.
 float2 CozySurfacePlace(float3 place, half3 normal)
 {
@@ -78,11 +104,41 @@ float2 CozySurfacePlace(float3 place, half3 normal)
     return spot * 0.25;
 }
 
+// Slow air, so nothing outside ever stands quite still. SkyLook.cs works out how far everything has moved, always between 0 and
+// one full turn, so it stays exact on a phone after hours. x and y: the clouds, z: the wind, w: how dark the clouds' shadows are.
+float4 _CozyAir;
+
+/// 1 in the sun and less in the soft shadow of a cloud that passes. The shadows are about 20 metres wide.
+half CozyCloudShadow(float3 place)
+{
+    half thick = half(sin(place.x * 0.15 + place.z * 0.05 + _CozyAir.x) + sin(place.z * 0.17 - place.x * 0.06 + _CozyAir.y));
+    thick = saturate(thick * 0.7 - 0.05);
+    return 1.0 - half(_CozyAir.w) * thick * thick * (3.0 - 2.0 * thick);
+}
+
+/// A wave of wind that goes over the grass and the rice: 0, and up to 1 where the leaves bend and show their light side.
+half CozyGust(float3 place)
+{
+    half wave = half(sin(place.x * 0.62 + place.z * 0.28 - _CozyAir.z + 1.3 * sin(place.z * 0.37 - place.x * 0.11)));
+    return saturate(wave) * saturate(wave);
+}
+
+/// Our own plants know how far the wind moves each point, so it also tells what is a thin leaf. Worked out for each corner.
+/// The wind makes them lighter for a moment, and the sun shines a little through them.
+half3 CozyLeafLight(half3 shade, float2 sway, float3 place, half3 normal, half3 toSun, half3 sunColour)
+{
+    half leaf = sway.y > 1.5 ? half(saturate(sway.x * 14.0)) : 0.0;
+    half behind = saturate(0.35 - 0.65 * dot(normal, toSun)); // More on the side that looks away from the sun.
+    return shade * (1.0 + 0.22 * leaf * CozyGust(place)) + sunColour * half3(0.95, 1.0, 0.55) * (0.34 * leaf * behind);
+}
+
 /// Soft marks of a hand-made surface, and slow waves of a few metres, so the marks never look like tiles.
 half3 CozySurface(half3 colour, half4 marks, half4 amount, half waves, float3 place)
 {
     half wave = sin(place.x * 0.53 + 1.7 * sin(place.z * 0.41 + place.x * 0.13)) * sin(place.z * 0.67 + place.x * 0.21);
     half change = dot(marks - 0.5, amount) + wave * waves;
+    UNITY_BRANCH
+    if (amount.y > 0.2) change += CozyGust(place) * 0.11 + half(sin(place.x * 0.19 + 2.0 * sin(place.z * 0.13)) * 0.07); // Grass: wind, and wide patches.
     // Lighter marks are a little warmer, darker ones a little cooler.
     return colour * (1.0 + change * half3(1.15, 1.0, 0.7));
 }
@@ -95,6 +151,14 @@ half3 CozyGrade(half3 colour)
     colour *= 1.0 + lerp(_CozyDark.rgb, _CozyBright.rgb, saturate(bright * 2.2));
     half3 over = max(colour - 0.6, 0.0);
     return colour - over + over / (1.0 + over * 1.6);
+}
+
+/// The last step: soft haze that grows with the distance.
+half3 CozyFar(half3 colour, float3 place)
+{
+    float2 away = place.xz - _CozyHazeFrom.xy;
+    float haze = (dot(away, away) * _CozyHazeFrom.z - _CozyHazeFrom.w) * (1.0 + _CozyHaze.a * saturate(1.0 - place.y * 0.22));
+    return lerp(colour, _CozyHaze.rgb, half(saturate(haze)));
 }
 
 #endif
