@@ -70,6 +70,7 @@ namespace HotelJuragan.EditorTools
             var dayLight = SceneBuilder.Need<DayLight>(sun);
             builder.Connect(dayLight, "director", director);
             builder.Connect(dayLight, "view", Camera.main);
+            BuildLampLights(builder, director, sun, owner);
 
             var row = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace", null, new Vector3(-2f, 0f, 9.75f))));
             builder.Connect(row, "owner", owner);
@@ -90,6 +91,7 @@ namespace HotelJuragan.EditorTools
             builder.Connect(floor, "belowWest", westRow);
             builder.Connect(floor, "longFloor", builder.Find("Long floor"));
             BuildStairsSpots(builder, director, owner);
+            UseCozyLight();
 
             Object[] signs = new[] { "Business sign text", "Toilet sign text" }.Select(builder.Find).Where(item => item != null)
                 .Select(item => (Object)item.transform).ToArray();
@@ -2440,14 +2442,15 @@ namespace HotelJuragan.EditorTools
 
         // Existing materials and data are only loaded, so colours and prices changed by hand stay.
 
-        private static Material Colour(string name, float r, float g, float b, string shader = "Simple Lit")
+        /// <param name="shader">Only for something that isn't lit like the rest, such as "Unlit" for a lamp that is on.</param>
+        private static Material Colour(string name, float r, float g, float b, string shader = null)
         {
             string path = $"{MaterialFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null) return material;
 
             EnsureFolder(MaterialFolder);
-            material = new Material(Shader.Find("Universal Render Pipeline/" + shader));
+            material = new Material(shader == null ? UsualShader() : Shader.Find("Universal Render Pipeline/" + shader));
             material.SetColor("_BaseColor", new Color(r, g, b));
             AssetDatabase.CreateAsset(material, path);
             return material;

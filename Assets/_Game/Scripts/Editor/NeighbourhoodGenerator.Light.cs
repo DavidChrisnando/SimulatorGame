@@ -1,0 +1,175 @@
+using System.Collections.Generic;
+using System.Linq;
+using HotelJuragan.Gameplay;
+using UnityEditor;
+using UnityEngine;
+
+namespace HotelJuragan.EditorTools
+{
+    /// <summary>The game's own shader for almost everything, and the places from where lamps shine.</summary>
+    public static partial class NeighbourhoodGenerator
+    {
+        private const string LightFolder = "Assets/_Game/Art/Lighting";
+        private const string UnityShader = "Universal Render Pipeline/Simple Lit"; // What every material had before.
+        private const int Rooms = 8;
+
+        private static readonly Color WarmLight = new Color(1f, 0.66f, 0.3f);
+
+        // How strongly each kind of ground or wall shows its soft marks: patches, grass, plaster and soil, and then slow waves.
+        // What isn't here stays smooth. Change it on the material itself, because Build Neighbourhood sets it only once.
+        private static readonly Dictionary<string, (Vector4 marks, float waves)> Surfaces = new Dictionary<string, (Vector4, float)>
+        {
+            { "Ground", (new Vector4(0.12f, 0.42f, 0f, 0f), 0.16f) },
+            { "Parking grass", (new Vector4(0.12f, 0.42f, 0f, 0f), 0.1f) },
+            { "Leaves", (new Vector4(0.2f, 0.35f, 0f, 0f), 0f) },
+            { "Soil", (new Vector4(0.1f, 0f, 0.06f, 0.38f), 0.12f) },
+            { "Path", (new Vector4(0.12f, 0f, 0.14f, 0.1f), 0.07f) },
+            { "Asphalt", (new Vector4(0.12f, 0f, 0.16f, 0.22f), 0.08f) },
+            { "Paving", (new Vector4(0.14f, 0f, 0.12f, 0f), 0.08f) },
+            { "Stone", (new Vector4(0.12f, 0f, 0.14f, 0f), 0.05f) },
+            { "Key tiles", (new Vector4(0.08f, 0f, 0.06f, 0f), 0.04f) },
+            { "Deck", (new Vector4(0.1f, 0f, 0.16f, 0f), 0.04f) },
+            { "Concrete", (new Vector4(0.08f, 0f, 0.1f, 0f), 0.03f) },
+            { "Floor", (new Vector4(0.05f, 0f, 0.06f, 0f), 0.03f) },
+            { "Wall", (new Vector4(0.07f, 0f, 0.06f, 0f), 0.025f) },
+            { "Wall cream", (new Vector4(0.07f, 0f, 0.06f, 0f), 0.025f) },
+            { "Wall blue", (new Vector4(0.07f, 0f, 0.06f, 0f), 0.025f) },
+            { "Wall pink", (new Vector4(0.07f, 0f, 0.06f, 0f), 0.025f) },
+            { "Wall mint", (new Vector4(0.07f, 0f, 0.06f, 0f), 0.025f) },
+            { "Warung wall", (new Vector4(0.07f, 0f, 0.06f, 0f), 0.03f) },
+            { "Roof", (new Vector4(0.12f, 0f, 0.16f, 0f), 0.05f) },
+            { "Brick", (new Vector4(0.12f, 0f, 0.16f, 0f), 0f) },
+            { "Wood", (new Vector4(0.1f, 0f, 0.16f, 0f), 0f) },
+            { "Dark wood", (new Vector4(0.08f, 0f, 0.14f, 0f), 0f) }
+        };
+
+        /// <summary>For new materials. Without the file of the game's own shader they get Unity's.</summary>
+        private static Shader UsualShader()
+        {
+            Shader cozy = CozyShader();
+            return cozy != null ? cozy : Shader.Find(UnityShader);
+        }
+
+        private static Shader CozyShader() => AssetDatabase.LoadAssetAtPath<Shader>(LightFolder + "/CozyLit.shader");
+
+        /// <summary>
+        /// Gives the game's materials its own shader, once. Their colours and pictures stay, because both shaders use the same
+        /// names. Materials with any other shader were chosen on purpose, such as lit lamps, and are left alone.
+        /// </summary>
+        private static void UseCozyLight()
+        {
+            Shader cozy = CozyShader();
+            var marks = AssetDatabase.LoadAssetAtPath<Texture>(LightFolder + "/Cozy surface.png");
+            if (cozy == null || marks == null)
+            {
+                Debug.LogWarning("The shader or the picture for the light is missing in " + LightFolder + ". The materials stay as they are.");
+                return;
+            }
+            int changed = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { MaterialFolder }))
+            {
+                var material = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                if (material.shader.name == UnityShader) material.shader = cozy;
+                if (material.shader != cozy || material.GetTexture("_SurfaceMap") != null) continue; // Done before.
+
+                material.SetTexture("_SurfaceMap", marks);
+                if (Surfaces.TryGetValue(material.name, out (Vector4 marks, float waves) surface))
+                {
+                    material.SetVector("_SurfaceAmount", surface.marks);
+                    material.SetFloat("_SurfaceWaves", surface.waves);
+                }
+                bool isPerson = material.name == "Owner colours" || material.name.StartsWith("Character_");
+                if (isPerson) material.SetFloat("_Rim", 0.5f);
+                EditorUtility.SetDirty(material);
+                changed++;
+            }
+            if (changed == 0) return;
+            AssetDatabase.SaveAssets();
+            Debug.Log($"{changed} materials now use the game's own shader, Cozy Lit.");
+        }
+
+        /// <summary>From where lamps light their surroundings, and a simple bulb for places that had no lamp yet.</summary>
+        private static void BuildLampLights(SceneBuilder b, HotelDirector director, GameObject sun, Transform owner)
+        {
+            var lights = SceneBuilder.Need<LampLights>(sun);
+            b.Connect(lights, "dayLight", sun != null ? sun.GetComponent<DayLight>() : null);
+            b.Connect(lights, "owner", owner);
+
+            for (int number = 1; number <= Rooms; number++)
+            {
+                string room = "Kamar " + number;
+                Transform front = Of(b.Find(room + " roof and front"));
+                Transform finished = Of(b.Find(room + " finished"));
+                if (front == null || finished == null) continue;
+                // Under the edge of the roof, above the door. It hides together with the front.
+                NightLamps bulb = Bulb(b, director, room + " bulb", front, new Vector3(0f, 2.41f, -2.3f));
+                LightFrom(b, room + " bulb light", bulb, finished, new Vector3(0f, 2.15f, -2.65f), WarmLight, 4.6f, 1f, LampLight.Shines.WhileLampShows);
+                // While the front is hidden, the light inside the room takes over.
+                LightFrom(b, room + " light inside", bulb, finished, new Vector3(0f, 2f, -0.4f), WarmLight, 4.6f, 0.8f, LampLight.Shines.WhileFrontIsOpen);
+            }
+
+            Transform reception = Of(b.Find("Reception"));
+            if (reception != null)
+            {
+                NightLamps desk = Bulb(b, director, "Reception lamp", reception, new Vector3(0.7f, 1.02f, 0.15f));
+                LightFrom(b, "Reception lamp light", desk, reception, new Vector3(0.6f, 1.6f, -0.2f), WarmLight, 4.2f, 1f, LampLight.Shines.WhileLampShows);
+            }
+
+            // One light for a whole row of small lamps, because only eight fit in the picture.
+            LightFrom(b, "Sign lamps light", Lamps(b, "Level 3 look"), Of(b.Find("Level 3 look")), new Vector3(0f, 3.1f, -0.5f), new Color(1f, 0.74f, 0.42f), 5f, 1.1f, LampLight.Shines.Always);
+            LightFrom(b, "Restaurant lanterns light", Lamps(b, "Restaurant lanterns"), Of(b.Find("Restaurant lanterns")), new Vector3(0f, 1.95f, -1.1f), new Color(1f, 0.56f, 0.32f), 4.2f, 1.2f, LampLight.Shines.WhileLampShows);
+            LightFrom(b, "Kamar 1 porch lantern light", Lamps(b, "Kamar 1 porch lantern"), Of(b.Find("Kamar 1 porch lantern")), new Vector3(0.03f, 0f, -0.4f), WarmLight, 3f, 0.5f, LampLight.Shines.WhileLampShows);
+
+            // The three kinds of lamps for the yard: white bulbs, red lanterns and torches.
+            var colours = new[] { WarmLight, new Color(1f, 0.52f, 0.3f), new Color(1f, 0.6f, 0.25f) };
+            for (int style = 1; style <= colours.Length; style++)
+            {
+                NightLamps bulbs = Lamps(b, $"Lights {style} bulbs");
+                for (int i = 1; b.Find($"Lights {style} lamp {i}") != null; i++)
+                {
+                    GameObject lamp = b.Find($"Lights {style} lamp {i}");
+                    LightFrom(b, lamp.name + " light", bulbs, lamp.transform.parent, lamp.transform.localPosition + Vector3.up * 0.15f, colours[style - 1], 3.2f, 0.9f, LampLight.Shines.WhileLampShows);
+                }
+            }
+        }
+
+        private static NightLamps Lamps(SceneBuilder b, string id)
+        {
+            GameObject lamps = b.Find(id);
+            return lamps != null ? lamps.GetComponent<NightLamps>() : null;
+        }
+
+        /// <summary>A bare bulb that is on from evening to morning.</summary>
+        private static NightLamps Bulb(SceneBuilder b, HotelDirector director, string id, Transform parent, Vector3 position)
+        {
+            Transform place = b.Group(id, parent, position);
+            Material off = Colour("Lamp", 1f, 0.9f, 0.55f);
+            b.Shape(id + " glass", place, PrimitiveType.Sphere, Vector3.zero, new Vector3(0.15f, 0.17f, 0.15f), off, false);
+            var lamps = SceneBuilder.Need<NightLamps>(ObjectOf(place));
+            b.Connect(lamps, "director", director);
+            b.Connect(lamps, "off", off);
+            b.Connect(lamps, "lit", Colour("Lamp lit", 1f, 0.85f, 0.45f, "Unlit"));
+            return lamps;
+        }
+
+        /// <summary>Only the position is updated later, so the colour, reach and strength can be changed by hand.</summary>
+        private static void LightFrom(SceneBuilder b, string id, NightLamps lamps, Transform parent, Vector3 position, Color colour, float metres, float strength, LampLight.Shines shines)
+        {
+            if (lamps == null || parent == null) return;
+            b.Ensure(id, parent,
+                () =>
+                {
+                    var place = new GameObject();
+                    var light = new SerializedObject(place.AddComponent<LampLight>());
+                    light.FindProperty("lamps").objectReferenceValue = lamps;
+                    light.FindProperty("colour").colorValue = colour;
+                    light.FindProperty("metres").floatValue = metres;
+                    light.FindProperty("strength").floatValue = strength;
+                    light.FindProperty("shines").enumValueIndex = (int)shines;
+                    light.ApplyModifiedPropertiesWithoutUndo();
+                    return place;
+                },
+                item => SceneBuilder.Place(item, position));
+        }
+    }
+}

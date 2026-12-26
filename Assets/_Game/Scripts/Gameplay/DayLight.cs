@@ -3,59 +3,93 @@ using UnityEngine;
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// Colours the sunlight, the shadows and the sky for the time of day: honey before sunset, a warm mauve evening while
-    /// people are still up, and a blue night after 23.00. It is never dark, so doors, paths and signs stay easy to see.
-    /// It uses the one light that is already there.
+    /// The sun and the colours of the day. The sun comes from the east in the morning, stands high at noon and is low and
+    /// golden from the west before it sets. Then a soft moon takes over. It is never dark, so doors, paths and signs stay easy
+    /// to see. It uses the one light that is already there. Everything with the shader Cozy Lit gets its other colours here too.
     /// </summary>
     [RequireComponent(typeof(Light))]
     public sealed class DayLight : MonoBehaviour
     {
+        /// <summary>How everything looks at one time of day. In between, it changes gradually.</summary>
         private readonly struct Moment
         {
             public readonly float Hour;
             public readonly float Strength;
+            public readonly float Height; // In degrees above the ground. Low makes long shadows.
+            public readonly float Turn; // Where the shadows point: 0 is north, below 0 is west and above 0 is east.
+            public readonly float Lamps; // How bright lamps are, if they are on.
             public readonly Color Sun;
-            public readonly Color Shadow;
+            public readonly Color Sky; // Light in the shade, on what looks up,
+            public readonly Color Side; // on walls,
+            public readonly Color Ground; // and on what looks down.
+            public readonly Vector3 Dark; // Red, green and blue that dark places get more or less of.
+            public readonly Vector3 Bright; // The same for bright places.
 
-            public Moment(float hour, float strength, Color sun, Color shadow)
+            public Moment(float hour, float strength, float height, float turn, float lamps, Color sun, Color sky, Color side, Color ground, Vector3 dark, Vector3 bright)
             {
                 Hour = hour;
                 Strength = strength;
+                Height = height;
+                Turn = turn;
+                Lamps = lamps;
                 Sun = sun;
-                Shadow = shadow;
+                Sky = sky;
+                Side = side;
+                Ground = ground;
+                Dark = dark;
+                Bright = bright;
             }
         }
 
         private const float ChangePerSecond = 3f;
+        // The sun turns in steps that nobody can see. If it moved in every frame, the edges of all shadows would creep.
+        private const float SmallestTurn = 0.4f;
+        // More colour than Unity's own shader gives. 0 changes nothing.
+        private const float Richness = 0.05f;
+        // The side of a wall or a person that looks towards the sun is this much brighter, even in the shade.
+        private const float SunnySide = 0.22f;
+        // How much darker walls and furniture are just above the floor.
+        private const float DarkFeet = 0.38f;
+        // The rooms with another floor above them: west of this, and north of this.
+        private const float UpstairsEast = 2.1f;
+        private const float UpstairsSouth = 9.3f;
 
-        private static readonly Color NightSun = new Color(0.62f, 0.7f, 1f);
-        private static readonly Color NightShadow = new Color(0.43f, 0.45f, 0.62f);
-        // Early evening: reddish grey instead of blue, so the lamps and windows look at home in it.
-        private static readonly Color DuskSun = new Color(0.92f, 0.78f, 0.86f);
-        private static readonly Color DuskShadow = new Color(0.46f, 0.43f, 0.57f);
-        // The shadows are bluish, so the sun has to be clearly warm, or both together look cold on a wall.
-        private static readonly Color DaySun = new Color(1f, 0.96f, 0.86f);
-        private static readonly Color DayShadow = new Color(0.66f, 0.66f, 0.73f);
+        private static readonly Color Noon = new Color(0.64f, 0.68f, 0.77f);
 
-        // In between, the light changes gradually. The first and last lines must be the same.
-        // Sun and shadow add up: more strength than this turns white sheets and walls into flat white.
+        // Except for the two lines at one hour, where the light is out: that is where the sun and the moon change places.
+        // The first and last lines must be the same. Sun and shade add up, so more of both turns white sheets into flat white.
         private static readonly Moment[] Moments =
         {
-            new Moment(0f, 0.45f, NightSun, NightShadow),
-            new Moment(5f, 0.45f, NightSun, NightShadow),
-            new Moment(6.5f, 0.85f, new Color(1f, 0.74f, 0.5f), new Color(0.58f, 0.55f, 0.66f)),
-            new Moment(9f, 0.95f, DaySun, DayShadow),
-            new Moment(16f, 0.95f, DaySun, DayShadow),
-            // The lilac shadow also lies on what the sun lights. With less green than this in the sun, a cream wall turns pink.
-            new Moment(18f, 1.05f, new Color(1f, 0.87f, 0.46f), new Color(0.6f, 0.54f, 0.68f)),
-            new Moment(19.5f, 0.4f, DuskSun, DuskShadow),
-            new Moment(21.5f, 0.4f, DuskSun, DuskShadow),
-            new Moment(23f, 0.45f, NightSun, NightShadow),
-            new Moment(24f, 0.45f, NightSun, NightShadow)
+            // Hour, strength, height, turn, lamps, then sun, sky, side, ground, dark, bright.
+            Night(0f, 0.55f, 1.7f),
+            Night(4.6f, 0.5f, 1.7f),
+            Night(5.3f, 0f, 1.2f),
+            new Moment(5.3f, 0f, 18f, -60f, 1.2f, Of(1f, 0.6f, 0.4f), Of(0.43f, 0.49f, 0.63f), Of(0.36f, 0.39f, 0.51f), Of(0.26f, 0.28f, 0.38f), By(-0.04f, 0f, 0.05f), By(0.05f, 0f, -0.06f)),
+            new Moment(6.5f, 0.9f, 26f, -54f, 0f, Of(1f, 0.74f, 0.5f), Of(0.57f, 0.6f, 0.75f), Of(0.52f, 0.5f, 0.61f), Of(0.49f, 0.42f, 0.42f), By(-0.03f, -0.01f, 0.06f), By(0.04f, 0.01f, -0.03f)),
+            new Moment(8f, 1.25f, 36f, -44f, 0f, Of(1f, 0.84f, 0.64f), Of(0.61f, 0.66f, 0.78f), Of(0.56f, 0.55f, 0.63f), Of(0.55f, 0.48f, 0.44f), By(-0.03f, -0.01f, 0.06f), By(0.04f, 0.01f, -0.03f)),
+            new Moment(10.5f, 1.22f, 50f, -20f, 0f, Of(1f, 0.95f, 0.84f), Noon, Of(0.61f, 0.59f, 0.59f), Of(0.61f, 0.54f, 0.46f), By(-0.03f, -0.01f, 0.05f), By(0.03f, 0.01f, -0.03f)),
+            new Moment(12f, 1.22f, 56f, 14f, 0f, Of(1f, 0.95f, 0.84f), Noon, Of(0.61f, 0.59f, 0.59f), Of(0.61f, 0.54f, 0.46f), By(-0.03f, -0.01f, 0.05f), By(0.03f, 0.01f, -0.03f)),
+            new Moment(15.5f, 1.3f, 46f, 34f, 0f, Of(1f, 0.93f, 0.78f), Noon, Of(0.61f, 0.58f, 0.59f), Of(0.61f, 0.53f, 0.45f), By(-0.03f, -0.01f, 0.05f), By(0.03f, 0.01f, -0.03f)),
+            new Moment(18f, 1.45f, 27f, 46f, 0.45f, Of(1f, 0.78f, 0.51f), Of(0.57f, 0.55f, 0.71f), Of(0.55f, 0.49f, 0.6f), Of(0.56f, 0.45f, 0.42f), By(-0.01f, -0.02f, 0.06f), By(0.05f, 0.015f, -0.04f)),
+            new Moment(19f, 0f, 18f, 54f, 1.4f, Of(1f, 0.5f, 0.4f), Of(0.48f, 0.48f, 0.62f), Of(0.43f, 0.41f, 0.52f), Of(0.34f, 0.31f, 0.38f), By(-0.03f, -0.01f, 0.05f), By(0.06f, 0f, -0.06f)),
+            Dusk(19f, 0f, 1.4f, Of(0.48f, 0.48f, 0.62f), Of(0.43f, 0.41f, 0.52f), Of(0.34f, 0.31f, 0.38f)),
+            Dusk(19.8f, 0.42f, 1.7f, Of(0.46f, 0.48f, 0.6f), Of(0.41f, 0.4f, 0.49f), Of(0.3f, 0.27f, 0.36f)),
+            Dusk(21.5f, 0.42f, 1.7f, Of(0.46f, 0.48f, 0.6f), Of(0.41f, 0.4f, 0.49f), Of(0.3f, 0.27f, 0.36f)),
+            Night(23f, 0.55f, 1.7f),
+            Night(24f, 0.55f, 1.7f)
         };
+
+        private static readonly int SkyId = Shader.PropertyToID("_CozySky");
+        private static readonly int SideId = Shader.PropertyToID("_CozySide");
+        private static readonly int GroundId = Shader.PropertyToID("_CozyGround");
+        private static readonly int DarkId = Shader.PropertyToID("_CozyDark");
+        private static readonly int BrightId = Shader.PropertyToID("_CozyBright");
+        private static readonly int UpstairsId = Shader.PropertyToID("_CozyUpstairs");
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private Camera view;
+        [Tooltip("For a very slow phone: no light from lamps, no soft marks on the ground and no bright edge around people.")]
+        [SerializeField] private bool simple;
 
         private Light sun;
         private Color daySky;
@@ -63,12 +97,39 @@ namespace HotelJuragan.Gameplay
 
         private float HourNow => director.Game.Clock.MinuteOfDay / 60f;
 
+        /// <summary>How brightly lamps light what is around them now. 0 by day.</summary>
+        public float LampStrength { get; private set; }
+
+        /// <summary>The direction in which the sunlight or the moonlight shines.</summary>
+        public Vector3 Direction => transform.forward;
+
+        private static Color Of(float red, float green, float blue) => new Color(red, green, blue);
+
+        private static Vector3 By(float red, float green, float blue) => new Vector3(red, green, blue);
+
+        /// <summary>Blue, with the moon in the south-east.</summary>
+        private static Moment Night(float hour, float strength, float lamps) =>
+            new Moment(hour, strength, 50f, -28f, lamps, Of(0.55f, 0.68f, 1f), Of(0.43f, 0.49f, 0.63f), Of(0.36f, 0.39f, 0.51f), Of(0.26f, 0.28f, 0.38f), By(-0.04f, 0f, 0.05f), By(0.05f, 0f, -0.06f));
+
+        /// <summary>Early evening: a little lilac in the blue, so the lamps and windows look at home in it.</summary>
+        private static Moment Dusk(float hour, float strength, float lamps, Color sky, Color side, Color ground) =>
+            new Moment(hour, strength, 50f, -28f, lamps, Of(0.72f, 0.76f, 1f), sky, side, ground, By(-0.03f, -0.01f, 0.05f), By(0.06f, 0f, -0.06f));
+
         private void Start()
         {
             sun = GetComponent<Light>();
             daySky = view.backgroundColor;
             hour = HourNow;
+            if (simple) Shader.EnableKeyword("COZY_SIMPLE");
+            else Shader.DisableKeyword("COZY_SIMPLE");
+            Shader.SetGlobalVector(UpstairsId, new Vector4(UpstairsEast, UpstairsSouth, Floors.Height, 1f / Floors.Height));
             Show();
+        }
+
+        private void OnDestroy()
+        {
+            // These stay after the game stops. Without them the scene view uses the colours of the scene's own settings.
+            foreach (int id in new[] { SkyId, SideId, GroundId, DarkId, BrightId }) Shader.SetGlobalVector(id, Vector4.zero);
         }
 
         private void Update()
@@ -88,12 +149,31 @@ namespace HotelJuragan.Gameplay
             Moment to = Moments[next];
             float part = Mathf.InverseLerp(from.Hour, to.Hour, hour);
 
-            Color shadow = Color.Lerp(from.Shadow, to.Shadow, part);
+            float strength = Mathf.Lerp(from.Strength, to.Strength, part);
+            Quaternion angle = Quaternion.Euler(Mathf.Lerp(from.Height, to.Height, part), Mathf.Lerp(from.Turn, to.Turn, part), 0f);
+            if (Quaternion.Angle(transform.rotation, angle) > SmallestTurn) transform.rotation = angle;
             sun.color = Color.Lerp(from.Sun, to.Sun, part);
-            sun.intensity = Mathf.Lerp(from.Strength, to.Strength, part);
-            RenderSettings.ambientLight = shadow;
+            sun.intensity = strength;
+            LampStrength = Mathf.Lerp(from.Lamps, to.Lamps, part);
+
+            Color sky = Color.Lerp(from.Sky, to.Sky, part);
+            Color side = Color.Lerp(from.Side, to.Side, part);
+            Color ground = Color.Lerp(from.Ground, to.Ground, part);
+            Set(SkyId, sky.linear, 1f);
+            // Less while the light is weak, because it comes from the other side after the sun has set.
+            Set(SideId, side.linear, SunnySide * Mathf.Min(1f, strength));
+            Set(GroundId, ground.linear, DarkFeet);
+            Vector3 dark = Vector3.Lerp(from.Dark, to.Dark, part);
+            Shader.SetGlobalVector(DarkId, new Vector4(dark.x, dark.y, dark.z, Richness));
+            Shader.SetGlobalVector(BrightId, Vector3.Lerp(from.Bright, to.Bright, part));
+
+            // For anything that still has one of Unity's own shaders.
+            RenderSettings.ambientLight = side;
             // Compared with noon, when the sky has the colour that is set on the camera.
-            view.backgroundColor = new Color(daySky.r * shadow.r / DayShadow.r, daySky.g * shadow.g / DayShadow.g, daySky.b * shadow.b / DayShadow.b);
+            view.backgroundColor = new Color(daySky.r * sky.r / Noon.r, daySky.g * sky.g / Noon.g, daySky.b * sky.b / Noon.b);
         }
+
+        /// <summary>Unity doesn't turn these into the kind of colour that a shader needs, so the caller has to.</summary>
+        private static void Set(int id, Color colour, float extra) => Shader.SetGlobalVector(id, new Vector4(colour.r, colour.g, colour.b, extra));
     }
 }

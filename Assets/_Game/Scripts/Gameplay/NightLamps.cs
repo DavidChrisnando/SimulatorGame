@@ -1,11 +1,13 @@
 using HotelJuragan.Core;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
     /// Makes the lamps under this object look lit from evening to morning. It only swaps their material for one that
-    /// ignores the darkness, because real lights are expensive on a phone. A lamp can also have painted patches of light.
+    /// ignores the darkness, because real lights are expensive on a phone. A lamp can also have painted patches of light, and
+    /// a LampLight that lights what is around it.
     /// </summary>
     public sealed class NightLamps : MonoBehaviour
     {
@@ -22,11 +24,25 @@ namespace HotelJuragan.Gameplay
         [SerializeField, Range(0, 23)] private int bedtime;
 
         private Renderer[] lamps;
+        private Renderer bulb; // One of the lamps, to know whether the player can see them.
         private bool isLit;
+
+        /// <summary>True while they are on.</summary>
+        public bool IsLit => isLit && isActiveAndEnabled;
+
+        /// <summary>False while they are hidden together with the wall they hang on, or with their whole floor.</summary>
+        public bool IsInView => bulb != null && !bulb.forceRenderingOff && !IsHidden;
+
+        /// <summary>True while the front of their room is hidden, so everyone can see inside.</summary>
+        public bool IsBehindOpenFront => bulb != null && !bulb.forceRenderingOff && IsHidden;
+
+        // The two ways in which HideWhenBlocking hides something.
+        private bool IsHidden => !bulb.enabled || bulb.shadowCastingMode == ShadowCastingMode.ShadowsOnly;
 
         private void Start()
         {
             lamps = GetComponentsInChildren<Renderer>(true);
+            bulb = System.Array.Find(lamps, lamp => System.Array.IndexOf(lamp.sharedMaterials, off) >= 0);
             Switch(IsLitNow());
         }
 

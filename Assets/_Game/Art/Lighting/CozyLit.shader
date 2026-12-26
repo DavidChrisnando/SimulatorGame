@@ -1,0 +1,228 @@
+// How almost everything in Hotel Juragan is drawn. It replaces Unity's Simple Lit and keeps its colours and pictures.
+// Added to the sun and its shadow: light from the sky, the sides and the ground, the nearest lamps, darker feet of walls and
+// furniture, soft marks on the surface, a bright edge around people, and richer colours. The sums are in CozyLight.hlsl.
+// One light, one pass and no full-screen effect, so it stays cheap on a phone. With COZY_SIMPLE it leaves out the lamps,
+// the marks and the bright edge, for very slow phones.
+Shader "Hotel Juragan/Cozy Lit"
+{
+    Properties
+    {
+        [MainTexture] _BaseMap ("Picture with the colours", 2D) = "white" {}
+        [MainColor] _BaseColor ("Colour", Color) = (1, 1, 1, 1)
+        [NoScaleOffset] _SurfaceMap ("Soft marks", 2D) = "linearGrey" {}
+        _SurfaceAmount ("Marks: patches, grass, plaster, soil", Vector) = (0, 0, 0, 0)
+        _SurfaceWaves ("Slow waves of light and dark", Range(0, 0.4)) = 0
+        _Rim ("Bright edge, for people", Range(0, 1)) = 0
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Hidden side", Float) = 2
+    }
+
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" "IgnoreProjector" = "True" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+        TEXTURE2D(_BaseMap);
+        SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_SurfaceMap);
+        SAMPLER(sampler_SurfaceMap);
+
+        // Every property is in here and the same for every pass, which the SRP Batcher needs.
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            half4 _BaseColor;
+            half4 _SurfaceAmount;
+            half _SurfaceWaves;
+            half _Rim;
+            half _Cull;
+        CBUFFER_END
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+
+            ZWrite On
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma target 2.0
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+
+            // The kinds of shadow that Unity can choose for the phone and the computer, and contact shading for the computer.
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _ COZY_SIMPLE
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "CozyLight.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                half3 normalWS : TEXCOORD2;
+                half3 shadeLight : TEXCOORD3;
+            };
+
+            Varyings Vertex(Attributes input)
+            {
+                Varyings output;
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.normalWS = half3(TransformObjectToWorldNormal(input.normalOS));
+                output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                // While the game isn't running, nothing sets our own values. The colour of the scene's settings is used then.
+                output.shadeLight = _CozySky.a > 0.5 ? CozyShadeLight(output.normalWS, half3(_MainLightPosition.xyz)) : half3(SampleSH(output.normalWS));
+                return output;
+            }
+
+            half4 Fragment(Varyings input) : SV_Target
+            {
+                half3 normal = half3(normalize(input.normalWS));
+                half3 colour = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
+            #if !defined(COZY_SIMPLE)
+                half4 marks = SAMPLE_TEXTURE2D(_SurfaceMap, sampler_SurfaceMap, CozySurfacePlace(input.positionWS, normal));
+                colour = CozySurface(colour, marks, _SurfaceAmount, _SurfaceWaves, input.positionWS);
+            #endif
+
+                Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS), input.positionWS, half4(1.0, 1.0, 1.0, 1.0));
+                // Around people the sun reaches a little further, so faces and arms stay soft.
+                half around = _Rim * 0.4;
+                half facing = saturate((dot(normal, sun.direction) + around) / (1.0 + around));
+                half3 sunLight = sun.color * (facing * sun.shadowAttenuation * sun.distanceAttenuation);
+                half3 shadeLight = input.shadeLight;
+            #if defined(_SCREEN_SPACE_OCCLUSION)
+                AmbientOcclusionFactor contact = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
+                sunLight *= contact.directAmbientOcclusion;
+                shadeLight *= contact.indirectAmbientOcclusion;
+            #endif
+                half3 light = (shadeLight + sunLight) * CozyFoot(input.positionWS, normal.y);
+
+            #if !defined(COZY_SIMPLE)
+                UNITY_BRANCH
+                if (_CozyLampsOn > 0.0) light += CozyLamps(input.positionWS, normal);
+
+                UNITY_BRANCH
+                if (_Rim > 0.0)
+                {
+                    half edge = 1.0 - saturate(dot(normal, half3(normalize(_WorldSpaceCameraPos - input.positionWS))));
+                    light += (input.shadeLight + sun.color * 0.35) * (_Rim * 2.5 * edge * edge * edge);
+                }
+            #endif
+
+                return half4(CozyGrade(colour * light), 1.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma target 2.0
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection; // Set by Unity while it draws the shadows.
+
+            float4 Vertex(float4 positionOS : POSITION, float3 normalOS : NORMAL) : SV_POSITION
+            {
+                float3 place = TransformObjectToWorld(positionOS.xyz);
+                float3 moved = ApplyShadowBias(place, TransformObjectToWorldNormal(normalOS), _LightDirection);
+                // Unity moves the shadow away from walls and feet by about 15 cm, which leaves a bright line there. This is enough.
+                return ApplyShadowClamping(TransformWorldToHClip(lerp(place, moved, 0.64)));
+            }
+
+            half4 Fragment() : SV_Target
+            {
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+
+            ZWrite On
+            ColorMask R
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma target 2.0
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+
+            float4 Vertex(float4 positionOS : POSITION) : SV_POSITION
+            {
+                return TransformObjectToHClip(positionOS.xyz);
+            }
+
+            half Fragment(float4 positionCS : SV_POSITION) : SV_Target
+            {
+                return positionCS.z;
+            }
+            ENDHLSL
+        }
+
+        // Only for the contact shading on a computer.
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+
+            ZWrite On
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma target 2.0
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                half3 normalWS : TEXCOORD0;
+            };
+
+            Varyings Vertex(float4 positionOS : POSITION, float3 normalOS : NORMAL)
+            {
+                Varyings output;
+                output.positionCS = TransformObjectToHClip(positionOS.xyz);
+                output.normalWS = half3(TransformObjectToWorldNormal(normalOS));
+                return output;
+            }
+
+            half4 Fragment(Varyings input) : SV_Target
+            {
+                return half4(normalize(input.normalWS), 0.0);
+            }
+            ENDHLSL
+        }
+    }
+
+    Fallback "Hidden/Universal Render Pipeline/FallbackError"
+}
