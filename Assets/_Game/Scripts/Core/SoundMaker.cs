@@ -3,19 +3,19 @@ using System;
 namespace HotelJuragan.Core
 {
     /// <summary>Each sound in the game. Add new ones at the end, because SoundSet uses the numbers.</summary>
-    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water, Evening, Sparrow, Bulbul, Dove, Motorbike, Gecko, Rain, Thunder, Drip, Frogs, Purr, Meow, Rooster, Cluck, Leaves, Engine, BikeBell, Bowl }
+    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water, Evening, Sparrow, Bulbul, Dove, Motorbike, Gecko, Rain, Thunder, Drip, Frogs, Purr, Meow, Rooster, Cluck, Leaves, Engine, BikeBell, Bowl, Song, Dance, Senam, Guitar, HandWater }
 
     /// <summary>
     /// Calculates every sound of the game, so there are no files whose licence matters. SoundSet can replace each one with a recording.
     /// The result is a list of numbers from -1 to 1. The same sound always comes out the same.
     /// </summary>
-    public static class SoundMaker
+    public static partial class SoundMaker
     {
         /// <summary>Numbers for each second. Half of what a CD uses, which is enough for a phone's speaker.</summary>
         public const int Rate = 22050;
 
         /// <summary>These go on until something stops them, so their end has to fit their beginning.</summary>
-        public static bool IsLoop(SoundKind kind) => kind == SoundKind.Broom || kind == SoundKind.Day || kind == SoundKind.Night || kind == SoundKind.Water || kind == SoundKind.Evening || kind == SoundKind.Rain || kind == SoundKind.Engine;
+        public static bool IsLoop(SoundKind kind) => kind == SoundKind.Broom || kind == SoundKind.Day || kind == SoundKind.Night || kind == SoundKind.Water || kind == SoundKind.Evening || kind == SoundKind.Rain || kind == SoundKind.Engine || kind == SoundKind.HandWater || IsMusic(kind);
 
         public static float[] Make(SoundKind kind)
         {
@@ -59,6 +59,11 @@ namespace HotelJuragan.Core
                 case SoundKind.Engine: return Engine();
                 case SoundKind.BikeBell: return BikeBell();
                 case SoundKind.Bowl: return Bowl();
+                case SoundKind.Song: return Song();
+                case SoundKind.Dance: return Dance();
+                case SoundKind.Senam: return Senam();
+                case SoundKind.Guitar: return Guitar();
+                case SoundKind.HandWater: return HandWater();
                 default: return Night();
             }
         }
@@ -470,6 +475,17 @@ namespace HotelJuragan.Core
                 AddNote(sound, starts[i], 4310, loud * 0.12, 0.02, 0.002);
             }
             return Finish(sound, 0.09f);
+        }
+
+        /// <summary>The tap in the yard: a thin stream that splashes on the hands and into the bowl.</summary>
+        private static float[] HandWater()
+        {
+            const double length = 3;
+            float[] sound = Breeze(length, 97, 1500, 0.5, 0.2);
+            var random = new Random(101);
+            AddDrops(sound, random, (int)(length * 60), 700, 1900, 0.006, 0.22);
+            AddDrops(sound, random, (int)(length * 7), 380, 620, 0.016, 0.2); // It gurgles.
+            return Finish(sound, 0.17f);
         }
 
         // The parts that sounds are made of
