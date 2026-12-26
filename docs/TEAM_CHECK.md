@@ -177,3 +177,18 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 3. Walk over the slab bridges: shoes don't sink in visibly. Watch a delivery arrive.
 4. The light at the gate at 20.00 lies on top of the slabs.
 5. Listen at 09.00, 14.00, 20.00 and 02.00, then on the title screen and in pause.
+
+## Sixth batch: corrected light and softer screens
+26 December 2026, joined with the gameplay batch ba77245. **Written, not yet run in Unity.**
+
+- **Corrected:** at the Editor's normal quality the sun would have shone on nothing. LookShots uses the phone's settings and would not have shown it.
+- **Cheaper evenings:** the shader skips groups of lamps that are too far away, and the lamp script rests by day. The offline pictures stayed the same.
+- **Screens:** buttons press in, panels open softly and can be used at once, money counts up or down, and small stars fall from the goal sign at a star, a level or new land. `MotionGenerator.cs` adds the parts to the screen.
+
+**Expected:** 484 Edit Mode and 155 Play Mode tests, after Build Neighbourhood. The two new ones are in `ScreenMotionTest`.
+
+**By hand**
+1. Noon in normal Play mode, not only in LookShots: there is sunlight and people have shadows.
+2. Walk along the rooms at 20.00: lamp light comes and goes softly and has no straight edges.
+3. Tap quickly through a conversation, the phone and the recap. Nothing blinks, waits or stays small.
+4. Pay for something: the money ends at the right amount.

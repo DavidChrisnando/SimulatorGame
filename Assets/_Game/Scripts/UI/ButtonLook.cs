@@ -67,6 +67,7 @@ namespace HotelJuragan.UI
         {
             if (eventData.button != PointerEventData.InputButton.Left) return;
             if (!TryGetComponent(out Selectable button) || !button.IsInteractable() || button.targetGraphic == null) return;
+            if (!isActiveAndEnabled) return; // Another part of the button may have closed the panel already.
             isHeld = goesIn = true;
             if (isMoving) return;
             Remember(button.targetGraphic);
