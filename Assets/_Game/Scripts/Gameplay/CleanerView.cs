@@ -18,11 +18,17 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Transform waitingPlace;
         [Tooltip("In front of Kamar 1, Kamar 2 and so on, a little beside the door.")]
         [SerializeField] private Transform[] roomPlaces;
+        [Tooltip("Kamar 1, Kamar 2 and so on. She goes inside to clean them.")]
+        [SerializeField] private Transform[] rooms = new Transform[0];
         [Tooltip("Beside the piles of leaves, in the same order.")]
         [SerializeField] private Transform[] leafPlaces = new Transform[0];
 
+        private const float LeastSecondsInside = 7f;
+
         // Where she stands now, or null on the way and at home.
         private Transform reached;
+        private RoomSweeping sweeping; // She is inside a room, or null.
+        private float staysUntil; // Once inside she sweeps for a while, also when the room is clean sooner.
 
         /// <summary>She stands in her corner, so the owner can talk to her.</summary>
         public bool IsWaiting => reached != null && reached == waitingPlace;
@@ -41,11 +47,24 @@ namespace HotelJuragan.Gameplay
                 Transform next = WantedPlace;
                 if (isOut ? next != null && next == reached : next == null)
                 {
-                    if (reached != null && System.Array.IndexOf(leafPlaces, reached) >= 0) Sweep();
+                    int room = reached != null ? System.Array.IndexOf(roomPlaces, reached) : -1;
+                    if (room >= 0 && room < rooms.Length) CleanInside(rooms[room]);
+                    else if (reached != null && System.Array.IndexOf(leafPlaces, reached) >= 0) Sweep();
                     yield return null;
                     continue;
                 }
                 StopSweeping();
+                if (sweeping != null)
+                {
+                    while (Time.time < staysUntil)
+                    {
+                        sweeping.Work();
+                        yield return null;
+                    }
+                    while (!sweeping.Leave(reached.position)) yield return null;
+                    body.ReturnToGround();
+                    sweeping = null;
+                }
                 if (!isOut) body.Appear(home);
                 isOut = true;
                 reached = null;
@@ -57,6 +76,17 @@ namespace HotelJuragan.Gameplay
                 body.Disappear();
                 isOut = false;
             }
+        }
+
+        private void CleanInside(Transform room)
+        {
+            if (sweeping == null)
+            {
+                body.LeaveGround();
+                staysUntil = Time.time + LeastSecondsInside;
+                sweeping = new RoomSweeping(body.transform, room);
+            }
+            sweeping.Work();
         }
 
         private void Sweep()

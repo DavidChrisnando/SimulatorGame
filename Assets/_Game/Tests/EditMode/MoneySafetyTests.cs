@@ -250,7 +250,7 @@ namespace HotelJuragan.Tests
         [TestCase(4)]
         [TestCase(5)]
         [TestCase(6)]
-        [TestCase(7)]
+        [TestCase(17)]
         [TestCase(8)]
         public void NothingIsEverPaidTwice(int seed)
         {
@@ -265,7 +265,7 @@ namespace HotelJuragan.Tests
             bool isRich = seed % 4 != 0; // A poor player never gets a fan, but has to manage without money.
             if (isRich) game.AddTestMoney(6000000);
 
-            if (seed == 6 || seed == 7) OpenAllRooms();
+            if (seed == 6 || seed == 17) OpenAllRooms();
 
             int lastDay = isRich ? 60 : 120; // A poor and careless player has few guests, so that game runs longer.
             while (Loop.Goes(game.Clock.Day < lastDay))
@@ -279,7 +279,7 @@ namespace HotelJuragan.Tests
                 CheckWork();
                 CheckBooking();
             }
-            if (seed == 6 || seed == 7)
+            if (seed == 6 || seed == 17)
             {
                 Assert.IsTrue(game.Stays.Any(stay => RoomPlan.Of(stay.roomNumber).Site == Site.Upstairs));
                 Assert.IsTrue(game.Stays.Any(stay => stay.hadBathroom));

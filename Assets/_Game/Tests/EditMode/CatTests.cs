@@ -23,7 +23,7 @@ namespace HotelJuragan.Tests
         /// <summary>A quiet hotel at this time.</summary>
         private void Open(int day, int hour, int minute = 0, int stays = 2, int pets = 0, int pettedDay = 0, int name = 0, RoomState room = RoomState.Dirty)
         {
-            var save = new SaveData { minute = GameClock.StartOfDay(day) + hour * 60 + minute, balance = 100000, ownsPlot = true, isOpen = true, hadPayingGuest = true, plannedDay = day, catPets = pets, catPettedDay = pettedDay, catName = name };
+            var save = new SaveData { minute = GameClock.StartOfDay(day) + hour * 60 + minute, balance = 100000, ownsPlot = true, isOpen = true, hadPayingGuest = true, plannedDay = day, hasEarlyGuests = true, catPets = pets, catPettedDay = pettedDay, catName = name };
             for (int i = 1; i <= stays; i++)
             {
                 save.stays.Add(new Stay { number = i, guestNumber = i, roomNumber = 1, stars = 4, arrivedAt = 1, paidAt = 2, checkOutAt = 3, leftAt = 3, roomPrice = 75000 });

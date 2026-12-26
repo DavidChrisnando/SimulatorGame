@@ -60,6 +60,7 @@ namespace HotelJuragan.Gameplay
             {
                 if (Problem == ToiletProblem.Dirty) return director.Texts.Get("toilet.dirty");
                 if (Problem == ToiletProblem.NoPaper) return director.Texts.Get(!Game.HasPaperForToilet ? "toilet.fetch" : HasPaper ? "toilet.no_paper" : "toilet.borrow");
+                if (building.TryGetComponent(out BathroomFixtures fixtures) && fixtures.HasGuest) return director.Texts.Get("toilet.taken");
                 return director.Texts.Get("toilet.fine", Game.Stock.AmountOf(StockItem.Paper));
             }
         }

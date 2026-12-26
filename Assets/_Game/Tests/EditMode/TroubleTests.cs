@@ -61,6 +61,8 @@ namespace HotelJuragan.Tests
                 });
             }
             save.trouble = new TroubleSave { nextAt = save.minute + 1, nextKind = kind };
+            save.plannedDay = 5;
+            save.visitors.Clear(); // A new visitor would end the fast time.
             save.transactions.Clear();
             save.balance = 1000000;
             change?.Invoke(save);
