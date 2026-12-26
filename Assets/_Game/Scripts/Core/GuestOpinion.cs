@@ -175,6 +175,7 @@ namespace HotelJuragan.Core
             bool noTowel = stay.Towel == TowelState.Never;
             double tipChance = noTowel ? 0 : values.TipChance + extraTipChance + (fastTowel ? values.ExtraTipChanceForFastTowel : 0)
                 + (stay.servedBreakfast ? values.ExtraTipChanceForBreakfast : 0) + (stay.chattedAt > 0 ? values.ExtraTipChanceForChat : 0)
+                + (stay.teaGivenAt > 0 ? values.ExtraTipChanceForTea : 0)
                 + (stay.bed == RoomExtras.PremiumBed ? values.ExtraTipChanceForPremiumBed : 0);
             if (random() >= tipChance) return;
             double percent = LowestTipPercent + random() * (HighestTipPercent - LowestTipPercent);

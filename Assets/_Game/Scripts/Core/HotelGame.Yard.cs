@@ -73,9 +73,11 @@ namespace HotelJuragan.Core
             if (invitesDay != Clock.Day) invitesToday = 0;
             invitesDay = Clock.Day;
             invitesToday++;
-            bool comes = random() < (IsYardTidy ? values.InviteChanceWhenTidy : values.InviteChance);
+            bool isSent = WillPakRtSendGuest;
+            bool comes = isSent || random() < (IsYardTidy ? values.InviteChanceWhenTidy : values.InviteChance);
             if (comes)
             {
+                if (isSent) favourGivenDay = 0; // Pak RT sends one person.
                 InvitedGuests++;
                 guestDueAt = Clock.Minute;
                 IsSkipping = false;

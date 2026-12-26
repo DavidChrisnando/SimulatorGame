@@ -686,6 +686,29 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheGameSaysClearlyThatAStarIsReady()
+        {
+            yield return Load();
+            PrepareForStar();
+            Assert.IsTrue(game.CanAskForStar);
+            // The words of the strip can still be from something else that happened in the preparation.
+            yield return WaitFor(() => GameObject.Find("Speech strip") != null && GameObject.Find("Speech strip").GetComponentsInChildren<Text>().Any(words => words.text.Contains("Syarat Bintang 1 sudah lengkap")), 60f, "the message about the star");
+            Assert.IsNotNull(GameObject.Find("Phone button new"));
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            string mark = $"Phone app {(int)PhoneApp.Level + 1} new";
+            Assert.AreEqual("Siap!", GameObject.Find(mark).GetComponentInChildren<Text>().text);
+            phone.Close();
+
+            Assert.IsTrue(game.AskForStar());
+            foreach (PhoneApp app in game.Apps.ToList()) game.SeeApp(app);
+            yield return null;
+            Assert.IsNull(GameObject.Find("Phone button new"));
+            phone.Open();
+            Assert.IsNull(GameObject.Find(mark));
+        }
+
+        [UnityTest]
         [Timeout(120000)]
         public IEnumerator TheFirstStarOpensTheLandAndKamarThreeCanBeReached()
         {
@@ -2727,6 +2750,43 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(120000)]
+        public IEnumerator ThePhoneKeepsTheStoriesOfGuests()
+        {
+            TestScene.EverybodyRests = true;
+            yield return Load();
+            game.TidyLand();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            game.AddTestStays(2);
+
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Reviews);
+            StringAssert.DoesNotContain("Cerita tamu", WordsInRow(2), "Nobody told anything yet.");
+            phone.Close();
+
+            game.Stays[0].chattedAt = 1;
+            phone.Open();
+            phone.OpenApp(PhonePage.Reviews);
+            StringAssert.StartsWith("Cerita tamu", WordsInRow(2));
+            Assert.AreEqual("1/36", ValueInRow(2));
+            phone.Tap(1);
+            StringAssert.StartsWith("Bu Ratih", WordsInRow(1));
+            Assert.AreEqual("1/3", ValueInRow(1));
+            Assert.IsNull(GameObject.Find("Phone row 2"), "Only who told something.");
+            phone.Tap(0);
+            StringAssert.Contains("cucu pertama", WordsInRow(1));
+            StringAssert.Contains("belum selesai", WordsInRow(2));
+            phone.Back();
+            StringAssert.StartsWith("Bu Ratih", WordsInRow(1));
+            phone.Back();
+            StringAssert.StartsWith("Keluhan minggu ini", WordsInRow(1));
+            phone.Close();
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
         public IEnumerator ThePlayerSetsAPriceSaysNoAndReadsAReview()
         {
             TestScene.EverybodyRests = true;
@@ -3668,7 +3728,7 @@ namespace HotelJuragan.Tests
             var look = UnityEngine.Object.FindFirstObjectByType<ActionButtonLook>(FindObjectsInactive.Include);
             Text words = look.GetComponentInChildren<Text>(true);
             string[] ids = { "serve", "clean", "cook", "cooking", "clean_room", "wash", "washing", "storage.1", "storage.2", "storage.3", "storage.4", "clean_on", "cleaning", "mattress",
-                "fan", "ac", "bathroom", "bed", "upgrade", "repairing", "towel", "sheet", "paper", "breakfast", "canopy", "land", "up", "again", "give_order", "talk", "chat", "invite",
+                "fan", "ac", "bathroom", "bed", "upgrade", "repairing", "towel", "sheet", "paper", "breakfast", "canopy", "land", "up", "again", "give_order", "talk", "chat", "tea", "invite",
                 "sweep", "boxes", "build", "tidy", "open" };
             foreach (string id in ids)
             {

@@ -342,6 +342,17 @@ namespace HotelJuragan.Gameplay
         [Min(0)] public long warungSoapPrice = 3000;
         [Min(0)] public long warungPaperPrice = 5000;
 
+        [Header("Afternoons")]
+        [Tooltip("A cat visits the yard. Who pets it often enough may name it, and it stays. It changes no money.")]
+        public bool catVisits = true;
+
+        [Header("Evenings")]
+        [Tooltip("On Tuesday, Thursday and Saturday evening Pak RT asks for soap or paper. Who helps him gets a sure guest from the street the next day.")]
+        public bool pakRtAsksFavours = true;
+        [Tooltip("On the other evenings a guest may ask for tea.")]
+        public bool guestsAskForTea = true;
+        [Range(0f, 1f)] public float extraTipChanceForTea = 0.1f;
+
         [Header("Boxes at the gate")]
         [Tooltip("Boxes wait at the gate this many game minutes. Then they come in by themselves. 0 means that orders go straight into the stock.")]
         [Min(0)] public int minutesToFetchBoxes = 120;
@@ -395,6 +406,10 @@ namespace HotelJuragan.Gameplay
                 BookingExtraPercent = bookingExtraPercent,
                 BedsAreMadeByHand = bedsAreMadeByHand,
                 CarriesByHand = carriesByHand,
+                CatVisits = catVisits,
+                PakRtAsksFavours = pakRtAsksFavours,
+                GuestsAskForTea = guestsAskForTea,
+                ExtraTipChanceForTea = extraTipChanceForTea,
                 WarungOrdersPerDay = warungOrdersPerDay,
                 WarungOrderPay = warungOrderPay,
                 WarungOrdersForBonus = warungOrdersForBonus,

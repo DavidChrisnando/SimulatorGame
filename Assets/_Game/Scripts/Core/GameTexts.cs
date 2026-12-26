@@ -57,9 +57,14 @@ namespace HotelJuragan.Core
         /// <summary>The same number always gives the same name.</summary>
         public string GuestName(int guestNumber)
         {
-            int count = CountLines("guest.name");
-            return count == 0 ? "[guest.name]" : Get("guest.name." + (guestNumber % count + 1));
+            return CountLines("guest.name") == 0 ? "[guest.name]" : Get("guest.name." + NameNumber(guestNumber));
         }
+
+        /// <summary>Which of the names in Texts.txt this guest has, counted from 1. Many guests share one, and with it one story.</summary>
+        public int NameNumber(int guestNumber) => guestNumber % Math.Max(1, CountLines("guest.name")) + 1;
+
+        /// <summary>What Bu Sri's customer at this place ordered today.</summary>
+        public string OrderedItem(int day, int place) => Get("warung.item." + ((day + place) % Math.Max(1, CountLines("warung.item")) + 1));
 
         /// <summary>True for names that start with Bu or Mbak.</summary>
         public bool IsWoman(int guestNumber)

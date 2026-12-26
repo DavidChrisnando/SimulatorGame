@@ -791,3 +791,14 @@ Eight simulated games for each kind of player, without ads. "Goal" buys only wha
 - **Money can't run out for good.** The balance can touch zero, but guests keep paying, cleaning works without soap and a day later there is money again. This also held for players who never bought supplies, never brought towels and never repaired the toilet.
 - **A bad rating can stop progress, and money doesn't fix it.** Players who ignored every towel and the toilet stayed at 2 rooms and no star, with nothing left to buy. Once they looked after the guests, the first star came after about 19 minutes. The goal line now names the most common complaint, so the player knows what to change.
 - **Buying supplies matters less than towels:** without any orders the first star came at 70 minutes instead of 56.
+
+## Evenings (26 December, nothing costs more)
+Simulated at 95a2239 with an ordinary player: from 19.00 to 22.00 the player was busy 1% of the time, and Bu Sri's three orders were gone by about 18.00. What was added keeps the prices and the pace:
+
+| What | Money |
+|---|---|
+| The last of Bu Sri's three orders comes at 19.00 | The same pay |
+| Pak RT asks for one soap or paper, three evenings a week | One item. The next day one invited person surely comes, instead of 50 or 85% of the time |
+| A guest asks for tea on the other evenings | Free. The chance of a tip is 10% higher for that guest (`extraTipChanceForTea`) |
+
+More paid work in the evening would change the pace: Rp10.000 a day more brings Kamar 2 about 4 to 6% sooner. In the same simulation Rp8.000 a day stayed under 5% for every player.

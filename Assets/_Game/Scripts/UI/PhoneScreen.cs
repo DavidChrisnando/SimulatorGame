@@ -85,6 +85,8 @@ namespace HotelJuragan.UI
 
         // Only the rows on the screen. Long lists have rowCount rows in all, and are never built completely.
         private readonly List<Row> rows = new List<Row>();
+        private bool isStarReady;
+        private int shownStory; // The number of the name whose story is open, or 0.
         private int rowCount;
         private Text phoneButtonWords;
         private Vector2[] appPlaces;
@@ -139,6 +141,8 @@ namespace HotelJuragan.UI
             game = director.Game;
             texts = director.Texts;
             game.GuestPaid += OfferReceipt;
+            game.Changed += LookForStar;
+            LookForStar();
             phoneButtonWords = WordsOn(phoneButton);
             if (phoneName != null) phoneName.text = texts.Get("phone.button");
             appPlaces = appButtons.Select(button => ((RectTransform)button.transform).anchoredPosition).ToArray();
@@ -160,7 +164,6 @@ namespace HotelJuragan.UI
                 });
                 appNames[i].text = texts.Get("phone.app." + (i + 1));
             }
-            foreach (GameObject mark in newMarks) mark.GetComponentInChildren<Text>(true).text = texts.Get("phone.new");
             backButton.onClick.AddListener(Back);
             newerButton.onClick.AddListener(() => Turn(-rowButtons.Length));
             olderButton.onClick.AddListener(() => Turn(rowButtons.Length));
@@ -178,10 +181,17 @@ namespace HotelJuragan.UI
 
         private void OnDestroy()
         {
-            if (game != null) game.GuestPaid -= OfferReceipt;
+            if (game != null)
+            {
+                game.GuestPaid -= OfferReceipt;
+                game.Changed -= LookForStar;
+            }
             phoneKey.Dispose();
             backKey.Dispose();
         }
+
+        // Kept, because the mark on the button is looked at in every frame.
+        private void LookForStar() => isStarReady = game.CanAskForStar;
 
         private static Text WordsOn(Button button) => button.GetComponentInChildren<Text>(true);
 
@@ -192,7 +202,7 @@ namespace HotelJuragan.UI
             string news = offersReceipt ? "phone.see_receipt" : game.DoesTroubleNeedOwner ? "phone.see_trouble" : game.HasBookingToAnswer ? "phone.see_message" : "";
             phoneButtonWords.text = news == "" ? "" : texts.Get(news);
             phoneIcon.SetActive(news == "");
-            newMarkOnButton.SetActive(news == "" && game.HasNewApp);
+            newMarkOnButton.SetActive(news == "" && (game.HasNewApp || isStarReady));
 
             if (ads.IsOpen) return;
             if (IsOpen) FollowWork();
@@ -239,6 +249,7 @@ namespace HotelJuragan.UI
             pricedRoom = null;
             orderedItem = null;
             shownDecor = null;
+            shownStory = 0;
             ShowRows(app, 0);
         }
 
@@ -284,6 +295,12 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Review) ShowRows(PhonePage.Reviews, firstReview);
             else if (page == PhonePage.Finance) ShowRows(PhonePage.History, 0);
             else if (page == PhonePage.Complaints) ShowRows(PhonePage.Reviews, 0);
+            else if (page == PhonePage.Stories)
+            {
+                bool isList = shownStory == 0;
+                shownStory = 0;
+                ShowRows(isList ? PhonePage.Reviews : PhonePage.Stories, 0);
+            }
             else if (page == PhonePage.Locked) ShowRows(PhonePage.Level, 0);
             else if (page == PhonePage.Furniture)
             {
@@ -348,7 +365,9 @@ namespace HotelJuragan.UI
                 int place = IndexOf(game.Apps, (PhoneApp)i);
                 appButtons[i].gameObject.SetActive(place >= 0);
                 if (place >= 0) ((RectTransform)appButtons[i].transform).anchoredPosition = appPlaces[place];
-                newMarks[i].SetActive(game.IsNewApp((PhoneApp)i));
+                bool canAsk = isStarReady && (PhoneApp)i == PhoneApp.Level;
+                newMarks[i].SetActive(place >= 0 && (canAsk || game.IsNewApp((PhoneApp)i)));
+                newMarks[i].GetComponentInChildren<Text>(true).text = texts.Get(canAsk ? "phone.star_ready" : "phone.new");
             }
         }
 
@@ -374,7 +393,7 @@ namespace HotelJuragan.UI
             }
             page = newPage;
             ShowPanel();
-            appIcon.Show(page == PhonePage.Review || page == PhonePage.Complaints ? PhonePage.Reviews : page == PhonePage.Finance ? PhonePage.History : page == PhonePage.Locked ? PhonePage.Level : page == PhonePage.Furniture ? PhonePage.Prices : page);
+            appIcon.Show(page == PhonePage.Review || page == PhonePage.Complaints || page == PhonePage.Stories ? PhonePage.Reviews : page == PhonePage.Finance ? PhonePage.History : page == PhonePage.Locked ? PhonePage.Level : page == PhonePage.Furniture ? PhonePage.Prices : page);
             firstRow = first;
             rows.Clear();
             rowCount = 0;
@@ -395,6 +414,7 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Decor) AddDecor();
             else if (page == PhonePage.Locked) AddLocked();
             else if (page == PhonePage.Furniture) AddFurniture();
+            else if (page == PhonePage.Stories) AddStories();
 
             title.text = texts.Get(TitleOf(page));
             clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty + game.InHands(HandItem.DirtySheet), game.Laundry.InMachine)
@@ -422,7 +442,7 @@ namespace HotelJuragan.UI
                 rowButtons[i].targetGraphic.color = canTap ? Color.white : OnlyToRead;
             }
             // Money and reviews go back in time, but the other lists only have pages.
-            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Complaints || page == PhonePage.Decor || page == PhonePage.Locked || page == PhonePage.Furniture;
+            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Complaints || page == PhonePage.Decor || page == PhonePage.Locked || page == PhonePage.Furniture || page == PhonePage.Stories;
             WordsOn(newerButton).text = texts.Get(onlyHasPages ? "phone.previous" : "phone.newer");
             WordsOn(olderButton).text = texts.Get(onlyHasPages ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
@@ -446,6 +466,7 @@ namespace HotelJuragan.UI
                 case PhonePage.Reviews: return "phone.reviews";
                 case PhonePage.Review: return "phone.review";
                 case PhonePage.Complaints: return "complaints.title";
+                case PhonePage.Stories: return "story.title";
                 case PhonePage.Prices: return "price.title";
                 case PhonePage.Missed: return "phone.missed";
                 case PhonePage.Level: return "phone.level";
@@ -1137,9 +1158,55 @@ namespace HotelJuragan.UI
         {
             var reviews = game.Stays.Where(stay => stay.stars > 0).ToList();
             if (reviews.Count == 0) return;
-            rowCount = reviews.Count + 1;
+            var first = new List<Row> { ComplaintsRow() };
+            int known = Enumerable.Range(1, texts.CountLines("guest.name")).Sum(PartsKnown);
+            if (known > 0) first.Add(StoriesRow(known));
+            rowCount = reviews.Count + first.Count;
             int end = Math.Min(rowCount, firstRow + rowButtons.Length);
-            for (int i = firstRow; i < end; i++) rows.Add(i == 0 ? ComplaintsRow() : ReviewRow(reviews[reviews.Count - i]));
+            for (int i = firstRow; i < end; i++) rows.Add(i < first.Count ? first[i] : ReviewRow(reviews[reviews.Count - 1 - (i - first.Count)]));
+        }
+
+        /// <summary>How much of the story of this name guests have told in chats.</summary>
+        private int PartsKnown(int name) => Math.Min(texts.CountLines("story." + name), game.ChatsWith(number => texts.NameNumber(number) == name));
+
+        private Row StoriesRow(int known)
+        {
+            int all = Enumerable.Range(1, texts.CountLines("guest.name")).Sum(name => texts.CountLines("story." + name));
+            return new Row
+            {
+                Words = texts.Get("story.title") + "\n" + texts.Get("story.about"),
+                Value = known + "/" + all,
+                Tapped = () => ShowRows(PhonePage.Stories, 0)
+            };
+        }
+
+        /// <summary>Everyone who told something, or all parts of one story. The player can look up how it went on.</summary>
+        private void AddStories()
+        {
+            if (shownStory > 0)
+            {
+                int parts = texts.CountLines("story." + shownStory);
+                for (int part = 1; part <= parts; part++)
+                {
+                    rows.Add(new Row { Words = texts.Get(part <= PartsKnown(shownStory) ? $"story.{shownStory}.{part}" : "story.next") });
+                }
+                return;
+            }
+            List<int> names = Enumerable.Range(1, texts.CountLines("guest.name")).Where(name => PartsKnown(name) > 0).ToList();
+            rowCount = names.Count;
+            foreach (int name in names.Skip(firstRow).Take(rowButtons.Length))
+            {
+                rows.Add(new Row
+                {
+                    Words = texts.Get("guest.name." + name) + "\n" + texts.Get($"story.{name}.{PartsKnown(name)}"),
+                    Value = PartsKnown(name) + "/" + texts.CountLines("story." + name),
+                    Tapped = () =>
+                    {
+                        shownStory = name;
+                        ShowRows(PhonePage.Stories, 0);
+                    }
+                });
+            }
         }
 
         /// <summary>A tap opens the list, if there is anything on it.</summary>

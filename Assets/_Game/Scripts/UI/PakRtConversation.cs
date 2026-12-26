@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>When Pak RT comes with news, he also tells what sells well in this street. He also brings the family's money to an older game.</summary>
+    /// <summary>When Pak RT comes with news, he also tells what sells well in this street. Some evenings he asks for something small. He also brings the family's money to an older game.</summary>
     public sealed class PakRtConversation : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
@@ -35,7 +35,24 @@ namespace HotelJuragan.UI
 
         private string Words(string id) => director.Texts.Get(id);
 
-        private void Greet() => Say(Words("street." + (int)director.Game.Street));
+        private void Greet()
+        {
+            if (director.Game.IsFavourAsked) AskFavour();
+            else Say(Words("street." + (int)director.Game.Street));
+        }
+
+        private void AskFavour()
+        {
+            HotelGame game = director.Game;
+            panel.Talk(Words("pakrt.name"), Portrait.PakRt, Words(game.FavourItem == StockItem.Soap ? "favour.ask.1" : "favour.ask.2"), Words("talk.answer"),
+                new Choice(Words(game.CanGiveFavour ? "favour.give" : "favour.none"), () => Say(Words(game.GiveFavour() ? "favour.thanks" : "favour.understands")), game.CanGiveFavour),
+                new Choice(Words("favour.no"), () =>
+                {
+                    game.DeclineFavour();
+                    Say(Words("favour.understands"));
+                }),
+                new Choice(Words("favour.wait"), null)); // Bu Sri sells both until 21.00.
+        }
 
         private void Say(string words) => panel.Talk(Words("pakrt.name"), Portrait.PakRt, words, Words("talk.answer"), new Choice(Words("pakrt.close"), null));
     }
