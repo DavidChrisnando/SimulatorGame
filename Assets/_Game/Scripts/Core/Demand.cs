@@ -48,10 +48,10 @@ namespace HotelJuragan.Core
     {
         // Guests look for a room between these times.
         private const int FirstVisitor = 10 * 60;
-        private const int LastVisitor = 20 * 60;
+        public const int LastVisitor = 20 * 60;
 
         // The first one of the day comes between these times, soon after the last guests have left, so the morning never gets long.
-        private const int EarliestFirst = 10 * 60 + 30;
+        public const int EarliestFirst = 10 * 60 + 30;
         private const int LatestFirst = 11 * 60 + 30;
 
         // Below the lowest one, only the usual visitors of a weekday come. Each of the others brings one more visitor a day.

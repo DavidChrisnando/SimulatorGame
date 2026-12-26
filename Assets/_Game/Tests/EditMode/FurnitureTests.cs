@@ -22,7 +22,7 @@ namespace HotelJuragan.Tests
                 new FurnitureValues { kind = FurnitureKind.Desk, cost = 120000, priceExtra = 3000 },
                 new FurnitureValues { kind = FurnitureKind.Television, cost = 600000, priceExtra = 15000, starsNeeded = 1 }
             };
-            var save = new SaveData { minute = 9 * GameClock.MinutesPerDay + 600, balance = 1000000, ownsPlot = true, isOpen = true, hadPayingGuest = true, plannedDay = 10 };
+            var save = new SaveData { minute = 9 * GameClock.MinutesPerDay + 600, balance = 1000000, ownsPlot = true, isOpen = true, hadPayingGuest = true, plannedDay = 10, hasEarlyGuests = true };
             save.rooms.Add(new RoomSave { state = RoomState.Ready });
             save.rooms.Add(new RoomSave { state = RoomState.Ready });
             Use(save);
