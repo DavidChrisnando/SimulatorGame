@@ -17,6 +17,7 @@
 #define MOVE_SWEEP 11.0
 #define MOVE_DRINK 12.0
 #define MOVE_LOOK 13.0
+#define MOVE_GUITAR 14.0
 
 // All moves repeat after this many seconds, so every rhythm in them has to fit into it a whole number of times.
 #define MOVE_SECONDS 12.8
@@ -210,7 +211,7 @@ void CozyMove(float3 rest, inout float3 p, inout float3 normal, float4 walk, flo
     }
     else if (which == MOVE_CLAP)
     {
-        float open = 0.5 + 0.5 * CozyBeat(t, 20.0);
+        float open = 0.5 + 0.5 * CozyBeat(t + 0.2, 16.0); // On every second beat of the music.
         body.y = -0.012 * open;
         lean = float3(0.04, 0.0, 0.03 * CozyBeat(t, 5.0));
         head = float3(0.04 * open, 0.0, 0.07 * CozyBeat(t, 5.0));
@@ -219,22 +220,22 @@ void CozyMove(float3 rest, inout float3 p, inout float3 normal, float4 walk, flo
     }
     else if (which == MOVE_SWEEP)
     {
-        // Long strokes across the front, with the left hand on top of the broom.
+        // Long strokes across the front, with the left hand on top of the broom. HandThings.cs has the same numbers for the broom.
         float stroke = CozyBeat(t, 8.0);
-        body = float3(0.03 * stroke, -0.02, 0.0);
-        lean = float3(0.24, -0.2 * stroke, 0.06);
+        body = float3(0.03 * stroke, -0.03 - 0.025 * stroke, 0.0);
+        lean = float3(0.2, -0.1 * stroke, 0.04);
         head = float3(0.14, 0.08 * stroke, 0.0);
         foot += float3(0.03, 0.0, side * -0.05);
-        hand = right > 0.5 ? float3(0.17 + 0.13 * stroke, 0.62, 0.32) : float3(-0.02 + 0.03 * stroke, 0.84, 0.28);
+        hand = right > 0.5 ? float3(0.05 + 0.08 * stroke, 0.61, 0.33) : float3(0.02 + 0.03 * stroke, 0.87, 0.21);
         elbow = float3(1.0, -0.4, -0.3);
     }
     else if (which == MOVE_DRINK)
     {
-        // The cup waits in front of the chest and comes to the mouth twice.
+        // The cup waits in front of the chest and comes to the mouth twice. HandThings.cs has the same numbers for the glass.
         float sip = CozyHold(frac(t / 6.4) * 6.4, 1.6, 4.0, 0.7);
         lean = float3(0.02 - 0.07 * sip, 0.0, 0.03 * CozyBeat(t, 2.0));
         head = float3(-0.13 * sip, 0.12 * CozyBeat(t, 1.0) * (1.0 - sip), 0.0);
-        if (right > 0.5) hand = lerp(float3(0.16, 0.76, 0.29), float3(0.04, 1.08, 0.31), sip);
+        if (right > 0.5) hand = lerp(float3(0.16, 0.76, 0.29), float3(0.04, 1.08, 0.275), sip);
         elbow = float3(1.0, -0.7, 0.0);
     }
     else if (which == MOVE_LOOK)
@@ -247,6 +248,19 @@ void CozyMove(float3 rest, inout float3 p, inout float3 normal, float4 walk, flo
         head = float3(-0.04, 0.55 * turns, 0.05 * turns);
         if (right > 0.5) hand = float3(0.27, 0.63, 0.06);
         elbow = float3(1.0, 0.0, -0.6);
+    }
+    else if (which == MOVE_GUITAR)
+    {
+        // The guitar of the street stands still in front of the belly, so the hands do not follow the small sway.
+        // The right hand picks at the strings on each beat, and the left one goes to another place on the neck.
+        float sway = CozyBeat(t, 4.0), picks = CozyBeat(t, 32.0), along = CozyBeat(t, 2.0) + 0.4 * CozyBeat(t, 6.0);
+        body = float3(0.015 * sway, 0.0, 0.0);
+        lean = float3(0.05, 0.0, 0.02 * sway);
+        head = float3(0.1 + 0.03 * CozyBeat(t, 16.0), -0.12 + 0.14 * CozyBeat(t, 1.0), 0.09 * sway);
+        foot.x += 0.015;
+        hand = right > 0.5 ? float3(0.05 + 0.012 * picks, 0.71 + 0.035 * picks, 0.275) : float3(0.33 + 0.035 * along, 0.8 + 0.012 * along, 0.225);
+        hand.x -= side * 0.02 * sway;
+        elbow = right > 0.5 ? float3(1.0, -0.3, -0.5) : float3(0.7, -1.0, -0.1);
     }
 
     // Someone with a bag at the hip keeps the left hand on it.

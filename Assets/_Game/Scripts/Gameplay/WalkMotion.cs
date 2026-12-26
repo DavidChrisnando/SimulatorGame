@@ -8,11 +8,12 @@ namespace HotelJuragan.Gameplay
     /// <summary>
     /// What a person can do while they stand. CozyMoves.hlsl has the same list.
     /// Pet strokes something 0.2 m high whose middle is 0.35 m in front and 0.1 m to the right. Wash holds the hands 0.8 m high and 0.35 m in front.
+    /// PlayGuitar fits the guitar of StreetGathering, which has the same place as the body.
     /// Sit needs a seat 0.45 m high under the object, whose front edge is at most 0.2 m in front of it.
     /// Sleep lies on the back with the object's place under the head and the feet behind it (along -Z), at the height of the object,
     /// the same as the models that end in "_Sleep".
     /// </summary>
-    public enum PersonMove { None, Pet, Wash, Sit, Sleep, Dance, Sing, Exercise, Stretch, Wave, Clap, Sweep, Drink, LookAround }
+    public enum PersonMove { None, Pet, Wash, Sit, Sleep, Dance, Sing, Exercise, Stretch, Wave, Clap, Sweep, Drink, LookAround, PlayGuitar }
 
     /// <summary>
     /// Lets the model of a person walk, stand and breathe. It measures how fast the model really moves, so it works for everybody
@@ -78,6 +79,13 @@ namespace HotelJuragan.Gameplay
 
         /// <summary>What they do now, besides walking or standing.</summary>
         public PersonMove Playing { get; private set; }
+
+        /// <summary>What the picture shows, also while the move still ends, and how much of it, from 0 to 1.</summary>
+        public PersonMove Visible => visible;
+        public float Strength => strength;
+
+        /// <summary>The seconds in the move, as the shader counts them.</summary>
+        public float MoveTime => Mathf.Repeat(Time.time - Detail * 0.1f, MoveSeconds);
 
         /// <summary>The place of the owner's model, or null.</summary>
         public static Transform Owner { get; private set; }
@@ -237,6 +245,7 @@ namespace HotelJuragan.Gameplay
                 if (visible == PersonMove.Sleep) body.ResetLocalBounds();
                 visible = wanted;
                 since = Time.time;
+                HandThings.Give(this);
                 // Someone who lies takes up another place than the model, and would vanish at the edge of the picture.
                 if (visible == PersonMove.Sleep) body.localBounds = new Bounds(new Vector3(0f, 0.85f, -0.5f), new Vector3(1.4f, 1.9f, 2.4f));
             }
@@ -349,7 +358,7 @@ namespace HotelJuragan.Gameplay
             get
             {
                 if (visible == PersonMove.Sleep) return eyes > 0f ? (uint)Mathf.RoundToInt((eyes - 1.2f) / 0.0015f) : 0u;
-                if (visible == PersonMove.Dance || visible == PersonMove.Exercise || visible == PersonMove.Clap) return 0u;
+                if (visible == PersonMove.Dance || visible == PersonMove.Exercise || visible == PersonMove.Clap || visible == PersonMove.PlayGuitar) return 0u;
                 return (uint)Mathf.Min(127, (int)(Mathf.Repeat(since, MoveSeconds) * 10f));
             }
         }

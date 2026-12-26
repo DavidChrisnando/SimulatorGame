@@ -64,7 +64,7 @@ namespace HotelJuragan.Tests
         {
             yield return OpenOn(Friday, HotelGame.MusicStarts + 10);
             GameObject guitar = Object.FindFirstObjectByType<GeneratedRoot>().GetComponentsInChildren<Transform>(true).Single(item => item.name == "Street guitar").gameObject;
-            yield return WaitFor(() => PeopleWho(PersonMove.Sing) == 1, 2f, "the singer, who is there already");
+            yield return WaitFor(() => PeopleWho(PersonMove.PlayGuitar) == 1, 2f, "the singer, who is there already");
             Assert.AreEqual(3, PeopleWho(PersonMove.Clap) + PeopleWho(PersonMove.Dance));
             Assert.IsTrue(guitar.activeInHierarchy);
             Assert.Less(Vector3.Distance(guitar.transform.position, GameObject.Find("Point music 1").transform.position), 0.3f);

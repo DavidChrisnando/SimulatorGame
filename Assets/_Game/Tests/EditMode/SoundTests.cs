@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using HotelJuragan.Core;
 using NUnit.Framework;
@@ -9,7 +10,8 @@ namespace HotelJuragan.Tests
     {
         private static readonly SoundKind[] Feedback = { SoundKind.Money, SoundKind.Bell, SoundKind.Alert, SoundKind.Message, SoundKind.Fanfare };
         private static readonly SoundKind[] Weather = { SoundKind.Rain, SoundKind.Thunder, SoundKind.Drip };
-        private static readonly SoundKind[] Street = { SoundKind.Engine, SoundKind.BikeBell, SoundKind.Bowl, SoundKind.Cluck };
+        private static readonly SoundKind[] Street = { SoundKind.Engine, SoundKind.BikeBell, SoundKind.Bowl, SoundKind.Cluck, SoundKind.HandWater };
+        private static readonly SoundKind[] Music = { SoundKind.Song, SoundKind.Dance, SoundKind.Senam, SoundKind.Guitar };
 
         [Test]
         public void EverySoundCanBeHeardAndNeverClicks()
@@ -42,7 +44,7 @@ namespace HotelJuragan.Tests
         public void TheAmbienceStaysUnderTheSoundsThatTellSomething()
         {
             float softestFeedback = Feedback.Min(kind => Loudness(SoundMaker.Make(kind)));
-            foreach (SoundKind kind in Soundscape.Loops.Concat(Soundscape.Visitors).Concat(Weather).Concat(Street).Append(SoundKind.Purr).Append(SoundKind.Meow))
+            foreach (SoundKind kind in Soundscape.Loops.Concat(Soundscape.Visitors).Concat(Weather).Concat(Street).Concat(Music).Append(SoundKind.Purr).Append(SoundKind.Meow))
             {
                 Assert.Less(Loudness(SoundMaker.Make(kind)), softestFeedback * 0.75f, kind + " is too loud.");
             }
@@ -180,6 +182,48 @@ namespace HotelJuragan.Tests
             foreach (SoundKind kind in Soundscape.Loops) Assert.AreEqual(1f, Soundscape.LoopInRain(kind, rain.Level), 0.001f);
             Run(rain, 0f, 60);
             Assert.AreEqual(0f, Soundscape.Pause(SoundKind.Frogs, evening, rain));
+        }
+
+        [Test]
+        public void EveryPieceOfMusicIsAsLongAsTheMovesAndLouderThanTheWind()
+        {
+            CollectionAssert.AreEquivalent(Music, Enum.GetValues(typeof(SoundKind)).Cast<SoundKind>().Where(SoundMaker.IsMusic));
+            StringAssert.Contains("#define MOVE_SECONDS 12.8\n", File.ReadAllText("Assets/_Game/Art/Lighting/CozyMoves.hlsl").Replace("\r", ""));
+            Assert.AreEqual(12.8, SoundMaker.MusicSeconds);
+            float wind = Loudness(SoundMaker.Make(SoundKind.Day));
+            foreach (SoundKind kind in Music)
+            {
+                float[] sound = SoundMaker.Make(kind);
+                Assert.IsTrue(SoundMaker.IsLoop(kind));
+                Assert.AreEqual(12.8, sound.Length / (double)SoundMaker.Rate, 0.0001, kind.ToString());
+                Assert.Greater(Loudness(sound), wind, kind.ToString());
+            }
+        }
+
+        [Test]
+        public void TheDanceAndTheExerciseHaveASteadyBeat()
+        {
+            // The deep taps come on the second and fourth beat of the dance, when the hips are at the side, and on the first and third of the senam.
+            foreach ((SoundKind kind, int first) in new[] { (SoundKind.Dance, 1), (SoundKind.Senam, 0) })
+            {
+                float[] sound = SoundMaker.Make(kind);
+                int beat = sound.Length / 32, part = SoundMaker.Rate / 10;
+                for (int i = 0; i < 32; i += 2)
+                {
+                    float strong = Average(sound, (i + first) * beat, part), weak = Average(sound, (i + 1 - first) * beat, part);
+                    Assert.Greater(strong, weak * 1.1f, $"{kind}, beat {i}");
+                }
+            }
+        }
+
+        [Test]
+        public void TheSongTakesABreathBetweenItsTwoHalves()
+        {
+            float[] song = SoundMaker.Make(SoundKind.Song);
+            int beat = song.Length / 32;
+            float whole = Average(song, 0, song.Length);
+            Assert.Less(Average(song, 15 * beat, beat), whole * 0.25f);
+            Assert.Less(Average(song, 31 * beat + beat / 2, beat / 2), whole * 0.25f, "It ends softly, so it can begin again.");
         }
 
         /// <summary>Lets it rain this strongly for some seconds and counts what is heard.</summary>
