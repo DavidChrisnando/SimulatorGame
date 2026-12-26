@@ -1,6 +1,7 @@
 #if UNITY_EDITOR // TestScene only works in the Editor.
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HotelJuragan.Core;
@@ -45,6 +46,8 @@ namespace HotelJuragan.Tests
             {
                 save.catPets = 2;
                 save.catPettedDay = 3;
+                save.leavesDay = 4;
+                save.leaves = new List<int> { 0 };
             });
             HotelGame game = director.Game;
             Assert.IsTrue(IsShown(), "In a saved game it is there straight away.");
@@ -52,7 +55,12 @@ namespace HotelJuragan.Tests
             long balance = game.Wallet.Balance;
             yield return WalkToCat();
             Vector3 place = cat.transform.position;
+            // Leaves right beside the cat don't take the button from it.
+            var leaves = GameObject.Find("Leaves 1 spot").GetComponent<ActionSpot>();
+            leaves.transform.position = 0.5f * (place + director.OwnerPosition);
+            Assert.AreSame(cat, ActionSpot.Closest(director.OwnerPosition, leaves));
             yield return Press();
+            Assert.AreSame(leaves, ActionSpot.Closest(director.OwnerPosition, cat), "After petting, the leaves have their turn.");
             Assert.AreEqual(3, game.CatPets);
             Assert.AreEqual(balance, game.Wallet.Balance);
             var panel = Object.FindFirstObjectByType<ChoicePanel>();

@@ -37,6 +37,9 @@ namespace HotelJuragan.Tests
             save.plannedDay = Wednesday;
             save.visitors.Clear();
             save.rooms[0].state = RoomState.Occupied;
+            // A pile lies closer to the owner than the guest, and must not take the button from them.
+            save.leavesDay = Wednesday;
+            save.leaves = new List<int> { 1 };
             save.stays.Add(new Stay
             {
                 number = save.stays.Max(stay => stay.number) + 1, roomNumber = 1, guestNumber = 1, arrivedAt = save.minute - 60, paidAt = save.minute - 30,
@@ -86,6 +89,7 @@ namespace HotelJuragan.Tests
             yield return Press(interactor);
             Assert.Greater(stay.chattedAt, 0);
             Assert.AreEqual("", spot.ActionLabel);
+            Assert.AreEqual("Sapu", interactor.Current.ActionLabel, "After the chat the leaves have their turn.");
             yield return WaitFor(() => inside.IsAsleep || inside.IsAwakeInside, 40f, "the guest to go in again");
         }
 

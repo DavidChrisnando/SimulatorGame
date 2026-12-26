@@ -92,8 +92,10 @@ namespace HotelJuragan.Gameplay
 
         protected override float Reach => 1.4f;
 
-        /// <summary>A sweet extra. Everything else in reach is more important.</summary>
+        /// <summary>A sweet extra. Everything else in reach is more important, except leaves, which lie there all day.</summary>
         public override bool GivesWay => true;
+
+        public override bool IsCompany => Game.CanPetCat;
 
         public override string ActionLabel => Game.CanPetCat ? director.Texts.Get("action.pet") : "";
 

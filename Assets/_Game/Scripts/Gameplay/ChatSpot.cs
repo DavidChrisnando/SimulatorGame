@@ -26,6 +26,8 @@ namespace HotelJuragan.Gameplay
 
         public override bool IsUrgent => WantsTea;
 
+        public override bool IsCompany => CanChat;
+
         public override string InfoBody
         {
             get
