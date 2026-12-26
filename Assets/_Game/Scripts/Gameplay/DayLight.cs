@@ -125,7 +125,7 @@ namespace HotelJuragan.Gameplay
 
         /// <summary>Blue, with the moon in the south-east.</summary>
         private static Moment Night(float hour, float strength, float lamps) =>
-            new Moment(hour, strength, 50f, -28f, lamps, Of(0.55f, 0.68f, 1f), Of(0.43f, 0.49f, 0.63f), Of(0.36f, 0.39f, 0.51f), Of(0.26f, 0.28f, 0.38f), By(-0.04f, 0f, 0.05f), By(0.05f, 0f, -0.06f));
+            new Moment(hour, strength, 50f, -28f, lamps, Of(0.66f, 0.75f, 0.98f), Of(0.45f, 0.5f, 0.61f), Of(0.38f, 0.4f, 0.5f), Of(0.26f, 0.28f, 0.38f), By(-0.03f, 0f, 0.03f), By(0.05f, 0f, -0.06f));
 
         /// <summary>Early evening: a little lilac in the blue, so the lamps and windows look at home in it.</summary>
         private static Moment Dusk(float hour, float strength, float lamps, Color sky, Color side, Color ground) =>

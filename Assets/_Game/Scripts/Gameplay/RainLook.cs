@@ -29,7 +29,7 @@ namespace HotelJuragan.Gameplay
         private const float BoxHeight = 0.7f; // Of the height of the camera, because drops right in front of it only disturb.
         private const float DropWidth = 0.0009f; // Half of it, for each metre away. About 2 pixels on a phone, also from far away.
         private const float ClearsPerSecond = 2f;
-        private const float RepeatSeconds = 1000f; // Shaders lose track of a time that is too long.
+        private const float LongestStep = 0.1f; // In seconds, so a slow frame doesn't make the drops jump.
 
         private static readonly int WetId = Shader.PropertyToID("_CozyWet");
         private static readonly int RainId = Shader.PropertyToID("_CozyRain");
@@ -49,6 +49,8 @@ namespace HotelJuragan.Gameplay
         private Texture2D map;
         private float wetNow;
         private float clear;
+        private float seconds; // Since the rain began, so the numbers stay small and exact.
+        private float fallen; // How often a drop of 1 metre a second went through the box. The box changes its height while zooming.
         private long lastMinute;
 
         /// <summary>How wet the ground is, from 0 to 1. After the rain it dries slowly.</summary>
@@ -67,7 +69,7 @@ namespace HotelJuragan.Gameplay
                 // They move in the shader, so Unity can't know where they are. They are always in front of the camera.
                 drops.localBounds = new Bounds(Vector3.zero, Vector3.one * 500f);
             }
-            Shader.SetGlobalFloat(WetId, 0f);
+            Shader.SetGlobalFloat(WetId, Wetness);
         }
 
         private void OnDestroy()
@@ -86,6 +88,7 @@ namespace HotelJuragan.Gameplay
             float rain = dayLight.Rain;
             bool falls = rain > 0f && !dayLight.IsSimple;
             if (drops != null && drops.enabled != falls) drops.enabled = falls;
+            if (!falls) seconds = fallen = 0f;
             if (!falls && Wetness <= 0f) return;
 
             if (map == null || RainCover.HaveChanged) DrawMap();
@@ -115,8 +118,13 @@ namespace HotelJuragan.Gameplay
             Vector3 from = eye.position + ahead.normalized * (metres * BoxAhead) - size * 0.5f;
             clear = Mathf.MoveTowards(clear, IsCovered(owner.position) ? 1f : 0f, ClearsPerSecond * Time.deltaTime);
 
-            Shader.SetGlobalVector(RainId, new Vector4(rain, clear, Mathf.Repeat(Time.time, RepeatSeconds), DropWidth));
-            Shader.SetGlobalVector(FromId, new Vector4(from.x, 0f, from.z, 0f));
+            // It goes on falling while the game is paused, like its sound.
+            float step = Mathf.Min(Time.unscaledDeltaTime, LongestStep);
+            seconds += step;
+            fallen += step / size.y;
+
+            Shader.SetGlobalVector(RainId, new Vector4(rain, clear, seconds, DropWidth));
+            Shader.SetGlobalVector(FromId, new Vector4(from.x, 0f, from.z, fallen));
             Shader.SetGlobalVector(SizeId, size);
         }
 

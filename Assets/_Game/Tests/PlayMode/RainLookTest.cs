@@ -67,7 +67,11 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(look.IsCovered(new Vector3(-13f, 0f, 6f)), "Dry under the roof of the warung.");
             Assert.IsFalse(look.IsCovered(new Vector3(0f, 0f, 0f)), "Wet in the street.");
 
-            for (int i = 0; i < 3 * 60 && game.IsRaining; i++) game.PassTime(1);
+            for (int i = 0; i < 3 * 60 && game.IsRaining; i++)
+            {
+                game.PassTime(1);
+                if (i % 5 == 4) yield return null; // The ground dries by the minutes that pass between two pictures.
+            }
             Assert.IsFalse(game.IsRaining);
             yield return new WaitForSeconds(2.5f);
             Assert.IsFalse(look.ShowsDrops, "After the rain.");

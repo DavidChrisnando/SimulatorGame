@@ -212,3 +212,18 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 6. Batches and triangles on Mobile, dry and in the rain.
 
 **Left alone:** the reception has no roof, so the desk gets wet and the receptionist stands in the rain.
+
+## Eighth batch: people who walk
+26 December 2026. **Written, not yet run in Unity.** The light of batch four was judged good in pictures from Unity (b37785f).
+
+- **Walking:** `WalkMotion.cs` measures how fast a person really moves, and `CozyWalk.hlsl` swings the legs and arms while the phone draws them. Jiliani's models stay as they are and need no bones. Everybody breathes while standing, and the owner holds things with both arms. No extra draws. A new model with a skirt or a bag needs a line in `WalkMotion.StyleOf`.
+- **Corrected in the rain:** drops jumped while the camera zoomed, and the ground was dry after loading a save in the rain. One test always failed. Drops go on falling while the game is paused.
+- **Light:** the road at 23.00 is less blue.
+
+**Expected:** 2 more Play Mode tests (`WalkLookTest`) than the seventh batch.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing.
+2. Walk, run, turn, climb the stairs and carry each thing. Watch a guest arrive, sit and sleep, and Sari at work. Nothing tears or sinks into the ground.
+3. The Frame Debugger still draws people in one SRP batch.
+4. Zoom and climb the stairs after some minutes of rain: the drops don't jump. Load a save made in the rain: the ground is wet at once.

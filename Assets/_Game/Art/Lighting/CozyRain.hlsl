@@ -5,7 +5,7 @@
 
 half _CozyWet;          // 0 while everything is dry, so the phone skips all of it, and 1 for shining wet.
 float4 _CozyRain;       // x: how much rain falls, y: how much the middle of the picture stays free, z: seconds, w: half as wide as a drop, for each metre away.
-float4 _CozyRainFrom;   // The corner in the south-west, on the ground, of the box in front of the camera that the drops fall through.
+float4 _CozyRainFrom;   // The corner in the south-west, on the ground, of the box in front of the camera that the drops fall through. w: how often a drop of 1 metre a second has fallen through it.
 float4 _CozyRainSize;   // How large that box is, in metres.
 float4 _CozyCoverPlace; // The picture with the heights of all roofs: x and y are its corner, z and w are 1 / its size.
 #define COZY_HIGHEST_COVER 8.0
@@ -90,7 +90,7 @@ float3 CozyDrop(float3 seed, float2 corner, float kind, float chance, float3 eye
     float speed = 8.5 + 2.5 * chance;
     bool isSplash = kind > 0.5;
     // After each fall it comes back at another place, or everyone would see the same drops again.
-    float falls = isSplash ? _CozyRain.z * 1.7 + chance : _CozyRain.z * speed / _CozyRainSize.y - seed.y;
+    float falls = isSplash ? _CozyRain.z * 1.7 + chance : _CozyRainFrom.w * speed - seed.y;
     float cycle = floor(falls);
     float part = falls - cycle;
     float3 way = normalize(float3(0.1, -1.0, 0.05)); // A little wind.
