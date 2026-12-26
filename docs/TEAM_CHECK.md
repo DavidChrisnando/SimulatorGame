@@ -136,3 +136,29 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 7. Batches and triangles with the phone's settings: eight full rooms and the third-star save. Before: 416 and 347 batches, about 118,000 and 81,605 triangles.
 
 **For Jiliani:** grey stone or red brick, the pattern, the pots, one broad-leaf plant and one low flower bed.
+
+## Fourth batch: the light
+26 December 2026, on e5177a8. **Written, not yet run in Unity.** Compared in an offline drawing of the real scene, which matched pictures from Unity closely before the change.
+
+| What | Before | Now |
+|---|---|---|
+| Sun | The same direction all day | Rises in the east, stands high at noon, is low and golden from the west at 18.00. A soft moon at night |
+| Shader | Unity's Simple Lit | `CozyLit.shader`: light from the sky, sides and ground, darker feet of walls, soft marks on grass, soil and walls, a bright edge around people |
+| Lamps | Bulbs shine, but light nothing | The eleven lamps nearest to the owner light walls, floor and people. New bulbs: above each room door, at the reception, the toilet, the food cart and Bu Sri's warung |
+| Rooms at night | Dark while the front is hidden | Warm light inside |
+
+- **Where to change it:** the table in `DayLight.cs` for the times of day, `LampLight` on each lamp object, and the material for its soft marks.
+- **For a slow phone:** `Simple` on the DayLight component leaves out the lamps, marks and bright edge.
+- **Cost, estimated:** no extra lights, passes or screen effects. Up to 12 more draws for the bulbs in a full hotel. Each pixel costs more than before, most in the evening. Only a real phone can show how much.
+
+**Expected:** 3 more Play Mode tests (`CozyLightTest`), Edit Mode the same. On e5177a8 that is 428 and 145. The first build changes about 106 materials and adds the lamps. The second must create and update nothing.
+
+**By hand**
+1. Commit the scene together with every changed `.mat` in `Art/Placeholder`, and `Lamp.mat` and `Lamp lit.mat` with their `.meta` files if they are new.
+2. The Console has no shader errors, nothing is pink, and the shader's Inspector says "SRP Batcher: compatible".
+3. All LookShots pictures, with the one-room hotel and the full one, and one more at 23.00.
+4. Upstairs at 20.00, and Kamar 1 at 20.00 with its front hidden.
+5. A power failure at 20.00: all lamps and their light go out.
+6. Skip time through 05.18, 19.00 and midnight: no jump in the light, and shadow edges don't crawl.
+7. The scene view isn't black while the game is stopped.
+8. Batches and triangles with the phone's settings. Before: about 420 and 127,000 with eight full rooms, 352 and 89,877 with the third-star save.
