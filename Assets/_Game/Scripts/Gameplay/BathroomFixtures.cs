@@ -29,6 +29,7 @@ namespace HotelJuragan.Gameplay
         private const float RoomX = 1.15f; // Between the walls.
         private const float DoorwayX = 0.75f; // Whoever stands from here to the door, and not at the sink, is on the way in or out.
         private const float DoorwayZ = 0.3f;
+        private const float SquatWater = 0.268f; // Where the water of the squat toilet is.
 
         [Tooltip("Where someone sits on the toilet.")]
         [SerializeField] private Transform seat;
@@ -48,6 +49,7 @@ namespace HotelJuragan.Gameplay
 
         private readonly float[] endsAt = new float[3];
         private float flushEndsAt;
+        private float bowlWater; // The same height in the usual toilet.
         private float closed; // The curtain: 0 is open and 1 is closed.
         private bool wasToiletUsed;
         private BoxCollider closedDoor;
@@ -59,7 +61,13 @@ namespace HotelJuragan.Gameplay
         private Vector3[] steamSizes;
         private Vector3[] foldPlaces;
 
-        public Transform Seat => seat;
+        /// <summary>
+        /// Before the first star: a squat toilet, and a dipper instead of the shower. Everything works the same and only looks different.
+        /// </summary>
+        public bool IsSimple { get; set; }
+
+        /// <summary>Null for the squat toilet, where nobody sits. The guest just stands behind the closed door.</summary>
+        public Transform Seat => IsSimple ? null : seat;
 
         public bool IsUsed(BathroomUse use) => Time.time < endsAt[(int)use];
 
@@ -107,6 +115,7 @@ namespace HotelJuragan.Gameplay
             steamStarts = PlacesOf(steamPuffs);
             steamSizes = System.Array.ConvertAll(steamPuffs, item => item.localScale);
             foldPlaces = PlacesOf(folds);
+            if (flushWater != null) bowlWater = flushWater.localPosition.y;
 
             var barrier = new GameObject(ClosedDoorName);
             barrier.transform.SetParent(transform, false);
@@ -141,14 +150,18 @@ namespace HotelJuragan.Gameplay
             if (flushWater != null)
             {
                 SetActive(flushWater, IsFlushing);
+                Vector3 place = flushWater.localPosition;
+                place.y = IsSimple ? SquatWater : bowlWater;
+                flushWater.localPosition = place;
                 if (IsFlushing) flushWater.Rotate(0f, FlushTurn * Time.deltaTime, 0f, Space.Self);
             }
 
             Move(tapDrops, tapStarts, IsUsed(BathroomUse.Sink), -tapFall, WaterSpeed * 0.4f);
             bool showers = IsUsed(BathroomUse.Shower);
-            Move(showerDrops, showerStarts, showers, -showerFall, WaterSpeed);
-            Move(steamPuffs, steamStarts, showers, steamRise, SteamSpeed);
-            for (int i = 0; showers && i < steamPuffs.Length; i++)
+            bool hasShower = showers && !IsSimple;
+            Move(showerDrops, showerStarts, hasShower, -showerFall, WaterSpeed);
+            Move(steamPuffs, steamStarts, hasShower, steamRise, SteamSpeed);
+            for (int i = 0; hasShower && i < steamPuffs.Length; i++)
             {
                 // Small at the beginning and the end, so a puff never appears or disappears suddenly.
                 steamPuffs[i].localScale = steamSizes[i] * Mathf.Sin(Mathf.PI * PartOfWay(i, steamPuffs.Length, steamRise, SteamSpeed));

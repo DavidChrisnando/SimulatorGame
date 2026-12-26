@@ -83,7 +83,6 @@ namespace HotelJuragan.Tests
             Assert.IsNull(GameObject.Find("Yard tap water"));
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-0.6f, 0f, 6.5f));
-            yield return WalkTo(new Vector3(-5.2f, 0f, 7.2f));
             yield return WalkTo(wash.transform.position);
             var interactor = Object.FindFirstObjectByType<OwnerInteractor>();
             yield return WaitFor(() => interactor.Current == wash, 5f, "the button of the tap");

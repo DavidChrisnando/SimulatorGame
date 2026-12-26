@@ -14,7 +14,7 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>
-        /// Along the west fence, between the bathroom and Kamar 1. The ways to the bathroom, to the rooms in the west and of the cat
+        /// Along the west fence, behind the bathroom and before Kamar 3. The ways to the bathroom, to the rooms in the west and of the cat
         /// all stay free. The bed is 45 cm high, because that is how high people sit.
         /// </summary>
         private static void BuildDaybed(SceneBuilder b, HotelDirector director)
@@ -53,12 +53,15 @@ namespace HotelJuragan.EditorTools
             b.Connect(rest, "beside", b.Group("Daybed beside", place, new Vector3(0.95f, 0.05f, 0f), 180f));
         }
 
-        /// <summary>At the west fence, between the daybed and the door of the bathroom. The way to that door passes in front of it.</summary>
+        /// <summary>
+        /// At the outside of the bathroom, on the last bit of the wall that its open door leaves free. The cat passes behind it. It
+        /// moves together with the bathroom.
+        /// </summary>
         private static void BuildTap(SceneBuilder b, HotelDirector director)
         {
             Material stone = Colour("Path", 0.6f, 0.58f, 0.55f);
             Material metal = Colour("Metal", 0.55f, 0.57f, 0.6f);
-            Transform place = b.Group("Yard tap place", null, new Vector3(-6.85f, 0f, 6.75f));
+            Transform place = b.Group("Yard tap place", null, ToiletPlace + new Vector3(1.34f, 0f, 1.29f));
 
             Transform tap = b.Group("Yard tap", place);
             Solid(b, "Yard tap body", tap, new Vector3(0.05f, 0.45f, 0f), new Vector3(0.3f, 0.9f, 0.4f));
