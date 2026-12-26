@@ -601,6 +601,7 @@ favour.wait = Sebentar, ya
 favour.thanks = Makasih banyak! Besok saya bilang ke orang di jalan supaya mampir ke tempatmu.
 favour.understands = Nggak apa-apa, saya coba tanya tetangga lain. Selamat malam!
 favour.sent = Kata Pak RT, tempatnya nyaman. Saya ikut, ya!
+goal.shelter = Sapa orang yang berteduh di teras
 goal.favour = Pak RT menunggu di gerbang
 say.no_deal.1 = Nggak jadi deh, saya cari tempat lain.
 say.no_deal.2 = Kalau begitu, saya cari yang lain dulu, Kak.

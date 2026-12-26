@@ -2766,7 +2766,7 @@ namespace HotelJuragan.Tests
             StringAssert.DoesNotContain("Cerita tamu", WordsInRow(2), "Nobody told anything yet.");
             phone.Close();
 
-            game.Stays[0].chattedAt = 1;
+            game.Stays[0].toldStory = true;
             phone.Open();
             phone.OpenApp(PhonePage.Reviews);
             StringAssert.StartsWith("Cerita tamu", WordsInRow(2));

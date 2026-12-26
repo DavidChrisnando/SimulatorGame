@@ -3,7 +3,7 @@ using System;
 namespace HotelJuragan.Core
 {
     /// <summary>Each sound in the game. Add new ones at the end, because SoundSet uses the numbers.</summary>
-    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water, Evening, Sparrow, Bulbul, Dove, Motorbike, Gecko }
+    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water, Evening, Sparrow, Bulbul, Dove, Motorbike, Gecko, Rain, Thunder, Drip, Frogs, Purr, Meow }
 
     /// <summary>
     /// Calculates every sound of the game, so there are no files whose licence matters. SoundSet can replace each one with a recording.
@@ -15,7 +15,7 @@ namespace HotelJuragan.Core
         public const int Rate = 22050;
 
         /// <summary>These go on until something stops them, so their end has to fit their beginning.</summary>
-        public static bool IsLoop(SoundKind kind) => kind == SoundKind.Broom || kind == SoundKind.Day || kind == SoundKind.Night || kind == SoundKind.Water || kind == SoundKind.Evening;
+        public static bool IsLoop(SoundKind kind) => kind == SoundKind.Broom || kind == SoundKind.Day || kind == SoundKind.Night || kind == SoundKind.Water || kind == SoundKind.Evening || kind == SoundKind.Rain;
 
         public static float[] Make(SoundKind kind)
         {
@@ -47,6 +47,12 @@ namespace HotelJuragan.Core
                 case SoundKind.Dove: return Dove();
                 case SoundKind.Motorbike: return Motorbike();
                 case SoundKind.Gecko: return Gecko();
+                case SoundKind.Rain: return Rain();
+                case SoundKind.Thunder: return Thunder();
+                case SoundKind.Drip: return Drip();
+                case SoundKind.Frogs: return Frogs();
+                case SoundKind.Purr: return Purr();
+                case SoundKind.Meow: return Meow();
                 default: return Night();
             }
         }
@@ -268,6 +274,91 @@ namespace HotelJuragan.Core
             return Finish(sound, 0.15f);
         }
 
+        /// <summary>Soft rain: a warm rushing, and in it many single drops on the roof and on the leaves.</summary>
+        private static float[] Rain()
+        {
+            const double length = 14;
+            float[] sound = Breeze(length, 61, 700, 0.6, 0.35);
+            var random = new Random(67);
+            // Most drops are far away and hardly heard, and a few fall close by.
+            AddDrops(sound, random, (int)(length * 80), 420, 1000, 0.006, 0.16); // On the roof.
+            AddDrops(sound, random, (int)(length * 90), 1700, 3400, 0.0022, 0.2); // On the leaves.
+            AddDrops(sound, random, (int)(length * 2), 650, 950, 0.015, 0.1); // From the edge of the roof into a puddle.
+            return Finish(sound, 0.24f);
+        }
+
+        /// <summary>Thunder far away: it only rolls, swells slowly and never cracks.</summary>
+        private static float[] Thunder()
+        {
+            float[] sound = Noise((int)(8 * Rate), 71, 0.3);
+            float[] body = (float[])sound.Clone();
+            Filter(sound, false, 150, 0.7, false);
+            Filter(body, true, 330, 0.8, false); // A phone's speaker can't play what is deeper.
+            for (int i = 0; i < sound.Length; i++)
+            {
+                double time = i / (double)Rate;
+                double roll = 0.8 * Swell(time, 0, 3) + Swell(time, 1.3, 2.6) + 0.55 * Swell(time, 3, 2.4) + 0.35 * Swell(time, 4.4, 3.5);
+                sound[i] = (float)((sound[i] + body[i] * 0.8) * roll);
+            }
+            return Finish(sound, 0.18f);
+        }
+
+        /// <summary>One drop that falls from a leaf into a puddle. The bubble in it makes the pitch rise.</summary>
+        private static float[] Drip()
+        {
+            float[] sound = Silence(0.16);
+            AddNote(sound, 0, 520, 0.18, 0.012, 0.002);
+            AddGlide(sound, 0.012, 0.075, 640, 1150, 0.4, 0.05);
+            return Finish(sound, 0.09f);
+        }
+
+        /// <summary>After the rain: one frog calls and another one answers.</summary>
+        private static float[] Frogs()
+        {
+            float[] sound = Silence(2.6);
+            for (int i = 0; i < 4; i++) AddCroak(sound, 0.05 + i * 0.29, 1250, 0.12, 0.1);
+            for (int i = 0; i < 3; i++) AddCroak(sound, 1.38 + i * 0.36, 1600, 0.14, 0.07);
+            return Finish(sound, 0.11f);
+        }
+
+        /// <summary>A happy cat: soft, quick knocks deep in its throat, a little faster while it breathes in.</summary>
+        private static float[] Purr()
+        {
+            const double length = 3.4, breath = 0.85;
+            float[] sound = Silence(length);
+            var random = new Random(73);
+            double time = 0.02;
+            while (time < length - 0.1)
+            {
+                double part = time / breath % 1;
+                bool breathesIn = (int)(time / breath) % 2 == 1;
+                double loud = (breathesIn ? 0.6 : 1) * (0.25 + 0.75 * Math.Sin(Math.PI * part)) * (0.85 + random.NextDouble() * 0.15);
+                loud *= Math.Min(1, (length - time) / breath);
+                double higher = breathesIn ? 1.15 : 1;
+                AddDrop(sound, time, 170 * higher, 0.012, 0.5 * loud);
+                AddDrop(sound, time + 0.002, 340 * higher, 0.008, 0.4 * loud);
+                AddDrop(sound, time + 0.003, 610 * higher, 0.004, 0.2 * loud);
+                time += (breathesIn ? 0.034 : 0.039) * (0.96 + random.NextDouble() * 0.08);
+            }
+            return Finish(sound, 0.16f);
+        }
+
+        /// <summary>A small cat says hello. The mouth opens and closes, so the overtones come and go.</summary>
+        private static float[] Meow()
+        {
+            float[] sound = Silence(0.5);
+            double turns = 0;
+            for (int i = 0; i < sound.Length; i++)
+            {
+                double part = i / (double)sound.Length;
+                double open = Math.Sin(Math.PI * part);
+                turns += (600 + 210 * Math.Sin(Math.PI * Math.Sqrt(part))) / Rate;
+                double wave = Math.Sin(2 * Math.PI * turns) + open * (0.45 * Math.Sin(4 * Math.PI * turns) + 0.3 * Math.Sin(6 * Math.PI * turns));
+                sound[i] = (float)(wave * Math.Min(1, part * 7) * Math.Pow(1 - part, 0.8));
+            }
+            return Finish(sound, 0.075f);
+        }
+
         // The parts that sounds are made of
 
         private static float[] Silence(double seconds) => new float[(int)(seconds * Rate)];
@@ -329,7 +420,7 @@ namespace HotelJuragan.Core
             }
         }
 
-        // The next three go round the end of a loop to its beginning, so that the loop has no seam.
+        // The next five go round the end of a loop to its beginning, so that the loop has no seam.
 
         /// <summary>A cricket: chirps of four quick pulses, not quite regular.</summary>
         private static void AddCricket(float[] sound, Random random, double pitch, double pause, double loud)
@@ -383,8 +474,37 @@ namespace HotelJuragan.Core
             }
         }
 
+        /// <summary>A drop or knock that rings very shortly. Each number follows from the last two, which is much quicker than a sine for each.</summary>
+        private static void AddDrop(float[] sound, double start, double pitch, double fades, double loud)
+        {
+            int at = (int)(start * Rate);
+            int count = (int)(fades * 7 * Rate);
+            double shrinks = Math.Exp(-1 / (fades * Rate)), angle = 2 * Math.PI * pitch / Rate;
+            double byLast = 2 * shrinks * Math.Cos(angle), byOneBefore = shrinks * shrinks;
+            double before = 0, last = shrinks * Math.Sin(angle) * loud;
+            for (int i = 1; i < count; i++)
+            {
+                sound[(at + i) % sound.Length] += (float)last;
+                double next = byLast * last - byOneBefore * before;
+                before = last;
+                last = next;
+            }
+        }
+
+        private static void AddDrops(float[] sound, Random random, int count, double lowest, double highest, double fades, double loudest)
+        {
+            double seconds = sound.Length / (double)Rate;
+            for (int i = 0; i < count; i++)
+            {
+                double near = random.NextDouble();
+                near *= near * near;
+                double start = (i + random.NextDouble()) * seconds / count;
+                AddDrop(sound, start, lowest + (highest - lowest) * random.NextDouble(), fades * (0.7 + random.NextDouble() * 0.6), loudest * (0.08 + 0.92 * near));
+            }
+        }
+
         /// <summary>Soft rushing around one pitch, with slow gusts, whose end flows into its beginning.</summary>
-        private static float[] Breeze(double seconds, int seed, double pitch, double loud)
+        private static float[] Breeze(double seconds, int seed, double pitch, double loud, double gusts = 1)
         {
             float[] sound = Noise((int)(seconds * Rate), seed, 1);
             Filter(sound, true, pitch, 0.5, true);
@@ -392,7 +512,7 @@ namespace HotelJuragan.Core
             for (int i = 0; i < sound.Length; i++)
             {
                 double part = i / (double)sound.Length;
-                double gust = 0.65 + 0.25 * Math.Sin(2 * Math.PI * 2 * part) + 0.1 * Math.Sin(2 * Math.PI * (5 * part + 0.3));
+                double gust = 0.65 + gusts * (0.25 * Math.Sin(2 * Math.PI * 2 * part) + 0.1 * Math.Sin(2 * Math.PI * (5 * part + 0.3)));
                 sound[i] *= (float)(gust * loud * 0.3);
             }
             return sound;
@@ -480,7 +600,7 @@ namespace HotelJuragan.Core
     {
         public static readonly SoundKind[] Loops = { SoundKind.Day, SoundKind.Evening, SoundKind.Night };
 
-        public static readonly SoundKind[] Visitors = { SoundKind.Sparrow, SoundKind.Bulbul, SoundKind.Dove, SoundKind.Motorbike, SoundKind.Gecko };
+        public static readonly SoundKind[] Visitors = { SoundKind.Sparrow, SoundKind.Bulbul, SoundKind.Dove, SoundKind.Motorbike, SoundKind.Gecko, SoundKind.Frogs };
 
         /// <summary>From 0 to 1: how much of a long loop is heard at this minute of the day. One fades into the next, and together they are always 1.</summary>
         public static float LoopLevel(SoundKind kind, int minute)
@@ -492,6 +612,16 @@ namespace HotelJuragan.Core
                 case SoundKind.Night: return (float)Math.Max(Between(minute, 21, 22.5), 1 - Between(minute, 5, 6.5));
                 default: return 0f;
             }
+        }
+
+        /// <summary>From 0 to 1: how much of a long loop is left in the rain.</summary>
+        public static float LoopInRain(SoundKind kind, float rain) => 1f - rain * (kind == SoundKind.Day ? 0.7f : 0.8f);
+
+        /// <summary>Like the other Pause, but in the rain nobody comes. After it, in the evening, the frogs do.</summary>
+        public static float Pause(SoundKind kind, int minute, RainSound rain)
+        {
+            if (kind == SoundKind.Frogs) return rain.IsFresh && LoopLevel(SoundKind.Evening, minute) > 0.3f ? 6 : 0;
+            return rain.Level > 0.1f ? 0 : Pause(kind, minute);
         }
 
         /// <summary>How many seconds usually pass between two visits of a bird, the motorbike or the tokek. 0 means not at this hour.</summary>

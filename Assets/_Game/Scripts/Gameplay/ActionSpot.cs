@@ -34,6 +34,12 @@ namespace HotelJuragan.Gameplay
         /// <summary>True when there is only something to read here. Then any other spot in reach wins, also from further away.</summary>
         public virtual bool GivesWay => false;
 
+        /// <summary>True for a guest or an animal that the owner can turn to now. They go away again, so they win from what WaitsForCompany.</summary>
+        public virtual bool IsCompany => false;
+
+        /// <summary>True for a small job that can just as well be done a moment later.</summary>
+        public virtual bool WaitsForCompany => false;
+
         /// <summary>How long the player must hold the button. 0 means one press is enough.</summary>
         public virtual float HoldSeconds => 0f;
 
@@ -81,7 +87,14 @@ namespace HotelJuragan.Gameplay
                 best = spot;
                 bestDistance = distance;
             }
-            return best;
+            if (best == null || !best.WaitsForCompany) return best;
+            ActionSpot company = null;
+            foreach (ActionSpot spot in Active)
+            {
+                if (!spot.IsCompany || !spot.IsInReachOf(position)) continue;
+                if (company == null || Vector3.Distance(position, spot.transform.position) < Vector3.Distance(position, company.transform.position)) company = spot;
+            }
+            return company != null ? company : best;
         }
     }
 }

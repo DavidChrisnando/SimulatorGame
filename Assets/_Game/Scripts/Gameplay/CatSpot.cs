@@ -31,6 +31,7 @@ namespace HotelJuragan.Gameplay
         private int next;
         private float restsUntil;
         private float pettedUntil;
+        private string thanks = ""; // What it does while it is petted.
 
         private HotelGame Game => director.Game;
 
@@ -91,19 +92,22 @@ namespace HotelJuragan.Gameplay
 
         protected override float Reach => 1.4f;
 
-        /// <summary>A sweet extra. Everything else in reach is more important.</summary>
+        /// <summary>A sweet extra. Everything else in reach is more important, except leaves, which lie there all day.</summary>
         public override bool GivesWay => true;
+
+        public override bool IsCompany => Game.CanPetCat;
 
         public override string ActionLabel => Game.CanPetCat ? director.Texts.Get("action.pet") : "";
 
         public override string InfoTitle => !Game.IsCatHere ? "" : director.Texts.Get(Game.HasCatName ? "cat.name." + Game.CatName : "cat.title");
 
-        public override string InfoBody => director.Texts.Get("cat.body." + (Game.IsCatPettedToday ? "today" : Game.DoesCatLiveHere ? "3" : Game.CatPets >= 2 ? "2" : "1"));
+        public override string InfoBody => Time.time < pettedUntil ? thanks : director.Texts.Get("cat.body." + (Game.IsCatPettedToday ? "today" : Game.DoesCatLiveHere ? "3" : Game.CatPets >= 2 ? "2" : "1"));
 
         public override void Act()
         {
             if (!Game.PetCat()) return;
             pettedUntil = Time.time + PettedSeconds;
+            thanks = director.Texts.Get(director.RandomLine("cat.petted"));
             if (Game.CanNameCat) director.ChooseCatName();
         }
     }

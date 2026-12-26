@@ -131,6 +131,7 @@ namespace HotelJuragan.UI
         private int starToldReady;
         private bool hasWalked;
         private bool hasSkipped;
+        private float infoWordsHeight;
         private string shownLabel;
         private Symbol shownPicture;
         private bool shownForTouch;
@@ -139,6 +140,7 @@ namespace HotelJuragan.UI
         private bool ordersGiveWay;
         private bool showsHint;
         private bool knowsNights;
+        private bool knowsRain;
         private int nextFullDay;
         // What the hand list showed last, so only what arrives moves.
         private int shownTowels, shownPapers, shownSheets, shownOrder;
@@ -195,7 +197,7 @@ namespace HotelJuragan.UI
             game.GuestPaid += TellAfterPayment;
             game.LeavesFell += ShowLeaves;
             game.CatCame += ShowCat;
-            game.CatPetted += ShowCatPetted;
+            game.StrangerSheltered += ShowRain;
             game.CatNamed += ShowCatName;
             game.CatMovedIn += ShowCatLivesHere;
             game.SuppliesDelivered += ShowBoxes;
@@ -286,7 +288,7 @@ namespace HotelJuragan.UI
                 game.GuestPaid -= TellAfterPayment;
                 game.LeavesFell -= ShowLeaves;
                 game.CatCame -= ShowCat;
-                game.CatPetted -= ShowCatPetted;
+                game.StrangerSheltered -= ShowRain;
                 game.CatNamed -= ShowCatName;
                 game.CatMovedIn -= ShowCatLivesHere;
                 game.SuppliesDelivered -= ShowBoxes;
@@ -589,6 +591,7 @@ namespace HotelJuragan.UI
             if (game.HasBookedGuest && game.Clock.Day == game.Booking.day) return texts.Get("goal.booking", game.Booking.roomNumber, GameClock.FormatTime(game.BookedArrival));
             if (game.GuestWantingTea != null) return texts.Get("goal.tea", texts.GuestName(game.GuestWantingTea.Number));
             if (game.IsFavourAsked) return texts.Get("goal.favour");
+            if (game.CanTalkToStranger) return texts.Get("goal.shelter");
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
             string bothNow = texts.Get("goal.first_choice_now", Rupiah.Format(game.MattressCost), Rupiah.Format(game.BreakfastDisplayCost));
@@ -761,15 +764,16 @@ namespace HotelJuragan.UI
 
         private void ShowCat() => ShowWords(director.Texts.Get("cat.first"));
 
-        /// <summary>When the player may choose a name, that question is enough.</summary>
-        private void ShowCatPetted()
+        private void ShowCatName() => waitingWords.AddImportant(director.Texts.Get("cat.named", director.Texts.Get("cat.name." + game.CatName)));
+
+        private void ShowCatLivesHere() => waitingWords.AddImportant(director.Texts.Get("cat.lives", director.Texts.Get("cat.name." + game.CatName)));
+
+        private void ShowRain()
         {
-            if (!game.CanNameCat) ShowWords(director.Texts.Get(director.RandomLine("cat.petted")));
+            if (game.IsSkipping) return; // The rain is over before anyone reaches the roof.
+            ShowWords(director.Texts.Get(knowsRain ? "rain.again" : "rain.first"));
+            knowsRain = true;
         }
-
-        private void ShowCatName() => ShowWords(director.Texts.Get("cat.named", director.Texts.Get("cat.name." + game.CatName)));
-
-        private void ShowCatLivesHere() => ShowWords(director.Texts.Get("cat.lives", director.Texts.Get("cat.name." + game.CatName)));
 
         private void ShowTidyYard() => ShowWords(director.Texts.Get("yard.tidy"));
 
@@ -1190,11 +1194,15 @@ namespace HotelJuragan.UI
             if (title != "")
             {
                 infoTitle.text = title;
-                infoBody.text = spot.InfoBody;
+                string body = spot.InfoBody;
                 bool isStorage = spot is StorageSpot;
+                bool hasNewWords = infoBody.text != body;
+                infoBody.text = body;
                 if (storageTiles != null) storageTiles.gameObject.SetActive(isStorage);
+                // Measuring words is slow on a phone, so only new ones are measured.
+                if (hasNewWords || infoWordsHeight <= 0f) infoWordsHeight = infoBody.preferredHeight;
                 InfoPlace.sizeDelta = new Vector2(InfoPlace.sizeDelta.x, isStorage && storageTiles != null ? StorageStart + storageTiles.Height + ListMargin
-                    : Mathf.Max(usualInfoHeight, InfoBodyStart + infoBody.preferredHeight + ListMargin)); // Three lines need a higher card.
+                    : Mathf.Max(usualInfoHeight, InfoBodyStart + infoWordsHeight + ListMargin)); // Three lines need a higher card.
             }
         }
 
@@ -1203,7 +1211,7 @@ namespace HotelJuragan.UI
         {
             switch (spot)
             {
-                case ReceptionSpot _: case ChatSpot _: case InviteSpot _: case CleanerSpot _: case PakRtSpot _: case WarungSpot _: return Symbol.Review;
+                case ReceptionSpot _: case ChatSpot _: case InviteSpot _: case ShelterSpot _: case CleanerSpot _: case PakRtSpot _: case WarungSpot _: return Symbol.Review;
                 case RoomSpot room:
                     Symbol state = RoomMarker.IconOf(game, room.Room);
                     return state == Symbol.Free || state == Symbol.Occupied || state == Symbol.Reserved ? Symbol.None : state;

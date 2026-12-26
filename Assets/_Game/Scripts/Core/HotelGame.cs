@@ -873,7 +873,10 @@ namespace HotelJuragan.Core
             if (!CanChatWith(guest)) return Complaint.None;
             guest.Stay.chattedAt = Clock.Minute;
             Done();
-            return GuestOpinion.PointsOf(guest.Stay).Where(point => !point.IsPraise).Select(point => point.Complaint).FirstOrDefault();
+            Complaint complaint = GuestOpinion.PointsOf(guest.Stay).Where(point => !point.IsPraise).Select(point => point.Complaint).FirstOrDefault();
+            // Every guest in a simple room minds the thin mattress a little. That doesn't stop anyone from telling their story.
+            guest.Stay.toldStory = complaint == Complaint.None || complaint == Complaint.ThinMattress;
+            return complaint;
         }
 
         // The toilet

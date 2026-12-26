@@ -192,3 +192,71 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 2. Walk along the rooms at 20.00: lamp light comes and goes softly and has no straight edges.
 3. Tap quickly through a conversation, the phone and the recap. Nothing blinks, waits or stays small.
 4. Pay for something: the money ends at the right amount.
+
+## Seventh batch: rain and small life
+26 December 2026, joined with the rules for rain (307159d). **Written, not yet run in Unity.** The light was compared in the offline drawing. Nobody has listened to the new sounds.
+
+- **Rain:** `RainLook.cs`, `Rain.shader` and `CozyRain.hlsl`. The light turns grey-blue, lamps come on, drops fall around the camera, and the ground gets dark and shiny with puddles. Under roofs and in rooms it stays dry (`RainCover.cs`). A new roof needs its own `Cover` line in `BuildRain`. One draw and 5,200 triangles, only while it rains.
+- **Sounds:** a rain loop, a distant thunder in most rains, drips and more frogs afterwards, and a purr for the cat.
+- **Small life:** `SmallLife.cs` and `LifeShapes.cs`. Sparrows that fly off when someone comes near, butterflies, petals, fireflies in the evening, and steam over the food cart and Bu Sri's new pot. At most 5 draws and about 550 triangles.
+- **Light:** 18.30 is less red.
+
+**Expected:** 497 Edit Mode and 164 Play Mode tests, after Build Neighbourhood.
+
+**By hand**
+1. Commit the scene with the new files in `Art/Lighting`: `Rain shape.asset`, `Firefly dots.asset`, `Daytime life.asset`, `Steam puffs.asset`, `Fireflies.mat`, `Small Life.mat`, `Steam.mat` and their `.meta` files. A second build changes nothing.
+2. Rain at 15.00, 18.30 and 20.00: turn, zoom, walk, enter a room and go upstairs. Signs, prices and door markers stay easy to read.
+3. Skip time through a whole shower. Nothing jumps. A power failure in the rain turns the lamps off.
+4. Walk to the sparrows west of the gate. Look at the yard at 20.00 for the fireflies.
+5. Listen to one rain with its thunder, and pet the cat.
+6. Batches and triangles on Mobile, dry and in the rain.
+
+**Left alone:** the reception has no roof, so the desk gets wet and the receptionist stands in the rain.
+
+## Eighth batch: people who walk
+26 December 2026. **Written, not yet run in Unity.** The light of batch four was judged good in pictures from Unity (b37785f).
+
+- **Walking:** `WalkMotion.cs` measures how fast a person really moves, and `CozyWalk.hlsl` swings the legs and arms while the phone draws them. Jiliani's models stay as they are and need no bones. Everybody breathes while standing, and the owner holds things with both arms. No extra draws. A new model with a skirt or a bag needs a line in `WalkMotion.StyleOf`.
+- **Corrected in the rain:** drops jumped while the camera zoomed, and the ground was dry after loading a save in the rain. One test always failed. Drops go on falling while the game is paused.
+- **Light:** the road at 23.00 is less blue.
+
+**Expected:** 2 more Play Mode tests (`WalkLookTest`) than the seventh batch.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing.
+2. Walk, run, turn, climb the stairs and carry each thing. Watch a guest arrive, sit and sleep, and Sari at work. Nothing tears or sinks into the ground.
+3. The Frame Debugger still draws people in one SRP batch.
+4. Zoom and climb the stairs after some minutes of rain: the drops don't jump. Load a save made in the rain: the ground is wet at once.
+
+## Ninth batch: houses, vehicles and food cart
+26 December 2026. **Written, not yet run in Unity.** Pictures were only drawn outside Unity.
+
+- Pak RT's house, Bu Sri's warung, the truck, cars, motorbikes and the food cart are real low-poly models. All use one material. The receptionist gets a small striped roof against the rain, also in a new game.
+- The old boxes still stop people, but nobody sees them. About 5,400 triangles more and fewer draws.
+- **Commit the new files in `Art/Placeholder` with their .meta and the scene:** `House picture`, `House colours.mat`, `House`, `Warung`, `Food cart`, `Food cart roof`, `Reception roof`, `Truck`, and all `Car ...` and `Motorbike ...`.
+
+**Expected:** 1 more Play Mode test (`HouseLookTest`) than the eighth batch.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing.
+2. Walk around the reception, the warung and the food cart. Talk to Bu Sri and Pak RT. The roof at the reception disappears while the owner is behind it.
+3. The words on the signs of the warung, food cart and reception can be read, also with the third-star desk. The goal arrow at the reception can be seen.
+4. Order a delivery by motorbike, car and truck. The courier sits on the motorbike. Look at all three parking styles.
+5. Rain: roofs look wet, and no drops fall below the reception's roof.
+
+## Tenth batch: street gates and wind
+26 December 2026. **Written, not yet run in Unity.**
+
+- Both gates of the street are brick pillars with a wooden arch, small flags and a lantern. The old boxes still stop people, unseen.
+- Leaves, flags, awning edges and potted plants of our own models move a few centimetres in the wind, a little more in the rain (`CozyWind.hlsl`). Jiliani's models stand still.
+- **Commit** the new `Gapura.asset` with its .meta. Build Neighbourhood also adds the wind to saved street models once, so `Street things.asset` changes.
+
+**Expected:** 2 more Play Mode tests (`HouseLookTest`) than the ninth batch, together Edit 497 and Play 169.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing, also no asset file.
+2. The truck drives through the gate without touching it.
+3. Leaves and flags move softly, their shadows move along, and nothing slides over the ground. Look once in normal weather and once in rain.
+
+## Pictures of ec3cefd from Unity
+26 December 2026. The lead judged the houses, vehicles, street, small life, rain and evening light in pictures from Unity: **good.** One thing was not: puddles were large, pale and flat. They are now smaller, softer, darker and mirror clouds (`CozyRain.hlsl` only, no change in tests, triangles or draws). **By hand:** one picture of the street in rain at 15.00 and at 20.00, and one 40 minutes after the rain.

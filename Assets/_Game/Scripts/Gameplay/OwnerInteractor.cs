@@ -57,6 +57,8 @@ namespace HotelJuragan.Gameplay
         {
             StopWorkWhenFar();
             ActionSpot spot = owner.ControlsEnabled ? ActionSpot.Closest(transform.position, Current) : null;
+            // Someone who walks past doesn't interrupt a job that is nearly done.
+            if (spot != null && spot.IsCompany && HoldProgress > 0f && Current != null && Current.WaitsForCompany && Current.ActionLabel != "" && Current.IsInReachOf(transform.position)) spot = Current;
             bool pressed = actAction.WasPressedThisFrame() || buttonPressed;
             bool held = actAction.IsPressed() || buttonHeld;
             buttonPressed = false;

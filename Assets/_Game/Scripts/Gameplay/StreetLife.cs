@@ -1,10 +1,14 @@
 using System.Collections;
+using System.Collections.Generic;
 using HotelJuragan.Core;
 using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>People who walk past the hotel during the day. The owner can invite them in while a room is free (see InviteSpot).</summary>
+    /// <summary>
+    /// People who walk past the hotel during the day. The owner can invite them in while a room is free (see InviteSpot).
+    /// The street gets busier as the hotel gets known. Nobody strolls in the rain. The one who waits for it to stop is in ShelterSpot.
+    /// </summary>
     public sealed class StreetLife : MonoBehaviour
     {
         private const int FirstWalk = 7 * 60;
@@ -20,17 +24,41 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Both ends of the street, outside the gateways.")]
         [SerializeField] private Transform[] ends;
 
+        private const int MostWalkers = 3;
+        private const int StaysBeforeSecond = 10; // The hotel is known in the neighbourhood by then.
+
+        private readonly List<GuestActor> strollers = new List<GuestActor>();
+
         private HotelGame Game => director.Game;
 
-        private bool IsQuietStreet => !Game.IsOpen || Game.IsSkipping || Game.Clock.MinuteOfDay < FirstWalk || Game.Clock.MinuteOfDay >= LastWalk;
+        private bool IsQuietStreet => !Game.IsOpen || Game.IsSkipping || Game.IsRaining || Game.Clock.MinuteOfDay < FirstWalk || Game.Clock.MinuteOfDay >= LastWalk;
 
-        private IEnumerator Start()
+        /// <summary>How many people can walk past at the same time.</summary>
+        private int Walkers => Mathf.Min(MostWalkers, 1 + (Game.Stays.Count >= StaysBeforeSecond ? 1 : 0) + Game.Stars);
+
+        private void Start()
+        {
+            Game.RainStarted += HurryOn;
+            for (int i = 0; i < MostWalkers; i++) StartCoroutine(SendPeople(i));
+        }
+
+        private IEnumerator SendPeople(int number)
         {
             while (true)
             {
                 yield return new WaitForSeconds(Random.Range(ShortestGap, LongestGap) + (Game.CanInvite ? 0f : GapWithoutRoom));
-                if (!IsQuietStreet) yield return WalkPast();
+                if (!IsQuietStreet && number < Walkers) yield return WalkPast();
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (director != null && director.Game != null) director.Game.RainStarted -= HurryOn;
+        }
+
+        private void HurryOn()
+        {
+            foreach (GuestActor stroller in strollers) stroller.Hurry();
         }
 
         private IEnumerator WalkPast()
@@ -41,7 +69,9 @@ namespace HotelJuragan.Gameplay
             invitation.StartWalk();
             actor.Appear(ends[from]);
             actor.Stroll(StrollSpeed);
+            strollers.Add(actor);
             yield return actor.WalkTo(ends[(from + 1) % ends.Length], () => !invitation.IsAccepted);
+            strollers.Remove(actor);
             // Someone who comes along is a guest now, and the director takes over the body.
             if (!invitation.IsAccepted) actor.EndVisit();
             invitation.EndWalk();

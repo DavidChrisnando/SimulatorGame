@@ -26,6 +26,8 @@ namespace HotelJuragan.Gameplay
 
         public override bool IsUrgent => WantsTea;
 
+        public override bool IsCompany => CanChat;
+
         public override string InfoBody
         {
             get
@@ -49,8 +51,7 @@ namespace HotelJuragan.Gameplay
             string story = NextStory();
             Complaint complaint = director.Game.ChatWith(Guest);
             GetComponent<GuestActor>().StandStill(ChatSeconds, director.OwnerPosition);
-            // Every guest in a simple room minds the thin mattress a little. That doesn't stop anyone from telling their story.
-            if (director.Texts.Has(story) && (complaint == Complaint.None || complaint == Complaint.ThinMattress)) director.Say(Guest, story);
+            if (director.Texts.Has(story) && Guest.Stay.toldStory) director.Say(Guest, story);
             else if (complaint == Complaint.None) director.Say(Guest, director.RandomLine("say.chat"));
             else director.Say(Guest, "say.chat_but", director.Texts.Get("review.complaint." + (int)complaint));
         }
@@ -60,7 +61,7 @@ namespace HotelJuragan.Gameplay
         {
             GameTexts texts = director.Texts;
             int name = texts.NameNumber(Guest.Number);
-            return $"story.{name}.{director.Game.ChatsWith(number => texts.NameNumber(number) == name) + 1}";
+            return $"story.{name}.{director.Game.StoryPartsFrom(number => texts.NameNumber(number) == name) + 1}";
         }
     }
 }

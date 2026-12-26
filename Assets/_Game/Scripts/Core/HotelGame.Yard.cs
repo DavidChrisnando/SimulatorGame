@@ -128,6 +128,7 @@ namespace HotelJuragan.Core
             save.invitesToday = invitesToday;
             save.invitedGuests = InvitedGuests;
             save.shelterAnsweredDay = shelterAnsweredDay;
+            save.shelterTookRoomDay = shelterTookRoomDay;
         }
 
         private void RestoreYard(SaveData save)
@@ -138,6 +139,7 @@ namespace HotelJuragan.Core
             invitesToday = save.invitesToday;
             InvitedGuests = save.invitedGuests;
             shelterAnsweredDay = save.shelterAnsweredDay;
+            shelterTookRoomDay = save.shelterTookRoomDay;
         }
     }
 }

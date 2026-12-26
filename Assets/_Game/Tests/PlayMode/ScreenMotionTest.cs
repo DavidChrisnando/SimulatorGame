@@ -21,7 +21,7 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(60000)]
-        public IEnumerator APanelOpensSoftlyAndCanBeUsedAtOnce()
+        public IEnumerator APanelOpensSoftlyAndCanBeUsedSoon()
         {
             yield return TestScene.LoadNewGame();
             Time.timeScale = 0f; // Also while the game stands still.
@@ -37,7 +37,10 @@ namespace HotelJuragan.Tests
             Assert.Greater(fade.alpha, 0f);
             yield return null; // Unity can only find a tap on something that was drawn once.
             Tap("Choice 1");
-            Assert.AreEqual(1, answers, "The first tap counts, although the panel is still opening.");
+            Assert.AreEqual(0, answers, "The second half of a double tap on the action button doesn't answer.");
+            Assert.IsTrue(panel.IsOpen);
+            panel.Choose(0);
+            Assert.AreEqual(1, answers);
             Assert.IsFalse(panel.IsOpen);
             Assert.AreEqual(Vector3.one, frame.localScale, "Closed halfway.");
             Assert.AreEqual(1f, fade.alpha);
@@ -54,6 +57,9 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(panel.IsOpen);
             Assert.AreEqual(Vector3.one, frame.localScale, "The next question doesn't blink.");
             Assert.AreEqual(1f, fade.alpha);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Tap("Choice 1");
+            Assert.AreEqual(2, answers, "A moment later a tap counts.");
         }
 
         [UnityTest]
