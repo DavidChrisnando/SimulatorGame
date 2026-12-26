@@ -2750,6 +2750,43 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(120000)]
+        public IEnumerator ThePhoneKeepsTheStoriesOfGuests()
+        {
+            TestScene.EverybodyRests = true;
+            yield return Load();
+            game.TidyLand();
+            game.StartBuilding(game.Rooms[0]);
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            game.AddTestStays(2);
+
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            phone.OpenApp(PhonePage.Reviews);
+            StringAssert.DoesNotContain("Cerita tamu", WordsInRow(2), "Nobody told anything yet.");
+            phone.Close();
+
+            game.Stays[0].chattedAt = 1;
+            phone.Open();
+            phone.OpenApp(PhonePage.Reviews);
+            StringAssert.StartsWith("Cerita tamu", WordsInRow(2));
+            Assert.AreEqual("1/36", ValueInRow(2));
+            phone.Tap(1);
+            StringAssert.StartsWith("Bu Ratih", WordsInRow(1));
+            Assert.AreEqual("1/3", ValueInRow(1));
+            Assert.IsNull(GameObject.Find("Phone row 2"), "Only who told something.");
+            phone.Tap(0);
+            StringAssert.Contains("cucu pertama", WordsInRow(1));
+            StringAssert.Contains("belum selesai", WordsInRow(2));
+            phone.Back();
+            StringAssert.StartsWith("Bu Ratih", WordsInRow(1));
+            phone.Back();
+            StringAssert.StartsWith("Keluhan minggu ini", WordsInRow(1));
+            phone.Close();
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
         public IEnumerator ThePlayerSetsAPriceSaysNoAndReadsAReview()
         {
             TestScene.EverybodyRests = true;

@@ -3,6 +3,8 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-26: An orange cat visits the yard in the afternoon, not yet run in Unity. The owner can pet it once a day and later choose its name, and then it stays. It costs and earns nothing.
+- 2026-12-26: The app Ulasan keeps the stories guests told, with how many parts are still missing. Not yet run in Unity.
 - 2026-12-26: More to do in the evening, not yet run in Unity. Bu Sri's last order comes after 19.00, for the same pay, and her customers have names. On Tuesday, Thursday and Saturday Pak RT asks for a soap or paper, and who helps him gets a sure guest from the street the next day. On the other evenings a guest may ask for tea in the yard, which makes a tip more likely. Nobody minds if the player skips them.
 - 2026-12-26: Guests tell a story in a chat that goes on the next time someone with that name stays: twelve names with three parts each.
 - 2026-12-26: A clear message and a mark on the phone say when everything for the next star is ready (T-39).
