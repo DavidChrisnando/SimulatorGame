@@ -9,7 +9,7 @@ namespace HotelJuragan.EditorTools
     /// What passes along the street, each with its rider in one mesh: two motorbikes, a car, a becak and a food cart. The bodies come
     /// from VehicleShapes where there is one. The front points to X minus. The shader Living Things turns the wheels and moves the legs.
     /// </summary>
-    public static class TrafficShapes
+    public static partial class TrafficShapes
     {
         private const float OverRoad = 0.05f; // Above the patches of the street.
         private static readonly Color32 Shade = new Color32(0, 0, 0, 175);
