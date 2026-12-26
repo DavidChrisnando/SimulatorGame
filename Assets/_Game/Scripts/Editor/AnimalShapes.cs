@@ -13,8 +13,8 @@ namespace HotelJuragan.EditorTools
         // Where nobody walks: behind the bamboo fence opposite the gate, and on the grass east of Pak RT's house.
         private static readonly Vector3 HenHome = new Vector3(-0.1f, 0.02f, -4.2f);
         private static readonly Vector3 HenRoof = new Vector3(-8.3f, 0f, -4.35f); // Under the pos ronda.
-        private static readonly Vector3 RoosterHome = new Vector3(17.75f, 0.02f, 6.1f);
-        private static readonly Vector3 RoosterRoof = new Vector3(16.24f, 0f, 7.6f); // Under the edge of the roof.
+        private static readonly Vector3 RoosterHome = new Vector3(18.4f, 0.02f, 12.3f); // Behind the clinic, beside the lane.
+        private static readonly Vector3 RoosterRoof = new Vector3(18.5f, 0f, 13.5f); // In front of the coop.
 
         private static readonly Color32 Beak = LivingShape.Hex(0xE2A23C);
         private static readonly Color32 Comb = LivingShape.Hex(0xD23A34);

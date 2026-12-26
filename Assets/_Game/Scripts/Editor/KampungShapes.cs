@@ -10,11 +10,15 @@ namespace HotelJuragan.EditorTools
     /// The village around the hotel: neighbours' houses, a workshop, gardens, electricity and trees far away. All places are in the
     /// world, in metres, with x along the street and z going north. Nothing here can hide the owner: everything within 7 metres of
     /// where people walk is low, and from there on it stays under the line between the owner and the camera (see MayBeHigh).
-    /// So the houses need no colliders and never have to hide. They are placeholders until Jiliani makes models.
+    /// So most of it needs no colliders and never has to hide. Only the houses close to the path behind the hotel are too high for that. Each
+    /// of them is a model of its own, which hides while it covers the owner. They are placeholders until Jiliani makes models.
     /// </summary>
     public static class KampungShapes
     {
         public enum Side { North, West, East, South }
+
+        /// <summary>The buildings that hide while they cover the owner, because people walk close to them.</summary>
+        public enum Building { NorthWest, NorthMiddle, NorthEast, Pink, Workshop, Clinic }
 
         /// <summary>
         /// Models of one side: what is close and has a shadow, what is flat or far and has none, and the glass of its windows, which
@@ -30,6 +34,9 @@ namespace HotelJuragan.EditorTools
 
         // Heights of the flat layers above the ground, far enough from each other not to flicker.
         private const float OnGround = 0.03f, OnEarth = 0.055f;
+
+        /// <summary>Where the path behind the hotel runs, in metres from the middle of the street. It is the same in the west and the east.</summary>
+        public const float PathInner = 21.4f, PathOuter = 24.6f, PathSouth = 18f, PathNorth = 20.2f;
 
         private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
@@ -49,7 +56,45 @@ namespace HotelJuragan.EditorTools
         {
             var lit = new List<(Vector3, float, float, bool)>();
             foreach (Side side in new[] { Side.North, Side.West, Side.East, Side.South }) lit.AddRange(Make(side).Lit);
+            foreach (Building building in (Building[])Enum.GetValues(typeof(Building))) lit.AddRange(Make(building).Lit);
             return lit;
+        }
+
+        public static SolidShape Model(Building building) => Make(building).Near;
+
+        /// <summary>The glass of its windows. It hides together with the building.</summary>
+        public static SolidShape WindowsOf(Building building) => Make(building).Glass;
+
+        /// <summary>The walls and the roof as one box, so the camera notices the building.</summary>
+        public static Bounds BoxOf(Building building)
+        {
+            switch (building)
+            {
+                case Building.NorthWest: return Between(-19.4f, -11.7f, 21.8f, 28.9f, 4.4f);
+                case Building.NorthMiddle: return Between(-4.6f, 2.6f, 22.3f, 29.6f, 4.4f);
+                case Building.NorthEast: return Between(9.1f, 16.9f, 21.8f, 28.9f, 4.4f);
+                case Building.Pink: return Between(-33.6f, -26.4f, 7.4f, 14.3f, 4.4f);
+                case Building.Workshop: return Between(25.4f, 32.2f, 7.7f, 13.1f, 4.1f);
+                default: return Between(16.7f, 20.7f, 5.4f, 10.3f, 3.8f);
+            }
+            Bounds Between(float west, float east, float south, float north, float high) =>
+                new Bounds(V((west + east) * 0.5f, high * 0.5f, (south + north) * 0.5f), V(east - west, high, north - south));
+        }
+
+        private static Part Make(Building building)
+        {
+            var part = new Part();
+            switch (building)
+            {
+                case Building.NorthWest: House(part, V(-15.5f, 0f, 26f), 3f, 6.4f, 4.6f, true, Tone.HouseWall, Tone.HouseBase, Tone.Shutter, false); break;
+                case Building.NorthMiddle: House(part, V(-1f, 0f, 26.6f), -3f, 6f, 4.8f, false, Tone.Cream, Tone.WarungBase, Tone.Teal, true); break;
+                case Building.NorthEast: House(part, V(13f, 0f, 26f), 2f, 6.6f, 4.6f, true, Tone.WarungWall, Tone.Pot, Tone.Shutter, true); break;
+                case Building.Pink: House(part, V(-30f, 0f, 11.6f), 0f, 6.2f, 4.6f, false, Tone.Pink, Tone.WhiteShade, Tone.Cream, false); break;
+                case Building.Workshop: Workshop(part, V(28.8f, 0f, 10.4f)); break;
+                default: Clinic(part, V(18.7f, 0f, 8.4f)); break;
+            }
+            part.Near.At();
+            return part;
         }
 
         private static Part Make(Side side, SolidShape glass = null, bool hasElectricity = true)
@@ -87,7 +132,19 @@ namespace HotelJuragan.EditorTools
                 float x = Math.Max(0f, Math.Max(west - p.x, p.x - east)), z = Math.Max(0f, Math.Max(south - p.z, p.z - north));
                 return (float)Math.Sqrt(x * x + z * z);
             }
-            return Math.Min(To(-29.3f, 29.3f, -2.5f, 4f), To(-14.2f, 7f, 4f, 15f));
+            float street = Math.Min(To(-29.3f, 29.3f, -2.5f, 4f), To(-14.2f, 7f, 4f, 15f));
+            return Math.Min(street, FromPath(p));
+        }
+
+        /// <summary>From here to the path behind the hotel, which opens with the first star: a lane at both ends, and one that joins them.</summary>
+        public static float FromPath(Vector3 p)
+        {
+            float To(float west, float east, float south, float north)
+            {
+                float x = Math.Max(0f, Math.Max(west - p.x, p.x - east)), z = Math.Max(0f, Math.Max(south - p.z, p.z - north));
+                return (float)Math.Sqrt(x * x + z * z);
+            }
+            return Math.Min(To(-PathOuter, PathOuter, PathSouth, PathNorth), Math.Min(To(-PathOuter, -PathInner, 4f, PathNorth), To(PathInner, PathOuter, 4f, PathNorth)));
         }
 
         // ----- The four sides -----
@@ -101,9 +158,6 @@ namespace HotelJuragan.EditorTools
             Yard(f, V(-1f, 0f, 23f), 5.4f, 3.2f, 5);
             Yard(f, V(13f, 0f, 22.6f), 5.8f, 3f, 8);
 
-            House(p, V(-15.5f, 0f, 26f), 3f, 6.4f, 4.6f, true, Tone.HouseWall, Tone.HouseBase, Tone.Shutter, false);
-            House(p, V(-1f, 0f, 26.6f), -3f, 6f, 4.8f, false, Tone.Cream, Tone.WarungBase, Tone.Teal, true);
-            House(p, V(13f, 0f, 26f), 2f, 6.6f, 4.6f, true, Tone.WarungWall, Tone.Pot, Tone.Shutter, true);
 
             LowWall(s, V(-19.5f, 0f, 20.9f), V(-17f, 0f, 20.9f), Tone.HouseWall);
             LowWall(s, V(-14f, 0f, 20.9f), V(-11.4f, 0f, 20.9f), Tone.HouseWall);
@@ -113,25 +167,24 @@ namespace HotelJuragan.EditorTools
             PlantShapes.Hedge(s, V(-5.4f, 0f, 21.3f), V(-3.2f, 0f, 21.3f), 0.75f, 8, Tone.Yellow);
 
             Washing(s, V(3.8f, 0f, 23.4f), V(7.6f, 0f, 22.6f), 1);
-            Well(s, V(-8.6f, 0f, 23f));
+            Well(s, V(-8.6f, 0f, 23.4f));
             Tank(s, V(-10.2f, 0f, 27.4f));
             Coop(s, V(8f, 0f, 25.4f), 200f);
             Bricks(s, V(17.8f, 0f, 22.8f), 80f);
 
-            PlantShapes.RoundTree(s, V(-7f, 0f, 28f), 5.8f, 11, Tone.Yellow);
-            PlantShapes.RoundTree(s, V(6.6f, 0f, 29.5f), 6.2f, 14, Tone.Red);
-            PlantShapes.RoundTree(s, V(19.6f, 0f, 25.6f), 5.4f, 21, Tone.Yellow);
-            PlantShapes.Palm(s, V(-11.6f, 0f, 30f), 7.4f, 2);
-            PlantShapes.Palm(s, V(3.4f, 0f, 31f), 8f, 5);
+            PlantShapes.RoundTree(s, V(-7f, 0f, 30f), 5.6f, 11, Tone.Yellow);
+            PlantShapes.RoundTree(s, V(6.6f, 0f, 31.2f), 6.2f, 14, Tone.Red);
+            PlantShapes.RoundTree(s, V(20.6f, 0f, 29.8f), 5.4f, 21, Tone.Yellow);
+            PlantShapes.Palm(s, V(-10.6f, 0f, 33.4f), 7.4f, 2);
+            PlantShapes.Palm(s, V(2.6f, 0f, 34.4f), 8f, 5);
             PlantShapes.Bananas(s, V(-5.6f, 0f, 24.6f), 1.15f, 1);
             PlantShapes.Bananas(s, V(17.8f, 0f, 27.6f), 1.3f, 4);
-            PlantShapes.Frangipani(s, V(9.2f, 0f, 22.8f), 2.7f, 3);
+            PlantShapes.Frangipani(s, V(19.6f, 0f, 24.8f), 2.4f, 3);
             PlantShapes.Bamboo(s, V(-20.4f, 0f, 30f), 5.6f, 2);
 
             // Low green between the hotel's fence and the path.
-            PlantShapes.Hedge(s, V(-12.6f, 0f, 17.2f), V(-10.2f, 0f, 17.3f), 0.8f, 12);
+            PlantShapes.Hedge(s, V(-12.6f, 0f, 17.05f), V(-10.2f, 0f, 17.05f), 0.8f, 12);
             PlantShapes.Hedge(s, V(1.6f, 0f, 17.2f), V(3.4f, 0f, 17.2f), 0.8f, 19);
-            PlantShapes.Bananas(s, V(6f, 0f, 18f), 0.62f, 9);
             PlantShapes.Flowers(s, V(-1f, 0f, 21.4f), 1.6f, 5, Tone.Orange, 31);
             GrassAlong(s, V(-22f, 0f, 17.7f), V(22f, 0f, 17.8f), 14, 41);
             GrassAlong(s, V(-21f, 0f, 20.5f), V(21f, 0f, 20.5f), 6, 71);
@@ -146,19 +199,20 @@ namespace HotelJuragan.EditorTools
             Path(f, 5, 1.2f, V(-23f, 0f, 4.2f), V(-22.4f, 0f, 8.5f), V(-23.2f, 0f, 13f), V(-24f, 0f, 18.6f));
             DirtRoad(f, -30f, -45f);
             Yard(f, V(-29.5f, 0f, 7.8f), 5.2f, 2.8f, 12);
-            House(p, V(-30f, 0f, 11.6f), 0f, 6.2f, 4.6f, false, Tone.Pink, Tone.WhiteShade, Tone.Cream, false);
             LowWall(s, V(-33.5f, 0f, 5.75f), V(-30.6f, 0f, 5.75f), Tone.White);
-            LowWall(s, V(-28.4f, 0f, 5.75f), V(-25.2f, 0f, 5.75f), Tone.White);
-            PlantShapes.Hedge(s, V(-24.9f, 0f, 6.4f), V(-24.9f, 0f, 9f), 0.85f, 4, Tone.Yellow);
+            LowWall(s, V(-28.4f, 0f, 5.75f), V(-25.6f, 0f, 5.75f), Tone.White);
+            PlantShapes.Hedge(s, V(-25.4f, 0f, 6.8f), V(-25.4f, 0f, 9.4f), 0.75f, 4, Tone.Yellow);
+            BambooFence(s, V(-25.2f, 0f, 11f), V(-25.2f, 0f, 15.4f));
+            PlantShapes.Flowers(s, V(-25.4f, 0f, 16.6f), 1.2f, 4, Tone.Pink, 77);
 
-            Vegetables(p, V(-18.6f, 0f, 12.6f), 3.4f, 3.6f, 1);
+            Patch(f, Tone.WarungBase, OnEarth, V(GardenPlace.x, 0f, GardenPlace.z), GardenWide * 0.56f, GardenDeep * 0.6f, 61);
             BambooFence(s, V(-20.8f, 0f, 10.2f), V(-17f, 0f, 10.2f));
-            PlantShapes.Bananas(s, V(-19.4f, 0f, 9f), 0.72f, 2);
-            PlantShapes.RoundTree(s, V(-26f, 0f, 15.8f), 5.4f, 31, Tone.Red);
+            PlantShapes.Bananas(s, V(-19.4f, 0f, 9f), 0.68f, 2);
+            PlantShapes.RoundTree(s, V(-34.5f, 0f, 18.5f), 5.4f, 31, Tone.Red);
             PlantShapes.Palm(s, V(-38.6f, 0f, 12f), 7.6f, 12);
-            PlantShapes.Bamboo(s, V(-29.4f, 0f, 23f), 5.4f, 6);
-            PlantShapes.Frangipani(s, V(-26.2f, 0f, 8.1f), 2.4f, 9);
-            PlantShapes.Bananas(s, V(-25.8f, 0f, 11.2f), 1.1f, 13);
+            PlantShapes.Bamboo(s, V(-32f, 0f, 25f), 5.4f, 6);
+            PlantShapes.Frangipani(s, V(-35.8f, 0f, 8.4f), 2.4f, 9);
+            PlantShapes.Bananas(s, V(-35.6f, 0f, 12f), 1.1f, 13);
             GrassAlong(s, V(-21f, 0f, 6.4f), V(-21.4f, 0f, 17f), 5, 91);
             GrassAlong(s, V(-31f, 0f, 2.6f), V(-40f, 0f, 2.8f), 4, 101);
             FarRow(f, V(-37.5f, 0f, 33f), V(-43f, 0f, 7f), 6, 7);
@@ -172,15 +226,15 @@ namespace HotelJuragan.EditorTools
             Path(f, 9, 1.2f, V(22f, 0f, 4.2f), V(22.6f, 0f, 9f), V(22f, 0f, 14f), V(24f, 0f, 18.4f));
             DirtRoad(f, 30f, 45f);
             Yard(f, V(28.6f, 0f, 6.6f), 4.6f, 2f, 15);
-            Workshop(p, V(28.8f, 0f, 10.4f));
             Yard(f, V(15.6f, 0f, 14.6f), 3.6f, 1.9f, 18);
             Washing(s, V(12.6f, 0f, 14.9f), V(16.6f, 0f, 15.3f), 4);
             Coop(s, V(18.6f, 0f, 14.6f), 200f);
-            PlantShapes.RoundTree(s, V(24.8f, 0f, 16.8f), 5.4f, 41, Tone.Yellow);
+            PlantShapes.RoundTree(s, V(33.8f, 0f, 19f), 5.4f, 41, Tone.Yellow);
             PlantShapes.Palm(s, V(37.6f, 0f, 11f), 7.4f, 21);
-            PlantShapes.Bananas(s, V(18.8f, 0f, 9.6f), 0.9f, 3);
-            PlantShapes.Bananas(s, V(24.4f, 0f, 12.8f), 1.1f, 17);
-            PlantShapes.Bamboo(s, V(33f, 0f, 24f), 5.6f, 9);
+            PlantShapes.Bananas(s, V(29.4f, 0f, 16f), 1.1f, 17);
+            PlantShapes.Hedge(s, V(25.4f, 0f, 14f), V(25.4f, 0f, 16.6f), 0.75f, 27, Tone.Yellow);
+            PlantShapes.Flowers(s, V(25.4f, 0f, 18f), 1.2f, 4, Tone.Orange, 83);
+            PlantShapes.Bamboo(s, V(34.5f, 0f, 25f), 5.6f, 9);
             PlantShapes.Hedge(s, V(10.8f, 0f, 12.4f), V(14.6f, 0f, 12.4f), 0.8f, 23, Tone.Red);
             GrassAlong(s, V(20.8f, 0f, 6f), V(20.7f, 0f, 17f), 5, 121);
             GrassAlong(s, V(31f, 0f, 2.7f), V(40f, 0f, 2.7f), 4, 131);
@@ -373,6 +427,62 @@ namespace HotelJuragan.EditorTools
             s.At();
         }
 
+        /// <summary>The village clinic (Pustu): one small white room with a porch, a bench for who waits and a green cross on the gable.</summary>
+        private static void Clinic(Part part, Vector3 at)
+        {
+            SolidShape s = part.Near.At(at);
+            const float x = 1.7f, z = 1.7f, porch = 1.1f, eave = 2.45f, ridge = 3.6f, over = 0.22f, middle = -porch * 0.5f, front = -z - porch - 0.15f, back = z + 0.2f;
+            s.Box(Tone.White, V(0f, 0f, 0f), V(x * 2f, eave + 0.1f, z * 2f));
+            s.Box(Tone.Green, V(0f, 0f, 0f), V(x * 2f + 0.1f, 0.55f, z * 2f + 0.1f));
+            s.Box(Tone.PorchFloor, V(0f, 0f, -z - porch * 0.5f), V(x * 2f, 0.12f, porch));
+            foreach (int side in new[] { -1, 1 })
+            {
+                s.Rod(Tone.Trim, V(side * (x - 0.1f), 0.1f, -z - porch + 0.12f), V(side * (x - 0.1f), eave + 0.1f, -z - porch + 0.12f), 0.08f, 0.07f, 5, false, false);
+                s.Triangle(Tone.White, V(side * x, eave - 0.05f, -z - porch), V(side * x, eave - 0.05f, z), V(side * x, ridge - 0.1f, middle), V(side, 0f, 0f));
+                s.Bar(Tone.Trim, V(side * (x + over), eave - 0.02f, front), V(side * (x + over), ridge, middle), 0.07f, 0.14f);
+                s.Bar(Tone.Trim, V(side * (x + over), eave - 0.02f, back), V(side * (x + over), ridge, middle), 0.07f, 0.14f);
+            }
+            s.Tiles(V(-x - over, eave, front), V(x + over, eave, front), V(-x - over, ridge, middle), V(x + over, ridge, middle), 3, 0.9f);
+            s.Tiles(V(x + over, eave, back), V(-x - over, eave, back), V(x + over, ridge, middle), V(-x - over, ridge, middle), 3, 0.9f);
+            s.Rod(Tone.Ridge, V(-x - over - 0.04f, ridge + 0.03f, middle), V(x + over + 0.04f, ridge + 0.03f, middle), 0.11f, 0.11f, 6, true);
+
+            Door(s, at, 0f, V(0.85f, 0.12f, -z), 0f);
+            Window(part, at, 0f, V(-0.75f, 1.05f, -z), 0f, 0.8f, Tone.Green);
+            Window(part, at, 0f, V(x, 1f, 0.2f), 270f, 0.8f, Tone.Green);
+            Window(part, at, 0f, V(-x, 1f, 0.2f), 90f, 0.8f, Tone.Green);
+            s.At(at);
+            // Where people wait, and a board above the porch, beside the pole of the street. The words hang in front of it.
+            s.Box(Tone.WoodLight, V(-0.75f, 0.5f, -z - 0.3f), V(1.4f, 0.08f, 0.4f));
+            foreach (int side in new[] { -1, 1 }) s.Box(Tone.Wood, V(-0.75f + side * 0.55f, 0.12f, -z - 0.3f), V(0.08f, 0.38f, 0.34f));
+            s.Box(Tone.White, V(0.35f, 1.9f, -z - porch + 0.02f), V(2.5f, 0.46f, 0.06f), true);
+            s.Panel(Tone.Green, V(-0.65f, 1.95f, -z - porch - 0.02f), 0.11f, 0.36f);
+            s.Panel(Tone.Green, V(-0.65f, 2.075f, -z - porch - 0.022f), 0.36f, 0.11f);
+            s.PottedPlant(V(x - 0.25f, 0.12f, -z - porch + 0.45f), 0.6f, Tone.Teal, true);
+        }
+
+        /// <summary>A bamboo barrier across the mouth of a lane, 3.2 metres wide. Its middle is the ground between the posts, and it is seen from Z minus.</summary>
+        public static SolidShape Barrier()
+        {
+            var s = new SolidShape(33);
+            foreach (float height in new[] { 0.35f, 0.72f }) s.Rod(Tone.Bamboo, V(-1.55f, height, 0f), V(1.55f, height + 0.04f, 0f), 0.05f, 0.045f, 6);
+            s.Rod(Tone.BambooDark, V(-1.45f, 0.3f, 0.06f), V(1.45f, 0.8f, 0.06f), 0.04f, 0.04f, 5);
+            s.Box(Tone.WoodLight, V(0f, 0.45f, -0.07f), V(2.3f, 0.72f, 0.05f), true);
+            foreach (int side in new[] { -1, 1 }) s.Panel(Tone.Yellow, V(side * 1.05f, 0.5f, -0.1f), 0.1f, 0.62f);
+            return s;
+        }
+
+        /// <summary>What stays when the lane is open: both posts, and a small signpost on the right.</summary>
+        public static SolidShape BarrierPosts()
+        {
+            var s = new SolidShape(34);
+            foreach (int side in new[] { -1, 1 })
+            {
+                s.Rod(Tone.BambooDark, V(side * 1.62f, 0f, 0f), V(side * 1.62f, 0.95f, 0f), 0.08f, 0.07f, 6);
+                s.Rod(Tone.Red, V(side * 1.62f, 0.95f, 0f), V(side * 1.62f, 1.05f, 0f), 0.09f, 0.03f, 6);
+            }
+            return s;
+        }
+
         private static void Tyre(SolidShape s, Vector3 from, Vector3 through, bool hasRim)
         {
             s.Rod(Tone.Rubber, from, from + through, 0.35f, 0.35f, 8, false, hasRim);
@@ -492,11 +602,22 @@ namespace HotelJuragan.EditorTools
             s.At();
         }
 
-        /// <summary>Rows of vegetables: cabbages, chillies and beans on sticks.</summary>
-        private static void Vegetables(Part part, Vector3 middle, float wide, float deep, int number)
+        /// <summary>The vegetable garden beside the west lane of the path. The owner can harvest there.</summary>
+        public static readonly Vector3 GardenPlace = new Vector3(-18.6f, 0f, 12.6f);
+        private const float GardenWide = 3.4f, GardenDeep = 3.6f;
+
+        /// <summary>The rows of the garden, from 1 for young plants to 3 for ripe ones.</summary>
+        public static SolidShape Garden(int stage)
         {
-            SolidShape s = part.Near;
-            Patch(part.Far, Tone.WarungBase, OnEarth, middle, wide * 0.56f, deep * 0.6f, number + 60);
+            var s = new SolidShape(31);
+            Vegetables(s, GardenPlace, GardenWide, GardenDeep, 1, stage == 1 ? 0.35f : stage == 2 ? 0.7f : 1f, stage == 3);
+            s.At();
+            return s;
+        }
+
+        /// <summary>Rows of vegetables: cabbages and chillies. "size" is 1 for grown plants.</summary>
+        private static void Vegetables(SolidShape s, Vector3 middle, float wide, float deep, int number, float size, bool isRipe)
+        {
             int rows = Math.Max(2, (int)Math.Round(deep / 0.9f)), count = (int)(wide / 0.68f);
             for (int row = 0; row < rows; row++)
             {
@@ -508,12 +629,12 @@ namespace HotelJuragan.EditorTools
                     Vector3 at = V(middle.x + wide * ((i + 0.5f) / count - 0.5f), 0.14f, z);
                     if (row % 3 == 1)
                     {
-                        PlantShapes.Grass(s, at, 0.5f, number + i, Tone.Leaf);
-                        if (i % 2 == 0) s.Ball(Tone.Red, at + V(0.05f, 0.26f, -0.1f), V(0.1f, 0.18f, 0.1f), 4, 2);
+                        PlantShapes.Grass(s, at, 0.5f * size, number + i, Tone.Leaf);
+                        if (isRipe && i % 2 == 0) s.Ball(Tone.Red, at + V(0.05f, 0.26f, -0.1f), V(0.1f, 0.18f, 0.1f), 4, 2);
                         continue;
                     }
                     s.Sway = p => 0.05f * Math.Max(0f, p.y - 0.14f);
-                    s.Ball(row % 3 == 0 ? Tone.GreenLight : Tone.LeafLight, at + V(0f, 0.12f, 0f), V(0.5f, 0.4f, 0.5f), 5, 3);
+                    s.Ball(row % 3 == 0 ? Tone.GreenLight : Tone.LeafLight, at + V(0f, 0.12f * size, 0f), V(0.5f, 0.4f, 0.5f) * size, 5, 3);
                     s.Sway = null;
                 }
             }

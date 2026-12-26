@@ -189,6 +189,10 @@ namespace HotelJuragan.EditorTools
             Cover(b, "Warung", b.Find("Warung Bu Sri"), new Vector3(0f, 2.5f, 0f), new Vector2(6.5f, 4.4f));
             Cover(b, "House", b.Find("Pak RT house"), new Vector3(0f, 2.7f, 0f), new Vector2(6.75f, 6.8f));
             Cover(b, "Pink house", b.Find("Kampung"), new Vector3(-30f, 2.4f, 10.9f), new Vector2(7f, 6.6f));
+            Cover(b, "House north west", b.Find("Kampung"), new Vector3(-15.5f, 2.4f, 25.3f), new Vector2(7.2f, 6.6f));
+            Cover(b, "House north middle", b.Find("Kampung"), new Vector3(-1f, 2.4f, 25.9f), new Vector2(6.8f, 6.8f));
+            Cover(b, "House north east", b.Find("Kampung"), new Vector3(13f, 2.4f, 25.3f), new Vector2(7.4f, 6.6f));
+            Cover(b, "Clinic", b.Find("Kampung"), new Vector3(18.7f, 2.3f, 7.9f), new Vector2(3.8f, 4.8f));
             Cover(b, "Workshop", b.Find("Kampung"), new Vector3(28.8f, 2.5f, 10.4f), new Vector2(6.7f, 5.4f));
             Cover(b, "Reception", b.Find("Reception"), new Vector3(0f, 2.5f, 0.8f), new Vector2(2.5f, 1f));
             Cover(b, "Pos ronda", b.Find("Street"), new Vector3(-8.2f, 1.2f, -4.4f), new Vector2(2f, 1.4f));
@@ -213,14 +217,14 @@ namespace HotelJuragan.EditorTools
         /// <summary>Made once. From then on the file is used, so delete it after changing EveningShapes.</summary>
         private static Mesh EveningShape()
         {
-            string path = LightFolder + "/Evening lights shape.asset";
+            string path = LightFolder + "/Evening lights shape with clinic.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (mesh != null) return mesh;
 
             EveningShapes shape = EveningShapes.Make();
             var triangles = new List<int>();
             for (int first = 0; first < shape.Places.Count; first += 4) triangles.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
-            mesh = new Mesh { name = "Evening lights shape" };
+            mesh = new Mesh { name = "Evening lights shape with clinic" };
             mesh.SetVertices(shape.Places);
             mesh.SetUVs(0, shape.Corners);
             mesh.SetUVs(1, shape.Kinds);

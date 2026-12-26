@@ -11,7 +11,7 @@ namespace HotelJuragan.EditorTools
             Material material = LifeMaterial("Living Things");
             if (material == null) return;
             Transform life = b.Group("Animals and traffic");
-            LivingModel(b, "Animals", life, LivingShape.Load("Animals around the hotel", AnimalShapes.All), material);
+            LivingModel(b, "Animals", life, LivingShape.Load("Animals around the hotel and the path", AnimalShapes.All), material);
 
             var traffic = SceneBuilder.Need<TrafficLife>(ObjectOf(life));
             b.Connect(traffic, "director", director);
