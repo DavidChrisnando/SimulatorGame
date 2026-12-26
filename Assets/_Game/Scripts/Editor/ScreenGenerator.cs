@@ -388,6 +388,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(gameScreen, "ratingTap", ratingTap);
             b.Connect(gameScreen, "northButton", north);
             b.Connect(gameScreen, "touchControls", touch);
+            MotionGenerator.Build(b, canvas, director);
         }
 
         /// <summary>The wrap-up of the day: the profit on top, income on the left, costs on the right.</summary>
