@@ -23,9 +23,9 @@ namespace HotelJuragan.EditorTools
 
             // Walls: the house, and the room that comes forward.
             s.Box(Tone.HouseWall, V(0f, 0f, 0.4f), V(6f, 2.8f, 5.2f));
-            s.Box(Tone.HouseWall, V(1.75f, 0f, -2.55f), V(2.5f, 2.8f, 0.9f));
+            s.Box(Tone.HouseWall, V(1.75f, 0f, -2.51f), V(2.5f, 2.8f, 0.82f));
             s.Soft(Tone.HouseBase, V(0f, 0f, 0.4f), V(6.08f, 0.42f, 5.28f), 0.03f);
-            s.Soft(Tone.HouseBase, V(1.75f, 0f, -2.55f), V(2.58f, 0.42f, 0.94f), 0.03f);
+            s.Soft(Tone.HouseBase, V(1.75f, 0f, -2.51f), V(2.58f, 0.42f, 0.86f), 0.03f);
             foreach (int side in new[] { -1, 1 })
             {
                 s.Triangle(Tone.HouseWall, V(side * 3f, 2.75f, -3.1f), V(side * 3f, 2.75f, 3.1f), V(side * 3f, ridge - 0.1f, 0f), V(side, 0f, 0f));
@@ -69,10 +69,10 @@ namespace HotelJuragan.EditorTools
             Window(s.At(V(-2.35f, 1.02f, front)), 0.6f, 0.95f, false);
             s.At();
             PlasticChair(s, V(-0.5f, 0.16f, -2.5f));
-            BirdCage(s, V(-2f, 1.86f, -3f));
+            BirdCage(s, V(-2f, 1.86f, -2.86f));
 
             // Windows with shutters at the street and at both sides, and one at the back.
-            Window(s.At(V(1.75f, 0.98f, -3f)), 1.1f, 1.05f, true);
+            Window(s.At(V(1.75f, 0.98f, -2.92f)), 1.1f, 1.05f, true);
             Window(s.At(V(-3f, 0.98f, -0.6f), 90f), 0.9f, 1f, true);
             Window(s.At(V(-3f, 0.98f, 1.7f), 90f), 0.9f, 1f, true);
             Window(s.At(V(3f, 0.98f, 0.4f), 270f), 0.9f, 1f, true);
