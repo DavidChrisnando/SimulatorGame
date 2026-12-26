@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// Makes the lamps under this object look lit from evening to morning. It only swaps their material for one that
+    /// Makes the lamps under this object look lit from evening to morning, and by day while it rains. It only swaps their material for one that
     /// ignores the darkness, because real lights are expensive on a phone. A lamp can also have painted patches of light, and
     /// a LampLight that lights what is around it.
     /// </summary>
@@ -13,6 +13,8 @@ namespace HotelJuragan.Gameplay
     {
         private const int OnFromHour = 18;
         private const int OffFromHour = 6;
+        private const double FromRain = 0.35; // When it rains this hard, someone turns on the light.
+        private const int StaysOnFromHour = 17; // After a shower late in the afternoon they don't go out for the last half hour.
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private Material off;
@@ -54,7 +56,9 @@ namespace HotelJuragan.Gameplay
         private bool IsLitNow()
         {
             if (director.Game.Trouble.Kind == TroubleKind.Power) return false;
+            if (director.Game.RainStrength > FromRain) return true;
             int hour = director.Game.Clock.MinuteOfDay / 60;
+            if (isLit && hour >= StaysOnFromHour && hour < OnFromHour) return true;
             if (bedtime > OnFromHour) return hour >= OnFromHour && hour < bedtime;
             return hour >= OnFromHour || hour < OffFromHour;
         }

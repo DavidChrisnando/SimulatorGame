@@ -5,7 +5,7 @@ namespace HotelJuragan.Gameplay
     /// <summary>
     /// The sun and the colours of the day. The sun comes from the east in the morning, stands high at noon and is low and
     /// golden from the west before it sets. Then a soft moon takes over. It is never dark, so doors, paths and signs stay easy
-    /// to see. It uses the one light that is already there. Everything with the shader Cozy Lit gets its other colours here too.
+    /// to see. In the rain it is softer and greyer. It uses the one light that is already there. Everything with the shader Cozy Lit gets its other colours here too.
     /// </summary>
     [RequireComponent(typeof(Light))]
     public sealed class DayLight : MonoBehaviour
@@ -53,7 +53,16 @@ namespace HotelJuragan.Gameplay
         // The rooms with another floor above them: west of this, and north of this.
         private const float UpstairsEast = 2.1f;
         private const float UpstairsSouth = 9.3f;
+        // In the rain the sun hides behind the clouds, and the grey sky lights everything evenly instead. All of these are for heavy rain.
+        private const float RainSeconds = 1.5f; // Real seconds from dry to heavy, also while the clock runs fast.
+        private const float RainSun = 0.3f; // This much of the sun is left,
+        private const float RainShadows = 0.5f; // and this much of its shadows.
+        private const float RainSky = 0.2f; // How much brighter the shade gets, so the day is never gloomy.
+        private const float RainGrey = 0.6f; // How much of the sky's own colour is lost.
+        private const float RainLamps = 0.8f; // Lamps are at least this bright.
 
+        private static readonly Color CloudSun = new Color(0.86f, 0.92f, 1f);
+        private static readonly Color CloudShade = new Color(0.92f, 1f, 1.12f);
         private static readonly Color Noon = new Color(0.64f, 0.68f, 0.77f);
 
         // Except for the two lines at one hour, where the light is out: that is where the sun and the moon change places.
@@ -94,11 +103,18 @@ namespace HotelJuragan.Gameplay
         private Light sun;
         private Color daySky;
         private float hour;
+        private float usualShadows;
 
         private float HourNow => director.Game.Clock.MinuteOfDay / 60f;
 
         /// <summary>How brightly lamps light what is around them now. 0 by day.</summary>
         public float LampStrength { get; private set; }
+
+        /// <summary>From 0, dry, to 1, heavy rain. It follows the rules of the game softly.</summary>
+        public float Rain { get; private set; }
+
+        /// <summary>True for a very slow phone, which leaves out everything that isn't needed.</summary>
+        public bool IsSimple => simple;
 
         /// <summary>The direction in which the sunlight or the moonlight shines.</summary>
         public Vector3 Direction => transform.forward;
@@ -119,7 +135,9 @@ namespace HotelJuragan.Gameplay
         {
             sun = GetComponent<Light>();
             daySky = view.backgroundColor;
+            usualShadows = sun.shadowStrength;
             hour = HourNow;
+            Rain = (float)director.Game.RainStrength;
             if (simple) Shader.EnableKeyword("COZY_SIMPLE");
             else Shader.DisableKeyword("COZY_SIMPLE");
             Shader.SetGlobalVector(UpstairsId, new Vector4(UpstairsEast, UpstairsSouth, Floors.Height, 1f / Floors.Height));
@@ -136,7 +154,9 @@ namespace HotelJuragan.Gameplay
         {
             // The clock runs fast while skipping, so the light follows it smoothly, also from 24 to 0 at midnight.
             float behind = Mathf.Repeat(HourNow - hour, 24f);
-            if (behind < 0.001f) return;
+            float rainNow = (float)director.Game.RainStrength;
+            if (behind < 0.001f && Rain == rainNow) return;
+            Rain = Mathf.MoveTowards(Rain, rainNow, Time.deltaTime / RainSeconds);
             hour = Mathf.Repeat(hour + behind * Mathf.Min(1f, ChangePerSecond * Time.deltaTime), 24f);
             Show();
         }
@@ -153,16 +173,18 @@ namespace HotelJuragan.Gameplay
             float strength = Mathf.Lerp(from.Strength, to.Strength, part);
             Quaternion angle = Quaternion.Euler(Mathf.Lerp(from.Height, to.Height, part), Mathf.Lerp(from.Turn, to.Turn, part), 0f);
             if (Quaternion.Angle(transform.rotation, angle) > SmallestTurn) transform.rotation = angle;
-            sun.color = Color.Lerp(from.Sun, to.Sun, part);
-            sun.intensity = strength;
-            LampStrength = Mathf.Lerp(from.Lamps, to.Lamps, part);
+            float weak = Mathf.Lerp(1f, RainSun, Rain);
+            sun.color = Color.Lerp(Color.Lerp(from.Sun, to.Sun, part), CloudSun, Rain * RainGrey);
+            sun.intensity = strength * weak;
+            sun.shadowStrength = usualShadows * Mathf.Lerp(1f, RainShadows, Rain);
+            LampStrength = Mathf.Max(Mathf.Lerp(from.Lamps, to.Lamps, part), RainLamps * Rain);
 
-            Color sky = Color.Lerp(from.Sky, to.Sky, part);
-            Color side = Color.Lerp(from.Side, to.Side, part);
-            Color ground = Color.Lerp(from.Ground, to.Ground, part);
+            Color sky = UnderClouds(Color.Lerp(from.Sky, to.Sky, part), strength);
+            Color side = UnderClouds(Color.Lerp(from.Side, to.Side, part), strength);
+            Color ground = UnderClouds(Color.Lerp(from.Ground, to.Ground, part), strength);
             Set(SkyId, sky.linear, 1f);
             // Less while the light is weak, because it comes from the other side after the sun has set.
-            Set(SideId, side.linear, SunnySide * Mathf.Min(1f, strength));
+            Set(SideId, side.linear, SunnySide * Mathf.Min(1f, strength) * weak);
             Set(GroundId, ground.linear, DarkFeet);
             Vector3 dark = Vector3.Lerp(from.Dark, to.Dark, part);
             Shader.SetGlobalVector(DarkId, new Vector4(dark.x, dark.y, dark.z, Richness));
@@ -172,6 +194,14 @@ namespace HotelJuragan.Gameplay
             RenderSettings.ambientLight = side;
             // Compared with noon, when the sky has the colour that is set on the camera.
             view.backgroundColor = new Color(daySky.r * sky.r / Noon.r, daySky.g * sky.g / Noon.g, daySky.b * sky.b / Noon.b);
+        }
+
+        /// <summary>Light in the shade when it rains: greyer and cooler. By day it also gets a part of what the sun loses.</summary>
+        private Color UnderClouds(Color dry, float sunStrength)
+        {
+            if (Rain <= 0f) return dry;
+            float brighter = 1f + RainSky * Mathf.Min(1.25f, sunStrength);
+            return Color.Lerp(dry, Color.Lerp(dry, CloudShade * dry.grayscale, RainGrey) * brighter, Rain);
         }
 
         /// <summary>Unity doesn't turn these into the kind of colour that a shader needs, so the caller has to.</summary>
