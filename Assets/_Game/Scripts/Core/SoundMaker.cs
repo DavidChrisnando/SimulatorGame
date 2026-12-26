@@ -3,7 +3,7 @@ using System;
 namespace HotelJuragan.Core
 {
     /// <summary>Each sound in the game. Add new ones at the end, because SoundSet uses the numbers.</summary>
-    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water }
+    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water, Evening, Sparrow, Bulbul, Dove, Motorbike, Gecko }
 
     /// <summary>
     /// Calculates every sound of the game, so there are no files whose licence matters. SoundSet can replace each one with a recording.
@@ -15,14 +15,16 @@ namespace HotelJuragan.Core
         public const int Rate = 22050;
 
         /// <summary>These go on until something stops them, so their end has to fit their beginning.</summary>
-        public static bool IsLoop(SoundKind kind) => kind == SoundKind.Broom || kind == SoundKind.Day || kind == SoundKind.Night || kind == SoundKind.Water;
+        public static bool IsLoop(SoundKind kind) => kind == SoundKind.Broom || kind == SoundKind.Day || kind == SoundKind.Night || kind == SoundKind.Water || kind == SoundKind.Evening;
 
         public static float[] Make(SoundKind kind)
         {
             float[] sound = Calculate(kind);
-            // A sound that stops in the middle of a wave clicks.
-            const int fade = Rate / 50;
-            if (!IsLoop(kind)) for (int i = 0; i < fade; i++) sound[sound.Length - 1 - i] *= i / (float)fade;
+            if (IsLoop(kind)) return sound;
+            // A sound that starts or stops in the middle of a wave clicks.
+            const int fadeIn = Rate / 500, fadeOut = Rate / 50;
+            for (int i = 0; i < fadeIn; i++) sound[i] *= i / (float)fadeIn;
+            for (int i = 0; i < fadeOut; i++) sound[sound.Length - 1 - i] *= i / (float)fadeOut;
             return sound;
         }
 
@@ -33,21 +35,29 @@ namespace HotelJuragan.Core
                 case SoundKind.Tap: return Tap();
                 case SoundKind.Money: return Money();
                 case SoundKind.Bell: return Bell();
-                case SoundKind.Alert: return Notes(0.16, 0.3, 880, 660);
-                case SoundKind.Message: return Notes(0.1, 0.35, 988, 1319, 1568);
-                case SoundKind.Fanfare: return Notes(0.14, 0.9, 523, 659, 784, 1047);
+                case SoundKind.Alert: return Alert();
+                case SoundKind.Message: return Message();
+                case SoundKind.Fanfare: return Fanfare();
                 case SoundKind.Broom: return Broom();
                 case SoundKind.Day: return Day();
-                case SoundKind.Water: return Finish(Wind(3, 21, 0.6), 0.25f);
+                case SoundKind.Water: return Finish(Wind(3, 21, 0.6), 0.2f);
+                case SoundKind.Evening: return Evening();
+                case SoundKind.Sparrow: return Sparrow();
+                case SoundKind.Bulbul: return Bulbul();
+                case SoundKind.Dove: return Dove();
+                case SoundKind.Motorbike: return Motorbike();
+                case SoundKind.Gecko: return Gecko();
                 default: return Night();
             }
         }
 
+        /// <summary>A small knock on wood.</summary>
         private static float[] Tap()
         {
-            float[] sound = Silence(0.06);
-            AddTone(sound, 0, 520, 0.35, 0.012);
-            return Finish(sound, 0.35f);
+            float[] sound = Silence(0.08);
+            AddNote(sound, 0, 620, 0.5, 0.012, 0.002);
+            AddNote(sound, 0, 1240, 0.15, 0.006, 0.002);
+            return Finish(sound, 0.3f);
         }
 
         /// <summary>Two coins that fall on each other.</summary>
@@ -58,34 +68,58 @@ namespace HotelJuragan.Core
             {
                 double higher = start > 0 ? 1.19 : 1;
                 AddTone(sound, start, 2093 * higher, 0.5, 0.11);
-                AddTone(sound, start, 3322 * higher, 0.3, 0.07);
-                AddTone(sound, start, 5274 * higher, 0.15, 0.04);
+                AddTone(sound, start, 3322 * higher, 0.22, 0.06);
+                AddTone(sound, start, 5274 * higher, 0.07, 0.03);
             }
-            return Finish(sound, 0.6f);
+            return Finish(sound, 0.42f);
         }
 
         /// <summary>The bell on a reception desk. Metal has overtones that don't fit a scale.</summary>
         private static float[] Bell()
         {
             float[] sound = Silence(1.4);
-            AddTone(sound, 0, 1865, 0.5, 0.35);
-            AddTone(sound, 0, 1872, 0.3, 0.3); // Almost the same tone, so it trembles a little.
-            AddTone(sound, 0, 5035, 0.25, 0.14);
-            AddTone(sound, 0, 9700, 0.1, 0.04);
-            return Finish(sound, 0.7f);
+            AddTone(sound, 0, 1865, 0.5, 0.33);
+            AddTone(sound, 0, 1872, 0.3, 0.28); // Almost the same tone, so it trembles a little.
+            AddTone(sound, 0, 5035, 0.18, 0.12);
+            AddTone(sound, 0, 9700, 0.04, 0.03);
+            return Finish(sound, 0.42f);
         }
 
-        /// <summary>Some notes after each other, the last one long.</summary>
-        private static float[] Notes(double each, double last, params double[] pitches)
+        /// <summary>Somebody needs the owner: two soft notes that go down, like a door chime.</summary>
+        private static float[] Alert()
         {
-            float[] sound = Silence(each * (pitches.Length - 1) + last * 1.6);
+            float[] sound = Silence(0.8);
+            double[] pitches = { 784, 587 };
             for (int i = 0; i < pitches.Length; i++)
             {
-                double fades = i == pitches.Length - 1 ? last * 0.3 : each * 0.8;
-                AddTone(sound, i * each, pitches[i], 0.5, fades);
-                AddTone(sound, i * each, pitches[i] * 2, 0.15, fades * 0.6);
+                AddNote(sound, i * 0.2, pitches[i], 0.5, i == 0 ? 0.14 : 0.17, 0.012);
+                AddNote(sound, i * 0.2, pitches[i] * 3, 0.06, 0.06, 0.012);
             }
-            return Finish(sound, 0.6f);
+            return Finish(sound, 0.32f);
+        }
+
+        /// <summary>The phone: two short high drops.</summary>
+        private static float[] Message()
+        {
+            float[] sound = Silence(0.45);
+            AddNote(sound, 0, 1319, 0.5, 0.045, 0.004);
+            AddNote(sound, 0.11, 1760, 0.5, 0.08, 0.004);
+            return Finish(sound, 0.36f);
+        }
+
+        /// <summary>Four notes up, and then all of them together.</summary>
+        private static float[] Fanfare()
+        {
+            float[] sound = Silence(1.8);
+            double[] pitches = { 523, 659, 784, 1047 };
+            for (int i = 0; i < pitches.Length; i++)
+            {
+                bool isLast = i == pitches.Length - 1;
+                AddNote(sound, i * 0.13, pitches[i], 0.4, isLast ? 0.35 : 0.14, 0.006);
+                AddNote(sound, i * 0.13, pitches[i] * 2, 0.1, isLast ? 0.2 : 0.08, 0.006);
+            }
+            foreach (double pitch in new[] { 523.0, 659, 784 }) AddNote(sound, 3 * 0.13, pitch, 0.18, 0.35, 0.03);
+            return Finish(sound, 0.48f);
         }
 
         /// <summary>One stroke away and a shorter one back.</summary>
@@ -100,56 +134,138 @@ namespace HotelJuragan.Core
                 // What is left without the deep part is the scratching of the twigs.
                 sound[i] = (float)((rustle[i] - (i > 0 ? rustle[i - 1] : 0) * 0.8) * stroke);
             }
-            return Finish(sound, 0.5f);
+            return Finish(sound, 0.35f);
         }
 
-        /// <summary>A quiet street: some wind, birds, and a motorbike that passes in the distance.</summary>
+        // The ambience of a small kampung. The long loops lie under everything; birds, the motorbike and the
+        // tokek come now and then on their own (see Soundscape), so that they don't repeat like a machine.
+
+        /// <summary>A little wind in the leaves, which swells and drops.</summary>
         private static float[] Day()
         {
-            const double length = 16;
-            float[] sound = Wind(length, 11, 0.05);
-            var random = new Random(5);
-            for (double start = 0.7; start < length - 1.5; start += 1.2 + random.NextDouble() * 2.2)
-            {
-                double pitch = 2900 + random.NextDouble() * 1200;
-                int calls = 2 + random.Next(3);
-                for (int i = 0; i < calls; i++) AddChirp(sound, start + i * 0.16, pitch, 0.02 + random.NextDouble() * 0.02);
-            }
-
-            double turns = 0;
-            for (int i = 0; i < sound.Length; i++)
-            {
-                double time = i / (double)Rate;
-                turns += (time < 9 ? 92 : 84) / (double)Rate; // Lower once it has passed.
-                double near = Swell(time, 6, 6);
-                double engine = Math.Sin(2 * Math.PI * turns) + 0.5 * Math.Sin(4 * Math.PI * turns) + 0.35 * Math.Sin(6 * Math.PI * turns);
-                sound[i] += (float)(engine * near * near * 0.022);
-            }
-            return Finish(sound, 0.25f);
+            float[] sound = Breeze(24, 11, 650, 1.0);
+            return Finish(sound, 0.08f);
         }
 
-        /// <summary>Crickets.</summary>
-        private static float[] Night()
+        /// <summary>Just after sunset: crickets near by and frogs in the wet rice fields further away.</summary>
+        private static float[] Evening()
         {
-            const double length = 8;
-            float[] sound = Wind(length, 3, 0.03);
-            for (int cricket = 0; cricket < 2; cricket++)
+            const double length = 24;
+            float[] sound = Breeze(length, 17, 500, 0.06);
+            var random = new Random(31);
+            AddCricket(sound, random, 4300, 0.9, 0.11);
+            AddCricket(sound, random, 4750, 1.4, 0.07);
+            AddTrill(sound, 2900, 42, 0.007);
+            // Each frog croaks a few times in a row and is then quiet for a while.
+            double[] voices = { 1150, 1450, 1750 };
+            for (int frog = 0; frog < voices.Length; frog++)
             {
-                double pitch = 4100 + cricket * 430;
-                double pause = cricket == 0 ? 1.0 : 1.6; // Both fit a whole number of times.
-                for (double start = 0.1 + cricket * 0.45; start < length - 0.5; start += pause)
+                for (double bout = frog * 1.7 + random.NextDouble(); bout < length - 1; bout += 4.5 + random.NextDouble() * 4)
                 {
-                    int from = (int)(start * Rate);
-                    int count = (int)(0.42 * Rate);
-                    for (int i = 0; i < count; i++)
-                    {
-                        double time = i / (double)Rate;
-                        double rattle = Math.Max(0, Math.Sin(2 * Math.PI * 28 * time));
-                        sound[from + i] += (float)(Math.Sin(2 * Math.PI * pitch * time) * rattle * Swell(time, 0, 0.42) * 0.035);
-                    }
+                    int croaks = 2 + random.Next(4);
+                    double loud = (0.07 + random.NextDouble() * 0.05) * (frog == 0 ? 1 : 0.7);
+                    double gap = 0.27 + random.NextDouble() * 0.12;
+                    for (int i = 0; i < croaks; i++) AddCroak(sound, bout + i * gap, voices[frog], 0.11 + 0.02 * frog, loud);
                 }
             }
             return Finish(sound, 0.16f);
+        }
+
+        /// <summary>Late at night the frogs have stopped. Two crickets and very still air.</summary>
+        private static float[] Night()
+        {
+            const double length = 20;
+            float[] sound = Breeze(length, 3, 400, 0.08);
+            var random = new Random(47);
+            AddCricket(sound, random, 4150, 1.25, 0.1);
+            AddCricket(sound, random, 4600, 2.5, 0.05);
+            AddTrill(sound, 3100, 38, 0.004);
+            return Finish(sound, 0.13f);
+        }
+
+        /// <summary>A sparrow on the roof: a few short chirps that fall.</summary>
+        private static float[] Sparrow()
+        {
+            float[] sound = Silence(0.8);
+            double[] starts = { 0.02, 0.17, 0.29, 0.52 };
+            double[] highs = { 4600, 5100, 4400, 4900 };
+            for (int i = 0; i < starts.Length; i++)
+            {
+                AddGlide(sound, starts[i], 0.055, highs[i] * 0.85, highs[i], 0.25, 0.04);
+                AddGlide(sound, starts[i] + 0.035, 0.045, highs[i], highs[i] * 0.68, 0.22, 0.04);
+            }
+            return Finish(sound, 0.12f);
+        }
+
+        /// <summary>A bulbul (kutilang): one short, lively phrase.</summary>
+        private static float[] Bulbul()
+        {
+            float[] sound = Silence(1.1);
+            AddGlide(sound, 0.02, 0.09, 2300, 2700, 0.4, 0.2);
+            AddGlide(sound, 0.16, 0.08, 1900, 2000, 0.35, 0.2);
+            AddGlide(sound, 0.29, 0.11, 2500, 3100, 0.45, 0.2);
+            AddGlide(sound, 0.45, 0.07, 2900, 2400, 0.35, 0.2);
+            AddGlide(sound, 0.56, 0.22, 3000, 2100, 0.45, 0.2);
+            return Finish(sound, 0.12f);
+        }
+
+        /// <summary>The zebra dove (perkutut) that many houses in Java keep: "hoor ... ke-te-kung".</summary>
+        private static float[] Dove()
+        {
+            float[] sound = Silence(2.4);
+            for (double start = 0.05; start < 1.5; start += 1.15)
+            {
+                // The first sound rolls a little.
+                AddGlide(sound, start, 0.24, 760, 900, 0.3, 0.08, 26);
+                AddGlide(sound, start + 0.33, 0.07, 1000, 1020, 0.4, 0.08);
+                AddGlide(sound, start + 0.45, 0.07, 1000, 1020, 0.4, 0.08);
+                AddGlide(sound, start + 0.58, 0.26, 930, 820, 0.5, 0.08);
+            }
+            return Finish(sound, 0.11f);
+        }
+
+        /// <summary>A small motorbike that passes a few streets away.</summary>
+        private static float[] Motorbike()
+        {
+            const double length = 9;
+            float[] sound = Silence(length);
+            var random = new Random(23);
+            double cycle = 1, since = 0, strength = 1;
+            for (int i = 0; i < sound.Length; i++)
+            {
+                double time = i / (double)Rate;
+                // Faster while it comes, and lower once it has passed (the Doppler effect).
+                double speed = 40 + 9 * Math.Min(1, time / 4) - 7 * Ramp(time, 4.2, 5.6);
+                cycle += speed / Rate;
+                if (cycle >= 1) { cycle -= 1; since = 0; strength = 0.85 + random.NextDouble() * 0.3; }
+                // One bang of the cylinder, which rings in the exhaust pipe.
+                double bang = Math.Exp(-since / 0.005) * strength * (Math.Sin(2 * Math.PI * 210 * since) + 0.5 * Math.Sin(2 * Math.PI * 520 * since) + 0.35 * (random.NextDouble() * 2 - 1));
+                since += 1.0 / Rate;
+                double near = Swell(time, 0, length);
+                sound[i] = (float)(bang * near * near);
+            }
+            Filter(sound, false, 1100, 0.7, false);
+            return Finish(sound, 0.13f);
+        }
+
+        /// <summary>A tokek far away: a short rattle, then "to-kek" some times, each weaker and slower.</summary>
+        private static float[] Gecko()
+        {
+            float[] sound = Silence(7.5);
+            for (int i = 0; i < 9; i++) AddVoice(sound, 0.05 + i * 0.075, 0.035, 300, 290, 0.12 + i * 0.012);
+            double start = 1.0, gap = 0.9;
+            for (int call = 0; call < 5; call++)
+            {
+                double loud = call < 3 ? 0.5 : 0.5 - (call - 2) * 0.13;
+                AddVoice(sound, start, 0.11, 480, 520, loud * 0.8);
+                AddVoice(sound, start + 0.2, 0.3, 390, 270, loud);
+                start += gap;
+                gap += 0.13;
+            }
+            Filter(sound, false, 1700, 0.7, false);
+            // A faint echo from the houses across the street.
+            for (int i = sound.Length - 1; i >= Rate / 8; i--) sound[i] += sound[i - Rate / 8] * 0.18f;
+            return Finish(sound, 0.15f);
         }
 
         // The parts that sounds are made of
@@ -167,18 +283,144 @@ namespace HotelJuragan.Core
             }
         }
 
-        private static void AddChirp(float[] sound, double start, double pitch, double loud)
+        /// <summary>Like AddTone, but the note may start more softly, over "attack" seconds.</summary>
+        private static void AddNote(float[] sound, double start, double pitch, double loud, double fades, double attack)
         {
-            const double seconds = 0.11;
             int from = (int)(start * Rate);
-            double turns = 0;
-            for (int i = 0; i < (int)(seconds * Rate); i++)
+            int count = Math.Min(sound.Length - from, (int)((attack + fades * 8) * Rate));
+            for (int i = 0; i < count; i++)
             {
                 double time = i / (double)Rate;
-                turns += (pitch + 900 * Math.Sin(Math.PI * time / seconds)) / Rate;
-                sound[from + i] += (float)(Math.Sin(2 * Math.PI * turns) * Swell(time, 0, seconds) * loud);
+                sound[from + i] += (float)(Math.Sin(2 * Math.PI * pitch * time) * Math.Exp(-time / fades) * Math.Min(1, time / attack) * loud);
             }
         }
+
+        /// <summary>A whistled note that slides from one pitch to another. "second" adds the octave; "roll" makes it flutter.</summary>
+        private static void AddGlide(float[] sound, double start, double seconds, double from, double to, double loud, double second, double roll = 0)
+        {
+            int at = (int)(start * Rate);
+            int count = (int)(seconds * Rate);
+            double turns = 0;
+            for (int i = 0; i < count; i++)
+            {
+                double part = i / (double)count;
+                turns += (from + (to - from) * part) / Rate;
+                double flutter = roll > 0 ? 0.6 + 0.4 * Math.Cos(2 * Math.PI * roll * i / Rate) : 1;
+                double wave = Math.Sin(2 * Math.PI * turns) + second * Math.Sin(4 * Math.PI * turns);
+                sound[at + i] += (float)(wave * Math.Sqrt(Math.Sin(Math.PI * part)) * Math.Sin(Math.PI * part) * flutter * loud);
+            }
+        }
+
+        /// <summary>A throaty syllable of the tokek: a low pitch with many overtones.</summary>
+        private static void AddVoice(float[] sound, double start, double seconds, double from, double to, double loud)
+        {
+            double[] overtones = { 0.35, 0.8, 1.0, 0.5, 0.25, 0.1 };
+            int at = (int)(start * Rate);
+            int count = (int)(seconds * Rate);
+            double turns = 0;
+            for (int i = 0; i < count; i++)
+            {
+                double part = i / (double)count;
+                turns += (from + (to - from) * part) / Rate;
+                double wave = 0;
+                for (int k = 0; k < overtones.Length; k++) wave += overtones[k] * Math.Sin(2 * Math.PI * (k + 1) * turns);
+                double shape = Math.Min(1, part * 8) * Math.Min(1, (1 - part) * 2.5);
+                sound[at + i] += (float)(wave * shape * loud * 0.4);
+            }
+        }
+
+        // The next three go round the end of a loop to its beginning, so that the loop has no seam.
+
+        /// <summary>A cricket: chirps of four quick pulses, not quite regular.</summary>
+        private static void AddCricket(float[] sound, Random random, double pitch, double pause, double loud)
+        {
+            double seconds = sound.Length / (double)Rate;
+            int chirps = (int)(seconds / pause);
+            for (int chirp = 0; chirp < chirps; chirp++)
+            {
+                double start = (chirp + random.NextDouble() * 0.25) * seconds / chirps + random.NextDouble() * 0.02;
+                double softer = loud * (0.75 + random.NextDouble() * 0.25);
+                for (int pulse = 0; pulse < 4; pulse++)
+                {
+                    int at = (int)((start + pulse * 0.032) * Rate);
+                    int count = (int)(0.018 * Rate);
+                    for (int i = 0; i < count; i++)
+                    {
+                        double shape = Math.Sin(Math.PI * i / count);
+                        sound[(at + i) % sound.Length] += (float)(Math.Sin(2 * Math.PI * pitch * i / Rate) * shape * shape * softer * (pulse == 0 ? 0.6 : 1));
+                    }
+                }
+            }
+        }
+
+        /// <summary>The thin, unbroken trill of small crickets further away.</summary>
+        private static void AddTrill(float[] sound, double pitch, double pulses, double loud)
+        {
+            double seconds = sound.Length / (double)Rate;
+            // Whole numbers of waves in the loop.
+            pitch = Math.Round(pitch * seconds) / seconds;
+            pulses = Math.Round(pulses * seconds) / seconds;
+            for (int i = 0; i < sound.Length; i++)
+            {
+                double time = i / (double)Rate;
+                double pulse = Math.Max(0, Math.Sin(2 * Math.PI * pulses * time));
+                double slowly = 0.65 + 0.35 * Math.Sin(2 * Math.PI * 3 * time / seconds);
+                sound[i] += (float)(Math.Sin(2 * Math.PI * pitch * time) * pulse * slowly * loud);
+            }
+        }
+
+        /// <summary>One croak: a fast row of little knocks in the frog's throat.</summary>
+        private static void AddCroak(float[] sound, double start, double pitch, double seconds, double loud)
+        {
+            int at = (int)(start * Rate);
+            int count = (int)(seconds * Rate);
+            int knock = Rate / 65;
+            for (int i = 0; i < count; i++)
+            {
+                double since = (i % knock) / (double)Rate;
+                double wave = Math.Sin(2 * Math.PI * pitch * since) * Math.Exp(-since / 0.004) * Math.Min(1, since / 0.001);
+                sound[(at + i) % sound.Length] += (float)(wave * Math.Sin(Math.PI * i / count) * loud);
+            }
+        }
+
+        /// <summary>Soft rushing around one pitch, with slow gusts, whose end flows into its beginning.</summary>
+        private static float[] Breeze(double seconds, int seed, double pitch, double loud)
+        {
+            float[] sound = Noise((int)(seconds * Rate), seed, 1);
+            Filter(sound, true, pitch, 0.5, true);
+            Filter(sound, false, pitch * 2.5, 0.7, true); // Without it, it hisses.
+            for (int i = 0; i < sound.Length; i++)
+            {
+                double part = i / (double)sound.Length;
+                double gust = 0.65 + 0.25 * Math.Sin(2 * Math.PI * 2 * part) + 0.1 * Math.Sin(2 * Math.PI * (5 * part + 0.3));
+                sound[i] *= (float)(gust * loud * 0.3);
+            }
+            return sound;
+        }
+
+        /// <summary>
+        /// Takes away the high part of a sound, or with "band" everything far from one pitch.
+        /// "isLoop" runs once beforehand, so that the filter is already moving when the loop begins again.
+        /// </summary>
+        private static void Filter(float[] sound, bool band, double pitch, double sharp, bool isLoop)
+        {
+            double angle = 2 * Math.PI * pitch / Rate, alpha = Math.Sin(angle) / (2 * sharp), cos = Math.Cos(angle);
+            double a0 = 1 + alpha, a1 = -2 * cos / a0, a2 = (1 - alpha) / a0;
+            double b0 = (band ? alpha : (1 - cos) / 2) / a0, b1 = (band ? 0 : 1 - cos) / a0, b2 = (band ? -alpha : (1 - cos) / 2) / a0;
+            double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+            for (int pass = isLoop ? 0 : 1; pass < 2; pass++)
+            {
+                for (int i = 0; i < sound.Length; i++)
+                {
+                    double x = sound[i], y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+                    x2 = x1; x1 = x; y2 = y1; y1 = y;
+                    if (pass == 1) sound[i] = (float)y;
+                }
+            }
+        }
+
+        /// <summary>0 before "from", 1 after "to", and straight in between.</summary>
+        internal static double Ramp(double value, double from, double to) => Math.Max(0, Math.Min(1, (value - from) / (to - from)));
 
         /// <summary>Softly from 0 to 1 and back to 0.</summary>
         private static double Swell(double time, double start, double length)
@@ -218,14 +460,55 @@ namespace HotelJuragan.Core
             return sound;
         }
 
-        /// <summary>Makes the loudest moment exactly this loud.</summary>
+        /// <summary>Centres the wave on zero and makes the loudest moment exactly this loud.</summary>
         private static float[] Finish(float[] sound, float loudest)
         {
+            double sum = 0;
+            foreach (float value in sound) sum += value;
+            float middle = (float)(sum / sound.Length);
+            for (int i = 0; i < sound.Length; i++) sound[i] -= middle;
             float highest = 0;
             foreach (float value in sound) highest = Math.Max(highest, Math.Abs(value));
             float factor = highest > 0 ? loudest / highest : 0;
             for (int i = 0; i < sound.Length; i++) sound[i] *= factor;
             return sound;
         }
+    }
+
+    /// <summary>Which ambience belongs to which time of day. GameSounds does the playing.</summary>
+    public static class Soundscape
+    {
+        public static readonly SoundKind[] Loops = { SoundKind.Day, SoundKind.Evening, SoundKind.Night };
+
+        public static readonly SoundKind[] Visitors = { SoundKind.Sparrow, SoundKind.Bulbul, SoundKind.Dove, SoundKind.Motorbike, SoundKind.Gecko };
+
+        /// <summary>From 0 to 1: how much of a long loop is heard at this minute of the day. One fades into the next, and together they are always 1.</summary>
+        public static float LoopLevel(SoundKind kind, int minute)
+        {
+            switch (kind)
+            {
+                case SoundKind.Day: return (float)(Between(minute, 5, 6.5) * (1 - Between(minute, 17.5, 18.75)));
+                case SoundKind.Evening: return (float)(Between(minute, 17.5, 18.75) * (1 - Between(minute, 21, 22.5)));
+                case SoundKind.Night: return (float)Math.Max(Between(minute, 21, 22.5), 1 - Between(minute, 5, 6.5));
+                default: return 0f;
+            }
+        }
+
+        /// <summary>How many seconds usually pass between two visits of a bird, the motorbike or the tokek. 0 means not at this hour.</summary>
+        public static float Pause(SoundKind kind, int minute)
+        {
+            double hour = minute / 60.0;
+            switch (kind)
+            {
+                case SoundKind.Sparrow: return hour >= 5.25 && hour < 9.5 ? 7 : hour >= 9.5 && hour < 17.5 ? 25 : 0;
+                case SoundKind.Bulbul: return hour >= 5.5 && hour < 9.5 ? 13 : hour >= 15 && hour < 17.5 ? 35 : 0;
+                case SoundKind.Dove: return hour >= 6 && hour < 10 ? 24 : hour >= 10 && hour < 16.5 ? 55 : 0;
+                case SoundKind.Motorbike: return hour >= 6 && hour < 18 ? 55 : hour >= 18 && hour < 21.5 ? 80 : 0;
+                case SoundKind.Gecko: return hour >= 19 || hour < 4.5 ? 100 : 0;
+                default: return 0;
+            }
+        }
+
+        private static double Between(int minute, double fromHour, double toHour) => SoundMaker.Ramp(minute, fromHour * 60, toHour * 60);
     }
 }
