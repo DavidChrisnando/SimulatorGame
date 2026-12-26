@@ -1,4 +1,5 @@
 using HotelJuragan.Gameplay;
+using UnityEditor;
 using UnityEngine;
 
 namespace HotelJuragan.EditorTools
@@ -32,9 +33,24 @@ namespace HotelJuragan.EditorTools
             b.Box(id + " south post", gate, new Vector3(0f, 0f, -2.9f), new Vector3(0.7f, 3.4f, 0.7f), brick);
             b.Box(id + " north post", gate, new Vector3(0f, 0f, 2.9f), new Vector3(0.7f, 3.4f, 0.7f), brick);
             b.Box(id + " beam", gate, new Vector3(0f, 3.4f, 0f), new Vector3(0.8f, 0.4f, 7f), brick);
-            // The boxes stop people and tell the camera what is in its way, and the model is what everybody sees.
+            RoundCollider(b.Find(id + " north post"));
+            // They stop people and tell the camera what is in its way, and the model is what everybody sees.
             if (SolidModel(b, id + " model", gate, SolidShape.Load("Gapura", HouseShapes.Gapura)) == null) return;
             HideShapes(b, id + " south post", id + " north post", id + " beam");
+        }
+
+        /// <summary>
+        /// The north post stands on the pavement, right on the way from the warung to the houses at the ends. The owner gets stuck at
+        /// a flat side and slides around a round one.
+        /// </summary>
+        private static void RoundCollider(GameObject post)
+        {
+            if (post == null || !post.TryGetComponent(out BoxCollider flat)) return;
+            Undo.DestroyObjectImmediate(flat);
+            var round = SceneBuilder.Need<CapsuleCollider>(post);
+            round.center = Vector3.zero; // In the size of the post itself, which is 0.7 metres wide.
+            round.radius = 0.5f;
+            round.height = 1f;
         }
     }
 }

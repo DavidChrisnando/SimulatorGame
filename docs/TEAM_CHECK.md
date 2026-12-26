@@ -371,6 +371,7 @@ Two places differ from her notes. The banana plant near the reception stands a l
 7. Be hit by a motorbike, by day and at 22.00. Is the way to the clinic friendly and not annoying? The owner stands on the pavement, the camera is calm, and a second hit follows only after 20 seconds.
 8. The clinic's sign is readable and no pole stands in front of it. Its window is lit in the evening, and it is dry under its roof.
 9. Pictures at 12.00, 20.00 and in rain: garden, well, clinic and a closed barrier.
+10. Walk along the pavement straight at the north post of both gateways, a little to its street side. The owner slides around it and never gets stuck. In 66d9f43 the flat post stopped a delivery to the pink house.
 
 ## Round three, second part: old vehicles, lighter pictures, darker puddles
 27 December 2026, on top of village round 2. **Written, not yet run in Unity.** Expected: Edit 534, Play 234. Outside Unity everything compiles and all 534 Edit tests passed.
