@@ -67,7 +67,6 @@ namespace HotelJuragan.EditorTools
             BuildTeam(builder, director);
             BuildCat(builder, director);
             BuildMoments(builder, director);
-            BuildHabits(builder, director);
             BuildQuests(builder, director);
             BuildDeliveries(builder, director);
             BuildDecor(builder, director);
