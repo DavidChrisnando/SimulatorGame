@@ -46,12 +46,15 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => spot.ActionLabel != "", 15f, "someone to reach the roof");
             Assert.AreEqual(director.Texts.Get("action.shelter"), spot.ActionLabel);
             Assert.AreEqual(director.Texts.Get("shelter.info"), spot.InfoBody);
+            var arrow = Object.FindFirstObjectByType<GoalArrow>();
+            Assert.AreEqual("Point shelter arrow", arrow.Target.name, "The first time, the game shows where.");
             AssertStandsUnderRoof(body);
             Assert.Less(Quaternion.Angle(body.transform.rotation, Quaternion.Euler(0f, 180f, 0f)), 5f, "They look at the yard.");
             Assert.AreEqual(1, PeopleFromStreet().Length, "Nobody strolls in the rain.");
 
             yield return Press();
             AssertSays("shelter.yes");
+            Assert.IsNull(arrow.Target);
             Assert.AreEqual(1, director.Game.InvitedGuests);
             Vector3 toOwner = director.OwnerPosition - body.transform.position;
             toOwner.y = 0f;

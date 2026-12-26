@@ -591,6 +591,7 @@ namespace HotelJuragan.UI
             if (game.HasBookedGuest && game.Clock.Day == game.Booking.day) return texts.Get("goal.booking", game.Booking.roomNumber, GameClock.FormatTime(game.BookedArrival));
             if (game.GuestWantingTea != null) return texts.Get("goal.tea", texts.GuestName(game.GuestWantingTea.Number));
             if (game.IsFavourAsked) return texts.Get("goal.favour");
+            if (game.CanTalkToStranger) return texts.Get("goal.shelter");
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
             string bothNow = texts.Get("goal.first_choice_now", Rupiah.Format(game.MattressCost), Rupiah.Format(game.BreakfastDisplayCost));

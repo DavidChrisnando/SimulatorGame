@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-26: More people walk past as the hotel gets known: a second one after ten stays, and one more with each star, up to three. How many can be invited stays the same. The arrow shows the way the first time someone shelters or Pak RT asks for something. Not yet run in Unity.
 - 2026-12-26: Rain on about one day in three, from day 3, in the afternoon or at dusk. The street empties, and someone waits under the roof of Kamar 1. Who greets them may get a guest. Not yet run in Unity.
 - 2026-12-26: An orange cat visits the yard in the afternoon, not yet run in Unity. The owner can pet it once a day and later choose its name, and then it stays. It costs and earns nothing.
 - 2026-12-26: The app Ulasan keeps the stories guests told, with how many parts are still missing. Not yet run in Unity.
