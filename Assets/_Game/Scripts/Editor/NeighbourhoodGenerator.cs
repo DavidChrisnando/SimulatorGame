@@ -70,6 +70,7 @@ namespace HotelJuragan.EditorTools
             BuildMoments(builder, director);
             BuildQuests(builder, director);
             BuildDeliveries(builder, director);
+            BuildEarlyThings(builder, director);
             BuildDecor(builder, director);
             BuildVillage(builder, director, kampung);
             var dayLight = SceneBuilder.Need<DayLight>(sun);

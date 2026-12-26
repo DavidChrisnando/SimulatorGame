@@ -7,7 +7,7 @@ namespace HotelJuragan.EditorTools
     /// How Penginapan Melati looks before its first star: a painted board on bamboo, a plank table under palm leaves with an oil lamp, and
     /// a tub with a washboard. Everything here stands around the boxes that stop people, which stay the same in both looks.
     /// </summary>
-    public static class EarlyShapes
+    public static partial class EarlyShapes
     {
         private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 

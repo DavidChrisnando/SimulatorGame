@@ -43,6 +43,25 @@ namespace HotelJuragan.EditorTools
             b.Connect(look, "washing", suds.GetComponent<Spin>());
         }
 
+        /// <summary>The owner's own things, the lamps of the street and what stands beside the hotel. After all of those are there.</summary>
+        private static void BuildEarlyThings(SceneBuilder b, HotelDirector director)
+        {
+            Transform plot = Of(b.Find("Plot"));
+            Early(b, plot, director, "Early house", EarlyModel(b, "Early house", "Pak RT house", EarlyShapes.House), "House model");
+
+            // These go around the usual things, so one switch is enough for all of them.
+            GameObject poles = b.Model("Early poles model", Of(b.Find("Kampung")), Vector3.zero, SolidShape.Load("Early poles", EarlyShapes.PolesAndLamps), new[] { HouseColours() }, false);
+            Object[] models = new[]
+            {
+                EarlyModel(b, "Early warung", "Warung Bu Sri", EarlyShapes.WarungThings), EarlyModel(b, "Early rack", "Storage", EarlyShapes.Rack),
+                EarlyModel(b, "Early spout", "Yard tap", EarlyShapes.Spout), EarlyModel(b, "Early cleaning", "Sari corner", EarlyShapes.Cleaning), poles
+            }.Where(model => model != null).ToArray<Object>();
+            if (models.Length == 0) return;
+            var look = SceneBuilder.Need<EarlyLooks>(ObjectOf(b.Group("Early things look", plot)));
+            b.Connect(look, "director", director);
+            b.Connect(look, "early", models);
+        }
+
         /// <summary>A road of earth with the rest of some old tar, which the village repairs for the first star. It hides the asphalt under it.</summary>
         private static void BuildEarlyStreet(SceneBuilder b, Transform plot, HotelDirector director)
         {
