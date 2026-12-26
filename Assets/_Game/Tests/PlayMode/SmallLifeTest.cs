@@ -84,7 +84,7 @@ namespace HotelJuragan.Tests
         }
 
         /// <summary>The minute of the first heavy rain before 17.00. Rain is fixed for every day of a game.</summary>
-        private long FindRainyAfternoon()
+        internal static long FindRainyAfternoon()
         {
             EconomyValues values = AssetDatabase.LoadAssetAtPath<EconomyConfig>("Assets/_Game/Data/EconomyConfig.asset").ToValues();
             values.RainChance = 1;
@@ -101,7 +101,7 @@ namespace HotelJuragan.Tests
             return 0;
         }
 
-        private static IEnumerator WaitUntil(Func<bool> happens, string what)
+        internal static IEnumerator WaitUntil(Func<bool> happens, string what)
         {
             float end = Time.realtimeSinceStartup + LongestWait;
             while (!happens() && Time.realtimeSinceStartup < end) yield return null;
@@ -115,7 +115,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(warungSteam, Find("Warung steam").enabled, "Bu Sri's steam " + when);
         }
 
-        private static Renderer Find(string name)
+        internal static Renderer Find(string name)
         {
             foreach (Renderer item in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
@@ -126,9 +126,9 @@ namespace HotelJuragan.Tests
         }
 
         /// <summary>Closes the game and continues it at this minute.</summary>
-        private static IEnumerator Open(int day, int hour) => Open(GameClock.StartOfDay(day) + hour * 60);
+        internal static IEnumerator Open(int day, int hour) => Open(GameClock.StartOfDay(day) + hour * 60);
 
-        private static IEnumerator Open(long minute)
+        internal static IEnumerator Open(long minute)
         {
             yield return null; // Saving happens at the end of the frame.
             var director = Object.FindFirstObjectByType<HotelDirector>();
