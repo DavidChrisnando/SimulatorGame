@@ -85,7 +85,6 @@ namespace HotelJuragan.EditorTools
 
         // Heights of the flat layers. Under them: the ground at 0, the asphalt box at 2 cm and the verge box at 3 cm.
         // Over them: the patch of light at the gate at 6 cm. Two layers that overlap are at least 5 mm apart, or they flicker.
-        private const float OnGrass = 0.006f;
         private const float OnEarth = 0.012f;
         private const float OnAsphalt = 0.025f;
         private const float Patched = 0.03f; // Also the dust that lies over the south edge of the street.
@@ -172,13 +171,6 @@ namespace HotelJuragan.EditorTools
                 }
             }
 
-            // Across the street: patches of thicker and thinner grass, in two rows.
-            for (int i = 0; i < 16; i++)
-            {
-                float x = -30f + i * 3.9f;
-                Blob(shape, i % 2 == 0 ? Tone.GrassDark : Tone.GrassLight, OnGrass, x + chance.Around(0.3f), -3.7f + chance.Around(0.25f), 1.1f + chance.Next() * 0.6f, 0.45f + chance.Next() * 0.25f, 9, chance);
-                Blob(shape, i % 2 == 0 ? Tone.GrassLight : Tone.GrassDark, OnGrass, x + 1.9f + chance.Around(0.3f), -5.9f + chance.Around(0.4f), 1f + chance.Next() * 0.7f, 0.6f + chance.Next() * 0.4f, 9, chance);
-            }
             // Bare earth where people sit and walk, and stepping stones to the pos ronda.
             Blob(shape, Tone.Earth, OnEarth, -8.2f, -4.3f, 1.7f, 1.05f, 11, chance);
             Blob(shape, Tone.Earth, OnEarth, 12.2f, -3.9f, 1.15f, 0.6f, 9, chance);
