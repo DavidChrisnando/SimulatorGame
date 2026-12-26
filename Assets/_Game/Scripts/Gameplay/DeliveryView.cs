@@ -1,7 +1,6 @@
 using System.Linq;
 using HotelJuragan.Core;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace HotelJuragan.Gameplay
 {
@@ -22,10 +21,6 @@ namespace HotelJuragan.Gameplay
         private const float RingsAfter = 2.5f; // Seconds of waiting.
         private const float NudgesAfter = 6f;
         private const float SecondsBetweenNudges = 4f;
-        private const float LongestWait = 20f; // For guests. They walk on much sooner, so this only keeps it from being stuck for ever.
-        private const float LongestWaitWithLewati = 2f;
-        private const float SecondsToPass = 6f;
-        private const float WalkingPace = 1f;
         private const float OwnerIsClear = 3.5f; // Metres from where it appears.
         private const float Nearly = 0.03f;
         private const float ShownFrom = 9f; // Metres before the gate.
@@ -46,10 +41,8 @@ namespace HotelJuragan.Gameplay
         private SupplyOrder order;
         private Transform vehicle;
         private StreetVehicle[] driving;
-        private NavMeshObstacle[] parked; // Guests walk around it while it stands at the gate.
         private int index;
         private float nudgeAt; // Seconds of waiting.
-        private float passesUntil;
         private float leaveAt;
         private bool hasStopped;
         private bool isLeaving;
@@ -72,12 +65,10 @@ namespace HotelJuragan.Gameplay
         private void Start()
         {
             driving = new StreetVehicle[vehicles.Length];
-            parked = new NavMeshObstacle[vehicles.Length];
             for (int i = 0; i < vehicles.Length; i++)
             {
                 vehicles[i].gameObject.SetActive(false);
                 driving[i] = new StreetVehicle(vehicles[i], Sizes[Mathf.Min(i, Sizes.Length - 1)], true, 0f, director, others);
-                parked[i] = vehicles[i].GetComponent<NavMeshObstacle>();
             }
             followCamera = Camera.main.GetComponent<FollowCamera>();
         }
@@ -94,11 +85,7 @@ namespace HotelJuragan.Gameplay
             ShowToOwner();
             if (!IsAtGate) Drive(step);
             else if (order.IsUnderway) leaveAt = Time.time + SecondsAtGate; // It was a moment too early.
-            else if (Time.time >= leaveAt)
-            {
-                isLeaving = true;
-                SetParked(false);
-            }
+            else if (Time.time >= leaveAt) isLeaving = true;
         }
 
         private void Drive(float step)
@@ -106,10 +93,8 @@ namespace HotelJuragan.Gameplay
             StreetVehicle driver = driving[index];
             Vector3 place = vehicle.position, target = (isLeaving ? end : gate).position;
             float left = Vector3.Distance(place, target);
-            if (driver.Waited > (Game.IsSkipping ? LongestWaitWithLewati : LongestWait) && !driver.IsOwnerInWay) passesUntil = Time.time + SecondsToPass;
-            bool passes = Time.time < passesUntil;
-            float most = passes ? WalkingPace : Game.IsSkipping ? FastestWithLewati : isLeaving ? LeavesWith : SpeedInTime(left);
-            float driven = driver.Drive(step, target.x < place.x ? -1f : 1f, most, float.MaxValue, isLeaving ? float.MaxValue : left, float.MaxValue, passes);
+            float most = Game.IsSkipping ? FastestWithLewati : isLeaving ? LeavesWith : SpeedInTime(left);
+            float driven = driver.Drive(step, target.x < place.x ? -1f : 1f, most, float.MaxValue, isLeaving ? float.MaxValue : left, float.MaxValue);
             AskOwnerToMove(driver);
             if (left - driven > Nearly)
             {
@@ -126,7 +111,6 @@ namespace HotelJuragan.Gameplay
             // The time at the gate starts when it stops there.
             hasStopped = true;
             leaveAt = Time.time + SecondsAtGate;
-            SetParked(true);
         }
 
         /// <summary>So that it stands at the gate when the boxes come out. Faster if somebody held it up, but only as fast as is safe.</summary>
@@ -143,11 +127,6 @@ namespace HotelJuragan.Gameplay
             if (!driver.IsOwnerInWay || driver.Waited < nudgeAt) return;
             nudgeAt = driver.Waited + SecondsBetweenNudges;
             driver.Nudge();
-        }
-
-        private void SetParked(bool value)
-        {
-            if (parked[index] != null) parked[index].enabled = value;
         }
 
         /// <summary>From the yard the street is below the screen, so the camera looks at the vehicle for a moment.</summary>
@@ -169,12 +148,10 @@ namespace HotelJuragan.Gameplay
             index = Mathf.Min(order.supplier, vehicles.Length - 1);
             vehicle = vehicles[index];
             vehicle.position = start.position;
-            SetParked(false);
             vehicle.gameObject.SetActive(true);
             // The models face west.
             vehicle.rotation = Quaternion.Euler(0f, gate.position.x > start.position.x ? 180f : 0f, 0f);
             hasStopped = isLeaving = wasShown = false;
-            passesUntil = 0f;
             driving[index].Begin(SpeedInTime(Vector3.Distance(start.position, gate.position)));
         }
 

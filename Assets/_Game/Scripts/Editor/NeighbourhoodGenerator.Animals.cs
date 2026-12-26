@@ -39,10 +39,9 @@ namespace HotelJuragan.EditorTools
 
         /// <summary>
         /// An invisible box that keeps the owner out of a vehicle. It starts a little under the ground, so there is no edge to step on.
-        /// The Rigidbody tells the physics that it moves.
+        /// The Rigidbody tells the physics that it moves, and the obstacle lets guests walk around it.
         /// </summary>
-        /// <param name="parks">Guests then walk around it while it stands. DeliveryView switches that on.</param>
-        private static void MakeSolid(SceneBuilder b, Transform vehicle, Vector3 size, bool parks = false)
+        private static void MakeSolid(SceneBuilder b, Transform vehicle, Vector3 size)
         {
             if (vehicle == null) return;
             if (!vehicle.TryGetComponent(out Rigidbody _))
@@ -55,13 +54,12 @@ namespace HotelJuragan.EditorTools
             Solid(b, id, vehicle, new Vector3(0f, size.y * 0.5f - 0.1f, 0f), size);
             GameObject box = b.Find(id);
             if (box != null) box.layer = IgnoreRaycast;
-            if (!parks || vehicle.TryGetComponent(out NavMeshObstacle _)) return;
+            if (vehicle.TryGetComponent(out NavMeshObstacle _)) return;
             var obstacle = SceneBuilder.Need<NavMeshObstacle>(vehicle.gameObject);
             obstacle.shape = NavMeshObstacleShape.Box;
             obstacle.center = new Vector3(0f, size.y * 0.5f, 0f);
             obstacle.size = size;
-            obstacle.carving = false; // A hole in the walkable area for three seconds would send everyone on a detour.
-            obstacle.enabled = false;
+            obstacle.carving = false; // A hole in the walkable area that moves along would send everyone on a detour.
         }
 
         /// <summary>One mesh that the shader moves. Vehicles wait at the east end of the street until it is their turn.</summary>

@@ -485,7 +485,7 @@ namespace HotelJuragan.Core
             AddGlide(sound, 0, 0.16, 190, 85, 0.6, 0.25);
             AddNote(sound, 0, 118, 0.5, 0.05, 0.004);
             for (int i = 0; i < 4; i++) AddGlide(sound, 0.13 + i * 0.12, 0.1, 235 + i * 45, 330 + i * 55, 0.26 / (i + 1), 0.3);
-            return Finish(sound, 0.2f);
+            return Finish(sound, 0.17f);
         }
 
         /// <summary>The tap in the yard: a thin stream that splashes on the hands and into the bowl.</summary>

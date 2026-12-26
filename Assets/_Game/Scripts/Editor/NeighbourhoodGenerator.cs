@@ -2133,7 +2133,7 @@ namespace HotelJuragan.EditorTools
 
         /// <summary>
         /// A motorbike, a truck and a small car, which drive east on the near side of the street and stop just before the gate,
-        /// and the place at the gate for the boxes. The vehicles are solid for the owner, and guests walk around one that stands.
+        /// and the place at the gate for the boxes. The vehicles are solid for the owner, and guests walk around them.
         /// </summary>
         private static void BuildDeliveries(SceneBuilder b, HotelDirector director)
         {
@@ -2153,7 +2153,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "vehicles", motorbike, truck, car);
             b.Connect(view, "others", Of(b.Find("Sari")));
             Transform[] vehicles = { motorbike, truck, car };
-            for (int i = 0; i < vehicles.Length; i++) MakeSolid(b, vehicles[i], DeliveryView.SizeOf(i), true);
+            for (int i = 0; i < vehicles.Length; i++) MakeSolid(b, vehicles[i], DeliveryView.SizeOf(i));
             b.Connect(view, "start", start);
             b.Connect(view, "gate", gate);
             b.Connect(view, "end", end);

@@ -1,5 +1,6 @@
 using HotelJuragan.Core;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace HotelJuragan.Gameplay
 {
@@ -7,7 +8,8 @@ namespace HotelJuragan.Gameplay
     /// One vehicle that drives along the street, for TrafficLife and DeliveryView. It slows down beside people, stops for whoever is
     /// in its way and never drives into anyone. Its brakes are honest, so the owner can still be hit by running in front of it.
     /// The Box Collider inside the vehicle keeps the owner out of it. A collider that moves doesn't push a Character Controller, so
-    /// this script also never moves the vehicle into the owner.
+    /// this script also never moves the vehicle into the owner. Guests don't notice colliders. They walk around it because of its
+    /// NavMeshObstacle.
     /// </summary>
     internal sealed class StreetVehicle
     {
@@ -16,7 +18,7 @@ namespace HotelJuragan.Gameplay
         private const float OwnerInLane = 0.33f; // A little less, so someone who walks along the side isn't in the way.
         private const float RoomForPeople = 0.93f; // Metres from the middle of the lane. Strollers just fit beside it.
         private const float StandsBefore = 0.4f; // Metres between a waiting vehicle and the circle around a person.
-        private const float GuestReach = 0.25f; // Half as wide as a guest.
+        private const float GuestCircle = 0.5f;
         private const float GuestInFront = 0.45f; // Metres to the middle of a guest who appears at the last moment. It never gets closer.
         private const float DeadStopWithin = 1f;
         private const float SlowBeside = 1.9f;
@@ -32,10 +34,15 @@ namespace HotelJuragan.Gameplay
         private const float ThrownForward = 0.5f;
         private const float NudgeSeconds = 1.3f;
         private const float OwnerIsNear = 5f;
+        private const float LongestWait = 20f; // Seconds. Guests walk on much sooner. This only keeps it from being stuck for ever.
+        private const float LongestWaitWithLewati = 2f;
+        private const float SecondsToPass = 6f;
+        private const float WalkingPace = 1f;
 
         private readonly Transform body;
         private readonly HotelDirector director;
         private readonly OwnerBump bump;
+        private readonly NavMeshObstacle obstacle;
         private readonly Transform[] others;
         private readonly float half;
         private readonly float halfWidth;
@@ -45,6 +52,8 @@ namespace HotelJuragan.Gameplay
         private float speed;
         private float calm;
         private float recovers;
+        private float passes; // Seconds in which it no longer waits for guests.
+        private bool isHeldByPeople;
         private bool isSlow;
         private bool isStanding;
 
@@ -62,6 +71,7 @@ namespace HotelJuragan.Gameplay
             half = size.x * 0.5f;
             halfWidth = size.z * 0.5f;
             bump = director.Owner.GetComponent<OwnerBump>();
+            obstacle = body.GetComponent<NavMeshObstacle>();
         }
 
         public float Speed => speed;
@@ -76,8 +86,8 @@ namespace HotelJuragan.Gameplay
         public void Begin(float atSpeed)
         {
             speed = atSpeed;
-            Waited = calm = recovers = 0f;
-            isSlow = isStanding = IsOwnerInWay = false;
+            Waited = calm = recovers = passes = 0f;
+            isSlow = isStanding = isHeldByPeople = IsOwnerInWay = false;
         }
 
         /// <summary>Drives along X for one frame, and tells how many metres.</summary>
@@ -86,15 +96,18 @@ namespace HotelJuragan.Gameplay
         /// <param name="queue">Free road until it is close enough to the vehicle in front of it.</param>
         /// <param name="end">Free road until it has to stop for good.</param>
         /// <param name="touch">Road until it would touch the vehicle in front of it.</param>
-        /// <param name="passesPeople">Only for the last resort: it no longer waits for guests, but still for the owner.</param>
-        public float Drive(float seconds, float direction, float most, float queue, float end, float touch, bool passesPeople = false)
+        public float Drive(float seconds, float direction, float most, float queue, float end, float touch)
         {
+            if (isHeldByPeople && !IsOwnerInWay && Waited > (director.Game.IsSkipping ? LongestWaitWithLewati : LongestWait)) passes = SecondsToPass;
+            passes -= seconds;
+            if (passes > 0f) most = WalkingPace;
+            if (obstacle != null && obstacle.enabled == passes > 0f) obstacle.enabled = passes <= 0f;
             Vector3 place = body.position, owner = director.OwnerPosition;
             float ownerAhead = (owner.x - place.x) * direction, ownerBeside = owner.z - place.z;
             bool isOwnerHere = Mathf.Abs(owner.y - place.y) < 1.5f;
             FreeTheOwner(isOwnerHere, direction, ownerAhead, ownerBeside);
 
-            float people = LookForPeople(place, direction, most, passesPeople, out float guest);
+            float people = LookForPeople(place, direction, most, out float guest);
             float contact = float.MaxValue; // Road until it touches the owner.
             IsOwnerInWay = false;
             if (isOwnerHere && ownerAhead > 0f)
@@ -107,6 +120,7 @@ namespace HotelJuragan.Gameplay
                 IsOwnerInWay = Mathf.Abs(ownerBeside) < WidthForOwner && ownerAhead < half + RoomForPeople + StandsBefore + GoesOnWith + 0.2f;
             }
 
+            isHeldByPeople = people <= GoesOnWith;
             float free = Mathf.Min(people, queue);
             if (isStanding)
             {
@@ -186,11 +200,11 @@ namespace HotelJuragan.Gameplay
 
         /// <summary>Free road until it is close enough to the first person. The owner counts too.</summary>
         /// <param name="guest">Road until it would touch someone who can't be hit.</param>
-        private float LookForPeople(Vector3 place, float direction, float most, bool passes, out float guest)
+        private float LookForPeople(Vector3 place, float direction, float most, out float guest)
         {
             float looks = VehicleBrakes.RoadToStop(Mathf.Max(most, speed)) + 1f, free = looks;
             guest = float.MaxValue;
-            if (passes) return free;
+            if (passes > 0f) return free;
             // Most of the time nobody is near, and then this is all.
             float reach = isSlow ? StaysSlowBeside : SlowBeside;
             if (!IsSomeoneNear(PointAhead(place, direction, looks * 0.5f), half + looks * 0.5f + reach))
@@ -223,12 +237,16 @@ namespace HotelJuragan.Gameplay
         /// <summary>A dead stop is only for guests. For the owner there is a push.</summary>
         private float RoadToGuest(Vector3 place, float direction, float from)
         {
-            float reach = Mathf.Min(RoomForPeople, halfWidth + GuestReach);
             for (float ahead = from; ahead < half + DeadStopWithin; ahead += 0.15f)
             {
-                Vector3 point = PointAhead(place, direction, ahead);
-                if ((director.OwnerPosition - point).sqrMagnitude < reach * reach || !IsSomeoneNear(point, reach)) continue;
-                return Mathf.Max(0f, ahead + reach - GuestInFront - half);
+                // Three small circles beside each other. One large one would only notice someone at a corner when it is too late.
+                for (int side = -1; side <= 1; side++)
+                {
+                    Vector3 point = PointAhead(place, direction, ahead);
+                    point.z += side * halfWidth * 0.7f;
+                    if ((director.OwnerPosition - point).sqrMagnitude < GuestCircle * GuestCircle || !IsSomeoneNear(point, GuestCircle)) continue;
+                    return Mathf.Max(0f, ahead + GuestCircle - GuestInFront - half);
+                }
             }
             return float.MaxValue;
         }
