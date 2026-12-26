@@ -114,7 +114,8 @@ Shader "Hotel Juragan/Cozy Lit"
                 // Around people the sun reaches a little further, so faces and arms stay soft.
                 half around = _Rim * 0.4;
                 half facing = saturate((dot(normal, sun.direction) + around) / (1.0 + around));
-                half3 sunLight = sun.color * (facing * sun.shadowAttenuation * sun.distanceAttenuation);
+                // Without sun.distanceAttenuation: on a computer Unity doesn't fill it in for this shader, and the one sun lights everything.
+                half3 sunLight = sun.color * (facing * sun.shadowAttenuation);
                 half3 shadeLight = input.shadeLight;
             #if defined(_SCREEN_SPACE_OCCLUSION)
                 AmbientOcclusionFactor contact = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));

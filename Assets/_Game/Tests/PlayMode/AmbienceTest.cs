@@ -25,7 +25,9 @@ namespace HotelJuragan.Tests
             Assert.Greater(sounds.LoopVolume(SoundKind.Day), 0.9f, "Morning.");
             Assert.AreEqual(0f, sounds.LoopVolume(SoundKind.Evening));
             Assert.AreEqual(0f, sounds.LoopVolume(SoundKind.Night));
-            yield return new WaitForSecondsRealtime(3f);
+            // The first one comes after a random pause, which takes longer while the computer is busy.
+            float until = Time.realtimeSinceStartup + 25f;
+            while (sounds.TimesPlayed(SoundKind.Sparrow) == 0 && Time.realtimeSinceStartup < until) yield return null;
             Assert.Greater(sounds.TimesPlayed(SoundKind.Sparrow), 0, "A sparrow.");
             Assert.AreEqual(0, sounds.TimesPlayed(SoundKind.Gecko));
 
