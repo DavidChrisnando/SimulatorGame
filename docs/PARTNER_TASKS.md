@@ -42,6 +42,18 @@ Leave scripts, the `Neighbourhood` and `HotelMain` scenes, `Assets/_Game/Data`, 
 
 ---
 
+## T-38 Words for the free looks
+**Goal:** the new words in the phone's app Hias sound natural. The player can now choose the yard, the pots, the uniform and four other looks for free.
+
+**Branch:** `partner/t-38-hias-words`. **Write in** `docs/dialogue/hias-free-looks.md`.
+
+1. Read these lines in `Assets/_Game/Data/Texts.txt`: `decor.place.9` to `decor.place.15`, `decor.why.9` to `decor.why.15`, all `decor.style.` lines with 9 to 15, `decor.none` and `star.free`. Only read that file, because David's Claude changes it.
+2. Write better words where something sounds stiff, as a table with the ID, the old line and the new line. Keep about the same length, because the rows on the phone are narrow.
+
+**Finished when** you have read them all and the table has your changes, or says that they are fine.
+
+---
+
 ## T-36 The hotel yard
 **Goal:** a cosier yard in place of the large area of bare soil. David's side builds a first version now, with grey stone and your terrace pot. It doesn't wait for you, and you can change it afterwards.
 

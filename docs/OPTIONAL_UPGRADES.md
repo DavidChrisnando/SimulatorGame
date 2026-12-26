@@ -13,7 +13,7 @@ David's direction of 26 December 2026: Penginapan Melati with its simple room is
 | Sari, Dimas and Pak Joko | Hired and dismissed by the player |
 
 ## Free, and now a choice in Hias
-These came by themselves before. Each can be taken away again, does nothing for the income, and is never a goal.
+These came by themselves before. Each can be taken away again, does nothing for the income, and is never a goal. Tested in Unity on 26 December 2026.
 
 | Place in Hias | Looks | From |
 |---|---|---|
@@ -41,5 +41,5 @@ A star is a goal, not a duty: the hotel keeps running without it. But some upgra
 | 2 | 4 rooms with fan or AC, 2 bathrooms, rating 4,3 |
 | 3 | 8 rooms with AC and bathroom, the Warung Tenda, parking, rating 4,5 |
 
-## For David to decide
-May a small hotel reach the third star too? Now it needs all eight rooms with everything in them. Changing that changes the stars and the pace, so nothing was changed.
+## Decided by David
+On 26 December 2026: the third star keeps its needs, so it stays the big final goal for a complete hotel.
