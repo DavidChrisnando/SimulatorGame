@@ -17,7 +17,7 @@ namespace HotelJuragan.EditorTools
     /// Builds the street, the empty plot and the neighbours from simple shapes, following
     /// the layout in docs/V0_1_SPEC.md. It is safe to run again: see SceneBuilder for how it protects changes made by hand.
     /// </summary>
-    public static class NeighbourhoodGenerator
+    public static partial class NeighbourhoodGenerator
     {
         public const string ScenePath = "Assets/_Game/Scenes/Neighbourhood.unity";
         private const string MaterialFolder = "Assets/_Game/Art/Placeholder";
@@ -65,6 +65,7 @@ namespace HotelJuragan.EditorTools
             BuildGuests(builder, director, owner);
             BuildCleaner(builder, director);
             BuildTeam(builder, director);
+            BuildCat(builder, director);
             BuildDeliveries(builder, director);
             BuildDecor(builder, director);
             var dayLight = SceneBuilder.Need<DayLight>(sun);

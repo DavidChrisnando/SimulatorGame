@@ -208,6 +208,11 @@ namespace HotelJuragan.Gameplay
 
         public void TalkToBuSri() => TalkToBuSriRequested?.Invoke();
 
+        /// <summary>The cat knows the owner well. The screen shows the names to choose from.</summary>
+        public event Action ChooseCatNameRequested;
+
+        public void ChooseCatName() => ChooseCatNameRequested?.Invoke();
+
         public void TalkToCleaner() => TalkToCleanerRequested?.Invoke();
 
         public void CheckFan(Room room) => CheckFanRequested?.Invoke(room);

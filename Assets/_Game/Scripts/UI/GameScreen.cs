@@ -194,6 +194,10 @@ namespace HotelJuragan.UI
             game.CleanerWashed += ShowCleanerWashed;
             game.GuestPaid += TellAfterPayment;
             game.LeavesFell += ShowLeaves;
+            game.CatCame += ShowCat;
+            game.CatPetted += ShowCatPetted;
+            game.CatNamed += ShowCatName;
+            game.CatMovedIn += ShowCatLivesHere;
             game.SuppliesDelivered += ShowBoxes;
             game.YardTidied += ShowTidyYard;
             game.AppAdded += ShowNewApp;
@@ -281,6 +285,10 @@ namespace HotelJuragan.UI
                 game.CleanerWashed -= ShowCleanerWashed;
                 game.GuestPaid -= TellAfterPayment;
                 game.LeavesFell -= ShowLeaves;
+                game.CatCame -= ShowCat;
+                game.CatPetted -= ShowCatPetted;
+                game.CatNamed -= ShowCatName;
+                game.CatMovedIn -= ShowCatLivesHere;
                 game.SuppliesDelivered -= ShowBoxes;
                 game.YardTidied -= ShowTidyYard;
                 game.AppAdded -= ShowNewApp;
@@ -750,6 +758,18 @@ namespace HotelJuragan.UI
         }
 
         private void ShowLeaves() => PakRtSays(director.Texts.Get("yard.first"));
+
+        private void ShowCat() => ShowWords(director.Texts.Get("cat.first"));
+
+        /// <summary>When the player may choose a name, that question is enough.</summary>
+        private void ShowCatPetted()
+        {
+            if (!game.CanNameCat) ShowWords(director.Texts.Get(director.RandomLine("cat.petted")));
+        }
+
+        private void ShowCatName() => ShowWords(director.Texts.Get("cat.named", director.Texts.Get("cat.name." + game.CatName)));
+
+        private void ShowCatLivesHere() => ShowWords(director.Texts.Get("cat.lives", director.Texts.Get("cat.name." + game.CatName)));
 
         private void ShowTidyYard() => ShowWords(director.Texts.Get("yard.tidy"));
 
