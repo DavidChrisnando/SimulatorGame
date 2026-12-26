@@ -132,8 +132,8 @@ namespace HotelJuragan.Gameplay
         }
 
         /// <summary>
-        /// The two kerbs for someone who has to get to the other side of a road, straight opposite each other and near where they
-        /// want to go. False for a walk that crosses nothing.
+        /// The two kerbs for someone who has to get to the other side of a road, straight opposite each other. People use
+        /// the pavement as long as they can, so they cross late, or at once if only the other side has one. False for a walk that crosses nothing.
         /// </summary>
         public static bool MustCross(Vector3 from, Vector3 to, out Vector3 kerb, out Vector3 opposite)
         {
@@ -150,6 +150,8 @@ namespace HotelJuragan.Gameplay
                 if (Mathf.Max(first, last) < high || Mathf.Min(first, last) > middle) continue; // Both on one side, or one only stands at the edge.
                 if (Mathf.Min(road.Along(from), at) > end || Mathf.Max(road.Along(from), at) < start) continue;
                 bool startsHigh = first > last;
+                float side = startsHigh ? 1f : -1f;
+                if (!TryFindPavement(road.Point(road.Along(from), (startsHigh ? high : low) + side), out _)) at = Mathf.Clamp(road.Along(from), start, end);
                 at = NearBridge(road, at);
                 Vector3 upper = Kerb(road, at, high, 1f), lower = Kerb(road, at, low, -1f);
                 kerb = startsHigh ? upper : lower;

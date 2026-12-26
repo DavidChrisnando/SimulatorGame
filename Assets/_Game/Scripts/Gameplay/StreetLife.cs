@@ -7,6 +7,7 @@ namespace HotelJuragan.Gameplay
 {
     /// <summary>
     /// People who walk past the hotel during the day. The owner can invite them in while a room is free (see InviteSpot).
+    /// They walk on the pavement and sometimes on a quiet road, see StreetPlan and QuietStreet.
     /// The street gets busier as the hotel gets known. Nobody strolls in the rain. The one who waits for it to stop is in ShelterSpot.
     /// </summary>
     public sealed class StreetLife : MonoBehaviour

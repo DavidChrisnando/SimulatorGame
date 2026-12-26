@@ -1992,10 +1992,10 @@ namespace HotelJuragan.EditorTools
             return found != null ? found.transform : null;
         }
 
-        /// <summary>Where people come from and go to, on the road of earth past the invisible walls. The owner can't get closer than nine metres.</summary>
+        /// <summary>Where people come from and go to, on the road of earth past the invisible walls. The owner can't get closer than ten metres.</summary>
         private static Transform StreetPoint(SceneBuilder b, Transform points, string id, int side)
         {
-            Transform point = b.Group(id, points, new Vector3(38f * side, 0f, 2.1f), side < 0 ? 270f : 90f);
+            Transform point = b.Group(id, points, new Vector3(40f * side, 0f, 2.1f), side < 0 ? 270f : 90f);
             SceneBuilder.Need<StreetEnd>(ObjectOf(point));
             return point;
         }

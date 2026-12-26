@@ -55,7 +55,7 @@ namespace HotelJuragan.Gameplay
         private float walksThroughUntil;
 
         /// <summary>True for someone who chose the quiet road for this walk.</summary>
-        public bool IsOnRoad => prefersRoad;
+        public bool PrefersRoad => prefersRoad;
 
         /// <summary>True from StartVisit until EndVisit, also while the guest is out of sight in a room.</summary>
         public bool IsTaken { get; private set; }
@@ -166,6 +166,8 @@ namespace HotelJuragan.Gameplay
 
             while (true)
             {
+                // First of all, because somebody else may lead this body already.
+                if (stillWanted != null && !stillWanted()) yield break;
                 if (HasArrived(leg == 0 ? kerb : leg == 1 ? opposite : place) || (leg == 2 && end != null && end.HasLeft(transform.position)))
                 {
                     if (leg == 2) break;
@@ -183,11 +185,6 @@ namespace HotelJuragan.Gameplay
                         agent.SetDestination(leg == 1 ? opposite : place);
                         LookForProgress();
                     }
-                }
-                if (stillWanted != null && !stillWanted())
-                {
-                    prefersRoad = false;
-                    yield break;
                 }
                 agent.isStopped = Time.time < standsStillUntil || MustWaitForOwner();
                 if (agent.isStopped)
@@ -216,7 +213,7 @@ namespace HotelJuragan.Gameplay
             transform.rotation = target.rotation;
         }
 
-        /// <summary>The street is 76 metres long, and someone who strolls needs a minute for that.</summary>
+        /// <summary>The street is 80 metres long, and someone who strolls needs a minute for that.</summary>
         private float LimitFor(Vector3 place) => Mathf.Max(WalkTimeLimit, 15f + 1.5f * Vector3.Distance(transform.position, place) / agent.speed);
 
         /// <summary>Only for a walk along the street. Someone who hurries through the rain has no time to look around.</summary>

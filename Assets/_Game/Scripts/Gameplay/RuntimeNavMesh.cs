@@ -12,7 +12,7 @@ namespace HotelJuragan.Gameplay
     public sealed class RuntimeNavMesh : MonoBehaviour
     {
         [Tooltip("As far as people walk along the street, which is further than the owner can go.")]
-        [SerializeField] private Vector3 walkableSize = new Vector3(80f, 10f, 40f);
+        [SerializeField] private Vector3 walkableSize = new Vector3(84f, 10f, 40f);
         [SerializeField] private float guestRadius = 0.3f;
         [SerializeField] private float guestHeight = 1.8f;
         [Tooltip("Things that move, such as the owner. Guests walk as if they are not there.")]
