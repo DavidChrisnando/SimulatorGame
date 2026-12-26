@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>The talk with Bu Sri: bring an order to a neighbour, or buy a soap or a roll of paper that can't wait.</summary>
+    /// <summary>The talk with Bu Sri: bring an order to a neighbour, buy a soap or a roll of paper that can't wait, or listen to a story.</summary>
     public sealed class WarungConversation : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
@@ -28,6 +28,19 @@ namespace HotelJuragan.UI
 
         private void Greet()
         {
+            if (Game.CanTalkAboutQuest(QuestGiver.BuSri))
+            {
+                panel.Talk(Words("warung.name"), Portrait.BuSri, Words(Game.IsQuestStarted ? "quest.busri.go_on" : "quest.busri.hello"), Words("talk.answer"),
+                    new Choice(Words("quest.busri.listen"), () => QuestTalk.Open(director, panel, QuestGiver.BuSri)),
+                    new Choice(Words("quest.busri.shop"), Trade),
+                    new Choice(Words("warung.close"), null));
+                return;
+            }
+            Trade();
+        }
+
+        private void Trade()
+        {
             panel.Talk(Words("warung.name"), Portrait.BuSri, Greeting(), Words("talk.answer"),
                 new Choice(Words("warung.take", Rupiah.Format(Game.WarungOrderPay)), () => Game.TakeOrder(), Game.CanTakeOrder),
                 Offer(StockItem.Soap, "warung.soap"),
@@ -38,7 +51,7 @@ namespace HotelJuragan.UI
         private Choice Offer(StockItem item, string id) => new Choice(Words(id, Rupiah.Format(Game.WarungPrice(item))), () =>
         {
             Game.BuyAtWarung(item);
-            Greet(); // The player may need more than one.
+            Trade(); // The player may need more than one.
         }, Game.CanBuyAtWarung(item));
 
         private string Greeting()
