@@ -8,14 +8,16 @@ namespace HotelJuragan.EditorTools
     {
         /// <summary>
         /// On the pavement west of the gate, because guests arrive from the east. Nobody stands on the road, and Pak RT keeps his place
-        /// at x 2, and the boxes of the supplier theirs at x -1.
+        /// at x 2, and the boxes of the supplier theirs at x -1. They stand along the fence and not over the open gutter, so others
+        /// can pass between them and the gutter. All of them look at one point on the kerb.
         /// </summary>
         private static void BuildGatherings(SceneBuilder b, HotelDirector director, Transform west, Transform east)
         {
             Transform points = b.Group("Gathering points");
-            var front = StandingPlaces(b, points, "Exercise", null, new Vector3(-3.4f, 0f, 3.2f), new Vector3(-2.2f, 0f, 2.65f), new Vector3(-4.6f, 0f, 2.7f), new Vector3(-5.7f, 0f, 3.2f));
-            var singer = new Vector3(-3.4f, 0f, 3.25f);
-            var music = StandingPlaces(b, points, "Music", singer, singer, new Vector3(-4.6f, 0f, 2.7f), new Vector3(-2.2f, 0f, 2.65f), new Vector3(-5.7f, 0f, 3.1f));
+            var kerb = new Vector3(-3.5f, 0f, 1.6f);
+            var places = new[] { new Vector3(-3.5f, 0f, 3.55f), new Vector3(-2.4f, 0f, 3.55f), new Vector3(-4.6f, 0f, 3.55f), new Vector3(-5.7f, 0f, 3.55f) };
+            var front = StandingPlaces(b, points, "Exercise", null, places);
+            var music = StandingPlaces(b, points, "Music", kerb, places);
 
             Transform guitar = BuildGuitar(b);
             var gathering = SceneBuilder.Need<StreetGathering>(director != null ? director.gameObject : null);
@@ -23,7 +25,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(gathering, "ends", west, east);
             b.Connect(gathering, "exercisePlaces", front);
             b.Connect(gathering, "musicPlaces", music);
-            b.Connect(gathering, "guestPlace", b.Group("Point gathering guest", points, new Vector3(-6.8f, 0f, 2.7f), 160f));
+            b.Connect(gathering, "guestPlace", b.Group("Point gathering guest", points, new Vector3(-6.8f, 0f, 3.55f), 150f));
             b.Connect(gathering, "guitar", ObjectOf(guitar));
 
             var spot = SceneBuilder.Need<GatheringSpot>(ObjectOf(b.Group("Gathering spot", null, new Vector3(-3f, 0f, 2.9f))));
@@ -49,7 +51,7 @@ namespace HotelJuragan.EditorTools
         {
             Material wood = Colour("Sign wood", 0.36f, 0.22f, 0.12f);
             Material front = Colour("Cat orange", 0.93f, 0.56f, 0.2f);
-            Transform guitar = b.Group("Street guitar", null, new Vector3(-3.4f, 0f, 3.25f), 180f);
+            Transform guitar = b.Group("Street guitar", null, new Vector3(-3.5f, 0f, 3.55f), 180f);
             b.Shape("Street guitar body", guitar, PrimitiveType.Sphere, new Vector3(0.09f, 0.66f, 0.2f), new Vector3(0.27f, 0.28f, 0.1f), front, false);
             b.Shape("Street guitar waist", guitar, PrimitiveType.Sphere, new Vector3(-0.05f, 0.71f, 0.2f), new Vector3(0.21f, 0.21f, 0.095f), front, false);
             b.Shape("Street guitar hole", guitar, PrimitiveType.Sphere, new Vector3(-0.005f, 0.695f, 0.24f), new Vector3(0.075f, 0.075f, 0.025f), wood, false);

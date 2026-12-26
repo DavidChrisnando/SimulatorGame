@@ -1992,11 +1992,19 @@ namespace HotelJuragan.EditorTools
             return found != null ? found.transform : null;
         }
 
+        /// <summary>Where people come from and go to, on the road of earth past the invisible walls. The owner can't get closer than nine metres.</summary>
+        private static Transform StreetPoint(SceneBuilder b, Transform points, string id, int side)
+        {
+            Transform point = b.Group(id, points, new Vector3(38f * side, 0f, 2.1f), side < 0 ? 270f : 90f);
+            SceneBuilder.Need<StreetEnd>(ObjectOf(point));
+            return point;
+        }
+
         private static void BuildGuests(SceneBuilder b, HotelDirector director, Transform owner)
         {
             // Places guests walk to. Each one faces the way a guest should turn on arrival.
             Transform points = b.Group("Guest points");
-            Transform arrival = b.Group("Point arrival", points, new Vector3(19f, 0f, 0f), 270f);
+            Transform arrival = StreetPoint(b, points, "Point arrival", 1);
             Transform table = b.Group("Point table", points, new Vector3(4.5f, 0f, 5.5f));
             Transform door1 = b.Group("Point door 1", points, new Vector3(-4f, 0f, 10.4f));
             Transform door2 = b.Group("Point door 2", points, new Vector3(0f, 0f, 10.4f));
@@ -2016,6 +2024,8 @@ namespace HotelJuragan.EditorTools
 
             var walkable = SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null);
             b.Connect(walkable, "ignored", owner);
+            b.Connect(walkable, "onlyForOwner", TransformOf("Edge west"), TransformOf("Edge east"));
+            b.Connect(SceneBuilder.Need<QuietStreet>(director != null ? director.gameObject : null), "director", director);
             b.Connect(director, "walkableArea", walkable);
             b.Connect(director, "guestTemplate", actor);
             b.Connect(director, "arrivalPoint", arrival);
@@ -2026,7 +2036,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(SceneBuilder.Need<InviteSpot>(guest), "director", director);
             var street = SceneBuilder.Need<StreetLife>(director != null ? director.gameObject : null);
             b.Connect(street, "director", director);
-            b.Connect(street, "ends", b.Group("Point street west", points, new Vector3(-19f, 0f, -0.8f), 270f), b.Group("Point street east", points, new Vector3(19f, 0f, -0.8f), 90f));
+            b.Connect(street, "ends", StreetPoint(b, points, "Point street west", -1), StreetPoint(b, points, "Point street east", 1));
             BuildShelter(b, director, TransformOf("Point street west"), TransformOf("Point street east"));
             BuildGatherings(b, director, TransformOf("Point street west"), TransformOf("Point street east"));
             BuildHandThings(b);
