@@ -157,6 +157,91 @@ namespace HotelJuragan.EditorTools
             }
         }
 
+        /// <summary>The drops, which are one shape, and the places that stay dry because a roof is above them.</summary>
+        private static void BuildRain(SceneBuilder b, HotelDirector director, GameObject sun, Transform owner)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(LightFolder + "/Rain.mat");
+            if (material == null)
+            {
+                Debug.LogWarning($"Rain can't be seen, because {LightFolder}/Rain.mat is missing.");
+                return;
+            }
+            GameObject drops = b.Model("Rain", null, Vector3.zero, RainShape(), new[] { material }, false);
+            var look = SceneBuilder.Need<RainLook>(sun);
+            b.Connect(look, "director", director);
+            b.Connect(look, "dayLight", sun != null ? sun.GetComponent<DayLight>() : null);
+            b.Connect(look, "view", Camera.main);
+            b.Connect(look, "owner", owner);
+            b.Connect(look, "drops", drops != null ? drops.GetComponent<Renderer>() : null);
+
+            // Each one a little below its roof, so the roof itself gets wet.
+            for (int number = 1; number <= Rooms; number++)
+            {
+                string room = "Kamar " + number;
+                Cover(b, room, b.Find(room + " finished"), new Vector3(0f, 2.4f, -0.3f), new Vector2(4f, 4.6f));
+            }
+            Cover(b, "Upper floor", b.Find("Upper floor"), new Vector3(-2f, -0.3f, 12.1f), new Vector2(8f, 5.8f));
+            Cover(b, "Long floor", b.Find("Long floor"), new Vector3(-10f, -0.3f, 12.1f), new Vector2(8f, 5.8f));
+            Cover(b, "Canopy", b.Find("Canopy"), new Vector3(0f, 2.2f, 0.35f), new Vector2(3.5f, 2.1f));
+            Cover(b, "Restaurant", b.Find("Restaurant level 1"), new Vector3(0f, 2.2f, 0f), new Vector2(3.4f, 1.5f));
+            // It has no roof, only because the player has to see inside. Nobody likes rain in the shower.
+            Cover(b, "Toilet", b.Find("Toilet"), new Vector3(0f, 2.3f, 0f), new Vector2(2.4f, 2.6f));
+            Cover(b, "Warung", b.Find("Warung Bu Sri"), new Vector3(0f, 2.5f, 0f), new Vector2(6.5f, 4.4f));
+            Cover(b, "House", b.Find("Pak RT house"), new Vector3(0f, 2.7f, 0f), new Vector2(6.75f, 6.8f));
+            Cover(b, "Pos ronda", b.Find("Street"), new Vector3(-8.2f, 1.2f, -4.4f), new Vector2(2f, 1.4f));
+        }
+
+        private static void Cover(SceneBuilder b, string name, GameObject building, Vector3 position, Vector2 size)
+        {
+            if (building == null) return;
+            b.Ensure(name + " stays dry", building.transform,
+                () =>
+                {
+                    var place = new GameObject();
+                    var cover = new SerializedObject(place.AddComponent<RainCover>());
+                    cover.FindProperty("size").vector2Value = size;
+                    cover.ApplyModifiedPropertiesWithoutUndo();
+                    return place;
+                },
+                item => SceneBuilder.Place(item, position));
+        }
+
+        /// <summary>Made once. From then on the file is used, so delete it after changing these numbers.</summary>
+        private static Mesh RainShape()
+        {
+            const int falling = 2000;
+            const int splashes = 600;
+            string path = LightFolder + "/Rain shape.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh != null) return mesh;
+
+            var chance = new System.Random(7); // Always the same drops.
+            float Next() => (float)chance.NextDouble();
+            var seeds = new List<Vector3>();
+            var corners = new List<Vector4>();
+            var triangles = new List<int>();
+            for (int i = 0; i < falling + splashes; i++)
+            {
+                // The same place at all four corners. The shader moves them apart.
+                var seed = new Vector3(Next(), Next(), Next());
+                float kind = i < falling ? 0f : 1f;
+                float number = Next();
+                int first = seeds.Count;
+                for (int corner = 0; corner < 4; corner++)
+                {
+                    seeds.Add(seed);
+                    corners.Add(new Vector4(corner % 2 * 2 - 1, corner / 2 * 2 - 1, kind, number));
+                }
+                triangles.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
+            }
+            mesh = new Mesh { name = "Rain shape" };
+            mesh.SetVertices(seeds);
+            mesh.SetUVs(0, corners);
+            mesh.SetTriangles(triangles, 0);
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
         private static NightLamps Lamps(SceneBuilder b, string id)
         {
             GameObject lamps = b.Find(id);
