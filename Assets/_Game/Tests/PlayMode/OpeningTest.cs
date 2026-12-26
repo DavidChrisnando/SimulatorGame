@@ -2896,7 +2896,7 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(120000)]
-        public IEnumerator AGuestFreshensUpInTheBathroomAfterMovingIn()
+        public IEnumerator AGuestFreshensUpInTheBathroomAfterTheFirstRest()
         {
             yield return Load();
             game.TidyLand();
@@ -2918,10 +2918,10 @@ namespace HotelJuragan.Tests
             {
                 BringTowel(); // Only does something when the guest asked.
                 return bathroom.IsUsed(BathroomUse.Toilet) || bathroom.IsUsed(BathroomUse.Shower);
-            }, 60f, "the guest to use the toilet or the shower");
-            Assert.LessOrEqual(game.Clock.Minute - movedInAt, 90, "Soon after moving in, so the player sees it.");
+            }, 90f, "the guest to use the toilet or the shower");
+            Assert.GreaterOrEqual(game.Clock.Minute - movedInAt, 120, "Not soon after moving in: everyone rests first.");
             yield return WaitFor(() => bathroom.IsUsed(BathroomUse.Sink), 20f, "the guest to wash their hands");
-            yield return WaitFor(() => GameObject.Find("Kamar 1 sleeping guest") != null, 60f, "the guest to go to bed afterwards");
+            yield return WaitFor(() => GameObject.Find("Kamar 1 sleeping guest") != null, 60f, "the guest to go back to bed");
         }
 
         [UnityTest]
