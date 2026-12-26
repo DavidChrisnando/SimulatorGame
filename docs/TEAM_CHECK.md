@@ -227,3 +227,19 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 2. Walk, run, turn, climb the stairs and carry each thing. Watch a guest arrive, sit and sleep, and Sari at work. Nothing tears or sinks into the ground.
 3. The Frame Debugger still draws people in one SRP batch.
 4. Zoom and climb the stairs after some minutes of rain: the drops don't jump. Load a save made in the rain: the ground is wet at once.
+
+## Ninth batch: houses, vehicles and food cart
+26 December 2026. **Written, not yet run in Unity.** Pictures were only drawn outside Unity.
+
+- Pak RT's house, Bu Sri's warung, the truck, cars, motorbikes and the food cart are real low-poly models. All use one material. The receptionist gets a small striped roof against the rain, also in a new game.
+- The old boxes still stop people, but nobody sees them. About 5,400 triangles more and fewer draws.
+- **Commit the new files in `Art/Placeholder` with their .meta and the scene:** `House picture`, `House colours.mat`, `House`, `Warung`, `Food cart`, `Food cart roof`, `Reception roof`, `Truck`, and all `Car ...` and `Motorbike ...`.
+
+**Expected:** 1 more Play Mode test (`HouseLookTest`) than the eighth batch.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing.
+2. Walk around the reception, the warung and the food cart. Talk to Bu Sri and Pak RT. The roof at the reception disappears while the owner is behind it.
+3. The words on the signs of the warung, food cart and reception can be read, also with the third-star desk. The goal arrow at the reception can be seen.
+4. Order a delivery by motorbike, car and truck. The courier sits on the motorbike. Look at all three parking styles.
+5. Rain: roofs look wet, and no drops fall below the reception's roof.
