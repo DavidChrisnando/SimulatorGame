@@ -13,7 +13,7 @@ David's direction of 26 December 2026: Penginapan Melati with its simple room is
 | Sari, Dimas and Pak Joko | Hired and dismissed by the player |
 
 ## Free, and now a choice in Hias
-These came by themselves before. Each can be taken away again, does nothing for the income, and is never a goal.
+These came by themselves before. Each can be taken away again, does nothing for the income, and is never a goal. Tested in Unity on 26 December 2026.
 
 | Place in Hias | Looks | From |
 |---|---|---|
