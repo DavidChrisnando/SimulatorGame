@@ -70,6 +70,14 @@ namespace HotelJuragan.EditorTools
 
         private Mesh ToMesh(string name)
         {
+            var mesh = new Mesh { name = name };
+            Fill(mesh);
+            return mesh;
+        }
+
+        /// <summary>Puts the shape into an empty mesh.</summary>
+        internal void Fill(Mesh mesh)
+        {
             // Corners with the same place, light and colour are kept once, which makes the file and the work for a phone smaller.
             var known = new Dictionary<(Vector3, Vector3, int, float), int>();
             var points = new List<Vector3>();
@@ -90,13 +98,11 @@ namespace HotelJuragan.EditorTools
                     sways.Add(Sways[i]);
                 }
             }
-            var mesh = new Mesh { name = name };
             mesh.SetVertices(points);
             mesh.SetNormals(normals);
             mesh.SetUVs(0, places);
             mesh.SetTriangles(corners, 0);
             WriteSway(mesh, sways);
-            return mesh;
         }
 
         /// <summary>Lets the light run around soft edges. Big faces count more, so they still look flat.</summary>
@@ -142,8 +148,8 @@ namespace HotelJuragan.EditorTools
         }
 
         // The same place in the mesh as in CozyWind.hlsl, with a mark that no other model has.
-        private const VertexAttribute SwayPlace = VertexAttribute.TexCoord3;
-        private const int SwayUv = 3;
+        internal const VertexAttribute SwayPlace = VertexAttribute.TexCoord3;
+        internal const int SwayUv = 3;
         private const float SwayMark = 2f;
 
         /// <summary>Keeps in the mesh how far the wind moves each point. A mesh that stands still gets nothing.</summary>
