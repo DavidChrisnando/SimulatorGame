@@ -184,6 +184,11 @@ It is written about 24 times per game day. If a phone stutters when saving, add 
 - A script that hides, moves or colours one part needs a reference to it. Then Build Neighbourhood leaves it out. Code that uses the children of an object instead has to be named in `ListJoinedParts`, like `Plot rubbish`.
 - To compare, switch off `Join` on `Neighbourhood (generated)` before pressing Play.
 
+**Lighter shapes of people.** Written on 26 December 2026, not run in Unity yet. Build Neighbourhood makes two lists in `Art/Placeholder` from the finished models and never changes a model. `Simple shadows` has a shape of 700 triangles for the shadow of each person, which `BodyShadow` moves together with the body. `Seen sides` has the guests who sit or sleep without the triangles that a camera from above never sees. Estimated for a full hotel: about 23,000 to 29,000 triangles less by day and 50,000 to 63,000 less at dinner.
+- To compare, switch off `Use` on a list. For `Seen sides`, run Build Neighbourhood after that.
+- A new model of a person gets its shapes with the next Build Neighbourhood. If its number of points stays the same but its form changes, delete its pair from both lists first.
+- `Hotel Juragan > Test > Count triangles in the picture` writes in Play mode which groups need the most.
+
 If a phone is too slow, try these in this order, and measure after each one:
 1. Shadow distance from 50 to 30 metres, and HDR off, in `Mobile_RPAsset`.
 2. One picture with all colours, so that parts with different colours can be joined too. Not built, because the numbers for a phone are already moderate. By count that would leave about 410 drawings.
