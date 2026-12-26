@@ -257,3 +257,6 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 1. Build Neighbourhood twice, the second changes nothing, also no asset file.
 2. The truck drives through the gate without touching it.
 3. Leaves and flags move softly, their shadows move along, and nothing slides over the ground. Look once in normal weather and once in rain.
+
+## Pictures of ec3cefd from Unity
+26 December 2026. The lead judged the houses, vehicles, street, small life, rain and evening light in pictures from Unity: **good.** One thing was not: puddles were large, pale and flat. They are now smaller, softer, darker and mirror clouds (`CozyRain.hlsl` only, no change in tests, triangles or draws). **By hand:** one picture of the street in rain at 15.00 and at 20.00, and one 40 minutes after the rain.
