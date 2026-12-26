@@ -1,0 +1,126 @@
+using System;
+using System.Collections;
+using HotelJuragan.Core;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace HotelJuragan.Gameplay
+{
+    /// <summary>
+    /// People from the street who come together in front of the gate, for the exercise on Sunday and the music on Friday. They walk
+    /// there, do it until it is over, and walk on. They can't be invited. While Lewati runs they stay away.
+    /// </summary>
+    public sealed class StreetGathering : MonoBehaviour
+    {
+        private const float LongestDelay = 3f; // Seconds between the first and the last who sets out.
+        private const float ShortestMove = 5f;
+        private const float LongestMove = 9f;
+        private const int MinutesToAnnounce = 5;
+
+        [SerializeField] private HotelDirector director;
+        [Tooltip("Both ends of the street, the same as in StreetLife.")]
+        [SerializeField] private Transform[] ends;
+        [SerializeField] private Transform[] exercisePlaces;
+        [Tooltip("The first one is for the singer.")]
+        [SerializeField] private Transform[] musicPlaces;
+        [Tooltip("Where a guest of the hotel joins.")]
+        [SerializeField] private Transform guestPlace;
+        [SerializeField] private GameObject guitar;
+
+        private int people; // Who is still outside, also on the way back.
+        private GuestActor singer;
+        private bool isGuestPlaceTaken;
+
+        private HotelGame Game => director.Game;
+
+        /// <summary>What the people do now. Nothing during Lewati.</summary>
+        public Gathering Now => Game.IsSkipping ? Gathering.None : Game.GatheringNow;
+
+        /// <summary>True as soon as someone stands there.</summary>
+        public bool HasStarted { get; private set; }
+
+        private IEnumerator Start()
+        {
+            guitar.SetActive(false);
+            // By then the walkable area knows everything that is built.
+            yield return null;
+            yield return null;
+            bool isThereAlready = Now != Gathering.None; // In a saved game.
+            while (true)
+            {
+                yield return new WaitUntil(() => Now != Gathering.None);
+                Gathering gathering = Now;
+                Transform[] places = gathering == Gathering.Music ? musicPlaces : exercisePlaces;
+                Announce(gathering);
+                for (int i = 0; i < places.Length; i++) StartCoroutine(Attend(gathering, places[i], i == 0, isThereAlready));
+                yield return new WaitUntil(() => people == 0); // They stay until it is over.
+                HasStarted = false;
+                isThereAlready = false;
+            }
+        }
+
+        private void Announce(Gathering gathering)
+        {
+            int before = Game.Clock.MinuteOfDay - MinutesToAnnounce;
+            // Somebody who loads the game or ends Lewati in the middle of it sees them already.
+            if (gathering == Gathering.Exercise && before <= HotelGame.ExerciseStarts) director.Say(null, "gathering.exercise.start");
+            if (gathering == Gathering.Music && before <= HotelGame.MusicStarts) director.Say(null, "gathering.music.start");
+        }
+
+        private IEnumerator Attend(Gathering gathering, Transform place, bool isFirst, bool isThereAlready)
+        {
+            people++;
+            bool GoesOn() => Now == gathering;
+            if (!isThereAlready) yield return new WaitForSeconds(Random.Range(0f, LongestDelay));
+            if (GoesOn())
+            {
+                Transform end = ends[Random.Range(0, ends.Length)];
+                GuestActor actor = director.TakeActor(null);
+                actor.Appear(isThereAlready ? place : end);
+                bool sings = gathering == Gathering.Music && isFirst;
+                if (sings) singer = actor;
+                if (!isThereAlready) yield return actor.WalkTo(place, GoesOn);
+                WalkMotion body = WalkMotion.Of(actor);
+                if (GoesOn()) HasStarted = true;
+                bool claps = Random.value < 0.5f;
+                while (GoesOn())
+                {
+                    if (body != null) body.Play(gathering == Gathering.Exercise ? PersonMove.Exercise : sings ? PersonMove.Sing : claps ? PersonMove.Clap : PersonMove.Dance);
+                    claps = !claps;
+                    float until = Time.time + Random.Range(ShortestMove, LongestMove);
+                    yield return new WaitUntil(() => !GoesOn() || (gathering == Gathering.Music && !sings && Time.time > until));
+                }
+                HasStarted = false;
+                if (body != null) body.Stop();
+                if (Game.IsRaining) actor.Hurry();
+                yield return actor.WalkTo(end);
+                if (sings) singer = null;
+                actor.EndVisit();
+            }
+            people--;
+        }
+
+        /// <summary>The singer carries the guitar on the whole way.</summary>
+        private void LateUpdate()
+        {
+            if (guitar.activeSelf != (singer != null)) guitar.SetActive(singer != null);
+            if (singer != null) guitar.transform.SetPositionAndRotation(singer.transform.position, singer.transform.rotation);
+        }
+
+        /// <summary>One guest of the hotel can join as long as they like.</summary>
+        public bool CanGuestJoin => HasStarted && Now != Gathering.None && !isGuestPlaceTaken;
+
+        public IEnumerator Join(GuestActor guest, Func<bool> stillWanted)
+        {
+            isGuestPlaceTaken = true;
+            Gathering gathering = Now;
+            bool GoesOn() => Now == gathering && stillWanted();
+            yield return guest.WalkTo(guestPlace, GoesOn);
+            WalkMotion body = WalkMotion.Of(guest);
+            if (GoesOn() && body != null) body.Play(gathering == Gathering.Exercise ? PersonMove.Exercise : PersonMove.Clap);
+            yield return new WaitUntil(() => !GoesOn());
+            if (body != null) body.Stop();
+            isGuestPlaceTaken = false;
+        }
+    }
+}
