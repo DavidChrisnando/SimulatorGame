@@ -9,6 +9,9 @@ namespace HotelJuragan.Gameplay
     /// </summary>
     public sealed class HideWhenBlocking : MonoBehaviour
     {
+        [Tooltip("What disappears. Empty means this object, with everything inside it.")]
+        [SerializeField] private Transform hides;
+
         private Renderer[] renderers;
         private bool[] castShadows;
         private Canvas[] signs;
@@ -34,9 +37,10 @@ namespace HotelJuragan.Gameplay
             // Looked up here and not in Awake, because Awake doesn't run while the object is switched off.
             if (renderers == null)
             {
-                renderers = GetComponentsInChildren<Renderer>(true);
+                Transform all = hides != null ? hides : transform;
+                renderers = all.GetComponentsInChildren<Renderer>(true);
                 castShadows = System.Array.ConvertAll(renderers, item => item.shadowCastingMode != ShadowCastingMode.Off);
-                signs = GetComponentsInChildren<Canvas>(true);
+                signs = all.GetComponentsInChildren<Canvas>(true);
             }
 
             bool hidden = blocksCamera || openedUp;

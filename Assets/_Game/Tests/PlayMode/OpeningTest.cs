@@ -142,8 +142,7 @@ namespace HotelJuragan.Tests
             int papers = game.Stock.AmountOf(StockItem.Paper);
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
-            yield return WalkTo(new Vector3(-6.2f, 0f, 6.7f));
-            yield return WalkTo(new Vector3(-6.2f, 0f, 5.5f));
+            yield return WalkTo(GameObject.Find("Toilet spot").transform.position);
             Assert.IsNull(GameObject.Find("Toilet").GetComponentInParent<HideWhenBlocking>(), "The bathroom stays visible when the owner is near.");
             foreach (string house in new[] { "Warung Bu Sri", "Pak RT house" })
             {
@@ -165,7 +164,7 @@ namespace HotelJuragan.Tests
             }
 
             var fixtures = UnityEngine.Object.FindFirstObjectByType<BathroomFixtures>();
-            yield return WalkTo(new Vector3(-7.4f, 0f, 5.6f));
+            yield return WalkTo(fixtures.transform.TransformPoint(new Vector3(0.85f, 0f, 0f)));
             Assert.AreEqual("Cuci Tangan", interactor.Current.ActionLabel);
             interactor.PressButton();
             yield return null;
@@ -593,7 +592,7 @@ namespace HotelJuragan.Tests
             // The clock runs while walking, but the night is much longer than that.
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
-            yield return WalkTo(new Vector3(-4.6f, 0f, 6.4f));
+            yield return WalkTo(GameObject.Find("Breakfast spot").transform.position);
             var orders = UnityEngine.Object.FindFirstObjectByType<BreakfastOrderScreen>();
             orders.Open();
             Assert.IsTrue(orders.IsOpen);
@@ -2258,7 +2257,7 @@ namespace HotelJuragan.Tests
 
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(0f, 0f, 6.2f));
-            yield return WalkTo(new Vector3(-4.6f, 0f, 6.4f));
+            yield return WalkTo(GameObject.Find("Breakfast spot").transform.position);
             yield return Buy();
             Assert.IsTrue(game.HasBreakfastDisplay);
             Assert.IsNotNull(GameObject.Find("Breakfast display"));
