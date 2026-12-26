@@ -960,7 +960,9 @@ namespace HotelJuragan.EditorTools
                 SceneBuilder.Place(item, position);
                 item.transform.localScale = Vector3.one;
                 item.GetComponent<MeshFilter>().sharedMesh = mesh;
-                item.GetComponent<MeshRenderer>().sharedMaterials = materials;
+                var renderer = item.GetComponent<MeshRenderer>();
+                renderer.sharedMaterials = materials;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // It would only fall on the shelf inside the display.
             });
         }
 
@@ -2076,8 +2078,8 @@ namespace HotelJuragan.EditorTools
             MeshFilter manSits = CharacterFile(SittingFile), womanSits = CharacterFile(WomanFile(SittingFile));
             if (guestModel != null && guestModel.TryGetComponent(out GuestLook guestLook) && manSits != null && womanSits != null)
             {
-                b.Connect(guestLook, "manSitting", manSits.sharedMesh);
-                b.Connect(guestLook, "womanSitting", womanSits.sharedMesh);
+                b.Replace(guestLook, "manSitting", BodyMesh(SittingFile));
+                b.Replace(guestLook, "womanSitting", BodyMesh(WomanFile(SittingFile)));
             }
             b.Connect(life, "airPlaces", yard1, yard2, verge);
             b.Connect(life, "warung", warung);
@@ -2362,8 +2364,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(look, "shirts", shirts);
             b.Connect(look, "looks", looks);
             // Scenes built before 26 December have the standing guest here for everyone.
-            b.Replace(look, "man", man.sharedMesh);
-            b.Replace(look, "woman", woman.sharedMesh);
+            b.Replace(look, "man", BodyMesh(file));
+            b.Replace(look, "woman", BodyMesh(WomanFile(file)));
             return model;
         }
 
@@ -2374,7 +2376,7 @@ namespace HotelJuragan.EditorTools
         {
             MeshFilter mesh = CharacterFile(file);
             if (parent == null || mesh == null || clothes == null) return null;
-            GameObject model = b.Model(modelId ?? id + " model", parent, Vector3.up * height, mesh.sharedMesh, new[] { clothes });
+            GameObject model = b.Model(modelId ?? id + " model", parent, Vector3.up * height, BodyMesh(file), new[] { clothes });
             if (model != null) HideShapes(b, id + " body", id + " head", id + " cap");
             return model;
         }
