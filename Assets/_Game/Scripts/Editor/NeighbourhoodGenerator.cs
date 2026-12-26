@@ -274,6 +274,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(nameSign, "director", director);
             b.Connect(nameSign, "words", signText != null ? signText.GetComponentInChildren<UnityEngine.UI.Text>(true) : null);
             b.Connect(nameSign, "boards", seaBoard, woodBoard, whiteBoard);
+            BuildEarlyLooks(b, plot, director);
 
             // The longer breakfast display needs the place of this palm.
             GameObject breakfastSpot = b.Find("Breakfast spot"), palm = b.Find("Star 2 palm west");
@@ -413,12 +414,12 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "saleSign", ObjectOf(sale));
         }
 
-        /// <summary>Ten pots of jasmine in front of the fence. The game shows one for each milestone of the land.</summary>
+        /// <summary>Ten pots of jasmine on the fence, so the pavement stays free for people. The game shows one for each milestone of the land.</summary>
         private static void BuildGarden(SceneBuilder b, Transform plot, HotelDirector director)
         {
-            Transform garden = b.Group("Land garden", plot, new Vector3(0f, 0f, 3.7f));
-            // From the gate outwards, leaving the front of the breakfast table free.
-            var places = new[] { -2.1f, 3f, -2.8f, 3.7f, 4.4f, 5.1f, 5.8f, 6.5f, -6.2f, -6.8f };
+            Transform garden = b.Group("Land garden", plot, new Vector3(0f, 0.9f, 4f));
+            // From the gate outwards, leaving the front of the breakfast display free.
+            var places = new[] { 2.3f, -6.7f, 3f, 3.7f, 4.4f, 5.1f, 5.8f, 6.5f, -6f, -5.3f };
             var pots = new Object[places.Length];
             for (int i = 0; i < places.Length; i++)
             {
@@ -2115,11 +2116,19 @@ namespace HotelJuragan.EditorTools
             return found != null ? found.transform : null;
         }
 
+        /// <summary>Where people come from and go to, on the road of earth past the invisible walls. The owner can't get closer than ten metres.</summary>
+        private static Transform StreetPoint(SceneBuilder b, Transform points, string id, int side)
+        {
+            Transform point = b.Group(id, points, new Vector3(40f * side, 0f, 2.1f), side < 0 ? 270f : 90f);
+            SceneBuilder.Need<StreetEnd>(ObjectOf(point));
+            return point;
+        }
+
         private static void BuildGuests(SceneBuilder b, HotelDirector director, Transform owner)
         {
             // Places guests walk to. Each one faces the way a guest should turn on arrival.
             Transform points = b.Group("Guest points");
-            Transform arrival = b.Group("Point arrival", points, new Vector3(19f, 0f, 0f), 270f);
+            Transform arrival = StreetPoint(b, points, "Point arrival", 1);
             Transform table = b.Group("Point table", points, new Vector3(4.5f, 0f, 5.5f));
             Transform door1 = b.Group("Point door 1", points, new Vector3(-4f, 0f, 10.4f));
             Transform door2 = b.Group("Point door 2", points, new Vector3(0f, 0f, 10.4f));
@@ -2138,7 +2147,10 @@ namespace HotelJuragan.EditorTools
             b.Connect(actor, "shirtChoices", GuestShirts);
 
             var walkable = SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null);
-            b.Connect(walkable, "ignored", owner);
+            // The owner and every vehicle. Otherwise a room built while one drives past leaves a hole in the street.
+            b.Connect(walkable, "ignored", owner, b.Group("Deliveries"), b.Group("Animals and traffic"));
+            b.Connect(walkable, "onlyForOwner", TransformOf("Edge west"), TransformOf("Edge east"));
+            b.Connect(SceneBuilder.Need<QuietStreet>(director != null ? director.gameObject : null), "director", director);
             b.Connect(director, "walkableArea", walkable);
             b.Connect(director, "guestTemplate", actor);
             b.Connect(director, "arrivalPoint", arrival);
@@ -2149,7 +2161,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(SceneBuilder.Need<InviteSpot>(guest), "director", director);
             var street = SceneBuilder.Need<StreetLife>(director != null ? director.gameObject : null);
             b.Connect(street, "director", director);
-            b.Connect(street, "ends", b.Group("Point street west", points, new Vector3(-19f, 0f, -0.8f), 270f), b.Group("Point street east", points, new Vector3(19f, 0f, -0.8f), 90f));
+            b.Connect(street, "ends", StreetPoint(b, points, "Point street west", -1), StreetPoint(b, points, "Point street east", 1));
             BuildShelter(b, director, TransformOf("Point street west"), TransformOf("Point street east"));
             BuildGatherings(b, director, TransformOf("Point street west"), TransformOf("Point street east"));
             BuildHandThings(b);
@@ -2256,7 +2268,7 @@ namespace HotelJuragan.EditorTools
 
         /// <summary>
         /// A motorbike, a truck and a small car, which drive east on the near side of the street and stop just before the gate,
-        /// and the place at the gate for the boxes. Nothing here is solid, so a vehicle can't push or block anyone.
+        /// and the place at the gate for the boxes. The vehicles are solid for the owner, and guests walk around them.
         /// </summary>
         private static void BuildDeliveries(SceneBuilder b, HotelDirector director)
         {
@@ -2274,6 +2286,9 @@ namespace HotelJuragan.EditorTools
             var view = SceneBuilder.Need<DeliveryView>(ObjectOf(place));
             b.Connect(view, "director", director);
             b.Connect(view, "vehicles", motorbike, truck, car);
+            b.Connect(view, "others", Of(b.Find("Sari")));
+            Transform[] vehicles = { motorbike, truck, car };
+            for (int i = 0; i < vehicles.Length; i++) MakeSolid(b, vehicles[i], DeliveryView.SizeOf(i));
             b.Connect(view, "start", start);
             b.Connect(view, "gate", gate);
             b.Connect(view, "end", end);
@@ -2376,6 +2391,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(followCamera, "businessSign", sign != null ? sign.GetComponent<HideWhenBlocking>() : null);
 
             SceneBuilder.Need<OwnerInteractor>(owner);
+            SceneBuilder.Need<OwnerBump>(owner);
             BuildOwnerLooks(b, owner, director);
             BuildHands(b, ownerBody, director);
             ScreenGenerator.Build(b, director, ownerScript, followCamera, b.Group("Money popup spot", null, new Vector3(4.5f, 1.8f, 6.5f)),

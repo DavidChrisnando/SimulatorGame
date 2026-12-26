@@ -62,6 +62,7 @@ namespace HotelJuragan.Gameplay
         private float playUntil;
         private PersonMove visible; // What the picture shows, also while it still ends.
         private float strength;
+        private bool hasOwnBounds;
         private float since;
         private float walked;
         private float eyes;
@@ -123,6 +124,7 @@ namespace HotelJuragan.Gameplay
         public void Fit(Mesh model)
         {
             string id = model != null ? model.name : "";
+            if (hasOwnBounds && visible != PersonMove.Sleep) UseBoundsOfModel();
             eyes = EyesOf(id);
             broad = BroadOf(id);
             WalkStyle fitting = StyleOf(id);
@@ -256,7 +258,7 @@ namespace HotelJuragan.Gameplay
                 float seconds = walked > 0f ? SecondsToWalkAway : SecondsFor(visible);
                 strength = Mathf.MoveTowards(strength, 0f, part / seconds);
                 if (strength > 0f) return;
-                if (visible == PersonMove.Sleep) body.ResetLocalBounds();
+                if (visible == PersonMove.Sleep) UseBoundsOfModel();
                 visible = wanted;
                 since = Time.time;
                 ShowCarried(visible == PersonMove.None);
@@ -270,9 +272,17 @@ namespace HotelJuragan.Gameplay
         private static float SecondsFor(PersonMove move) =>
             move == PersonMove.Sleep ? SecondsToLieDown : move == PersonMove.Sit || move == PersonMove.Pet ? SecondsToSit : SecondsToMove;
 
+        /// <summary>ResetLocalBounds alone keeps the long box of someone who lay down, until something else changes the renderer.</summary>
+        private void UseBoundsOfModel()
+        {
+            Mesh model = GetComponent<MeshFilter>().sharedMesh;
+            if (model != null) body.localBounds = model.bounds;
+            hasOwnBounds = true; // From now on Unity doesn't follow the model by itself.
+        }
+
         private void EndMoveAtOnce()
         {
-            if (visible == PersonMove.Sleep) body.ResetLocalBounds();
+            if (visible == PersonMove.Sleep) UseBoundsOfModel();
             visible = PersonMove.None;
             strength = 0f;
             ShowCarried(true);

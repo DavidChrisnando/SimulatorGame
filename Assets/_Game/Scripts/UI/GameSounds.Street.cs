@@ -5,8 +5,8 @@ using UnityEngine;
 namespace HotelJuragan.UI
 {
     /// <summary>
-    /// What is heard only near by: the engine of whatever drives past, the bell of the becak, the food seller's bowl and the hens. They are
-    /// quiet, never two of the short ones at once, and they get softer with the distance to the owner.
+    /// What is heard only near by: the engine of whatever drives past, the bell of the becak and of a delivery that has to wait, the food
+    /// seller's bowl and the hens. They are quiet, never two of the short ones at once, and they get softer with the distance to the owner.
     /// </summary>
     public sealed partial class GameSounds
     {
@@ -16,9 +16,12 @@ namespace HotelJuragan.UI
         private const float EngineLoud = 0.75f;
         private const float EngineFade = 1.6f;
         private const float CarPitch = 0.72f;
+        private const float RingsEvery = 4f;
         private const float RestAfterShort = 2.2f; // Seconds without another short sound.
 
         private TrafficLife traffic;
+        private DeliveryView deliveries;
+        private OwnerBump bump;
         private AnimalLife animals;
         private AudioSource engine;
         private AudioSource nearby;
@@ -26,12 +29,16 @@ namespace HotelJuragan.UI
         private float untilCluck = 4f;
         private float untilBowl;
         private float untilBell;
+        private float untilRing;
         private float restLeft;
 
         private void StartStreet()
         {
             traffic = FindFirstObjectByType<TrafficLife>();
             animals = FindFirstObjectByType<AnimalLife>();
+            deliveries = FindFirstObjectByType<DeliveryView>();
+            bump = interactor.GetComponent<OwnerBump>();
+            if (bump != null) bump.Happened += PlayBump;
             ear = Camera.main != null ? Camera.main.transform : transform;
             engine = NewSource();
             engine.loop = true;
@@ -50,9 +57,16 @@ namespace HotelJuragan.UI
             untilCluck -= passed;
             untilBowl -= passed;
             untilBell -= passed;
+            untilRing -= passed;
             if (restLeft > 0f) return;
 
-            if (traffic != null && traffic.IsPassing(Ride.Becak) && untilBell <= 0f)
+            if (deliveries != null && untilRing <= 0f && deliveries.IsAskingToPass)
+            {
+                Vector3 place = deliveries.Current.position;
+                PlayNear(SoundKind.BikeBell, place, Nearness(place, StreetSilentFrom), 0.02f);
+                untilRing = RingsEvery;
+            }
+            else if (traffic != null && traffic.IsPassing(Ride.Becak) && untilBell <= 0f)
             {
                 // Once when it comes, and again if someone stands in its way.
                 float loud = Nearness(traffic.PlaceOf(Ride.Becak), StreetSilentFrom);
@@ -71,6 +85,8 @@ namespace HotelJuragan.UI
                 untilCluck = 6f + (float)random.NextDouble() * 9f;
             }
         }
+
+        private void PlayBump(Vector3 vehicle) => Play(SoundKind.Bump);
 
         /// <summary>One engine for all, which follows the loudest of them. It runs slower while the vehicle waits.</summary>
         private void UpdateEngine(bool isWaiting)
