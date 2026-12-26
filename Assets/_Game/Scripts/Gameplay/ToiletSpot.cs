@@ -47,6 +47,9 @@ namespace HotelJuragan.Gameplay
             building.SetActive(Game.Rooms[0].IsBuilt);
         }
 
+        // With nothing to do at the door, it lets go at once. Otherwise the sink just behind it had no button.
+        protected override float KeepsButton => Problem == ToiletProblem.None ? 0f : base.KeepsButton;
+
         public override string ActionLabel
         {
             get

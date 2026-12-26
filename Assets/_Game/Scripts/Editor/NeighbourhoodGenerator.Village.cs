@@ -45,7 +45,7 @@ namespace HotelJuragan.EditorTools
             b.Model(id + " barrier", closed, Vector3.zero, SolidShape.Load("Path gate barrier", KampungShapes.Barrier), colours);
             Solid(b, id + " wall", closed, new Vector3(0f, 1.5f, 0.2f), new Vector3(KampungShapes.PathOuter - KampungShapes.PathInner, 3f, 1f));
             Transform face = b.Group(id + " face", closed, new Vector3(0f, 0.81f, -0.11f));
-            ScreenGenerator.SignText(b, id + " text", face, new Vector2(1.9f, 0.66f), Words("sign.path_closed"), 0.24f, DarkInk);
+            ScreenGenerator.SignText(b, id + " text", face, new Vector2(1.9f, 0.66f), Words("sign.path_closed"), 0.2f, DarkInk);
             var spot = SceneBuilder.Need<AreaGate>(ObjectOf(gate));
             b.Connect(spot, "director", director);
             b.Connect(spot, "closed", ObjectOf(closed));

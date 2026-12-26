@@ -145,7 +145,7 @@ namespace HotelJuragan.Tests
             Assert.IsEmpty(SwayOf("Street ground model"));
 
             // Every other model, such as Jiliani's, must not have the mark by accident.
-            string[] ours = { "Street things", "Gapura", "House", "Warung", "Food cart roof", "Reception roof" };
+            string[] ours = { "Street things", "Gapura", "House", "Warung", "Food cart roof", "Reception roof", "Early house", "Garden rows 1", "Garden rows 2", "Garden rows 3" };
             foreach (MeshFilter filter in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 Mesh mesh = filter.sharedMesh;

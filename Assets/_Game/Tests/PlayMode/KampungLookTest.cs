@@ -68,7 +68,8 @@ namespace HotelJuragan.Tests
             GameObject kampung = GameObject.Find("Kampung");
             Assert.IsNotNull(kampung, "The kampung is missing. Run Build Neighbourhood.");
             MeshRenderer[] drawn = kampung.GetComponentsInChildren<MeshRenderer>().Where(item => item.transform.parent == kampung.transform).ToArray();
-            Assert.LessOrEqual(drawn.Count(item => item.shadowCastingMode != ShadowCastingMode.ShadowsOnly), 9);
+            // Two for each side, the windows, and the old poles that stand there until the first star.
+            Assert.LessOrEqual(drawn.Count(item => item.shadowCastingMode != ShadowCastingMode.ShadowsOnly), 10);
             Assert.LessOrEqual(drawn.Count(item => item.shadowCastingMode != ShadowCastingMode.Off), 4);
             foreach (Building building in (Building[])Enum.GetValues(typeof(Building)))
             {

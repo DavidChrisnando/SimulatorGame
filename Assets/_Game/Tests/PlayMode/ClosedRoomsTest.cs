@@ -1,7 +1,6 @@
 #if UNITY_EDITOR // TestScene and the generator only exist in the Editor.
 using System.Collections;
 using System.Linq;
-using System.Text.RegularExpressions;
 using HotelJuragan.Core;
 using HotelJuragan.EditorTools;
 using HotelJuragan.Gameplay;
@@ -129,8 +128,9 @@ namespace HotelJuragan.Tests
                 Part("Table").localPosition = new Vector3(0f, 0.25f, -3f); // Carried outside.
                 Part("Lamp").gameObject.layer = 4;
 
-                LogAssert.Expect(LogType.Log, new Regex("Created 0, updated 1,.*layer of 2 things", RegexOptions.Singleline));
-                Build().Report();
+                string said = Said(() => Build().Report());
+                StringAssert.Contains("Created 0, updated 1,", said);
+                StringAssert.Contains("layer of 2 things", said);
                 Assert.AreEqual(ClosedRooms.Layer, Part("Bed").gameObject.layer);
                 Assert.AreEqual(ClosedRooms.Layer, Part("Chair").gameObject.layer, "Moved by hand, but still inside.");
                 Assert.AreEqual(byHand, Part("Chair").localPosition);
@@ -139,13 +139,29 @@ namespace HotelJuragan.Tests
                 Assert.AreEqual(0, Part("Picture").gameObject.layer, "Hides with the walls.");
                 Assert.AreEqual(0, Part("Pot").gameObject.layer, "In front of the door.");
 
-                LogAssert.Expect(LogType.Log, new Regex("Created 0, updated 0,"));
-                Build().Report();
+                StringAssert.Contains("Created 0, updated 0,", Said(() => Build().Report()));
             }
             finally
             {
                 Object.DestroyImmediate(root.gameObject);
             }
+        }
+
+        /// <summary>What it writes to the Console. Unlike LogAssert, a failure then shows the real words.</summary>
+        private static string Said(System.Action act)
+        {
+            string all = "";
+            void Listen(string words, string stack, LogType type) => all += words + "\n";
+            Application.logMessageReceived += Listen;
+            try
+            {
+                act();
+            }
+            finally
+            {
+                Application.logMessageReceived -= Listen;
+            }
+            return all;
         }
 
         private void CheckFrame()
