@@ -1518,12 +1518,7 @@ namespace HotelJuragan.EditorTools
         {
             GameObject model = RoomModel(file);
             Material[] materials = model.GetComponentInChildren<MeshRenderer>().sharedMaterials.Select(ModelColour).ToArray();
-            Mesh mesh = model.GetComponentInChildren<MeshFilter>().sharedMesh;
-            Mesh simple = hasShadow ? PropShadow(file, mesh) : null;
-            GameObject placed = b.Model(id, parent, position, mesh, materials, hasShadow && simple == null);
-            // Inside the model, so it moves and hides together with it.
-            if (placed != null && simple != null) b.ShadowOnly(id + " shadow", placed.transform, simple, materials[0]);
-            return placed;
+            return b.Model(id, parent, position, model.GetComponentInChildren<MeshFilter>().sharedMesh, materials, hasShadow);
         }
 
         /// <summary>The game's own material for a model. Almost all of them share one with a small picture of every colour.</summary>
@@ -2082,8 +2077,8 @@ namespace HotelJuragan.EditorTools
             MeshFilter manSits = CharacterFile(SittingFile), womanSits = CharacterFile(WomanFile(SittingFile));
             if (guestModel != null && guestModel.TryGetComponent(out GuestLook guestLook) && manSits != null && womanSits != null)
             {
-                b.Connect(guestLook, "manSitting", manSits.sharedMesh);
-                b.Connect(guestLook, "womanSitting", womanSits.sharedMesh);
+                b.Replace(guestLook, "manSitting", BodyMesh(SittingFile));
+                b.Replace(guestLook, "womanSitting", BodyMesh(WomanFile(SittingFile)));
             }
             b.Connect(life, "airPlaces", yard1, yard2, verge);
             b.Connect(life, "warung", warung);
@@ -2357,8 +2352,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(look, "shirts", shirts);
             b.Connect(look, "looks", looks);
             // Scenes built before 26 December have the standing guest here for everyone.
-            b.Replace(look, "man", man.sharedMesh);
-            b.Replace(look, "woman", woman.sharedMesh);
+            b.Replace(look, "man", BodyMesh(file));
+            b.Replace(look, "woman", BodyMesh(WomanFile(file)));
             return model;
         }
 
@@ -2369,7 +2364,7 @@ namespace HotelJuragan.EditorTools
         {
             MeshFilter mesh = CharacterFile(file);
             if (parent == null || mesh == null || clothes == null) return null;
-            GameObject model = b.Model(modelId ?? id + " model", parent, Vector3.up * height, mesh.sharedMesh, new[] { clothes });
+            GameObject model = b.Model(modelId ?? id + " model", parent, Vector3.up * height, BodyMesh(file), new[] { clothes });
             if (model != null) HideShapes(b, id + " body", id + " head", id + " cap");
             return model;
         }

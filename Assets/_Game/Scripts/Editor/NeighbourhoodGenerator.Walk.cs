@@ -8,7 +8,7 @@ namespace HotelJuragan.EditorTools
     {
         private static void BuildWalk(SceneBuilder b, GameObject owner)
         {
-            SimpleShadows shadows = PeopleShadows();
+            LighterShapes shadows = PeopleShadows();
             foreach (GameObject top in owner.scene.GetRootGameObjects())
             {
                 foreach (MeshFilter model in top.GetComponentsInChildren<MeshFilter>(true))

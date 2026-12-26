@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// Makes the shadow of one person with the simple shape from SimpleShadows. WalkMotion adds it when the game starts and tells it
+    /// Makes the shadow of one person with the simple shape from LighterShapes. WalkMotion adds it when the game starts and tells it
     /// everything that the shader needs, so the shadow walks and sits like the person. In the scene nothing is different.
     /// </summary>
     [DefaultExecutionOrder(100)] // After everything that hides people.

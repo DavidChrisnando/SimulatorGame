@@ -45,7 +45,7 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Only for the owner: the things in the hands. Both arms hold them.")]
         [SerializeField] private Transform hands;
         [Tooltip("The simple shapes for the shadows. Empty: the model makes its shadow itself.")]
-        [SerializeField] private SimpleShadows shadows;
+        [SerializeField] private LighterShapes shadows;
 
         private MeshRenderer body;
         private BodyShadow shadow; // Null for the exact shadow of the model, or for none.
