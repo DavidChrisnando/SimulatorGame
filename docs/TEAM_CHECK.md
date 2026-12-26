@@ -371,3 +371,22 @@ Two places differ from her notes. The banana plant near the reception stands a l
 7. Be hit by a motorbike, by day and at 22.00. Is the way to the clinic friendly and not annoying? The owner stands on the pavement, the camera is calm, and a second hit follows only after 20 seconds.
 8. The clinic's sign is readable and no pole stands in front of it. Its window is lit in the evening, and it is dry under its roof.
 9. Pictures at 12.00, 20.00 and in rain: garden, well, clinic and a closed barrier.
+
+## Round three, second part: old vehicles, lighter pictures, darker puddles
+27 December 2026, on top of village round 2. **Written, not yet run in Unity.** Expected: Edit 534, Play 234. Outside Unity everything compiles and all 534 Edit tests passed.
+
+- **Before the first star** the street is earth with old asphalt patches, and old motorbikes, bicycles, oplets, pickups and lorries drive on it. A vehicle changes its look only while nobody sees it (`EarlyMesh.cs`).
+- **Fewer triangles.** The rain version of 27 December, 3 AM, drew up to 231,172 with eight full rooms, rain and seven people outside. The limit is 200,000. Each person now has a simple shape of 700 triangles for the shadow, guests who sit or sleep lose what the camera never sees, small dishes have no shadow, and a raindrop is one triangle. Estimated for that same moment: about 200,000 without `ClosedRooms` and without the dinner savings, and clearly less with them. **These are estimates, only the count in Unity decides.**
+- **Puddles at night** mirror a dark sky and only real lamps, not the pale light around the owner. By day they are the same.
+- After a hit a motorbike can drive on. People who walk change their lane for someone who stands in the way.
+
+**Commit with the scene,** each with its .meta: in `Art/Placeholder` `Early street`, `Early motorbike delivery`, `Early truck`, `Early pickup`, `Simple shadows` and `Seen sides`; in `Art/Lighting` `Early passing motorbike`, `Early passing bicycle`, `Early passing oplet` and `Rain drops`. `Rain shape` isn't used any more.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing.
+2. Triangles with the phone's settings at 1920x1080, eight full rooms, rain, 20.40 to 21.15, usual camera at the gate, with several people outside: at least eight readings, the highest counts. Also with `ClosedRooms` off. `Hotel Juragan > Test > Count triangles in the picture` names the largest things.
+3. Shadows of people who stand, walk, sit and sleep look as before, near and far. Nobody has two shadows or none.
+4. Look at a sitting and a sleeping guest from every side: no holes.
+5. Puddles in heavy rain at 15.00, 20.00 and 21.00. At night they are dark, with a warm shine only near lamps.
+6. A new game: earth street, old vehicles, no flicker where the patches lie. With the first star the asphalt appears, and no vehicle changes in the picture.
+7. Raindrops and splashes look as before, also inside a room.
