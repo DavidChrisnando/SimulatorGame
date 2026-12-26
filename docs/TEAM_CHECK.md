@@ -162,3 +162,18 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 6. Skip time through 05.18, 19.00 and midnight: no jump in the light, and shadow edges don't crawl.
 7. The scene view isn't black while the game is stopped.
 8. Batches and triangles with the phone's settings. Before: about 420 and 127,000 with eight full rooms, 352 and 89,877 with the third-star save.
+
+## Fifth batch: the street and the sounds
+26 December 2026, on top of the light. **Written, not yet run in Unity.**
+
+- **Street:** `StreetShapes.cs` makes two meshes, one for flat things and one for standing things. Worn asphalt with patches and cracks, a covered gutter with slab bridges, and across the road a pos ronda, bamboo fences, hedges, flowers, banana and papaya plants, pennants and electricity poles. The eight equal bushes are gone. Nothing blocks a walking route. About 7,500 triangles and 1 or 2 batches.
+- **Sounds:** all still made by the game itself in `SoundMaker.cs`. A breeze and birds by day, crickets and frogs in the evening, a quieter night, now and then a dove, a motorbike or a tokek. Everything is softer on the title screen and while the game is paused.
+
+**Expected, with the light:** Edit Mode 4 more and Play Mode 3 more tests (`StreetLookTest`, `AmbienceTest`, `SoundTests`). On e5177a8 that is 432 and 148.
+
+**By hand**
+1. Commit the scene with the new files in `Art/Placeholder`: `Street ground.asset`, `Street things.asset`, `Street picture.asset`, `Street colours.mat` and their `.meta` files.
+2. Turn and zoom the camera over the road and the gutter: no flicker. Also with the camera looking south.
+3. Walk over the slab bridges: shoes don't sink in visibly. Watch a delivery arrive.
+4. The light at the gate at 20.00 lies on top of the slabs.
+5. Listen at 09.00, 14.00, 20.00 and 02.00, then on the title screen and in pause.
