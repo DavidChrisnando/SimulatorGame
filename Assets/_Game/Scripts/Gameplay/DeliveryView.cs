@@ -157,8 +157,10 @@ namespace HotelJuragan.Gameplay
 
         private bool HasOrderBefore(long minute)
         {
-            foreach (SupplyOrder item in Game.Stock.Orders)
+            // Not foreach: that makes a little garbage in every frame while an order is on the way.
+            for (int i = 0; i < Game.Stock.Orders.Count; i++)
             {
+                SupplyOrder item = Game.Stock.Orders[i];
                 if (item.IsUnderway && item.dueAt <= minute) return true;
             }
             return false;

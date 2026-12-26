@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -40,6 +41,10 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Renderer shirt;
         [Tooltip("First four for men, then the ones for women.")]
         [SerializeField] private Material[] shirtChoices;
+
+        // Everybody who is visible now, and what else stands on a pavement. Whoever walks there uses the other side.
+        private static readonly List<GuestActor> people = new List<GuestActor>();
+        private static readonly List<Transform> things = new List<Transform>();
 
         private NavMeshAgent agent;
         private float standsStillUntil;
@@ -102,6 +107,20 @@ namespace HotelJuragan.Gameplay
             if (look != null) look.StandUp();
         }
 
+        /// <summary>For something on a pavement that isn't a guest, such as Pak RT or the boxes. Call it again when it is gone.</summary>
+        public static void StandsInStreet(Transform thing, bool isThere)
+        {
+            for (int i = things.Count - 1; i >= 0; i--)
+            {
+                if (things[i] == null || things[i] == thing) things.RemoveAt(i); // Also those of a scene that was closed.
+            }
+            if (isThere) things.Add(thing);
+        }
+
+        private void OnEnable() => people.Add(this);
+
+        private void OnDisable() => people.Remove(this);
+
         public void Appear(Transform place)
         {
             StandUp();
@@ -112,6 +131,7 @@ namespace HotelJuragan.Gameplay
             gameObject.SetActive(true);
             agent = GetComponent<NavMeshAgent>();
             agent.radius = Shoulders;
+            agent.avoidancePriority = StandingPriority;
             agent.Warp(point);
             if (usualSpeed == 0f) usualSpeed = agent.speed;
             WalkNormally();
@@ -218,6 +238,7 @@ namespace HotelJuragan.Gameplay
 
             agent.ResetPath();
             agent.avoidancePriority = StandingPriority;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
             prefersRoad = false;
             transform.rotation = target.rotation;
         }
@@ -248,7 +269,7 @@ namespace HotelJuragan.Gameplay
             agent.SetAreaCost((int)StreetGround.Road, 1f);
         }
 
-        /// <summary>Moves a little sideways while walking along a street: to the lane of this direction, away from the owner, or off the road.</summary>
+        /// <summary>Moves a little sideways while walking along a street: to the lane of this direction, away from the owner and whoever stands there, or off the road.</summary>
         private void KeepToSide()
         {
             if (prefersRoad && stepsAsideUntil == 0f && StreetPlan.TryFind(transform.position, out StreetStrip here)
@@ -266,8 +287,8 @@ namespace HotelJuragan.Gameplay
             float missing = lane - street.Across(transform.position);
             // They are walking around someone.
             if (Mathf.Abs(side) > 0.15f && side > 0f != missing > 0f) return;
-            bool avoidsOwner = lane != street.LaneFor(along);
-            MoveAcross(street, missing, avoidsOwner ? QuickSideStep : SideStep);
+            bool avoidsSomeone = lane != street.LaneFor(along);
+            MoveAcross(street, missing, avoidsSomeone ? QuickSideStep : SideStep);
         }
 
         /// <summary>A vehicle comes. They step onto the pavement beside them and stay there for the rest of the way.</summary>
@@ -306,12 +327,34 @@ namespace HotelJuragan.Gameplay
             side = street.Across(speed);
             if (Mathf.Abs(along) < 0.3f || Mathf.Abs(along) < 2f * Mathf.Abs(side) || Mathf.Abs(street.Along(agent.steeringTarget - place)) < TurnsSoon) return false;
             lane = street.LaneFor(along);
-            if (IsOwnerAhead(street, along, out float owner) && Mathf.Abs(owner - lane) < RoomForOwner)
+            foreach (Transform thing in things)
             {
-                float other = lane == street.LowLane ? street.HighLane : street.LowLane;
-                if (Mathf.Abs(owner - other) > Mathf.Abs(owner - lane)) lane = other;
+                if (thing != null) lane = LaneBeside(thing.position, street, along, lane);
             }
+            foreach (GuestActor other in people)
+            {
+                if (other != this && other.IsStanding) lane = LaneBeside(other.transform.position, street, along, lane);
+            }
+            if (WalkMotion.Owner != null) lane = LaneBeside(WalkMotion.Owner.position, street, along, lane); // Last, because the player looks there.
             return true;
+        }
+
+        private bool IsStanding => agent != null && agent.enabled && agent.velocity.sqrMagnitude < 0.01f;
+
+        /// <summary>The other lane if someone at this place is in the way.</summary>
+        private float LaneBeside(Vector3 place, StreetStrip street, float along, float lane)
+        {
+            float across = street.Across(place);
+            if (Mathf.Abs(across - lane) >= RoomForOwner || !IsAhead(place, street, along)) return lane;
+            float other = lane == street.LowLane ? street.HighLane : street.LowLane;
+            return Mathf.Abs(across - other) > Mathf.Abs(across - lane) ? other : lane;
+        }
+
+        private bool IsAhead(Vector3 place, StreetStrip street, float along)
+        {
+            Vector3 way = place - transform.position;
+            float ahead = street.Along(way) * Mathf.Sign(along);
+            return ahead > -0.3f && ahead < SeesOwnerAt && Mathf.Abs(street.Across(way)) < 1f;
         }
 
         private bool IsOwnerAhead(StreetStrip street, float along, out float across)
@@ -319,10 +362,8 @@ namespace HotelJuragan.Gameplay
             across = 0f;
             Transform owner = WalkMotion.Owner;
             if (owner == null) return false;
-            Vector3 way = owner.position - transform.position;
             across = street.Across(owner.position);
-            float ahead = street.Along(way) * Mathf.Sign(along);
-            return ahead > -0.3f && ahead < SeesOwnerAt && Mathf.Abs(street.Across(way)) < 1f;
+            return IsAhead(owner.position, street, along);
         }
 
         /// <summary>If the owner stands in the middle of the pavement, there is no room on any side. They wait a moment, and then squeeze past.</summary>

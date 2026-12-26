@@ -65,7 +65,7 @@ namespace HotelJuragan.Tests
                 AssertGround(new Vector3(5f, 0f, 2f), StreetGround.RoadEdge);
                 AssertGround(new Vector3(5f, 0f, -1f), StreetGround.Road);
                 AssertGround(new Vector3(5f, 0f, 2.73f), StreetGround.Gutter);
-                Assert.IsTrue(NavMesh.SamplePosition(new Vector3(0f, 0f, 2.73f), out NavMeshHit bridge, 0.1f, NavMesh.AllAreas));
+                Assert.IsTrue(NavMesh.SamplePosition(new Vector3(0f, 0f, 2.73f), out NavMeshHit bridge, 0.2f, NavMesh.AllAreas));
                 Assert.AreEqual(1, bridge.mask, "The bridge at the gate is ordinary ground.");
                 var way = new NavMeshPath();
                 NavMesh.CalculatePath(west.transform.position, east.transform.position, NavMesh.AllAreas, way);
@@ -79,6 +79,7 @@ namespace HotelJuragan.Tests
             foreach (float x in new[] { 15f, 28.5f })
             {
                 director.Owner.MoveTo(new Vector3(x, 0f, 0f), Quaternion.identity);
+                Camera.main.GetComponent<FollowCamera>().JumpToOwner(); // It follows softly, and would still be at the hotel.
                 yield return null;
                 yield return null;
                 Vector3 place = east.PlaceToAppear();
@@ -119,6 +120,45 @@ namespace HotelJuragan.Tests
             }
             Assert.Greater(closest, 0.3f, "They pass beside each other.");
             Assert.Less(closest, 1.2f, "They met.");
+        }
+
+        [UnityTest]
+        [Timeout(180000)]
+        public IEnumerator PeopleWhoStandOnThePavementAreInNobodysWay()
+        {
+            yield return Open(12);
+            Object.FindFirstObjectByType<DeliveryView>().transform.Find("Delivery truck").gameObject.SetActive(true);
+            // Pak RT has news while a room is finished. He leaves no hole behind.
+            Transform pakRt = Object.FindFirstObjectByType<PakRtSpot>().transform;
+            var body = pakRt.GetComponent<Collider>();
+            director.CallPakRt();
+            yield return SmallLifeTest.WaitUntil(() => body.enabled, "Pak RT stands at the gate.");
+            director.GetComponent<RuntimeNavMesh>().Refresh();
+            AssertGround(new Vector3(pakRt.position.x, 0f, 3.2f), StreetGround.Pavement);
+
+            // Three as on a Friday evening. One walks past them along the fence, and one the other way past Pak RT.
+            foreach (float x in new[] { -2.4f, -3.5f, -4.6f }) director.TakeActor(null).Appear(Point(new Vector3(x, 0f, 3.55f)));
+            Transform right = Point(new Vector3(6f, 0f, 3.5f)), left = Point(new Vector3(-9f, 0f, 3.1f));
+            GuestActor walker = director.TakeActor(null);
+            walker.Appear(right);
+            foreach (Transform target in new[] { left, right })
+            {
+                bool isDone = false;
+                float started = Time.time;
+                walker.StartCoroutine(Walk(walker, target, () => isDone = true));
+                while (!isDone)
+                {
+                    Assert.Less(Time.time - started, 16f, "Stuck on the way to " + target.position);
+                    foreach (GuestActor other in director.PeopleNear(walker.transform.position, 3f))
+                    {
+                        if (other != walker) Assert.Greater(Vector3.Distance(other.transform.position, walker.transform.position), 0.25f, "Through somebody.");
+                    }
+                    if (body.enabled) Assert.Greater(Vector3.Distance(pakRt.position, walker.transform.position), 0.3f, "Through Pak RT.");
+                    yield return null;
+                }
+                walker = director.TakeActor(null);
+                walker.Appear(target);
+            }
         }
 
         [UnityTest]
@@ -188,7 +228,8 @@ namespace HotelJuragan.Tests
 
         private static void AssertGround(Vector3 place, StreetGround ground)
         {
-            Assert.IsTrue(NavMesh.SamplePosition(place, out NavMeshHit hit, 0.1f, NavMesh.AllAreas), "Nobody can walk at " + place);
+            // The walkable area lies up to a tenth of a metre above the ground.
+            Assert.IsTrue(NavMesh.SamplePosition(place, out NavMeshHit hit, 0.2f, NavMesh.AllAreas), "Nobody can walk at " + place);
             Assert.AreEqual(1 << (int)ground, hit.mask, ground + " at " + place);
         }
 

@@ -22,7 +22,11 @@ namespace HotelJuragan.Gameplay
             if (director != null && director.Game != null) director.Game.Changed -= Refresh;
         }
 
-        private void Refresh() => customer.SetActive(IsWaiting);
+        private void Refresh()
+        {
+            customer.SetActive(IsWaiting);
+            GuestActor.StandsInStreet(transform, IsWaiting);
+        }
 
         public override string ActionLabel => IsWaiting ? director.Texts.Get("action.give_order") : "";
         public override bool IsUrgent => IsWaiting;
