@@ -6,7 +6,7 @@ Instructions for the open tasks under "Partner" in [TASKS.md](TASKS.md), written
 
 ## How to work
 1. Open the project folder in Claude Code and say **"I'm David's partner, what's next?"** Claude gets the latest version, tells you what changed and starts your next task. After the first time, "what's next?" is enough.
-2. Claude saves your work on your own branch, such as `partner/t-20-breakfast-icons`, and asks before uploading it.
+2. Claude saves your work on your own branch, such as `partner/t-40-evening-words`, and asks before uploading it.
 3. When a task is finished, Claude opens a pull request. That is a request to add your work to the shared version. David checks it and merges it.
 
 **Your folders**
@@ -24,7 +24,7 @@ Leave scripts, the `Neighbourhood` and `HotelMain` scenes, `Assets/_Game/Data`, 
 
 **For your Claude, before starting:**
 1. If the folder is still on `partner/art-01-kamar-1` or another finished branch, switch to `main` and get the latest version. ART-01 is finished, so its greeting in CLAUDE.md no longer applies.
-2. Look at the open pull requests and `partner/` branches. A task with an open pull request is finished, so take the next one. The exception is T-36: it is finished only when its pull request also has the two plants. A branch with work that isn't in `main` and has no pull request comes first, except before T-41: playing goes before everything while it is open.
+2. Look at the open pull requests and `partner/` branches. A task with an open pull request is finished, so take the next one. A branch with work that isn't in `main` and has no pull request comes first, except before T-41: playing goes before everything while it is open.
 3. Make a new branch from `main` with the name in the task.
 4. Don't edit TASKS.md on the branch, so the pull requests don't conflict.
 
@@ -48,7 +48,7 @@ Leave scripts, the `Neighbourhood` and `HotelMain` scenes, `Assets/_Game/Data`, 
    git lfs pull
    ```
    If `git pull --ff-only` refuses because her `main` has commits of its own, leave that `main` alone and run `git switch -c partner/t-41-playtest origin/main`.
-5. **Check it.** `git merge-base --is-ancestor 328c7e7 HEAD` must succeed, because that is today's game. In `git lfs ls-files` every line needs a `*`. A `-` means that the file is still missing, so run `git lfs pull` again.
+5. **Check it.** `git merge-base --is-ancestor 33fe5f8 HEAD` must succeed, because that is today's game. In `git lfs ls-files` every line needs a `*`. A `-` means that the file is still missing, so run `git lfs pull` again.
 6. **Copy her saved game** before she plays. On a Mac it is the folder `~/Library/Application Support/DefaultCompany/HotelJuragan`. Copy it to `~/HotelJuragan-Backups/` with today's date in the name. If the folder doesn't exist, there is no saved game yet.
 7. Read the rest of this task again after updating, then guide her through it.
 
@@ -61,8 +61,14 @@ Leave scripts, the `Neighbourhood` and `HotelMain` scenes, `Assets/_Game/Data`, 
 If there are red lines in the Console or something looks pink or white, stop and show Claude.
 
 ### What is new
+The first four came with the newest version. If you already played earlier on 26 December, look at those and skip the rest.
+
 | Look at | When and where |
 |---|---|
+| **Rain:** grey light, drops, wet ground, puddles and thunder. Someone waits under the roof of Kamar 1, and you can talk to them | About one day in three, from day 3. It starts between 13.30 and 15.00, or between 17.30 and 19.00 |
+| **Walking:** people move their legs and arms, and the owner holds things with both arms | Always. Watch a guest arrive, and Sari at work |
+| **Houses and vehicles:** Pak RT's house, Bu Sri's warung, the food cart, both street gates, cars, a truck and motorbikes | In the street. Vehicles come with a delivery |
+| **Small life:** sparrows that fly off, butterflies, fireflies, and leaves and flags that move in the wind | Sparrows west of the gate by day, fireflies in the yard in the evening |
 | **Light:** the sun moves, shadows turn, and lamps light the walls, the ground and people | 08.00, 12.00, 18.00 and after 19.00 |
 | **Street:** worn road, gutter with small bridges, a pos ronda, fences, plants and electricity poles | Walk out of the gate |
 | **Sounds:** birds and wind by day, crickets and frogs in the evening | Stand still for a moment |
@@ -73,46 +79,90 @@ If there are red lines in the Console or something looks pink or white, stop and
 
 To see the evening sooner, use **Hotel Juragan > Test > Pass 1 hour** in Unity's top bar while the game runs.
 
-**Known:** a pile of leaves close by takes the button from the cat. Sweep it first, then pet the cat.
-
-**Not in this version:** rain, people who walk with moving legs and arms, and the new houses. They come with the next version, so don't look for them yet.
+**Not in this version:**
+- More houses and trees, animals, passing traffic, a daybed for the owner, small stories of the neighbours, and music. They come with the next version, so don't look for them yet.
+- Your work from pull requests 29 to 33: the words, plants and icons. They come after that.
 
 ### Tell Claude what you think
 Short answers are fine, in English or Indonesian. Take a screenshot when something looks nice or wrong.
 1. **Light:** which time of day is the most beautiful, and which one isn't right yet? Is the evening cosy, too dark or too yellow?
-2. **Street:** does it feel like a real Indonesian kampung? What is missing or strange?
-3. **Characters:** do your people look the way you made them, also in the evening light?
+2. **Street:** does it feel like a real Indonesian kampung? What is missing or strange? How does it look in the rain?
+3. **Characters:** do your people look the way you made them, also in the evening light? Do they walk naturally?
 4. **Screens:** are the words easy to read and the movements pleasant? Is anything too small, too full or too slow?
 5. What did you like most, and what would you change first?
 
-**For Claude:** stop Play, then make the branch `partner/t-41-playtest` from `main`, unless you are on it already. Write her answers in her own words in `docs/playtests/2026-12-26-jiliani.md`, with the commit she played (`git log -1 --format=%h`) and her screenshots beside it. Commit only those files. If Unity changed other files by itself, leave them as they are and mention them to David. Ask before uploading, then open a pull request.
+**For Claude:** stop Play, then make the branch `partner/t-41-playtest` from `main`, unless you are on it already. Write her answers in her own words in `docs/playtests/`, in a file with the date of the day she played and her name, such as `2026-12-26-jiliani.md`, with the commit she played (`git log -1 --format=%h`) and her screenshots beside it. Commit only those files. If Unity changed other files by itself, leave them as they are and mention them to David. Ask before uploading, then open a pull request.
 
 **Finished when** her answers are in a pull request.
 
 ---
 
-## T-21 Words for Sari and the towel
-**Goal:** Sari and the guests sound natural. Your model of Sari is already in the game, so only the words are left.
+## T-42 The hotel sign and the reception desk
+**Goal:** the entrance looks as cared for as your rooms. Every player sees the sign and the desk all the time, and both are still simple boxes.
 
-**Branch:** `partner/t-21-words`. **Write in** `docs/dialogue/sari-and-towel.md`.
+![The entrance now: a blue board on two posts with a gold frame and lamps, and a brown desk behind it](art/entrance/now.jpg)
 
-1. **Decide first:** may a guest say **"Makasih, handuknya sudah sampai."** after getting a towel? Claude proposed it. The game now borrows "Wah, makasih! Jadi enak nih." from the bargaining. Say yes, or write your own line. Its ID is `say.towel_thanks`.
-2. Read all lines that start with `sari.` in `Assets/_Game/Data/Texts.txt`. Only read that file, because David's Claude changes it.
-3. Write better words where a line sounds stiff, as a table with the ID, the old line and the new line. The longest ones just fit, so keep about the same length. Keep `{0}`, `{1}` and `\n`: the game fills in names and numbers there, or starts a new line.
+This picture is from an older version. The paving, the light and a small striped roof at the desk came later.
 
-**Finished when** the towel line is decided and you have read all of Sari's lines aloud.
+**Branch:** `partner/t-42-entrance`. **Save** the `.blend` files in `ArtSource/Props/`, and a picture and `notes.md` in `docs/art/entrance/`.
+
+| Model | Size | Limit |
+|---|---|---|
+| `Prop_HotelSign_01.blend` | Two posts, 3.3 m apart from middle to middle. The board is 3.6 wide and 0.8 high, and its lower edge is 2.4 above the ground. The pivot is on the ground, in the middle of the opening | 800 triangles |
+| `Furniture_Reception_01.blend` | At most 1.8 wide, 0.7 deep and 0.9 high. The pivot is on the ground, in the middle | 1,000 triangles |
+
+1. **The sign.** Make the posts and the board separate objects, called `Posts` and `Board`. The game writes the hotel's name on the board, so its front stays flat and empty. The player chooses between a blue, a wooden and a white board, so the board has one material of its own and the game changes its colour.
+2. **What comes later in the game:** a gold frame around the board at level 2 and a row of seven lamps on top at level 3. Leave 10 cm free around the board and 40 cm above it. If you like, design your own frame and lamps as two more objects, `Frame` and `Lamps`.
+3. **The desk.** Its front is the side the guests see. Keep the top flat and empty, because the game puts a guest book, a lamp and later two photos there. With the third star the player can choose a grander desk. The game builds that one around yours, so please don't make yours larger.
+4. Use at most two materials for each model, and colours that your other models already have. The shared colour picture is nearly full.
+
+The striped roof above the desk stays, and people still walk through the gate and up to the desk. "Rules for new models" below applies too.
+
+**Finished when** both models and their picture are in a pull request, and the sign is easy to recognise at the size of a thumbnail.
 
 ---
 
-## T-38 Words for the free looks
-**Goal:** the new words in the phone's app Hias sound natural. The player can now choose the yard, the pots, the uniform and four other looks for free.
+## T-43 Drawings of the last screens
+**Goal:** the title, the evening recap and the mini-games look as if you designed them. They already have your colours, letters and cards, but Claude chose the layout, because there were no drawings.
 
-**Branch:** `partner/t-38-hias-words`. **Write in** `docs/dialogue/hias-free-looks.md`.
+![Six screens as they are now: title, evening recap, making the bed, breakfast orders, sorting the laundry and joining wires](ui/screens/now.jpg)
 
-1. Read these lines in `Assets/_Game/Data/Texts.txt`: `decor.place.9` to `decor.place.15`, `decor.why.9` to `decor.why.15`, all `decor.style.` lines with 9 to 15, `decor.none` and `star.free`. Only read that file, because David's Claude changes it.
-2. Write better words where something sounds stiff, as a table with the ID, the old line and the new line. Keep about the same length, because the rows on the phone are narrow.
+These are pictures of the game before the new light. The screens still have this layout.
 
-**Finished when** you have read them all and the table has your changes, or says that they are fine.
+**Branch:** `partner/t-43-screens`. **Save in** `docs/ui/screens/`, as SVG files of 2400 x 1080 like your phone screens, with your choices in `notes.md`.
+
+| File | Screen | What must stay |
+|---|---|---|
+| `title.svg` | Title. The first thing a player sees, and now very empty | HOTEL JURAGAN, **Lanjutkan**, **Main Baru** and the sound button. There is room for a picture, such as your street or the hotel in the evening |
+| `recap.svg` | The recap at midnight | Profit or loss large, compared with yesterday, then income and costs with up to seven lines each, guests, **Tonton iklan** and **Lanjut** |
+| `game-bed.svg` | Seprai: pull two corners of the sheet to their places | Two corners, two places, **Nanti Saja** |
+| `game-breakfast.svg` | Pesanan Sarapan: food and drinks on the right tray | Two trays with a guest's name and order, four things to place, **Kerjakan Biasa**. Use your new icons |
+| `game-laundry.svg` | Pilah Cucian: white and coloured laundry | Two baskets, four pieces of laundry, **Kerjakan Biasa** |
+| `game-wires.svg` | Sambung Kabel: join wires of the same colour | Three wires, three places, **Kerjakan Biasa**. The words stay beside the colours, because not everyone sees them |
+
+1. Start with **title.svg**, because it changes most. Show it to David before you draw the others, if you like.
+2. Keep the rules in your [notes](ui/notes.md): buttons at least 112 pixels high, letters at least 44. Every piece also needs to be easy to drag with a thumb.
+3. Draw only the normal state. Write in the notes what moves or changes when the player does it right.
+4. The rules of the games stay the same. If you have an idea for a rule, write it down for David.
+
+If you want to split the work, upload the title and the recap first and open the pull request when all six are there.
+
+**Finished when** all six drawings are in a pull request.
+
+---
+
+## T-44 Lighter sitting guests
+**Goal:** the game stays smooth on a phone. A sitting guest has about 4,200 triangles, and eight can sit at once. At about 2,000 each, that saves up to 17,000 of the proposed limit of 200,000, which leaves room for your plants and for more life in the street.
+
+**Branch:** `partner/t-44-light-guests`. **Change** `ArtSource/Characters/character_guest_poses.py`, which builds them, and save `Character_Guest_01_Sit.blend` and `Character_Guest_02_Sit.blend` in `ArtSource/Characters/`.
+
+1. Count the triangles of each part first: hair, head, clothes, legs, hands and shoes. Begin with the largest one. The curls are probably a good place to start, but that is a guess.
+2. Take away what nobody sees: parts inside the body or the hair, and the backs of small things. Use fewer sides for round shapes. Keep the outline and the face.
+3. Leave these as they are, or the game shows them wrongly: the pivot in the middle of the seat, the size, the direction, the names, and the places on the colour picture. Then all four sets of clothes keep working.
+4. Change only the sitting guests. The standing and sleeping ones stay as they are.
+5. Put a picture in `docs/art/`, called `light-guests.png`: before and after, side by side, as large as in the game and from close by. Write the triangles of each beside it.
+
+**Finished when** both guests have at most about 2,200 triangles and you can't see the difference from the normal camera.
 
 ---
 
@@ -132,65 +182,6 @@ Short answers are fine, in English or Indonesian. Take a screenshot when somethi
 
 ---
 
-## T-36 The hotel yard
-**Goal:** a cosier yard in place of the large area of bare soil. David's side builds a first version now, with grey stone and your terrace pot. It doesn't wait for you, and you can change it afterwards.
-
-![Four pictures: the yard now, grey stone, red brick, and a map with eight pots](art/yard/yard-sketch.jpg)
-
-This sketch is painted over real game pictures. It is not from Unity.
-
-**Branch:** `partner/t-36-yard`. **Write your choices in** `docs/art/yard/notes.md`.
-
-1. **Choose the paving:** grey stone or red brick, and the pattern. Claude suggests grey in your colour Semen `#BDB7AB`, because the orange leaves that Sari sweeps, the red roofs and the red carpet stand out better on it.
-2. **Check the pots.** The map shows eight places: 1 to 3 inside the front fence, 4 to 6 along the east fence, 7 beside the restaurant and 8 beside the breakfast display. Are the places good? Should all eight be the same pot, or do you want a second size or colour? The middle, the west fence and the gallery posts stay empty, because people walk there.
-3. **Model two plants** in your own colours, each at most 500 triangles and 2 materials:
-
-| Plant | Save as |
-|---|---|
-| One with broad leaves, such as a small banana or taro | `ArtSource/Props/Prop_BroadLeafPlant_01.blend` |
-| A low flower bed or ground cover, for the soil along the fences | `ArtSource/Props/Prop_GroundCover_01.blend` |
-
-Follow "Rules for new models" below. Tell David's side in the notes if you use a colour that your other models don't have yet, because then the shared colour picture has to grow. Add a picture of both plants to `docs/art/yard/`.
-
-Steps 1 and 2 are quick and help David's side most. Upload them first if the plants take longer, and add the plants to the same pull request.
-
-**Finished when** both choices are written down and both plants are easy to recognise at the size of a thumbnail.
-
----
-
-## T-20 Icons for the breakfast mini-game
-**Goal:** the player recognises the food and drinks at a glance. At the moment they are words on blocks.
-
-**Branch:** `partner/t-20-breakfast-icons`.
-
-**Make** 8 pictures: nasi kuning, lontong, bubur, gorengan, teh, kopi, susu and jahe hangat.
-1. Draw them, or make them with Claude, in one style that fits the colours from T-11. No photos, and nothing copied from another game.
-2. Save each as a PNG of 256 × 256 pixels with a transparent background in `docs/ui/breakfast/`, such as `Icon_Food_Lontong_01.png` or `Icon_Drink_Teh_01.png`.
-3. Look at each one at the size of a thumbnail (about 1 cm). Tea, coffee and ginger must be easy to tell apart without their colour, for example by the glass, cup or steam.
-4. Record anything you didn't make yourself in [ASSETS.md](ASSETS.md).
-
-David's Claude imports them into Unity and puts them in the game. The words stay beside them.
-
-**Finished when** all 8 exist and someone who hasn't seen them names each one correctly.
-
----
-
-## T-26 Your own icons in the game (optional)
-**Goal:** the small icons above the doors and on the screen fit your style. The game draws simple ones by itself, and they work. Skip this task if you like them.
-
-**Branch:** `partner/t-26-game-icons`. **Save in** `docs/ui/game-icons/`.
-
-1. Look at the icons in the game first and choose which ones to replace. The names are under "Icons" in [PLACEHOLDERS.md](PLACEHOLDERS.md#icons).
-2. Make each one white on a transparent background, 128 x 128 pixels. The game gives it its colour.
-3. Every icon needs its own shape, because not everyone sees the difference between red and green.
-4. Name each file after its icon, such as `Dirty.png`.
-
-David's Claude puts them in the game.
-
-**Finished when** you can tell all of them apart at the size of a thumbnail.
-
----
-
 ## Rules for new models
 For later tasks, and for changes to your present models.
 - 1 unit is 1 metre, at real size. Apply all transforms, so the scale is 1. The pivot is at the base centre. Furniture and people face the front view (Numpad 1).
@@ -199,3 +190,5 @@ For later tasks, and for changes to your present models.
 - List every object in the pull request with its size, triangles and materials. Say "not tested in Unity" until someone has seen it there.
 
 **Not yet:** walking animation, more guests, karaoke, the pool and other facilities. David decides on them first.
+
+**A later idea, not a task yet:** your own designs for Hias, such as the flower boxes, benches and garden lights. Each has three styles.
