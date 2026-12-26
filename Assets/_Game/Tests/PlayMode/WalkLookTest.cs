@@ -91,6 +91,61 @@ namespace HotelJuragan.Tests
             }
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AMoveShowsAndEndsByItsTime()
+        {
+            yield return TestScene.LoadNewGame();
+            WalkMotion motion = WalkMotion.Of(Object.FindFirstObjectByType<HotelDirector>().Owner);
+            yield return WaitFor(() => motion.Shown != 0 && motion.Swing == 0f, "the owner to stand in the picture");
+            uint standing = motion.Shown;
+            Vector3 place = motion.transform.position;
+            Assert.AreEqual(PersonMove.None, WalkMotion.MoveIn(standing));
+
+            motion.Play(PersonMove.Dance, 1.5f);
+            Assert.AreEqual(PersonMove.Dance, motion.Playing);
+            yield return WaitFor(() => WalkMotion.MoveIn(motion.Shown) == PersonMove.Dance, "the dance");
+            motion.Play(PersonMove.Sleep, 1.5f);
+            yield return WaitFor(() => WalkMotion.MoveIn(motion.Shown) == PersonMove.Sleep, "the next move");
+            Assert.Greater(motion.GetComponent<Renderer>().localBounds.size.z, 2f, "Someone who lies is longer.");
+            yield return WaitFor(() => motion.Playing == PersonMove.None, "the end of the time");
+            yield return WaitFor(() => motion.Shown == standing, "the owner to stand exactly as before");
+            Assert.Less(motion.GetComponent<Renderer>().localBounds.size.z, 1f);
+            Assert.AreEqual(place, motion.transform.position, "Only the picture moves, never the object.");
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator WalkingAwayEndsAMove()
+        {
+            yield return TestScene.LoadNewGame();
+            OwnerController owner = Object.FindFirstObjectByType<HotelDirector>().Owner;
+            WalkMotion motion = WalkMotion.Of(owner);
+            motion.Play(PersonMove.Sit);
+            yield return WaitFor(() => WalkMotion.MoveIn(motion.Shown) == PersonMove.Sit, "the owner to sit");
+            owner.TouchMove = Vector2.right;
+            yield return WaitFor(() => motion.Playing == PersonMove.None, "the walk to end it");
+            yield return WaitFor(() => motion.Swing > 0.3f, "the legs to swing");
+            owner.TouchMove = Vector2.zero;
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AWalkNeverLooksLikeAMove()
+        {
+            yield return TestScene.LoadNewGame();
+            OwnerController owner = Object.FindFirstObjectByType<HotelDirector>().Owner;
+            WalkMotion motion = WalkMotion.Of(owner);
+            yield return WaitFor(() => motion.Shown != 0, "the owner to be in the picture");
+            for (int i = 0; i < 240; i++)
+            {
+                // Starts, stops and creeps, because the smallest steps are the ones that could go wrong.
+                owner.TouchMove = i % 40 < 25 ? (i % 80 < 40 ? Vector2.right : Vector2.left) * (0.1f + i % 7 * 0.15f) : Vector2.zero;
+                yield return null;
+                Assert.AreEqual(PersonMove.None, WalkMotion.MoveIn(motion.Shown));
+            }
+        }
+
         private static IEnumerator WaitFor(Func<bool> condition, string what)
         {
             float giveUpAt = Time.realtimeSinceStartup + 30f;
