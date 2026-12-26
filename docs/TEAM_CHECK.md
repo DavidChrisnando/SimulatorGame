@@ -285,3 +285,15 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 8. Guests still walk to the bathroom and to Kamar 3 past the daybed and the tap, and to the warung past the people on the pavement.
 9. The stories (Cerita kampung): the notebook at its hiding place, the bougainvillea after each of three waterings, the radio beside the gate, and both frames on the reception table with one and with three stars. Speech bubbles have room for their words.
 10. Sari sweeps with a broom at a pile of leaves, and stops when she walks on.
+
+## Jiliani's words, icons and plants
+26 December 2026, pull requests 29 to 33, on top of round two. **Written, not yet run in Unity.** Expected: Edit 520, Play 189.
+
+Two places differ from her notes. The banana plant near the reception stands a little further into the corner, because the bench can stand at (6.55, 5.6). The one beside the breakfast display is hidden while the longer display of the third star stands there.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing.
+2. The icons above the doors, from the normal camera and from far away: sharp, white, and as large as before.
+3. "Siapkan Pesanan" at breakfast: a picture above every word, "Jahe hangat" and "Nasi kuning" on one line, and both pieces fit on a tray.
+4. Hias, "Delapan pot": two banana plants and two flower beds. Guests still walk to the food stall past the flowers, and nobody on the bench sits in the leaves.
+5. Bring a towel: "Makasih handuknya, Kak! Jadi bisa mandi." Then Sari's question about the order of the rooms: does a word stand alone on a line?

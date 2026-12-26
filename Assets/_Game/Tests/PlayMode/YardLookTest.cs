@@ -81,7 +81,9 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.Decorate(DecorSlot.Pots, 2));
             AssertYard(false, true, true, true, "with eight pots");
             yield return null;
-            AssertEverybodyCanWalk(8);
+            AssertEverybodyCanWalk(9); // Eight pots and the banana plant in the corner.
+            foreach (string plant in new[] { "Yard flowers 1", "Yard flowers 2", "Yard banana 1" }) Assert.IsNotNull(GameObject.Find(plant), plant);
+            Assert.AreEqual(game.HasBreakfastDisplay, GameObject.Find("Yard banana 2") != null, "This one stands beside the breakfast display.");
             Assert.IsTrue(game.Decorate(DecorSlot.Doorway, 1));
             foreach (string item in new[] { "porch lantern", "terrace pot", "door mat" }) Assert.IsNotNull(GameObject.Find("Kamar 1 " + item));
             Assert.IsTrue(game.Decorate(DecorSlot.Yard, 0) && game.Decorate(DecorSlot.Pots, 0) && game.Decorate(DecorSlot.Doorway, 0));

@@ -544,6 +544,10 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(orders.IsOpen);
             yield return null; // Nothing can be tapped before it has been drawn once.
             yield return null;
+            for (int piece = 1; piece <= 4; piece++)
+            {
+                Assert.IsNotNull(GameObject.Find($"Order piece {piece} picture").GetComponent<RawImage>().texture, "The picture of piece " + piece);
+            }
             long balance = game.Wallet.Balance;
             for (int piece = 0; piece < 4; piece++)
             {

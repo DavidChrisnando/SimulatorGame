@@ -457,8 +457,11 @@ namespace HotelJuragan.EditorTools
             GameObject more = Pots("Yard plants 2", new Vector2(6.65f, 7f), new Vector2(6.65f, 8.75f), new Vector2(6.65f, 9.42f),
                 new Vector2(3.4f, 9.5f), new Vector2(3.4f, 8.85f));
 
+            Transform beside = BuildYardPlants(b, more != null ? more.transform : null);
+
             var view = SceneBuilder.Need<YardView>(ObjectOf(yard));
             b.Connect(view, "director", director);
+            if (beside != null) b.Connect(view, "besideBreakfast", ObjectOf(beside));
             b.Connect(view, "path", path);
             b.Connect(view, "paving", paving);
             b.Connect(view, "firstPlants", first);
@@ -475,6 +478,32 @@ namespace HotelJuragan.EditorTools
                     Solid(b, $"{id} pot {i + 1} body", group, place + Vector3.up * 0.3f, new Vector3(0.5f, 0.6f, 0.5f));
                 }
                 return ObjectOf(group);
+            }
+        }
+
+        /// <summary>
+        /// Jiliani's banana plants and flower beds, which come with all eight pots. Returns the plant that belongs to the first breakfast
+        /// display: the longer one of the third star stands where it grows, so they are never there together.
+        /// </summary>
+        private static Transform BuildYardPlants(SceneBuilder b, Transform more)
+        {
+            const string banana = "Prop_BroadLeafPlant_01";
+            const string flowers = "Prop_GroundCover_01";
+            GameObject display = b.Find("Breakfast display");
+            if (more == null || display == null || RoomModel(banana) == null || RoomModel(flowers) == null) return null;
+
+            // Along the wall of Kamar 2, on the side of the way to the food stall.
+            PlaceRoomModel(b, flowers, "Yard flowers 1", b.Group("Yard flowers 1 place", more, new Vector3(2.3f, 0.02f, 10.7f), 90f), Vector3.zero, false);
+            PlaceRoomModel(b, flowers, "Yard flowers 2", b.Group("Yard flowers 2 place", more, new Vector3(2.3f, 0.02f, 11.75f), 270f), Vector3.zero, false);
+            Banana("Yard banana 1", more, new Vector3(6.35f, 0.02f, 4.42f)); // In the corner, clear of the bench.
+            Transform beside = b.Group("Yard banana 2 place", display.transform);
+            Banana("Yard banana 2", beside, new Vector3(1.9f, 0.02f, -0.45f)); // Measured from the display.
+            return beside;
+
+            void Banana(string id, Transform parent, Vector3 place)
+            {
+                PlaceRoomModel(b, banana, id, parent, place);
+                Solid(b, id + " body", parent, place + Vector3.up * 0.3f, new Vector3(0.34f, 0.6f, 0.34f)); // Only the stem. Leaves give way.
             }
         }
 

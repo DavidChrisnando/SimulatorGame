@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-26: Five pieces of Jiliani's work (pull requests 29 to 33): friendlier words for Sari and Hias, thanks for a towel, her icons above the doors and on the screen, pictures of the food and drinks in "Pesanan sarapan", and two banana plants and two flower beds that come with "Delapan pot". Not yet run in Unity.
 - 2026-12-26: A bamboo daybed in the yard, where the owner can sit, lie down, sing, dance or exercise, and a tap to wash hands. Guests close by clap for a song or a dance. It costs and earns nothing. Not yet run in Unity.
 - 2026-12-26: "Cerita kampung": four optional stories of Bu Sri and Pak RT, one after another, about a lost recipe book, a bougainvillea, an old radio and a photo. Each leaves something at the hotel. The app Ulasan shows them. No money, no deadline. Not yet run in Unity.
 - 2026-12-26: The street exercises together early on Sunday, and a singer with a guitar comes on Friday evening. The owner can join. Guests outside stretch, hum, drink and wave, and Sari sweeps when she is at the leaves. Not yet run in Unity.

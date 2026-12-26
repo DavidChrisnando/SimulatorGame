@@ -18,6 +18,8 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private GameObject firstPlants;
         [Tooltip("Only the second style of the pots.")]
         [SerializeField] private GameObject morePlants;
+        [Tooltip("The banana plant beside the first breakfast display. It comes with the second style of the pots too.")]
+        [SerializeField] private GameObject besideBreakfast;
         [Tooltip("Guests walk around the pots.")]
         [SerializeField] private RuntimeNavMesh walkableArea;
 
@@ -47,6 +49,7 @@ namespace HotelJuragan.Gameplay
             plantsShown = plants;
             firstPlants.SetActive(plants >= 1);
             morePlants.SetActive(plants >= 2);
+            if (besideBreakfast != null) besideBreakfast.SetActive(plants >= 2);
             if (isNew) walkableArea.Refresh();
         }
     }

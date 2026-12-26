@@ -687,11 +687,17 @@ namespace HotelJuragan.EditorTools
                 words[i] = order;
                 trays[i] = CardButton(b, "Order tray " + (i + 1), inside, Centre, new Vector2(x, 30f), new Vector2(500f, 190f), HoneyWood, 40f);
             }
+            Object[] food = Pictures("Food_NasiKuning", "Food_Lontong", "Food_Bubur", "Food_Gorengan");
+            Object[] drinks = Pictures("Drink_Teh", "Drink_Kopi", "Drink_Susu", "Drink_JaheHangat");
+            bool hasPictures = food.Concat(drinks).All(picture => picture != null);
             var pieces = new Object[4];
+            var pictures = new Object[4];
             for (int i = 0; i < 4; i++)
             {
                 string id = "Order piece " + (i + 1);
-                GameObject piece = WordPiece(b, id, inside, new Vector2(-427f + 285f * i, -190f));
+                GameObject piece = hasPictures
+                    ? PicturePiece(b, id, inside, new Vector2(-427f + 285f * i, -180f), out pictures[i])
+                    : WordPiece(b, id, inside, new Vector2(-427f + 285f * i, -190f));
                 var handle = SceneBuilder.Need<MatchPiece>(piece);
                 b.Connect(handle, "screen", screen);
                 b.SetNumber(handle, "number", i);
@@ -699,6 +705,13 @@ namespace HotelJuragan.EditorTools
             }
             ConnectMatch(b, screen, "Order", director, owner, open, panel, title, hint, pieces, trays);
             b.Connect(screen, "orderWords", words);
+            if (!hasPictures || pictures.Any(picture => picture == null)) return;
+            b.Connect(screen, "piecePictures", pictures);
+            b.Connect(screen, "foodPictures", food);
+            b.Connect(screen, "drinkPictures", drinks);
+
+            Object[] Pictures(params string[] names) =>
+                names.Select(name => (Object)AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Game/Art/UI/Icon_{name}_01.png")).ToArray();
         }
 
         /// <summary>A mini-game with a row of places above and a row of pieces with words below.</summary>
@@ -750,6 +763,25 @@ namespace HotelJuragan.EditorTools
             GameObject piece = Rect(b, id, inside, Centre, start, new Vector2(240f, ButtonHeight), () => CreateImage(Color.clear), MakeClear);
             Card(b, id + " card", Of(piece), Yellow, 26f, 6f);
             SetLetters(Stretch(b, id + " words", Of(piece), () => CreateShadowedText(TextAnchor.MiddleCenter), item => StyleText(item, "", WordSize, Ink)), Headline);
+            return piece;
+        }
+
+        /// <summary>The same with a picture above its words. As high as a tray, so two of them fill one.</summary>
+        private static GameObject PicturePiece(SceneBuilder b, string id, Transform inside, Vector2 start, out Object picture)
+        {
+            const float height = 190f;
+            const float wordsHeight = 62f;
+            GameObject piece = Rect(b, id, inside, Centre, start, new Vector2(240f, height), () => CreateImage(Color.clear), MakeClear);
+            Card(b, id + " card", Of(piece), Yellow, 26f, 6f);
+            SetLetters(Rect(b, id + " words", Of(piece), Centre, new Vector2(0f, (wordsHeight - height) * 0.5f + 6f), new Vector2(236f, wordsHeight),
+                () => CreateShadowedText(TextAnchor.MiddleCenter), item => StyleText(item, "", WordSize, Ink)), Headline);
+            GameObject made = Rect(b, id + " picture", Of(piece), Top, new Vector2(0f, -8f), new Vector2(118f, 118f), () =>
+            {
+                var holder = new GameObject("", typeof(RectTransform), typeof(RawImage));
+                holder.GetComponent<RawImage>().raycastTarget = false; // The piece itself receives the taps.
+                return holder;
+            });
+            picture = made != null ? made.GetComponent<RawImage>() : null;
             return piece;
         }
 
