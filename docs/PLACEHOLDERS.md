@@ -110,6 +110,17 @@ Placeholders in the existing game colours and close to Jiliani's palette. They a
 | Umbul-umbul | Three small banners | 1.55 high | 7.7 to 9.4, -3.65 |
 | Electricity poles | With wires, and a lamp head that does not light on the east pole | 4.6 high | -17.6 and 17.6, 4.35 |
 
+**Houses and vehicles.** `HouseShapes.cs` and `VehicleShapes.cs` make these models, all with the material `House colours` and the picture `House picture.asset`. After a change in the code, delete the model's `.asset` in `Art/Placeholder` (and the picture after a new colour), then run Build Neighbourhood. For a real model, give its mesh and material to the object in the first column. The old boxes that stop people are still there, but invisible: keep them.
+| Object | What it is | Size in metres | Pivot |
+|---|---|---|---|
+| `House model` | Pak RT's house: tiled roof, porch, shutters, pots | Walls 6 x 6, roof 6.8 x 6.8, 4.4 high | Middle, on the ground |
+| `Warung model` | Counter, shelves, tiled roof with a striped edge, bench. The board, words, pot and lamp are separate | Walls 6 x 3.2, roof 6.6 x 4.4, 4.1 high | 0.4 in front of the middle of the walls |
+| `Restaurant cart model`, `Restaurant roof model` | Cart with wheels and an open case, and its striped cloth. Keep the pot under the steam, at -0.95, 1.27, -0.4 | 2.9 x 0.65, cloth 3.4 x 1.5, 2.6 high | As `Restaurant level 1` |
+| `Reception roof model` | Striped cloth on two bamboo posts. Its front edge stays north of 0.3 and above 2.7, so the camera sees the receptionist and the goal arrow | 2.5 x 1, 2.8 high | As `Reception` |
+| `Parking N car model`, `Delivery car model` | Small car in four colours | 2.5 x 1.3, 1.45 high | Middle, on the ground. The front points to X minus |
+| `Delivery truck model` | Box truck | 3.6 x 1.5, 1.95 high | The same |
+| `Parking N motorbike M model`, `Delivery motorbike model` | Bebek. The courier's has a box | 1.9 x 0.7, 1.35 high | The same |
+
 ## People
 | Object | What it is | Size in metres | Pivot |
 |---|---|---|---|

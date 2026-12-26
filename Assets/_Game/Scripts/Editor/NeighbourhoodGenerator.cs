@@ -239,6 +239,7 @@ namespace HotelJuragan.EditorTools
             Transform reception = b.Group("Reception", plot, new Vector3(4.5f, 0f, 6.5f));
             b.Box("Reception table", reception, Vector3.zero, new Vector3(1.8f, 0.9f, 0.7f), fence);
             b.Box("Guest book", reception, new Vector3(-0.4f, 0.9f, 0f), new Vector3(0.4f, 0.05f, 0.3f), Colour("Accent", 0.15f, 0.55f, 0.65f), false);
+            ReceptionRoof(b, reception);
 
             // The player can serve from any side of the table, but guests stand on its south side.
             Transform receptionSpot = b.Group("Reception spot", plot, new Vector3(4.5f, 0f, 6.7f));
@@ -536,7 +537,6 @@ namespace HotelJuragan.EditorTools
         private static void BuildRestaurant(SceneBuilder b, Transform plot, HotelDirector director)
         {
             Material wood = Colour("Wood", 0.5f, 0.33f, 0.2f);
-            Material metal = Colour("Metal", 0.55f, 0.57f, 0.6f);
             Material red = Colour("Flower red", 0.85f, 0.2f, 0.22f);
             Material white = Colour("Sheet", 0.93f, 0.92f, 0.88f);
             Transform place = b.Group("Restaurant place", plot, new Vector3(4.9f, 0f, 14f));
@@ -544,26 +544,12 @@ namespace HotelJuragan.EditorTools
             Transform site = b.Group("Restaurant site", place);
             b.Box("Restaurant site ground", site, Vector3.zero, new Vector3(3.4f, 0.04f, 1.4f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
 
-            // Level 1: a cart with a pot, plates and a roof.
+            // Level 1: a cart with a pot, plates and a roof. The counter only stops people. What they see is one model.
             Transform cart = b.Group("Restaurant level 1", place);
             b.Box("Restaurant counter", cart, new Vector3(0f, 0f, -0.35f), new Vector3(2.8f, 0.95f, 0.5f), wood);
-            b.Box("Restaurant counter top", cart, new Vector3(0f, 0.95f, -0.35f), new Vector3(2.9f, 0.05f, 0.6f), metal, false);
-            b.Shape("Restaurant pot", cart, PrimitiveType.Cylinder, new Vector3(-0.95f, 1.13f, -0.35f), new Vector3(0.42f, 0.14f, 0.42f), metal, false);
-            for (int i = 0; i < 4; i++)
-            {
-                b.Shape("Restaurant plate " + (i + 1), cart, PrimitiveType.Cylinder, new Vector3(-0.35f + i * 0.4f, 1.02f, -0.35f), new Vector3(0.3f, 0.02f, 0.3f), white, false);
-                b.Shape("Restaurant food " + (i + 1), cart, PrimitiveType.Sphere, new Vector3(-0.35f + i * 0.4f, 1.08f, -0.35f), new Vector3(0.2f, 0.12f, 0.2f), i % 2 == 0 ? Colour("Warung wall", 0.9f, 0.76f, 0.42f) : Colour("Brick", 0.66f, 0.33f, 0.24f), false);
-            }
-            for (int side = -1; side <= 1; side += 2)
-            {
-                b.Box(side < 0 ? "Restaurant post west" : "Restaurant post east", cart, new Vector3(side * 1.4f, 0f, -0.55f), new Vector3(0.08f, 2.35f, 0.08f), wood, false);
-            }
             Transform cartRoof = b.Group("Restaurant roof", cart);
             SceneBuilder.Need<HideWhenBlocking>(ObjectOf(cartRoof));
-            for (int i = 0; i < 6; i++) // Red and white stripes, as on a food cart.
-            {
-                b.Shape("Restaurant roof stripe " + (i + 1), cartRoof, PrimitiveType.Cube, new Vector3(-1.4f + i * 0.56f, 2.35f, 0f), new Vector3(0.56f, 0.06f, 1.5f), i % 2 == 0 ? red : white, false, new Vector3(-8f, 0f, 0f));
-            }
+            CartLooks(b, cart, cartRoof);
             GameObject board = b.Box("Restaurant board", cartRoof, new Vector3(0f, 2.45f, -0.7f), new Vector3(1.9f, 0.5f, 0.06f), red, false);
             Transform face = b.Group("Restaurant board face", cartRoof, new Vector3(0f, 2.7f, -0.75f));
             ScreenGenerator.SignText(b, "Restaurant text", face, new Vector2(1.8f, 0.45f), Words("sign.restaurant"), 0.34f, Color.white);
@@ -1832,7 +1818,6 @@ namespace HotelJuragan.EditorTools
         {
             Transform place = b.Group("Decor parking", decor, new Vector3(8.3f, 0f, 8.2f));
             var grounds = new[] { Colour("Asphalt", 0.35f, 0.35f, 0.37f), Colour("Brick", 0.66f, 0.33f, 0.24f), Colour("Parking grass", 0.42f, 0.58f, 0.3f) };
-            var cars = new[] { Colour("Flower red", 0.85f, 0.2f, 0.22f), Colour("Sheet", 0.93f, 0.92f, 0.88f), Colour("Accent", 0.15f, 0.55f, 0.65f) };
             Material white = Colour("Sheet", 0.93f, 0.92f, 0.88f);
             var looks = new Transform[grounds.Length];
             for (int style = 0; style < looks.Length; style++)
@@ -1851,15 +1836,11 @@ namespace HotelJuragan.EditorTools
                 Transform face = b.Group(id + " face", look, new Vector3(0.95f, 1.83f, -4.03f));
                 ScreenGenerator.SignText(b, id + " text", face, new Vector2(0.5f, 0.5f), Words("sign.parking"), 0.4f, Color.white);
                 Transform car = b.Group(id + " car", look, new Vector3(0f, 0.03f, 0.9f), 270f); // Its front points to the street.
-                Vehicle(b, car, id + " car", new Vector3(2.5f, 1.05f, 1.3f), 0.9f, 1.15f, cars[style], cars[style]);
+                ParkedCar(b, car, id + " car", style);
                 for (int i = 0; i < 2; i++)
                 {
                     string bike = $"{id} motorbike {i + 1}";
-                    Transform motorbike = b.Group(bike, look, new Vector3(-0.5f + i * 0.9f, 0.03f, -2.1f), 270f);
-                    b.Shape(bike + " front wheel", motorbike, PrimitiveType.Cylinder, new Vector3(-0.6f, 0.28f, 0f), new Vector3(0.56f, 0.06f, 0.56f), DarkRubber(), false, new Vector3(90f, 0f, 0f));
-                    b.Shape(bike + " back wheel", motorbike, PrimitiveType.Cylinder, new Vector3(0.6f, 0.28f, 0f), new Vector3(0.56f, 0.06f, 0.56f), DarkRubber(), false, new Vector3(90f, 0f, 0f));
-                    b.Box(bike + " body", motorbike, new Vector3(0.05f, 0.35f, 0f), new Vector3(1.05f, 0.32f, 0.26f), cars[(style + i + 1) % cars.Length], false);
-                    b.Box(bike + " handlebar", motorbike, new Vector3(-0.5f, 0.65f, 0f), new Vector3(0.1f, 0.35f, 0.6f), DarkRubber(), false);
+                    ParkedMotorbike(b, b.Group(bike, look, new Vector3(-0.5f + i * 0.9f, 0.03f, -2.1f), 270f), bike, (style + i + 1) % looks.Length);
                 }
             }
             Looks(b, director, DecorSlot.Parking, place, looks);
@@ -1904,6 +1885,7 @@ namespace HotelJuragan.EditorTools
             b.Box("Warung roof", warung, new Vector3(0f, 2.6f, 0f), new Vector3(6.6f, 0.2f, 4.4f), roof);
             b.Box("Warung counter", warung, new Vector3(0f, 0f, -1.5f), new Vector3(3.4f, 1f, 0.6f), wood);
             b.Box("Warung board", warung, new Vector3(0f, 2.8f, -2.1f), new Vector3(4.4f, 0.8f, 0.08f), accent);
+            WarungLooks(b, warung);
             Transform warungFace = b.Group("Warung board face", warung, new Vector3(0f, 3.2f, -2.16f));
             ScreenGenerator.SignText(b, "Warung text", warungFace, new Vector2(4.3f, 0.75f), Words("sign.warung"), 0.5f, Color.white);
 
@@ -1932,8 +1914,7 @@ namespace HotelJuragan.EditorTools
             b.Box("House walls", house, Vector3.zero, new Vector3(6f, 2.8f, 6f), wall);
             b.Box("House roof", house, new Vector3(0f, 2.8f, 0f), new Vector3(6.8f, 0.25f, 6.8f), roof);
             b.Box("House roof top", house, new Vector3(0f, 3.05f, 0f), new Vector3(4.2f, 0.6f, 4.2f), roof);
-            b.Box("House door", house, new Vector3(-1.2f, 0f, -3.02f), new Vector3(1f, 2.1f, 0.06f), wood, false);
-            b.Box("House window", house, new Vector3(1.2f, 1f, -3.02f), new Vector3(1.4f, 1f, 0.06f), accent, false);
+            HouseLooks(b, house);
 
             Transform pakRt = b.Group("Pak RT", null, new Vector3(2f, 0f, 3f), 180f);
             Person(b, pakRt, "Pak RT", Colour("Pak RT white shirt", 0.95f, 0.94f, 0.9f));
@@ -2124,9 +2105,9 @@ namespace HotelJuragan.EditorTools
 
             Transform motorbike = Motorbike(b, place, start.localPosition);
             Transform truck = b.Group("Delivery truck", place, start.localPosition);
-            Vehicle(b, truck, "Delivery truck", new Vector3(3.6f, 1.5f, 1.5f), 1.1f, 1.7f, Colour("Accent", 0.15f, 0.55f, 0.65f), Colour("Warung wall", 0.9f, 0.76f, 0.42f));
+            DeliveryTruck(b, truck);
             Transform car = b.Group("Delivery car", place, start.localPosition);
-            Vehicle(b, car, "Delivery car", new Vector3(2.5f, 1.05f, 1.3f), 0.9f, 1.15f, Colour("Sheet", 0.93f, 0.92f, 0.88f), Colour("Roof", 0.71f, 0.34f, 0.23f));
+            DeliveryCar(b, car);
 
             var view = SceneBuilder.Need<DeliveryView>(ObjectOf(place));
             b.Connect(view, "director", director);
@@ -2148,37 +2129,13 @@ namespace HotelJuragan.EditorTools
             b.Connect(action, "boxes", boxes);
         }
 
-        /// <summary>A load box behind a cab, on four wheels. The front points west.</summary>
-        private static void Vehicle(SceneBuilder b, Transform vehicle, string id, Vector3 size, float cabLength, float cabHeight, Material cab, Material load)
-        {
-            const float wheelSize = 0.6f;
-            float front = -size.x * 0.5f;
-            Material dark = Colour("Asphalt", 0.35f, 0.35f, 0.37f);
-            float loadLength = size.x - cabLength - 0.06f;
-            b.Box(id + " load", vehicle, new Vector3(-front - loadLength * 0.5f, 0.45f, 0f), new Vector3(loadLength, size.y, size.z), load, false);
-            b.Box(id + " cab", vehicle, new Vector3(front + cabLength * 0.5f, 0.35f, 0f), new Vector3(cabLength, cabHeight - 0.35f, size.z * 0.94f), cab, false);
-            b.Box(id + " window", vehicle, new Vector3(front - 0.01f, cabHeight * 0.58f, 0f), new Vector3(0.04f, cabHeight * 0.3f, size.z * 0.78f), dark, false);
-            b.Box(id + " side windows", vehicle, new Vector3(front + cabLength * 0.45f, cabHeight * 0.58f, 0f), new Vector3(cabLength * 0.55f, cabHeight * 0.3f, size.z * 0.96f), dark, false);
-            for (int i = 0; i < 4; i++)
-            {
-                var place = new Vector3((i % 2 == 0 ? 1f : -1f) * size.x * 0.31f, wheelSize * 0.5f, (i < 2 ? 1f : -1f) * size.z * 0.46f);
-                b.Shape($"{id} wheel {i + 1}", vehicle, PrimitiveType.Cylinder, place, new Vector3(wheelSize, 0.1f, wheelSize), DarkRubber(), false, new Vector3(90f, 0f, 0f));
-            }
-        }
-
-        private static Material DarkRubber() => Colour("Rubber", 0.13f, 0.13f, 0.14f);
-
         /// <summary>A courier on a motorbike with a box on the back. The front points west.</summary>
         private static Transform Motorbike(SceneBuilder b, Transform parent, Vector3 position)
         {
             const string id = "Delivery motorbike";
             Transform bike = b.Group(id, parent, position);
             Material red = Colour("Roof", 0.71f, 0.34f, 0.23f);
-            b.Shape(id + " front wheel", bike, PrimitiveType.Cylinder, new Vector3(-0.65f, 0.28f, 0f), new Vector3(0.56f, 0.06f, 0.56f), DarkRubber(), false, new Vector3(90f, 0f, 0f));
-            b.Shape(id + " back wheel", bike, PrimitiveType.Cylinder, new Vector3(0.6f, 0.28f, 0f), new Vector3(0.56f, 0.06f, 0.56f), DarkRubber(), false, new Vector3(90f, 0f, 0f));
-            b.Box(id + " body", bike, new Vector3(0.05f, 0.35f, 0f), new Vector3(1.1f, 0.3f, 0.26f), red, false);
-            b.Box(id + " handlebar", bike, new Vector3(-0.55f, 0.6f, 0f), new Vector3(0.1f, 0.4f, 0.6f), DarkRubber(), false);
-            b.Box(id + " box", bike, new Vector3(0.62f, 0.68f, 0f), new Vector3(0.5f, 0.5f, 0.5f), Colour("Carton", 0.76f, 0.58f, 0.36f), false);
+            DeliveryMotorbike(b, bike);
             // Lower than someone who stands, so the rider seems to sit.
             Transform rider = b.Group(id + " rider", bike, new Vector3(0f, 0.12f, 0f), 270f);
             Person(b, rider, id + " rider", Colour("Guest shirt 4", 0.35f, 0.6f, 0.4f), red);
