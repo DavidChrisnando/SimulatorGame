@@ -198,7 +198,6 @@ namespace HotelJuragan.UI
             game.LeavesFell += ShowLeaves;
             game.CatCame += ShowCat;
             game.StrangerSheltered += ShowRain;
-            game.CatPetted += ShowCatPetted;
             game.CatNamed += ShowCatName;
             game.CatMovedIn += ShowCatLivesHere;
             game.SuppliesDelivered += ShowBoxes;
@@ -290,7 +289,6 @@ namespace HotelJuragan.UI
                 game.LeavesFell -= ShowLeaves;
                 game.CatCame -= ShowCat;
                 game.StrangerSheltered -= ShowRain;
-                game.CatPetted -= ShowCatPetted;
                 game.CatNamed -= ShowCatName;
                 game.CatMovedIn -= ShowCatLivesHere;
                 game.SuppliesDelivered -= ShowBoxes;
@@ -593,6 +591,7 @@ namespace HotelJuragan.UI
             if (game.HasBookedGuest && game.Clock.Day == game.Booking.day) return texts.Get("goal.booking", game.Booking.roomNumber, GameClock.FormatTime(game.BookedArrival));
             if (game.GuestWantingTea != null) return texts.Get("goal.tea", texts.GuestName(game.GuestWantingTea.Number));
             if (game.IsFavourAsked) return texts.Get("goal.favour");
+            if (game.CanTalkToStranger) return texts.Get("goal.shelter");
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
             string bothNow = texts.Get("goal.first_choice_now", Rupiah.Format(game.MattressCost), Rupiah.Format(game.BreakfastDisplayCost));
@@ -765,18 +764,13 @@ namespace HotelJuragan.UI
 
         private void ShowCat() => ShowWords(director.Texts.Get("cat.first"));
 
-        /// <summary>When the player may choose a name, that question is enough.</summary>
-        private void ShowCatPetted()
-        {
-            if (!game.CanNameCat) ShowWords(director.Texts.Get(director.RandomLine("cat.petted")));
-        }
+        private void ShowCatName() => waitingWords.AddImportant(director.Texts.Get("cat.named", director.Texts.Get("cat.name." + game.CatName)));
 
-        private void ShowCatName() => ShowWords(director.Texts.Get("cat.named", director.Texts.Get("cat.name." + game.CatName)));
-
-        private void ShowCatLivesHere() => ShowWords(director.Texts.Get("cat.lives", director.Texts.Get("cat.name." + game.CatName)));
+        private void ShowCatLivesHere() => waitingWords.AddImportant(director.Texts.Get("cat.lives", director.Texts.Get("cat.name." + game.CatName)));
 
         private void ShowRain()
         {
+            if (game.IsSkipping) return; // The rain is over before anyone reaches the roof.
             ShowWords(director.Texts.Get(knowsRain ? "rain.again" : "rain.first"));
             knowsRain = true;
         }

@@ -19,6 +19,9 @@ namespace HotelJuragan.Core
         /// <summary>Pak RT waits at the gate for an answer. At 21.00 he goes home, and nobody minds.</summary>
         public bool IsFavourAsked => favourDay == Clock.Day && favourAnsweredDay != Clock.Day && Clock.MinuteOfDay >= FavourStarts && Clock.MinuteOfDay < FavourEnds;
 
+        /// <summary>The player never answered him before, so the game shows where he is.</summary>
+        public bool IsFirstFavour => IsFavourAsked && favourAnsweredDay == 0;
+
         /// <summary>What he asks for today: soap and toilet paper by turns.</summary>
         public StockItem FavourItem => Enumerable.Range(1, Clock.Day).Count(IsFavourDay) % 2 == 1 ? StockItem.Soap : StockItem.Paper;
 

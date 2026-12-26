@@ -48,6 +48,9 @@ namespace HotelJuragan.Core
         /// <summary>The owner hasn't talked to them yet.</summary>
         public bool CanTalkToStranger => HasShelteringStranger && shelterAnsweredDay != Clock.Day;
 
+        /// <summary>The player never talked to someone who shelters, so the game shows where.</summary>
+        public bool IsFirstStranger => CanTalkToStranger && shelterAnsweredDay == 0;
+
         private bool CanStrangersShelter => IsOpen && values.InvitesPerDay > 0 && stays.Count >= GuestsBeforeDemand;
 
         /// <summary>

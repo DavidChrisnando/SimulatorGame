@@ -59,7 +59,10 @@ namespace HotelJuragan.UI
         [SerializeField] private GameObject faceIcon;
         [SerializeField] private Text spoken;
 
+        private const float DoubleTapSeconds = 0.35f;
+
         private Choice[] choices = new Choice[0];
+        private float openedAt;
 
         public bool IsOpen => panel.activeSelf;
 
@@ -68,7 +71,7 @@ namespace HotelJuragan.UI
             for (int i = 0; i < buttons.Length; i++)
             {
                 int index = i; // Each button needs its own copy of the number.
-                buttons[i].onClick.AddListener(() => Choose(index));
+                buttons[i].onClick.AddListener(() => Tap(index));
                 ButtonLook.GiveWordsRoom(buttons[i]);
             }
             SetOpen(false, false);
@@ -90,6 +93,7 @@ namespace HotelJuragan.UI
         private void Open(string newTitle, string newBody, bool isTalk, Choice[] newChoices)
         {
             choices = newChoices;
+            openedAt = Time.unscaledTime;
             title.text = newTitle;
             body.text = newBody;
             SetOpen(true, isTalk); // Hidden words can't be measured.
@@ -107,6 +111,12 @@ namespace HotelJuragan.UI
                 buttons[i].interactable = choices[i].Enabled;
                 buttons[i].targetGraphic.color = !choices[i].Enabled ? ButtonLook.UnusableCard : i == main ? MainAnswer : Color.white;
             }
+        }
+
+        /// <summary>The answers can lie where the finger just pressed the action button, so the second half of a double tap doesn't count.</summary>
+        private void Tap(int index)
+        {
+            if (Time.unscaledTime - openedAt >= DoubleTapSeconds) Choose(index);
         }
 
         /// <summary>Picks an answer. The panel closes, unless the answer opens it again with something new.</summary>

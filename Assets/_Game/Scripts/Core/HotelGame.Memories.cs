@@ -12,8 +12,8 @@ namespace HotelJuragan.Core
     {
         private const int NoticedRooms = 2;
 
-        /// <summary>How many guests like this one the owner already had a chat with, so a story can go on where it stopped.</summary>
-        public int ChatsWith(Func<int, bool> isSame) => stays.Count(stay => stay.chattedAt > 0 && isSame(stay.guestNumber));
+        /// <summary>How many parts of their story guests like this one already told in a chat, so it can go on where it stopped.</summary>
+        public int StoryPartsFrom(Func<int, bool> isSame) => stays.Count(stay => stay.toldStory && isSame(stay.guestNumber));
 
         /// <summary>
         /// The one thing this guest says, taken from their last stay and how the hotel is now, so it is always true.

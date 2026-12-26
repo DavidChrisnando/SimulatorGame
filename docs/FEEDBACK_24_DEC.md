@@ -30,5 +30,5 @@ Her notes: [First play](art/kamar-01/notes.md#first-play). David chooses what is
 | Toilet further from the rooms | Moving toilets | Plan first |
 | Laundry in its own room | New, suits carrying by hand | Plan first |
 | More ways to earn at the start | Yes | Orders for Bu Sri are in `main` |
-| More people in the street as days pass | New | Open |
+| More people in the street as days pass | New | Built on 26 December, waits for a test in Unity: up to three at once after ten stays and with the stars |
 | More kinds of rooms, such as a shared bath, souvenir shop, karaoke, ping pong | Partly | David decides |

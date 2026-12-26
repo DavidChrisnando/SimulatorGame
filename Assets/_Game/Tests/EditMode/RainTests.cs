@@ -113,7 +113,9 @@ namespace HotelJuragan.Tests
         {
             HotelGame game = WithStranger();
             Assert.IsTrue(game.CanTalkToStranger);
+            Assert.IsTrue(game.IsFirstStranger);
             Assert.IsTrue(game.TalkToStranger());
+            Assert.IsFalse(game.IsFirstStranger);
             Assert.IsTrue(game.IsGuestDue);
             Assert.AreEqual(1, game.InvitedGuests);
             Assert.IsFalse(game.CanTalkToStranger, "Only once.");

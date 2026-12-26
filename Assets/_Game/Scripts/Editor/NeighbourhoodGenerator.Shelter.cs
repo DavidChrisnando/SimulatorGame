@@ -15,6 +15,8 @@ namespace HotelJuragan.EditorTools
             var spot = SceneBuilder.Need<ShelterSpot>(ObjectOf(b.Group("Shelter spot", null, new Vector3(-4.9f, 0f, 10.6f), 180f)));
             b.Connect(spot, "director", director);
             b.Connect(spot, "ends", west, east);
+            // A little in front of the place itself, so the roof doesn't hide the arrow.
+            b.Connect(SceneBuilder.Need<GoalArrow>(b.Find("Goal arrow")), "shelter", b.Group("Point shelter arrow", null, new Vector3(-4.9f, 0f, 9.8f)));
         }
     }
 }

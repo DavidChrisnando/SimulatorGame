@@ -5,7 +5,8 @@ namespace HotelJuragan.Gameplay
 {
     /// <summary>
     /// Floats above the place where a new player has to go next. After the first guest the player knows every place,
-    /// so it comes back only for the first towels from the storage, the first laundry and an order from the warung.
+    /// so it comes back only for the first towels from the storage, the first laundry, an order from the warung,
+    /// and the first time someone shelters from the rain or Pak RT asks for something.
     /// </summary>
     public sealed class GoalArrow : MonoBehaviour
     {
@@ -20,6 +21,8 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Transform gate;
         [SerializeField] private Transform reception;
         [SerializeField] private Transform laundry;
+        [Tooltip("In front of the roof where someone waits for the rain to stop.")]
+        [SerializeField] private Transform shelter;
         [Tooltip("The people who order something from the warung, in the order of warung.place in Texts.txt.")]
         [SerializeField] private Transform[] customers = new Transform[0];
 
@@ -35,6 +38,8 @@ namespace HotelJuragan.Gameplay
                 if (game.GuestAtTable != null) return game.HadPayingGuest ? null : reception;
                 if (game.CarriesOrderTo > 0 && game.CarriesOrderTo <= customers.Length) return customers[game.CarriesOrderTo - 1];
                 if (game.IsLearningToCarry) return laundry; // The storage stands beside the machine.
+                if (game.IsFirstStranger && game.Tasks().Count == 0) return shelter;
+                if (game.IsFirstFavour && game.Tasks().Count == 0) return gate;
                 return game.UsesStock && game.Laundry.LoadsWashed == 0 && (game.ShouldWash || game.MustPutSheets) ? laundry : null;
             }
         }
