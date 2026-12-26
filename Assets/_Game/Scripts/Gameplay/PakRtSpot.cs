@@ -3,8 +3,8 @@ using UnityEngine;
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// Pak RT lives next door. When he has news he walks to the gate, stays for a moment, and goes home again. While he is there
-    /// the owner can talk to him. He never has to be there for the game to go on.
+    /// Pak RT lives next door. When he has news he walks to the gate, stays for a moment, and goes home again. With a request he
+    /// waits there for the answer. While he is there the owner can talk to him. He never has to be there for the game to go on.
     /// </summary>
     public sealed class PakRtSpot : ActionSpot
     {
@@ -19,11 +19,12 @@ namespace HotelJuragan.Gameplay
         private Vector3 post;
         private Quaternion postRotation;
         private float staysUntil;
+        private bool hasRequest;
         private bool isShown = true;
         private Collider body;
 
         private bool IsAtPost => transform.position == post;
-        private bool IsNeeded => Time.time < staysUntil;
+        private bool IsNeeded => hasRequest || Time.time < staysUntil;
 
         private void Awake()
         {
@@ -49,6 +50,9 @@ namespace HotelJuragan.Gameplay
 
         private void Update()
         {
+            bool isAsked = director.Game.IsFavourAsked;
+            if (hasRequest && !isAsked) staysUntil = 0f; // He has his answer, or it got late.
+            hasRequest = isAsked;
             Vector3 target = IsNeeded ? post : home;
             Show(IsNeeded || transform.position != home);
             Vector3 way = target - transform.position;

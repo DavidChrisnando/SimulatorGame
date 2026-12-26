@@ -41,13 +41,14 @@ namespace HotelJuragan.Gameplay
             var actor = GetComponent<GuestActor>();
             wasAsked = true;
             actor.StandStill(AnswerSeconds, director.OwnerPosition);
+            bool isSent = director.Game.WillPakRtSendGuest;
             IsAccepted = director.Game.Invite();
             if (IsAccepted)
             {
                 actor.WalkNormally();
                 director.Bring(actor);
             }
-            director.Say(null, director.RandomLine(IsAccepted ? "passerby.yes" : "passerby.no"));
+            director.Say(null, IsAccepted && isSent ? director.Texts.Get("favour.sent") : director.RandomLine(IsAccepted ? "passerby.yes" : "passerby.no"));
         }
     }
 }
