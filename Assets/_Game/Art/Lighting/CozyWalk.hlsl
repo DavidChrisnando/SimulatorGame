@@ -35,7 +35,7 @@ void CozyWalk(inout float3 p, inout float3 normal, float4 walk, float4 body)
 
     float swing = walk.y;
     float stride = sin(walk.x * 6.2832);
-    float pass = cos(walk.x * 6.2832); // 1 while the right foot passes the other in the air, -1 for the left one.
+    float passing = cos(walk.x * 6.2832); // 1 while the right foot passes the other in the air, -1 for the left one.
     float feet = saturate(p.y * 2.0);  // 0 at the ground, so the feet stay where they are.
     float side = p.x < 0.0 ? -1.0 : 1.0;
 
@@ -55,7 +55,7 @@ void CozyWalk(inout float3 p, inout float3 normal, float4 walk, float4 body)
         float loose = lerp(walk.z == WALK_SKIRT ? 0.3 : 0.55, 1.0, leg);
 
         // The foot that comes forward is lifted.
-        float lift = saturate(which * pass) * leg * swing;
+        float lift = saturate(which * passing) * leg * swing;
         float knee = -1.5 * lift * (1.0 - smoothstep(WALK_KNEE - 0.05, WALK_KNEE + 0.05, p.y));
         float hip = (which * swing * stride + 0.35 * lift) * loose * down;
         WalkSwing(p, WALK_KNEE, knee);
@@ -64,7 +64,7 @@ void CozyWalk(inout float3 p, inout float3 normal, float4 walk, float4 body)
 
         // The body sinks a little between two steps and rises over each foot.
         p.y -= 0.3 * WALK_HIP * (1.0 - cos(swing * stride));
-        p.y += 0.03 * swing * abs(pass) * feet;
+        p.y += 0.03 * swing * abs(passing) * feet;
         // Soles stay flat on the ground.
         p.y = max(p.y, 0.0);
     }
@@ -80,13 +80,13 @@ void CozyWalk(inout float3 p, inout float3 normal, float4 walk, float4 body)
 
     // The body above the hips leans, waddles a little over the foot that stands, breathes and shifts its weight.
     float top = max(smoothstep(0.42, 0.62, p.y), arm);
-    p.x += (0.018 * body.w - 0.035 * swing * pass) * feet;
+    p.x += (0.018 * body.w - 0.035 * swing * passing) * feet;
     p.y += 0.008 * body.z * top;
     p.z *= 1.0 + 0.018 * body.z * top * (1.0 - smoothstep(0.85, 1.0, p.y));
     float bow = -body.x * top;
     WalkSwing(p, 0.5, bow);
     WalkSwing(normal, 0.0, bow);
-    float roll = (body.y + 0.022 * body.w - 0.09 * swing * pass) * top;
+    float roll = (body.y + 0.022 * body.w - 0.09 * swing * passing) * top;
     p.xy += float2(p.y - 0.5, -p.x) * roll;
     normal.xy += float2(normal.y, -normal.x) * roll;
 }
