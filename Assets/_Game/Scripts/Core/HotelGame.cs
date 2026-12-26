@@ -246,6 +246,7 @@ namespace HotelJuragan.Core
             SaveMoments(save);
             SaveQuests(save);
             SaveGatherings(save);
+            SaveVillage(save);
             SaveYard(save);
             SaveBooking(save);
             save.breakfastOrders = OrdersServed;
@@ -309,6 +310,7 @@ namespace HotelJuragan.Core
             RestoreMoments(save);
             RestoreQuests(save);
             RestoreGatherings(save);
+            RestoreVillage(save);
             RestoreYard(save);
             RestoreBooking(save);
             OrdersServed = save.breakfastOrders;

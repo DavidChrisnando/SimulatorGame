@@ -1,0 +1,93 @@
+using System;
+
+namespace HotelJuragan.Core
+{
+    /// <summary>The parts of the village, in the order in which they open.</summary>
+    public enum VillageArea { Street, PathBehind, Fields, Square }
+
+    // The part of the rules about the village around the hotel: which parts are open, and the vegetable garden on the path behind it.
+    // An area opens with a star, so the hotel and the map grow together and only the last harvest has to be saved.
+    public sealed partial class HotelGame
+    {
+        private const int GardenOpens = 6 * 60;
+        private const int GardenCloses = 18 * 60;
+
+        private int harvestDay; // The last day the owner harvested, or 0.
+
+        /// <summary>A part of the village can be explored from now on.</summary>
+        public event Action<VillageArea> AreaOpened;
+
+        /// <summary>The owner picked vegetables. Gives how many portions of ingredients that is.</summary>
+        public event Action<int> Harvested;
+
+        /// <summary>The number of stars that opens this area. The street is open from the first day.</summary>
+        public static int StarsFor(VillageArea area) => (int)area;
+
+        /// <summary>False for an area that is only on the map yet, because it still has to be made.</summary>
+        public static bool IsMade(VillageArea area) => area <= VillageArea.PathBehind;
+
+        public bool IsAreaOpen(VillageArea area) => IsMade(area) && Stars >= StarsFor(area);
+
+        /// <summary>The next area that a star opens, or null if the player has seen everything there is.</summary>
+        public VillageArea? NextArea
+        {
+            get
+            {
+                foreach (VillageArea area in (VillageArea[])Enum.GetValues(typeof(VillageArea)))
+                {
+                    if (IsMade(area) && !IsAreaOpen(area)) return area;
+                }
+                return null;
+            }
+        }
+
+        private void OpenAreas(int stars)
+        {
+            foreach (VillageArea area in (VillageArea[])Enum.GetValues(typeof(VillageArea)))
+            {
+                if (IsMade(area) && StarsFor(area) == stars) AreaOpened?.Invoke(area);
+            }
+        }
+
+        // The vegetable garden
+
+        /// <summary>From 1 for bare earth to 3 for ripe, so the player sees that waiting helps.</summary>
+        public int GardenStage
+        {
+            get
+            {
+                if (IsGardenRipe) return 3;
+                return Clock.Day - harvestDay > 0 ? 2 : 1;
+            }
+        }
+
+        /// <summary>In how many days there is something to pick again. 0 means now.</summary>
+        public int DaysUntilHarvest => harvestDay == 0 ? 0 : Math.Max(0, harvestDay + values.GardenDays - Clock.Day);
+
+        private bool IsGardenRipe => DaysUntilHarvest == 0;
+
+        /// <summary>The neighbour who owns the garden is there.</summary>
+        public bool IsGardenerThere => values.GardenPortions > 0 && IsOpen && IsAreaOpen(VillageArea.PathBehind)
+            && Clock.MinuteOfDay >= GardenOpens && Clock.MinuteOfDay < GardenCloses;
+
+        /// <summary>How many portions the storage can still take from one harvest.</summary>
+        public int HarvestPortions => Math.Max(0, Math.Min(values.GardenPortions, StorageSpace - Owned(StockItem.Food) - Stock.OnTheWay(StockItem.Food)));
+
+        public bool CanHarvest => IsGardenerThere && IsGardenRipe && HasBreakfastDisplay && UsesStock && HarvestPortions > 0;
+
+        /// <summary>A gift from the garden for the breakfast of the guests. It never brings money.</summary>
+        public bool Harvest()
+        {
+            if (!CanHarvest) return false;
+            int portions = HarvestPortions;
+            Stock.Put(StockItem.Food, portions);
+            harvestDay = Clock.Day;
+            Harvested?.Invoke(portions);
+            return Done();
+        }
+
+        private void SaveVillage(SaveData save) => save.harvestDay = harvestDay;
+
+        private void RestoreVillage(SaveData save) => harvestDay = save.harvestDay;
+    }
+}

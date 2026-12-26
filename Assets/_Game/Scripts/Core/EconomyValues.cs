@@ -82,6 +82,9 @@ namespace HotelJuragan.Core
         public long WarungOrderPay;
         /// <summary>On top for an order that goes past a gateway of the street.</summary>
         public long WarungFarBonus;
+        /// <summary>Portions of ingredients from one harvest in the garden behind the hotel. 0 leaves the garden out.</summary>
+        public int GardenPortions;
+        public int GardenDays;
         /// <summary>After this many orders, Bu Sri pays the bonus on top of each one.</summary>
         public int WarungOrdersForBonus;
         public long WarungBonus;
