@@ -52,12 +52,12 @@ namespace HotelJuragan.Tests
         [Test]
         public void AStoryGoesOnWithEachChat()
         {
-            Guest guest = SomeoneComes(change: save => save.stays[2].chattedAt = save.stays[2].paidAt + 10);
+            Guest guest = SomeoneComes(change: save => save.stays[2].toldStory = true);
             bool IsSame(int number) => number == guest.Number;
-            Assert.AreEqual(1, game.ChatsWith(IsSame), "The chat of the last stay.");
-            Assert.AreEqual(0, game.ChatsWith(number => number == 101));
+            Assert.AreEqual(1, game.StoryPartsFrom(IsSame), "The chat of the last stay.");
+            Assert.AreEqual(0, game.StoryPartsFrom(number => number == 101));
             game = new HotelGame(values, () => 0.5, game.ToSave());
-            Assert.AreEqual(1, game.ChatsWith(IsSame));
+            Assert.AreEqual(1, game.StoryPartsFrom(IsSame));
         }
 
         [Test]

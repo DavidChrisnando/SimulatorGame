@@ -51,6 +51,9 @@ namespace HotelJuragan.Core
         /// <summary>When the owner had a chat with this guest, or 0.</summary>
         public long chattedAt;
 
+        /// <summary>In that chat they went on with their story, because nothing much bothered them.</summary>
+        public bool toldStory;
+
         // A cup of tea in the evening. Minutes on the game clock, or 0 when it didn't happen.
         public long teaAskedAt;
         public long teaGivenAt;

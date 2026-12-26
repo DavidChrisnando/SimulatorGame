@@ -207,6 +207,7 @@ namespace HotelJuragan.Tests
             save.minute = GameClock.StartOfDay(day) + minuteOfDay;
             save.plannedDay = day;
             save.visitors.Clear();
+            save.warungDay = day; // Otherwise Bu Sri's very first orders stop Lewati at 16.00.
         }
 
         /// <summary>Closes the game and continues it, with this change in the save.</summary>

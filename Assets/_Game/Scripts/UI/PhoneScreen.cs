@@ -87,6 +87,7 @@ namespace HotelJuragan.UI
         private readonly List<Row> rows = new List<Row>();
         private bool isStarReady;
         private int shownStory; // The number of the name whose story is open, or 0.
+        private int firstName; // Where the list of names was.
         private int rowCount;
         private Text phoneButtonWords;
         private Vector2[] appPlaces;
@@ -299,7 +300,8 @@ namespace HotelJuragan.UI
             {
                 bool isList = shownStory == 0;
                 shownStory = 0;
-                ShowRows(isList ? PhonePage.Reviews : PhonePage.Stories, 0);
+                if (isList) ShowRows(PhonePage.Reviews, 0);
+                else ShowRows(PhonePage.Stories, firstName);
             }
             else if (page == PhonePage.Locked) ShowRows(PhonePage.Level, 0);
             else if (page == PhonePage.Furniture)
@@ -1167,7 +1169,7 @@ namespace HotelJuragan.UI
         }
 
         /// <summary>How much of the story of this name guests have told in chats.</summary>
-        private int PartsKnown(int name) => Math.Min(texts.CountLines("story." + name), game.ChatsWith(number => texts.NameNumber(number) == name));
+        private int PartsKnown(int name) => Math.Min(texts.CountLines("story." + name), game.StoryPartsFrom(number => texts.NameNumber(number) == name));
 
         private Row StoriesRow(int known)
         {
@@ -1203,6 +1205,7 @@ namespace HotelJuragan.UI
                     Tapped = () =>
                     {
                         shownStory = name;
+                        firstName = firstRow;
                         ShowRows(PhonePage.Stories, 0);
                     }
                 });

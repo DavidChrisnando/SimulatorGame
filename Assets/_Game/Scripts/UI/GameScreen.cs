@@ -198,7 +198,6 @@ namespace HotelJuragan.UI
             game.LeavesFell += ShowLeaves;
             game.CatCame += ShowCat;
             game.StrangerSheltered += ShowRain;
-            game.CatPetted += ShowCatPetted;
             game.CatNamed += ShowCatName;
             game.CatMovedIn += ShowCatLivesHere;
             game.SuppliesDelivered += ShowBoxes;
@@ -290,7 +289,6 @@ namespace HotelJuragan.UI
                 game.LeavesFell -= ShowLeaves;
                 game.CatCame -= ShowCat;
                 game.StrangerSheltered -= ShowRain;
-                game.CatPetted -= ShowCatPetted;
                 game.CatNamed -= ShowCatName;
                 game.CatMovedIn -= ShowCatLivesHere;
                 game.SuppliesDelivered -= ShowBoxes;
@@ -765,18 +763,13 @@ namespace HotelJuragan.UI
 
         private void ShowCat() => ShowWords(director.Texts.Get("cat.first"));
 
-        /// <summary>When the player may choose a name, that question is enough.</summary>
-        private void ShowCatPetted()
-        {
-            if (!game.CanNameCat) ShowWords(director.Texts.Get(director.RandomLine("cat.petted")));
-        }
+        private void ShowCatName() => waitingWords.AddImportant(director.Texts.Get("cat.named", director.Texts.Get("cat.name." + game.CatName)));
 
-        private void ShowCatName() => ShowWords(director.Texts.Get("cat.named", director.Texts.Get("cat.name." + game.CatName)));
-
-        private void ShowCatLivesHere() => ShowWords(director.Texts.Get("cat.lives", director.Texts.Get("cat.name." + game.CatName)));
+        private void ShowCatLivesHere() => waitingWords.AddImportant(director.Texts.Get("cat.lives", director.Texts.Get("cat.name." + game.CatName)));
 
         private void ShowRain()
         {
+            if (game.IsSkipping) return; // The rain is over before anyone reaches the roof.
             ShowWords(director.Texts.Get(knowsRain ? "rain.again" : "rain.first"));
             knowsRain = true;
         }
