@@ -53,7 +53,7 @@ Nearly the complete hotel, from an older test game: day 44, about 11.00, Rp5.000
 3. **What comes after the third star?** Nothing is left to buy. More to do in this hotel, a second place, or first a version on your phone?
 4. **Staff** cost a little more than they bring in, and save you work. Is that a fair deal? They now also sweep and bring towels. Does it still feel like your own hotel, or is too little left to do?
 5. **The weekly tax,** 5% from two weeks after Kamar 2. Keep it, change it or drop it?
-6. **Cleaning** takes 6 seconds at level 1. Too long in the first minutes?
+6. **Cleaning** takes 7 seconds at level 1. Too long in the first minutes?
 7. **The pretend ads:** 50% more profit after a day, and deliveries finished now. Would you tap them, and does the game feel fair without them?
 
 ## If you have more time

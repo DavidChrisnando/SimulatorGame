@@ -10,7 +10,7 @@ namespace HotelJuragan.Tests
         public static readonly int[] SkillLevels = { 0, 30, 100, 250, 500 };
         public static readonly JobTime[] Jobs =
         {
-            new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 6, 5, 4, 3, 2 }, xp = 10 },
+            new JobTime { kind = JobKind.CleanRoom, skill = Skill.Cleaning, seconds = new[] { 7, 6, 5, 4, 3 }, xp = 10 },
             new JobTime { kind = JobKind.MinorRepair, skill = Skill.Repair, seconds = new[] { 10, 9, 7, 6, 4 }, xp = 10 },
             new JobTime { kind = JobKind.StandardRepair, skill = Skill.Repair, seconds = new[] { 20, 17, 14, 11, 8 }, xp = 20 },
             new JobTime { kind = JobKind.MajorRepair, skill = Skill.Repair, seconds = new[] { 30, 26, 21, 17, 12 }, xp = 30 },

@@ -14,7 +14,7 @@ David approved this batch and asked for a rounder start and more relatable room 
 | Kamar 4, three steps | Rp1.800.000 | 3 x Rp800.000 = Rp2.400.000 |
 | Kamar 5 and 6, each | Rp2.000.000 | 1.200.000 + 1.400.000 = Rp2.600.000 |
 | Kamar 7 and 8, each | Rp2.500.000 | 1.400.000 + 1.600.000 = Rp3.000.000 |
-| Cleaning at levels 1 to 5 | 8 seconds at level 1 | 6, 5, 4, 3 and 2 seconds |
+| Cleaning at levels 1 to 5 | 8 seconds at level 1 | 7, 6, 5, 4 and 3 seconds |
 
 Small jobs for Bu Sri are new on 24 December: up to three orders a day from 16.00, Rp15.000 each and Rp20.000 after ten orders. Soap costs Rp3.000 and toilet paper Rp5.000 at the warung. In the simulation, with walks that are guesses, a player who takes three a day has Kamar 2 three to four game days earlier, but at most two minutes sooner. They fill the evening more than they speed up the game. Not played yet.
 
