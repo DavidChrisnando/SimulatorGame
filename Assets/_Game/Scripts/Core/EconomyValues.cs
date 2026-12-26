@@ -86,6 +86,8 @@ namespace HotelJuragan.Core
         public long WarungSoapPrice;
         public long WarungPaperPrice;
 
+        /// <summary>A cat visits the yard in the afternoon.</summary>
+        public bool CatVisits;
         /// <summary>Pak RT asks for one thing from the storage on some evenings.</summary>
         public bool PakRtAsksFavours;
         /// <summary>On the other evenings a guest may ask for tea.</summary>
