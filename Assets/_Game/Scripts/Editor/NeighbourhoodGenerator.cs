@@ -95,6 +95,7 @@ namespace HotelJuragan.EditorTools
             builder.Connect(floor, "longFloor", builder.Find("Long floor"));
             BuildStairsSpots(builder, director, owner);
             UseCozyLight();
+            if (owner != null) BuildWalk(builder, owner.gameObject);
 
             Object[] signs = new[] { "Business sign text", "Toilet sign text" }.Select(builder.Find).Where(item => item != null)
                 .Select(item => (Object)item.transform).ToArray();

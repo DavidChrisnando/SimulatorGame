@@ -66,7 +66,9 @@ namespace HotelJuragan.Gameplay
         {
             bool isMan = System.Array.IndexOf(shirts, shown) < GuestActor.FirstWoman;
             Mesh body = sits ? (isMan ? manSitting : womanSitting) : isMan ? man : woman;
-            if (body != null) GetComponent<MeshFilter>().sharedMesh = body;
+            if (body == null) return;
+            GetComponent<MeshFilter>().sharedMesh = body;
+            if (TryGetComponent(out WalkMotion motion)) motion.Fit(body);
         }
     }
 }
