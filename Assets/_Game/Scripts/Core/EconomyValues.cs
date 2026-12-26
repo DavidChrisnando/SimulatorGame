@@ -92,6 +92,10 @@ namespace HotelJuragan.Core
         public double InviteChanceInRain;
         /// <summary>A cat visits the yard in the afternoon.</summary>
         public bool CatVisits;
+
+        /// <summary>Whether neighbours have side quests, and whether the street has its gatherings. Tests of other rules leave them out.</summary>
+        public bool NeighboursHaveQuests;
+        public bool StreetGathers;
         /// <summary>Pak RT asks for one thing from the storage on some evenings.</summary>
         public bool PakRtAsksFavours;
         /// <summary>On the other evenings a guest may ask for tea.</summary>
