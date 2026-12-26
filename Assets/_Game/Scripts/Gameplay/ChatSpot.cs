@@ -12,11 +12,14 @@ namespace HotelJuragan.Gameplay
     {
         private const float ChatSeconds = 3.5f;
 
+        private float thanksUntil;
+
         /// <summary>Whose body this is now, or null.</summary>
         public Guest Guest { get; set; }
 
         private bool WantsTea => Guest != null && director.Game.GuestWantingTea == Guest;
-        private bool CanChat => Guest != null && director.Game.CanChatWith(Guest);
+        // A second tap right after the tea would hide the thanks.
+        private bool CanChat => Guest != null && Time.time >= thanksUntil && director.Game.CanChatWith(Guest);
 
         public override string ActionLabel => WantsTea ? director.Texts.Get("action.tea") : CanChat ? director.Texts.Get("action.chat") : "";
         public override string InfoTitle => WantsTea || CanChat ? director.Texts.GuestName(Guest.Number) : "";
@@ -39,6 +42,7 @@ namespace HotelJuragan.Gameplay
             if (director.Game.GiveTea(Guest))
             {
                 GetComponent<GuestActor>().StandStill(ChatSeconds, director.OwnerPosition);
+                thanksUntil = Time.time + ChatSeconds;
                 director.Say(Guest, director.RandomLine("say.tea_thanks"));
                 return;
             }

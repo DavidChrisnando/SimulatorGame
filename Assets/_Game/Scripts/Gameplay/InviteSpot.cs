@@ -48,7 +48,7 @@ namespace HotelJuragan.Gameplay
                 actor.WalkNormally();
                 director.Bring(actor);
             }
-            director.Say(null, IsAccepted && isSent ? director.Texts.Get("favour.sent") : director.RandomLine(IsAccepted ? "passerby.yes" : "passerby.no"));
+            director.Say(null, IsAccepted && isSent ? "favour.sent" : director.RandomLine(IsAccepted ? "passerby.yes" : "passerby.no"));
         }
     }
 }

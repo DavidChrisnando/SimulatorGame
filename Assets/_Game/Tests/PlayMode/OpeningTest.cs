@@ -3691,7 +3691,7 @@ namespace HotelJuragan.Tests
             var look = UnityEngine.Object.FindFirstObjectByType<ActionButtonLook>(FindObjectsInactive.Include);
             Text words = look.GetComponentInChildren<Text>(true);
             string[] ids = { "serve", "clean", "cook", "cooking", "clean_room", "wash", "washing", "storage.1", "storage.2", "storage.3", "storage.4", "clean_on", "cleaning", "mattress",
-                "fan", "ac", "bathroom", "bed", "upgrade", "repairing", "towel", "sheet", "paper", "breakfast", "canopy", "land", "up", "again", "give_order", "talk", "chat", "invite",
+                "fan", "ac", "bathroom", "bed", "upgrade", "repairing", "towel", "sheet", "paper", "breakfast", "canopy", "land", "up", "again", "give_order", "talk", "chat", "tea", "invite",
                 "sweep", "boxes", "build", "tidy", "open" };
             foreach (string id in ids)
             {

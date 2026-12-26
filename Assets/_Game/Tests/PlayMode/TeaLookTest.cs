@@ -77,9 +77,10 @@ namespace HotelJuragan.Tests
             toOwner.y = 0f;
             Assert.Less(Vector3.Angle(spot.transform.forward, toOwner), 20f, "Looks at the owner.");
 
-            Assert.AreEqual("Ngobrol", spot.ActionLabel);
+            Assert.AreEqual("", spot.ActionLabel, "A second tap doesn't hide the thanks.");
             Assert.IsFalse(spot.IsUrgent);
             yield return new WaitForSeconds(5f);
+            Assert.AreEqual("Ngobrol", spot.ActionLabel);
             Assert.IsTrue(spot.isActiveAndEnabled, "There is time for a chat.");
             Assert.AreEqual(spot, interactor.Current);
             yield return Press(interactor);

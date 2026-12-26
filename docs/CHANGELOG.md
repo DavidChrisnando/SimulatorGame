@@ -3,6 +3,9 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-26: More to do in the evening, not yet run in Unity. Bu Sri's last order comes after 19.00, for the same pay, and her customers have names. On Tuesday, Thursday and Saturday Pak RT asks for a soap or paper, and who helps him gets a sure guest from the street the next day. On the other evenings a guest may ask for tea in the yard, which makes a tip more likely. Nobody minds if the player skips them.
+- 2026-12-26: Guests tell a story in a chat that goes on the next time someone with that name stays: twelve names with three parts each.
+- 2026-12-26: A clear message and a mark on the phone say when everything for the next star is ready (T-39).
 - 2026-12-26: A simple hotel stays simple until the player chooses more. The stone and the pots of the yard, the lantern, pot and mat at Kamar 1, the carpet with palms, Dimas' uniform, the big reception and the long breakfast display no longer come by themselves. They are free in Hias from the same stars as before, and can be taken away again. Older hotels with stars keep them. Prices, pace and stars are the same.
 - 2026-12-26: The yard gets a grey stone path with Kamar 1, stone everywhere and three of Jiliani's terrace pots with the first star, and five more pots with the second (third batch in TEAM_CHECK.md).
 - 2026-12-26: Warmer evenings: honey light at 18.00, mauve until the blue night at 23.00, lit curtain windows, soft shadows and fewer triangles (second batch in TEAM_CHECK.md).

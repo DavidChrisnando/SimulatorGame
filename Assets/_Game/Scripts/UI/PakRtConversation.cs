@@ -50,7 +50,8 @@ namespace HotelJuragan.UI
                 {
                     game.DeclineFavour();
                     Say(Words("favour.understands"));
-                }));
+                }),
+                new Choice(Words("favour.wait"), null)); // Bu Sri sells both until 21.00.
         }
 
         private void Say(string words) => panel.Talk(Words("pakrt.name"), Portrait.PakRt, words, Words("talk.answer"), new Choice(Words("pakrt.close"), null));

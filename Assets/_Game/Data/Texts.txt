@@ -570,6 +570,7 @@ favour.ask.2 = Di pos ronda tisunya habis. Boleh minta satu dari gudangmu?
 favour.give = Kasih satu
 favour.none = Di gudang lagi habis
 favour.no = Maaf, lagi butuh
+favour.wait = Sebentar, ya
 favour.thanks = Makasih banyak! Besok saya bilang ke orang di jalan supaya mampir ke tempatmu.
 favour.understands = Nggak apa-apa, saya coba tanya tetangga lain. Selamat malam!
 favour.sent = Kata Pak RT, tempatnya nyaman. Saya ikut, ya!

@@ -186,6 +186,18 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void SomeoneInvitedTheSameEveningDoesntUseUpTheSureGuest()
+        {
+            Assert.IsTrue(AsksOn(2));
+            game.GiveFavour();
+            values.InviteChance = values.InviteChanceWhenTidy = 1;
+            ContinueQuietly(2, 19 * 60 + 40);
+            Assert.IsTrue(game.Invite());
+            ContinueQuietly(3, 9 * 60);
+            Assert.IsTrue(game.WillPakRtSendGuest);
+        }
+
+        [Test]
         public void TheSureGuestIsLostAfterThatDay()
         {
             Assert.IsTrue(AsksOn(2));
