@@ -1,8 +1,9 @@
 // How almost everything in Hotel Juragan is drawn. It replaces Unity's Simple Lit and keeps its colours and pictures.
 // Added to the sun and its shadow: light from the sky, the sides and the ground, the nearest lamps, darker feet of walls and
 // furniture, soft marks on the surface, a bright edge around people, and richer colours. The sums are in CozyLight.hlsl.
+// In the rain, ground, roofs and wood in the open air get dark and shiny. Those sums are in CozyRain.hlsl.
 // One light, one pass and no full-screen effect, so it stays cheap on a phone. With COZY_SIMPLE it leaves out the lamps,
-// the marks and the bright edge, for very slow phones.
+// the marks, the wet ground and the bright edge, for very slow phones.
 Shader "Hotel Juragan/Cozy Lit"
 {
     Properties
@@ -67,6 +68,9 @@ Shader "Hotel Juragan/Cozy Lit"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "CozyLight.hlsl"
+            #include "CozyRain.hlsl"
+
+            TEXTURE2D(_CozyCover); // How high the roofs are. Only looked at while something is wet.
 
             struct Attributes
             {
@@ -101,12 +105,21 @@ Shader "Hotel Juragan/Cozy Lit"
                 half3 normal = half3(normalize(input.normalWS));
                 half3 colour = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
             #if !defined(COZY_SIMPLE)
+                half3 wet = half3(0.0, 0.0, 0.0);
                 // People, furniture and everything else that is smooth leave this out.
                 UNITY_BRANCH
                 if (_SurfaceWaves + dot(abs(_SurfaceAmount), half4(1.0, 1.0, 1.0, 1.0)) > 0.0)
                 {
                     half4 marks = SAMPLE_TEXTURE2D(_SurfaceMap, sampler_SurfaceMap, CozySurfacePlace(input.positionWS, normal));
                     colour = CozySurface(colour, marks, _SurfaceAmount, _SurfaceWaves, input.positionWS);
+
+                    UNITY_BRANCH
+                    if (_CozyWet > 0.0)
+                    {
+                        half cover = SAMPLE_TEXTURE2D_LOD(_CozyCover, sampler_LinearClamp, CozyCoverSpot(input.positionWS), 0).r;
+                        wet = CozyWetness(marks, _SurfaceAmount, normal.y, CozyOpenAir(cover, input.positionWS.y), input.positionWS);
+                        colour = CozyWetColour(colour, wet);
+                    }
                 }
             #endif
 
@@ -134,9 +147,14 @@ Shader "Hotel Juragan/Cozy Lit"
                     half edge = 1.0 - saturate(dot(normal, half3(normalize(_WorldSpaceCameraPos - input.positionWS))));
                     light += (input.shadeLight + sun.color * 0.35) * (_Rim * 2.5 * edge * edge * edge);
                 }
-            #endif
 
+                half3 seen = colour * light;
+                UNITY_BRANCH
+                if (wet.x > 0.0) seen += CozyWetShine(wet, input.positionWS, normal, half3(normalize(_WorldSpaceCameraPos - input.positionWS)));
+                return half4(CozyGrade(seen), 1.0);
+            #else
                 return half4(CozyGrade(colour * light), 1.0);
+            #endif
             }
             ENDHLSL
         }
