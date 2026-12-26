@@ -86,6 +86,10 @@ namespace HotelJuragan.Core
         public long WarungSoapPrice;
         public long WarungPaperPrice;
 
+        /// <summary>The chance of rain on a day, from 0 to 1.</summary>
+        public double RainChance;
+        /// <summary>The chance that someone who waits under the roof takes a free room.</summary>
+        public double InviteChanceInRain;
         /// <summary>A cat visits the yard in the afternoon.</summary>
         public bool CatVisits;
         /// <summary>Pak RT asks for one thing from the storage on some evenings.</summary>
