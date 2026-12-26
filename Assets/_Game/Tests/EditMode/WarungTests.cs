@@ -122,6 +122,17 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void WhoTookNoOrderIsNotToldTwice()
+        {
+            Open(15 * 60);
+            int told = 0;
+            game.WarungOrdersReady += _ => told++;
+            PassUntil(20 * 60);
+            Assert.AreEqual(1, told);
+            Assert.AreEqual(3, game.WarungOrdersLeft);
+        }
+
+        [Test]
         public void TheOrderAndTheHelpAreSaved()
         {
             Open(17 * 60, save => save.warungOrdersDelivered = 9);

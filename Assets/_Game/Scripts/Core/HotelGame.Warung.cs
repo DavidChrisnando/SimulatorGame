@@ -103,7 +103,7 @@ namespace HotelJuragan.Core
                 WarungOrderReturned?.Invoke();
                 Done();
             }
-            bool isLastReady = Clock.MinuteOfDay == LastOrderStarts && CanTakeOrder;
+            bool isLastReady = Clock.MinuteOfDay == LastOrderStarts && WarungOrdersTaken > 0 && WarungOrdersLeft == 1 && CanTakeOrder;
             if (Clock.MinuteOfDay != OrdersStart && !isLastReady) return;
             bool isFirstTime = WarungOrdersDelivered == 0 && warungDay == 0;
             if (isFirstTime) IsSkipping = false; // Otherwise the player would never notice it.
