@@ -9,11 +9,14 @@ namespace HotelJuragan.Core
     // no pace, never stop Lewati, and nobody has to join.
     public sealed partial class HotelGame
     {
-        // Each lasts about 45 real seconds, and people need some of that to walk there.
+        // Each lasts about 45 real seconds.
         public const int ExerciseStarts = 6 * 60 + 10;
         public const int ExerciseEnds = 7 * 60 + 40;
         public const int MusicStarts = 19 * 60 + 10;
         public const int MusicEnds = 20 * 60 + 40;
+
+        /// <summary>So long before it, people set out. The walk from the end of the street takes about twenty real seconds.</summary>
+        public const int MinutesToGather = 44;
 
         private Gathering lastGathering; // What the last minute had, to notice the start and the end.
         private int gatheringJoinedDay;
@@ -28,17 +31,19 @@ namespace HotelJuragan.Core
         public int GatheringsJoined { get; private set; }
 
         /// <summary>Exercise on Sunday morning and music on Friday evening, but not while the street celebrates and not in the rain.</summary>
-        public Gathering GatheringNow
+        public Gathering GatheringNow => GatheringWithin(0);
+
+        /// <summary>The same, and also true while people are already on their way to it.</summary>
+        public Gathering GatheringAhead => GatheringWithin(MinutesToGather);
+
+        private Gathering GatheringWithin(int minutes)
         {
-            get
+            if (!values.StreetGathers || !IsOpen || stays.Count < GuestsBeforeDemand || Demand.IsEvent(Clock.Day, values)) return Gathering.None;
+            switch ((Clock.Day - 1) % 7) // Day 1 is a Monday.
             {
-                if (!values.StreetGathers || !IsOpen || stays.Count < GuestsBeforeDemand || Demand.IsEvent(Clock.Day, values)) return Gathering.None;
-                switch ((Clock.Day - 1) % 7) // Day 1 is a Monday.
-                {
-                    case 4: return IsDryFor(MusicStarts, MusicEnds) ? Gathering.Music : Gathering.None;
-                    case 6: return IsDryFor(ExerciseStarts, ExerciseEnds) ? Gathering.Exercise : Gathering.None;
-                    default: return Gathering.None;
-                }
+                case 4: return IsDryFor(MusicStarts, MusicEnds, minutes) ? Gathering.Music : Gathering.None;
+                case 6: return IsDryFor(ExerciseStarts, ExerciseEnds, minutes) ? Gathering.Exercise : Gathering.None;
+                default: return Gathering.None;
             }
         }
 
@@ -51,11 +56,11 @@ namespace HotelJuragan.Core
             return Done();
         }
 
-        /// <summary>It is that time of the day, and no rain sent everybody home. They don't come back after a shower.</summary>
-        private bool IsDryFor(int start, int end)
+        /// <summary>It is that time of the day, or so many minutes before it, and no rain sent everybody home. They don't come back after a shower.</summary>
+        private bool IsDryFor(int start, int end, int before)
         {
             int now = Clock.MinuteOfDay;
-            if (now < start || now >= end) return false;
+            if (now < start - before || now >= end) return false;
             PlanRain();
             return now < rainFrom || rainUntil <= start;
         }

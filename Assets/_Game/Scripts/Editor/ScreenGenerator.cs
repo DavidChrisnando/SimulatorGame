@@ -33,6 +33,7 @@ namespace HotelJuragan.EditorTools
         private const string FontFolder = "Assets/_Game/Art/Fonts";
         private const string Headline = "Baloo2-Bold";
         private const string Plain = "Nunito-Bold";
+        private const string PhonePictures = "Assets/_Game/Art/UI/Phone/";
         private const float RimWidth = 5f;
 
         private static readonly Vector2 Centre = new Vector2(0.5f, 0.5f);
@@ -471,17 +472,17 @@ namespace HotelJuragan.EditorTools
             Text clock = CardWords(b, "Phone clock", inside, TopLeft, new Vector2(156f, -70f), new Vector2(1100f, 52f), WordSize, Plain);
             Button close = CardButton(b, "Phone close", inside, TopRight, new Vector2(-20f, -6f), new Vector2(160f, ButtonHeight), Color.white, 26f, 4f);
 
+            var padlockPicture = AssetDatabase.LoadAssetAtPath<Texture2D>(PhonePictures + "Lock.png");
             var rows = new Object[rowCount];
-            var values = new Object[rowCount];
-            var faces = new Object[rowCount];
-            for (int i = 0; i < rowCount; i++)
-            {
-                string id = "Phone row " + (i + 1);
-                rows[i] = PhoneRowButton(b, id, inside, new Vector2(0f, -140f - 125f * i));
-                GameObject face = Face(b, id + " face", Of(((Button)rows[i])?.gameObject), new Vector2(0f, 0.5f), new Vector2(18f, 0f), 108f);
-                faces[i] = face != null ? face.GetComponent<RawImage>() : null;
-                values[i] = CardWords(b, id + " value", Of(((Button)rows[i])?.gameObject), new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(400f, 112f), WordSize, Headline, TextAnchor.MiddleRight);
-            }
+            for (int i = 0; i < rowCount; i++) rows[i] = PhoneRowParts(b, "Phone row " + (i + 1), inside, new Vector2(0f, -140f - 125f * i), padlockPicture);
+            Object[] pictures = System.Enum.GetNames(typeof(PhonePicture)).Skip(1).Select(name => (Object)AssetDatabase.LoadAssetAtPath<Texture2D>(PhonePictures + name + ".png")).ToArray();
+            if (pictures.All(picture => picture != null)) b.Connect(phone, "pictures", pictures);
+            else Debug.LogError("A picture for the phone is missing in " + PhonePictures);
+
+            GameObject map = Rect(b, "Phone map", inside, Top, new Vector2(0f, -142f), new Vector2(1460f, 620f), () => CreateShape<VillageMap>(false));
+            if (map != null) b.Connect(map.GetComponent<VillageMap>(), "font", AssetDatabase.LoadAssetAtPath<Font>($"{FontFolder}/{Headline}.ttf"));
+            b.Connect(phone, "map", map != null ? map.GetComponent<VillageMap>() : null);
+
             Text words = CardWords(b, "Phone receipt words", inside, TopLeft, new Vector2(280f, -150f), new Vector2(420f, 600f), WordSize, Plain, TextAnchor.UpperLeft);
             Text amounts = CardWords(b, "Phone receipt values", inside, TopRight, new Vector2(-280f, -150f), new Vector2(520f, 600f), WordSize, Plain, TextAnchor.UpperRight);
             foreach (Text column in new[] { words, amounts }.Where(item => item != null)) column.lineSpacing = 0.85f;
@@ -497,9 +498,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(phone, "title", title);
             b.Connect(phone, "clockText", clock);
             b.Connect(phone, "closeButton", close);
-            b.Connect(phone, "rowButtons", rows);
-            b.Connect(phone, "rowValues", values);
-            if (faces.All(item => item != null)) b.Connect(phone, "rowFaces", faces);
+            b.Connect(phone, "rowViews", rows);
             b.Connect(phone, "receiptWords", words);
             b.Connect(phone, "receiptValues", amounts);
             b.Connect(phone, "backButton", back);
@@ -593,11 +592,20 @@ namespace HotelJuragan.EditorTools
             b.Connect(phone, "newMarks", marks);
             b.Connect(phone, "newMarkOnButton", NewMark(b, "Phone button new", b.Find("Phone button"), new Vector2(56f, 56f), "!"));
 
-            GameObject badge = Rounded(b, "Phone stock badge", Of(b.Find("Phone app " + ((int)PhonePage.Stock + 1))), TopRight, new Vector2(16f, 16f), new Vector2(52f, 52f), Red, 26f);
-            Stretch(b, "Phone stock badge text", Of(badge), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "!", WordSize, Color.white));
-            b.Connect(phone, "stockBadge", badge);
+            b.Connect(phone, "stockBadge", Badge(b, "Phone stock badge", PhonePage.Stock));
+            b.Connect(phone, "roomBadge", Badge(b, "Phone room badge", PhonePage.Prices));
+            b.Connect(phone, "reviewBadge", Badge(b, "Phone review badge", PhonePage.Reviews));
             b.Connect(phone, "homeCloseButton", CardButton(b, "Phone home close", screen, Bottom, new Vector2(0f, 10f), new Vector2(240f, ButtonHeight), Color.white, 26f, 4f));
             b.Connect(phone, "decorButton", CardButton(b, "Phone decor button", screen, Bottom, new Vector2(-128f, 10f), new Vector2(132f, ButtonHeight), Color.white, 26f, 4f));
+            b.Connect(phone, "mapButton", CardButton(b, "Phone map button", screen, Bottom, new Vector2(20f, 10f), new Vector2(132f, ButtonHeight), Color.white, 26f, 4f));
+        }
+
+        /// <summary>A red exclamation mark on the corner of an app that needs the player.</summary>
+        private static GameObject Badge(SceneBuilder b, string id, PhonePage app)
+        {
+            GameObject badge = Rounded(b, id, Of(b.Find("Phone app " + ((int)app + 1))), TopRight, new Vector2(16f, 16f), new Vector2(52f, 52f), Red, 26f);
+            Stretch(b, id + " text", Of(badge), () => CreateText(TextAnchor.MiddleCenter), item => StyleText(item, "!", WordSize, Color.white));
+            return badge;
         }
 
         /// <summary>Letters on the first screen of the phone.</summary>
@@ -849,17 +857,61 @@ namespace HotelJuragan.EditorTools
             return holder;
         }
 
-        /// <summary>A wide button with its words on the left, so an amount fits on the right.</summary>
-        private static Button PhoneRowButton(SceneBuilder b, string id, Transform parent, Vector2 position)
+        /// <summary>
+        /// One row of the phone with everything it can show. PhoneRowView puts the parts in their places, as a wide line or as a card.
+        /// </summary>
+        private static PhoneRowView PhoneRowParts(SceneBuilder b, string id, Transform parent, Vector2 position, Texture2D padlockPicture)
         {
+            var left = new Vector2(0f, 0.5f);
             GameObject made = Rect(b, id, parent, Top, position, new Vector2(1460f, ButtonHeight), () => CreateImage(Color.clear), MakeClear);
-            Text words = CardWords(b, id + " words", Of(made), new Vector2(0f, 0.5f), new Vector2(24f, 0f), new Vector2(1000f, 112f), WordSize, Plain);
+            Transform row = Of(made);
+            Text words = CardWords(b, id + " words", row, left, new Vector2(24f, 0f), new Vector2(1000f, 112f), WordSize, Plain);
             if (words != null)
             {
                 words.lineSpacing = 0.85f;
                 words.verticalOverflow = VerticalWrapMode.Truncate; // Unity only makes long words smaller when they may not stick out.
             }
-            return AsButton(made, Card(b, id + " card", Of(made), Color.white, 20f, 0f));
+            GameObject pill = Rounded(b, id + " pill", row, Bottom, new Vector2(0f, 16f), new Vector2(252f, 124f), Yellow, 26f);
+            SetRim(pill, RimWidth, 4f);
+            if (pill != null) pill.transform.SetAsFirstSibling(); // Behind the value, which older scenes have already. The card goes behind both.
+            Text value = CardWords(b, id + " value", row, new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(400f, 112f), WordSize, Headline, TextAnchor.MiddleRight);
+            if (value != null)
+            {
+                value.lineSpacing = 0.8f;
+                value.verticalOverflow = VerticalWrapMode.Truncate;
+            }
+            GameObject picture = PhoneDrawing(b, id + " picture", row, new Vector2(20f, 0f), 100f, null);
+            GameObject face = Face(b, id + " face", row, left, new Vector2(18f, 0f), 108f);
+            GameObject padlock = PhoneDrawing(b, id + " padlock", row, new Vector2(84f, -24f), 52f, padlockPicture);
+            GameObject meter = Rounded(b, id + " meter", row, left, new Vector2(144f, -46f), new Vector2(720f, 18f), Color.white, 12f);
+            SetRim(meter, 4f);
+            GameObject fill = Rounded(b, id + " meter fill", Of(meter), left, new Vector2(4f, 0f), new Vector2(360f, 10f), Color.white, 8f);
+
+            RoundedShape card = Card(b, id + " card", row, Color.white, 20f, 0f);
+            AsButton(made, card);
+            var view = SceneBuilder.Need<PhoneRowView>(made);
+            b.Connect(view, "card", card);
+            b.Connect(view, "words", words);
+            b.Connect(view, "value", value);
+            b.Connect(view, "pill", pill != null ? pill.GetComponent<RoundedShape>() : null);
+            b.Connect(view, "picture", picture != null ? picture.GetComponent<RawImage>() : null);
+            b.Connect(view, "face", face != null ? face.GetComponent<RawImage>() : null);
+            b.Connect(view, "padlock", padlock != null ? padlock.GetComponent<RawImage>() : null);
+            b.Connect(view, "meter", meter != null ? meter.GetComponent<RoundedShape>() : null);
+            b.Connect(view, "meterFill", fill != null ? fill.GetComponent<RoundedShape>() : null);
+            return view;
+        }
+
+        /// <summary>A place for one of the pictures in Art/UI/Phone.</summary>
+        private static GameObject PhoneDrawing(SceneBuilder b, string id, Transform parent, Vector2 position, float size, Texture2D drawing)
+        {
+            return Rect(b, id, parent, new Vector2(0f, 0.5f), position, new Vector2(size, size), () =>
+            {
+                var made = new GameObject("", typeof(RectTransform), typeof(RawImage));
+                made.GetComponent<RawImage>().texture = drawing;
+                made.GetComponent<RawImage>().raycastTarget = false; // The row itself receives the taps.
+                return made;
+            });
         }
 
         /// <summary>The small sign above a door: an icon and a room number. The marker chooses its colours.</summary>

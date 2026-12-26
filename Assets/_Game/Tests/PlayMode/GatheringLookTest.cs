@@ -60,6 +60,32 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(120000)]
+        public IEnumerator SomeoneWhoIsPushedGoesOnExercising()
+        {
+            yield return OpenOn(Sunday, HotelGame.ExerciseStarts + 10);
+            yield return WaitFor(() => PeopleWho(PersonMove.Exercise) == 4, 3f, "the people, who are there already");
+            GuestActor pushed = Object.FindObjectsByType<GuestActor>(FindObjectsSortMode.None).First(actor => WalkMotion.Of(actor) != null && WalkMotion.Of(actor).Playing == PersonMove.Exercise);
+            var ended = false;
+            for (int i = 0; i < 40; i++)
+            {
+                pushed.GetComponent<NavMeshAgent>().Move(Vector3.back * Time.deltaTime);
+                yield return null;
+                ended |= WalkMotion.Of(pushed).Playing != PersonMove.Exercise;
+            }
+            yield return WaitFor(() => PeopleWho(PersonMove.Exercise) == 4, 1f, ended ? "them to start again" : "all four to go on");
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator TheyAreThereWhenItStarts()
+        {
+            yield return OpenOn(Sunday, HotelGame.ExerciseStarts - HotelGame.MinutesToGather - 4);
+            yield return WaitFor(() => director.Game.GatheringNow == Gathering.Exercise, 40f, "ten past six");
+            yield return WaitFor(() => PeopleWho(PersonMove.Exercise) == 4, 8f, "four people to exercise");
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
         public IEnumerator OnFridayASingerPlaysAndASavedGameGoesOnWithIt()
         {
             yield return OpenOn(Friday, HotelGame.MusicStarts + 10);

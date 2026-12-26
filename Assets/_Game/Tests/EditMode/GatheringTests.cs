@@ -65,6 +65,18 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void PeopleSetOutBeforeItStarts()
+        {
+            int leave = HotelGame.ExerciseStarts - HotelGame.MinutesToGather;
+            Assert.AreEqual(Gathering.None, At(Open(), Sunday, leave - 1).GatheringAhead);
+            HotelGame game = At(Open(), Sunday, leave);
+            Assert.AreEqual(Gathering.Exercise, game.GatheringAhead);
+            Assert.AreEqual(Gathering.None, game.GatheringNow);
+            Assert.AreEqual(Gathering.Exercise, At(Open(), Sunday, HotelGame.ExerciseEnds - 1).GatheringAhead);
+            Assert.AreEqual(Gathering.None, At(Open(), Sunday, HotelGame.ExerciseEnds).GatheringAhead);
+        }
+
+        [Test]
         public void NobodyComesToANewHotelOrDuringTheCelebrationOrWhenSwitchedOff()
         {
             Assert.AreEqual(Gathering.None, At(Open(1), Friday, 19 * 60 + 30).GatheringNow);

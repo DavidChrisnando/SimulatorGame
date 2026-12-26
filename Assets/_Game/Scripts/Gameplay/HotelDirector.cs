@@ -25,8 +25,9 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Where a guest stands before going in, for Kamar 1, Kamar 2 and so on.")]
         [SerializeField] private Transform[] doorPoints;
         [SerializeField] private GuestLife guestLife;
-        [Tooltip("Where a booked guest waits for a room: beside the gate, clear of the vehicles, the boxes and Pak RT.")]
-        [SerializeField] private Vector3 bookedWaitsAt = new Vector3(3.3f, 0f, 2.9f);
+
+        // Where a booked guest waits for a room: on the pavement beside the gate, clear of the gutter, the boxes and Pak RT.
+        private static readonly Vector3 BookedWaitsAt = new Vector3(3.3f, 0f, 3.4f);
 
         private const int UsualStars = 3;
 
@@ -140,7 +141,7 @@ namespace HotelJuragan.Gameplay
             // Guests from a saved game are already in their rooms.
             foreach (Guest guest in Game.Guests) StartCoroutine(StayAndLeave(guest, TakeActor(guest)));
             bookedPoint = new GameObject("Point booked guest").transform;
-            bookedPoint.SetPositionAndRotation(bookedWaitsAt, Quaternion.Euler(0f, 270f, 0f)); // Looks at the gate.
+            bookedPoint.SetPositionAndRotation(BookedWaitsAt, Quaternion.Euler(0f, 270f, 0f)); // Looks at the gate.
             StartCoroutine(SendGuests());
             StartCoroutine(ShowBookedGuest());
         }
