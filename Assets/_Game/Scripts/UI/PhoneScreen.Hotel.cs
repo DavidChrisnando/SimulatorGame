@@ -197,7 +197,7 @@ namespace HotelJuragan.UI
             bool chosen = chosenOrder == position;
             return new PhoneRow
             {
-                Words = texts.Get(isHired ? "team.sari_works" : "sari.offer", Rupiah.Format(game.CleanerWage)),
+                Words = texts.Get(isHired ? "team.sari_works" : "team.sari_offer", Rupiah.Format(game.CleanerWage)),
                 Value = texts.Get(chosen ? "team.sure" : isHired ? "team.end" : "team.hire"),
                 Person = Portrait.Sari,
                 Tone = chosen ? PhoneTone.Ask : isHired ? PhoneTone.Good : PhoneTone.Plain,
@@ -366,7 +366,7 @@ namespace HotelJuragan.UI
             {
                 all.Add(new PhoneRow
                 {
-                    Words = texts.Get("rooms.row", room.Number, StateOf(room)) + (IsTooExpensive(room) ? "\n" + FeelingAbout(room) : ""),
+                    Words = texts.Get("rooms.row", room.Number, StateOf(room)) + (IsTooExpensive(room) || !game.CanSetPrices ? "\n" + FeelingAbout(room) : ""),
                     Value = Rupiah.Format(game.RoomPrice(room)),
                     Picture = PictureOf(room),
                     Tone = game.IsFanBroken(room) ? PhoneTone.Bad : room.State == RoomState.Dirty || IsTooExpensive(room) ? PhoneTone.Warn
