@@ -5,6 +5,9 @@ namespace HotelJuragan.Gameplay
     /// <summary>How the legs and arms of a model may move. CozyWalk.hlsl has the same list.</summary>
     public enum WalkStyle { Trousers, Skirt, BagAtHip, Sits }
 
+    /// <summary>What a person can do while they stand. CozyWalk.hlsl has the same list.</summary>
+    public enum PersonMove { None, Pet, Wash, Sit, Sleep, Dance, Sing, Exercise, Stretch, Wave, Clap, Sweep, Drink }
+
     /// <summary>
     /// Lets the model of a person walk, stand and breathe. It measures how fast the model really moves, so it works for everybody
     /// and nobody has to tell it anything. It never moves the object itself. CozyWalk.hlsl swings the legs and arms while the
@@ -40,6 +43,7 @@ namespace HotelJuragan.Gameplay
         private float carries;
         private Vector3 handsPlace;
         private uint shown;
+        private float playUntil;
 
         /// <summary>How far the legs swing now, from 0 for standing to 1 for running.</summary>
         public float Swing => swing / WidestSwing;
@@ -51,6 +55,21 @@ namespace HotelJuragan.Gameplay
         public uint Shown => shown;
 
         public WalkStyle Style => style;
+
+        /// <summary>What they do now, besides walking or standing.</summary>
+        public PersonMove Playing { get; private set; }
+
+        /// <summary>The moving model of this person, or null.</summary>
+        public static WalkMotion Of(Component person) => person == null ? null : person.GetComponentInChildren<WalkMotion>();
+
+        /// <summary>Starts a movement. Without seconds it goes on until Stop, or until they walk away.</summary>
+        public void Play(PersonMove move, float seconds = 0f)
+        {
+            Playing = move;
+            playUntil = seconds > 0f ? Time.time + seconds : float.PositiveInfinity;
+        }
+
+        public void Stop() => Playing = PersonMove.None;
 
         private void Awake()
         {
@@ -99,6 +118,7 @@ namespace HotelJuragan.Gameplay
         {
             float seconds = Time.deltaTime;
             if (seconds <= 0f) return; // The title and the pause screen.
+            if (Time.time >= playUntil) Stop();
             if (!body.isVisible)
             {
                 if (swing > 0f) StandStill();
