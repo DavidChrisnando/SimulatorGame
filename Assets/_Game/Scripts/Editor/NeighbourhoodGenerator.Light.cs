@@ -192,6 +192,17 @@ namespace HotelJuragan.EditorTools
             Cover(b, "Pos ronda", b.Find("Street"), new Vector3(-8.2f, 1.2f, -4.4f), new Vector2(2f, 1.4f));
         }
 
+        /// <summary>The sky with its clouds and the haze far away. The scene's own settings stay as they are.</summary>
+        private static void BuildSky(SceneBuilder b, GameObject sun)
+        {
+            var look = SceneBuilder.Need<SkyLook>(sun);
+            b.Connect(look, "dayLight", sun != null ? sun.GetComponent<DayLight>() : null);
+            b.Connect(look, "view", Camera.main);
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(LightFolder + "/Sky.mat");
+            if (sky != null) b.Connect(look, "sky", sky);
+            else Debug.LogWarning($"The sky stays plain, because {LightFolder}/Sky.mat is missing.");
+        }
+
         private static void Cover(SceneBuilder b, string name, GameObject building, Vector3 position, Vector2 size)
         {
             if (building == null) return;

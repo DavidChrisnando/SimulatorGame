@@ -213,9 +213,9 @@ Shader "Hotel Juragan/Cozy Lit"
                 half3 seen = colour * light;
                 UNITY_BRANCH
                 if (wet.x > 0.0) seen += CozyWetShine(wet, input.positionWS, normal, half3(normalize(_WorldSpaceCameraPos - input.positionWS)));
-                return half4(CozyGrade(seen), 1.0);
+                return half4(CozyFar(CozyGrade(seen), input.positionWS), 1.0);
             #else
-                return half4(CozyGrade(colour * light), 1.0);
+                return half4(CozyFar(CozyGrade(colour * light), input.positionWS), 1.0);
             #endif
             }
             ENDHLSL

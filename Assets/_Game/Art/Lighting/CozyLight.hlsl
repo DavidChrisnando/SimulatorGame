@@ -11,6 +11,9 @@ float4 _CozyUpstairs; // Where the hotel has floors above each other: x is its e
 // Colours at the end: dark parts lean to the first one and bright parts to the second one.
 half4 _CozyDark;    // a: how rich the colours are. 0 changes nothing.
 half4 _CozyBright;
+// Far things melt into the sky. SkyLook.cs sets it for each hour, around the place that the camera looks at, so what is close stays clear.
+half4 _CozyHaze;        // a: how much thicker it is just above the ground, like morning mist.
+float4 _CozyHazeFrom;   // x and y: that place, z and w: how it grows with the distance. All 0 before the game has started: no haze.
 
 // The nearest lamps, four at a time, because a phone works out four numbers as fast as one. They go from west to east, so
 // the lamps of one group lie together. The light of a group never leaves its box, and most of the picture is outside of it.
@@ -95,6 +98,14 @@ half3 CozyGrade(half3 colour)
     colour *= 1.0 + lerp(_CozyDark.rgb, _CozyBright.rgb, saturate(bright * 2.2));
     half3 over = max(colour - 0.6, 0.0);
     return colour - over + over / (1.0 + over * 1.6);
+}
+
+/// The last step: soft haze that grows with the distance.
+half3 CozyFar(half3 colour, float3 place)
+{
+    float2 away = place.xz - _CozyHazeFrom.xy;
+    float haze = (dot(away, away) * _CozyHazeFrom.z - _CozyHazeFrom.w) * (1.0 + _CozyHaze.a * saturate(1.0 - place.y * 0.22));
+    return lerp(colour, _CozyHaze.rgb, half(saturate(haze)));
 }
 
 #endif
