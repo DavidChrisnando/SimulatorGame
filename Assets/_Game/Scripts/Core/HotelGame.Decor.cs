@@ -4,8 +4,11 @@ using System.Linq;
 
 namespace HotelJuragan.Core
 {
-    /// <summary>The fixed places for decoration. Saved games store these as numbers, so add new ones only at the end.</summary>
-    public enum DecorSlot { Garden, Bench, Lights, Paint, Terrace, RoadSign, Curtains, Parking }
+    /// <summary>
+    /// The fixed places for decoration. Saved games store these as numbers, so add new ones only at the end.
+    /// From Yard on they are free and only for the look. They came by themselves before the player could choose them.
+    /// </summary>
+    public enum DecorSlot { Garden, Bench, Lights, Paint, Terrace, RoadSign, Curtains, Parking, Yard, Pots, Doorway, Entrance, Uniform, Reception, LongDisplay }
 
     /// <summary>
     /// One place for decoration in the EconomyConfig. A new one also needs its models in NeighbourhoodGenerator and its words
@@ -15,7 +18,7 @@ namespace HotelJuragan.Core
     public sealed class DecorValues
     {
         public DecorSlot slot;
-        /// <summary>The first time. Another style later is much cheaper.</summary>
+        /// <summary>The first time. Another style later is much cheaper. What costs nothing can also be taken away again.</summary>
         public long cost;
         /// <summary>How many looks there are to choose from. They all do the same, so the choice is only about taste.</summary>
         public int styles;
@@ -39,18 +42,17 @@ namespace HotelJuragan.Core
     // Building or improving something never changes a choice.
     public sealed partial class HotelGame
     {
-        private int[] decorStyles = new int[0]; // By the number of the place. 0 means nothing is there yet.
+        private const int DecorPlaces = (int)DecorSlot.LongDisplay + 1;
+        private int[] decorStyles = new int[DecorPlaces]; // By the number of the place. 0 means nothing is there yet.
 
         /// <summary>The place that has a new look.</summary>
-        private const int StarForUniforms = 2;
-
         public event Action<DecorSlot> Decorated;
 
         /// <summary>True once there is something to decorate: from the first star on.</summary>
         public bool HasDecor => IsOpen && Decor.Any(IsDecorKnown);
 
-        /// <summary>From the second star on the receptionist wears a hotel uniform. It is free and changes nothing else.</summary>
-        public bool HasUniforms => Stars >= StarForUniforms;
+        /// <summary>The receptionist wears a hotel uniform. It changes nothing else.</summary>
+        public bool HasUniforms => StyleOf(DecorSlot.Uniform) > 0;
 
         /// <summary>Every place that this version of the game has, in the order of the EconomyConfig.</summary>
         public IReadOnlyList<DecorValues> Decor => values.Decor ?? Array.Empty<DecorValues>();
@@ -71,21 +73,27 @@ namespace HotelJuragan.Core
         public bool IsStyleForSale(DecorSlot slot, int style)
         {
             DecorValues decor = ValuesOf(slot);
-            return IsOpen && decor != null && IsDecorKnown(decor) && style > decor.oldStyles && style <= decor.styles && style != StyleOf(slot);
+            if (!IsOpen || decor == null || !IsDecorKnown(decor) || style == StyleOf(slot)) return false;
+            return style == 0 ? decor.cost == 0 : style > decor.oldStyles && style <= decor.styles;
         }
 
         public bool CanDecorate(DecorSlot slot, int style) => IsStyleForSale(slot, style) && Wallet.Balance >= DecorCost(slot);
 
+        /// <summary>Style 0 takes something free away again.</summary>
         public bool Decorate(DecorSlot slot, int style)
         {
-            if (!IsStyleForSale(slot, style) || !Wallet.TrySpend(DecorCost(slot), TransactionKind.Decoration)) return false;
+            if (!CanDecorate(slot, style)) return false;
+            if (DecorCost(slot) > 0 && !Wallet.TrySpend(DecorCost(slot), TransactionKind.Decoration)) return false;
             SetStyle(slot, style);
             Decorated?.Invoke(slot);
             return Done();
         }
 
-        /// <summary>The cheapest place that is still empty, or null.</summary>
-        public DecorValues NextDecor => Decor.Where(decor => IsDecorKnown(decor) && StyleOf(decor.slot) == 0).OrderBy(decor => decor.cost).FirstOrDefault();
+        /// <summary>True if this star brings something free to choose.</summary>
+        public bool HasFreeDecorWithStar(int star) => Decor.Any(decor => decor.cost == 0 && decor.starsNeeded == star);
+
+        /// <summary>The cheapest place to buy something for that is still empty, or null. The game never asks for what is only for the look.</summary>
+        public DecorValues NextDecor => Decor.Where(decor => decor.cost > 0 && IsDecorKnown(decor) && StyleOf(decor.slot) == 0).OrderBy(decor => decor.cost).FirstOrDefault();
 
         private DecorValues ValuesOf(DecorSlot slot) => Decor.FirstOrDefault(decor => decor.slot == slot);
 
@@ -114,12 +122,23 @@ namespace HotelJuragan.Core
         private int PatienceFromDecor => Placed.Sum(decor => decor.patienceMinutes);
         private bool AreRoomsQuiet => Placed.Any(decor => decor.isQuiet);
 
+        /// <summary>A hotel with stars from before the choice keeps what it looked like.</summary>
+        private int StyleThatCameByItself(DecorValues decor)
+        {
+            if (!IsDecorKnown(decor)) return 0;
+            if (decor.slot == DecorSlot.Yard) return 2; // Stone everywhere.
+            if (decor.slot == DecorSlot.Pots) return Stars > 1 ? 2 : 1;
+            return 1;
+        }
+
         // A later version may have fewer places or styles. Someone who paid for a place keeps something there.
         private void RestoreDecor(SaveData save)
         {
+            bool cameByItself = save.decor == null || save.decor.Count <= (int)DecorSlot.Yard;
             foreach (DecorValues decor in Decor)
             {
                 int style = save.decor != null && (int)decor.slot < save.decor.Count ? save.decor[(int)decor.slot] : 0;
+                if (cameByItself && decor.slot >= DecorSlot.Yard) style = StyleThatCameByItself(decor);
                 if (style > 0) SetStyle(decor.slot, Math.Min(style, decor.styles));
             }
         }

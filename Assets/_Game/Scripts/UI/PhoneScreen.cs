@@ -934,7 +934,7 @@ namespace HotelJuragan.UI
                 rows.Add(new Row
                 {
                     Words = DecorInWords(decor),
-                    Value = !isKnown ? texts.Get("decor.star_needed", decor.starsNeeded) : style > 0 ? StyleName(decor, style) : Rupiah.Format(decor.cost),
+                    Value = !isKnown ? texts.Get("decor.star_needed", decor.starsNeeded) : style > 0 ? StyleName(decor, style) : DecorPrice(decor.cost),
                     Tapped = !isKnown ? (Action)null : () =>
                     {
                         shownDecor = decor;
@@ -945,16 +945,17 @@ namespace HotelJuragan.UI
             }
         }
 
-        /// <summary>The looks for one place. The first tap asks, and the second one pays.</summary>
+        /// <summary>The looks for one place. The first tap asks, and the second one pays. What is free needs only one tap, and can be taken away.</summary>
         private void AddStyles(DecorValues decor)
         {
             rows.Add(new Row { Words = DecorInWords(decor) });
+            bool isFree = decor.cost == 0;
             for (int i = 1; i <= decor.styles && rows.Count < rowButtons.Length; i++)
             {
                 int style = i; // Each row needs its own copy of the number.
                 if (style <= decor.oldStyles && game.StyleOf(decor.slot) != style) continue;
                 bool chosen = chosenOrder == style;
-                string price = Rupiah.Format(game.DecorCost(decor.slot));
+                string price = DecorPrice(game.DecorCost(decor.slot));
                 rows.Add(new Row
                 {
                     Words = StyleName(decor, style),
@@ -962,11 +963,22 @@ namespace HotelJuragan.UI
                     Tapped = !game.CanDecorate(decor.slot, style) ? (Action)null : () =>
                     {
                         chosenOrder = chosen ? -1 : style;
-                        if (chosen) game.Decorate(decor.slot, style);
+                        if (chosen || isFree) game.Decorate(decor.slot, style);
+                        if (isFree) chosenOrder = -1;
                         ShowRows(PhonePage.Decor, 0);
                     }
                 });
             }
+            if (!game.IsStyleForSale(decor.slot, 0) || rows.Count >= rowButtons.Length) return;
+            rows.Add(new Row
+            {
+                Words = texts.Get("decor.none"),
+                Tapped = () =>
+                {
+                    game.Decorate(decor.slot, 0);
+                    ShowRows(PhonePage.Decor, 0);
+                }
+            });
         }
 
         private string DecorInWords(DecorValues decor)
@@ -974,6 +986,8 @@ namespace HotelJuragan.UI
             string number = ((int)decor.slot + 1).ToString();
             return texts.Get("decor.place." + number) + "\n" + texts.Get("decor.why." + number, Rupiah.Format(decor.priceExtra), decor.drinkers, decor.patienceMinutes);
         }
+
+        private string DecorPrice(long cost) => cost == 0 ? texts.Get("furniture.free") : Rupiah.Format(cost);
 
         private string StyleName(DecorValues decor, int style) => texts.Get("decor.style." + ((int)decor.slot + 1) + "." + style);
 

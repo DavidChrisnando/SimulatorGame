@@ -1,13 +1,20 @@
+using HotelJuragan.Core;
 using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>Shows what the hotel got with each of its stars.</summary>
+    /// <summary>Shows the carpet with palms at the gate and the big reception desk, which the player can choose with the second and the third star.</summary>
     public sealed class StarLooks : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
-        [Tooltip("What appears with the second star, the third star and so on. The first one is on the sign.")]
+        [Tooltip("The carpet with its palms, and the big reception.")]
         [SerializeField] private GameObject[] looks;
+        [Tooltip("Guests walk around the wall of the big reception.")]
+        [SerializeField] private RuntimeNavMesh walkableArea;
+
+        private static readonly DecorSlot[] Places = { DecorSlot.Entrance, DecorSlot.Reception };
+
+        private bool hasStarted;
 
         private void Start()
         {
@@ -22,7 +29,17 @@ namespace HotelJuragan.Gameplay
 
         private void Refresh()
         {
-            for (int i = 0; i < looks.Length; i++) looks[i].SetActive(director.Game.Stars >= i + 2);
+            bool isNew = false;
+            for (int i = 0; i < looks.Length; i++)
+            {
+                bool show = director.Game.StyleOf(Places[i]) > 0;
+                if (looks[i].activeSelf == show) continue;
+                looks[i].SetActive(show);
+                isNew = true;
+            }
+            // When the game starts, the walkable area is worked out a moment later anyway.
+            if (isNew && hasStarted && walkableArea != null) walkableArea.Refresh();
+            hasStarted = true;
         }
     }
 }

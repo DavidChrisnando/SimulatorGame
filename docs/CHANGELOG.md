@@ -3,6 +3,7 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-26: A simple hotel stays simple until the player chooses more. The stone and the pots of the yard, the lantern, pot and mat at Kamar 1, the carpet with palms, Dimas' uniform, the big reception and the long breakfast display no longer come by themselves. They are free in Hias from the same stars as before, and can be taken away again. Older hotels with stars keep them. Prices, pace and stars are the same. Not yet run in Unity.
 - 2026-12-26: The yard gets a grey stone path with Kamar 1, stone everywhere and three of Jiliani's terrace pots with the first star, and five more pots with the second (third batch in TEAM_CHECK.md).
 - 2026-12-26: Warmer evenings: honey light at 18.00, mauve until the blue night at 23.00, lit curtain windows, soft shadows and fewer triangles (second batch in TEAM_CHECK.md).
 - 2026-12-26: Small repairs after the hand checks: thicker letters for the totals in the evening recap, "Hias" and "Tutup" together in the middle of the phone, and no "Kamar 1" alone on a line of a goal.

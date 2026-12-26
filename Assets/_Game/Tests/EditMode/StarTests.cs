@@ -261,16 +261,6 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(30000, game.Stays.Last().priceChange);
         }
 
-        [TestCase(1, false)]
-        [TestCase(2, true)]
-        [TestCase(3, true)]
-        public void UniformsComeWithTheSecondStar(int stars, bool expected)
-        {
-            SaveData save = game.ToSave();
-            save.stars = stars;
-            Assert.AreEqual(expected, new HotelGame(values, () => 0.5, save).HasUniforms);
-        }
-
         [Test]
         public void AnOlderSaveCanStillEarnIt()
         {

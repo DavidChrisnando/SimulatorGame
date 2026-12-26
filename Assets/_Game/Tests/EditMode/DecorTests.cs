@@ -231,6 +231,74 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(TroubleKind.None, game.Trouble.Kind);
         }
 
+        private void AddFreePlaces()
+        {
+            values.Decor = values.Decor.Concat(new[]
+            {
+                new DecorValues { slot = DecorSlot.Yard, styles = 2, starsNeeded = 1 },
+                new DecorValues { slot = DecorSlot.Pots, styles = 2, starsNeeded = 1 },
+                new DecorValues { slot = DecorSlot.Doorway, styles = 1, starsNeeded = 1 },
+                new DecorValues { slot = DecorSlot.Uniform, styles = 1, starsNeeded = 2 },
+                new DecorValues { slot = DecorSlot.LongDisplay, styles = 1, starsNeeded = 3 }
+            }).ToArray();
+        }
+
+        [Test]
+        public void WhatIsOnlyForTheLookIsFreeAndNeverComesByItself()
+        {
+            AddFreePlaces();
+            Load();
+            Assert.IsFalse(game.Decorate(DecorSlot.Yard, 1), "Not before the first star.");
+            Load(save => save.stars = 1);
+            Assert.AreEqual(0, game.StyleOf(DecorSlot.Yard));
+            Assert.AreEqual(DecorSlot.Bench, game.NextDecor.slot, "The goal doesn't ask for it.");
+            Assert.IsTrue(game.HasFreeDecorWithStar(2));
+            Load(save => save.stars = 2);
+            Assert.IsFalse(game.HasUniforms);
+
+            long money = game.Wallet.Balance;
+            long price = game.RoomPrice(game.Rooms[0]);
+            int entries = game.ToSave().transactions.Count;
+            Assert.IsFalse(game.IsStyleForSale(DecorSlot.Yard, 0), "There is nothing to take away.");
+            Assert.IsTrue(game.Decorate(DecorSlot.Yard, 2));
+            Assert.IsTrue(game.Decorate(DecorSlot.Uniform, 1));
+            Assert.IsTrue(game.HasUniforms);
+            Load();
+            Assert.AreEqual(2, game.StyleOf(DecorSlot.Yard));
+            Assert.AreEqual(0, game.StyleOf(DecorSlot.Pots), "A choice in a newer save stays as it is.");
+            Assert.IsTrue(game.Decorate(DecorSlot.Uniform, 0));
+            Assert.IsFalse(game.HasUniforms);
+            Assert.AreEqual(money, game.Wallet.Balance);
+            Assert.AreEqual(price, game.RoomPrice(game.Rooms[0]));
+            Assert.AreEqual(entries, game.ToSave().transactions.Count);
+
+            Assert.IsTrue(game.Decorate(DecorSlot.Bench, 1));
+            Assert.IsFalse(game.Decorate(DecorSlot.Bench, 0), "What the player paid for can't be lost.");
+        }
+
+        [Test]
+        public void AnOlderHotelWithStarsKeepsWhatCameByItself()
+        {
+            AddFreePlaces();
+            void LoadOlder(int stars) => Load(save =>
+            {
+                save.stars = stars;
+                save.decor = new List<int> { 3 };
+            });
+            LoadOlder(0);
+            Assert.AreEqual(0, game.StyleOf(DecorSlot.Yard), "A simple hotel stays simple.");
+            Assert.AreEqual(0, game.StyleOf(DecorSlot.Doorway));
+            LoadOlder(1);
+            Assert.AreEqual(2, game.StyleOf(DecorSlot.Yard));
+            Assert.AreEqual(1, game.StyleOf(DecorSlot.Pots));
+            Assert.IsFalse(game.HasUniforms);
+            LoadOlder(3);
+            Assert.AreEqual(3, game.StyleOf(DecorSlot.Garden));
+            Assert.AreEqual(2, game.StyleOf(DecorSlot.Pots));
+            Assert.IsTrue(game.HasUniforms);
+            Assert.AreEqual(1, game.StyleOf(DecorSlot.LongDisplay));
+        }
+
         [Test]
         public void ItCountsAsAPurchaseAndNotAsACostOfTheDay()
         {

@@ -10,11 +10,9 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The marked piece of ground, shown while the display is for sale.")]
         [SerializeField] private GameObject site;
 
-        [Header("The longer display that comes with the third star")]
+        [Header("The longer display, which the player can choose with the third star")]
         [SerializeField] private GameObject bigDisplay;
         [SerializeField] private RuntimeNavMesh walkableArea;
-
-        private const int StarForBigDisplay = 3;
 
         private string cookingWords = "";
         private string cookingId;
@@ -35,7 +33,7 @@ namespace HotelJuragan.Gameplay
 
         private void Refresh()
         {
-            bool isBig = bigDisplay != null && Game.Stars >= StarForBigDisplay;
+            bool isBig = bigDisplay != null && Game.StyleOf(DecorSlot.LongDisplay) > 0;
             display.SetActive(Game.HasBreakfastDisplay && !isBig);
             if (bigDisplay != null && bigDisplay.activeSelf != (Game.HasBreakfastDisplay && isBig))
             {

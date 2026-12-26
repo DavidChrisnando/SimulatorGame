@@ -7390,6 +7390,7 @@ MonoBehaviour:
   - {fileID: 1536711419}
   - {fileID: 133111745}
   - {fileID: 610419961}
+  shared: []
   walkableArea: {fileID: 0}
 --- !u!114 &46255052
 MonoBehaviour:
@@ -53900,6 +53901,7 @@ MonoBehaviour:
   - {fileID: 533902446}
   - {fileID: 2100647759}
   - {fileID: 1897124840}
+  shared: []
   walkableArea: {fileID: 0}
 --- !u!114 &333702859
 MonoBehaviour:
@@ -63520,6 +63522,73 @@ MonoBehaviour:
   - {fileID: 173495674}
   - {fileID: 153409451}
   letterHeight: 0.062
+--- !u!1 &392790673
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 392790674}
+  - component: {fileID: 392790676}
+  - component: {fileID: 392790675}
+  m_Layer: 0
+  m_Name: Decor doorway
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &392790674
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 392790673}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2114202155}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &392790675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 392790673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 696faeaff650429bb6111b4861d9e209, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.DecorLooks
+  director: {fileID: 1960385998}
+  place: 11
+  looks: []
+  shared:
+  - {fileID: 1411821606}
+  - {fileID: 504391690}
+  - {fileID: 68488297}
+  walkableArea: {fileID: 0}
+--- !u!114 &392790676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 392790673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbc21c8c6cb045a291280d66fe36f1fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HotelJuragan.Gameplay::HotelJuragan.Gameplay.Generated
+  id: Decor doorway
+  fingerprint: '0 0 0 0 0 0 1000 1000 1000 1000 '
 --- !u!1 &393392514
 GameObject:
   m_ObjectHideFlags: 0
@@ -86630,6 +86699,7 @@ MonoBehaviour:
   - {fileID: 479863733}
   - {fileID: 59696941}
   - {fileID: 1409648959}
+  shared: []
   walkableArea: {fileID: 0}
 --- !u!114 &535902478
 MonoBehaviour:
@@ -92753,6 +92823,7 @@ MonoBehaviour:
   - {fileID: 216936378}
   - {fileID: 295887856}
   - {fileID: 718091731}
+  shared: []
   walkableArea: {fileID: 1960386001}
 --- !u!114 &573026910
 MonoBehaviour:
@@ -121486,6 +121557,7 @@ MonoBehaviour:
   - Yard plants 2 pot 4 body
   - Yard plants 2 pot 5
   - Yard plants 2 pot 5 body
+  - Decor doorway
 --- !u!4 &733709423
 Transform:
   m_ObjectHideFlags: 0
@@ -121965,11 +122037,6 @@ MonoBehaviour:
     - {fileID: 136120070}
     - {fileID: 1756316628}
     - {fileID: 1968489709}
-  - owner: {fileID: 2114202155}
-    parts:
-    - {fileID: 1595479050}
-    - {fileID: 504391691}
-    - {fileID: 68488298}
   - owner: {fileID: 1586187778}
     parts:
     - {fileID: 485659457}
@@ -268736,6 +268803,7 @@ MonoBehaviour:
   looks:
   - {fileID: 732124188}
   - {fileID: 83865138}
+  walkableArea: {fileID: 1960386001}
 --- !u!114 &1697503957
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -287329,6 +287397,7 @@ MonoBehaviour:
   - {fileID: 460687369}
   - {fileID: 1602576732}
   - {fileID: 453428645}
+  shared: []
   walkableArea: {fileID: 0}
 --- !u!114 &1816066608
 MonoBehaviour:
@@ -287504,6 +287573,7 @@ MonoBehaviour:
   - {fileID: 920794410}
   - {fileID: 1073014205}
   - {fileID: 698903131}
+  shared: []
   walkableArea: {fileID: 0}
 --- !u!114 &1820017505
 MonoBehaviour:
@@ -335389,6 +335459,7 @@ Transform:
   - {fileID: 193969074}
   - {fileID: 1966019674}
   - {fileID: 2046679936}
+  - {fileID: 392790674}
   m_Father: {fileID: 1763411496}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2114202156

@@ -120,7 +120,7 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 | Second star | Five more pots, along the east fence and beside the canopy |
 
 - **Stones:** `Paving.cs` makes them as one mesh in Jiliani's grey (Semen) with two tones close to it. The whole yard is about 46 m², 306 stones and about 660 triangles. The soil stays visible in front of the rooms, where the player can buy a terrace floor, and along the fences.
-- **Growth:** `YardView.cs`. An older save gets what belongs to its stars.
+- **Growth:** `YardView.cs`. An older save gets what belongs to its stars. The next version lets the player choose all of this instead, see OPTIONAL_UPGRADES.md.
 - **Walking:** people walk around the pots. By calculation on the scene of 9cad1f8, straight ways between 26 places stay at least 0.7 m from the middle of every pot, and all 26 can still reach each other. The west fence and the gallery posts have no pots, because people walk there.
 - **Cost, estimated:** 3 to 6 batches and 4,500 to 8,300 triangles, with shadows.
 

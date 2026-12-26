@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 
 namespace HotelJuragan.Tests
 {
-    /// <summary>The paving and the plants of the yard, which grow with the hotel and leave everybody room to walk.</summary>
+    /// <summary>The paving and the plants of the yard, which the player chooses and which leave everybody room to walk.</summary>
     public sealed class YardLookTest
     {
         [TearDown]
@@ -47,7 +47,7 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(120000)]
-        public IEnumerator TheYardGrowsWithTheHotelAndEverybodyCanStillWalk()
+        public IEnumerator TheYardFollowsTheChoiceAndEverybodyCanStillWalk()
         {
             yield return TestScene.LoadNewGame();
             yield return null;
@@ -66,15 +66,30 @@ namespace HotelJuragan.Tests
                 }
             }
             yield return null;
-            AssertYard(true, false, false, false, "with Kamar 1");
+            AssertYard(false, false, false, false, "with Kamar 1");
 
-            yield return OpenWithStars(1);
-            AssertYard(false, true, true, false, "with one star");
+            yield return OpenWithOneStar(false);
+            AssertYard(false, false, false, false, "with one star, before the player chooses");
+            Assert.IsNull(GameObject.Find("Kamar 1 porch lantern"));
+            game = Object.FindFirstObjectByType<HotelDirector>().Game;
+            Assert.IsTrue(game.Decorate(DecorSlot.Yard, 1));
+            AssertYard(true, false, false, false, "with the path");
+            Assert.IsTrue(game.Decorate(DecorSlot.Yard, 2) && game.Decorate(DecorSlot.Pots, 1));
+            AssertYard(false, true, true, false, "with stone everywhere and three pots");
+            yield return null;
             AssertEverybodyCanWalk(3);
-
-            yield return OpenWithStars(2);
-            AssertYard(false, true, true, true, "with two stars");
+            Assert.IsTrue(game.Decorate(DecorSlot.Pots, 2));
+            AssertYard(false, true, true, true, "with eight pots");
+            yield return null;
             AssertEverybodyCanWalk(8);
+            Assert.IsTrue(game.Decorate(DecorSlot.Doorway, 1));
+            foreach (string item in new[] { "porch lantern", "terrace pot", "door mat" }) Assert.IsNotNull(GameObject.Find("Kamar 1 " + item));
+            Assert.IsTrue(game.Decorate(DecorSlot.Yard, 0) && game.Decorate(DecorSlot.Pots, 0) && game.Decorate(DecorSlot.Doorway, 0));
+            AssertYard(false, false, false, false, "after everything is taken away");
+            Assert.IsNull(GameObject.Find("Kamar 1 door mat"));
+
+            yield return OpenWithOneStar(true);
+            AssertYard(false, true, true, false, "in an older save, where it came by itself");
         }
 
         private static void AssertYard(bool path, bool paving, bool first, bool more, string when)
@@ -109,13 +124,14 @@ namespace HotelJuragan.Tests
             }
         }
 
-        /// <summary>Closes the game and continues it with this many stars.</summary>
-        private static IEnumerator OpenWithStars(int stars)
+        /// <summary>Closes the game and continues it with a star, if asked like a save from before the player could choose.</summary>
+        private static IEnumerator OpenWithOneStar(bool isOlder)
         {
             yield return null; // Saving happens at the end of the frame.
             var director = Object.FindFirstObjectByType<HotelDirector>();
             SaveData save = director.Game.ToSave();
-            save.stars = stars;
+            save.stars = 1;
+            if (isOlder) save.decor.Clear();
             Assert.IsNull(save.FindProblem());
             director.enabled = false; // So it can't write over this save.
             SaveFile.Write(save);
