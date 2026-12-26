@@ -41,6 +41,7 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(bump, "Run Build Neighbourhood.");
             bumps = 0;
             bump.Happened += _ => bumps++;
+            Object.FindFirstObjectByType<ClinicVisit>().enabled = false; // Otherwise the owner wakes up at the clinic. PathBehindTest looks at that.
         }
 
         [TearDown]

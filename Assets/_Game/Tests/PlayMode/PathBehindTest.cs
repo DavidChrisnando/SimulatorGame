@@ -102,7 +102,8 @@ namespace HotelJuragan.Tests
             long balance = game.Wallet.Balance;
             double minute = game.Clock.Minute;
             var visit = Object.FindFirstObjectByType<ClinicVisit>();
-            visit.Recover();
+            owner.GetComponent<OwnerBump>().Hit(owner.transform.position + Vector3.right, Vector3.forward);
+            Assert.IsTrue(visit.IsBusy, "A hit brings the owner to the clinic.");
             visit.Recover(); // Twice does nothing more.
             var panel = Object.FindFirstObjectByType<ChoicePanel>();
             yield return WaitFor(() => panel.IsOpen, 8f, "the midwife");

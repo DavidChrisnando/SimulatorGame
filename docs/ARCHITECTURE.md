@@ -109,6 +109,10 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Which apps the phone has | `Core/HotelGame.Apps.cs`. Another one needs a `PhoneApp`, a page in `PhonePage` at the same place in the list, a condition in `HasUseFor`, a picture in `UI/AppIcon.cs` and a tenth place on the first screen |
 | Supplies that order themselves | `Core/HotelGame.AutoOrder.cs` |
 | Pavements, roads and crossings for people on foot | the one list is `Gameplay/StreetPlan.cs`; when the road is quiet: `QuietStreet.cs`; where people come from: `StreetEnd.cs`; how they walk: `GuestActor.WalkTo` |
+| Parts of the village that open with stars, and the garden | `Core/HotelGame.Village.cs`. A new area needs a `VillageArea`, its `IsMade`, and `village.area.N` and `village.open.N` in Texts.txt. The barrier is `Gameplay/AreaGate.cs`, the garden `Gameplay/GardenSpot.cs` with `UI/GardenGame.cs` |
+| The clinic after a hit | `UI/ClinicVisit.cs`, which listens to `OwnerBump.Happened` |
+| The drawn map of the village | `UI/VillageMap.cs`: one call of `Show`. It has no numbers of its own about what is open |
+| What isn't drawn while its room is closed | `Gameplay/ClosedRooms.cs` on the camera, with the layer "Room inside" |
 | Leaves, inviting people, quick nights | `Core/HotelGame.Yard.cs`; the people in the street are `Gameplay/StreetLife.cs` and `Gameplay/InviteSpot.cs` |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |

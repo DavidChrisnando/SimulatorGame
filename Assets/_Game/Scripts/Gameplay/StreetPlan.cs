@@ -45,11 +45,11 @@ namespace HotelJuragan.Gameplay
     public static class StreetPlan
     {
         // StreetShapes draws them at the same places: in front of the gate, the warung, the parking place, the house of Pak RT, the
-        // pink house and the workshop. At the gateways the slabs are wider than the posts, because people go round the post there.
+        // pink house, the workshop and both ends of the path behind the hotel. At the gateways the slabs are wider than the posts, because people go round the post there.
         public static readonly Vector2[] Bridges =
         {
-            new Vector2(-29.5f, -27.7f), new Vector2(-20.6f, -17.4f), new Vector2(-13.2f, -11.2f), new Vector2(-1.7f, 1.7f), new Vector2(7.4f, 9.3f),
-            new Vector2(11.2f, 12.4f), new Vector2(17.4f, 20.6f), new Vector2(26.4f, 28.8f)
+            new Vector2(-29.5f, -27.7f), new Vector2(-24.4f, -21.6f), new Vector2(-20.6f, -17.4f), new Vector2(-13.2f, -11.2f), new Vector2(-1.7f, 1.7f), new Vector2(7.4f, 9.3f),
+            new Vector2(11.2f, 12.4f), new Vector2(17.4f, 20.6f), new Vector2(21.6f, 24.4f), new Vector2(26.4f, 28.8f)
         };
 
         private const float StreetEnds = 30f; // From here on it is a road of earth without a pavement or a gutter.

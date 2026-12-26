@@ -31,7 +31,17 @@ namespace HotelJuragan.UI
         /// <summary>True from the bump until the midwife speaks.</summary>
         public bool IsBusy { get; private set; }
 
+        private OwnerBump bump;
+
+        private void Awake() => bump = director.Owner.GetComponent<OwnerBump>();
+
+        private void OnEnable() => bump.Happened += BringAfterHit;
+
+        private void OnDisable() => bump.Happened -= BringAfterHit;
+
         private void Start() => dark.gameObject.SetActive(false);
+
+        private void BringAfterHit(Vector3 vehicle) => Recover();
 
         private void Update()
         {
