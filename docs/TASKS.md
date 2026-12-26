@@ -17,15 +17,17 @@ Status: `Open`, `Doing`, `Blocked`, `Review`, `Done`. Move finished work to PROG
 **Claude Code** does implementation, Editor tools, tests, debugging and documentation. **Codex** does reviews, second opinions and separate coding tasks.
 
 ## Partner
-Do these from top to bottom, one pull request each. Full instructions are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
+Do these from top to bottom, one pull request each. The rules for this week are in [WEEK_HANDOVER.md](WEEK_HANDOVER.md). Full instructions are in [PARTNER_TASKS.md](PARTNER_TASKS.md).
 
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
 | T-41 | **Do this first:** play today's version from `main`, and say what you think of the light, street, characters and screens | Open | |
+| T-45 | Run the full test of `main` in Unity, and write down the results | Open | |
 | T-42 | Model the hotel sign at the gate and the reception desk, in place of the simple boxes | Open | |
 | T-43 | Draw the title, the evening recap and the four mini-game screens | Open | |
 | T-44 | Make the two sitting guests lighter: about 2,000 triangles instead of 4,200 | Open | |
 | T-40 | Read the new words of the afternoons and evenings: guests' stories, Pak RT's request, tea, the cat and the rain | Open | |
+| T-46 | If time is left: model Bu Tini from the pink house and Mas Ujang the mechanic, with a few lines each | Open | |
 
 An open pull request from a `partner/` branch counts as finished for her, even if this table still says Open. Go on with the next task.
 

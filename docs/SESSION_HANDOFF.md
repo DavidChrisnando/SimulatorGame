@@ -4,6 +4,8 @@ Rewrite this file at the end of every session. Keep it under one page and descri
 
 **Updated:** 27 December 2026, morning Melbourne time, by Claude
 
+**This week,** until about 2 January 2027, Jiliani and her Claude continue alone: [WEEK_HANDOVER.md](WEEK_HANDOVER.md). It also has the list for David's side on return.
+
 ## Where things stand
 - **`main` holds the whole expansion (pull request 34), and its full test is still open.** David asked for it on 27 December, knowing that. New: phone with pictures, toilet inside the fence, the path behind the hotel with a garden, a clinic, solid vehicles, a simpler early look, daybed, tap, Sunday exercise, Friday singer, stories of the neighbours, music. Prices, star requirements and hotel size are the same.
 - Seen in Unity on this version (scene 8cdbe73): it compiles, a second build changes 0, Play starts up to the title, no Console errors. **Edit and Play tests have not run on it.** Outside Unity 535 of 535 Edit tests passed.

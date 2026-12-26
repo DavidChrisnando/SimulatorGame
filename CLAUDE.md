@@ -8,6 +8,9 @@ Hotel Juragan: a third-person Indonesian hotel management game in Unity, Android
 ## If the folder is still on `partner/art-01-kamar-1`
 ART-01 is finished and in `main`. When David's partner (Jelly, Jiliani) says hello or "what's next?" there, protect unsaved work as in step 2 below. Then switch to `main`, get the latest version, and read docs/TASKS.md and docs/PARTNER_TASKS.md for the next task. Keep the old branch.
 
+## Until about 2 January 2027: the partner continues alone
+When you help David's partner, read [docs/WEEK_HANDOVER.md](docs/WEEK_HANDOVER.md) right after updating, whatever she says first. It has the order of her tasks, and this week it allows small repairs in scripts, which the rules below don't.
+
 ## When David's partner wants to play today's version
 She may say: "I'm David's partner. Switch to main, get today's version and help me play it." Then playing comes before every other task, also before an unfinished branch. Save who she is as in step 1 below, protect her work as in step 2, and switch to `main` and update it. Then follow **T-41** in docs/PARTNER_TASKS.md from its first step. If your copy has no T-41, it is old: run `git fetch origin` and read it with `git show origin/main:docs/PARTNER_TASKS.md`.
 

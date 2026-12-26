@@ -4,6 +4,8 @@ Instructions for the open tasks under "Partner" in [TASKS.md](TASKS.md), written
 
 **Everything you made up to 26 December 2026 is in `main`, and the game uses it.** The table in TASKS.md shows where. Some of your older notes still say "not tested in Unity" or "`Assets/_Game` isn't on `main` yet". That was true when they were written.
 
+**Until about 2 January 2027** read [WEEK_HANDOVER.md](WEEK_HANDOVER.md) first. It has the order and the rules for this week.
+
 ## How to work
 1. Open the project folder in Claude Code and say **"I'm David's partner, what's next?"** Claude gets the latest version, tells you what changed and starts your next task. After the first time, "what's next?" is enough.
 2. Claude saves your work on your own branch, such as `partner/t-40-evening-words`, and asks before uploading it.
@@ -99,6 +101,25 @@ Short answers are fine, in English or Indonesian. Take a screenshot when somethi
 
 ---
 
+## T-45 The full test in Unity
+**Goal:** we know whether the newest version is sound. Its full test is still missing. Your Claude does the work, and Unity is busy for about half an hour or more.
+
+**Branch:** `partner/t-45-full-test`. **Write in** `docs/playtests/full-test-8cdbe73.md`.
+
+**For Claude:**
+1. Be on the newest `main`, with nothing uncommitted. Copy the saved game as in step 6 of T-41. Close other heavy programs and plug the laptop in.
+2. Open the project and wait until Unity has finished. The Console must have no red lines. Don't run Build Neighbourhood, because the scene is already in `main`.
+3. In Unity, open **Window > General > Test Runner**. Run all **EditMode** tests, then all **PlayMode** tests. Don't use Unity meanwhile, and keep the screen on.
+4. Expected: 535 Edit Mode and 254 Play Mode tests. Write down the date, `git log -1 --format=%h`, how many ran, passed and failed, and for each failure its full name and message.
+5. Run each failed test once more on its own, and write down whether it passes then. Don't change a test only to make it pass.
+6. If Unity changed files by itself, don't commit them. List them in the notes.
+
+If the laptop is too slow or Unity stops, write down how far it came and go on with T-42.
+
+**Finished when** the results are in a pull request.
+
+---
+
 ## T-42 The hotel sign and the reception desk
 **Goal:** the entrance looks as cared for as your rooms. Every player sees the sign and the desk all the time, and both are still simple boxes.
 
@@ -176,11 +197,26 @@ If you want to split the work, upload the title and the recap first and open the
 1. Read these lines in `Assets/_Game/Data/Texts.txt`. Only read that file, because David's Claude changes it.
    - `story.1.1` to `story.12.3`: twelve guests, each with a story in three parts. A guest tells the next part on a later stay.
    - All lines that begin with `favour.`, `tea.`, `say.tea`, `cat.`, `rain.`, `shelter.` and `warung.customer.`, and `star.complete`.
-   - All lines that begin with `quest.`, `gathering.`, `rest.`, `wash.`, `say.heard_song` and `say.saw_dance`.
+   - All lines that begin with `quest.`, `gathering.`, `rest.`, `wash.`, `clinic.`, `say.heard_song` and `say.saw_dance`.
 2. Choose the four names for the cat yourself, if you know nicer ones (`cat.name.1` to `cat.name.4`).
 3. Write better words as a table with the ID, the old line and the new line. Keep about the same length, and keep `{0}` and `\n` where they are.
 
 **Finished when** you have read them all and the table has your changes, or says that they are fine.
+
+---
+
+## T-46 Bu Tini and Mas Ujang (if time is left)
+**Goal:** two neighbours become real people. Bu Tini waits at the pink house in the west and Mas Ujang at the workshop (bengkel) in the east when the player brings an order from Bu Sri's warung.
+
+**Branch:** `partner/t-46-neighbours`. **Save** `Character_BuTini_01.blend` and `Character_MasUjang_01.blend` in `ArtSource/Characters/`, a picture in `docs/art/`, and the words in `docs/dialogue/tini-and-ujang.md`.
+
+1. Design both in the style of your other people, **at most 2,500 triangles each**. Same size, pivot and direction as Bu Sri. Mas Ujang has oil on his hands.
+2. The names come from the game (`warung.customer.2` and `.3`). Keep them, or write down better ones.
+3. Write three to five short lines for each: a greeting, thanks for the order, and something about their day.
+
+David's side puts them in the game.
+
+**Finished when** both models, their picture and their lines are in a pull request.
 
 ---
 
