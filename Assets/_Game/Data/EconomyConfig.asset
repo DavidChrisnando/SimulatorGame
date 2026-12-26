@@ -112,6 +112,8 @@ MonoBehaviour:
   warungSoapPrice: 3000
   warungPaperPrice: 5000
   catVisits: 1
+  neighboursHaveQuests: 1
+  streetGathers: 1
   rainChance: 0.35
   inviteChanceInRain: 0.7
   pakRtAsksFavours: 1

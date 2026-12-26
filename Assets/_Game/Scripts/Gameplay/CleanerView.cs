@@ -41,9 +41,11 @@ namespace HotelJuragan.Gameplay
                 Transform next = WantedPlace;
                 if (isOut ? next != null && next == reached : next == null)
                 {
+                    if (reached != null && System.Array.IndexOf(leafPlaces, reached) >= 0) Sweep();
                     yield return null;
                     continue;
                 }
+                StopSweeping();
                 if (!isOut) body.Appear(home);
                 isOut = true;
                 reached = null;
@@ -55,6 +57,18 @@ namespace HotelJuragan.Gameplay
                 body.Disappear();
                 isOut = false;
             }
+        }
+
+        private void Sweep()
+        {
+            WalkMotion motion = WalkMotion.Of(body);
+            if (motion != null && motion.Playing != PersonMove.Sweep) motion.Play(PersonMove.Sweep);
+        }
+
+        private void StopSweeping()
+        {
+            WalkMotion motion = WalkMotion.Of(body);
+            if (motion != null && motion.Playing == PersonMove.Sweep) motion.Stop();
         }
 
         /// <summary>Null while she is at home.</summary>

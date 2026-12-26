@@ -50,6 +50,10 @@ namespace HotelJuragan.Core
         private const int FirstVisitor = 10 * 60;
         private const int LastVisitor = 20 * 60;
 
+        // The first one of the day comes between these times, soon after the last guests have left, so the morning never gets long.
+        private const int EarliestFirst = 10 * 60 + 30;
+        private const int LatestFirst = 11 * 60 + 30;
+
         // Below the lowest one, only the usual visitors of a weekday come. Each of the others brings one more visitor a day.
         private const double PoorRating = 3;
         private const double FairRating = 3.5;
@@ -87,7 +91,11 @@ namespace HotelJuragan.Core
             {
                 minutes.Add(GameClock.StartOfDay(day) + FirstVisitor + (long)(random.NextDouble() * (LastVisitor - FirstVisitor)));
             }
+            if (minutes.Count == 0) return minutes;
             minutes.Sort();
+            long opening = GameClock.StartOfDay(day) + FirstVisitor;
+            minutes[0] = opening + EarliestFirst - FirstVisitor + (minutes[0] - opening) * (LatestFirst - EarliestFirst) / (LastVisitor - FirstVisitor);
+            minutes.Sort(); // Another one may come even earlier.
             return minutes;
         }
 

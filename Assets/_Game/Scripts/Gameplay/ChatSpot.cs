@@ -45,6 +45,8 @@ namespace HotelJuragan.Gameplay
             {
                 GetComponent<GuestActor>().StandStill(ChatSeconds, director.OwnerPosition);
                 thanksUntil = Time.time + ChatSeconds;
+                WalkMotion body = WalkMotion.Of(this);
+                if (body != null) body.Play(PersonMove.Drink, ChatSeconds);
                 director.Say(Guest, director.RandomLine("say.tea_thanks"));
                 return;
             }

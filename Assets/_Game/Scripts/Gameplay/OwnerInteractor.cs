@@ -16,6 +16,7 @@ namespace HotelJuragan.Gameplay
         private bool buttonHeld;
         private bool buttonPressed;
         private bool holdStarted;
+        private WalkMotion moving; // The owner's model while it shows the work of a held button.
         private ActionSpot workplace;
         private string askedAbout = "";
         private float askedAt;
@@ -79,6 +80,7 @@ namespace HotelJuragan.Gameplay
             // Each hold needs a new press, so finishing one task never starts the next by accident.
             if (pressed) holdStarted = true;
             if (!holdStarted) return;
+            if (HoldProgress == 0f) ShowWork(spot);
             HoldProgress += Time.deltaTime / spot.HoldSeconds;
             if (HoldProgress < 1f) return;
             StopHolding();
@@ -110,6 +112,17 @@ namespace HotelJuragan.Gameplay
         {
             holdStarted = false;
             HoldProgress = 0f;
+            if (moving == null) return;
+            moving.Stop();
+            moving = null;
+        }
+
+        private void ShowWork(ActionSpot spot)
+        {
+            if (spot.HoldMove == PersonMove.None) return;
+            owner.Face(spot.transform.position);
+            moving = WalkMotion.Of(owner);
+            if (moving != null) moving.Play(spot.HoldMove);
         }
     }
 }

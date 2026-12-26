@@ -10,7 +10,7 @@ using Random = System.Random;
 namespace HotelJuragan.UI
 {
     /// <summary>Plays a sound for what happens in the hotel, the kampung around it by the time of day and the weather, and the broom while the owner cleans.</summary>
-    public sealed class GameSounds : MonoBehaviour
+    public sealed partial class GameSounds : MonoBehaviour
     {
         private const string VolumeKey = "Volume";
         private const float ShortestGap = 0.3f; // Seconds between two of the same sound.
@@ -85,7 +85,7 @@ namespace HotelJuragan.UI
             // The short sounds are ready at once. The ambience takes longer and follows, one in each frame.
             foreach (SoundKind kind in Enum.GetValues(typeof(SoundKind)))
             {
-                if (!IsAmbience(kind)) clips[kind] = ClipFor(kind);
+                if (!IsAmbience(kind) && !SoundMaker.IsMusic(kind)) clips[kind] = ClipFor(kind);
             }
             for (int i = 0; i < effects.Length; i++) effects[i] = NewSource();
             for (int i = 0; i < visitors.Length; i++) visitors[i] = NewSource();
@@ -103,6 +103,8 @@ namespace HotelJuragan.UI
             thunder = NewSource();
             drops = NewSource();
             cat = NewSource();
+            StartStreet();
+            StartMusic();
             StartCoroutine(MakeAmbience());
             broom = NewLoop(SoundKind.Broom);
             water = NewLoop(SoundKind.Water);
@@ -152,7 +154,7 @@ namespace HotelJuragan.UI
         }
 
         // Made after the loops, one in each frame.
-        private static readonly SoundKind[] Later = { SoundKind.Rain, SoundKind.Purr, SoundKind.Meow, SoundKind.Drip, SoundKind.Thunder };
+        private static readonly SoundKind[] Later = { SoundKind.Rain, SoundKind.Purr, SoundKind.Meow, SoundKind.Drip, SoundKind.Thunder, SoundKind.Engine, SoundKind.Cluck, SoundKind.BikeBell, SoundKind.Bowl, SoundKind.HandWater };
 
         private static bool IsAmbience(SoundKind kind) => Array.IndexOf(Soundscape.Loops, kind) >= 0 || Array.IndexOf(Soundscape.Visitors, kind) >= 0 || Array.IndexOf(Later, kind) >= 0;
 
@@ -169,6 +171,8 @@ namespace HotelJuragan.UI
             {
                 clips[kind] = ClipFor(kind);
                 if (kind == SoundKind.Rain) rainLoop.clip = clips[kind];
+                if (kind == SoundKind.Engine) engine.clip = clips[kind];
+                if (kind == SoundKind.HandWater) handWater.clip = clips[kind];
                 yield return null;
             }
             foreach (SoundKind kind in Soundscape.Visitors)
@@ -182,7 +186,11 @@ namespace HotelJuragan.UI
         {
             AudioClip recording = replacements != null ? replacements.Find(kind) : null;
             if (recording != null) return recording;
-            float[] sound = SoundMaker.Make(kind);
+            return ClipOf(kind, SoundMaker.Make(kind));
+        }
+
+        private static AudioClip ClipOf(SoundKind kind, float[] sound)
+        {
             AudioClip clip = AudioClip.Create(kind.ToString(), sound.Length, 1, SoundMaker.Rate, false);
             clip.SetData(sound, 0);
             return clip;
@@ -262,6 +270,8 @@ namespace HotelJuragan.UI
         {
             int minute = game.Clock.MinuteOfDay;
             UpdateAmbience(minute);
+            UpdateStreet();
+            UpdateMusic();
             Fade(broom, OwnerSweeps ? 1f : 0f, BroomFade);
             Fade(water, WaterVolume, WaterFade);
         }
@@ -277,10 +287,10 @@ namespace HotelJuragan.UI
             {
                 if (loops[i].clip == null) continue; // Not made yet.
                 loopLevels[i] = Mathf.MoveTowards(loopLevels[i], Soundscape.LoopLevel(Soundscape.Loops[i], minute), LoopFade * Time.unscaledDeltaTime);
-                loops[i].volume = loopLevels[i] * Soundscape.LoopInRain(Soundscape.Loops[i], rain.Level) * calm;
+                loops[i].volume = loopLevels[i] * Soundscape.LoopInRain(Soundscape.Loops[i], rain.Level) * calm * UnderMusic;
                 Keep(loops[i]);
             }
-            for (int i = 0; i < visitors.Length; i++) visitors[i].volume = visitorLoudness[i] * (1f - rain.Level) * calm;
+            for (int i = 0; i < visitors.Length; i++) visitors[i].volume = visitorLoudness[i] * (1f - rain.Level) * calm * UnderMusic;
 
             // Nobody new comes while the game waits, or while hours pass in seconds.
             if (isWaiting || game.IsSkipping) return;

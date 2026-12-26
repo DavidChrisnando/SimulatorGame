@@ -28,6 +28,7 @@ namespace HotelJuragan.Gameplay
         public override string ActionLabel => IsHere ? director.Texts.Get("action.sweep") : "";
         public override bool WaitsForCompany => true;
         public override float HoldSeconds => sweepSeconds;
+        public override PersonMove HoldMove => PersonMove.Sweep;
         public override void Act() => director.Game.Sweep(number - 1);
     }
 }

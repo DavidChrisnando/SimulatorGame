@@ -2847,6 +2847,14 @@ namespace HotelJuragan.Tests
 
             panel.Show("Empat", "", new Choice("1", null), new Choice("2", null), new Choice("3", null), new Choice("4", null));
             Assert.IsNotNull(GameObject.Find("Choice 4"), "Three rooms and a no need four buttons.");
+            Color ColourOf(int number) => GameObject.Find("Choice " + number).GetComponent<Button>().targetGraphic.color;
+            for (int i = 1; i <= 4; i++) Assert.AreEqual(Color.white, ColourOf(i), "Nothing is chosen yet.");
+            var mouse = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(GameObject.Find("Choice 3"), mouse, ExecuteEvents.pointerEnterHandler);
+            Assert.AreNotEqual(Color.white, ColourOf(3), "The answer under the mouse has the colour.");
+            Assert.AreEqual(Color.white, ColourOf(1));
+            ExecuteEvents.Execute(GameObject.Find("Choice 3"), mouse, ExecuteEvents.pointerExitHandler);
+            Assert.AreEqual(Color.white, ColourOf(3));
             panel.Choose(3);
             Assert.IsFalse(panel.IsOpen);
         }
@@ -2920,7 +2928,10 @@ namespace HotelJuragan.Tests
                 return bathroom.IsUsed(BathroomUse.Toilet) || bathroom.IsUsed(BathroomUse.Shower);
             }, 90f, "the guest to use the toilet or the shower");
             Assert.GreaterOrEqual(game.Clock.Minute - movedInAt, 120, "Not soon after moving in: everyone rests first.");
+            Assert.IsTrue(bathroom.HasGuest, "Nobody else comes in now.");
+            foreach (BathroomSpot spot in UnityEngine.Object.FindObjectsByType<BathroomSpot>(FindObjectsSortMode.None)) Assert.IsFalse(spot.CanAct, spot.name);
             yield return WaitFor(() => bathroom.IsUsed(BathroomUse.Sink), 20f, "the guest to wash their hands");
+            yield return WaitFor(() => !bathroom.HasGuest, 20f, "the bathroom to be free again");
             yield return WaitFor(() => GameObject.Find("Kamar 1 sleeping guest") != null, 60f, "the guest to go back to bed");
         }
 

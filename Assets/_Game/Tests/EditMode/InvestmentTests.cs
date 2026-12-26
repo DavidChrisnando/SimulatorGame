@@ -57,6 +57,21 @@ namespace HotelJuragan.Tests
             while (Loop.Goes(game.Clock.Day < day)) PlayMinute(game);
         }
 
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void TheFirstVisitorNeverComesLate(int seed)
+        {
+            HotelGame game = OpenHotel(seed);
+            for (int day = 4; day <= 20; day++)
+            {
+                PlayUntilDay(game, day);
+                PlayMinute(game);
+                long first = game.ToSave().visitors.Min();
+                Assert.That(GameClock.MinuteOfDayOf(first), Is.InRange(10 * 60, 11 * 60 + 30), "Day " + day);
+            }
+        }
+
         /// <summary>What a week brings in, without the price of the investment itself.</summary>
         private long WeekWith(Investment? choice, int seed)
         {

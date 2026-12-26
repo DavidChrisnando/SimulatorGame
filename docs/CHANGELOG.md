@@ -3,6 +3,9 @@
 One line for each notable change to the game or project, newest first. Test builds get their own heading with a version number.
 
 ## Unreleased
+- 2026-12-26: A bamboo daybed in the yard, where the owner can sit, lie down, sing, dance or exercise, and a tap to wash hands. Guests close by clap for a song or a dance. It costs and earns nothing. Not yet run in Unity.
+- 2026-12-26: "Cerita kampung": four optional stories of Bu Sri and Pak RT, one after another, about a lost recipe book, a bougainvillea, an old radio and a photo. Each leaves something at the hotel. The app Ulasan shows them. No money, no deadline. Not yet run in Unity.
+- 2026-12-26: The street exercises together early on Sunday, and a singer with a guitar comes on Friday evening. The owner can join. Guests outside stretch, hum, drink and wave, and Sari sweeps when she is at the leaves. Not yet run in Unity.
 - 2026-12-26: More people walk past as the hotel gets known: a second one after ten stays, and one more with each star, up to three. How many can be invited stays the same. The arrow shows the way the first time someone shelters or Pak RT asks for something. Not yet run in Unity.
 - 2026-12-26: Rain on about one day in three, from day 3, in the afternoon or at dusk. The street empties, and someone waits under the roof of Kamar 1. Who greets them may get a guest. Not yet run in Unity.
 - 2026-12-26: An orange cat visits the yard in the afternoon, not yet run in Unity. The owner can pet it once a day and later choose its name, and then it stays. It costs and earns nothing.

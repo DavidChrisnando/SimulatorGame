@@ -20,6 +20,7 @@ namespace HotelJuragan.Gameplay
         public override string InfoTitle => director.Texts.Get("warung.title");
 
         public override string InfoBody => director.Texts.Get(!director.Game.IsWarungOpen ? "warung.hours"
+            : director.Game.CanTalkAboutQuest(QuestGiver.BuSri) ? "quest.busri.info"
             : director.Game.CanTakeOrder ? "warung.has_orders" : "warung.sells");
     }
 }

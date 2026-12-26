@@ -110,6 +110,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>How brightly lamps light what is around them now. 0 by day.</summary>
         public float LampStrength { get; private set; }
 
+        /// <summary>The time of day that the light shows, from 0 to 24. It follows the clock softly.</summary>
+        public float Hour => hour;
+
         /// <summary>From 0, dry, to 1, heavy rain. It follows the rules of the game softly.</summary>
         public float Rain { get; private set; }
 
