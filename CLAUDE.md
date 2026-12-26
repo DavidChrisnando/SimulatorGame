@@ -8,6 +8,9 @@ Hotel Juragan: a third-person Indonesian hotel management game in Unity, Android
 ## If the folder is still on `partner/art-01-kamar-1`
 ART-01 is finished and in `main`. When David's partner (Jelly, Jiliani) says hello or "what's next?" there, protect unsaved work as in step 2 below. Then switch to `main`, get the latest version, and read docs/TASKS.md and docs/PARTNER_TASKS.md for the next task. Keep the old branch.
 
+## When David's partner wants to play today's version
+She may say: "I'm David's partner. Switch to main, get today's version and help me play it." Then playing comes before every other task, also before an unfinished branch. Save who she is as in step 1 below, protect her work as in step 2, and switch to `main` and update it. Then follow **T-41** in docs/PARTNER_TASKS.md from its first step. If your copy has no T-41, it is old: run `git fetch origin` and read it with `git show origin/main:docs/PARTNER_TASKS.md`.
+
 ## Start of every session
 Do this when the person says hello, asks "what's next?" or names a task. They shouldn't need to paste a prompt.
 
@@ -15,7 +18,7 @@ Do this when the person says hello, asks "what's next?" or names a task. They sh
 2. **Protect their work.** Run `git status`. If there are uncommitted changes, say what they are and commit them on their own branch, making one first if they are on `main`. Never discard or overwrite them. If you can't tell whose changes they are, ask.
 3. **Get the latest version.** Note the current commit, then run `git fetch origin`. On `main`, run `git pull --ff-only`. On a task branch, run `git merge origin/main`. If there is a conflict, run `git merge --abort` and explain it simply.
 4. **Read again after updating,** because the copies loaded at the start may be old: this file, docs/PROJECT_RULES.md, docs/SESSION_HANDOFF.md and docs/TASKS.md. For the partner, also read her task in docs/PARTNER_TASKS.md.
-5. **Say in a few sentences** what changed since last time and which task is next. An unfinished task on their current branch comes first. Otherwise it's the first one in their table that isn't finished or blocked.
+5. **Say in a few sentences** what changed since last time and which task is next. An unfinished task on their current branch comes first. Otherwise it's the first one in their table that isn't finished or blocked. For the partner, T-41 goes before both while it is open.
 6. **Start that task,** one step at a time. Wait for them where they must choose or do something.
 
 ## The specialist team
