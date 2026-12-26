@@ -22,14 +22,18 @@ Do these from top to bottom, one pull request each. Full instructions are in [PA
 | ID | Task | Status | Waiting on |
 |---|---|---|---|
 | T-41 | **Do this first:** play today's version from `main`, and say what you think of the light, street, characters and screens | Open | |
-| T-21 | Check the words of Sari, and decide whether a guest may say "Makasih, handuknya sudah sampai." after getting a towel | Open | |
-| T-38 | Read the new words for the free looks in Hias, such as "Depan Kamar 1" and "Lepas" | Open | |
 | T-40 | Read the new words of the afternoons and evenings: guests' stories, Pak RT's request, tea, the cat and the rain | Open | |
-| T-36 | The hotel yard: choose the paving, check the places of the pots, and model two plants | Open | |
-| T-20 | Icons for the breakfast mini-game: 4 foods and 4 drinks | Open | |
-| T-26 | Optional: your own icons above the doors and on the screen, in place of the game's simple drawings | Open | |
 
 An open pull request from a `partner/` branch counts as finished for her, even if this table still says Open. Go on with the next task.
+
+**Handed in on 26 December 2026.** The partner is finished with these. David's side puts them in the game in one of the next versions and merges the pull requests then.
+| ID | Work | Pull request |
+|---|---|---|
+| T-21 | Words for Sari, and an own thank-you for the towel | [29](https://github.com/DavidChrisnando/SimulatorGame/pull/29) |
+| T-38 | Words for the free looks in Hias | [30](https://github.com/DavidChrisnando/SimulatorGame/pull/30) |
+| T-36 | The yard: grey paving, the places of the pots, a banana plant and a flower bed | [31](https://github.com/DavidChrisnando/SimulatorGame/pull/31) |
+| T-20 | Eight icons for the breakfast mini-game | [32](https://github.com/DavidChrisnando/SimulatorGame/pull/32) |
+| T-26 | Twelve icons above the doors and on the screen | [33](https://github.com/DavidChrisnando/SimulatorGame/pull/33) |
 
 **Finished and in `main` since 26 December 2026**
 | ID | Work | Pull request | In the game |
@@ -67,7 +71,7 @@ An open pull request from a `partner/` branch counts as finished for her, even i
 | T-04 | Test Scene Fusion with both people. Works according to David, and his logs are clean. Still to confirm: renaming, rejoining and moving around the scene | David, partner | Review | |
 | T-35 | The next version: title, hotel name, evening recap and mini-games in the partner's style, and two cards on the main screen that touch each other. In `main` and tested | Claude | Done | |
 | T-37 | Start simple: what came by itself becomes a free choice in Hias (OPTIONAL_UPGRADES.md) | Claude | Done | |
-| T-39 | Tell the player clearly when everything for a star is ready. Now only the goal line and the app Usaha say it, and the goal line shows any waiting job first, so a busy hotel rarely shows it. Suggested: one message at the moment the list is complete | Claude | Review | A test in Unity |
+| T-39 | Tell the player clearly when everything for a star is ready: one message and a mark on the phone. In `main` and tested | Claude | Done | |
 | T-28 | The brief's next parts, one at a time. The list and the suggested first one are in BRIEF_AUDIT.md | Claude | Open | David's playtest (T-17) |
 | T-24 | The joystick covers part of the PENGINAPAN sign, seen from the table. Move or shrink one of them | Claude | Open | David's playtest (T-17) |
 | T-29 | Before the phone build, make fewer small objects in every frame. Allocations for each Update call, measured in the Editor at c0cce9a: GameScreen 9 standing and 3 cleaning (it was 22 and 14), FollowCamera 1, the others 0. What is left is mostly the info panel at a door | Claude | Open | |
