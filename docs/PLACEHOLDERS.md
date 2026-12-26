@@ -83,8 +83,8 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | `Restaurant level 2` | Two tables with stools under the terrace roof. The tables need a collider | Table 0.85 x 0.6, 0.73 high, stools 0.4 high | Of `Restaurant place`, 3.3 behind the tables |
 | `Restaurant level 3` | Big sign (the game hides `Restaurant board` with its words then), five lanterns and a fridge. Everything in `Restaurant lanterns` lights up in the evening | Sign 3.4 x 0.8, 3 above the ground | Of `Restaurant place` |
 | `Restaurant diners 1` to `3` | Two people for each level, there from 18.00 to 20.00. No collider | As a guest | On the floor, between the feet |
-| `Star 3 look` | Dark desk around the reception table, a wall with keys and RESEPSI, a bell and flowers. The wall needs a collider | Desk 2.1 x 0.86, wall 2.4 wide and 2.1 high, 1.35 behind the desk | Middle of the table, on the ground |
-| `Star 2 look` | Red carpet behind the gate and two palms in golden pots. No collider | Carpet 1.4 x 2.5 | At the gate, on the ground |
+| `Star 3 look` | Chosen in Hias (Meja resepsionis). Dark desk around the reception table, a wall with keys and RESEPSI, a bell and flowers. The wall needs a collider | Desk 2.1 x 0.86, wall 2.4 wide and 2.1 high, 1.35 behind the desk | Middle of the table, on the ground |
+| `Star 2 look` | Chosen in Hias (Gerbang). Red carpet behind the gate and two palms in golden pots. No collider | Carpet 1.4 x 2.5 | At the gate, on the ground |
 | `Reception` | Table with the guest book | 1.8 x 0.7, 0.9 high | Middle of the table, on the ground |
 | `Breakfast display` | Table with a shelf. Keep the eight `Breakfast portion` objects, because the game hides each one that is sold | 2 x 0.8, 1.3 high | Middle of the table, on the ground |
 | `Canopy` | Roof on four posts with a bench. The front is the high side | 3.2 x 2.6, 2.6 high | Middle, on the ground |

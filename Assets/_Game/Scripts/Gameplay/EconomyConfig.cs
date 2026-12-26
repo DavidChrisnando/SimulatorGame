@@ -201,7 +201,14 @@ namespace HotelJuragan.Gameplay
             new DecorValues { slot = DecorSlot.Terrace, cost = 400000, styles = 3, starsNeeded = 1, drinkers = 4 },
             new DecorValues { slot = DecorSlot.RoadSign, cost = 350000, styles = 3, starsNeeded = 1, visitorChance = 0.3f, drinkers = 3 },
             new DecorValues { slot = DecorSlot.Curtains, cost = 600000, styles = 3, starsNeeded = 2, isQuiet = true },
-            new DecorValues { slot = DecorSlot.Parking, cost = 1200000, styles = 3, starsNeeded = 2, priceExtra = 10000 }
+            new DecorValues { slot = DecorSlot.Parking, cost = 1200000, styles = 3, starsNeeded = 2, priceExtra = 10000 },
+            new DecorValues { slot = DecorSlot.Yard, styles = 2, starsNeeded = 1 },
+            new DecorValues { slot = DecorSlot.Pots, styles = 2, starsNeeded = 1 },
+            new DecorValues { slot = DecorSlot.Doorway, styles = 1, starsNeeded = 1 },
+            new DecorValues { slot = DecorSlot.Entrance, styles = 1, starsNeeded = 2 },
+            new DecorValues { slot = DecorSlot.Uniform, styles = 1, starsNeeded = 2 },
+            new DecorValues { slot = DecorSlot.Reception, styles = 1, starsNeeded = 3 },
+            new DecorValues { slot = DecorSlot.LongDisplay, styles = 1, starsNeeded = 3 }
         };
         [Tooltip("What another style costs later, as a part of the first price.")]
         [Range(0, 100)] public int newStylePercent = 25;

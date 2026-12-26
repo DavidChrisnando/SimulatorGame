@@ -14,7 +14,7 @@ namespace HotelJuragan.Gameplay
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private GameObject receptionist;
-        [Tooltip("Dimas in his batik shirt, and in the hotel uniform that he gets with the second star. Empty for the simple shapes.")]
+        [Tooltip("Dimas in his batik shirt, and in the hotel uniform that the player can choose. Empty for the simple shapes.")]
         [SerializeField] private GameObject batik;
         [SerializeField] private GameObject uniform;
         [SerializeField] private Transform technician;

@@ -926,6 +926,7 @@ namespace HotelJuragan.UI
             }
             else if (stars == 3) waitingWords.AddImportant(texts.Get("star.tourists"));
             else waitingWords.AddImportant(texts.Get("star.offices", Rupiah.Format(game.OfficeExtra), GameTexts.OneDecimal(game.RatingForOffices)));
+            if (game.HasFreeDecorWithStar(stars)) waitingWords.AddImportant(texts.Get("star.free"));
         }
 
         private void ShowLand() => PakRtSays(director.Texts.Get("land.bought"));

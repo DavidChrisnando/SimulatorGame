@@ -310,6 +310,83 @@ MonoBehaviour:
     drinkers: 0
     patienceMinutes: 0
     isQuiet: 0
+  - slot: 8
+    cost: 0
+    styles: 2
+    oldStyles: 0
+    starsNeeded: 1
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 9
+    cost: 0
+    styles: 2
+    oldStyles: 0
+    starsNeeded: 1
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 10
+    cost: 0
+    styles: 1
+    oldStyles: 0
+    starsNeeded: 1
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 11
+    cost: 0
+    styles: 1
+    oldStyles: 0
+    starsNeeded: 2
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 12
+    cost: 0
+    styles: 1
+    oldStyles: 0
+    starsNeeded: 2
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 13
+    cost: 0
+    styles: 1
+    oldStyles: 0
+    starsNeeded: 3
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
+  - slot: 14
+    cost: 0
+    styles: 1
+    oldStyles: 0
+    starsNeeded: 3
+    priceExtra: 0
+    visitorChance: 0
+    tipChance: 0
+    drinkers: 0
+    patienceMinutes: 0
+    isQuiet: 0
   newStylePercent: 25
   troubles:
     roomsNeeded: 3

@@ -740,6 +740,8 @@ Seven fixed places, bought in the phone's page Hias from the first star on, the 
 - Garden and paint pay back in about 14 and 20 days with 4 rooms. Buying them right after the first star moves Kamar 3 from minute 69 to about 81 for a casual player, but Kamar 6 stays at about minute 216.
 - The first seven cost Rp2.850.000 and add about 10 to 20 minutes to a complete hotel.
 
+**Free looks:** seven more places in Hias cost nothing, earn nothing and can be taken away again. They came by themselves until 26 December 2026. No goal asks for them. The list is in OPTIONAL_UPGRADES.md.
+
 ## Kamar 7 and 8, the food stall and the third star (phase 8)
 | What | Cost | Needs |
 |---|---|---|

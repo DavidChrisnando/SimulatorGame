@@ -1619,6 +1619,7 @@ namespace HotelJuragan.Tests
 
             SaveData save = game.ToSave();
             save.stars = 3;
+            save.decor[(int)DecorSlot.Reception] = save.decor[(int)DecorSlot.LongDisplay] = 1;
             save.restaurantLevel = 3;
             save.minute = GameClock.StartOfDay(6) + 18 * 60 + 5;
             save.visitors.Clear();
@@ -1634,7 +1635,7 @@ namespace HotelJuragan.Tests
             StringAssert.Contains("★★★", WordsOf("Business sign text words").text);
             Assert.IsNotNull(GameObject.Find("Parking style 2"));
 
-            Assert.IsNotNull(GameObject.Find("Breakfast big display"), "The third star brings the longer breakfast display.");
+            Assert.IsNotNull(GameObject.Find("Breakfast big display"), "The player chose the longer breakfast display.");
             Assert.IsNull(GameObject.Find("Breakfast display"));
             Assert.IsNotNull(GameObject.Find("Breakfast big portion 12"), "The display always looks full.");
             var path = new UnityEngine.AI.NavMeshPath();
@@ -1676,6 +1677,8 @@ namespace HotelJuragan.Tests
             phone.Tap(0);
             Assert.AreEqual(2, game.Stars);
             yield return null;
+            Assert.IsNull(GameObject.Find("Star 2 look"), "Nothing comes by itself.");
+            Assert.IsTrue(game.Decorate(DecorSlot.Entrance, 1));
             Assert.IsNotNull(GameObject.Find("Star 2 look"));
             StringAssert.Contains("★★", WordsOf("Business sign text words").text);
             Assert.IsTrue(game.DoOfficesSendGuests);
@@ -1734,8 +1737,27 @@ namespace HotelJuragan.Tests
             SaveFile.Write(save);
             yield return Reopen();
             yield return null;
-            Assert.IsNotNull(GameObject.Find("Receptionist uniform model"), "He wears it from the second star on.");
+            Assert.IsNotNull(GameObject.Find("Receptionist model"), "He keeps his batik until the player chooses.");
+            Assert.IsTrue(game.Decorate(DecorSlot.Uniform, 1));
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Receptionist uniform model"));
             Assert.IsNull(GameObject.Find("Receptionist model"));
+        }
+
+        /// <summary>The first free place is the yard: one tap puts it there, and another one takes it away.</summary>
+        private void CheckFreeDecor(PhoneScreen phone)
+        {
+            long money = game.Wallet.Balance;
+            phone.OpenApp(PhonePage.Decor);
+            GameObject.Find("Phone older").GetComponent<Button>().onClick.Invoke();
+            StringAssert.StartsWith("Halaman", WordsInRow(4));
+            phone.Tap(3);
+            phone.Tap(2);
+            Assert.AreEqual(2, game.StyleOf(DecorSlot.Yard));
+            StringAssert.StartsWith("Lepas", WordsInRow(4));
+            phone.Tap(3);
+            Assert.AreEqual(0, game.StyleOf(DecorSlot.Yard));
+            Assert.AreEqual(money, game.Wallet.Balance);
         }
 
         [UnityTest]
@@ -1764,6 +1786,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(0, game.StyleOf(DecorSlot.Bench), "The first tap only asks.");
             phone.Tap(2);
             Assert.AreEqual(2, game.StyleOf(DecorSlot.Bench));
+            CheckFreeDecor(phone);
             Assert.IsNotNull(GameObject.Find("Bench style 2"));
             Assert.IsNull(GameObject.Find("Bench style 1"));
             phone.Back();

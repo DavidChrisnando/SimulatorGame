@@ -63,6 +63,7 @@ An open pull request from a `partner/` branch counts as finished for her, even i
 | T-02 | Bring Scene Fusion and its workaround (B-01) into `main` | Claude | Review | David's approval of the pull request |
 | T-04 | Test Scene Fusion with both people. Works according to David, and his logs are clean. Still to confirm: renaming, rejoining and moving around the scene | David, partner | Review | |
 | T-35 | The next version: title, hotel name, evening recap and mini-games in the partner's style, and two cards on the main screen that touch each other. In `main` and tested | Claude | Done | |
+| T-37 | Start simple: what came by itself becomes a free choice in Hias (OPTIONAL_UPGRADES.md) | Claude | Review | A test in Unity, then David |
 | T-28 | The brief's next parts, one at a time. The list and the suggested first one are in BRIEF_AUDIT.md | Claude | Open | David's playtest (T-17) |
 | T-24 | The joystick covers part of the PENGINAPAN sign, seen from the table. Move or shrink one of them | Claude | Open | David's playtest (T-17) |
 | T-29 | Before the phone build, make fewer small objects in every frame. Allocations for each Update call, measured in the Editor at c0cce9a: GameScreen 9 standing and 3 cleaning (it was 22 and 14), FollowCamera 1, the others 0. What is left is mostly the info panel at a door | Claude | Open | |

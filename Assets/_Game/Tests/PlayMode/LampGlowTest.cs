@@ -138,6 +138,7 @@ namespace HotelJuragan.Tests
             SaveData save = director.Game.ToSave();
             save.minute = GameClock.StartOfDay(1) + hour * 60;
             save.trouble = new TroubleSave { kind = trouble, startedAt = save.minute };
+            save.decor[(int)DecorSlot.Doorway] = 1; // With it comes the lantern.
             if (addEverything)
             {
                 save.decor = Enumerable.Repeat(2, System.Enum.GetValues(typeof(DecorSlot)).Length).ToList();

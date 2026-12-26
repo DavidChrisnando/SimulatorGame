@@ -347,6 +347,7 @@ namespace HotelJuragan.EditorTools
             var starLooks = SceneBuilder.Need<StarLooks>(ObjectOf(stars));
             b.Connect(starLooks, "director", director);
             b.Connect(starLooks, "looks", ObjectOf(second), ObjectOf(BigReception(b, stars, gold)));
+            b.Connect(starLooks, "walkableArea", SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null));
 
             b.Retire("Hotel star"); // It stands before the name now, where the street can see it too.
         }
@@ -1340,8 +1341,11 @@ namespace HotelJuragan.EditorTools
             b.Connect(lamp, "lit", Colour("Kaca Susu lit", 1f, 0.85f, 0.5f, "Unlit"));
             LampGlow(b, lamp, room);
             // High enough for every terrace floor.
-            PlaceRoomModel(b, files[1], room + " terrace pot", finished, new Vector3(-1.5f, 0.03f, -2.35f));
-            PlaceRoomModel(b, files[2], room + " door mat", finished, new Vector3(0f, 0.04f, -2.22f), false);
+            GameObject pot = PlaceRoomModel(b, files[1], room + " terrace pot", finished, new Vector3(-1.5f, 0.03f, -2.35f));
+            GameObject mat = PlaceRoomModel(b, files[2], room + " door mat", finished, new Vector3(0f, 0.04f, -2.22f), false);
+            // The player chooses these three together. A simple hotel starts without them.
+            DecorLooks view = Looks(b, director, DecorSlot.Doorway, b.Group("Decor doorway", finished));
+            b.Connect(view, "shared", lantern, pot, mat);
         }
 
         /// <summary>Light of the lantern on the wall and the step.</summary>

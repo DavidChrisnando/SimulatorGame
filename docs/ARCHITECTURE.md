@@ -70,7 +70,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | The weekly tax | `Core/HotelGame.Tax.cs` |
 | Helpers for a daily wage | `Core/HotelGame.Team.cs`, `Gameplay/TeamView.cs`, and `AddTeam` in `UI/PhoneScreen.cs`. Another one needs a `HelperRole`, a line under `helpers` in `Data/EconomyConfig` and words |
 | The food stall | `Core/HotelGame.Restaurant.cs`, `Gameplay/RestaurantSpot.cs`, `BuildRestaurant` in the generator and `restaurant` in `Data/EconomyConfig`. Another level needs a line there, its models and its texts |
-| Decoration in fixed places | `Core/HotelGame.Decor.cs`, `Gameplay/DecorLooks.cs` and `DecorPaint.cs`, `BuildDecor` in the generator, and `AddDecor` in `UI/PhoneScreen.cs`. Another place needs a `DecorSlot`, a line under `decor` in `Data/EconomyConfig`, models and words |
+| Decoration in fixed places | `Core/HotelGame.Decor.cs`, `Gameplay/DecorLooks.cs` and `DecorPaint.cs`, `BuildDecor` in the generator, and `AddDecor` in `UI/PhoneScreen.cs`. The free looks also use `YardView`, `StarLooks`, `BreakfastSpot` and `TeamView`. Another place needs a `DecorSlot`, a line under `decor` in `Data/EconomyConfig`, models and words |
 | Furniture in the rooms | `Core/HotelGame.Furniture.cs`, `furniture` in `Data/EconomyConfig`, `Furniture` in the generator, `RoomView.cs` and `AddFurniture` in `UI/PhoneScreen.cs` |
 | Warung Bu Sri and her orders | `Core/HotelGame.Warung.cs`, `Gameplay/WarungSpot.cs`, `Gameplay/OrderSpot.cs`, `UI/WarungConversation.cs` |
 | The list of what is still locked | `Core/HotelGame.Locked.cs`. It only reads the conditions, so a new feature with a condition needs a line there |

@@ -4,18 +4,19 @@ using UnityEngine;
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// The yard gets nicer with the hotel: a path when Kamar 1 is finished, paving everywhere and a few plants with the first star,
-    /// and the other plants with the second. It is free, and older saved games get what belongs to their stars.
+    /// The stone and the plants that the player chose for the yard with the phone, both free from the first star on.
+    /// Until then the yard is bare soil.
     /// </summary>
     public sealed class YardView : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
-        [Tooltip("From Kamar 1 until the first star.")]
+        [Tooltip("The first style of the yard.")]
         [SerializeField] private GameObject path;
-        [Tooltip("From the first star.")]
+        [Tooltip("The second style of the yard.")]
         [SerializeField] private GameObject paving;
+        [Tooltip("Both styles of the pots have these.")]
         [SerializeField] private GameObject firstPlants;
-        [Tooltip("From the second star.")]
+        [Tooltip("Only the second style of the pots.")]
         [SerializeField] private GameObject morePlants;
         [Tooltip("Guests walk around the pots.")]
         [SerializeField] private RuntimeNavMesh walkableArea;
@@ -36,10 +37,11 @@ namespace HotelJuragan.Gameplay
         private void Refresh()
         {
             HotelGame game = director.Game;
-            paving.SetActive(game.Stars >= 1);
-            path.SetActive(game.Stars == 0 && game.Rooms[0].IsBuilt);
+            int stone = game.StyleOf(DecorSlot.Yard);
+            path.SetActive(stone == 1);
+            paving.SetActive(stone == 2);
 
-            int plants = Mathf.Min(game.Stars, 2);
+            int plants = game.StyleOf(DecorSlot.Pots);
             if (plants == plantsShown) return;
             bool isNew = plantsShown >= 0; // When the game starts, the walkable area is worked out a moment later anyway.
             plantsShown = plants;
