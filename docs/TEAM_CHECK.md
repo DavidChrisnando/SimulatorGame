@@ -412,3 +412,34 @@ Two places differ from her notes. The banana plant near the reception stands a l
 8. The sign "Toilet" on the fence, the jasmine and the bougainvillea don't cover each other.
 9. Sunday 06.00: people begin together. Walk into one of them, and they go on.
 10. Buy the lamps and the road sign: nobody on the pavement walks through them.
+
+## Round three, third part: repairs, lighter shadows, simpler things
+27 December 2026, on top of everything above. **Written, not yet run in Unity.** Expected for everything together: Edit 535, Play 253. Outside Unity everything compiles and all 535 Edit tests passed.
+
+**The failures of 66d9f43**
+- `AMoveShowsAndEndsByItsTime`: a small fault of the game. For a frame a person already stood in the picture, but still had the long bounds of a sleeper. That shows on a fast computer. A move now ends as soon as nothing of it is left in the picture.
+- `SomeoneWhoRunsInFrontGetsASmallPushOnce`: a fault of the game, repaired since 9257dc8. The owner was pushed 90 cm, but the motorbike waits for 93 cm, so it never drove on. Now it is 105 cm.
+- `TheGroundKeepsItsKinds…`: a fault of the test, repaired since 9257dc8. It asked before the camera had followed the owner.
+- `TheListOfStreetsFitsTogether`: a fault of the test. Two strips share one edge, and their numbers differed in the last digit.
+
+**Repaired after a review of all new parts together**
+- After a hit the owner woke up inside the post of the gateway. The place is now beside it, in front of Bidan Rini.
+- Rain fell through the houses on the path behind the hotel.
+- The old bicycle could come in the rain.
+- Tests of the path began without the star they asked for, and one checked nothing.
+
+**New**
+- Before the first star: the house of Pak RT with woven walls, Bu Sri's plank sign and clay jar, a bamboo rack and basket, a bamboo spout, Sari's wooden bucket, wooden poles with enamel lamps. Together 544 triangles more.
+- Houses, street things, pots and parked vehicles have simple shadows. Estimated saving about 27,000 triangles at the gate. The furthest trees have round tops.
+
+**Commit with the scene,** each with its .meta, in `Art/Placeholder`: `Early house`, `Early warung`, `Early rack`, `Early spout`, `Early cleaning`, `Early poles`, `Village shadows`, `Thing shadows` and the four meshes that end in `far, round` or `far with garden, round`.
+
+**Run these tests first:** PavementTest, VehicleTest, WalkLookTest, PathBehindTest, RainLookTest, EarlyLookTest, LighterShapesTest, JoinedPartsTest.
+
+**By hand**
+1. Count the triangles as in the part above. Expected well below 200,000, also with `ClosedRooms` off.
+2. Shadows of houses, trees, fences, parked vehicles and pots at 8.00, 12.00, 17.30 and 20.00: no dark patches on the things themselves. A house that fades keeps its shadow.
+3. Bu Sri's sign before the first star: the words don't flicker from far away. The rack doesn't flicker against the old shelf.
+4. At 20.00 walk along the path behind the hotel. When a house fades, does light from its windows stay in the air? This is a guess from the code and isn't repaired.
+5. Be hit by a motorbike by day and at 22.00: the owner stands free beside the post.
+6. In rain the porches behind the hotel are dry.
