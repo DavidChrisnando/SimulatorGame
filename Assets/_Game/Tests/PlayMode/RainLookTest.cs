@@ -14,22 +14,8 @@ namespace HotelJuragan.Tests
     /// <summary>What rain looks like: the grey light, the drops, the lamps by day and the wet ground.</summary>
     public sealed class RainLookTest
     {
-        private EconomyConfig economy;
-        private float usualRain;
-
-        [SetUp]
-        public void SetUp()
-        {
-            economy = AssetDatabase.LoadAssetAtPath<EconomyConfig>("Assets/_Game/Data/EconomyConfig.asset");
-            usualRain = economy.rainChance;
-        }
-
         [TearDown]
-        public void TearDown()
-        {
-            economy.rainChance = usualRain;
-            TestScene.CleanUp();
-        }
+        public void TearDown() => TestScene.CleanUp();
 
         [Test]
         public void TheShaderOfTheRainWorksHere()
@@ -44,7 +30,7 @@ namespace HotelJuragan.Tests
         [Timeout(120000)]
         public IEnumerator RainMakesTheDayGreyAndTheGroundWetAndThenItDries()
         {
-            economy.rainChance = 1f; // It rains on every day from the third to the first event.
+            TestScene.HasRain = true; // On every day from the third to the first event.
             yield return TestScene.LoadNewGame();
             HotelGame game = Object.FindFirstObjectByType<HotelDirector>().Game;
             game.TidyLand();

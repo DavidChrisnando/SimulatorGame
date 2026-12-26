@@ -192,3 +192,23 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 2. Walk along the rooms at 20.00: lamp light comes and goes softly and has no straight edges.
 3. Tap quickly through a conversation, the phone and the recap. Nothing blinks, waits or stays small.
 4. Pay for something: the money ends at the right amount.
+
+## Seventh batch: rain and small life
+26 December 2026, joined with the rules for rain (307159d). **Written, not yet run in Unity.** The light was compared in the offline drawing. Nobody has listened to the new sounds.
+
+- **Rain:** `RainLook.cs`, `Rain.shader` and `CozyRain.hlsl`. The light turns grey-blue, lamps come on, drops fall around the camera, and the ground gets dark and shiny with puddles. Under roofs and in rooms it stays dry (`RainCover.cs`). A new roof needs its own `Cover` line in `BuildRain`. One draw and 5,200 triangles, only while it rains.
+- **Sounds:** a rain loop, a distant thunder in most rains, drips and more frogs afterwards, and a purr for the cat.
+- **Small life:** `SmallLife.cs` and `LifeShapes.cs`. Sparrows that fly off when someone comes near, butterflies, petals, fireflies in the evening, and steam over the food cart and Bu Sri's new pot. At most 5 draws and about 550 triangles.
+- **Light:** 18.30 is less red.
+
+**Expected:** 497 Edit Mode and 164 Play Mode tests, after Build Neighbourhood.
+
+**By hand**
+1. Commit the scene with the new files in `Art/Lighting`: `Rain shape.asset`, `Firefly dots.asset`, `Daytime life.asset`, `Steam puffs.asset`, `Fireflies.mat`, `Small Life.mat`, `Steam.mat` and their `.meta` files. A second build changes nothing.
+2. Rain at 15.00, 18.30 and 20.00: turn, zoom, walk, enter a room and go upstairs. Signs, prices and door markers stay easy to read.
+3. Skip time through a whole shower. Nothing jumps. A power failure in the rain turns the lamps off.
+4. Walk to the sparrows west of the gate. Look at the yard at 20.00 for the fireflies.
+5. Listen to one rain with its thunder, and pet the cat.
+6. Batches and triangles on Mobile, dry and in the rain.
+
+**Left alone:** the reception has no roof, so the desk gets wet and the receptionist stands in the rain.

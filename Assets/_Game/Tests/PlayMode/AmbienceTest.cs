@@ -17,19 +17,11 @@ namespace HotelJuragan.Tests
     {
         private const int RainyDay = 4;
 
-        private float usualRainChance = -1f;
         private HotelGame game;
         private GameSounds sounds;
 
-        private static EconomyConfig Economy => AssetDatabase.LoadAssetAtPath<EconomyConfig>("Assets/_Game/Data/EconomyConfig.asset");
-
         [TearDown]
-        public void TearDown()
-        {
-            if (usualRainChance >= 0f) Economy.rainChance = usualRainChance;
-            usualRainChance = -1f;
-            TestScene.CleanUp();
-        }
+        public void TearDown() => TestScene.CleanUp();
 
         [UnityTest]
         [Timeout(90000)]
@@ -69,8 +61,7 @@ namespace HotelJuragan.Tests
         [Timeout(300000)]
         public IEnumerator TheRainIsHeardAndTheBirdsWait()
         {
-            usualRainChance = Economy.rainChance;
-            Economy.rainChance = 1f;
+            TestScene.HasRain = true;
             yield return TestScene.LoadNewGame();
             game = Object.FindFirstObjectByType<HotelDirector>().Game;
             game.TidyLand();
@@ -134,7 +125,8 @@ namespace HotelJuragan.Tests
         /// <summary>The minutes of the day at which the rain begins and at which it is dry again.</summary>
         private (int from, int until) FindRain()
         {
-            EconomyValues values = Economy.ToValues();
+            EconomyValues values = AssetDatabase.LoadAssetAtPath<EconomyConfig>("Assets/_Game/Data/EconomyConfig.asset").ToValues();
+            values.RainChance = 1;
             int from = 0;
             for (int minute = 13 * 60; minute < GameClock.MinutesPerDay; minute++)
             {

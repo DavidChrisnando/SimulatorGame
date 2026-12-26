@@ -73,6 +73,7 @@ namespace HotelJuragan.EditorTools
             builder.Connect(dayLight, "view", Camera.main);
             BuildLampLights(builder, director, sun, owner);
             BuildRain(builder, director, sun, owner);
+            BuildSmallLife(builder, director);
 
             var row = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace", null, new Vector3(-2f, 0f, 9.75f))));
             builder.Connect(row, "owner", owner);
