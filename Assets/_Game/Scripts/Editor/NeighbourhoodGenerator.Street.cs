@@ -14,11 +14,12 @@ namespace HotelJuragan.EditorTools
             b.Box("Verge", street, new Vector3(0f, 0f, 3.25f), new Vector3(60f, 0.03f, 1.5f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
             Gapura(b, street, "Gapura west", -19f);
             Gapura(b, street, "Gapura east", 19f);
-            for (int i = 0; i < 8; i++)
-            {
-                b.Shape("Bush " + (i + 1), street, PrimitiveType.Sphere, new Vector3(-17.5f + i * 5f, 0.2f, -3.8f),
-                    new Vector3(1.1f, 0.8f, 0.9f), Colour("Leaves", 0.25f, 0.45f, 0.22f), false);
-            }
+            // One mesh for everything flat and one for everything that stands, both with the same picture of colours. Without
+            // colliders, so the walkable area stays as it is.
+            Material colours = PictureColours("Street colours", StreetShapes.LoadColours());
+            b.Model("Street ground model", street, Vector3.zero, StreetShapes.Load("Street ground", StreetShapes.Ground), new[] { colours }, false);
+            b.Model("Street things model", street, Vector3.zero, StreetShapes.Load("Street things", StreetShapes.Things), new[] { colours });
+            for (int i = 1; i <= 8; i++) b.Retire("Bush " + i); // The hedges took the place of these equal balls.
         }
 
         /// <summary>The gateway at each end of a kampung street. Guests walk through the middle.</summary>
