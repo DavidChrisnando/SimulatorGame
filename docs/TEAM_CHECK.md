@@ -243,3 +243,17 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 3. The words on the signs of the warung, food cart and reception can be read, also with the third-star desk. The goal arrow at the reception can be seen.
 4. Order a delivery by motorbike, car and truck. The courier sits on the motorbike. Look at all three parking styles.
 5. Rain: roofs look wet, and no drops fall below the reception's roof.
+
+## Tenth batch: street gates and wind
+26 December 2026. **Written, not yet run in Unity.**
+
+- Both gates of the street are brick pillars with a wooden arch, small flags and a lantern. The old boxes still stop people, unseen.
+- Leaves, flags, awning edges and potted plants of our own models move a few centimetres in the wind, a little more in the rain (`CozyWind.hlsl`). Jiliani's models stand still.
+- **Commit** the new `Gapura.asset` with its .meta. Build Neighbourhood also adds the wind to saved street models once, so `Street things.asset` changes.
+
+**Expected:** 2 more Play Mode tests (`HouseLookTest`) than the ninth batch, together Edit 497 and Play 169.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing, also no asset file.
+2. The truck drives through the gate without touching it.
+3. Leaves and flags move softly, their shadows move along, and nothing slides over the ground. Look once in normal weather and once in rain.
