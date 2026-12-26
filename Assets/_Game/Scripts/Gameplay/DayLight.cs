@@ -70,11 +70,11 @@ namespace HotelJuragan.Gameplay
             new Moment(10.5f, 1.22f, 50f, -20f, 0f, Of(1f, 0.95f, 0.84f), Noon, Of(0.61f, 0.59f, 0.59f), Of(0.61f, 0.54f, 0.46f), By(-0.03f, -0.01f, 0.05f), By(0.03f, 0.01f, -0.03f)),
             new Moment(12f, 1.22f, 56f, 14f, 0f, Of(1f, 0.95f, 0.84f), Noon, Of(0.61f, 0.59f, 0.59f), Of(0.61f, 0.54f, 0.46f), By(-0.03f, -0.01f, 0.05f), By(0.03f, 0.01f, -0.03f)),
             new Moment(15.5f, 1.3f, 46f, 34f, 0f, Of(1f, 0.93f, 0.78f), Noon, Of(0.61f, 0.58f, 0.59f), Of(0.61f, 0.53f, 0.45f), By(-0.03f, -0.01f, 0.05f), By(0.03f, 0.01f, -0.03f)),
-            new Moment(18f, 1.45f, 27f, 46f, 0.45f, Of(1f, 0.78f, 0.51f), Of(0.57f, 0.55f, 0.71f), Of(0.55f, 0.49f, 0.6f), Of(0.56f, 0.45f, 0.42f), By(-0.01f, -0.02f, 0.06f), By(0.05f, 0.015f, -0.04f)),
+            new Moment(18f, 1.6f, 30f, 44f, 0.45f, Of(1f, 0.82f, 0.53f), Of(0.64f, 0.61f, 0.7f), Of(0.61f, 0.55f, 0.6f), Of(0.6f, 0.5f, 0.42f), By(-0.02f, 0f, 0.03f), By(0.04f, 0.02f, -0.04f)),
             new Moment(19f, 0f, 18f, 54f, 1.4f, Of(1f, 0.5f, 0.4f), Of(0.48f, 0.48f, 0.62f), Of(0.43f, 0.41f, 0.52f), Of(0.34f, 0.31f, 0.38f), By(-0.03f, -0.01f, 0.05f), By(0.06f, 0f, -0.06f)),
             Dusk(19f, 0f, 1.4f, Of(0.48f, 0.48f, 0.62f), Of(0.43f, 0.41f, 0.52f), Of(0.34f, 0.31f, 0.38f)),
-            Dusk(19.8f, 0.42f, 1.7f, Of(0.46f, 0.48f, 0.6f), Of(0.41f, 0.4f, 0.49f), Of(0.3f, 0.27f, 0.36f)),
-            Dusk(21.5f, 0.42f, 1.7f, Of(0.46f, 0.48f, 0.6f), Of(0.41f, 0.4f, 0.49f), Of(0.3f, 0.27f, 0.36f)),
+            Dusk(19.8f, 0.42f, 1.7f, Of(0.48f, 0.5f, 0.58f), Of(0.42f, 0.41f, 0.48f), Of(0.31f, 0.28f, 0.34f)),
+            Dusk(21.5f, 0.42f, 1.7f, Of(0.48f, 0.5f, 0.58f), Of(0.42f, 0.41f, 0.48f), Of(0.31f, 0.28f, 0.34f)),
             Night(23f, 0.55f, 1.7f),
             Night(24f, 0.55f, 1.7f)
         };
@@ -113,7 +113,7 @@ namespace HotelJuragan.Gameplay
 
         /// <summary>Early evening: a little lilac in the blue, so the lamps and windows look at home in it.</summary>
         private static Moment Dusk(float hour, float strength, float lamps, Color sky, Color side, Color ground) =>
-            new Moment(hour, strength, 50f, -28f, lamps, Of(0.72f, 0.76f, 1f), sky, side, ground, By(-0.03f, -0.01f, 0.05f), By(0.06f, 0f, -0.06f));
+            new Moment(hour, strength, 50f, -28f, lamps, Of(0.8f, 0.82f, 0.96f), sky, side, ground, By(-0.02f, 0f, 0.02f), By(0.06f, 0f, -0.06f));
 
         private void Start()
         {

@@ -24,6 +24,7 @@ namespace HotelJuragan.EditorTools
             { "Leaves", (new Vector4(0.2f, 0.35f, 0f, 0f), 0f) },
             { "Soil", (new Vector4(0.1f, 0f, 0.06f, 0.38f), 0.12f) },
             { "Path", (new Vector4(0.12f, 0f, 0.14f, 0.1f), 0.07f) },
+            { "Street colours", (new Vector4(0.1f, 0f, 0.12f, 0.08f), 0.05f) },
             { "Asphalt", (new Vector4(0.12f, 0f, 0.16f, 0.22f), 0.08f) },
             { "Paving", (new Vector4(0.14f, 0f, 0.12f, 0f), 0.08f) },
             { "Stone", (new Vector4(0.12f, 0f, 0.14f, 0f), 0.05f) },
@@ -115,9 +116,32 @@ namespace HotelJuragan.EditorTools
                 LightFrom(b, "Reception lamp light", desk, reception, new Vector3(0.6f, 1.6f, -0.2f), WarmLight, 4.2f, 1f, LampLight.Shines.WhileLampShows);
             }
 
-            // One light for a whole row of small lamps, because only eight fit in the picture.
+            // Low on the back wall, because the toilet has no ceiling and everyone looks into it from above.
+            Transform toilet = Of(b.Find("Toilet"));
+            if (toilet != null)
+            {
+                NightLamps bulb = Bulb(b, director, "Toilet lamp", toilet, new Vector3(0.95f, 1.78f, 1.14f));
+                LightFrom(b, "Toilet lamp light", bulb, toilet, new Vector3(0.3f, 1.7f, 0.2f), WarmLight, 3.6f, 0.9f, LampLight.Shines.WhileLampShows);
+            }
+
+            // Under the roof of the food cart. It also stands for the lanterns that come later, and reaches the tables.
+            Transform cart = Of(b.Find("Restaurant level 1"));
+            if (cart != null)
+            {
+                NightLamps bulb = Bulb(b, director, "Restaurant bulb", cart, new Vector3(0.75f, 2.12f, -0.62f));
+                LightFrom(b, "Restaurant bulb light", bulb, cart, new Vector3(0f, 1.95f, -1.5f), new Color(1f, 0.6f, 0.32f), 4.8f, 1.2f, LampLight.Shines.WhileLampShows);
+            }
+
+            // Bu Sri keeps a lamp on under her roof, so the street isn't dark on that side.
+            Transform warung = Of(b.Find("Warung Bu Sri"));
+            if (warung != null)
+            {
+                NightLamps bulb = Bulb(b, director, "Warung bulb", warung, new Vector3(1.1f, 2.45f, -1.7f));
+                LightFrom(b, "Warung bulb light", bulb, warung, new Vector3(0.4f, 2.2f, -2.4f), WarmLight, 4.4f, 1f, LampLight.Shines.WhileLampShows);
+            }
+
+            // One light for a whole row of small lamps, because only the twelve nearest ones fit in the picture.
             LightFrom(b, "Sign lamps light", Lamps(b, "Level 3 look"), Of(b.Find("Level 3 look")), new Vector3(0f, 3.1f, -0.5f), new Color(1f, 0.74f, 0.42f), 5f, 1.1f, LampLight.Shines.Always);
-            LightFrom(b, "Restaurant lanterns light", Lamps(b, "Restaurant lanterns"), Of(b.Find("Restaurant lanterns")), new Vector3(0f, 1.95f, -1.1f), new Color(1f, 0.56f, 0.32f), 4.2f, 1.2f, LampLight.Shines.WhileLampShows);
             LightFrom(b, "Kamar 1 porch lantern light", Lamps(b, "Kamar 1 porch lantern"), Of(b.Find("Kamar 1 porch lantern")), new Vector3(0.03f, 0f, -0.4f), WarmLight, 3f, 0.5f, LampLight.Shines.WhileLampShows);
 
             // The three kinds of lamps for the yard: white bulbs, red lanterns and torches.

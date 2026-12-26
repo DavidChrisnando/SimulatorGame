@@ -13,7 +13,7 @@ half4 _CozyDark;    // a: how rich the colours are. 0 changes nothing.
 half4 _CozyBright;
 
 // The nearest lamps, four at a time, because a phone works out four numbers as fast as one.
-#define COZY_LAMPS 8
+#define COZY_LAMPS 12
 float4 _CozyLampX[COZY_LAMPS / 4];
 float4 _CozyLampY[COZY_LAMPS / 4];
 float4 _CozyLampZ[COZY_LAMPS / 4];
@@ -52,11 +52,14 @@ half4 CozyFourLamps(float4 x, float4 y, float4 z, float4 reach, half3 normal)
 
 half3 CozyLamps(float3 place, half3 normal)
 {
-    half4 firstFour = CozyFourLamps(_CozyLampX[0] - place.x, _CozyLampY[0] - place.y, _CozyLampZ[0] - place.z, _CozyLampReach[0], normal);
-    half4 lastFour = CozyFourLamps(_CozyLampX[1] - place.x, _CozyLampY[1] - place.y, _CozyLampZ[1] - place.z, _CozyLampReach[1], normal);
-    return half3(dot(firstFour, _CozyLampRed[0]) + dot(lastFour, _CozyLampRed[1]),
-                 dot(firstFour, _CozyLampGreen[0]) + dot(lastFour, _CozyLampGreen[1]),
-                 dot(firstFour, _CozyLampBlue[0]) + dot(lastFour, _CozyLampBlue[1]));
+    half3 light = half3(0.0, 0.0, 0.0);
+    UNITY_UNROLL
+    for (int four = 0; four < COZY_LAMPS / 4; four++)
+    {
+        half4 lit = CozyFourLamps(_CozyLampX[four] - place.x, _CozyLampY[four] - place.y, _CozyLampZ[four] - place.z, _CozyLampReach[four], normal);
+        light += half3(dot(lit, _CozyLampRed[four]), dot(lit, _CozyLampGreen[four]), dot(lit, _CozyLampBlue[four]));
+    }
+    return light;
 }
 
 /// Where the picture with the soft marks lies on this surface: flat on the ground, upright on walls. One copy is 4 metres wide.

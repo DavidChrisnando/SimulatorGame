@@ -9,7 +9,7 @@ namespace HotelJuragan.Gameplay
     public sealed class LampLights : MonoBehaviour
     {
         /// <summary>The same as COZY_LAMPS in CozyLight.hlsl.</summary>
-        public const int Places = 8;
+        public const int Places = 12;
 
         private const int LampPlaces = Places - 1;
         private const int OwnerPlace = Places - 1;
