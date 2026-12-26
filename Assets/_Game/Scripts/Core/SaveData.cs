@@ -124,6 +124,7 @@ namespace HotelJuragan.Core
         public int catPets; // On how many days the owner petted the cat. 0 in older saves: it never came.
         public int catPettedDay;
         public int catName; // Counted from 1, or 0 without a name.
+        public int momentsTried; // One bit for each Moment. 0 in older saves.
         public int favourDay; // The last day Pak RT asked for something. 0 in older saves.
         public int favourAnsweredDay;
         public int favourGivenDay;
@@ -149,7 +150,7 @@ namespace HotelJuragan.Core
             if (rooms == null || rooms.Count == 0) return "it has no rooms";
             if (rooms.Any(room => !Enum.IsDefined(typeof(RoomState), room.state))) return "a room has an unknown state";
             if (!Enum.IsDefined(typeof(ToiletProblem), toiletProblem)) return "the toilet has an unknown problem";
-            if (minute < 0 || balance < 0 || sheets < 0 || soaps < 0 || papers < 0 || foods < 0 || drinks < 0 || dirtySheets < 0 || sheetsInMachine < 0 || machineDoneAt < 0 || tidySheets < 0 || breakfastOrders < 0 || stars < 0 || invitesToday < 0 || invitedGuests < 0 || restaurantLevel < 0 || towelsInHands < 0 || papersInHands < 0 || sheetsInHands < 0 || towelsCarried < 0 || warungOrdersToday < 0 || carriesOrderTo < 0 || warungOrdersDelivered < 0 || favourDay < 0 || favourAnsweredDay < 0 || favourGivenDay < 0 || catPets < 0 || catPettedDay < 0 || catName < 0 || shelterAnsweredDay < 0 || shelterTookRoomDay < 0) return "a number is below zero";
+            if (minute < 0 || balance < 0 || sheets < 0 || soaps < 0 || papers < 0 || foods < 0 || drinks < 0 || dirtySheets < 0 || sheetsInMachine < 0 || machineDoneAt < 0 || tidySheets < 0 || breakfastOrders < 0 || stars < 0 || invitesToday < 0 || invitedGuests < 0 || restaurantLevel < 0 || towelsInHands < 0 || papersInHands < 0 || sheetsInHands < 0 || towelsCarried < 0 || warungOrdersToday < 0 || carriesOrderTo < 0 || warungOrdersDelivered < 0 || favourDay < 0 || favourAnsweredDay < 0 || favourGivenDay < 0 || catPets < 0 || catPettedDay < 0 || catName < 0 || momentsTried < 0 || shelterAnsweredDay < 0 || shelterTookRoomDay < 0) return "a number is below zero";
             if (transactions.Count > 0 && transactions.Sum(item => item.amount) != balance) return "the transactions don't add up to the balance";
             if (transactions.Select(item => item.id).Distinct().Count() != transactions.Count) return "a transaction is in it twice";
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";

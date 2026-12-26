@@ -213,6 +213,15 @@ namespace HotelJuragan.Gameplay
 
         public void ChooseCatName() => ChooseCatNameRequested?.Invoke();
 
+        /// <summary>The owner stands at the daybed. The screen shows what they can do there.</summary>
+        public event Action<RestSpot> ChooseMomentRequested;
+
+        public void ChooseMoment(RestSpot spot) => ChooseMomentRequested?.Invoke(spot);
+
+        /// <summary>Everyone from outside with a body who is visible this close to a point.</summary>
+        public List<GuestActor> PeopleNear(Vector3 point, float metres) =>
+            actors.FindAll(actor => actor.IsVisible && Vector3.Distance(actor.transform.position, point) < metres);
+
         public void TalkToCleaner() => TalkToCleanerRequested?.Invoke();
 
         public void CheckFan(Room room) => CheckFanRequested?.Invoke(room);
