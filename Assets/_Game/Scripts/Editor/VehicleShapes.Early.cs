@@ -82,8 +82,8 @@ namespace HotelJuragan.EditorTools
             PlankBed(s, -0.28f, 1.82f, 0.56f, 0.72f, 4, 4);
             Sack(s, Tone.Carton, V(0.1f, 1.1f, -0.33f), 0.33f, 0.3f, 0.26f);
             Sack(s, Tone.Bamboo, V(0.12f, 1.12f, 0.33f), 0.34f, 0.3f, 0.27f);
-            Sack(s, Tone.Carton, V(0.98f, 1.1f, 0.05f), 0.46f, 0.36f, 0.24f);
-            Sack(s, Tone.Cream, V(0.56f, 1.32f, 0f), 0.3f, 0.4f, 0.22f);
+            Sack(s, Tone.CartonDark, V(1f, 1.1f, 0.3f), 0.42f, 0.3f, 0.26f);
+            Sack(s, Tone.Bamboo, V(1.2f, 1.1f, -0.34f), 0.4f, 0.29f, 0.24f);
             Behind(s, 1.83f, 0.42f);
             Wheels(s, 1.12f, 0.3f, 0.64f, y => 0.7f);
             return s;
