@@ -23,6 +23,7 @@ Do these from top to bottom, one pull request each. Full instructions are in [PA
 |---|---|---|---|
 | T-21 | Check the words of Sari, and decide whether a guest may say "Makasih, handuknya sudah sampai." after getting a towel | Open | |
 | T-38 | Read the new words for the free looks in Hias, such as "Depan Kamar 1" and "Lepas" | Open | |
+| T-40 | Read the new words of the afternoons and evenings: guests' stories, Pak RT's request, tea, the cat and the rain | Open | |
 | T-36 | The hotel yard: choose the paving, check the places of the pots, and model two plants | Open | |
 | T-20 | Icons for the breakfast mini-game: 4 foods and 4 drinks | Open | |
 | T-26 | Optional: your own icons above the doors and on the screen, in place of the game's simple drawings | Open | |

@@ -800,5 +800,6 @@ Simulated at 95a2239 with an ordinary player: from 19.00 to 22.00 the player was
 | The last of Bu Sri's three orders comes at 19.00 | The same pay |
 | Pak RT asks for one soap or paper, three evenings a week | One item. The next day one invited person surely comes, instead of 50 or 85% of the time |
 | A guest asks for tea on the other evenings | Free. The chance of a tip is 10% higher for that guest (`extraTipChanceForTea`) |
+| Rain on 35% of the days (`rainChance`). Whoever shelters takes a free room 70% of the time (`inviteChanceInRain`) | One possible extra guest. In 200 simulated games per kind of player, Kamar 2 (day 9.6) and the first star (day 13.2) came on the same day as without rain |
 
 More paid work in the evening would change the pace: Rp10.000 a day more brings Kamar 2 about 4 to 6% sooner. In the same simulation Rp8.000 a day stayed under 5% for every player.

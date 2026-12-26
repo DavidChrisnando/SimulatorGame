@@ -10,8 +10,8 @@ namespace HotelJuragan.Core
         private const int EarliestEveningRain = 17 * 60 + 30;
         private const int LatestAfter = 90; // Minutes after the earliest.
         private const double EveningShare = 0.35;
-        private const int ShortestRain = 60;
-        private const int LongestRain = 110;
+        private const int ShortestRain = 80;
+        private const int LongestRain = 120;
         private const int GetsHeavier = 10;
         private const int GetsLighter = 15;
         private const int RunsForShelterAfter = 5;
@@ -20,6 +20,7 @@ namespace HotelJuragan.Core
         private int rainFrom;
         private int rainUntil;
         private int shelterAnsweredDay;
+        private int shelterTookRoomDay;
 
         public event Action RainStarted;
 
@@ -42,7 +43,7 @@ namespace HotelJuragan.Core
             !IsRaining ? 0 : Math.Min(1, Math.Min((Clock.MinuteOfDay - rainFrom + 1) / (double)GetsHeavier, (rainUntil - Clock.MinuteOfDay) / (double)GetsLighter));
 
         /// <summary>Someone stands under the roof. After a talk they stay there until it is dry, unless they take a room.</summary>
-        public bool HasShelteringStranger => IsRaining && CanStrangersShelter && Clock.MinuteOfDay >= rainFrom + RunsForShelterAfter;
+        public bool HasShelteringStranger => IsRaining && CanStrangersShelter && shelterTookRoomDay != Clock.Day && Clock.MinuteOfDay >= rainFrom + RunsForShelterAfter;
 
         /// <summary>The owner hasn't talked to them yet.</summary>
         public bool CanTalkToStranger => HasShelteringStranger && shelterAnsweredDay != Clock.Day;
@@ -58,7 +59,11 @@ namespace HotelJuragan.Core
             if (!CanTalkToStranger) return false;
             shelterAnsweredDay = Clock.Day;
             bool comes = HasRoomForStranger && random() < values.InviteChanceInRain;
-            if (comes) TakeStranger();
+            if (comes)
+            {
+                shelterTookRoomDay = Clock.Day;
+                TakeStranger();
+            }
             Done();
             return comes;
         }

@@ -79,7 +79,7 @@ namespace HotelJuragan.Tests
             }
             Assert.AreEqual(1, started);
             Assert.AreEqual(1, stopped);
-            Assert.IsTrue(wet >= 60 && wet <= 110, wet + " minutes");
+            Assert.IsTrue(wet >= 80 && wet <= 120, wet + " minutes");
         }
 
         [Test]
@@ -118,6 +118,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(1, game.InvitedGuests);
             Assert.IsFalse(game.CanTalkToStranger, "Only once.");
             Assert.IsFalse(game.TalkToStranger());
+            Assert.IsFalse(At(game, 3, game.Clock.MinuteOfDay).HasShelteringStranger, "Loading doesn't bring a second one.");
         }
 
         [Test]

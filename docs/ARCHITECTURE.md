@@ -73,6 +73,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Decoration in fixed places | `Core/HotelGame.Decor.cs`, `Gameplay/DecorLooks.cs` and `DecorPaint.cs`, `BuildDecor` in the generator, and `AddDecor` in `UI/PhoneScreen.cs`. The free looks also use `YardView`, `StarLooks`, `BreakfastSpot` and `TeamView`. Another place needs a `DecorSlot`, a line under `decor` in `Data/EconomyConfig`, models and words |
 | Furniture in the rooms | `Core/HotelGame.Furniture.cs`, `furniture` in `Data/EconomyConfig`, `Furniture` in the generator, `RoomView.cs` and `AddFurniture` in `UI/PhoneScreen.cs` |
 | Warung Bu Sri and her orders | `Core/HotelGame.Warung.cs`, `Gameplay/WarungSpot.cs`, `Gameplay/OrderSpot.cs`, `UI/WarungConversation.cs` |
+| Rain, and who shelters from it | `Core/HotelGame.Rain.cs`, `Gameplay/ShelterSpot.cs` and `StreetLife.cs`. How often: `rainChance` in `Data/EconomyConfig` |
 | The cat of the yard | `Core/HotelGame.Cat.cs`, `Gameplay/CatSpot.cs`, `UI/CatConversation.cs` and `Editor/NeighbourhoodGenerator.Cat.cs`. Its way is in `CatSpot`, and `CatLookTest` checks that nothing stands on it |
 | Evenings: Pak RT's request, and tea for a guest | `Core/HotelGame.Favour.cs` with `Gameplay/PakRtSpot.cs` and `UI/PakRtConversation.cs`, `Core/HotelGame.Tea.cs` with `Gameplay/GuestLife.cs` and `ChatSpot.cs` |
 | Stories in a chat | `story.` in Texts.txt, `ChatsWith` in `Core/HotelGame.Memories.cs`, `Gameplay/ChatSpot.cs` |

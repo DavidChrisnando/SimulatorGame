@@ -54,6 +54,21 @@ Leave scripts, the `Neighbourhood` and `HotelMain` scenes, `Assets/_Game/Data`, 
 
 ---
 
+## T-40 Words for the afternoons and evenings
+**Goal:** the new conversations sound like real people. Claude wrote them, and nobody who speaks Indonesian every day has read them yet.
+
+**Branch:** `partner/t-40-evening-words`. **Write in** `docs/dialogue/afternoons-and-evenings.md`.
+
+1. Read these lines in `Assets/_Game/Data/Texts.txt`. Only read that file, because David's Claude changes it.
+   - `story.1.1` to `story.12.3`: twelve guests, each with a story in three parts. A guest tells the next part on a later stay.
+   - All lines that begin with `favour.`, `tea.`, `say.tea`, `cat.`, `rain.`, `shelter.` and `warung.customer.`, and `star.complete`.
+2. Choose the four names for the cat yourself, if you know nicer ones (`cat.name.1` to `cat.name.4`).
+3. Write better words as a table with the ID, the old line and the new line. Keep about the same length, and keep `{0}` and `\n` where they are.
+
+**Finished when** you have read them all and the table has your changes, or says that they are fine.
+
+---
+
 ## T-36 The hotel yard
 **Goal:** a cosier yard in place of the large area of bare soil. David's side builds a first version now, with grey stone and your terrace pot. It doesn't wait for you, and you can change it afterwards.
 
