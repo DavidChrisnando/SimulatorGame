@@ -2243,6 +2243,7 @@ namespace HotelJuragan.EditorTools
             var config = Data<WalkAndCameraConfig>("WalkAndCameraConfig");
             var ownerScript = SceneBuilder.Need<OwnerController>(owner);
             var followCamera = SceneBuilder.Need<FollowCamera>(view);
+            SceneBuilder.Need<ClosedRooms>(view);
             b.Connect(ownerScript, "config", config);
             b.Connect(director, "owner", ownerScript);
             b.Connect(ownerScript, "followCamera", followCamera);
