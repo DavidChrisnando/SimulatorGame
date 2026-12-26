@@ -128,7 +128,11 @@ namespace HotelJuragan.Gameplay
         public void Fit(Mesh model)
         {
             string id = model != null ? model.name : "";
-            if (shadow != null) shadow.Fit(shadows.For(model));
+            if (shadow != null)
+            {
+                shadow.Fit(shadows.For(model));
+                shadow.Show(shown); // A shadow that is new now doesn't know yet how the person stands.
+            }
             if (hasOwnBounds && visible != PersonMove.Sleep) UseBoundsOfModel();
             eyes = EyesOf(id);
             broad = BroadOf(id);
