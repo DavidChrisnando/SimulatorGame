@@ -101,6 +101,31 @@ namespace HotelJuragan.Tests
             hides.SetBlocksCamera(false);
             Assert.IsTrue(Drawn().All(item => item.enabled && item.shadowCastingMode == ShadowCastingMode.On));
         }
+
+        [Test]
+        public void PartsWithASimplerShadowGetOneTogether()
+        {
+            SceneBuilder builder = BuildBed();
+            Transform bed = builder.Find("Bed").transform;
+            for (int i = 0; i < 3; i++) builder.Shape("Bulb " + i, bed, PrimitiveType.Sphere, new Vector3(i, 2f, 0f), Vector3.one * 0.3f, cloth);
+            foreach (string id in new[] { "Bulb 0", "Bulb 1", "Bulb 2" }) builder.Find(id).GetComponent<MeshFilter>().sharedMesh = SmallBall.Small;
+            var list = ScriptableObject.CreateInstance<LighterShapes>();
+            list.Pairs.Add(new LighterShapes.Pair { model = SmallBall.Small, lighter = SmallBall.Tiny, points = SmallBall.Small.vertexCount });
+            builder.ListJoinedParts();
+            builder.Connect(root.GetComponent<JoinedParts>(), "shadows", list);
+            root.gameObject.SetActive(true);
+
+            // The sheet has the same material as the bulbs, so it belongs to them. The posts have no simpler shape.
+            Renderer[] cloths = Drawn().Where(item => item.sharedMaterial == cloth).ToArray();
+            Assert.AreEqual(2, cloths.Length);
+            Assert.AreEqual(ShadowCastingMode.Off, cloths[0].shadowCastingMode, "The visible one comes first, because NightLamps looks at it.");
+            Assert.AreEqual(ShadowCastingMode.ShadowsOnly, cloths[1].shadowCastingMode);
+            Mesh visible = cloths[0].GetComponent<MeshFilter>().sharedMesh, shadow = cloths[1].GetComponent<MeshFilter>().sharedMesh;
+            Assert.AreEqual((SmallBall.Small.GetIndexCount(0) - SmallBall.Tiny.GetIndexCount(0)) * 3, visible.GetIndexCount(0) - shadow.GetIndexCount(0));
+            Assert.Less(Vector3.Distance(cloths[0].bounds.center, cloths[1].bounds.center), 0.02f);
+            Assert.AreEqual(ShadowCastingMode.On, Drawn().Single(item => item.sharedMaterial == wood).shadowCastingMode);
+            Object.DestroyImmediate(list);
+        }
     }
 }
 #endif

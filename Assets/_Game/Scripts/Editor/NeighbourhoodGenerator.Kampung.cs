@@ -24,7 +24,7 @@ namespace HotelJuragan.EditorTools
             {
                 string name = "Kampung " + side.ToString().ToLowerInvariant();
                 Standing(b, name + " model", kampung, SolidShape.Load(name + (side == Side.South ? "" : " beside the path"), () => KampungShapes.Near(side)), colours, FarShadow);
-                b.Model(name + " far model", kampung, Vector3.zero, SolidShape.Load(name + (side == Side.West ? " far with garden" : " far"), () => KampungShapes.Far(side)), colours, false);
+                b.Model(name + " far model", kampung, Vector3.zero, SolidShape.Load(name + (side == Side.West ? " far with garden, round" : " far, round"), () => KampungShapes.Far(side)), colours, false);
             }
             foreach (Building building in (Building[])Enum.GetValues(typeof(Building)))
             {
