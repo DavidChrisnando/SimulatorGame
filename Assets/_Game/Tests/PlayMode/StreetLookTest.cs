@@ -19,9 +19,9 @@ namespace HotelJuragan.Tests
         public void TearDown() => TestScene.CleanUp();
 
         [Test]
-        public void FlatThingsKeepTheirDistanceInHeight()
+        public void FlatThingsKeepTheirDistanceInHeight([Values(false, true)] bool isEarly)
         {
-            StreetShapes.Shape shape = StreetShapes.Ground();
+            StreetShapes.Shape shape = isEarly ? StreetShapes.EarlyGround() : StreetShapes.Ground();
             for (int i = 0; i < shape.Points.Count; i += 3)
             {
                 Vector3 a = shape.Points[i], b = shape.Points[i + 1], c = shape.Points[i + 2];
@@ -46,6 +46,30 @@ namespace HotelJuragan.Tests
                     Assert.IsFalse(Overlap(corners[i], corners[j]), "Two layers at the same height at " + corners[i][0] + " and " + corners[j][0]);
                 }
             }
+        }
+
+        [Test]
+        public void TheEarlyStreetCoversTheAsphaltAndIsLight()
+        {
+            // The asphalt isn't drawn while this is there, so a hole would show the grass under the hotel's street.
+            StreetShapes.Shape early = StreetShapes.EarlyGround();
+            Assert.LessOrEqual(early.Triangles, StreetShapes.Ground().Triangles + 300);
+            for (float x = -29.9f; x < 30f; x += 0.7f)
+            {
+                for (float z = -2.45f; z < 2.5f; z += 0.35f)
+                {
+                    var spot = new Vector2(x, z);
+                    bool isCovered = Enumerable.Range(0, early.Triangles).Any(i => Contains(early.Points[i * 3], early.Points[i * 3 + 1], early.Points[i * 3 + 2], spot));
+                    Assert.IsTrue(isCovered, "A hole at " + spot);
+                }
+            }
+        }
+
+        private static bool Contains(Vector3 a, Vector3 b, Vector3 c, Vector2 spot)
+        {
+            float Side(Vector3 p, Vector3 q) => (q.x - p.x) * (spot.y - p.z) - (q.z - p.z) * (spot.x - p.x);
+            float first = Side(a, b), second = Side(b, c), third = Side(c, a);
+            return first <= 0f && second <= 0f && third <= 0f || first >= 0f && second >= 0f && third >= 0f;
         }
 
         [UnityTest]

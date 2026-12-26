@@ -9,7 +9,7 @@ namespace HotelJuragan.EditorTools
     /// The small van, the box truck and the motorbike, with no brand. The front points to X minus, and they stand on the ground around
     /// their own middle, as long and wide as the boxes they replaced. They are placeholders until Jiliani makes models.
     /// </summary>
-    public static class VehicleShapes
+    public static partial class VehicleShapes
     {
         private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 

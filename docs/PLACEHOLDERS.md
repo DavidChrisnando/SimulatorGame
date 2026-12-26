@@ -112,6 +112,8 @@ Placeholders in the existing game colours and close to Jiliani's palette. They a
 
 **Wind.** Leaves, flags and cloth of these models move a few centimetres. Each point keeps how far in the mesh (`Sway` in the shape code), and `CozyWind.hlsl` moves it. Older saved meshes get this at the next Build Neighbourhood. Imported models stand still. To let one move, give it a material of its own with `Wind` (`_Sway`) at about 0.03.
 
+**Old vehicles and the earth road before the first star.** `VehicleShapes.Early.cs`, `TrafficShapes.Early.cs` and `StreetShapes.Early.cs` make them (`Early ...` in `Art/Placeholder` and `Art/Lighting`). The script `EarlyMesh` on a vehicle holds its old mesh, which uses the same material as the later one. A real model with a material of its own needs the old look as a mesh for that material too, or an empty `Early` field.
+
 **Houses and vehicles.** `HouseShapes.cs` and `VehicleShapes.cs` make these models, all with the material `House colours` and the picture `House picture.asset`. After a change in the code, delete the model's `.asset` in `Art/Placeholder` (and the picture after a new colour), then run Build Neighbourhood. For a real model, give its mesh and material to the object in the first column. The old boxes that stop people are still there, but invisible: keep them.
 | Object | What it is | Size in metres | Pivot |
 |---|---|---|---|

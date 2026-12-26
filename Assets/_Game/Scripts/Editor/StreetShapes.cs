@@ -12,7 +12,7 @@ namespace HotelJuragan.EditorTools
     /// very few goes: everything flat, and everything that stands. They are placeholders until Jiliani makes models.
     /// All places are in metres, with x along the street and z going north.
     /// </summary>
-    public static class StreetShapes
+    public static partial class StreetShapes
     {
         private const string Folder = "Assets/_Game/Art/Placeholder";
 
@@ -150,6 +150,13 @@ namespace HotelJuragan.EditorTools
             // Dust and earth washed over the south edge.
             Ribbon(shape, Tone.Dust, Patched, -30f, 30f, 0.8f, x => -2.72f + chance.Around(0.09f), x => -2.38f + chance.Around(0.1f));
 
+            Beside(shape, chance);
+            return shape;
+        }
+
+        /// <summary>What lies beside the road: the verge, the gutter with its bridges, and the bare earth to sit on. The same in both looks of the street.</summary>
+        private static void Beside(Shape shape, Chance chance)
+        {
             // The verge: a little earth and moss along the fences.
             for (float x = -29f; x < 29f; x += 2.6f)
             {
@@ -179,7 +186,6 @@ namespace HotelJuragan.EditorTools
             Blob(shape, Tone.Earth, OnEarth, -8.2f, -4.3f, 1.7f, 1.05f, 11, chance);
             Blob(shape, Tone.Earth, OnEarth, 12.2f, -3.9f, 1.15f, 0.6f, 9, chance);
             for (int i = 0; i < 3; i++) Blob(shape, Tone.ConcreteOld, SlabJoint - 0.02f, -8.2f + chance.Around(0.1f), -2.85f - i * 0.36f, 0.2f, 0.14f, 6, chance);
-            return shape;
         }
 
         /// <summary>
