@@ -24,6 +24,10 @@ namespace HotelJuragan.Gameplay
         private float stopsWalkingAt;
         private bool walksBehindScreens;
         private Vector3 risesAt;
+        private Vector3 pushWay;
+        private float pushSeconds;
+        private float pushedFor;
+        private float unsteadyUntil;
 
         /// <summary>Set by the on-screen joystick, from -1 to 1 on each axis.</summary>
         public Vector2 TouchMove { get; set; }
@@ -94,11 +98,18 @@ namespace HotelJuragan.Gameplay
         /// <summary>The owner stays in a place where nobody can walk, such as on a bed, until the player moves them.</summary>
         public bool IsSettled { get; private set; }
 
+        // Where the owner stands, or for someone who is settled, the free ground where they get up. What is in reach is measured from here.
+        public Vector3 GroundPlace => IsSettled ? risesAt : transform.position;
+
+        // True while the player moves the owner, or the owner walks somewhere alone.
+        public bool IsWalking { get; private set; }
+
         /// <summary>Puts the owner somewhere, also on or in something solid.</summary>
         /// <param name="standsUpAt">Free ground close by.</param>
         public void Settle(Vector3 place, Quaternion facing, Vector3 standsUpAt)
         {
             places.Clear();
+            pushedFor = pushSeconds;
             risesAt = standsUpAt;
             IsSettled = true;
             body.enabled = false; // Otherwise it would ignore the new place, and be pushed out of solid things.
@@ -118,11 +129,39 @@ namespace HotelJuragan.Gameplay
         public void MoveTo(Vector3 place, Quaternion facing)
         {
             places.Clear();
+            pushedFor = pushSeconds;
             IsSettled = false;
             body.enabled = false; // Otherwise it would ignore the new place.
             transform.SetPositionAndRotation(place, facing);
             body.enabled = true;
             fallSpeed = 0f;
+        }
+
+        /// <summary>True while something moves the owner aside.</summary>
+        public bool IsPushed => pushedFor < pushSeconds;
+
+        /// <summary>Moves the owner smoothly aside, fast at first. Walls and vehicles still stop them.</summary>
+        /// <param name="way">In metres.</param>
+        /// <param name="unsteadySeconds">So long the player can't steer.</param>
+        public void Push(Vector3 way, float seconds, float unsteadySeconds)
+        {
+            if (IsSettled) return;
+            pushWay = way;
+            pushSeconds = seconds;
+            pushedFor = 0f;
+            if (unsteadySeconds <= 0f) return;
+            unsteadyUntil = Time.time + unsteadySeconds;
+            places.Clear();
+        }
+
+        /// <summary>How far the push moves the owner in this frame.</summary>
+        private Vector3 PushStep()
+        {
+            if (!IsPushed) return Vector3.zero;
+            float before = 1f - pushedFor / pushSeconds;
+            pushedFor = Mathf.Min(pushedFor + Time.deltaTime, pushSeconds);
+            float after = 1f - pushedFor / pushSeconds;
+            return pushWay * (before * before - after * after);
         }
 
         /// <summary>Turns to something at once, for example to pet the cat.</summary>
@@ -135,18 +174,19 @@ namespace HotelJuragan.Gameplay
 
         private void Update()
         {
-            Vector2 input = ControlsEnabled
+            Vector2 input = ControlsEnabled && Time.time >= unsteadyUntil
                 ? Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>() + TouchMove, 1f)
                 : Vector2.zero;
             Vector3 direction = Quaternion.Euler(0f, followCamera.Turn, 0f) * new Vector3(input.x, 0f, input.y);
             direction += DirectionOfWay(input != Vector2.zero);
+            IsWalking = direction.sqrMagnitude > 0.001f;
             if (IsSettled)
             {
-                if (direction.sqrMagnitude <= 0.001f) return;
+                if (!IsWalking) return;
                 StandUp();
             }
 
-            if (direction.sqrMagnitude > 0.001f)
+            if (IsWalking)
             {
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.LookRotation(direction), config.turnDegreesPerSecond * Time.deltaTime);
@@ -154,7 +194,7 @@ namespace HotelJuragan.Gameplay
 
             // As fast as walking, so the owner stays on the stairs while going down.
             fallSpeed = body.isGrounded ? -config.walkSpeed : fallSpeed + Physics.gravity.y * Time.deltaTime;
-            body.Move((direction * config.walkSpeed + Vector3.up * fallSpeed) * Time.deltaTime);
+            body.Move((direction * config.walkSpeed + Vector3.up * fallSpeed) * Time.deltaTime + PushStep());
 
             if (transform.position.y < -5f) ReturnToStart();
         }

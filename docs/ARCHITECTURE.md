@@ -108,6 +108,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Towels and sweeping by the staff | `Core/HotelGame.Chores.cs` |
 | Which apps the phone has | `Core/HotelGame.Apps.cs`. Another one needs a `PhoneApp`, a page in `PhonePage` at the same place in the list, a condition in `HasUseFor`, a picture in `UI/AppIcon.cs` and a tenth place on the first screen |
 | Supplies that order themselves | `Core/HotelGame.AutoOrder.cs` |
+| Pavements, roads and crossings for people on foot | the one list is `Gameplay/StreetPlan.cs`; when the road is quiet: `QuietStreet.cs`; where people come from: `StreetEnd.cs`; how they walk: `GuestActor.WalkTo` |
 | Leaves, inviting people, quick nights | `Core/HotelGame.Yard.cs`; the people in the street are `Gameplay/StreetLife.cs` and `Gameplay/InviteSpot.cs` |
 | Comparing the first investments | `Core/InvestmentAdvice.cs` |
 | Light for day and night | `Gameplay/DayLight.cs`, on the Sun |

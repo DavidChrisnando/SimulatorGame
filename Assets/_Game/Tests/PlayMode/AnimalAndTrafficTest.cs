@@ -34,7 +34,7 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(traffic, "Run Build Neighbourhood.");
             foreach (Renderer item in traffic.GetComponentsInChildren<Renderer>(true))
             {
-                Assert.IsNull(item.GetComponent<Collider>(), item.name + " must not push anyone.");
+                Assert.IsNull(item.GetComponent<Collider>(), item.name + ": only the box inside it is solid, see VehicleTest.");
                 Assert.AreEqual(ShadowCastingMode.Off, item.shadowCastingMode, item.name);
                 Assert.IsFalse(ShaderUtil.ShaderHasError(item.sharedMaterial.shader), "The shader has a mistake.");
                 Assert.IsTrue(item.sharedMaterial.shader.isSupported, "This computer can't use the shader.");

@@ -57,10 +57,12 @@ namespace HotelJuragan.Gameplay
         private float sideways;
         private float carries;
         private Vector3 handsPlace;
+        private Vector3 handsSize;
         private uint shown;
         private float playUntil;
         private PersonMove visible; // What the picture shows, also while it still ends.
         private float strength;
+        private bool hasOwnBounds;
         private float since;
         private float walked;
         private float eyes;
@@ -109,7 +111,11 @@ namespace HotelJuragan.Gameplay
         private void Awake()
         {
             body = GetComponent<MeshRenderer>();
-            if (hands != null) handsPlace = hands.localPosition;
+            if (hands != null)
+            {
+                handsPlace = hands.localPosition;
+                handsSize = hands.localScale;
+            }
             else if (!TryGetComponent(out MoveNow _)) gameObject.AddComponent<MoveNow>(); // Everybody but the owner, whom the player moves.
             Fit(GetComponent<MeshFilter>().sharedMesh);
         }
@@ -118,6 +124,7 @@ namespace HotelJuragan.Gameplay
         public void Fit(Mesh model)
         {
             string id = model != null ? model.name : "";
+            if (hasOwnBounds && visible != PersonMove.Sleep) UseBoundsOfModel();
             eyes = EyesOf(id);
             broad = BroadOf(id);
             WalkStyle fitting = StyleOf(id);
@@ -195,6 +202,8 @@ namespace HotelJuragan.Gameplay
         // After everything that walks.
         private void LateUpdate()
         {
+            // At the start both models of the owner are on for a moment, and the one that is switched off takes the place with it.
+            if (hands != null && Owner == null) Owner = transform;
             float seconds = Time.deltaTime;
             if (seconds <= 0f) return; // The title and the pause screen.
             if (Time.time >= playUntil) Stop();
@@ -231,8 +240,15 @@ namespace HotelJuragan.Gameplay
             if (Playing != PersonMove.None && walked > (visible != PersonMove.None ? WayThatEndsMove : WayBeforeMove)) Stop();
         }
 
-        /// <summary>With full hands they wait with it.</summary>
-        private PersonMove MoveNowWanted => style == WalkStyle.Sits || HasFullHands ? PersonMove.None : Playing;
+        // For a move they put everything down for a moment.
+        private bool HandsAreBusy => HasFullHands && Playing == PersonMove.None;
+
+        private PersonMove MoveNowWanted => style == WalkStyle.Sits ? PersonMove.None : Playing;
+
+        private void ShowCarried(bool isShown)
+        {
+            if (hands != null) hands.localScale = isShown ? handsSize : Vector3.zero;
+        }
 
         /// <summary>Goes a part of the way into a move, or out of the one before.</summary>
         private void Move(PersonMove wanted, float part)
@@ -242,9 +258,10 @@ namespace HotelJuragan.Gameplay
                 float seconds = walked > 0f ? SecondsToWalkAway : SecondsFor(visible);
                 strength = Mathf.MoveTowards(strength, 0f, part / seconds);
                 if (strength > 0f) return;
-                if (visible == PersonMove.Sleep) body.ResetLocalBounds();
+                if (visible == PersonMove.Sleep) UseBoundsOfModel();
                 visible = wanted;
                 since = Time.time;
+                ShowCarried(visible == PersonMove.None);
                 HandThings.Give(this);
                 // Someone who lies takes up another place than the model, and would vanish at the edge of the picture.
                 if (visible == PersonMove.Sleep) body.localBounds = new Bounds(new Vector3(0f, 0.85f, -0.5f), new Vector3(1.4f, 1.9f, 2.4f));
@@ -255,11 +272,20 @@ namespace HotelJuragan.Gameplay
         private static float SecondsFor(PersonMove move) =>
             move == PersonMove.Sleep ? SecondsToLieDown : move == PersonMove.Sit || move == PersonMove.Pet ? SecondsToSit : SecondsToMove;
 
+        /// <summary>ResetLocalBounds alone keeps the long box of someone who lay down, until something else changes the renderer.</summary>
+        private void UseBoundsOfModel()
+        {
+            Mesh model = GetComponent<MeshFilter>().sharedMesh;
+            if (model != null) body.localBounds = model.bounds;
+            hasOwnBounds = true; // From now on Unity doesn't follow the model by itself.
+        }
+
         private void EndMoveAtOnce()
         {
-            if (visible == PersonMove.Sleep) body.ResetLocalBounds();
+            if (visible == PersonMove.Sleep) UseBoundsOfModel();
             visible = PersonMove.None;
             strength = 0f;
+            ShowCarried(true);
         }
 
         private void Walk(float seconds)
@@ -271,7 +297,7 @@ namespace HotelJuragan.Gameplay
             lastTurn = turn;
             WatchWay(measured, seconds);
 
-            carries = Mathf.MoveTowards(carries, HasFullHands && visible == PersonMove.None ? 1f : 0f, seconds / SecondsToStart);
+            carries = Mathf.MoveTowards(carries, HandsAreBusy && visible == PersonMove.None ? 1f : 0f, seconds / SecondsToStart);
             // The legs wait for the end of a move, and a move waits until they stand.
             bool stands = swing == 0f && forwards == 0f && sideways == 0f;
             if (visible != PersonMove.None || (stands && measured == 0f && carries == 0f)) Move(MoveNowWanted, seconds);

@@ -10,7 +10,7 @@ namespace HotelJuragan.Tests
     {
         private static readonly SoundKind[] Feedback = { SoundKind.Money, SoundKind.Bell, SoundKind.Alert, SoundKind.Message, SoundKind.Fanfare };
         private static readonly SoundKind[] Weather = { SoundKind.Rain, SoundKind.Thunder, SoundKind.Drip };
-        private static readonly SoundKind[] Street = { SoundKind.Engine, SoundKind.BikeBell, SoundKind.Bowl, SoundKind.Cluck, SoundKind.HandWater };
+        private static readonly SoundKind[] Street = { SoundKind.Engine, SoundKind.BikeBell, SoundKind.Bowl, SoundKind.Cluck, SoundKind.HandWater, SoundKind.Bump };
         private static readonly SoundKind[] Music = { SoundKind.Song, SoundKind.Dance, SoundKind.Senam, SoundKind.Guitar };
 
         [Test]

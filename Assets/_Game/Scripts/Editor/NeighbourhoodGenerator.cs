@@ -274,6 +274,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(nameSign, "director", director);
             b.Connect(nameSign, "words", signText != null ? signText.GetComponentInChildren<UnityEngine.UI.Text>(true) : null);
             b.Connect(nameSign, "boards", seaBoard, woodBoard, whiteBoard);
+            BuildEarlyLooks(b, plot, director);
 
             var plotView = SceneBuilder.Need<PlotView>(ObjectOf(plot));
             b.Connect(plotView, "director", director);
@@ -409,12 +410,12 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "saleSign", ObjectOf(sale));
         }
 
-        /// <summary>Ten pots of jasmine in front of the fence. The game shows one for each milestone of the land.</summary>
+        /// <summary>Ten pots of jasmine on the fence, so the pavement stays free for people. The game shows one for each milestone of the land.</summary>
         private static void BuildGarden(SceneBuilder b, Transform plot, HotelDirector director)
         {
-            Transform garden = b.Group("Land garden", plot, new Vector3(0f, 0f, 3.7f));
-            // From the gate outwards, leaving the front of the breakfast table free.
-            var places = new[] { -2.1f, 3f, -2.8f, 3.7f, 4.4f, 5.1f, 5.8f, 6.5f, -6.2f, -6.8f };
+            Transform garden = b.Group("Land garden", plot, new Vector3(0f, 0.9f, 4f));
+            // From the gate outwards, leaving the front of the breakfast display free.
+            var places = new[] { 2.3f, -6.7f, 3f, 3.7f, 4.4f, 5.1f, 5.8f, 6.5f, -6f, -5.3f };
             var pots = new Object[places.Length];
             for (int i = 0; i < places.Length; i++)
             {
@@ -764,16 +765,24 @@ namespace HotelJuragan.EditorTools
             Material white = Colour("Seprai", 0.97f, 0.96f, 0.93f);
             var fixtures = SceneBuilder.Need<BathroomFixtures>(ObjectOf(building));
             Transform place = b.Group("Bathroom fixtures", building);
-            b.Connect(fixtures, "seat", b.Group("Bathroom seat", place, new Vector3(0.17f, 0.51f, 0.76f), 180f));
+            b.Connect(fixtures, "seat", b.Group("Bathroom seat", place, new Vector3(0.17f, 0.415f, 0.76f), 180f));
 
-            Transform flush = b.Group("Bathroom flush", place, new Vector3(0.17f, 0.485f, 0.78f));
-            b.Shape("Bathroom flush water", flush, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.28f, 0.005f, 0.28f), water, false);
+            Transform flush = b.Group("Bathroom flush", place, new Vector3(0.17f, 0.31f, 0.8f));
+            b.Shape("Bathroom flush water", flush, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.27f, 0.005f, 0.27f), water, false);
             for (int i = 0; i < 3; i++)
             {
                 b.Shape("Bathroom flush foam " + (i + 1), flush, PrimitiveType.Cube, Quaternion.Euler(0f, i * 120f, 0f) * new Vector3(0.07f, 0.008f, 0f),
                     new Vector3(0.1f, 0.006f, 0.025f), white, false, new Vector3(0f, i * 120f + 35f, 0f));
             }
             b.Connect(fixtures, "flushWater", flush);
+
+            // Hangs just outside the frame of Room_Bathroom_01. Without a turn it is closed.
+            Transform door = b.Group("Bathroom door", place, new Vector3(1.3f, 0.07f, 0.28f));
+            Material leaf = Colour("Kayu Tua", 0.54f, 0.37f, 0.24f);
+            Material gold = Colour("Emas Lembut", 0.73f, 0.54f, 0.23f);
+            b.Box("Bathroom door leaf", door, new Vector3(-0.012f, 0f, -0.4f), new Vector3(0.045f, 1.86f, 0.8f), leaf, false);
+            b.Box("Bathroom door handle", door, new Vector3(-0.012f, 0.83f, -0.72f), new Vector3(0.11f, 0.16f, 0.04f), gold, false);
+            b.Connect(fixtures, "door", door);
 
             var tap = new Object[4];
             for (int i = 0; i < tap.Length; i++) tap[i] = Of(b.Shape("Bathroom tap drop " + (i + 1), place, PrimitiveType.Cube, new Vector3(0.86f, 0.95f, 1.07f), new Vector3(0.02f, 0.06f, 0.02f), water, false));
@@ -1993,11 +2002,19 @@ namespace HotelJuragan.EditorTools
             return found != null ? found.transform : null;
         }
 
+        /// <summary>Where people come from and go to, on the road of earth past the invisible walls. The owner can't get closer than ten metres.</summary>
+        private static Transform StreetPoint(SceneBuilder b, Transform points, string id, int side)
+        {
+            Transform point = b.Group(id, points, new Vector3(40f * side, 0f, 2.1f), side < 0 ? 270f : 90f);
+            SceneBuilder.Need<StreetEnd>(ObjectOf(point));
+            return point;
+        }
+
         private static void BuildGuests(SceneBuilder b, HotelDirector director, Transform owner)
         {
             // Places guests walk to. Each one faces the way a guest should turn on arrival.
             Transform points = b.Group("Guest points");
-            Transform arrival = b.Group("Point arrival", points, new Vector3(19f, 0f, 0f), 270f);
+            Transform arrival = StreetPoint(b, points, "Point arrival", 1);
             Transform table = b.Group("Point table", points, new Vector3(4.5f, 0f, 5.5f));
             Transform door1 = b.Group("Point door 1", points, new Vector3(-4f, 0f, 10.4f));
             Transform door2 = b.Group("Point door 2", points, new Vector3(0f, 0f, 10.4f));
@@ -2016,7 +2033,10 @@ namespace HotelJuragan.EditorTools
             b.Connect(actor, "shirtChoices", GuestShirts);
 
             var walkable = SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null);
-            b.Connect(walkable, "ignored", owner);
+            // The owner and every vehicle. Otherwise a room built while one drives past leaves a hole in the street.
+            b.Connect(walkable, "ignored", owner, b.Group("Deliveries"), b.Group("Animals and traffic"));
+            b.Connect(walkable, "onlyForOwner", TransformOf("Edge west"), TransformOf("Edge east"));
+            b.Connect(SceneBuilder.Need<QuietStreet>(director != null ? director.gameObject : null), "director", director);
             b.Connect(director, "walkableArea", walkable);
             b.Connect(director, "guestTemplate", actor);
             b.Connect(director, "arrivalPoint", arrival);
@@ -2027,7 +2047,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(SceneBuilder.Need<InviteSpot>(guest), "director", director);
             var street = SceneBuilder.Need<StreetLife>(director != null ? director.gameObject : null);
             b.Connect(street, "director", director);
-            b.Connect(street, "ends", b.Group("Point street west", points, new Vector3(-19f, 0f, -0.8f), 270f), b.Group("Point street east", points, new Vector3(19f, 0f, -0.8f), 90f));
+            b.Connect(street, "ends", StreetPoint(b, points, "Point street west", -1), StreetPoint(b, points, "Point street east", 1));
             BuildShelter(b, director, TransformOf("Point street west"), TransformOf("Point street east"));
             BuildGatherings(b, director, TransformOf("Point street west"), TransformOf("Point street east"));
             BuildHandThings(b);
@@ -2049,7 +2069,7 @@ namespace HotelJuragan.EditorTools
             if (bathroom != null && bathroom.TryGetComponent(out BathroomFixtures fixtures))
             {
                 b.Connect(life, "bathroom", fixtures);
-                b.Connect(life, "toiletPlace", b.Group("Point toilet seat", points, new Vector3(-8.08f, 0f, 5.75f), 180f));
+                b.Connect(life, "toiletPlace", b.Group("Point toilet seat", points, new Vector3(-8.08f, 0f, 5.6f), 180f));
                 b.Connect(life, "showerPlace", b.Group("Point toilet shower", points, new Vector3(-8.95f, 0f, 6.4f), 180f));
             }
             GameObject guestModel = b.Find("Guest model");
@@ -2128,12 +2148,13 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "home", home);
             b.Connect(view, "waitingPlace", waiting);
             b.Connect(view, "roomPlaces", room1, room2, room3, room4, room5, room6, room7, room8);
+            b.Connect(view, "rooms", Enumerable.Range(1, 8).Select(number => (Object)b.Find("Kamar " + number).transform).ToArray());
             b.Connect(view, "leafPlaces", leaves1, leaves2, leaves3);
         }
 
         /// <summary>
         /// A motorbike, a truck and a small car, which drive east on the near side of the street and stop just before the gate,
-        /// and the place at the gate for the boxes. Nothing here is solid, so a vehicle can't push or block anyone.
+        /// and the place at the gate for the boxes. The vehicles are solid for the owner, and guests walk around them.
         /// </summary>
         private static void BuildDeliveries(SceneBuilder b, HotelDirector director)
         {
@@ -2151,6 +2172,9 @@ namespace HotelJuragan.EditorTools
             var view = SceneBuilder.Need<DeliveryView>(ObjectOf(place));
             b.Connect(view, "director", director);
             b.Connect(view, "vehicles", motorbike, truck, car);
+            b.Connect(view, "others", Of(b.Find("Sari")));
+            Transform[] vehicles = { motorbike, truck, car };
+            for (int i = 0; i < vehicles.Length; i++) MakeSolid(b, vehicles[i], DeliveryView.SizeOf(i));
             b.Connect(view, "start", start);
             b.Connect(view, "gate", gate);
             b.Connect(view, "end", end);
@@ -2264,6 +2288,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(followCamera, "businessSign", sign != null ? sign.GetComponent<HideWhenBlocking>() : null);
 
             SceneBuilder.Need<OwnerInteractor>(owner);
+            SceneBuilder.Need<OwnerBump>(owner);
             BuildOwnerLooks(b, owner, director);
             BuildHands(b, ownerBody, director);
             ScreenGenerator.Build(b, director, ownerScript, followCamera, b.Group("Money popup spot", null, new Vector3(4.5f, 1.8f, 6.5f)),

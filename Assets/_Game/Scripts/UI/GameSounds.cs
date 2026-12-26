@@ -135,6 +135,7 @@ namespace HotelJuragan.UI
             {
                 if (clip != null && !IsRecording(clip)) Destroy(clip);
             }
+            if (bump != null) bump.Happened -= PlayBump;
             if (game == null) return;
             game.GuestPaid -= PlayPayment;
             game.BreakfastSold -= PlaySale;

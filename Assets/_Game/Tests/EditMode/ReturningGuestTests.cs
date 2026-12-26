@@ -24,7 +24,7 @@ namespace HotelJuragan.Tests
         private Guest SomeoneComes(int rooms = 1, int stars = 4, int daysAgo = 6, Action<SaveData> change = null)
         {
             const long now = 39 * GameClock.MinutesPerDay + 12 * 60;
-            var save = new SaveData { minute = now, balance = 1000000, ownsPlot = true, isOpen = true, hadPayingGuest = true, plannedDay = 40 };
+            var save = new SaveData { minute = now, balance = 1000000, ownsPlot = true, isOpen = true, hadPayingGuest = true, plannedDay = 40, hasEarlyGuests = true };
             for (int i = 0; i < Math.Max(2, rooms); i++) save.rooms.Add(new RoomSave { state = i < rooms ? RoomState.Ready : RoomState.NotBuilt });
             for (int i = 1; i <= 2; i++) save.stays.Add(StayOf(i, 100 + i, 1, now - 8 * GameClock.MinutesPerDay)); // Unhappy guests.
             Stay last = StayOf(3, 42, stars, now - daysAgo * GameClock.MinutesPerDay);

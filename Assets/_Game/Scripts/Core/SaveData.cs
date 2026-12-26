@@ -33,6 +33,7 @@ namespace HotelJuragan.Core
         public int demandSeed;
         public int plannedDay;
         public List<long> visitors = new List<long>();
+        public bool hasEarlyGuests; // False in older saves, where the first visitor of a day could come late.
         public List<MissedGuest> missed = new List<MissedGuest>();
         public List<Morning> mornings = new List<Morning>();
 

@@ -57,6 +57,46 @@ namespace HotelJuragan.Tests
             while (Loop.Goes(game.Clock.Day < day)) PlayMinute(game);
         }
 
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void TheFirstVisitorNeverComesLate(int seed)
+        {
+            HotelGame game = OpenHotel(seed);
+            for (int day = 4; day <= 20; day++)
+            {
+                PlayUntilDay(game, day);
+                PlayMinute(game);
+                long first = game.ToSave().visitors.Min();
+                Assert.That(GameClock.MinuteOfDayOf(first), Is.InRange(10 * 60, 11 * 60 + 30), "Day " + day);
+            }
+        }
+
+        [TestCase(18, 54, false, 19, 4)]
+        [TestCase(18, 54, true, 19, 4)]
+        [TestCase(9, 0, true, 10, 30)]
+        public void AnOlderSaveStillGetsAGuestSoonToday(int hour, int minute, bool isSomeonePlanned, int guestHour, int guestMinute)
+        {
+            HotelGame game = OpenHotel(1);
+            PlayUntilDay(game, 6);
+            SaveData save = game.ToSave();
+            long today = GameClock.StartOfDay(6);
+            save.minute = today + hour * 60 + minute;
+            save.plannedDay = 6;
+            save.visitors.Clear();
+            if (isSomeonePlanned) save.visitors.Add(today + 19 * 60 + 50);
+            foreach (Stay stay in save.stays.Where(stay => !stay.HasLeft)) stay.leftAt = save.minute - 1;
+            foreach (RoomSave room in save.rooms.Where(room => room.state == RoomState.Occupied || room.state == RoomState.Dirty)) room.state = RoomState.Ready;
+            save.hasEarlyGuests = false;
+
+            game = new HotelGame(values, () => 0.5, save);
+            CollectionAssert.AreEqual(new[] { today + guestHour * 60 + guestMinute }, game.ToSave().visitors);
+            SaveData again = game.ToSave();
+            again.visitors.Clear();
+            game = new HotelGame(values, () => 0.5, again);
+            Assert.IsEmpty(game.ToSave().visitors, "Only once, so loading again brings nobody.");
+        }
+
         /// <summary>What a week brings in, without the price of the investment itself.</summary>
         private long WeekWith(Investment? choice, int seed)
         {
