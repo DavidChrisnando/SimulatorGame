@@ -686,6 +686,29 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheGameSaysClearlyThatAStarIsReady()
+        {
+            yield return Load();
+            PrepareForStar();
+            Assert.IsTrue(game.CanAskForStar);
+            // The words of the strip can still be from something else that happened in the preparation.
+            yield return WaitFor(() => GameObject.Find("Speech strip") != null && GameObject.Find("Speech strip").GetComponentsInChildren<Text>().Any(words => words.text.Contains("Syarat Bintang 1 sudah lengkap")), 60f, "the message about the star");
+            Assert.IsNotNull(GameObject.Find("Phone button new"));
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            string mark = $"Phone app {(int)PhoneApp.Level + 1} new";
+            Assert.AreEqual("Siap!", GameObject.Find(mark).GetComponentInChildren<Text>().text);
+            phone.Close();
+
+            Assert.IsTrue(game.AskForStar());
+            foreach (PhoneApp app in game.Apps.ToList()) game.SeeApp(app);
+            yield return null;
+            Assert.IsNull(GameObject.Find("Phone button new"));
+            phone.Open();
+            Assert.IsNull(GameObject.Find(mark));
+        }
+
+        [UnityTest]
         [Timeout(120000)]
         public IEnumerator TheFirstStarOpensTheLandAndKamarThreeCanBeReached()
         {

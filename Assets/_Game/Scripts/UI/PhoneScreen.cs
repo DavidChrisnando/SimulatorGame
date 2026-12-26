@@ -85,6 +85,7 @@ namespace HotelJuragan.UI
 
         // Only the rows on the screen. Long lists have rowCount rows in all, and are never built completely.
         private readonly List<Row> rows = new List<Row>();
+        private bool isStarReady;
         private int rowCount;
         private Text phoneButtonWords;
         private Vector2[] appPlaces;
@@ -139,6 +140,8 @@ namespace HotelJuragan.UI
             game = director.Game;
             texts = director.Texts;
             game.GuestPaid += OfferReceipt;
+            game.Changed += LookForStar;
+            LookForStar();
             phoneButtonWords = WordsOn(phoneButton);
             if (phoneName != null) phoneName.text = texts.Get("phone.button");
             appPlaces = appButtons.Select(button => ((RectTransform)button.transform).anchoredPosition).ToArray();
@@ -160,7 +163,6 @@ namespace HotelJuragan.UI
                 });
                 appNames[i].text = texts.Get("phone.app." + (i + 1));
             }
-            foreach (GameObject mark in newMarks) mark.GetComponentInChildren<Text>(true).text = texts.Get("phone.new");
             backButton.onClick.AddListener(Back);
             newerButton.onClick.AddListener(() => Turn(-rowButtons.Length));
             olderButton.onClick.AddListener(() => Turn(rowButtons.Length));
@@ -178,10 +180,17 @@ namespace HotelJuragan.UI
 
         private void OnDestroy()
         {
-            if (game != null) game.GuestPaid -= OfferReceipt;
+            if (game != null)
+            {
+                game.GuestPaid -= OfferReceipt;
+                game.Changed -= LookForStar;
+            }
             phoneKey.Dispose();
             backKey.Dispose();
         }
+
+        // Kept, because the mark on the button is looked at in every frame.
+        private void LookForStar() => isStarReady = game.CanAskForStar;
 
         private static Text WordsOn(Button button) => button.GetComponentInChildren<Text>(true);
 
@@ -192,7 +201,7 @@ namespace HotelJuragan.UI
             string news = offersReceipt ? "phone.see_receipt" : game.DoesTroubleNeedOwner ? "phone.see_trouble" : game.HasBookingToAnswer ? "phone.see_message" : "";
             phoneButtonWords.text = news == "" ? "" : texts.Get(news);
             phoneIcon.SetActive(news == "");
-            newMarkOnButton.SetActive(news == "" && game.HasNewApp);
+            newMarkOnButton.SetActive(news == "" && (game.HasNewApp || isStarReady));
 
             if (ads.IsOpen) return;
             if (IsOpen) FollowWork();
@@ -348,7 +357,9 @@ namespace HotelJuragan.UI
                 int place = IndexOf(game.Apps, (PhoneApp)i);
                 appButtons[i].gameObject.SetActive(place >= 0);
                 if (place >= 0) ((RectTransform)appButtons[i].transform).anchoredPosition = appPlaces[place];
-                newMarks[i].SetActive(game.IsNewApp((PhoneApp)i));
+                bool canAsk = isStarReady && (PhoneApp)i == PhoneApp.Level;
+                newMarks[i].SetActive(place >= 0 && (canAsk || game.IsNewApp((PhoneApp)i)));
+                newMarks[i].GetComponentInChildren<Text>(true).text = texts.Get(canAsk ? "phone.star_ready" : "phone.new");
             }
         }
 

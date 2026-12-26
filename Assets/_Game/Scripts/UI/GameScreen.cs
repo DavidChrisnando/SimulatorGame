@@ -128,6 +128,7 @@ namespace HotelJuragan.UI
         private string shownGoal;
         private Vector3 startedAt;
         private RatingEffect knownEffect = RatingEffect.None;
+        private int starToldReady;
         private bool hasWalked;
         private bool hasSkipped;
         private string shownLabel;
@@ -352,6 +353,7 @@ namespace HotelJuragan.UI
                 : GameTexts.OneDecimal(game.Rating);
             FitRoomsCard(built > 0);
             TellAboutRating();
+            TellAboutReadyStar();
             NoticeTowels();
             ShowItems();
         }
@@ -540,6 +542,18 @@ namespace HotelJuragan.UI
             knownEffect = effect;
             string id = effect == RatingEffect.Fewer ? "rating.fewer" : isBetter ? "rating.up" : "rating.down";
             waitingWords.AddImportant(director.Texts.Get(id, GameTexts.OneDecimal(game.Rating)));
+        }
+
+        /// <summary>
+        /// Says once that everything for the next star is there, and again when the player comes back another time. The goal
+        /// line says it too, but in a busy hotel there is nearly always a job that goes first.
+        /// </summary>
+        private void TellAboutReadyStar()
+        {
+            int next = game.Stars + 1;
+            if (starToldReady == next || !game.CanAskForStar) return;
+            starToldReady = next;
+            waitingWords.AddImportant(director.Texts.Get("star.complete", next));
         }
 
         // The most urgent thing comes first.
