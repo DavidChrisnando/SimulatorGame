@@ -1,13 +1,14 @@
 using System.Collections;
+using System.Collections.Generic;
 using HotelJuragan.Core;
 using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// What guests do between moving in and leaving. Mostly they sleep. In between they are awake in the room for a moment, and
-    /// may go to the toilet, get some air, have a coffee at the warung, or go into town. Someone who would like tea in the evening
-    /// always comes outside for it. It changes no rules. While the time runs fast everyone stays in.
+    /// What guests do between moving in and leaving. They lie down for a moment, freshen up in the shared bathroom unless the room
+    /// has its own, and sleep. In between they are awake in the room, and may go to the bathroom again, get some air, have a coffee at
+    /// the warung, or go into town. Someone who would like tea in the evening always comes outside for it. It changes no rules. While the time runs fast everyone stays in.
     /// </summary>
     public sealed class GuestLife : MonoBehaviour
     {
@@ -19,6 +20,7 @@ namespace HotelJuragan.Gameplay
         private const int UsualSleep = 150;
         private const int TiredSleep = 300;
         private const int MinutesToGetUp = 20;
+        private const int RestBeforeBathroom = 10;
         private const int ShortestNap = 120;
         private const int LongestNap = 200;
         private const int ShortestTimeAwake = 16;
@@ -61,6 +63,7 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The end of the street, on the way into town.")]
         [SerializeField] private Transform town;
 
+        private readonly HashSet<Guest> freshenedUp = new HashSet<Guest>();
         private bool isToiletTaken;
         private Transform teaPlace; // Where someone waits for tea now, or null.
 
@@ -70,7 +73,8 @@ namespace HotelJuragan.Gameplay
         public IEnumerator Live(Guest guest, GuestActor actor)
         {
             RoomGuest inside = InsideOf(guest);
-            long sleepsUntil = guest.Stay.paidAt + FirstSleep(guest);
+            long restedAt = guest.Stay.paidAt + FirstSleep(guest);
+            long sleepsUntil = WantsToFreshenUp(guest) ? guest.Stay.paidAt + RestBeforeBathroom : restedAt;
             bool wasOut = false;
             bool HasMoved() => inside != InsideOf(guest); // The player gave this guest another room.
             bool IsAsleep() => !ComesForTea(guest) && (IsNight || (Game.Clock.Minute < sleepsUntil && !NeedsOwner(guest)));
@@ -105,10 +109,13 @@ namespace HotelJuragan.Gameplay
                     yield return GoOut(guest, actor, inside);
                     if (IsStaying(guest) && !HasMoved()) actor.Disappear(); // Back in the room.
                 }
-                sleepsUntil = Game.Clock.Minute + Random.Range(ShortestNap, LongestNap);
+                sleepsUntil = System.Math.Max(restedAt, Game.Clock.Minute + Random.Range(ShortestNap, LongestNap));
             }
+            freshenedUp.Remove(guest);
             inside.Hide();
         }
+
+        private bool WantsToFreshenUp(Guest guest) => !guest.Stay.hadBathroom && !freshenedUp.Contains(guest);
 
         private RoomGuest InsideOf(Guest guest) => insides[guest.Room.Number - 1];
 
@@ -116,7 +123,10 @@ namespace HotelJuragan.Gameplay
 
         private bool IsNight => Game.Clock.MinuteOfDay >= GoesToBed || Game.Clock.MinuteOfDay < WakesUp;
 
-        /// <summary>Everyone goes to bed first. People who came to rest sleep until shortly before they leave.</summary>
+        /// <summary>
+        /// How long someone rests after moving in, apart from the visit to the bathroom. People who came to rest sleep until shortly
+        /// before they leave.
+        /// </summary>
         private static int FirstSleep(Guest guest)
         {
             Stay stay = guest.Stay;
@@ -154,8 +164,10 @@ namespace HotelJuragan.Gameplay
         {
             bool canTravel = HotelGame.NightsOf(guest.Stay.length) > 1 && guest.Stay.towelAskedAt < Game.Clock.Minute
                 && Game.Clock.MinuteOfDay < LastTrip && Game.Clock.Minute + LongestTrip * 2 < guest.Stay.checkOutAt;
-            if (canTravel && Random.value < TripChance) yield return GoIntoTown(guest, actor, inside);
-            else if (!guest.Stay.hadBathroom && Random.value < ToiletChance && !isToiletTaken && Game.Toilet.Problem == ToiletProblem.None) yield return UseToilet(guest, actor, inside);
+            bool canUseToilet = !guest.Stay.hadBathroom && !isToiletTaken && Game.Toilet.Problem == ToiletProblem.None;
+            if (canUseToilet && WantsToFreshenUp(guest)) yield return UseToilet(guest, actor, inside);
+            else if (canTravel && Random.value < TripChance) yield return GoIntoTown(guest, actor, inside);
+            else if (canUseToilet && Random.value < ToiletChance) yield return UseToilet(guest, actor, inside);
             else yield return TakeABreak(guest, actor, inside);
         }
 
@@ -184,6 +196,7 @@ namespace HotelJuragan.Gameplay
                 actor.Appear(toiletDoor);
             }
             isToiletTaken = false;
+            if (StaysOut(guest)) freshenedUp.Add(guest); // Someone who was interrupted tries again later.
         }
 
         /// <summary>Waits first if the owner is using it.</summary>

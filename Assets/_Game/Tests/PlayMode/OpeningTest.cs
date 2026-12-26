@@ -2895,6 +2895,36 @@ namespace HotelJuragan.Tests
         }
 
         [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AGuestFreshensUpInTheBathroomAfterMovingIn()
+        {
+            yield return Load();
+            game.TidyLand();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestStays(1); // So this guest stays for a whole night.
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 60f, "a guest");
+            if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
+            else game.AnswerQuestion();
+            game.AssignRoom(game.Rooms[0]);
+            game.CollectPayment();
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
+            long movedInAt = game.Clock.Minute;
+
+            var bathroom = UnityEngine.Object.FindFirstObjectByType<BathroomFixtures>();
+            yield return WaitFor(() =>
+            {
+                BringTowel(); // Only does something when the guest asked.
+                return bathroom.IsUsed(BathroomUse.Toilet) || bathroom.IsUsed(BathroomUse.Shower);
+            }, 60f, "the guest to use the toilet or the shower");
+            Assert.LessOrEqual(game.Clock.Minute - movedInAt, 90, "Soon after moving in, so the player sees it.");
+            yield return WaitFor(() => bathroom.IsUsed(BathroomUse.Sink), 20f, "the guest to wash their hands");
+            yield return WaitFor(() => GameObject.Find("Kamar 1 sleeping guest") != null, 60f, "the guest to go to bed afterwards");
+        }
+
+        [UnityTest]
         public IEnumerator EveryRoomSignKnowsWhenItsRoomIsOpen()
         {
             yield return Load();
