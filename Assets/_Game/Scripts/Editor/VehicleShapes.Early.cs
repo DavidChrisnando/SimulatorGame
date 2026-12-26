@@ -19,7 +19,7 @@ namespace HotelJuragan.EditorTools
         public static SolidShape Oplet()
         {
             var s = new SolidShape();
-            OldNose(s, Tone.GlassLight, Tone.Teal);
+            OldNose(s, Tone.GlassLight, Tone.Glass);
             const float half = 0.64f;
             float Side(float y) => half;
             s.Body(Tone.WoodLight, new[] { P(-0.5f, 0.3f), P(-0.52f, 0.87f), P(1.24f, 0.87f), P(1.27f, 0.3f) }, Side, 0.03f);
@@ -30,7 +30,7 @@ namespace HotelJuragan.EditorTools
             Windscreen(s, -0.525f, -0.4f, half);
             s.Body(Tone.Cream, new[] { P(-0.6f, 1.3f), P(-0.5f, 1.38f), P(0.2f, 1.43f), P(1.2f, 1.4f), P(1.3f, 1.3f) }, y => half + 0.02f, 0.05f);
             // A sack, a basket and a bunch of green bananas.
-            s.Ball(Tone.Carton, V(0.75f, 1.5f, -0.16f), V(0.62f, 0.26f, 0.42f), 6, 3);
+            Sack(s, Tone.Carton, V(0.78f, 1.4f, -0.1f), 0.32f, 0.24f, 0.2f);
             s.Rod(Tone.Bamboo, V(0.18f, 1.41f, 0.16f), V(0.18f, 1.58f, 0.16f), 0.17f, 0.22f, 7);
             s.Ball(Tone.GreenLight, V(0.18f, 1.6f, 0.16f), V(0.34f, 0.16f, 0.34f), 5, 2);
             Behind(s, 1.27f, 0.42f);
@@ -42,18 +42,18 @@ namespace HotelJuragan.EditorTools
         public static SolidShape OldPickup()
         {
             var s = new SolidShape();
-            OldNose(s, Tone.HouseBase, Tone.Shutter);
+            OldNose(s, Tone.WarungWall, Tone.WarungBase);
             const float half = 0.62f;
-            s.Body(Tone.HouseBase, new[] { P(-0.5f, 0.3f), P(-0.52f, 0.87f), P(0.2f, 0.87f), P(0.2f, 0.3f) }, y => half, 0.05f);
+            s.Body(Tone.WarungWall, new[] { P(-0.5f, 0.3f), P(-0.52f, 0.87f), P(0.2f, 0.87f), P(0.2f, 0.3f) }, y => half, 0.05f);
             s.Body(Tone.Glass, new[] { P(-0.5f, 0.85f), P(-0.38f, 1.32f), P(0.14f, 1.32f), P(0.18f, 0.85f) }, y => half - 0.03f, 0.04f);
-            foreach (float x in new[] { -0.12f, 0.1f }) s.OnBothSides(Tone.HouseBase, new[] { P(x, 0.85f), P(x, 1.32f), P(x + 0.07f, 1.32f), P(x + 0.07f, 0.85f) }, y => half - 0.03f);
+            foreach (float x in new[] { -0.12f, 0.1f }) s.OnBothSides(Tone.WarungWall, new[] { P(x, 0.85f), P(x, 1.32f), P(x + 0.07f, 1.32f), P(x + 0.07f, 0.85f) }, y => half - 0.03f);
             Windscreen(s, -0.525f, -0.4f, half);
-            s.Body(Tone.HouseBase, new[] { P(-0.56f, 1.29f), P(-0.4f, 1.41f), P(0.1f, 1.42f), P(0.22f, 1.29f) }, y => half, 0.06f);
-            s.OnBothSides(Tone.TileDark, new[] { P(-0.4f, 0.36f), P(-0.34f, 0.52f), P(-0.12f, 0.44f), P(0.02f, 0.36f) }, y => half); // Rust.
+            s.Body(Tone.WarungWall, new[] { P(-0.56f, 1.29f), P(-0.4f, 1.41f), P(0.1f, 1.42f), P(0.22f, 1.29f) }, y => half, 0.06f);
+            s.OnBothSides(Tone.WarungBase, new[] { P(-0.4f, 0.36f), P(-0.34f, 0.52f), P(-0.12f, 0.44f), P(0.02f, 0.36f) }, y => half); // Rust.
             PlankBed(s, 0.24f, 1.27f, 0.5f, 0.66f, 2, 3);
             s.Box(Tone.Carton, V(0.52f, 0.6f, -0.22f), V(0.42f, 0.5f, 0.5f));
             s.Box(Tone.CartonDark, V(0.55f, 0.6f, 0.32f), V(0.4f, 0.36f, 0.44f));
-            s.Ball(Tone.Cream, V(1f, 0.82f, 0f), V(0.46f, 0.4f, 0.86f), 6, 3);
+            Sack(s, Tone.Cream, V(0.98f, 0.56f, 0f), 0.24f, 0.46f, 0.32f);
             Behind(s, 1.27f, 0.4f);
             Wheels(s, 0.77f, OldTyre, 0.57f, y => half);
             return s;
@@ -66,23 +66,24 @@ namespace HotelJuragan.EditorTools
             const float half = 0.66f;
             s.Box(Tone.Rubber, V(0.2f, 0.34f, 0f), V(3.1f, 0.18f, 0.8f), true);
             // The bonnet between two round mudguards.
-            s.Body(Tone.Tile, new[] { P(-1.72f, 0.42f), P(-1.77f, 0.6f), P(-1.74f, 0.98f), P(-1.58f, 1.08f), P(-1f, 1.16f), P(-0.96f, 0.42f) }, y => 0.42f, 0.09f);
-            s.Body(Tone.TileDark, new[] { P(-1.6f, 0.36f), P(-1.5f, 0.6f), P(-1.28f, 0.72f), P(-0.98f, 0.72f), P(-0.78f, 0.56f), P(-0.62f, 0.36f) }, y => 0.72f, 0.05f);
+            s.Body(Tone.HouseBase, new[] { P(-1.72f, 0.42f), P(-1.77f, 0.6f), P(-1.74f, 0.98f), P(-1.58f, 1.08f), P(-1f, 1.16f), P(-0.96f, 0.42f) }, y => 0.42f, 0.09f);
+            s.Body(Tone.ShutterDark, new[] { P(-1.6f, 0.36f), P(-1.5f, 0.6f), P(-1.28f, 0.72f), P(-0.98f, 0.72f), P(-0.78f, 0.56f), P(-0.62f, 0.36f) }, y => 0.72f, 0.05f);
             Grille(s, -1.775f, 0.56f, 0.9f, 0.27f);
             Lamps(s, -1.62f, 0.76f, 0.56f, 0.1f);
             s.Bar(Tone.Steel, V(-1.82f, 0.42f, -0.7f), V(-1.82f, 0.42f, 0.7f), 0.08f, 0.13f);
             // The cab.
-            s.Body(Tone.Tile, new[] { P(-1.02f, 0.4f), P(-1.04f, 1.16f), P(-0.34f, 1.16f), P(-0.34f, 0.4f) }, y => half, 0.05f);
+            s.Body(Tone.HouseBase, new[] { P(-1.02f, 0.4f), P(-1.04f, 1.16f), P(-0.34f, 1.16f), P(-0.34f, 0.4f) }, y => half, 0.05f);
             s.Body(Tone.Glass, new[] { P(-1.02f, 1.14f), P(-0.92f, 1.64f), P(-0.38f, 1.64f), P(-0.36f, 1.14f) }, y => half - 0.03f, 0.04f);
-            foreach (float x in new[] { -0.62f, -0.44f }) s.OnBothSides(Tone.Tile, new[] { P(x, 1.14f), P(x, 1.64f), P(x + 0.08f, 1.64f), P(x + 0.08f, 1.14f) }, y => half - 0.03f);
-            foreach (int side in new[] { -1, 1 }) s.Bar(Tone.Tile, V(-1.03f, 1.15f, side * 0.6f), V(-0.93f, 1.65f, side * 0.59f), 0.06f, 0.06f, false);
-            s.Bar(Tone.Tile, V(-1.05f, 1.15f, 0f), V(-0.95f, 1.65f, 0f), 0.05f, 0.04f, false);
+            foreach (float x in new[] { -0.62f, -0.44f }) s.OnBothSides(Tone.HouseBase, new[] { P(x, 1.14f), P(x, 1.64f), P(x + 0.08f, 1.64f), P(x + 0.08f, 1.14f) }, y => half - 0.03f);
+            foreach (int side in new[] { -1, 1 }) s.Bar(Tone.HouseBase, V(-1.03f, 1.15f, side * 0.6f), V(-0.93f, 1.65f, side * 0.59f), 0.06f, 0.06f, false);
             s.Body(Tone.Cream, new[] { P(-1.12f, 1.61f), P(-0.96f, 1.74f), P(-0.44f, 1.75f), P(-0.32f, 1.61f) }, y => half, 0.07f);
-            s.OnBothSides(Tone.Cream, new[] { P(-0.98f, 0.92f), P(-0.98f, 1.02f), P(-0.4f, 1.02f), P(-0.4f, 0.92f) }, y => half);
+            s.OnBothSides(Tone.TileDark, new[] { P(-0.96f, 0.44f), P(-0.92f, 0.62f), P(-0.7f, 0.54f), P(-0.52f, 0.44f) }, y => half); // Rust.
             // The load is higher than the sides, so it can be seen from above.
-            PlankBed(s, -0.28f, 1.82f, 0.56f, 0.72f, 4, 5);
-            var sacks = new[] { V(0.05f, 1.3f, -0.34f), V(0.02f, 1.32f, 0.33f), V(0.66f, 1.34f, 0f), V(1.24f, 1.28f, -0.3f), V(1.28f, 1.26f, 0.34f) };
-            for (int i = 0; i < sacks.Length; i++) s.Ball(i % 3 == 0 ? Tone.Carton : i % 3 == 1 ? Tone.Cream : Tone.WhiteShade, sacks[i], i == 2 ? V(0.56f, 0.4f, 1.2f) : V(0.62f, 0.42f, 0.64f), 6, 3);
+            PlankBed(s, -0.28f, 1.82f, 0.56f, 0.72f, 4, 4);
+            Sack(s, Tone.Carton, V(0.1f, 1.1f, -0.33f), 0.33f, 0.3f, 0.26f);
+            Sack(s, Tone.Bamboo, V(0.12f, 1.12f, 0.33f), 0.34f, 0.3f, 0.27f);
+            Sack(s, Tone.Carton, V(0.98f, 1.1f, 0.05f), 0.46f, 0.36f, 0.24f);
+            Sack(s, Tone.Cream, V(0.56f, 1.32f, 0f), 0.3f, 0.4f, 0.22f);
             Behind(s, 1.83f, 0.42f);
             Wheels(s, 1.12f, 0.3f, 0.64f, y => 0.7f);
             return s;
@@ -124,7 +125,7 @@ namespace HotelJuragan.EditorTools
                 s.Rod(Tone.Chrome, V(-0.4f, 0.97f, 0f), V(-0.37f, 1.07f, side * 0.2f), 0.018f, 0.018f, 4, false, false);
                 s.Rod(Tone.Rubber, V(-0.37f, 1.07f, side * 0.2f), V(-0.28f, 1.07f, side * 0.35f), 0.028f, 0.028f, 5);
                 // The baskets are wider at the top.
-                Vector3 foot = V(0.62f, 0.4f, side * 0.24f), top = V(0.62f, 0.78f, side * 0.25f);
+                Vector3 foot = V(0.62f, 0.4f, side * 0.21f), top = V(0.62f, 0.78f, side * 0.22f);
                 s.Rod(Tone.Bamboo, foot, top, 0.12f, 0.15f, 6, false, false);
                 s.Rod(Tone.BambooDark, top + V(0f, -0.06f, 0f), top, 0.157f, 0.16f, 6);
                 s.Ball(side < 0 ? Tone.GreenLight : Tone.Leaf, top + V(-0.03f, 0.03f, 0f), V(0.25f, 0.2f, 0.2f), 5, 3);
@@ -162,8 +163,8 @@ namespace HotelJuragan.EditorTools
         {
             foreach (int side in new[] { -1, 1 })
             {
-                s.Rod(Tone.Chrome, V(x + 0.16f, height, side * apart), V(x, height, side * apart), size * 0.35f, size * 1.15f, 7, false, false);
-                s.Rod(Tone.Lamp, V(x, height, side * apart), V(x - 0.02f, height, side * apart), size * 1.15f, size * 0.8f, 7);
+                s.Rod(Tone.Chrome, V(x + 0.16f, height, side * apart), V(x, height, side * apart), size * 0.35f, size * 1.15f, 6, false, false);
+                s.Rod(Tone.Lamp, V(x, height, side * apart), V(x - 0.02f, height, side * apart), size * 1.15f, size * 0.8f, 6);
             }
         }
 
@@ -199,6 +200,13 @@ namespace HotelJuragan.EditorTools
                 float x = from + 0.04f + i * (to - from - 0.08f) / (posts - 1);
                 s.OnBothSides(Tone.WoodDark, new[] { P(x - 0.035f, floor), P(x - 0.035f, top + 0.03f), P(x + 0.035f, top + 0.03f), P(x + 0.035f, floor) }, y => half);
             }
+        }
+
+        /// <summary>A full sack that lies flat, by the middle of its underside.</summary>
+        private static void Sack(SolidShape s, Tone tone, Vector3 foot, float halfLength, float halfWidth, float height)
+        {
+            float round = Math.Min(height, halfLength) * 0.34f;
+            s.Body(tone, new[] { P(foot.x - halfLength, foot.y), P(foot.x - halfLength * 0.8f, foot.y + height * 0.95f), P(foot.x + halfLength * 0.76f, foot.y + height), P(foot.x + halfLength, foot.y + height * 0.1f) }, y => halfWidth, round);
         }
 
         /// <summary>The bumper, two small lamps and the number plate at the back.</summary>
