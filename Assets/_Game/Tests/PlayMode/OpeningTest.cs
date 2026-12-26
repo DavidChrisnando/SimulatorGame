@@ -386,6 +386,61 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(60000)]
+        public IEnumerator TheOwnerCleansInsideTheRoomAndComesOutAgain()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            SaveData save = game.ToSave();
+            save.rooms[0].state = RoomState.Dirty;
+            save.towelsInHands = 2;
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            var door = new Vector3(-4f, 0.1f, 9.5f);
+            MoveTo(door);
+            yield return null;
+            yield return null;
+            Transform room = GameObject.Find("Kamar 1").transform;
+            var controller = owner.GetComponent<OwnerController>();
+            WalkMotion motion = WalkMotion.Of(controller);
+            bool IsInside() => room.InverseTransformPoint(owner.transform.position).z > -1.5f;
+
+            Assert.IsTrue(game.StartCleaning(game.Rooms[0]));
+            yield return WaitFor(() => IsInside() && motion.Visible == PersonMove.Sweep && HandThings.Shown == 1, 6f, "the owner to sweep inside");
+            Assert.AreEqual(game.Rooms[0], game.OwnerRoom, "Going inside isn't walking away.");
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<RoomRow>(FindObjectsSortMode.None).Any(row => row.Has(room) && row.IsOpen), "The front stays open, so the player can watch.");
+
+            game.CleanRoom(game.Rooms[0]);
+            yield return WaitFor(() => !controller.IsSettled, 6f, "the owner to come out");
+            Assert.Less(Vector3.Distance(owner.transform.position, door), 0.5f);
+            Assert.AreEqual(PersonMove.None, motion.Playing);
+
+            // The player can always walk away in the middle of it.
+            save = game.ToSave();
+            save.rooms[0].state = RoomState.Dirty;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            MoveTo(door);
+            yield return null;
+            yield return null;
+            controller = owner.GetComponent<OwnerController>();
+            Assert.IsTrue(game.StartCleaning(game.Rooms[0]));
+            yield return WaitFor(() => IsInsideNow(), 6f, "the owner to go in again");
+            controller.TouchMove = Vector2.down;
+            yield return new WaitForSeconds(0.3f);
+            Assert.IsFalse(controller.IsSettled);
+            Assert.IsFalse(IsInsideNow());
+            controller.TouchMove = Vector2.zero;
+
+            bool IsInsideNow() => GameObject.Find("Kamar 1").transform.InverseTransformPoint(owner.transform.position).z > -1.5f;
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
         public IEnumerator TheHotelCanBeHeard()
         {
             yield return Load();
@@ -2929,10 +2984,37 @@ namespace HotelJuragan.Tests
             }, 90f, "the guest to use the toilet or the shower");
             Assert.GreaterOrEqual(game.Clock.Minute - movedInAt, 120, "Not soon after moving in: everyone rests first.");
             Assert.IsTrue(bathroom.HasGuest, "Nobody else comes in now.");
+            yield return WaitFor(() => bathroom.IsDoorClosed, 2f, "the door to close");
             foreach (BathroomSpot spot in UnityEngine.Object.FindObjectsByType<BathroomSpot>(FindObjectsSortMode.None)) Assert.IsFalse(spot.CanAct, spot.name);
             yield return WaitFor(() => bathroom.IsUsed(BathroomUse.Sink), 20f, "the guest to wash their hands");
             yield return WaitFor(() => !bathroom.HasGuest, 20f, "the bathroom to be free again");
+            yield return WaitFor(() => !bathroom.IsDoorClosed, 2f, "the door to open");
             yield return WaitFor(() => GameObject.Find("Kamar 1 sleeping guest") != null, 60f, "the guest to go back to bed");
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator TheBathroomDoorClosesBehindEitherOwner()
+        {
+            foreach (OwnerLook look in new[] { OwnerLook.Girl, OwnerLook.Boy })
+            {
+                yield return Load();
+                game.TidyLand(); // The bathroom comes with the tidy land.
+                FinishRoom(1);
+                game.OpenBusiness();
+                SaveData save = game.ToSave();
+                save.ownerLook = look;
+                yield return null;
+                SaveFile.Write(save);
+                yield return Reopen();
+                Time.timeScale = 1f;
+                var bathroom = UnityEngine.Object.FindFirstObjectByType<BathroomFixtures>();
+                Assert.IsFalse(bathroom.IsDoorClosed, look.ToString());
+                MoveTo(bathroom.transform.TransformPoint(new Vector3(0.5f, 0.1f, -0.1f)));
+                yield return WaitFor(() => bathroom.IsDoorClosed, 3f, "the door to close behind " + look);
+                MoveTo(bathroom.transform.TransformPoint(new Vector3(2.2f, 0.1f, -0.1f)));
+                yield return WaitFor(() => !bathroom.IsDoorClosed, 3f, "the door to open for " + look);
+            }
         }
 
         [UnityTest]

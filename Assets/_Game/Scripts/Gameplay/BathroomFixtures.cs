@@ -15,6 +15,8 @@ namespace HotelJuragan.Gameplay
         private const float WaterSpeed = 2.4f; // Metres per second. Slower than real, or it can't be seen.
         private const float SteamSpeed = 0.3f;
         private const float CurtainSpeed = 1.6f; // Whole curtains per second.
+        private const float DoorSpeed = 600f; // Degrees per second.
+        private const float DoorOpen = -180f; // Flat against the wall outside.
 
         /// <summary>Stops the owner while a guest is inside. Guests may still walk through, so it isn't an obstacle for them.</summary>
         public const string ClosedDoorName = "Toilet closed door";
@@ -24,6 +26,9 @@ namespace HotelJuragan.Gameplay
         private static readonly Vector3 DoorSize = new Vector3(0.1f, 2f, 1.3f);
         private const float InsideX = 1.75f;
         private const float InsideZ = 1.4f;
+        private const float RoomX = 1.15f; // Between the walls.
+        private const float DoorwayX = 0.75f; // Whoever stands from here to the door, and not at the sink, is on the way in or out.
+        private const float DoorwayZ = 0.3f;
 
         [Tooltip("Where someone sits on the toilet.")]
         [SerializeField] private Transform seat;
@@ -38,12 +43,16 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The folds of the curtain, from the wall to the glass, where they hang when it is closed.")]
         [SerializeField] private Transform[] folds = new Transform[0];
         [SerializeField] private float openFoldWidth = 0.025f;
+        [Tooltip("The hinge of the door. Without a turn the door is closed.")]
+        [SerializeField] private Transform door;
 
         private readonly float[] endsAt = new float[3];
         private float flushEndsAt;
         private float closed; // The curtain: 0 is open and 1 is closed.
         private bool wasToiletUsed;
         private BoxCollider closedDoor;
+        private Transform guest;
+        private float doorTurn;
         private Vector3[] tapStarts;
         private Vector3[] showerStarts;
         private Vector3[] steamStarts;
@@ -55,11 +64,17 @@ namespace HotelJuragan.Gameplay
         public bool IsUsed(BathroomUse use) => Time.time < endsAt[(int)use];
 
         /// <summary>True while a guest uses the bathroom. Nobody else comes in then.</summary>
-        public bool HasGuest
+        public bool HasGuest => guest != null;
+
+        // The guest who uses the bathroom from now on, or null.
+        public void LetIn(Transform newGuest)
         {
-            get => closedDoor != null && closedDoor.enabled;
-            set => closedDoor.enabled = value;
+            guest = newGuest;
+            closedDoor.enabled = newGuest != null;
         }
+
+        // True while the door is closed behind someone. For the tests.
+        public bool IsDoorClosed => door != null && doorTurn == 0f;
 
         /// <summary>True in the bathroom and in its doorway.</summary>
         public bool IsInside(Vector3 point)
@@ -93,9 +108,9 @@ namespace HotelJuragan.Gameplay
             steamSizes = System.Array.ConvertAll(steamPuffs, item => item.localScale);
             foldPlaces = PlacesOf(folds);
 
-            var door = new GameObject(ClosedDoorName);
-            door.transform.SetParent(transform, false);
-            closedDoor = door.AddComponent<BoxCollider>();
+            var barrier = new GameObject(ClosedDoorName);
+            barrier.transform.SetParent(transform, false);
+            closedDoor = barrier.AddComponent<BoxCollider>();
             closedDoor.center = DoorPlace;
             closedDoor.size = DoorSize;
             closedDoor.enabled = false;
@@ -106,7 +121,9 @@ namespace HotelJuragan.Gameplay
             for (int i = 0; i < endsAt.Length; i++) endsAt[i] = 0f;
             flushEndsAt = 0f;
             wasToiletUsed = false;
-            HasGuest = false;
+            LetIn(null);
+            doorTurn = DoorOpen;
+            TurnDoor();
             closed = 0f;
             HangCurtain();
             Show();
@@ -137,10 +154,31 @@ namespace HotelJuragan.Gameplay
                 steamPuffs[i].localScale = steamSizes[i] * Mathf.Sin(Mathf.PI * PartOfWay(i, steamPuffs.Length, steamRise, SteamSpeed));
             }
 
+            float wantedTurn = IsBehindDoor(guest) || IsBehindDoor(WalkMotion.Owner) ? 0f : DoorOpen;
+            if (doorTurn != wantedTurn)
+            {
+                doorTurn = Mathf.MoveTowards(doorTurn, wantedTurn, DoorSpeed * Time.deltaTime);
+                TurnDoor();
+            }
+
             float wanted = showers ? 1f : 0f;
             if (closed == wanted) return;
             closed = Mathf.MoveTowards(closed, wanted, CurtainSpeed * Time.deltaTime);
             HangCurtain();
+        }
+
+        // Someone in the doorway is still on the way, so the door waits.
+        private bool IsBehindDoor(Transform person)
+        {
+            if (person == null) return false;
+            Vector3 place = transform.InverseTransformPoint(person.position);
+            bool isInside = Mathf.Abs(place.x) < RoomX && Mathf.Abs(place.z) < InsideZ && Mathf.Abs(place.y) < 1f;
+            return isInside && !(place.x > DoorwayX && place.z < DoorwayZ);
+        }
+
+        private void TurnDoor()
+        {
+            if (door != null) door.localRotation = Quaternion.Euler(0f, doorTurn, 0f);
         }
 
         /// <summary>Pushed together at the wall, or spread to where the folds were placed.</summary>

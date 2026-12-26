@@ -204,12 +204,12 @@ namespace HotelJuragan.Gameplay
             }
             if (StaysOut(guest) && bathroom != null)
             {
-                bathroom.HasGuest = true;
+                bathroom.LetIn(actor.transform);
                 if (Random.value < ShowerChance) yield return UseFixture(guest, actor, BathroomUse.Shower, showerPlace, SecondsInShower);
                 else yield return UseFixture(guest, actor, BathroomUse.Toilet, toiletPlace, SecondsInToilet);
                 yield return UseFixture(guest, actor, BathroomUse.Sink, toiletInside, SecondsAtSink);
                 if (StaysOut(guest)) yield return actor.WalkTo(toiletDoor, () => StaysOut(guest));
-                bathroom.HasGuest = false;
+                bathroom.LetIn(null);
             }
             else if (StaysOut(guest) && toiletInside != null)
             {

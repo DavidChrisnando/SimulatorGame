@@ -200,6 +200,8 @@ namespace HotelJuragan.Gameplay
         // After everything that walks.
         private void LateUpdate()
         {
+            // At the start both models of the owner are on for a moment, and the one that is switched off takes the place with it.
+            if (hands != null && Owner == null) Owner = transform;
             float seconds = Time.deltaTime;
             if (seconds <= 0f) return; // The title and the pause screen.
             if (Time.time >= playUntil) Stop();
@@ -236,10 +238,10 @@ namespace HotelJuragan.Gameplay
             if (Playing != PersonMove.None && walked > (visible != PersonMove.None ? WayThatEndsMove : WayBeforeMove)) Stop();
         }
 
-        /// <summary>With full hands they wait with it. Only for the broom they put everything down for a moment.</summary>
-        private bool HandsAreBusy => HasFullHands && Playing != PersonMove.Sweep;
+        // For a move they put everything down for a moment.
+        private bool HandsAreBusy => HasFullHands && Playing == PersonMove.None;
 
-        private PersonMove MoveNowWanted => style == WalkStyle.Sits || HandsAreBusy ? PersonMove.None : Playing;
+        private PersonMove MoveNowWanted => style == WalkStyle.Sits ? PersonMove.None : Playing;
 
         private void ShowCarried(bool isShown)
         {
@@ -257,7 +259,7 @@ namespace HotelJuragan.Gameplay
                 if (visible == PersonMove.Sleep) body.ResetLocalBounds();
                 visible = wanted;
                 since = Time.time;
-                ShowCarried(visible != PersonMove.Sweep);
+                ShowCarried(visible == PersonMove.None);
                 HandThings.Give(this);
                 // Someone who lies takes up another place than the model, and would vanish at the edge of the picture.
                 if (visible == PersonMove.Sleep) body.localBounds = new Bounds(new Vector3(0f, 0.85f, -0.5f), new Vector3(1.4f, 1.9f, 2.4f));

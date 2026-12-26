@@ -150,12 +150,10 @@ def build():
     for i in range(9):
         b.leaf((-.88, -.96, .3), i * 40 + (20 if i % 2 else 0), .34 - i % 3 * .09, .22 + i % 2 * .03, .065)
 
-    # Door to the yard, open against the outside of the wall, and a mat
+    # The frame of the door to the yard, and a mat. Unity makes the door itself, because it opens and closes.
     b.box((1.2, .3, .05), (.12, .06, 1.95), "Kayu Tua")
     b.box((1.2, -.54, .05), (.12, .06, 1.95), "Kayu Tua")
     b.box((1.2, -.12, 1.95), (.14, .96, .09), "Kayu Tua")
-    b.box((1.3, .74, .07), (.045, .76, 1.75), "Kayu Tua", .008)
-    b.box((1.335, 1.02, .9), (.03, .04, .16), "Emas Lembut")
     b.box((.62, -.35, .06), (.42, .62, .025), "Genteng", .008)
     b.box((.62, -.35, .08), (.34, .54, .012), "Seprai")
 

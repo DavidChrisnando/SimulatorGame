@@ -745,6 +745,14 @@ namespace HotelJuragan.EditorTools
             }
             b.Connect(fixtures, "flushWater", flush);
 
+            // Hangs just outside the frame of Room_Bathroom_01. Without a turn it is closed.
+            Transform door = b.Group("Bathroom door", place, new Vector3(1.3f, 0.07f, 0.28f));
+            Material leaf = Colour("Kayu Tua", 0.54f, 0.37f, 0.24f);
+            Material gold = Colour("Emas Lembut", 0.73f, 0.54f, 0.23f);
+            b.Box("Bathroom door leaf", door, new Vector3(-0.012f, 0f, -0.4f), new Vector3(0.045f, 1.86f, 0.8f), leaf, false);
+            b.Box("Bathroom door handle", door, new Vector3(-0.012f, 0.83f, -0.72f), new Vector3(0.11f, 0.16f, 0.04f), gold, false);
+            b.Connect(fixtures, "door", door);
+
             var tap = new Object[4];
             for (int i = 0; i < tap.Length; i++) tap[i] = Of(b.Shape("Bathroom tap drop " + (i + 1), place, PrimitiveType.Cube, new Vector3(0.86f, 0.95f, 1.07f), new Vector3(0.02f, 0.06f, 0.02f), water, false));
             b.Connect(fixtures, "tapDrops", tap);
@@ -2098,6 +2106,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(view, "home", home);
             b.Connect(view, "waitingPlace", waiting);
             b.Connect(view, "roomPlaces", room1, room2, room3, room4, room5, room6, room7, room8);
+            b.Connect(view, "rooms", Enumerable.Range(1, 8).Select(number => (Object)b.Find("Kamar " + number).transform).ToArray());
             b.Connect(view, "leafPlaces", leaves1, leaves2, leaves3);
         }
 
