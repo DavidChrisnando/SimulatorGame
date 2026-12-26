@@ -128,6 +128,7 @@ namespace HotelJuragan.UI
         private string shownGoal;
         private Vector3 startedAt;
         private RatingEffect knownEffect = RatingEffect.None;
+        private int starToldReady;
         private bool hasWalked;
         private bool hasSkipped;
         private string shownLabel;
@@ -180,6 +181,7 @@ namespace HotelJuragan.UI
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerDeclined += ShowCleanerDeclined;
             game.WarungOrdersReady += ShowWarungOrders;
+            game.FavourAsked += ShowFavour;
             game.WarungOrderDelivered += ShowOrderDelivered;
             game.WarungOrderReturned += ShowOrderReturned;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
@@ -192,6 +194,10 @@ namespace HotelJuragan.UI
             game.CleanerWashed += ShowCleanerWashed;
             game.GuestPaid += TellAfterPayment;
             game.LeavesFell += ShowLeaves;
+            game.CatCame += ShowCat;
+            game.CatPetted += ShowCatPetted;
+            game.CatNamed += ShowCatName;
+            game.CatMovedIn += ShowCatLivesHere;
             game.SuppliesDelivered += ShowBoxes;
             game.YardTidied += ShowTidyYard;
             game.AppAdded += ShowNewApp;
@@ -266,6 +272,7 @@ namespace HotelJuragan.UI
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerDeclined -= ShowCleanerDeclined;
                 game.WarungOrdersReady -= ShowWarungOrders;
+                game.FavourAsked -= ShowFavour;
                 game.WarungOrderDelivered -= ShowOrderDelivered;
                 game.WarungOrderReturned -= ShowOrderReturned;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
@@ -278,6 +285,10 @@ namespace HotelJuragan.UI
                 game.CleanerWashed -= ShowCleanerWashed;
                 game.GuestPaid -= TellAfterPayment;
                 game.LeavesFell -= ShowLeaves;
+                game.CatCame -= ShowCat;
+                game.CatPetted -= ShowCatPetted;
+                game.CatNamed -= ShowCatName;
+                game.CatMovedIn -= ShowCatLivesHere;
                 game.SuppliesDelivered -= ShowBoxes;
                 game.YardTidied -= ShowTidyYard;
                 game.AppAdded -= ShowNewApp;
@@ -352,6 +363,7 @@ namespace HotelJuragan.UI
                 : GameTexts.OneDecimal(game.Rating);
             FitRoomsCard(built > 0);
             TellAboutRating();
+            TellAboutReadyStar();
             NoticeTowels();
             ShowItems();
         }
@@ -542,6 +554,18 @@ namespace HotelJuragan.UI
             waitingWords.AddImportant(director.Texts.Get(id, GameTexts.OneDecimal(game.Rating)));
         }
 
+        /// <summary>
+        /// Says once that everything for the next star is there, and again when the player comes back another time. The goal
+        /// line says it too, but in a busy hotel there is nearly always a job that goes first.
+        /// </summary>
+        private void TellAboutReadyStar()
+        {
+            int next = game.Stars + 1;
+            if (starToldReady == next || !game.CanAskForStar) return;
+            starToldReady = next;
+            waitingWords.AddImportant(director.Texts.Get("star.complete", next));
+        }
+
         // The most urgent thing comes first.
         private string CurrentGoal()
         {
@@ -563,6 +587,8 @@ namespace HotelJuragan.UI
             if (tasks.Count > 0) return tasks.Count > 1 ? WordsFor(tasks[0]) + " " + WordsForMore(tasks) : WordsFor(tasks[0]);
             if (game.CarriesOrderTo > 0) return texts.Get("goal.deliver", texts.Get("warung.place." + game.CarriesOrderTo));
             if (game.HasBookedGuest && game.Clock.Day == game.Booking.day) return texts.Get("goal.booking", game.Booking.roomNumber, GameClock.FormatTime(game.BookedArrival));
+            if (game.GuestWantingTea != null) return texts.Get("goal.tea", texts.GuestName(game.GuestWantingTea.Number));
+            if (game.IsFavourAsked) return texts.Get("goal.favour");
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
             string bothNow = texts.Get("goal.first_choice_now", Rupiah.Format(game.MattressCost), Rupiah.Format(game.BreakfastDisplayCost));
@@ -733,6 +759,18 @@ namespace HotelJuragan.UI
 
         private void ShowLeaves() => PakRtSays(director.Texts.Get("yard.first"));
 
+        private void ShowCat() => ShowWords(director.Texts.Get("cat.first"));
+
+        /// <summary>When the player may choose a name, that question is enough.</summary>
+        private void ShowCatPetted()
+        {
+            if (!game.CanNameCat) ShowWords(director.Texts.Get(director.RandomLine("cat.petted")));
+        }
+
+        private void ShowCatName() => ShowWords(director.Texts.Get("cat.named", director.Texts.Get("cat.name." + game.CatName)));
+
+        private void ShowCatLivesHere() => ShowWords(director.Texts.Get("cat.lives", director.Texts.Get("cat.name." + game.CatName)));
+
         private void ShowTidyYard() => ShowWords(director.Texts.Get("yard.tidy"));
 
         /// <summary>Explains it only the first time after opening the game.</summary>
@@ -811,7 +849,15 @@ namespace HotelJuragan.UI
             else ShowIfQuiet(words);
         }
 
-        private void ShowOrderDelivered(long pay) => ShowWords(director.Texts.Get("warung.delivered", Rupiah.Format(pay)));
+        private void ShowOrderDelivered(long pay)
+        {
+            GameTexts texts = director.Texts;
+            string customer = "warung.customer." + game.LastOrderPlace;
+            string thanks = customer + ".thanks";
+            ShowWords(texts.Get(customer) + ": \"" + texts.Get($"{thanks}.{game.Clock.Day % texts.CountLines(thanks) + 1}") + "\"\n" + texts.Get("warung.delivered", Rupiah.Format(pay)));
+        }
+
+        private void ShowFavour() => PakRtSays(director.Texts.Get("favour.come"));
 
         private void ShowOrderReturned() => ShowWords(director.Texts.Get("warung.returned"));
 

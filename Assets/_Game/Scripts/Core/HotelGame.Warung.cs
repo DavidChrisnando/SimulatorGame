@@ -11,6 +11,8 @@ namespace HotelJuragan.Core
         public const int WarungOpens = 6 * 60;
         public const int WarungCloses = 21 * 60;
         private const int OrdersStart = 16 * 60;
+        /// <summary>One order is only ready after dinner, so the evening has something to do until it gets late.</summary>
+        public const int LastOrderStarts = 19 * 60;
 
         private int warungDay;
         private int warungOrdersToday;
@@ -27,6 +29,9 @@ namespace HotelJuragan.Core
         /// <summary>The place the owner carries an order to, counted from 1, or 0.</summary>
         public int CarriesOrderTo { get; private set; }
 
+        /// <summary>Where the owner just brought an order, for the thanks of that person.</summary>
+        public int LastOrderPlace { get; private set; }
+
         /// <summary>How often the owner helped Bu Sri. She pays a little more after a while.</summary>
         public int WarungOrdersDelivered { get; private set; }
 
@@ -39,7 +44,12 @@ namespace HotelJuragan.Core
         /// <summary>How many orders the owner can still bring today.</summary>
         public int WarungOrdersLeft => Math.Max(0, values.WarungOrdersPerDay - WarungOrdersTaken);
 
-        public bool CanTakeOrder => IsWarungOpen && Clock.MinuteOfDay >= OrdersStart && CarriesOrderTo == 0 && WarungOrdersLeft > 0;
+        public bool CanTakeOrder => IsWarungOpen && Clock.MinuteOfDay >= NextOrderStarts && CarriesOrderTo == 0 && WarungOrdersLeft > 0;
+
+        private int NextOrderStarts => WarungOrdersLeft == 1 && values.WarungOrdersPerDay > 1 ? LastOrderStarts : OrdersStart;
+
+        /// <summary>The early orders are done, and the last one of today comes after dinner.</summary>
+        public bool IsLastOrderLater => WarungOrdersLeft == 1 && WarungOrdersTaken > 0 && Clock.MinuteOfDay < LastOrderStarts;
 
         /// <summary>Where the next order goes. Another place each time, and another first place each day.</summary>
         public int NextOrderPlace => (Clock.Day + WarungOrdersTaken) % OrderPlaces + 1;
@@ -64,6 +74,7 @@ namespace HotelJuragan.Core
             if (place <= 0 || CarriesOrderTo != place) return false;
             long pay = WarungOrderPay;
             CarriesOrderTo = 0;
+            LastOrderPlace = place;
             WarungOrdersDelivered++;
             if (pay > 0) Wallet.EarnForJob(pay);
             WarungOrderDelivered?.Invoke(pay);
@@ -92,7 +103,8 @@ namespace HotelJuragan.Core
                 WarungOrderReturned?.Invoke();
                 Done();
             }
-            if (Clock.MinuteOfDay != OrdersStart) return;
+            bool isLastReady = Clock.MinuteOfDay == LastOrderStarts && WarungOrdersTaken > 0 && WarungOrdersLeft == 1 && CanTakeOrder;
+            if (Clock.MinuteOfDay != OrdersStart && !isLastReady) return;
             bool isFirstTime = WarungOrdersDelivered == 0 && warungDay == 0;
             if (isFirstTime) IsSkipping = false; // Otherwise the player would never notice it.
             WarungOrdersReady?.Invoke(isFirstTime);

@@ -136,3 +136,59 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 7. Batches and triangles with the phone's settings: eight full rooms and the third-star save. Before: 416 and 347 batches, about 118,000 and 81,605 triangles.
 
 **For Jiliani:** grey stone or red brick, the pattern, the pots, one broad-leaf plant and one low flower bed.
+
+## Fourth batch: the light
+26 December 2026, on e5177a8. **Written, not yet run in Unity.** Compared in an offline drawing of the real scene, which matched pictures from Unity closely before the change.
+
+| What | Before | Now |
+|---|---|---|
+| Sun | The same direction all day | Rises in the east, stands high at noon, is low and golden from the west at 18.00. A soft moon at night |
+| Shader | Unity's Simple Lit | `CozyLit.shader`: light from the sky, sides and ground, darker feet of walls, soft marks on grass, soil and walls, a bright edge around people |
+| Lamps | Bulbs shine, but light nothing | The eleven lamps nearest to the owner light walls, floor and people. New bulbs: above each room door, at the reception, the toilet, the food cart and Bu Sri's warung |
+| Rooms at night | Dark while the front is hidden | Warm light inside |
+
+- **Where to change it:** the table in `DayLight.cs` for the times of day, `LampLight` on each lamp object, and the material for its soft marks.
+- **For a slow phone:** `Simple` on the DayLight component leaves out the lamps, marks and bright edge.
+- **Cost, estimated:** no extra lights, passes or screen effects. Up to 12 more draws for the bulbs in a full hotel. Each pixel costs more than before, most in the evening. Only a real phone can show how much.
+
+**Expected:** 3 more Play Mode tests (`CozyLightTest`), Edit Mode the same. On e5177a8 that is 428 and 145. The first build changes about 106 materials and adds the lamps. The second must create and update nothing.
+
+**By hand**
+1. Commit the scene together with every changed `.mat` in `Art/Placeholder`, and `Lamp.mat` and `Lamp lit.mat` with their `.meta` files if they are new.
+2. The Console has no shader errors, nothing is pink, and the shader's Inspector says "SRP Batcher: compatible".
+3. All LookShots pictures, with the one-room hotel and the full one, and one more at 23.00.
+4. Upstairs at 20.00, and Kamar 1 at 20.00 with its front hidden.
+5. A power failure at 20.00: all lamps and their light go out.
+6. Skip time through 05.18, 19.00 and midnight: no jump in the light, and shadow edges don't crawl.
+7. The scene view isn't black while the game is stopped.
+8. Batches and triangles with the phone's settings. Before: about 420 and 127,000 with eight full rooms, 352 and 89,877 with the third-star save.
+
+## Fifth batch: the street and the sounds
+26 December 2026, on top of the light. **Written, not yet run in Unity.**
+
+- **Street:** `StreetShapes.cs` makes two meshes, one for flat things and one for standing things. Worn asphalt with patches and cracks, a covered gutter with slab bridges, and across the road a pos ronda, bamboo fences, hedges, flowers, banana and papaya plants, pennants and electricity poles. The eight equal bushes are gone. Nothing blocks a walking route. About 7,500 triangles and 1 or 2 batches.
+- **Sounds:** all still made by the game itself in `SoundMaker.cs`. A breeze and birds by day, crickets and frogs in the evening, a quieter night, now and then a dove, a motorbike or a tokek. Everything is softer on the title screen and while the game is paused.
+
+**Expected, with the light:** Edit Mode 4 more and Play Mode 3 more tests (`StreetLookTest`, `AmbienceTest`, `SoundTests`). On e5177a8 that is 432 and 148.
+
+**By hand**
+1. Commit the scene with the new files in `Art/Placeholder`: `Street ground.asset`, `Street things.asset`, `Street picture.asset`, `Street colours.mat` and their `.meta` files.
+2. Turn and zoom the camera over the road and the gutter: no flicker. Also with the camera looking south.
+3. Walk over the slab bridges: shoes don't sink in visibly. Watch a delivery arrive.
+4. The light at the gate at 20.00 lies on top of the slabs.
+5. Listen at 09.00, 14.00, 20.00 and 02.00, then on the title screen and in pause.
+
+## Sixth batch: corrected light and softer screens
+26 December 2026, joined with the gameplay batch ba77245. **Written, not yet run in Unity.**
+
+- **Corrected:** at the Editor's normal quality the sun would have shone on nothing. LookShots uses the phone's settings and would not have shown it.
+- **Cheaper evenings:** the shader skips groups of lamps that are too far away, and the lamp script rests by day. The offline pictures stayed the same.
+- **Screens:** buttons press in, panels open softly and can be used at once, money counts up or down, and small stars fall from the goal sign at a star, a level or new land. `MotionGenerator.cs` adds the parts to the screen.
+
+**Expected:** 484 Edit Mode and 155 Play Mode tests, after Build Neighbourhood. The two new ones are in `ScreenMotionTest`.
+
+**By hand**
+1. Noon in normal Play mode, not only in LookShots: there is sunlight and people have shadows.
+2. Walk along the rooms at 20.00: lamp light comes and goes softly and has no straight edges.
+3. Tap quickly through a conversation, the phone and the recap. Nothing blinks, waits or stays small.
+4. Pay for something: the money ends at the right amount.

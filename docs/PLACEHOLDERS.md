@@ -94,6 +94,22 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | `Plot` fences, `Side land open`, `West land open` | Fences around the land | 0.9 high, 0.12 thick | Scene positions |
 | `West land sign` | TANAH DIJUAL. The words are a text of the game | Board 1.9 x 1.1 | Foot of the post |
 
+## The street
+Placeholders in the existing game colours and close to Jiliani's palette. They are two meshes, made by `StreetShapes.cs`: `Street ground model` (flat) and `Street things model` (everything that stands), both with the material `Street colours`. It takes its colours from `Art/Placeholder/Street picture.asset`, one pixel for each. After a change in the code, delete `Street ground.asset`, `Street things.asset` and the picture, then run Build Neighbourhood. To put in a real model, switch off the whole mesh or ask David's side to take that piece out of the code. No colliders, nothing taller than 1.7 m south of the street, and only grass lower than 11 cm where people walk.
+| Piece | What it is | Size in metres | Where (x, z) |
+|---|---|---|---|
+| Road wear | Darker edges, wheel tracks, eight square repairs, cracks, dust on the south edge | Repairs about 1 to 2 x 1 | The whole street |
+| Selokan | Open gutter with concrete lips, and slab bridges | 0.44 wide. Bridge at the gate 3.4 long | z 2.74 |
+| Bamboo fence | Posts and two rails, in six parts | 0.5 high | z -3.35 |
+| Hedges and grass | Clumps of different sizes, tufts, flowers | Clumps 0.4 to 0.75 wide | z -2.9 to -7 |
+| Paint tins | Eight tins with a plant | 0.25 high, plant to 0.45 | z -3.05 |
+| Banana plants | Nine | About 1.5 high | z -4.3 to -6.2 |
+| Papaya | Three | 1.5 high | z -4.3 to -4.8 |
+| Pos ronda | Floor, four posts, tile roof, kentongan | Floor 1.6 x 1.1, 1.6 high | -8.2, -4.4 |
+| Bench | Bamboo with a back | 1.5 x 0.4, 0.7 high | 12.2, -3.9 |
+| Umbul-umbul | Three small banners | 1.55 high | 7.7 to 9.4, -3.65 |
+| Electricity poles | With wires, and a lamp head that does not light on the east pole | 4.6 high | -17.6 and 17.6, 4.35 |
+
 ## People
 | Object | What it is | Size in metres | Pivot |
 |---|---|---|---|

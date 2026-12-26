@@ -45,8 +45,8 @@ namespace HotelJuragan.UI
         {
             string stock = Game.UsesStock ? "\n" + Words("warung.stock", Game.Stock.AmountOf(StockItem.Soap), Game.Stock.AmountOf(StockItem.Paper)) : "";
             if (Game.CarriesOrderTo > 0) return Words("warung.carrying", PlaceName(Game.CarriesOrderTo)) + stock;
-            if (Game.CanTakeOrder) return Words(Game.IsRegularHelper ? "warung.order_regular" : "warung.order", PlaceName(Game.NextOrderPlace)) + stock;
-            return Words(Game.WarungOrdersLeft == 0 ? "warung.no_more" : "warung.later") + stock;
+            if (Game.CanTakeOrder) return Words(Game.IsRegularHelper ? "warung.order_regular" : "warung.order", PlaceName(Game.NextOrderPlace), director.Texts.OrderedItem(Game.Clock.Day, Game.NextOrderPlace), Words("warung.customer." + Game.NextOrderPlace)) + stock;
+            return Words(Game.WarungOrdersLeft == 0 ? "warung.no_more" : Game.IsLastOrderLater ? "warung.last_later" : "warung.later") + stock;
         }
     }
 }

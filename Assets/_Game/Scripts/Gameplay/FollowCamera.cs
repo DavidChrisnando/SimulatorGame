@@ -178,7 +178,7 @@ namespace HotelJuragan.Gameplay
                 if (!hidden.Contains(item)) item.SetBlocksCamera(true);
             }
             hidden.Clear();
-            hidden.UnionWith(blocking);
+            foreach (HideWhenBlocking item in blocking) hidden.Add(item); // UnionWith would make a little garbage in every frame.
         }
     }
 }

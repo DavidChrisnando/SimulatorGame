@@ -111,6 +111,12 @@ MonoBehaviour:
   warungBonus: 5000
   warungSoapPrice: 3000
   warungPaperPrice: 5000
+  catVisits: 1
+  rainChance: 0.35
+  inviteChanceInRain: 0.7
+  pakRtAsksFavours: 1
+  guestsAskForTea: 1
+  extraTipChanceForTea: 0.1
   minutesToFetchBoxes: 120
   bargainChance: 0.33
   keepPriceStayChance: 0.85
