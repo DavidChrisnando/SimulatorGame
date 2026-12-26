@@ -97,6 +97,75 @@ Short answers are fine, in English or Indonesian. Take a screenshot when somethi
 
 ---
 
+## T-42 The hotel sign and the reception desk
+**Goal:** the entrance looks as cared for as your rooms. Every player sees the sign and the desk all the time, and both are still simple boxes.
+
+![The entrance now: a blue board on two posts with a gold frame and lamps, and a brown desk behind it](art/entrance/now.jpg)
+
+This picture is from an older version. The paving, the light and a small striped roof at the desk came later.
+
+**Branch:** `partner/t-42-entrance`. **Save** the `.blend` files in `ArtSource/Props/`, and a picture and `notes.md` in `docs/art/entrance/`.
+
+| Model | Size | Limit |
+|---|---|---|
+| `Prop_HotelSign_01.blend` | Two posts, 3.3 m apart from middle to middle. The board is 3.6 wide and 0.8 high, and its lower edge is 2.4 above the ground. The pivot is on the ground, in the middle of the opening | 800 triangles |
+| `Furniture_Reception_01.blend` | At most 1.8 wide, 0.7 deep and 0.9 high. The pivot is on the ground, in the middle | 1,000 triangles |
+
+1. **The sign.** Make the posts and the board separate objects, called `Posts` and `Board`. The game writes the hotel's name on the board, so its front stays flat and empty. The player chooses between a blue, a wooden and a white board, so the board has one material of its own and the game changes its colour.
+2. **What comes later in the game:** a gold frame around the board at level 2 and a row of seven lamps on top at level 3. Leave 10 cm free around the board and 40 cm above it. If you like, design your own frame and lamps as two more objects, `Frame` and `Lamps`.
+3. **The desk.** Its front is the side the guests see. Keep the top flat and empty, because the game puts a guest book, a lamp and later two photos there. With the third star the player can choose a grander desk. The game builds that one around yours, so please don't make yours larger.
+4. Use at most two materials for each model, and colours that your other models already have. The shared colour picture is nearly full.
+
+The striped roof above the desk stays, and people still walk through the gate and up to the desk. "Rules for new models" below applies too.
+
+**Finished when** both models and their picture are in a pull request, and the sign is easy to recognise at the size of a thumbnail.
+
+---
+
+## T-43 Drawings of the last screens
+**Goal:** the title, the evening recap and the mini-games look as if you designed them. They already have your colours, letters and cards, but Claude chose the layout, because there were no drawings.
+
+![Six screens as they are now: title, evening recap, making the bed, breakfast orders, sorting the laundry and joining wires](ui/screens/now.jpg)
+
+These are pictures of the game before the new light. The screens still have this layout.
+
+**Branch:** `partner/t-43-screens`. **Save in** `docs/ui/screens/`, as SVG files of 2400 x 1080 like your phone screens, with your choices in `notes.md`.
+
+| File | Screen | What must stay |
+|---|---|---|
+| `title.svg` | Title. The first thing a player sees, and now very empty | HOTEL JURAGAN, **Lanjutkan**, **Main Baru** and the sound button. There is room for a picture, such as your street or the hotel in the evening |
+| `recap.svg` | The recap at midnight | Profit or loss large, compared with yesterday, then income and costs with up to seven lines each, guests, **Tonton iklan** and **Lanjut** |
+| `game-bed.svg` | Seprai: pull two corners of the sheet to their places | Two corners, two places, **Nanti Saja** |
+| `game-breakfast.svg` | Pesanan Sarapan: food and drinks on the right tray | Two trays with a guest's name and order, four things to place, **Kerjakan Biasa**. Use your new icons |
+| `game-laundry.svg` | Pilah Cucian: white and coloured laundry | Two baskets, four pieces of laundry, **Kerjakan Biasa** |
+| `game-wires.svg` | Sambung Kabel: join wires of the same colour | Three wires, three places, **Kerjakan Biasa**. The words stay beside the colours, because not everyone sees them |
+
+1. Start with **title.svg**, because it changes most. Show it to David before you draw the others, if you like.
+2. Keep the rules in your [notes](ui/notes.md): buttons at least 112 pixels high, letters at least 44. Every piece also needs to be easy to drag with a thumb.
+3. Draw only the normal state. Write in the notes what moves or changes when the player does it right.
+4. The rules of the games stay the same. If you have an idea for a rule, write it down for David.
+
+If you want to split the work, upload the title and the recap first and open the pull request when all six are there.
+
+**Finished when** all six drawings are in a pull request.
+
+---
+
+## T-44 Lighter sitting guests
+**Goal:** the game stays smooth on a phone. A sitting guest has about 4,200 triangles, and eight can sit at once. At about 2,000 each, that saves up to 17,000 of the proposed limit of 200,000, which leaves room for your plants and for more life in the street.
+
+**Branch:** `partner/t-44-light-guests`. **Change** `ArtSource/Characters/character_guest_poses.py`, which builds them, and save `Character_Guest_01_Sit.blend` and `Character_Guest_02_Sit.blend` in `ArtSource/Characters/`.
+
+1. Count the triangles of each part first: hair, head, clothes, legs, hands and shoes. Begin with the largest one. The curls are probably a good place to start, but that is a guess.
+2. Take away what nobody sees: parts inside the body or the hair, and the backs of small things. Use fewer sides for round shapes. Keep the outline and the face.
+3. Leave these as they are, or the game shows them wrongly: the pivot in the middle of the seat, the size, the direction, the names, and the places on the colour picture. Then all four sets of clothes keep working.
+4. Change only the sitting guests. The standing and sleeping ones stay as they are.
+5. Put a picture in `docs/art/`, called `light-guests.png`: before and after, side by side, as large as in the game and from close by. Write the triangles of each beside it.
+
+**Finished when** both guests have at most about 2,200 triangles and you can't see the difference from the normal camera.
+
+---
+
 ## T-40 Words for the afternoons and evenings
 **Goal:** the new conversations sound like real people. Claude wrote them, and nobody who speaks Indonesian every day has read them yet.
 
@@ -120,3 +189,5 @@ For later tasks, and for changes to your present models.
 - List every object in the pull request with its size, triangles and materials. Say "not tested in Unity" until someone has seen it there.
 
 **Not yet:** walking animation, more guests, karaoke, the pool and other facilities. David decides on them first.
+
+**A later idea, not a task yet:** your own designs for Hias, such as the flower boxes, benches and garden lights. Each has three styles.
