@@ -410,7 +410,7 @@ namespace HotelJuragan.UI
             }
             page = newPage;
             ShowPanel();
-            appIcon.Show(page == PhonePage.Review || page == PhonePage.Complaints || page == PhonePage.Stories || page == PhonePage.Quests ? PhonePage.Reviews : page == PhonePage.Finance ? PhonePage.History : page == PhonePage.Locked ? PhonePage.Level : page == PhonePage.Furniture ? PhonePage.Prices : page);
+appIcon.Show(AppOf(page), PictureOf(HeaderOf(page)));
             firstRow = first;
             rows.Clear();
             rowCount = 0;
@@ -459,6 +459,26 @@ namespace HotelJuragan.UI
             newerButton.gameObject.SetActive(firstRow > 0);
             olderButton.gameObject.SetActive(firstRow + rowViews.Length < rowCount);
         }
+
+        /// <summary>The app that a page belongs to.</summary>
+        private static PhonePage AppOf(PhonePage page)
+        {
+            switch (page)
+            {
+                case PhonePage.Review:
+                case PhonePage.Complaints:
+                case PhonePage.Stories:
+                case PhonePage.Quests: return PhonePage.Reviews;
+                case PhonePage.Finance: return PhonePage.History;
+                case PhonePage.Locked: return PhonePage.Level;
+                case PhonePage.Furniture: return PhonePage.Prices;
+                default: return page;
+            }
+        }
+
+        /// <summary>The picture beside the title of a page that isn't one of the nine apps.</summary>
+        private static PhonePicture HeaderOf(PhonePage page) => page == PhonePage.Map ? PhonePicture.Map
+            : page == PhonePage.Decor ? PhonePicture.Paint : page == PhonePage.Message ? PhonePicture.Message : PhonePicture.None;
 
         /// <summary>Pages where the player chooses something show large cards. Long lists and long sentences stay lines.</summary>
         private bool HasCards => page == PhonePage.Stock || page == PhonePage.Bank || page == PhonePage.Investments || page == PhonePage.Missed || page == PhonePage.Trouble

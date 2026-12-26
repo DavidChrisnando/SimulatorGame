@@ -176,13 +176,12 @@ ICONS = {
     # Shelves with a box, a roll, a bottle and sheets.
     'Storage': f'''{box(18, 14, 220, 226, WOOD, 10)}{box(36, 32, 184, 84, PAPER, 4, 8)}{box(36, 132, 184, 88, PAPER, 4, 8)}{parcel(48, 56, 78, 60)}{box(148, 46, 24, 18, BLUE, 4, 8)}{box(140, 62, 40, 54, LEAF, 8, 8)}
 {box(48, 188, 92, 30, SKY, 12, 8)}{box(48, 158, 92, 30, WHITE, 12, 8)}{dot(182, 190, 28, WHITE, 8)}{dot(182, 190, 9, WOOD, 7)}''',
-    # A courier with a green helmet and a parcel in his arms.
-    'Courier': f'''{shape('M34 240v-26c0-44 34-72 94-72s94 28 94 72v26z', LEAF)}{dot(128, 92, 56, SKIN)}{shape('M66 88c-4-48 22-76 62-76s66 28 62 76c-30-12-94-12-124 0z', LEAF)}{line('M66 90c30-14 94-14 124 0', 14)}{line('M128 14v56', 12, PAPER)}
-{line('M108 104v6M148 104v6', 12)}{line('M112 128c10 8 22 8 32 0', 8)}{parcel(74, 164, 108, 76)}{shape('M58 196h28v28H58zM170 196h28v28h-28z', SKIN)}''',
+    # A motorbike with a parcel on the back.
+    'Courier': f'''{move(scooter(LEAF), 14, 22, .9)}{move(parcel(0, 0, 88, 76), 40, 42)}''',
     # A pickup truck with boxes in the back.
     'Truck': f'''{parcel(18, 82, 66, 66)}{parcel(66, 46, 60, 50, FRIED)}{box(80, 96, 48, 52, KRAFT)}{shape('M142 70h50c10 0 16 6 20 14l18 38c14 4 18 14 18 26v50H8v-60h134z', BLUE)}{shape('M160 88h30l16 36h-46z', GLASS, 8)}{line('M142 72v124M160 148h18', 8)}{line('M8 142h134', 10)}{line('M236 156v10', 12, YELLOW)}{wheel(66, 202, 32)}{wheel(194, 202, 32)}''',
-    # A fast motorbike with a box, a bolt and speed lines.
-    'Express': f'''{move(scooter(CORAL), 34, 22, .86)}{move(parcel(0, 0, 84, 72, YELLOW), 60, 48)}{bolt(102, 88, .5, PAPER)}{line('M10 74h36M18 108h30M8 142h34', 12)}''',
+    # A fast delivery car with a bolt and speed lines.
+    'Express': f'''{line('M6 92h36M14 126h26M4 160h32', 12)}{shape('M58 66h100c10 0 18 4 24 14l22 38 30 10c8 4 12 10 12 18v50H58z', CORAL)}{shape('M156 84h12l20 34h-32z', GLASS, 8)}{bolt(102, 128, .62, YELLOW)}{line('M236 156v10', 12, YELLOW)}{wheel(96, 200, 30)}{wheel(204, 200, 30)}''',
     # A warehouse with a rolling door and goods in front.
     'Supplier': f'''{shape('M20 236V92L128 20l108 72v144z', PAPER)}{shape('M8 96 128 14l120 82-14 22L128 46 22 118z', BLUE)}{box(62, 122, 132, 114, INK, 4)}{box(62, 118, 132, 34, GREY, 4)}{line('M70 135h116', 6)}{parcel(72, 186, 60, 50)}{parcel(130, 186, 60, 50, FRIED)}{parcel(100, 142, 58, 46)}''',
     # Two arrows that go round a box.

@@ -68,10 +68,10 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | What needs the player first | `Tasks()` in `Core/HotelGame.Tasks.cs` sorts everything that waits, and the goal line shows the first |
 | The checklist for a star | `Core/HotelGame.Stars.cs` |
 | The weekly tax | `Core/HotelGame.Tax.cs` |
-| Helpers for a daily wage | `Core/HotelGame.Team.cs`, `Gameplay/TeamView.cs`, and `AddTeam` in `UI/PhoneScreen.cs`. Another one needs a `HelperRole`, a line under `helpers` in `Data/EconomyConfig` and words |
+| Helpers for a daily wage | `Core/HotelGame.Team.cs`, `Gameplay/TeamView.cs`, and `AddTeam` in `UI/PhoneScreen.Hotel.cs`. Another one needs a `HelperRole`, a line under `helpers` in `Data/EconomyConfig` and words |
 | The food stall | `Core/HotelGame.Restaurant.cs`, `Gameplay/RestaurantSpot.cs`, `BuildRestaurant` in the generator and `restaurant` in `Data/EconomyConfig`. Another level needs a line there, its models and its texts |
-| Decoration in fixed places | `Core/HotelGame.Decor.cs`, `Gameplay/DecorLooks.cs` and `DecorPaint.cs`, `BuildDecor` in the generator, and `AddDecor` in `UI/PhoneScreen.cs`. The free looks also use `YardView`, `StarLooks`, `BreakfastSpot` and `TeamView`. Another place needs a `DecorSlot`, a line under `decor` in `Data/EconomyConfig`, models and words |
-| Furniture in the rooms | `Core/HotelGame.Furniture.cs`, `furniture` in `Data/EconomyConfig`, `Furniture` in the generator, `RoomView.cs` and `AddFurniture` in `UI/PhoneScreen.cs` |
+| Decoration in fixed places | `Core/HotelGame.Decor.cs`, `Gameplay/DecorLooks.cs` and `DecorPaint.cs`, `BuildDecor` in the generator, and `AddDecor` in `UI/PhoneScreen.Hotel.cs`. The free looks also use `YardView`, `StarLooks`, `BreakfastSpot` and `TeamView`. Another place needs a `DecorSlot`, a line under `decor` in `Data/EconomyConfig`, models and words |
+| Furniture in the rooms | `Core/HotelGame.Furniture.cs`, `furniture` in `Data/EconomyConfig`, `Furniture` in the generator, `RoomView.cs` and `AddFurniture` in `UI/PhoneScreen.Hotel.cs` |
 | The street past the gateways: "Pulang", the slower clock | `UI/HomeButton.cs`, `MinutesPerSecond` in `Gameplay/HotelDirector.cs` |
 | Warung Bu Sri and her orders | `Core/HotelGame.Warung.cs`, `Gameplay/WarungSpot.cs`, `Gameplay/OrderSpot.cs`, `UI/WarungConversation.cs` |
 | Rain, and who shelters from it | `Core/HotelGame.Rain.cs`, `Gameplay/ShelterSpot.cs` and `StreetLife.cs`. How often: `rainChance` in `Data/EconomyConfig` |
@@ -80,9 +80,9 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Evenings: Pak RT's request, and tea for a guest | `Core/HotelGame.Favour.cs` with `Gameplay/PakRtSpot.cs` and `UI/PakRtConversation.cs`, `Core/HotelGame.Tea.cs` with `Gameplay/GuestLife.cs` and `ChatSpot.cs` |
 | Stories in a chat | `story.` in Texts.txt, `ChatsWith` in `Core/HotelGame.Memories.cs`, `Gameplay/ChatSpot.cs` |
 | The list of what is still locked | `Core/HotelGame.Locked.cs`. It only reads the conditions, so a new feature with a condition needs a line there |
-| Electricity, water, WiFi and noise | `Core/Trouble.cs` and `Core/HotelGame.Troubles.cs`; the page is `AddTrouble` in `UI/PhoneScreen.cs` |
+| Electricity, water, WiFi and noise | `Core/Trouble.cs` and `Core/HotelGame.Troubles.cs`; the page is `AddTrouble` in `UI/PhoneScreen.Guests.cs` |
 | Rewarded ads | Rules in `Core/HotelGame.Ads.cs`, the pretend ad in `UI/AdScreen.cs` |
-| The phone | `UI/PhoneScreen.cs`. A new app needs a value in `PhonePage`, a picture in `UI/AppIcon.cs`, a name in Texts.txt and a place in `BuildPhoneHome` |
+| The phone | `UI/PhoneScreen.cs` opens the pages; what stands on them is in `PhoneScreen.Hotel.cs`, `.Money.cs` and `.Guests.cs`. A page makes `PhoneRow`s with words, a value, a picture, a colour (`PhoneTone`) and a bar, and `PhoneRowView` shows each as a line or a card. `HasCards` says which pages use cards. A new app needs a value in `PhonePage`, a picture in `UI/AppIcon.cs`, a name in Texts.txt and a place in `BuildPhoneHome`. A new picture needs a value at the end of `PhonePicture` and a PNG from `docs/ui/phone-pictures` |
 | The wrap-up at midnight | `Core/DaySummary.cs` adds up, `UI/DayRecap.cs` shows it |
 | Shared toilet | `Core/Toilet.cs`, `Gameplay/ToiletSpot.cs` at its door, `UI/ToiletMarker.cs` above it. It stands inside the fence at `ToiletPlace` in the generator, and its lamp, the tap and the places of the guests follow from that number. Until the first star it is a simple brick one, then Jiliani's model. Rooms use `UI/RoomMarker.cs`; both build on `DoorMarker.cs`. A sign glides down when the goal or the hotel's name is in its way, and fades out where that isn't possible. Signs of the floor the owner isn't on only show if they need the player |
 | Icons | `UI/GameIcon.cs` draws each `Symbol`, `UI/IconSet.cs` holds pictures that replace the drawings, `UI/DrawnIcon.cs` has the shapes it shares with the apps on the phone. A door sign is white and only shows within 7 metres when nothing has to be done; one that needs the player is coloured and shows from everywhere, below another sign if that is in its way |
@@ -93,7 +93,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Frame rate on a phone | `UI/FrameRate.cs` |
 | Sari the cleaner | `Core/Cleaner.cs` and "Sari, the cleaner" in `HotelGame`; `Gameplay/CleanerSpot.cs` is her corner, `CleanerView.cs` her body and `UI/CleanerConversation.cs` the talk |
 | Work that takes time | `Core/Job.cs` is one piece of work, "Work that takes time" in `HotelGame` holds the rules. A new kind of work needs a `JobKind`, a row in the `jobs` table of `Data/EconomyConfig` and its own ending, like `FinishCleaning` |
-| Skills and experience | `Core/Skills.cs`; the page is `AddSkills` in `UI/PhoneScreen.cs` |
+| Skills and experience | `Core/Skills.cs`; the page is `AddSkills` in `UI/PhoneScreen.Hotel.cs` |
 | Which room Sari cleans first | `NextRoomForCleaner` and `PutRoomFirst` in `HotelGame`, chosen in `UI/CleanerConversation.cs` |
 | Land beside the hotel | `Core/HotelGame.Rooms.cs` has the rules, `Gameplay/SideLand.cs` changes the fences and `LandSpot.cs` sells the land beyond Kamar 3. The land for Kamar 3 comes with the first star (`HotelGame.Stars.cs`) |
 | Another room | A line in `Core/RoomPlan.cs` (its land, its place in the row, near the toilet or not), its steps under `moreRooms` in `Data/EconomyConfig`, and `BuildRoom`, a door point and a place for Sari in the generator. The game has as many rooms as both lists allow. A conversation has eight buttons (`ChoicePanel`), so it holds seven rooms and a no |
@@ -101,10 +101,10 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Cooking breakfast | "Breakfast" in `HotelGame`, and `Gameplay/BreakfastSpot.cs`. Its job has room number 0 |
 | Fans, ACs, guests who ask for a fan, and the technician | `Core/Fans.cs` and "Fans" in `HotelGame`; the choice at the door is `UI/FanConversation.cs`. An AC takes the place of the fan (`Room.HasAc`) and uses the same fault with a longer repair |
 | Improving a room | `Core/HotelGame.Upgrades.cs`. Something new, such as a TV, needs a value in `RoomExtras`, a line under `roomExtras` in `Data/EconomyConfig`, a look in `RoomView` and its words. The choice at the door is `UI/UpgradeConversation.cs` |
-| Prices, length of stay, wishes, saying no | `Core/HotelGame.Prices.cs`; the talk at the table is `UI/GuestConversation.cs`, the page is `AddPrices` in `UI/PhoneScreen.cs` |
+| Prices, length of stay, wishes, saying no | `Core/HotelGame.Prices.cs`; the talk at the table is `UI/GuestConversation.cs`, the page is `AddPrices` in `UI/PhoneScreen.Hotel.cs` |
 | What a guest liked and minded | `Core/GuestOpinion.cs`. Stars, review and advice all come from `PointsOf` |
 | What guests do during a stay | `Gameplay/GuestLife.cs` for going out, `Gameplay/RoomGuest.cs` for the guest inside, `Gameplay/ChatSpot.cs` for a chat. Only the chat is in the rules |
-| The room booked by phone | `Core/HotelGame.Booking.cs`, `Core/Booking.cs`; the message is `AddMessage` in `UI/PhoneScreen.cs`. `takesBookings` in EconomyConfig turns it off |
+| The room booked by phone | `Core/HotelGame.Booking.cs`, `Core/Booking.cs`; the message is `AddMessage` in `UI/PhoneScreen.Guests.cs`. `takesBookings` in EconomyConfig turns it off |
 | Towels and sweeping by the staff | `Core/HotelGame.Chores.cs` |
 | Which apps the phone has | `Core/HotelGame.Apps.cs`. Another one needs a `PhoneApp`, a page in `PhonePage` at the same place in the list, a condition in `HasUseFor`, a picture in `UI/AppIcon.cs` and a tenth place on the first screen |
 | Supplies that order themselves | `Core/HotelGame.AutoOrder.cs` |

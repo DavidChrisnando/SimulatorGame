@@ -1895,13 +1895,13 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>
-        /// Lamps on short posts, away from the paths of the guests. The first one stands outside, because the longer breakfast display
-        /// reaches the gate, and the last one between the bathroom and the daybed.
+        /// Lamps on short posts, away from the paths of the guests. The first one stands outside against the fence, because the longer
+        /// breakfast display reaches the gate and people need the pavement, and the last one between the bathroom and the daybed.
         /// </summary>
         private static void YardLamps(SceneBuilder b, HotelDirector director, Transform decor)
         {
             Transform place = b.Group("Decor lights", decor);
-            var spots = new[] { new Vector3(-1.78f, 0f, 3.45f), new Vector3(1.95f, 0f, 4.35f), new Vector3(-1.3f, 0f, 6.1f), new Vector3(3.35f, 0f, 8.2f), new Vector3(-5.2f, 0f, 7.35f) };
+            var spots = new[] { new Vector3(-1.9f, 0f, 3.9f), new Vector3(1.95f, 0f, 4.35f), new Vector3(-1.3f, 0f, 6.1f), new Vector3(3.35f, 0f, 8.2f), new Vector3(-5.2f, 0f, 7.35f) };
             var posts = new[] { Colour("Metal", 0.55f, 0.57f, 0.6f), Colour("Wood", 0.5f, 0.33f, 0.2f), Colour("Bamboo", 0.85f, 0.72f, 0.4f) };
             var off = new[] { Colour("Lamp", 1f, 0.9f, 0.55f), Colour("Lantern", 0.8f, 0.2f, 0.15f), Colour("Torch", 0.95f, 0.6f, 0.2f) };
             var lit = new[] { Colour("Lamp lit", 1f, 0.85f, 0.45f, "Unlit"), Colour("Lantern lit", 1f, 0.36f, 0.22f, "Unlit"), Colour("Torch lit", 1f, 0.65f, 0.15f, "Unlit") };
@@ -1953,19 +1953,22 @@ namespace HotelJuragan.EditorTools
             Looks(b, director, DecorSlot.Terrace, place, looks);
         }
 
-        /// <summary>On the verge near the east corner of the land. Further east it would be cut off for someone at the gate.</summary>
+        /// <summary>
+        /// Against the fence near the east corner of the land, with its board above the heads of the people on the pavement. Further
+        /// east it would be cut off for someone at the gate.
+        /// </summary>
         private static void RoadSign(SceneBuilder b, HotelDirector director, Transform decor)
         {
-            Transform place = b.Group("Decor road sign", decor, new Vector3(6.5f, 0f, 3.2f));
+            Transform place = b.Group("Decor road sign", decor, new Vector3(6.5f, 0f, 3.8f));
             var boards = new[] { Colour("Wood", 0.5f, 0.33f, 0.2f), Colour("Accent", 0.15f, 0.55f, 0.65f), Colour("Flower red", 0.85f, 0.2f, 0.22f) };
             var looks = new Transform[boards.Length];
             for (int style = 0; style < looks.Length; style++)
             {
                 string id = "Road sign " + (style + 1);
                 looks[style] = b.Group("Road sign style " + (style + 1), place);
-                b.Box(id + " post", looks[style], Vector3.zero, new Vector3(0.12f, 1.4f, 0.12f), style == 0 ? Colour("Wood", 0.5f, 0.33f, 0.2f) : Colour("Metal", 0.55f, 0.57f, 0.6f), false);
-                b.Box(id + " board", looks[style], new Vector3(0f, 1.3f, 0f), new Vector3(1.7f, 0.8f, 0.08f), boards[style], false);
-                Transform face = b.Group(id + " face", looks[style], new Vector3(0f, 1.7f, -0.06f));
+                b.Box(id + " post", looks[style], Vector3.zero, new Vector3(0.12f, 1.85f, 0.12f), style == 0 ? Colour("Wood", 0.5f, 0.33f, 0.2f) : Colour("Metal", 0.55f, 0.57f, 0.6f), false);
+                b.Box(id + " board", looks[style], new Vector3(0f, 1.75f, 0f), new Vector3(1.7f, 0.8f, 0.08f), boards[style], false);
+                Transform face = b.Group(id + " face", looks[style], new Vector3(0f, 2.15f, -0.06f));
                 ScreenGenerator.SignText(b, id + " text", face, new Vector2(1.6f, 0.75f), Words("sign.road"), 0.3f, Color.white);
             }
             Looks(b, director, DecorSlot.RoadSign, place, looks);

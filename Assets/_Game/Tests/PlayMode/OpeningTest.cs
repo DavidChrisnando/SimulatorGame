@@ -3419,10 +3419,10 @@ namespace HotelJuragan.Tests
             phone.OpenApp(PhonePage.Skills);
             Assert.IsNotNull(GameObject.Find("Phone row 1 face"));
             Assert.IsNotNull(GameObject.Find("Phone row 2 face"));
-            float besideFace = WordsOf("Phone row 1 words").rectTransform.anchoredPosition.x;
+            Assert.IsNull(GameObject.Find("Phone row 1 picture"), "The face is the picture.");
             phone.OpenApp(PhonePage.History);
             Assert.IsNull(GameObject.Find("Phone row 1 face"));
-            Assert.Less(WordsOf("Phone row 1 words").rectTransform.anchoredPosition.x, besideFace);
+            Assert.IsNotNull(GameObject.Find("Phone row 1 picture"));
             phone.Close();
         }
 

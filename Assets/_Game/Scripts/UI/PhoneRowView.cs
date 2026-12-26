@@ -60,6 +60,9 @@ namespace HotelJuragan.UI
         /// <summary>For the tests: how full the bar is, or below 0 without one.</summary>
         public float Meter { get; private set; } = -1f;
 
+        /// <summary>For the tests: what the colour says.</summary>
+        public PhoneTone Tone { get; private set; }
+
         /// <param name="index">Counted from 0, from the top or from the left.</param>
         /// <param name="count">How many rows this page has. Fewer cards stand together in the middle.</param>
         public void Show(PhoneRow row, Texture drawing, bool asCard, int index, int count)
@@ -87,8 +90,9 @@ namespace HotelJuragan.UI
             value.resizeTextMinSize = SmallestWords;
             value.resizeTextMaxSize = value.fontSize;
             pill.gameObject.SetActive(asCard && hasValue);
-            pill.color = row.Tone == PhoneTone.Ask ? Coral : canTap ? Yellow : Color.white;
+            pill.color = row.Tone == PhoneTone.Ask ? Coral : canTap && !isLocked ? Yellow : Color.white; // A tap on a locked one only explains.
             Meter = row.Meter;
+            Tone = row.Tone;
             meter.gameObject.SetActive(row.Meter >= 0f);
             meterFill.gameObject.SetActive(row.Meter > 0f);
             meterFill.color = row.Tone == PhoneTone.Bad ? Red : row.Tone == PhoneTone.Warn ? Coral : Green;

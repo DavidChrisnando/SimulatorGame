@@ -371,3 +371,24 @@ Two places differ from her notes. The banana plant near the reception stands a l
 7. Be hit by a motorbike, by day and at 22.00. Is the way to the clinic friendly and not annoying? The owner stands on the pavement, the camera is calm, and a second hit follows only after 20 seconds.
 8. The clinic's sign is readable and no pole stands in front of it. Its window is lit in the evening, and it is dry under its roof.
 9. Pictures at 12.00, 20.00 and in rain: garden, well, clinic and a closed barrier.
+
+## The phone with pictures, and the toilet inside the fence
+27 December 2026, on top of village round 2. **Written, not yet run in Unity.** Expected: Edit 535, Play 234. Outside Unity everything compiles and all 535 Edit tests passed.
+
+- **The phone:** 92 pictures, large cards where the player chooses something, bars, and colours: green is good, yellow warns, red is a problem, grey with a padlock opens later, and a coral button asks for a second tap. A red "!" on Kamar and Ulasan. The button "Peta" opens the map of the village.
+- **The toilet** stands in the front west corner inside the fence. Simple brick before the first star, Jiliani's model from then on. The breakfast table moved a little to the east.
+- **Sunday:** people set out early, begin together and go on after a push. This was the test that failed on 665a24f.
+- **On the pavement:** the first yard lamp stands against the fence, and the road sign hangs above people's heads.
+- "Safe area" stays in the list of kept changes. David moved it by hand on 22 December, commit 528a053 kept that on purpose, and nothing else is skipped because of it.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing. Apart from "Safe area", nothing may be kept because of a change by hand.
+2. Every app of the phone: each line or card has its picture, no word is cut off or tiny, and the colours fit. Also Bank, Hias, "Atur perabot", ordering soap, a trouble and a booking.
+3. Let soap run out: yellow first, then red, with an empty bar. A broken fan puts "!" on Kamar.
+4. "Peta": the drawing fills the page, the owner's mark is right, and "Kembali" goes back. Hias, Peta and Tutup stand together below the apps.
+5. The toilet with no star, one star and three: by day and at 20.00, from the street and from the daybed. A guest walks in, uses it and comes out again. The owner can walk around it and repair it.
+6. The large breakfast display and the gate: people reach both. The tap, the daybed and the cat keep clear of the toilet.
+7. An older save with four rooms: nothing of the old toilet is left beside the warung, and nobody starts inside a wall.
+8. The sign "Toilet" on the fence, the jasmine and the bougainvillea don't cover each other.
+9. Sunday 06.00: people begin together. Walk into one of them, and they go on.
+10. Buy the lamps and the road sign: nobody on the pavement walks through them.
