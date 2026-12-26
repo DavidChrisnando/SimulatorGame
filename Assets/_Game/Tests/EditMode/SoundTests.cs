@@ -9,6 +9,7 @@ namespace HotelJuragan.Tests
     {
         private static readonly SoundKind[] Feedback = { SoundKind.Money, SoundKind.Bell, SoundKind.Alert, SoundKind.Message, SoundKind.Fanfare };
         private static readonly SoundKind[] Weather = { SoundKind.Rain, SoundKind.Thunder, SoundKind.Drip };
+        private static readonly SoundKind[] Street = { SoundKind.Engine, SoundKind.BikeBell, SoundKind.Bowl, SoundKind.Cluck };
 
         [Test]
         public void EverySoundCanBeHeardAndNeverClicks()
@@ -41,7 +42,7 @@ namespace HotelJuragan.Tests
         public void TheAmbienceStaysUnderTheSoundsThatTellSomething()
         {
             float softestFeedback = Feedback.Min(kind => Loudness(SoundMaker.Make(kind)));
-            foreach (SoundKind kind in Soundscape.Loops.Concat(Soundscape.Visitors).Concat(Weather).Append(SoundKind.Purr).Append(SoundKind.Meow))
+            foreach (SoundKind kind in Soundscape.Loops.Concat(Soundscape.Visitors).Concat(Weather).Concat(Street).Append(SoundKind.Purr).Append(SoundKind.Meow))
             {
                 Assert.Less(Loudness(SoundMaker.Make(kind)), softestFeedback * 0.75f, kind + " is too loud.");
             }
@@ -74,7 +75,9 @@ namespace HotelJuragan.Tests
         {
             Assert.Greater(Soundscape.Pause(SoundKind.Gecko, 23 * 60), 0f);
             Assert.AreEqual(0f, Soundscape.Pause(SoundKind.Gecko, 12 * 60));
-            foreach (SoundKind kind in new[] { SoundKind.Sparrow, SoundKind.Dove, SoundKind.Motorbike })
+            Assert.Greater(Soundscape.Pause(SoundKind.Rooster, 5 * 60), 0f);
+            Assert.AreEqual(0f, Soundscape.Pause(SoundKind.Rooster, 12 * 60), "A rooster crows early.");
+            foreach (SoundKind kind in new[] { SoundKind.Sparrow, SoundKind.Dove, SoundKind.Motorbike, SoundKind.Leaves })
             {
                 Assert.Greater(Soundscape.Pause(kind, 8 * 60), 0f, kind.ToString());
                 Assert.AreEqual(0f, Soundscape.Pause(kind, 2 * 60), kind.ToString());

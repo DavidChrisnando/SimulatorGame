@@ -10,7 +10,7 @@ using Random = System.Random;
 namespace HotelJuragan.UI
 {
     /// <summary>Plays a sound for what happens in the hotel, the kampung around it by the time of day and the weather, and the broom while the owner cleans.</summary>
-    public sealed class GameSounds : MonoBehaviour
+    public sealed partial class GameSounds : MonoBehaviour
     {
         private const string VolumeKey = "Volume";
         private const float ShortestGap = 0.3f; // Seconds between two of the same sound.
@@ -103,6 +103,7 @@ namespace HotelJuragan.UI
             thunder = NewSource();
             drops = NewSource();
             cat = NewSource();
+            StartStreet();
             StartCoroutine(MakeAmbience());
             broom = NewLoop(SoundKind.Broom);
             water = NewLoop(SoundKind.Water);
@@ -152,7 +153,7 @@ namespace HotelJuragan.UI
         }
 
         // Made after the loops, one in each frame.
-        private static readonly SoundKind[] Later = { SoundKind.Rain, SoundKind.Purr, SoundKind.Meow, SoundKind.Drip, SoundKind.Thunder };
+        private static readonly SoundKind[] Later = { SoundKind.Rain, SoundKind.Purr, SoundKind.Meow, SoundKind.Drip, SoundKind.Thunder, SoundKind.Engine, SoundKind.Cluck, SoundKind.BikeBell, SoundKind.Bowl };
 
         private static bool IsAmbience(SoundKind kind) => Array.IndexOf(Soundscape.Loops, kind) >= 0 || Array.IndexOf(Soundscape.Visitors, kind) >= 0 || Array.IndexOf(Later, kind) >= 0;
 
@@ -169,6 +170,7 @@ namespace HotelJuragan.UI
             {
                 clips[kind] = ClipFor(kind);
                 if (kind == SoundKind.Rain) rainLoop.clip = clips[kind];
+                if (kind == SoundKind.Engine) engine.clip = clips[kind];
                 yield return null;
             }
             foreach (SoundKind kind in Soundscape.Visitors)
@@ -262,6 +264,7 @@ namespace HotelJuragan.UI
         {
             int minute = game.Clock.MinuteOfDay;
             UpdateAmbience(minute);
+            UpdateStreet();
             Fade(broom, OwnerSweeps ? 1f : 0f, BroomFade);
             Fade(water, WaterVolume, WaterFade);
         }
