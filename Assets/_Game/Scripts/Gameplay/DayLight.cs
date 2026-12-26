@@ -145,8 +145,9 @@ namespace HotelJuragan.Gameplay
         {
             int next = 1;
             while (next < Moments.Length - 1 && Moments[next].Hour < hour) next++;
-            Moment from = Moments[next - 1];
-            Moment to = Moments[next];
+            // Only looked at, because copying these large lines in every frame would take longer than using them.
+            ref readonly Moment from = ref Moments[next - 1];
+            ref readonly Moment to = ref Moments[next];
             float part = Mathf.InverseLerp(from.Hour, to.Hour, hour);
 
             float strength = Mathf.Lerp(from.Strength, to.Strength, part);
