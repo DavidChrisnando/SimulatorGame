@@ -59,6 +59,7 @@ namespace HotelJuragan.EditorTools
             HideWhenBlocking front7 = BuildRoom(builder, director, 7, -8f, upstairs);
             HideWhenBlocking front8 = BuildRoom(builder, director, 8, -12f, upstairs);
             BuildNeighbours(builder, director);
+            Transform kampung = BuildKampung(builder, director);
             BuildGoalArrow(builder, director);
             BuildEdges(builder);
             Transform owner = BuildOwnerAndCamera(builder, director);
@@ -106,7 +107,7 @@ namespace HotelJuragan.EditorTools
                 if (goalStrip != null) builder.Connect(marker, "goalStrip", goalStrip.transform);
             }
             GameObject rubbish = builder.Find("Plot rubbish"); // Each piece shrinks on its own.
-            builder.ListJoinedParts(rubbish != null ? rubbish.transform : null);
+            builder.ListJoinedParts(rubbish != null ? rubbish.transform : null, kampung); // The kampung stays in sides, so what is out of the picture isn't drawn.
             builder.Report();
 
             Undo.CollapseUndoOperations(undoGroup);
