@@ -61,13 +61,13 @@ namespace HotelJuragan.EditorTools
             }
             body.Rod(Tone.Chrome, head + V(0.03f, -0.15f, 0f), V(-0.38f, 1.03f, 0f), 0.022f, 0.022f, 4, false, false);
             body.Soft(Tone.Brown, saddle, V(0.28f, 0.07f, 0.18f), 0.025f);
-            body.Rod(Tone.Lamp, V(-0.45f, 0.9f, 0f), V(-0.51f, 0.9f, 0f), 0.05f, 0.05f, 6);
+            body.Rod(Tone.Lamp, V(-0.38f, 0.9f, 0f), V(-0.49f, 0.9f, 0f), 0.05f, 0.05f, 6);
             // A bundle of grass that a rope holds in its middle, on a rack over the back wheel.
             body.Box(Tone.Steel, V(0.62f, 0.7f, 0f), V(0.5f, 0.03f, 0.2f), true);
             foreach (int side in new[] { -1, 1 })
             {
-                body.Rod(Tone.LeafLight, V(0.64f, 0.92f, 0f), V(0.65f, 0.92f, side * 0.33f), 0.14f, 0.25f, 7, false, false);
-                body.Rod(Tone.GreenLight, V(0.65f, 0.92f, side * 0.33f), V(0.65f, 0.92f, side * 0.35f), 0.25f, 0.14f, 7);
+                body.Rod(Tone.Leaf, V(0.64f, 0.92f, 0f), V(0.65f, 0.92f, side * 0.32f), 0.14f, 0.23f, 7, false, false);
+                body.Rod(Tone.LeafLight, V(0.65f, 0.92f, side * 0.32f), V(0.65f, 0.92f, side * 0.35f), 0.23f, 0.1f, 7);
             }
             body.Rod(Tone.CartonDark, V(0.64f, 0.92f, -0.04f), V(0.64f, 0.92f, 0.04f), 0.17f, 0.17f, 7, false, false);
             Driver(body, V(0.2f, 0.96f, 0f), V(0.06f, 1.4f, 0f), Tone.Red, -0.22f, 1.04f, 0.26f, true);

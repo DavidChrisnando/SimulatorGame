@@ -25,7 +25,11 @@ namespace HotelJuragan.EditorTools
             s.Body(Tone.WoodLight, new[] { P(-0.5f, 0.3f), P(-0.52f, 0.87f), P(1.24f, 0.87f), P(1.27f, 0.3f) }, Side, 0.03f);
             s.Body(Tone.Inside, new[] { P(-0.5f, 0.85f), P(-0.38f, 1.32f), P(1.2f, 1.32f), P(1.23f, 0.85f) }, y => half - 0.03f, 0.02f);
             // The frame of the body is outside, in darker wood.
-            foreach (float x in new[] { -0.02f, 0.4f, 0.8f, 1.14f }) s.OnBothSides(Tone.Wood, new[] { P(x, 0.42f), P(x, 1.32f), P(x + 0.09f, 1.32f), P(x + 0.09f, 0.42f) }, Side);
+            foreach (float x in new[] { -0.02f, 0.4f, 0.78f, 1.14f })
+            {
+                float low = Math.Abs(x + 0.04f - 0.77f) < 0.4f ? 0.67f : 0.4f; // Not over the dark place around the wheel.
+                s.OnBothSides(Tone.Wood, new[] { P(x, low), P(x, 1.32f), P(x + 0.09f, 1.32f), P(x + 0.09f, low) }, Side);
+            }
             s.OnBothSides(Tone.Wood, new[] { P(-0.5f, 0.8f), P(-0.5f, 0.88f), P(1.24f, 0.88f), P(1.24f, 0.8f) }, Side, 0.014f);
             Windscreen(s, -0.525f, -0.4f, half);
             s.Body(Tone.Cream, new[] { P(-0.6f, 1.3f), P(-0.5f, 1.38f), P(0.2f, 1.43f), P(1.2f, 1.4f), P(1.3f, 1.3f) }, y => half + 0.02f, 0.05f);
@@ -53,7 +57,7 @@ namespace HotelJuragan.EditorTools
             PlankBed(s, 0.24f, 1.27f, 0.5f, 0.66f, 2, 3);
             s.Box(Tone.Carton, V(0.52f, 0.6f, -0.22f), V(0.42f, 0.5f, 0.5f));
             s.Box(Tone.CartonDark, V(0.55f, 0.6f, 0.32f), V(0.4f, 0.36f, 0.44f));
-            Sack(s, Tone.Cream, V(0.98f, 0.56f, 0f), 0.24f, 0.46f, 0.32f);
+            Sack(s, Tone.Bamboo, V(0.98f, 0.56f, 0f), 0.24f, 0.46f, 0.32f);
             Behind(s, 1.27f, 0.4f);
             Wheels(s, 0.77f, OldTyre, 0.57f, y => half);
             return s;
@@ -117,7 +121,7 @@ namespace HotelJuragan.EditorTools
             s.Body(Tone.Seat, new[] { P(0.04f, 0.75f), P(0.08f, 0.84f), P(0.8f, 0.85f), P(0.82f, 0.77f) }, y => 0.13f, 0.03f);
             Mudguard(s, Tone.RedDark, V(front, axle, 0f), 0.33f, 25f, 150f);
             Mudguard(s, Tone.RedDark, V(back, axle, 0f), 0.33f, 10f, 140f);
-            s.Box(Tone.TailLamp, V(0.95f, 0.5f, 0f), V(0.05f, 0.09f, 0.1f));
+            s.Box(Tone.TailLamp, V(0.9f, 0.45f, 0f), V(0.05f, 0.09f, 0.1f));
             s.Rod(Tone.Chrome, V(-0.42f, 0.94f, 0f), V(-0.56f, 0.94f, 0f), 0.06f, 0.1f, 8, false, false);
             s.Rod(Tone.Lamp, V(-0.56f, 0.94f, 0f), V(-0.585f, 0.94f, 0f), 0.1f, 0.07f, 8);
             foreach (int side in new[] { -1, 1 })
