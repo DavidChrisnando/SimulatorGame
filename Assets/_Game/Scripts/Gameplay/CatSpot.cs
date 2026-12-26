@@ -107,6 +107,9 @@ namespace HotelJuragan.Gameplay
         {
             if (!Game.PetCat()) return;
             pettedUntil = Time.time + PettedSeconds;
+            director.Owner.Face(transform.position);
+            WalkMotion body = WalkMotion.Of(director.Owner);
+            if (body != null) body.Play(PersonMove.Pet, PettedSeconds);
             thanks = director.Texts.Get(director.RandomLine("cat.petted"));
             if (Game.CanNameCat) director.ChooseCatName();
         }

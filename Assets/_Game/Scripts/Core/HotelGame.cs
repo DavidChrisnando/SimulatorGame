@@ -243,6 +243,9 @@ namespace HotelJuragan.Core
             SaveWarung(save);
             SaveFavour(save);
             SaveCat(save);
+            SaveMoments(save);
+            SaveQuests(save);
+            SaveGatherings(save);
             SaveYard(save);
             SaveBooking(save);
             save.breakfastOrders = OrdersServed;
@@ -303,6 +306,9 @@ namespace HotelJuragan.Core
             RestoreWarung(save);
             RestoreFavour(save);
             RestoreCat(save);
+            RestoreMoments(save);
+            RestoreQuests(save);
+            RestoreGatherings(save);
             RestoreYard(save);
             RestoreBooking(save);
             OrdersServed = save.breakfastOrders;
@@ -446,6 +452,8 @@ namespace HotelJuragan.Core
             RunFavour();
             RunTea();
             RunCat();
+            RunQuests();
+            RunGatherings();
             RunRain();
             DropLeaves();
             PassTheNight();

@@ -46,6 +46,10 @@ namespace HotelJuragan.Gameplay
             isMine = true;
             startedAt = Time.time;
             fixtures.Use(Use, Seconds);
+            if (Use != BathroomUse.Sink) return;
+            WalkMotion body = WalkMotion.Of(director.Owner);
+            if (body != null) body.Play(PersonMove.Wash, Seconds);
+            director.Game.StartMoment(Moment.WashHands);
         }
 
         public override void StopWork()

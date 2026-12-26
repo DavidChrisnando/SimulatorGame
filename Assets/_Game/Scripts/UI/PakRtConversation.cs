@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace HotelJuragan.UI
 {
-    /// <summary>When Pak RT comes with news, he also tells what sells well in this street. Some evenings he asks for something small. He also brings the family's money to an older game.</summary>
+    /// <summary>When Pak RT comes with news, he also tells what sells well in this street. Some evenings he asks for something small, and he has a story now and then. He also brings the family's money to an older game.</summary>
     public sealed class PakRtConversation : MonoBehaviour
     {
         [SerializeField] private HotelDirector director;
@@ -38,6 +38,7 @@ namespace HotelJuragan.UI
         private void Greet()
         {
             if (director.Game.IsFavourAsked) AskFavour();
+            else if (director.Game.CanTalkAboutQuest(QuestGiver.PakRt)) QuestTalk.Open(director, panel, QuestGiver.PakRt);
             else Say(Words("street." + (int)director.Game.Street));
         }
 

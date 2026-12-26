@@ -24,10 +24,17 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Both ends of the street, outside the gateways.")]
         [SerializeField] private Transform[] ends;
 
+        private const float WaveSeconds = 2f;
+        private const float WavesAt = 3.5f; // Metres from the owner.
+        private const float SecondsBetweenWaves = 25f;
+        private const float WaveChance = 0.6f;
+
         private const int MostWalkers = 3;
         private const int StaysBeforeSecond = 10; // The hotel is known in the neighbourhood by then.
 
         private readonly List<GuestActor> strollers = new List<GuestActor>();
+        private readonly HashSet<GuestActor> passed = new HashSet<GuestActor>(); // Those who came by the owner on this walk.
+        private float nextWaveAt;
 
         private HotelGame Game => director.Game;
 
@@ -56,6 +63,23 @@ namespace HotelJuragan.Gameplay
             if (director != null && director.Game != null) director.Game.RainStarted -= HurryOn;
         }
 
+        /// <summary>Now and then someone who comes by the owner waves. Each person decides it once.</summary>
+        private void Update()
+        {
+            if (Game.IsRaining || Game.IsSkipping) return;
+            foreach (GuestActor stroller in strollers)
+            {
+                if (passed.Contains(stroller) || Vector3.Distance(stroller.transform.position, director.OwnerPosition) > WavesAt) continue;
+                passed.Add(stroller);
+                if (Time.time < nextWaveAt || Random.value > WaveChance) continue;
+                nextWaveAt = Time.time + SecondsBetweenWaves;
+                // Someone the owner can invite already waits, see InviteSpot, and must not go on sooner.
+                if (!Game.CanInvite) stroller.StandStill(WaveSeconds, director.OwnerPosition);
+                WalkMotion body = WalkMotion.Of(stroller);
+                if (body != null) body.Play(PersonMove.Wave, WaveSeconds);
+            }
+        }
+
         private void HurryOn()
         {
             foreach (GuestActor stroller in strollers) stroller.Hurry();
@@ -72,6 +96,7 @@ namespace HotelJuragan.Gameplay
             strollers.Add(actor);
             yield return actor.WalkTo(ends[(from + 1) % ends.Length], () => !invitation.IsAccepted);
             strollers.Remove(actor);
+            passed.Remove(actor);
             // Someone who comes along is a guest now, and the director takes over the body.
             if (!invitation.IsAccepted) actor.EndVisit();
             invitation.EndWalk();

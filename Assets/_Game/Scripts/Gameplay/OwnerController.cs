@@ -23,6 +23,7 @@ namespace HotelJuragan.Gameplay
         private float fallSpeed;
         private float stopsWalkingAt;
         private bool walksBehindScreens;
+        private Vector3 risesAt;
 
         /// <summary>Set by the on-screen joystick, from -1 to 1 on each axis.</summary>
         public Vector2 TouchMove { get; set; }
@@ -90,6 +91,37 @@ namespace HotelJuragan.Gameplay
             return Vector3.zero;
         }
 
+        /// <summary>The owner stays in a place where nobody can walk, such as on a bed, until the player moves them.</summary>
+        public bool IsSettled { get; private set; }
+
+        /// <summary>Puts the owner somewhere, also on or in something solid.</summary>
+        /// <param name="standsUpAt">Free ground close by.</param>
+        public void Settle(Vector3 place, Quaternion facing, Vector3 standsUpAt)
+        {
+            places.Clear();
+            risesAt = standsUpAt;
+            IsSettled = true;
+            body.enabled = false; // Otherwise it would ignore the new place, and be pushed out of solid things.
+            transform.SetPositionAndRotation(place, facing);
+        }
+
+        public void StandUp()
+        {
+            if (!IsSettled) return;
+            IsSettled = false;
+            transform.position = risesAt;
+            body.enabled = true;
+            fallSpeed = 0f;
+        }
+
+        /// <summary>Turns to something at once, for example to pet the cat.</summary>
+        public void Face(Vector3 point)
+        {
+            Vector3 way = point - transform.position;
+            way.y = 0f;
+            if (way.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(way);
+        }
+
         private void Update()
         {
             Vector2 input = ControlsEnabled
@@ -97,6 +129,11 @@ namespace HotelJuragan.Gameplay
                 : Vector2.zero;
             Vector3 direction = Quaternion.Euler(0f, followCamera.Turn, 0f) * new Vector3(input.x, 0f, input.y);
             direction += DirectionOfWay(input != Vector2.zero);
+            if (IsSettled)
+            {
+                if (direction.sqrMagnitude <= 0.001f) return;
+                StandUp();
+            }
 
             if (direction.sqrMagnitude > 0.001f)
             {
