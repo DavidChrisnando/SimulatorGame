@@ -131,6 +131,7 @@ namespace HotelJuragan.UI
         private int starToldReady;
         private bool hasWalked;
         private bool hasSkipped;
+        private float infoWordsHeight;
         private string shownLabel;
         private Symbol shownPicture;
         private bool shownForTouch;
@@ -1190,11 +1191,15 @@ namespace HotelJuragan.UI
             if (title != "")
             {
                 infoTitle.text = title;
-                infoBody.text = spot.InfoBody;
+                string body = spot.InfoBody;
                 bool isStorage = spot is StorageSpot;
+                bool hasNewWords = infoBody.text != body;
+                infoBody.text = body;
                 if (storageTiles != null) storageTiles.gameObject.SetActive(isStorage);
+                // Measuring words is slow on a phone, so only new ones are measured.
+                if (hasNewWords || infoWordsHeight <= 0f) infoWordsHeight = infoBody.preferredHeight;
                 InfoPlace.sizeDelta = new Vector2(InfoPlace.sizeDelta.x, isStorage && storageTiles != null ? StorageStart + storageTiles.Height + ListMargin
-                    : Mathf.Max(usualInfoHeight, InfoBodyStart + infoBody.preferredHeight + ListMargin)); // Three lines need a higher card.
+                    : Mathf.Max(usualInfoHeight, InfoBodyStart + infoWordsHeight + ListMargin)); // Three lines need a higher card.
             }
         }
 
