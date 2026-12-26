@@ -86,6 +86,11 @@ namespace HotelJuragan.Core
         public long WarungSoapPrice;
         public long WarungPaperPrice;
 
+        /// <summary>Pak RT asks for one thing from the storage on some evenings.</summary>
+        public bool PakRtAsksFavours;
+        /// <summary>On the other evenings a guest may ask for tea.</summary>
+        public bool GuestsAskForTea;
+
         /// <summary>Boxes wait at the gate this long for the owner. 0 means that orders go straight into the stock.</summary>
         public int MinutesToFetchBoxes;
 
@@ -101,6 +106,7 @@ namespace HotelJuragan.Core
         public double ExtraTipChanceForFastTowel;
         public double ExtraTipChanceForBreakfast;
         public double ExtraTipChanceForChat;
+        public double ExtraTipChanceForTea;
         public double ExtraTipChanceForPremiumBed;
 
         /// <summary>How often someone who comes for a room is a guest with a good last stay, if there is one.</summary>

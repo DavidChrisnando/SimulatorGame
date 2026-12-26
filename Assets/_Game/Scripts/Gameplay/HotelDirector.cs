@@ -114,6 +114,7 @@ namespace HotelJuragan.Gameplay
             needsSaving = StartedFresh;
             Game.GuestPaid += LogPace;
             Game.TowelRequested += guest => Say(guest, "say.towel");
+            Game.TeaAsked += guest => Say(guest, "say.tea");
             Game.ToiletNeedsCare += guest => Say(guest, Game.Toilet.Problem == ToiletProblem.Dirty ? "say.toilet_dirty" : "say.no_paper");
             Game.FanBroke += guest => Say(guest, guest.Room.HasAc ? "say.ac_broken" : "say.fan_broken");
             Game.BedNeedsSheet += room => MakeBed();

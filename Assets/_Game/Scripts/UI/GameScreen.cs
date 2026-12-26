@@ -181,6 +181,7 @@ namespace HotelJuragan.UI
             game.CleanerStayedHome += ShowCleanerAtHome;
             game.CleanerDeclined += ShowCleanerDeclined;
             game.WarungOrdersReady += ShowWarungOrders;
+            game.FavourAsked += ShowFavour;
             game.WarungOrderDelivered += ShowOrderDelivered;
             game.WarungOrderReturned += ShowOrderReturned;
             game.CleanerNeedsStock += ShowCleanerNeedsStock;
@@ -267,6 +268,7 @@ namespace HotelJuragan.UI
                 game.CleanerStayedHome -= ShowCleanerAtHome;
                 game.CleanerDeclined -= ShowCleanerDeclined;
                 game.WarungOrdersReady -= ShowWarungOrders;
+                game.FavourAsked -= ShowFavour;
                 game.WarungOrderDelivered -= ShowOrderDelivered;
                 game.WarungOrderReturned -= ShowOrderReturned;
                 game.CleanerNeedsStock -= ShowCleanerNeedsStock;
@@ -577,6 +579,8 @@ namespace HotelJuragan.UI
             if (tasks.Count > 0) return tasks.Count > 1 ? WordsFor(tasks[0]) + " " + WordsForMore(tasks) : WordsFor(tasks[0]);
             if (game.CarriesOrderTo > 0) return texts.Get("goal.deliver", texts.Get("warung.place." + game.CarriesOrderTo));
             if (game.HasBookedGuest && game.Clock.Day == game.Booking.day) return texts.Get("goal.booking", game.Booking.roomNumber, GameClock.FormatTime(game.BookedArrival));
+            if (game.GuestWantingTea != null) return texts.Get("goal.tea", texts.GuestName(game.GuestWantingTea.Number));
+            if (game.IsFavourAsked) return texts.Get("goal.favour");
             // Washing takes soap and stock takes money, so the player sees that the mattress is possible first.
             bool canBuyMattress = room2.State == RoomState.NotBuilt && game.CanBuyMattress(room1);
             string bothNow = texts.Get("goal.first_choice_now", Rupiah.Format(game.MattressCost), Rupiah.Format(game.BreakfastDisplayCost));
@@ -825,7 +829,15 @@ namespace HotelJuragan.UI
             else ShowIfQuiet(words);
         }
 
-        private void ShowOrderDelivered(long pay) => ShowWords(director.Texts.Get("warung.delivered", Rupiah.Format(pay)));
+        private void ShowOrderDelivered(long pay)
+        {
+            GameTexts texts = director.Texts;
+            string customer = "warung.customer." + game.LastOrderPlace;
+            string thanks = customer + ".thanks";
+            ShowWords(texts.Get(customer) + ": \"" + texts.Get($"{thanks}.{game.Clock.Day % texts.CountLines(thanks) + 1}") + "\"\n" + texts.Get("warung.delivered", Rupiah.Format(pay)));
+        }
+
+        private void ShowFavour() => PakRtSays(director.Texts.Get("favour.come"));
 
         private void ShowOrderReturned() => ShowWords(director.Texts.Get("warung.returned"));
 

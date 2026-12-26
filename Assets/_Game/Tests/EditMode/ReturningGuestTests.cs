@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using HotelJuragan.Core;
 using NUnit.Framework;
 
@@ -46,6 +48,42 @@ namespace HotelJuragan.Tests
                 arrivedAt = leftAt - 900, paidAt = leftAt - 880, checkOutAt = leftAt, leftAt = leftAt, roomPrice = 75000
             };
         }
+
+        [Test]
+        public void AStoryGoesOnWithEachChat()
+        {
+            Guest guest = SomeoneComes(change: save => save.stays[2].chattedAt = save.stays[2].paidAt + 10);
+            bool IsSame(int number) => number == guest.Number;
+            Assert.AreEqual(1, game.ChatsWith(IsSame), "The chat of the last stay.");
+            Assert.AreEqual(0, game.ChatsWith(number => number == 101));
+            game = new HotelGame(values, () => 0.5, game.ToSave());
+            Assert.AreEqual(1, game.ChatsWith(IsSame));
+        }
+
+        [Test]
+        public void EveryNameHasAStoryThatFitsOnTheScreen()
+        {
+            var texts = new GameTexts(File.ReadAllText(Path.GetFullPath(Path.Combine(FolderOfThisFile(), "..", "..", "Data", "Texts.txt"))));
+            int names = texts.CountLines("guest.name");
+            Assert.Greater(names, 0);
+            for (int number = 0; number < names; number++)
+            {
+                string story = "story." + texts.NameNumber(number);
+                Assert.AreEqual(3, texts.CountLines(story), story);
+                for (int part = 1; part <= 3; part++) Assert.LessOrEqual(texts.Get($"{story}.{part}").Length, 85, $"{story}.{part}");
+            }
+            for (int day = 1; day <= 7; day++)
+            {
+                for (int place = 1; place <= HotelGame.OrderPlaces; place++)
+                {
+                    Assert.IsTrue(texts.Has($"warung.customer.{place}"));
+                    Assert.Greater(texts.CountLines($"warung.customer.{place}.thanks"), 0);
+                    StringAssert.DoesNotStartWith("[", texts.OrderedItem(day, place));
+                }
+            }
+        }
+
+        private static string FolderOfThisFile([CallerFilePath] string path = "") => Path.GetDirectoryName(path);
 
         [Test]
         public void AReturningGuestNoticesWhatChanged()

@@ -51,7 +51,7 @@ namespace HotelJuragan.Tests
         [Test]
         public void ThreeOrdersAnEveningGoToThreePlaces()
         {
-            Open(16 * 60);
+            Open(19 * 60);
             var places = new System.Collections.Generic.HashSet<int>();
             for (int i = 0; i < 3; i++)
             {
@@ -97,6 +97,28 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(wentBack);
             Assert.AreEqual(0, game.CarriesOrderTo);
             Assert.IsFalse(game.Wallet.Transactions.Any(item => item.kind == TransactionKind.WarungJob));
+        }
+
+        [Test]
+        public void TheLastOrderWaitsUntilAfterDinner()
+        {
+            Open(16 * 60);
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.IsTrue(game.TakeOrder());
+                Assert.IsTrue(game.DeliverOrder(game.CarriesOrderTo));
+            }
+            Assert.IsFalse(game.TakeOrder());
+            Assert.IsTrue(game.IsLastOrderLater);
+            int told = 0;
+            game.WarungOrdersReady += _ => told++;
+            PassUntil(HotelGame.LastOrderStarts);
+            Assert.AreEqual(1, told);
+            Assert.IsFalse(game.IsLastOrderLater);
+            Assert.IsTrue(game.TakeOrder());
+            Assert.IsTrue(game.DeliverOrder(game.CarriesOrderTo));
+            Assert.AreEqual(game.LastOrderPlace, (10 + 2) % HotelGame.OrderPlaces + 1);
+            Assert.AreEqual(124000, game.Wallet.Balance, "The same pay as before.");
         }
 
         [Test]
