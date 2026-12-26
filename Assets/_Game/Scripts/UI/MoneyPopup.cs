@@ -10,6 +10,9 @@ namespace HotelJuragan.UI
     {
         private const float Seconds = 3f;
         private const float MetresUp = 1.5f;
+        private const float GrowSeconds = 0.18f;
+        private const float FadeSeconds = 0.7f; // At the end.
+        private const float FirstSize = 0.6f;
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private Text words;
@@ -52,6 +55,9 @@ namespace HotelJuragan.UI
             if (!words.enabled) return;
             words.text = payment;
             words.rectTransform.position = new Vector3(onScreen.x, onScreen.y, 0f);
+            float size = Mathf.SmoothStep(FirstSize, 1f, age / GrowSeconds);
+            words.rectTransform.localScale = new Vector3(size, size, 1f);
+            words.canvasRenderer.SetAlpha(Mathf.Clamp01((Seconds - age) / FadeSeconds)); // The letters aren't drawn again for this.
         }
     }
 }
