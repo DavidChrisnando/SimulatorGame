@@ -23,8 +23,9 @@ namespace HotelJuragan.UI
         [Tooltip("Covers the whole screen, and also catches the taps.")]
         [SerializeField] private CanvasGroup dark;
         [SerializeField] private GameObject midwife;
-        [Tooltip("In front of the clinic, on the side of the street.")]
-        [SerializeField] private Vector3 wakesAt = new Vector3(18.7f, 0f, 3.3f);
+
+        /// <summary>On the pavement in front of the midwife. The post of the gateway reaches to x 19.35, and past x 20 the owner is outside.</summary>
+        public static readonly Vector3 WakesAt = new Vector3(19.9f, 0f, 3.4f);
 
         private bool wasThere;
 
@@ -65,7 +66,7 @@ namespace HotelJuragan.UI
             yield return new WaitForSeconds(SecondsBefore);
             dark.gameObject.SetActive(true);
             yield return Fade(0f, 1f);
-            owner.MoveTo(wakesAt, Quaternion.identity); // Towards the clinic, so the player sees where they are.
+            owner.MoveTo(WakesAt, Quaternion.identity); // Towards the clinic, so the player sees where they are.
             followCamera.FaceNorth();
             followCamera.JumpToOwner();
             yield return new WaitForSeconds(SecondsInTheDark);
