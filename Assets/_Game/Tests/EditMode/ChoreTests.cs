@@ -89,10 +89,10 @@ namespace HotelJuragan.Tests
             game.CleanerSwept += () => swept++;
             PassUntil(4, 8, 5);
             Assert.AreEqual(0, game.PileOfCleaner);
-            PassUntil(4, 8, 25);
+            PassUntil(4, 8, 45);
             Assert.IsFalse(game.HasLeaves(0));
             Assert.AreEqual(1, game.PileOfCleaner);
-            PassUntil(4, 9);
+            PassUntil(4, 9, 25);
             Assert.IsTrue(game.IsYardTidy);
             Assert.AreEqual(-1, game.PileOfCleaner);
             Assert.AreEqual(1, swept);

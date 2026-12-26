@@ -3981,7 +3981,8 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => GameObject.Find("Sari") != null, 10f, "Sari to come at 08.00");
             Transform sari = GameObject.Find("Sari").transform;
             bool wasBesidePile = false;
-            float limit = Time.time + 40f;
+            bool didSweep = false;
+            float limit = Time.time + 55f;
             while (!game.IsYardTidy && Time.time < limit)
             {
                 int pile = game.PileOfCleaner;
@@ -3990,11 +3991,13 @@ namespace HotelJuragan.Tests
                     Vector3 away = sari.position - GameObject.Find("Point Sari leaves " + (pile + 1)).transform.position;
                     away.y = 0f;
                     wasBesidePile |= away.magnitude < 0.6f;
+                    didSweep |= WalkMotion.Of(sari).Visible == PersonMove.Sweep;
                 }
                 yield return null;
             }
             Assert.IsTrue(game.IsYardTidy);
             Assert.IsTrue(wasBesidePile, "Her body never reached a pile.");
+            Assert.IsTrue(didSweep, "She never showed the broom.");
         }
 
         [UnityTest]
