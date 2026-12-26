@@ -692,7 +692,7 @@ namespace HotelJuragan.Tests
             PrepareForStar();
             Assert.IsTrue(game.CanAskForStar);
             // The words of the strip can still be from something else that happened in the preparation.
-            yield return WaitFor(() => GameObject.Find("Speech strip") != null && GameObject.Find("Speech strip").GetComponentsInChildren<Text>().Any(words => words.text.Contains("Syarat Bintang 1 sudah lengkap")), 60f, "the message about the star");
+            yield return WaitFor(() => GameObject.Find("Speech strip") != null && WordsOf("Guest speech").text.Contains("Syarat Bintang 1 sudah lengkap"), 60f, "the message about the star");
             Assert.IsNotNull(GameObject.Find("Phone button new"));
             var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
             phone.Open();
