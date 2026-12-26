@@ -217,6 +217,9 @@ ICONS = {
     'RoomBooked': f'''{door(YELLOW)}{box(122, 132, 118, 104, WHITE, 12)}{shape('M134 132h94a12 12 0 0 1 12 12v24H122v-24a12 12 0 0 1 12-12z', CORAL)}{line('M150 118v26M212 118v26', 12)}{line('M158 200l18 18 30-32', 13, BLUE)}''',
     # A price tag with a coin on it.
     'Price': PRICE_TAG,
+    # The same tag, dearer and cheaper.
+    'PriceUp': move(PRICE_TAG, 0, 28, .88) + shape('M196 128V74h-30l46-64 40 64h-26v54z', LEAF_LIGHT),
+    'PriceDown': move(PRICE_TAG, 0, 28, .88) + shape('M196 10v54h-30l46 64 40-64h-26V10z', SKY),
     # A hanging board with a house on it, and two lamps.
     'NameSign': f'''{line('M22 24h212', 18)}{line('M66 28v44M190 28v44', 9)}{box(10, 72, 236, 134, WOOD, 16)}{box(28, 90, 200, 98, PAPER, 8, 7)}{shape('M88 140l40-34 40 34v34H88z', CORAL, 8)}{star(54, 140, 17, YELLOW, 6)}{star(202, 140, 17, YELLOW, 6)}{line('M88 206v24M168 206v24', 9)}{dot(88, 234, 9, YELLOW, 7)}{dot(168, 234, 9, YELLOW, 7)}''',
     # ---- Things for the rooms ----
