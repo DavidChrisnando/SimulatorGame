@@ -285,7 +285,71 @@ namespace HotelJuragan.EditorTools
             return s;
         }
 
+        /// <summary>
+        /// The gateway at each end of the street: two pillars of brick in steps, like a candi bentar, each with a small tiled top and a
+        /// flag, and a light arch with red and white pennants. People and vehicles pass between the pillars, so everything there hangs above 2.4 metres.
+        /// The street goes through it along X.
+        /// </summary>
+        public static SolidShape Gapura()
+        {
+            var s = new SolidShape();
+            foreach (int side in new[] { -1, 1 })
+            {
+                s.At(V(0f, 0f, side * 2.9f));
+                s.Soft(Tone.Cream, V(0f, 0f, 0f), V(0.7f, 0.42f, 0.7f), 0.06f);
+                s.Soft(Tone.Ridge, V(0f, 0.4f, 0f), V(0.58f, 1.6f, 0.58f), 0.05f);
+                s.Box(Tone.Cream, V(0f, 1.94f, 0f), V(0.7f, 0.13f, 0.7f), true);
+                s.Soft(Tone.Ridge, V(0f, 2.07f, 0f), V(0.48f, 0.84f, 0.48f), 0.05f);
+                s.Box(Tone.Cream, V(0f, 2.86f, 0f), V(0.64f, 0.12f, 0.64f), true);
+                s.Box(Tone.Ridge, V(0f, 2.98f, 0f), V(0.38f, 0.32f, 0.38f));
+                // A few bricks in other colours, at the sides that the camera sees.
+                s.Panel(Tone.TileDark, V(-0.12f, 0.72f, -0.294f), 0.2f, 0.09f);
+                s.Panel(Tone.Tile, V(0.1f, 1.12f, -0.294f), 0.2f, 0.09f);
+                s.Panel(Tone.TileDark, V(-0.06f, 1.56f, -0.294f), 0.2f, 0.09f);
+                // The roof has four corners, so it is a round piece that is turned by half a corner.
+                s.At(V(0f, 0f, side * 2.9f), 45f);
+                s.Rod(Tone.Ridge, V(0f, 3.26f, 0f), V(0f, 3.34f, 0f), 0.5f, 0.52f, 4, true, false);
+                s.Rod(Tone.Tile, V(0f, 3.34f, 0f), V(0f, 3.72f, 0f), 0.52f, 0.07f, 4);
+                s.At(V(0f, 0f, side * 2.9f));
+                Flag(s, V(0f, 3.66f, 0f), 0.8f);
+            }
+
+            // The arch leans on the upper steps of the pillars.
+            s.At();
+            const int parts = 6;
+            Vector3 On(float along) => V(0f, 2.72f + 0.72f * (1f - along * along), along * 2.68f);
+            for (int i = 0; i < parts; i++) s.Bar(Tone.Wood, On(i * 2f / parts - 1f), On((i + 1) * 2f / parts - 1f), 0.16f, 0.13f, false);
+            Lantern(s, On(0f));
+            foreach (float along in new[] { -0.66f, -0.33f, 0.33f, 0.66f }) Pennant(s, On(along) + V(0f, -0.05f, 0f), 0.36f, 0.36f);
+            return s;
+        }
+
         // ----- Parts -----
+
+        /// <summary>Red above and white below, like the flag, hanging across a street along X. By the middle of its upper edge.</summary>
+        private static void Pennant(SolidShape s, Vector3 top, float width, float length)
+        {
+            Vector3 side = V(0f, 0f, width * 0.5f), half = V(0f, -length * 0.45f, 0f);
+            s.Sheet(Tone.Red, top - side, top + side, top + side * 0.62f + half, top - side * 0.62f + half);
+            Vector3 a = top - side * 0.62f + half, b = top + side * 0.62f + half, tip = top + V(0f, -length, 0f);
+            s.Triangle(Tone.White, a, b, tip, Vector3.left);
+            s.Triangle(Tone.White, a, b, tip, Vector3.right);
+        }
+
+        /// <summary>A small flag along the street, so that the usual camera sees it.</summary>
+        private static void Flag(SolidShape s, Vector3 foot, float height)
+        {
+            Vector3 top = foot + V(0f, height, 0f), away = V(0.52f, -0.03f, 0f), half = V(0f, -0.17f, 0f);
+            s.Rod(Tone.Bamboo, foot, top, 0.025f, 0.02f, 3, false, false);
+            s.Sheet(Tone.Red, top, top + away, top + away + half, top + half);
+            s.Sheet(Tone.White, top + half, top + away + half, top + away + half * 2f, top + half * 2f);
+        }
+
+        private static void Lantern(SolidShape s, Vector3 top)
+        {
+            s.Rod(Tone.Yellow, top + V(0f, -0.4f, 0f), top + V(0f, -0.24f, 0f), 0.08f, 0.15f, 5, true, false);
+            s.Rod(Tone.Red, top + V(0f, -0.24f, 0f), top + V(0f, -0.06f, 0f), 0.17f, 0.04f, 5, false, false);
+        }
 
         /// <summary>Around the middle of its lower edge, in a wall that faces Z minus.</summary>
         private static void Window(SolidShape s, float width, float height, bool hasShutters)

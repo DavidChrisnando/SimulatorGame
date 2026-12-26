@@ -31,6 +31,9 @@ namespace HotelJuragan.EditorTools
             b.Box(id + " south post", gate, new Vector3(0f, 0f, -2.9f), new Vector3(0.7f, 3.4f, 0.7f), brick);
             b.Box(id + " north post", gate, new Vector3(0f, 0f, 2.9f), new Vector3(0.7f, 3.4f, 0.7f), brick);
             b.Box(id + " beam", gate, new Vector3(0f, 3.4f, 0f), new Vector3(0.8f, 0.4f, 7f), brick);
+            // The boxes stop people and tell the camera what is in its way, and the model is what everybody sees.
+            if (SolidModel(b, id + " model", gate, SolidShape.Load("Gapura", HouseShapes.Gapura)) == null) return;
+            HideShapes(b, id + " south post", id + " north post", id + " beam");
         }
     }
 }

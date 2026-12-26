@@ -87,6 +87,32 @@ namespace HotelJuragan.Tests
                             HouseShapes.ReceptionRoof().Triangles + car.Triangles + 2 * motorbike + VehicleShapes.Truck().Triangles;
             Assert.LessOrEqual(triangles, 8000);
         }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheGatesLeaveTheStreetFree()
+        {
+            yield return TestScene.LoadNewGame();
+            foreach (string id in new[] { "Gapura west", "Gapura east" })
+            {
+                Assert.IsNotNull(GameObject.Find(id + " model"), id + " has no model. Run Build Neighbourhood.");
+                Assert.IsEmpty(GameObject.Find(id + " model").GetComponents<Collider>());
+                foreach (string part in new[] { " south post", " north post", " beam" })
+                {
+                    GameObject box = GameObject.Find(id + part);
+                    Assert.IsNotNull(box.GetComponent<BoxCollider>(), id + part + " stops people.");
+                    Assert.IsFalse(box.GetComponent<Renderer>().enabled, id + part + " can't be seen.");
+                }
+            }
+            SolidShape gate = HouseShapes.Gapura();
+            Assert.LessOrEqual(2 * gate.Triangles, 1000);
+            float truck = VehicleShapes.Truck().Points.Max(point => point.y);
+            // Below the top of a truck there are only the two pillars, inside the boxes that stop people.
+            foreach (Vector3 point in gate.Points.Where(point => point.y < truck + 0.3f))
+            {
+                Assert.IsTrue(Mathf.Abs(point.x) < 0.36f && Mathf.Abs(Mathf.Abs(point.z) - 2.9f) < 0.36f, "In the way: " + point);
+            }
+        }
     }
 }
 #endif

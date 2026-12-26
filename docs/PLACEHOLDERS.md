@@ -116,6 +116,7 @@ Placeholders in the existing game colours and close to Jiliani's palette. They a
 | `House model` | Pak RT's house: tiled roof, porch, shutters, pots | Walls 6 x 6, roof 6.8 x 6.8, 4.4 high | Middle, on the ground |
 | `Warung model` | Counter, shelves, tiled roof with a striped edge, bench. The board, words, pot and lamp are separate | Walls 6 x 3.2, roof 6.6 x 4.4, 4.1 high | 0.4 in front of the middle of the walls |
 | `Restaurant cart model`, `Restaurant roof model` | Cart with wheels and an open case, and its striped cloth. Keep the pot under the steam, at -0.95, 1.27, -0.4 | 2.9 x 0.65, cloth 3.4 x 1.5, 2.6 high | As `Restaurant level 1` |
+| `Gapura west model`, `Gapura east model` | Gate at each end of the street: two brick pillars in steps, an arch, pennants and small flags. Nothing hangs lower than 2.4, so the truck fits | Pillars 0.7 x 0.7, 4.5 high with the flags, 5.1 free between them | Middle of the street, on the ground |
 | `Reception roof model` | Striped cloth on two bamboo posts. Its front edge stays north of 0.3 and above 2.7, so the camera sees the receptionist and the goal arrow | 2.5 x 1, 2.8 high | As `Reception` |
 | `Parking N car model`, `Delivery car model` | Small car in four colours | 2.5 x 1.3, 1.45 high | Middle, on the ground. The front points to X minus |
 | `Delivery truck model` | Box truck | 3.6 x 1.5, 1.95 high | The same |
