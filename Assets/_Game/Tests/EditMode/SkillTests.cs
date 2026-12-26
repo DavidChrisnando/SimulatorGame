@@ -88,12 +88,12 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
-        public void CleaningGetsFasterFromSixSecondsToTwo()
+        public void CleaningGetsFasterFromSevenSecondsToThree()
         {
             values.Jobs = TestValues.Jobs;
             Reload();
-            Assert.AreEqual(6, game.CleaningSecondsLeft(Room1), 0.001);
-            CollectionAssert.AreEqual(new[] { 6, 5, 4, 3, 2 }, Enumerable.Range(1, 5).Select(level => game.SecondsAtLevel(JobKind.CleanRoom, level)));
+            Assert.AreEqual(7, game.CleaningSecondsLeft(Room1), 0.001);
+            CollectionAssert.AreEqual(new[] { 7, 6, 5, 4, 3 }, Enumerable.Range(1, 5).Select(level => game.SecondsAtLevel(JobKind.CleanRoom, level)));
         }
 
         [Test]
