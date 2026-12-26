@@ -62,9 +62,18 @@ namespace HotelJuragan.Core
 
         /// <summary>True if there is a room for someone from the street, and the player hasn't asked too many people today.</summary>
         public bool CanInvite =>
-            values.InvitesPerDay > 0 && stays.Count >= GuestsBeforeDemand && CanGuestArrive && guestDueAt < 0 && !IsBookedGuestDue
+            values.InvitesPerDay > 0 && stays.Count >= GuestsBeforeDemand && HasRoomForStranger
             && Clock.MinuteOfDay >= FirstInvite && Clock.MinuteOfDay < LastInvite
             && (invitesDay != Clock.Day || invitesToday < values.InvitesPerDay);
+
+        private bool HasRoomForStranger => CanGuestArrive && guestDueAt < 0 && !IsBookedGuestDue;
+
+        private void TakeStranger()
+        {
+            InvitedGuests++;
+            guestDueAt = Clock.Minute;
+            IsSkipping = false;
+        }
 
         /// <summary>Asks someone in the street to stay. Returns true if they come along. Then IsGuestDue is true straight away.</summary>
         public bool Invite()
@@ -78,9 +87,7 @@ namespace HotelJuragan.Core
             if (comes)
             {
                 if (isSent) favourGivenDay = 0; // Pak RT sends one person.
-                InvitedGuests++;
-                guestDueAt = Clock.Minute;
-                IsSkipping = false;
+                TakeStranger();
             }
             Done();
             return comes;
@@ -120,6 +127,7 @@ namespace HotelJuragan.Core
             save.invitesDay = invitesDay;
             save.invitesToday = invitesToday;
             save.invitedGuests = InvitedGuests;
+            save.shelterAnsweredDay = shelterAnsweredDay;
         }
 
         private void RestoreYard(SaveData save)
@@ -129,6 +137,7 @@ namespace HotelJuragan.Core
             invitesDay = save.invitesDay;
             invitesToday = save.invitesToday;
             InvitedGuests = save.invitedGuests;
+            shelterAnsweredDay = save.shelterAnsweredDay;
         }
     }
 }

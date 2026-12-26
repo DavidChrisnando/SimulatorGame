@@ -345,6 +345,10 @@ namespace HotelJuragan.Gameplay
         [Header("Afternoons")]
         [Tooltip("A cat visits the yard. Who pets it often enough may name it, and it stays. It changes no money.")]
         public bool catVisits = true;
+        [Tooltip("How many days have rain, in the afternoon or early evening. Someone then waits under the hotel's roof.")]
+        [Range(0f, 1f)] public float rainChance = 0.35f;
+        [Tooltip("How often that person takes a free room when the owner talks to them. It doesn't count as an invitation.")]
+        [Range(0f, 1f)] public float inviteChanceInRain = 0.7f;
 
         [Header("Evenings")]
         [Tooltip("On Tuesday, Thursday and Saturday evening Pak RT asks for soap or paper. Who helps him gets a sure guest from the street the next day.")]
@@ -407,6 +411,8 @@ namespace HotelJuragan.Gameplay
                 BedsAreMadeByHand = bedsAreMadeByHand,
                 CarriesByHand = carriesByHand,
                 CatVisits = catVisits,
+                RainChance = rainChance,
+                InviteChanceInRain = inviteChanceInRain,
                 PakRtAsksFavours = pakRtAsksFavours,
                 GuestsAskForTea = guestsAskForTea,
                 ExtraTipChanceForTea = extraTipChanceForTea,
