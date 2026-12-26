@@ -3906,7 +3906,7 @@ namespace HotelJuragan.Tests
 
             long before = game.Wallet.Balance;
             long pay = game.WarungOrderPay;
-            yield return WalkTo(customer.position + Vector3.back * 0.9f);
+            yield return WalkTo(customer.position + Vector3.back * 0.9f); // Straight at the post of the gateway, and around it.
             yield return Press();
             Assert.AreEqual(0, game.CarriesOrderTo);
             Assert.AreEqual(before + pay, game.Wallet.Balance);
@@ -4155,14 +4155,16 @@ namespace HotelJuragan.Tests
 
         private IEnumerator WalkTo(Vector3 target)
         {
+            float giveUpAt = Time.time + 10f;
             yield return WaitFor(() =>
             {
+                Assert.Less(Time.time, giveUpAt, "The owner is stuck at " + owner.transform.position + " on the way to " + target);
                 Vector3 offset = target - owner.transform.position;
                 var direction = new Vector2(offset.x, offset.z);
                 bool arrived = direction.magnitude < 0.2f;
                 owner.TouchMove = arrived ? Vector2.zero : direction.normalized;
                 return arrived;
-            }, 10f, "the owner to reach " + target);
+            }, 11f, "the owner to reach " + target);
             yield return null; // Gives the interactor a frame to notice where the owner is.
             yield return null;
         }

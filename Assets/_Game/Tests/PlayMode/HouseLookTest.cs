@@ -102,14 +102,14 @@ namespace HotelJuragan.Tests
                 foreach (string part in new[] { " south post", " north post", " beam" })
                 {
                     GameObject box = GameObject.Find(id + part);
-                    Assert.IsNotNull(box.GetComponent<BoxCollider>(), id + part + " stops people.");
+                    Assert.IsNotNull(box.GetComponent<Collider>(), id + part + " stops people.");
                     Assert.IsFalse(box.GetComponent<Renderer>().enabled, id + part + " can't be seen.");
                 }
             }
             SolidShape gate = HouseShapes.Gapura();
             Assert.LessOrEqual(2 * gate.Triangles, 1000);
             float truck = VehicleShapes.Truck().Points.Max(point => point.y);
-            // Below the top of a truck there are only the two pillars, inside the boxes that stop people.
+            // Below the top of a truck there are only the two pillars, inside what stops people.
             foreach (Vector3 point in gate.Points.Where(point => point.y < truck + 0.3f))
             {
                 Assert.IsTrue(Mathf.Abs(point.x) < 0.36f && Mathf.Abs(Mathf.Abs(point.z) - 2.9f) < 0.36f, "In the way: " + point);
