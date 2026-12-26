@@ -95,7 +95,7 @@ namespace HotelJuragan.UI
             float loudest = 0f;
             for (Ride ride = Ride.Motorbike; traffic != null && ride <= Ride.Car; ride++)
             {
-                if (!traffic.IsPassing(ride)) continue;
+                if (!traffic.IsPassing(ride) || !traffic.HasEngine(ride)) continue;
                 float loud = Nearness(traffic.PlaceOf(ride), StreetSilentFrom) * (0.45f + 0.55f * traffic.SpeedOf(ride));
                 if (loud <= loudest) continue;
                 loudest = loud;

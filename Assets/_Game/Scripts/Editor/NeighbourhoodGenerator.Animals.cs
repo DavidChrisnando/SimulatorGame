@@ -29,6 +29,7 @@ namespace HotelJuragan.EditorTools
             };
             b.Connect(traffic, "vehicles", vehicles);
             for (int i = 0; i < vehicles.Length; i++) MakeSolid(b, vehicles[i], TrafficLife.SizeOf((Ride)i));
+            BuildEarlyVehicles(b, director);
             b.Connect(traffic, "others", Of(b.Find("Sari")));
             b.Connect(traffic, "deliveries", Of(b.Find("Delivery motorbike")), Of(b.Find("Delivery truck")), Of(b.Find("Delivery car")));
 

@@ -38,7 +38,7 @@ namespace HotelJuragan.EditorTools
                 }
             }
             // Grass between the tracks, where no wheel comes.
-            foreach (float x in new[] { -28.2f, -20.4f, -17.6f, -10.3f, -3.6f, -0.9f, 6.9f, 8.6f, 15.4f, 18.3f, 25.6f, 28.4f })
+            foreach (float x in new[] { -27.9f, -20.4f, -17.6f, -10.3f, -3.6f, -0.9f, 6.9f, 8.6f, 15.4f, 18.3f, 25.6f, 28.4f })
             {
                 Broken(shape, Tone.Grass, x + chance.Around(0.3f), -0.2f + chance.Around(0.12f), 0.4f + chance.Next() * 0.4f, 0.12f + chance.Next() * 0.07f, 14, chance);
                 Broken(shape, Tone.GrassLight, x + 1.15f + chance.Around(0.15f), -0.15f + chance.Around(0.15f), 0.17f, 0.09f, 8, chance);

@@ -90,9 +90,16 @@ namespace HotelJuragan.Gameplay
         {
             for (int i = 0; outCount > 0 && i <= (int)Ride.Car && i < vehicles.Length; i++)
             {
-                if (IsHere(i) && Mathf.Abs(places[i] - x) < metres) return true;
+                if (IsHere(i) && HasEngine((Ride)i) && Mathf.Abs(places[i] - x) < metres) return true;
             }
             return false;
+        }
+
+        /// <summary>False for what someone pedals or pushes. Before the first star a bicycle comes instead of the second motorbike.</summary>
+        public bool HasEngine(Ride ride)
+        {
+            if (ride == Ride.SecondMotorbike && vehicles[(int)ride].TryGetComponent(out EarlyMesh look) && look.IsWorn) return false;
+            return ride <= Ride.Car;
         }
 
         /// <summary>How many real seconds usually pass until the next one, or 0 if nothing comes at this hour.</summary>
