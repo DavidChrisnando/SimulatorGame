@@ -297,3 +297,27 @@ Two places differ from her notes. The banana plant near the reception stands a l
 3. "Siapkan Pesanan" at breakfast: a picture above every word, "Jahe hangat" and "Nasi kuning" on one line, and both pieces fit on a tray.
 4. Hias, "Delapan pot": two banana plants and two flower beds. Guests still walk to the food stall past the flowers, and nobody on the bench sits in the leaves.
 5. Bring a towel: "Makasih handuknya, Kak! Jadi bisa mandi." Then Sari's question about the order of the rooms: does a word stand alone on a line?
+
+## Village round 1: deliveries further away
+27 December 2026, on top of Jiliani's words, icons and plants. David approved the plan for it. **Written, not yet run in Unity.** Expected: Edit 521, Play 191.
+
+- The street is open up to 29 metres to both sides, 9 past the gateways. Mas Ujang waits at the workshop in the east and Bu Tini at the pink house in the west. Both orders pay Rp5.000 more.
+- The clock runs at half speed while the owner carries a far order or is past a gateway, except while the owner works. `clockShareOutside` in EconomyConfig changes it.
+- "Pulang" shows past the gateways and brings the owner to the hotel's gate. It adds "Tamu menunggu" when someone waits at the reception, for a booked room or for a towel.
+- Vehicles come and go at 42 metres instead of 30. The map of the roofs for the rain reaches both ends. Two palms, two low walls and a small tree moved, so nothing hides the owner there.
+- **Left out on purpose until it is measured:** switching off guests and furniture in the hotel while the owner is far away. It is only needed if step 3 shows more than 200,000 triangles.
+- The plan's rule "no order in the hour before a booked guest" needs no code: booked guests come at 14.00 and orders start at 16.00.
+
+**Commit with the scene:** `Street ground to both ends.asset`, `Kampung west near the street.asset` and `Kampung east near the street.asset` in `Art/Placeholder`, each with its .meta. The older `Street ground` and the two older `Kampung ... with lamps` for west and east are not used any more.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing. No warning that a place was kept because it was changed by hand.
+2. Walk to both ends, along the south side too. The owner stops before the grass. Turn the camera to all sides, near and zoomed out: nothing hides the owner, and the gateways fade when they are in the way.
+3. Triangles and batches with eight full rooms in rain at 20.00, with the owner at both ends and the camera turned to the hotel. The limit is 200,000 triangles.
+4. Bring an order to each end. The person stands on the pavement at the small bridge, the arrow and the goal lead there, and the words sound right. Count the seconds from the warung until you are back.
+5. Tap "Pulang" at both ends, also with a turned camera and with the order still in the hand. It feels quick, and nobody stands inside the owner.
+6. Stand past the east gateway while a guest arrives and while people stroll by. They still appear and disappear at 19 metres, beside the gateway. Does that look wrong? Then it is the next thing to change.
+7. Wait past the gateway until a guest is at the reception: the button gets its second line, and both lines are easy to read.
+8. Rain at both ends: dry under both roofs. Vehicles appear far enough away.
+9. Pictures at both ends at 12.00, 20.00 and in rain, for the team.
+10. Open an older save that carries an order: the person waits at the new place.

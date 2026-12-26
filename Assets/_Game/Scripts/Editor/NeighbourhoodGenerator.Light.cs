@@ -188,6 +188,8 @@ namespace HotelJuragan.EditorTools
             Cover(b, "Toilet", b.Find("Toilet"), new Vector3(0f, 2.3f, 0f), new Vector2(2.4f, 2.6f));
             Cover(b, "Warung", b.Find("Warung Bu Sri"), new Vector3(0f, 2.5f, 0f), new Vector2(6.5f, 4.4f));
             Cover(b, "House", b.Find("Pak RT house"), new Vector3(0f, 2.7f, 0f), new Vector2(6.75f, 6.8f));
+            Cover(b, "Pink house", b.Find("Kampung"), new Vector3(-30f, 2.4f, 10.9f), new Vector2(7f, 6.6f));
+            Cover(b, "Workshop", b.Find("Kampung"), new Vector3(28.8f, 2.5f, 10.4f), new Vector2(6.7f, 5.4f));
             Cover(b, "Reception", b.Find("Reception"), new Vector3(0f, 2.5f, 0.8f), new Vector2(2.5f, 1f));
             Cover(b, "Pos ronda", b.Find("Street"), new Vector3(-8.2f, 1.2f, -4.4f), new Vector2(2f, 1.4f));
         }

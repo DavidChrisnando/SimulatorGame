@@ -15,8 +15,8 @@ namespace HotelJuragan.Gameplay
     public sealed class TrafficLife : MonoBehaviour
     {
         private const int MostAtOnce = 2;
-        private const float From = 30f; // Metres along the street.
-        private const float Until = -30f;
+        private const float From = 42f; // Metres along the street, on the road of earth. The owner gets to 29.
+        private const float Until = -42f;
         private const float Lane = -1.8f; // People stroll at -0.8.
         private const float RoomForPeople = 0.93f; // Metres from the middle of the lane. Strollers just fit beside it.
         private const float RoomInFront = 0.75f; // Left between a waiting vehicle and a person.

@@ -103,11 +103,11 @@ namespace HotelJuragan.EditorTools
         private const float Slab = 0.045f;
         private const float SlabJoint = 0.05f;
 
-        /// <summary>Bridges over the gutter: in front of the gate, the warung, the parking place and the house of Pak RT.</summary>
+        /// <summary>Bridges over the gutter: in front of the gate, the warung, the parking place, the house of Pak RT, the pink house and the workshop.</summary>
         private static readonly Vector2[] Bridges =
         {
-            new Vector2(-19.4f, -18.6f), new Vector2(-13.2f, -11.2f), new Vector2(-1.7f, 1.7f), new Vector2(7.4f, 9.3f),
-            new Vector2(11.2f, 12.4f), new Vector2(18.6f, 19.4f)
+            new Vector2(-29.5f, -27.7f), new Vector2(-19.4f, -18.6f), new Vector2(-13.2f, -11.2f), new Vector2(-1.7f, 1.7f), new Vector2(7.4f, 9.3f),
+            new Vector2(11.2f, 12.4f), new Vector2(18.6f, 19.4f), new Vector2(26.4f, 28.8f)
         };
 
         /// <summary>Everything flat: a worn street, the gutter beside it, and ground that isn't one plain green.</summary>

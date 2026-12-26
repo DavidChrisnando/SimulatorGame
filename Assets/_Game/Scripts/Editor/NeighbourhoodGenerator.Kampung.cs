@@ -14,12 +14,13 @@ namespace HotelJuragan.EditorTools
         {
             Transform kampung = b.Group("Kampung");
             if (kampung == null) return null;
-            // Since they have street lamps, three of the near models have another name, because saved models are used again.
+            // Saved models are used again, so three of the near models got another name with their street lamps, and two again when the
+            // owner could walk up to them.
             Material[] colours = { HouseColours() };
             foreach (Side side in new[] { Side.North, Side.West, Side.East, Side.South })
             {
                 string name = "Kampung " + side.ToString().ToLowerInvariant();
-                b.Model(name + " model", kampung, Vector3.zero, SolidShape.Load(side == Side.South ? name : name + " with lamps", () => KampungShapes.Near(side)), colours);
+                b.Model(name + " model", kampung, Vector3.zero, SolidShape.Load(name + (side == Side.South ? "" : side == Side.North ? " with lamps" : " near the street"), () => KampungShapes.Near(side)), colours);
                 b.Model(name + " far model", kampung, Vector3.zero, SolidShape.Load(name + " far", () => KampungShapes.Far(side)), colours, false);
             }
 

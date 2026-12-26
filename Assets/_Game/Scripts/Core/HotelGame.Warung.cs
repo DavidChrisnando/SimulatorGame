@@ -5,8 +5,9 @@ namespace HotelJuragan.Core
     // The part of the rules about Bu Sri's warung: small jobs in the evening, and soap or paper when it can't wait.
     public sealed partial class HotelGame
     {
-        /// <summary>The people who order something: at Pak RT's house, and at the east and west gateway of the street.</summary>
+        /// <summary>The people who order something: at Pak RT's house, at the workshop in the east and at the pink house in the west.</summary>
         public const int OrderPlaces = 3;
+        private const int FirstFarPlace = 2;
 
         public const int WarungOpens = 6 * 60;
         public const int WarungCloses = 21 * 60;
@@ -56,7 +57,13 @@ namespace HotelJuragan.Core
 
         public bool IsRegularHelper => WarungOrdersDelivered >= values.WarungOrdersForBonus;
 
-        public long WarungOrderPay => values.WarungOrderPay + (IsRegularHelper ? values.WarungBonus : 0);
+        /// <summary>True for a place past the gateways, which takes longer and pays more.</summary>
+        public static bool IsFarPlace(int place) => place >= FirstFarPlace;
+
+        /// <summary>What Bu Sri pays for the order the owner carries, or else for the next one.</summary>
+        public long WarungOrderPay => PayFor(CarriesOrderTo > 0 ? CarriesOrderTo : NextOrderPlace);
+
+        private long PayFor(int place) => values.WarungOrderPay + (IsFarPlace(place) ? values.WarungFarBonus : 0) + (IsRegularHelper ? values.WarungBonus : 0);
 
         public bool TakeOrder()
         {
@@ -72,7 +79,7 @@ namespace HotelJuragan.Core
         public bool DeliverOrder(int place)
         {
             if (place <= 0 || CarriesOrderTo != place) return false;
-            long pay = WarungOrderPay;
+            long pay = PayFor(place);
             CarriesOrderTo = 0;
             LastOrderPlace = place;
             WarungOrdersDelivered++;

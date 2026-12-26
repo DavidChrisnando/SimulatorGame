@@ -51,9 +51,9 @@ namespace HotelJuragan.Tests
         [UnityTest]
         public IEnumerator InvisibleWallsKeepTheOwnerInside()
         {
-            yield return Walk(Vector2.right, 6f);
-            Assert.Less(owner.transform.position.x, 20f);
-            Assert.Greater(owner.transform.position.x, 18f);
+            yield return Walk(Vector2.right, 9f);
+            Assert.Less(owner.transform.position.x, 29.3f);
+            Assert.Greater(owner.transform.position.x, 27.5f, "Past the gateway, up to the workshop.");
             yield return Walk(Vector2.down, 1.5f);
             Assert.Greater(owner.transform.position.z, -2.6f);
         }

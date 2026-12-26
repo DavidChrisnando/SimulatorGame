@@ -3758,7 +3758,7 @@ namespace HotelJuragan.Tests
             game.AddTestStays(4);
             yield return null;
             SaveData save = game.ToSave();
-            save.plannedDay = 2; // Day 2 starts at Pak RT's house.
+            save.plannedDay = 2; // Day 2 starts at the pink house.
             save.visitors.Clear();
             save.minute = GameClock.StartOfDay(2) + 16 * 60 + 5;
             SaveFile.Write(save);

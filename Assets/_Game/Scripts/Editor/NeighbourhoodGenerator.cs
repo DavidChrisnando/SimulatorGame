@@ -1931,7 +1931,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(talk, "buSri", ObjectOf(buSri));
 
             // In the order of warung.place in Texts.txt.
-            var waiting = new[] { new Vector3(11.8f, 0f, 3.2f), new Vector3(17f, 0f, 1.6f), new Vector3(-17f, 0f, 1.6f) };
+            var waiting = new[] { new Vector3(11.8f, 0f, 3.2f), new Vector3(27.6f, 0f, 3.3f), new Vector3(-28.6f, 0f, 3.3f) };
             var shirts = new[] { Colour("Flower red", 0.85f, 0.2f, 0.22f), Colour("Accent", 0.15f, 0.55f, 0.65f), Colour("Towel", 0.35f, 0.65f, 0.85f) };
             for (int i = 0; i < HotelGame.OrderPlaces; i++)
             {
@@ -2193,15 +2193,15 @@ namespace HotelJuragan.EditorTools
             return guest;
         }
 
-        /// <summary>Invisible walls that keep the owner on the street and the plot.</summary>
+        /// <summary>Invisible walls that keep the owner on the street, up to 9 metres past its gateways, and on the plot.</summary>
         private static void BuildEdges(SceneBuilder b)
         {
             Transform edges = b.Group("Invisible walls");
-            Edge(b, edges, "Edge west", new Vector3(-20.5f, 0f, 0f), new Vector3(1f, 3f, 12f));
-            Edge(b, edges, "Edge east", new Vector3(20.5f, 0f, 0f), new Vector3(1f, 3f, 12f));
-            Edge(b, edges, "Edge south", new Vector3(0f, 0f, -3f), new Vector3(42f, 3f, 1f));
-            Edge(b, edges, "Edge north west", new Vector3(-13.75f, 0f, 4.5f), new Vector3(13.5f, 3f, 1f));
-            Edge(b, edges, "Edge north east", new Vector3(13.75f, 0f, 4.5f), new Vector3(13.5f, 3f, 1f));
+            Edge(b, edges, "Edge west", new Vector3(-29.8f, 0f, 0f), new Vector3(1f, 3f, 12f));
+            Edge(b, edges, "Edge east", new Vector3(29.8f, 0f, 0f), new Vector3(1f, 3f, 12f));
+            Edge(b, edges, "Edge south", new Vector3(0f, 0f, -3f), new Vector3(60.6f, 3f, 1f));
+            Edge(b, edges, "Edge north west", new Vector3(-18.65f, 0f, 4.5f), new Vector3(23.3f, 3f, 1f));
+            Edge(b, edges, "Edge north east", new Vector3(18.65f, 0f, 4.5f), new Vector3(23.3f, 3f, 1f));
         }
 
         private static void Edge(SceneBuilder b, Transform parent, string id, Vector3 bottomCentre, Vector3 size)

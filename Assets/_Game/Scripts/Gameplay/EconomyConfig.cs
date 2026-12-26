@@ -335,6 +335,8 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Orders the owner can bring to neighbours each evening. 0 turns talking to Bu Sri off.")]
         [Min(0)] public int warungOrdersPerDay = 3;
         [Min(0)] public long warungOrderPay = 15000;
+        [Tooltip("On top for the workshop and the pink house, past the gateways of the street.")]
+        [Min(0)] public long warungFarBonus = 5000;
         [Tooltip("After this many orders, each one pays the bonus on top.")]
         [Min(0)] public int warungOrdersForBonus = 10;
         [Min(0)] public long warungBonus = 5000;
@@ -374,6 +376,8 @@ namespace HotelJuragan.Gameplay
         [Min(0)] public float minutesPerSecond = 2f;
         [Tooltip("While the player skips the waiting.")]
         [Min(0)] public float minutesPerSecondWhenSkipping = 60f;
+        [Tooltip("The clock's speed while the owner is past a gateway or brings an order there. Below 1, so no guest waits too long because of it.")]
+        [Range(0.1f, 1f)] public float clockShareOutside = 0.5f;
         [Tooltip("From the moment a room is ready.")]
         [Min(0)] public int minutesBeforeGuestArrives = 8;
         [Tooltip("The first guest only rests for a while. Others stay until the next morning.")]
@@ -426,6 +430,7 @@ namespace HotelJuragan.Gameplay
                 ExtraTipChanceForTea = extraTipChanceForTea,
                 WarungOrdersPerDay = warungOrdersPerDay,
                 WarungOrderPay = warungOrderPay,
+                WarungFarBonus = warungFarBonus,
                 WarungOrdersForBonus = warungOrdersForBonus,
                 WarungBonus = warungBonus,
                 WarungSoapPrice = warungSoapPrice,

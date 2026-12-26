@@ -80,6 +80,8 @@ namespace HotelJuragan.Core
         /// <summary>How many orders of the warung the owner can bring to neighbours each evening. 0 closes the warung for the owner.</summary>
         public int WarungOrdersPerDay;
         public long WarungOrderPay;
+        /// <summary>On top for an order that goes past a gateway of the street.</summary>
+        public long WarungFarBonus;
         /// <summary>After this many orders, Bu Sri pays the bonus on top of each one.</summary>
         public int WarungOrdersForBonus;
         public long WarungBonus;

@@ -120,6 +120,15 @@ namespace HotelJuragan.Gameplay
             focus = FocusPoint() + AboveOwner(Quaternion.Euler(config.downwardAngle.Evaluate(distance), Turn, 0f));
         }
 
+        /// <summary>Shows the owner at once, after they were put somewhere far away.</summary>
+        public void JumpToOwner()
+        {
+            glanceAt = null;
+            glance = glanceSpeed = focusSpeed = Vector3.zero;
+            lastPlace = target.position;
+            focus = FocusPoint() + AboveOwner(Quaternion.Euler(config.downwardAngle.Evaluate(distance), Turn, 0f));
+        }
+
         /// <summary>How far the middle of the picture is from the owner: above them, and at their right while a panel covers that side.</summary>
         private Vector3 AboveOwner(Quaternion angle) => angle * new Vector3(PanelIsOpen ? RoomForPanel : 0f, PanelIsOpen && !ShowsSign ? RoomForBubble : RoomForGoal) * distance;
 

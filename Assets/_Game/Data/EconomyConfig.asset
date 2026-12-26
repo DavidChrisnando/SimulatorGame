@@ -107,6 +107,7 @@ MonoBehaviour:
   carriesByHand: 1
   warungOrdersPerDay: 3
   warungOrderPay: 15000
+  warungFarBonus: 5000
   warungOrdersForBonus: 10
   warungBonus: 5000
   warungSoapPrice: 3000
@@ -413,5 +414,6 @@ MonoBehaviour:
   buildSeconds: 4
   minutesPerSecond: 2
   minutesPerSecondWhenSkipping: 60
+  clockShareOutside: 0.5
   minutesBeforeGuestArrives: 8
   firstStayMinutes: 50

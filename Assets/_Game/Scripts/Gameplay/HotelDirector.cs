@@ -43,13 +43,21 @@ namespace HotelJuragan.Gameplay
         public GameTexts Texts { get; private set; }
 
         /// <summary>How fast the clock runs now.</summary>
-        public float MinutesPerSecond => Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond * (IsDoubleNow ? 2f : 1f);
+        public float MinutesPerSecond => Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond * (IsSlowNow ? economy.clockShareOutside : IsDoubleNow ? 2f : 1f);
 
         /// <summary>The player wants waiting to take half as long. Unlike Lewati, it doesn't stop by itself.</summary>
         public bool WantsDoubleSpeed { get; set; }
 
         /// <summary>While something waits for the owner, or the owner works, the time runs normally, so nobody runs out of time.</summary>
-        public bool IsDoubleNow => WantsDoubleSpeed && !Game.IsOwnerWorking && !NeedsOwner();
+        public bool IsDoubleNow => WantsDoubleSpeed && !IsSlowNow && !Game.IsOwnerWorking && !NeedsOwner();
+
+        private const float GatewayAt = 20f; // Metres along the street, at both ends.
+
+        /// <summary>The owner is past one of the gateways, away from the hotel.</summary>
+        public bool IsOwnerOutside => Mathf.Abs(OwnerPosition.x) > GatewayAt;
+
+        /// <summary>The way to the far neighbours takes less of the day. The owner's work counts in seconds, so it keeps the usual clock.</summary>
+        private bool IsSlowNow => !Game.IsOwnerWorking && (IsOwnerOutside || HotelGame.IsFarPlace(Game.CarriesOrderTo));
 
         private long checkedMinute = -1;
         private bool needsOwner;

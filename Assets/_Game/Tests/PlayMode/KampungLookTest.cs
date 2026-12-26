@@ -34,8 +34,8 @@ namespace HotelJuragan.Tests
                     Assert.GreaterOrEqual(away, ClosestToPeople, side + " is too close to people at " + point);
                     Assert.LessOrEqual(point.y, KampungShapes.MayBeHigh(away), side + " can hide the owner at " + point);
                 }
-                // The electricity comes from the poles at the street, but hangs above everybody.
-                foreach (Vector3 point in KampungShapes.Near(side).Points.Where(point => KampungShapes.FromPeople(point) < ClosestToPeople)) Assert.Greater(point.y, 3.5f, "Cable at " + point);
+                // Cables hang above everybody, and the poles stand behind the invisible wall beside the street.
+                foreach (Vector3 point in KampungShapes.Near(side).Points.Where(point => KampungShapes.FromPeople(point) < ClosestToPeople && point.z < 4.1f)) Assert.Greater(point.y, 3.5f, "Cable at " + point);
             }
             Assert.LessOrEqual(triangles, 14200);
             Assert.GreaterOrEqual(KampungShapes.WirePerches.Length, 8);

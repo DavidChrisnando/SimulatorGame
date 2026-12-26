@@ -14,10 +14,11 @@ namespace HotelJuragan.EditorTools
             b.Box("Verge", street, new Vector3(0f, 0f, 3.25f), new Vector3(60f, 0.03f, 1.5f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
             Gapura(b, street, "Gapura west", -19f);
             Gapura(b, street, "Gapura east", 19f);
+            // The ground got bridges at both ends, and another name because saved models are used again.
             // One mesh for everything flat and one for everything that stands, both with the same picture of colours. Without
             // colliders, so the walkable area stays as it is.
             Material colours = PictureColours("Street colours", StreetShapes.LoadColours());
-            b.Model("Street ground model", street, Vector3.zero, StreetShapes.Load("Street ground", StreetShapes.Ground), new[] { colours }, false);
+            b.Model("Street ground model", street, Vector3.zero, StreetShapes.Load("Street ground to both ends", StreetShapes.Ground), new[] { colours }, false);
             b.Model("Street things model", street, Vector3.zero, StreetShapes.Load("Street things", StreetShapes.Things), new[] { colours });
             for (int i = 1; i <= 8; i++) b.Retire("Bush " + i); // The hedges took the place of these equal balls.
         }

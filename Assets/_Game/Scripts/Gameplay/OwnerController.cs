@@ -114,6 +114,17 @@ namespace HotelJuragan.Gameplay
             fallSpeed = 0f;
         }
 
+        /// <summary>Puts the owner on free ground somewhere else at once.</summary>
+        public void MoveTo(Vector3 place, Quaternion facing)
+        {
+            places.Clear();
+            IsSettled = false;
+            body.enabled = false; // Otherwise it would ignore the new place.
+            transform.SetPositionAndRotation(place, facing);
+            body.enabled = true;
+            fallSpeed = 0f;
+        }
+
         /// <summary>Turns to something at once, for example to pet the cat.</summary>
         public void Face(Vector3 point)
         {

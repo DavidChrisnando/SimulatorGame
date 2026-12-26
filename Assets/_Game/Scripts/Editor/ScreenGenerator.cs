@@ -177,6 +177,9 @@ namespace HotelJuragan.EditorTools
                 bubble.transform.SetSiblingIndex(choices.transform.GetSiblingIndex());
             }
 
+            // In the place of the buttons for the small games, which only show at the hotel.
+            Button home = CardButton(b, "Home button", Of(safe), BottomRight, new Vector2(-40f, 445f), new Vector2(360f, ButtonHeight), Color.white, 26f);
+
             Button pause = CardButton(b, "Pause button", Of(safe), TopRight, new Vector2(-28f, -18f), new Vector2(120f, ButtonHeight), Color.white, 26f);
             Recolour(IconOn(b, pause, Symbol.Pause), Ink);
 
@@ -278,7 +281,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(edgeArrow, "covers", new[]
             {
                 "Money card", "Clock card", "Goal strip", "Rooms card", "Pause button", "North button", "Skip button", "Joystick", "Speech strip",
-                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button", "Hand card", "Order note", "Speed button"
+                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button", "Hand card", "Order note", "Speed button", "Home button"
             }.Select(b.Find).Where(item => item != null).Select(item => (Object)item.transform).ToArray());
 
             var titleScreen = SceneBuilder.Need<TitleScreen>(canvas);
@@ -332,6 +335,12 @@ namespace HotelJuragan.EditorTools
             var cleaner = SceneBuilder.Need<CleanerConversation>(canvas);
             b.Connect(cleaner, "director", director);
             b.Connect(cleaner, "panel", choicePanel);
+
+            var goHome = SceneBuilder.Need<HomeButton>(canvas);
+            b.Connect(goHome, "director", director);
+            b.Connect(goHome, "owner", owner);
+            b.Connect(goHome, "followCamera", followCamera);
+            b.Connect(goHome, "button", home);
 
             var warung = SceneBuilder.Need<WarungConversation>(canvas);
             b.Connect(warung, "director", director);

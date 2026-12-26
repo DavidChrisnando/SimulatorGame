@@ -87,7 +87,7 @@ namespace HotelJuragan.EditorTools
                 float x = Math.Max(0f, Math.Max(west - p.x, p.x - east)), z = Math.Max(0f, Math.Max(south - p.z, p.z - north));
                 return (float)Math.Sqrt(x * x + z * z);
             }
-            return Math.Min(To(-20f, 20f, -2.5f, 4f), To(-14.2f, 7f, 4f, 15f));
+            return Math.Min(To(-29.3f, 29.3f, -2.5f, 4f), To(-14.2f, 7f, 4f, 15f));
         }
 
         // ----- The four sides -----
@@ -147,17 +147,17 @@ namespace HotelJuragan.EditorTools
             DirtRoad(f, -30f, -45f);
             Yard(f, V(-29.5f, 0f, 7.8f), 5.2f, 2.8f, 12);
             House(p, V(-30f, 0f, 11.6f), 0f, 6.2f, 4.6f, false, Tone.Pink, Tone.WhiteShade, Tone.Cream, false);
-            LowWall(s, V(-33.5f, 0f, 5.6f), V(-30.6f, 0f, 5.6f), Tone.White);
-            LowWall(s, V(-28.4f, 0f, 5.6f), V(-25.2f, 0f, 5.6f), Tone.White);
+            LowWall(s, V(-33.5f, 0f, 5.75f), V(-30.6f, 0f, 5.75f), Tone.White);
+            LowWall(s, V(-28.4f, 0f, 5.75f), V(-25.2f, 0f, 5.75f), Tone.White);
             PlantShapes.Hedge(s, V(-24.9f, 0f, 6.4f), V(-24.9f, 0f, 9f), 0.85f, 4, Tone.Yellow);
 
             Vegetables(p, V(-18.6f, 0f, 12.6f), 3.4f, 3.6f, 1);
             BambooFence(s, V(-20.8f, 0f, 10.2f), V(-17f, 0f, 10.2f));
             PlantShapes.Bananas(s, V(-19.4f, 0f, 9f), 0.72f, 2);
             PlantShapes.RoundTree(s, V(-26f, 0f, 15.8f), 5.4f, 31, Tone.Red);
-            PlantShapes.Palm(s, V(-35.6f, 0f, 8f), 7.6f, 12);
+            PlantShapes.Palm(s, V(-38.6f, 0f, 12f), 7.6f, 12);
             PlantShapes.Bamboo(s, V(-29.4f, 0f, 23f), 5.4f, 6);
-            PlantShapes.Frangipani(s, V(-26.4f, 0f, 7.6f), 2.6f, 9);
+            PlantShapes.Frangipani(s, V(-26.2f, 0f, 8.1f), 2.4f, 9);
             PlantShapes.Bananas(s, V(-25.8f, 0f, 11.2f), 1.1f, 13);
             GrassAlong(s, V(-21f, 0f, 6.4f), V(-21.4f, 0f, 17f), 5, 91);
             GrassAlong(s, V(-31f, 0f, 2.6f), V(-40f, 0f, 2.8f), 4, 101);
@@ -177,7 +177,7 @@ namespace HotelJuragan.EditorTools
             Washing(s, V(12.6f, 0f, 14.9f), V(16.6f, 0f, 15.3f), 4);
             Coop(s, V(18.6f, 0f, 14.6f), 200f);
             PlantShapes.RoundTree(s, V(24.8f, 0f, 16.8f), 5.4f, 41, Tone.Yellow);
-            PlantShapes.Palm(s, V(34.4f, 0f, 7f), 7.4f, 21);
+            PlantShapes.Palm(s, V(37.6f, 0f, 11f), 7.4f, 21);
             PlantShapes.Bananas(s, V(18.8f, 0f, 9.6f), 0.9f, 3);
             PlantShapes.Bananas(s, V(24.4f, 0f, 12.8f), 1.1f, 17);
             PlantShapes.Bamboo(s, V(33f, 0f, 24f), 5.6f, 9);
@@ -329,7 +329,7 @@ namespace HotelJuragan.EditorTools
         private static void Workshop(Part part, Vector3 at)
         {
             SolidShape s = part.Near.At(at);
-            const float x = 3f, z = 2.2f, eave = 2.6f, ridge = 4.1f;
+            const float x = 3f, z = 2.2f, eave = 2.6f, ridge = 4.05f;
             s.Box(Tone.GlassLight, V(0f, 0f, 1f), V(6f, eave + 0.1f, 2.4f));
             foreach (int side in new[] { -1, 1 })
             {
