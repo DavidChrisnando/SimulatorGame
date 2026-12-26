@@ -36,6 +36,9 @@ namespace HotelJuragan.Tests
         /// <summary>True makes it rain every day from the third on. Someone who shelters then always takes a free room, if people may be invited.</summary>
         public static bool HasRain { get; set; }
 
+        /// <summary>True lets Bu Sri and Pak RT have their stories.</summary>
+        public static bool HasQuests { get; set; }
+
         /// <summary>Starts a new game and skips the title screen.</summary>
         public static IEnumerator LoadNewGame()
         {
@@ -64,6 +67,7 @@ namespace HotelJuragan.Tests
                 if (!HasPeopleInStreet) economy.invitesPerDay = 0;
                 economy.inviteChanceWhenTidy = economy.inviteChanceInRain = 1f;
                 economy.rainChance = HasRain ? 1f : 0f;
+                economy.neighboursHaveQuests = HasQuests;
                 economy.visitorsOnWeekday = 1;
                 economy.visitorsAtWeekend = 2;
                 if (EverybodyRests)
@@ -88,7 +92,7 @@ namespace HotelJuragan.Tests
         {
             Time.captureDeltaTime = 0f;
             Time.timeScale = 1f;
-            EverybodyRests = HasPeopleInStreet = MakesBeds = BoxesWaitAtGate = TakesBookings = HasTroubles = HasRain = false;
+            EverybodyRests = HasPeopleInStreet = MakesBeds = BoxesWaitAtGate = TakesBookings = HasTroubles = HasRain = HasQuests = false;
             // The scene is still running, so it must not write to the real folder from here on.
             foreach (HotelDirector director in Object.FindObjectsByType<HotelDirector>(FindObjectsSortMode.None)) director.enabled = false;
             SaveFile.FolderForTests = null;

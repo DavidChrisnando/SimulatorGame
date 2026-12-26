@@ -127,6 +127,11 @@ namespace HotelJuragan.Core
         public int favourDay; // The last day Pak RT asked for something. 0 in older saves.
         public int favourAnsweredDay;
         public int favourGivenDay;
+        public int questsDone; // The stories of the neighbours. 0 in older saves.
+        public int questSteps;
+        public int questDay;
+        public int questPostponedDay;
+        public int questsTold;
         public int towelsCarried; // Over the whole game, so the arrow knows when the player understands it.
 
         public List<FurnitureKind> storedFurniture = new List<FurnitureKind>(); // Bought, but not in a room. Empty in older saves.
@@ -150,6 +155,7 @@ namespace HotelJuragan.Core
             if (rooms.Any(room => !Enum.IsDefined(typeof(RoomState), room.state))) return "a room has an unknown state";
             if (!Enum.IsDefined(typeof(ToiletProblem), toiletProblem)) return "the toilet has an unknown problem";
             if (minute < 0 || balance < 0 || sheets < 0 || soaps < 0 || papers < 0 || foods < 0 || drinks < 0 || dirtySheets < 0 || sheetsInMachine < 0 || machineDoneAt < 0 || tidySheets < 0 || breakfastOrders < 0 || stars < 0 || invitesToday < 0 || invitedGuests < 0 || restaurantLevel < 0 || towelsInHands < 0 || papersInHands < 0 || sheetsInHands < 0 || towelsCarried < 0 || warungOrdersToday < 0 || carriesOrderTo < 0 || warungOrdersDelivered < 0 || favourDay < 0 || favourAnsweredDay < 0 || favourGivenDay < 0 || catPets < 0 || catPettedDay < 0 || catName < 0 || shelterAnsweredDay < 0 || shelterTookRoomDay < 0) return "a number is below zero";
+            if (!IsQuestPossible()) return "the story of a neighbour doesn't fit";
             if (transactions.Count > 0 && transactions.Sum(item => item.amount) != balance) return "the transactions don't add up to the balance";
             if (transactions.Select(item => item.id).Distinct().Count() != transactions.Count) return "a transaction is in it twice";
             if (stays.Select(stay => stay.number).Distinct().Count() != stays.Count) return "a stay is in it twice";
@@ -185,6 +191,13 @@ namespace HotelJuragan.Core
             if (!Enum.IsDefined(typeof(TroubleKind), trouble.kind) || !Enum.IsDefined(typeof(TroubleKind), trouble.nextKind)) return false;
             bool isNoise = trouble.kind == TroubleKind.Noise;
             return !isNoise || (trouble.roomNumber >= 1 && trouble.roomNumber <= rooms.Count && trouble.noisyRoom >= 1 && trouble.noisyRoom <= rooms.Count && trouble.roomNumber != trouble.noisyRoom);
+        }
+
+        private bool IsQuestPossible()
+        {
+            if (questsDone < 0 || questSteps < 0 || questDay < 0 || questPostponedDay < 0 || questsTold < 0 || questsDone > Quest.All.Count || questsTold > Quest.All.Count) return false;
+            if (questSteps > 0 && (questsDone == Quest.All.Count || questSteps >= Quest.All[questsDone].Steps.Count)) return false;
+            return questDay > 0 || (questsDone == 0 && questSteps == 0);
         }
 
         private bool IsBookingPossible()
