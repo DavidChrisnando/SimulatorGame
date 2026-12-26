@@ -29,7 +29,7 @@ Do these from top to bottom, one pull request each. Full instructions are in [PA
 
 An open pull request from a `partner/` branch counts as finished for her, even if this table still says Open. Go on with the next task.
 
-**Handed in on 26 December 2026.** The partner is finished with these. David's side puts them in the game in one of the next versions and merges the pull requests then.
+**Handed in on 26 December 2026.** The partner is finished with these, and they are in `main` since 27 December. The full test in Unity is still open.
 | ID | Work | Pull request |
 |---|---|---|
 | T-21 | Words for Sari, and an own thank-you for the towel | [29](https://github.com/DavidChrisnando/SimulatorGame/pull/29) |

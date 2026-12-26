@@ -48,7 +48,7 @@ Leave scripts, the `Neighbourhood` and `HotelMain` scenes, `Assets/_Game/Data`, 
    git lfs pull
    ```
    If `git pull --ff-only` refuses because her `main` has commits of its own, leave that `main` alone and run `git switch -c partner/t-41-playtest origin/main`.
-5. **Check it.** `git merge-base --is-ancestor 33fe5f8 HEAD` must succeed, because that is today's game. In `git lfs ls-files` every line needs a `*`. A `-` means that the file is still missing, so run `git lfs pull` again.
+5. **Check it.** `git merge-base --is-ancestor 8cdbe73 HEAD` must succeed, because that is today's game. In `git lfs ls-files` every line needs a `*`. A `-` means that the file is still missing, so run `git lfs pull` again.
 6. **Copy her saved game** before she plays. On a Mac it is the folder `~/Library/Application Support/DefaultCompany/HotelJuragan`. Copy it to `~/HotelJuragan-Backups/` with today's date in the name. If the folder doesn't exist, there is no saved game yet.
 7. Read the rest of this task again after updating, then guide her through it.
 
@@ -61,10 +61,16 @@ Leave scripts, the `Neighbourhood` and `HotelMain` scenes, `Assets/_Game/Data`, 
 If there are red lines in the Console or something looks pink or white, stop and show Claude.
 
 ### What is new
-The first four came with the newest version. If you already played earlier on 26 December, look at those and skip the rest.
+**This version is large, and its full test in Unity is still open.** It starts without errors, but small faults are possible. Please write down every one you see: what you did, the game day and time, and a screenshot. The first six rows are new since 26 December.
 
 | Look at | When and where |
 |---|---|
+| **Village:** a path behind the hotel with a garden, more houses and trees, animals, music, and small stories of the neighbours | The path opens with the first star. The street exercises early on Sunday, and a singer comes on Friday evening |
+| **Phone with pictures:** large cards, bars and colours instead of long sentences | H, then every app |
+| **Toilet in the yard:** the shared bathroom stands inside the fence. It is simple brick first, and your model comes with the first star | From the start |
+| **Solid vehicles and a clinic:** you can't walk through vehicles any more. If you are hit, Bidan Rini helps you at the clinic for free | In the street. The clinic is beside the east gate |
+| **Simpler early game:** the street is earth and the hotel looks plainer until the first star | Best with **Main Baru** |
+| **Your own five pieces:** the words for Sari and Hias, the icons above the doors, the breakfast pictures, the banana plants and the flower beds | The plants come with "Delapan pot" in Hias |
 | **Rain:** grey light, drops, wet ground, puddles and thunder. Someone waits under the roof of Kamar 1, and you can talk to them | About one day in three, from day 3. It starts between 13.30 and 15.00, or between 17.30 and 19.00 |
 | **Walking:** people move their legs and arms, and the owner holds things with both arms | Always. Watch a guest arrive, and Sari at work |
 | **Houses and vehicles:** Pak RT's house, Bu Sri's warung, the food cart, both street gates, cars, a truck and motorbikes | In the street. Vehicles come with a delivery |
@@ -78,10 +84,6 @@ The first four came with the newest version. If you already played earlier on 26
 | **Screens:** panels open softly, buttons press in, and money counts up or down | Everywhere |
 
 To see the evening sooner, use **Hotel Juragan > Test > Pass 1 hour** in Unity's top bar while the game runs.
-
-**Not in this version:**
-- More houses and trees, animals, passing traffic, a daybed for the owner, small stories of the neighbours, and music. They come with the next version, so don't look for them yet.
-- Your work from pull requests 29 to 33: the words, plants and icons. They come after that.
 
 ### Tell Claude what you think
 Short answers are fine, in English or Indonesian. Take a screenshot when something looks nice or wrong.
