@@ -17,13 +17,16 @@ namespace HotelJuragan.EditorTools
 
         private static Mesh unityBall;
 
+        public static Mesh Tiny => Load(TinyName, 8, 6);
+        public static Mesh Small => Load(SmallName, 14, 8);
+
         /// <summary>Gives a ball the simplest mesh that still looks round at this size. A mesh that someone chose by hand stays.</summary>
         public static void Fit(MeshFilter ball, Vector3 size)
         {
             if (!IsOne(ball.sharedMesh) && ball.sharedMesh != UnityBall()) return;
             float longest = Mathf.Max(size.x, size.y, size.z);
             float middle = size.x + size.y + size.z - longest - Mathf.Min(size.x, size.y, size.z);
-            Mesh wanted = longest <= TinyUpTo ? Load(TinyName, 8, 6) : middle <= SmallUpTo ? Load(SmallName, 14, 8) : UnityBall();
+            Mesh wanted = longest <= TinyUpTo ? Tiny : middle <= SmallUpTo ? Small : UnityBall();
             if (ball.sharedMesh != wanted) ball.sharedMesh = wanted;
         }
 

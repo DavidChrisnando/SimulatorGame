@@ -20,7 +20,7 @@ namespace HotelJuragan.EditorTools
             // colliders, so the walkable area stays as it is.
             Material colours = PictureColours("Street colours", StreetShapes.LoadColours());
             b.Model("Street ground model", street, Vector3.zero, StreetShapes.Load("Street ground with bridges to the path", StreetShapes.Ground), new[] { colours }, false);
-            b.Model("Street things model", street, Vector3.zero, StreetShapes.Load("Street things", StreetShapes.Things), new[] { colours });
+            Standing(b, "Street things model", street, StreetShapes.Load("Street things", StreetShapes.Things), new[] { colours }, LowShadow);
             for (int i = 1; i <= 8; i++) b.Retire("Bush " + i); // The hedges took the place of these equal balls.
         }
 
@@ -34,8 +34,8 @@ namespace HotelJuragan.EditorTools
             b.Box(id + " north post", gate, new Vector3(0f, 0f, 2.9f), new Vector3(0.7f, 3.4f, 0.7f), brick);
             b.Box(id + " beam", gate, new Vector3(0f, 3.4f, 0f), new Vector3(0.8f, 0.4f, 7f), brick);
             RoundCollider(b.Find(id + " north post"));
-            // They stop people and tell the camera what is in its way, and the model is what everybody sees.
-            if (SolidModel(b, id + " model", gate, SolidShape.Load("Gapura", HouseShapes.Gapura)) == null) return;
+            // The boxes stop people and tell the camera what is in its way, and the model is what everybody sees.
+            if (StandingModel(b, id + " model", gate, SolidShape.Load("Gapura", HouseShapes.Gapura), NearShadow) == null) return;
             HideShapes(b, id + " south post", id + " north post", id + " beam");
         }
 

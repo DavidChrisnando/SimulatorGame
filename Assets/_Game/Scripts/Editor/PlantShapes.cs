@@ -196,7 +196,24 @@ namespace HotelJuragan.EditorTools
         {
             s.At();
             Tone tone = number % 4 == 0 ? Tone.Leaf : number % 4 == 2 ? Tone.Shutter : Tone.LeafDark;
-            s.Ball(tone, foot + V(0f, height * 0.42f, 0f), V(width, height * 1.16f, width * 0.85f), 7, 3);
+            // Rows in degrees from the top. The last one is at the ground, and nobody sees what a ball would have below it.
+            double[] rows = { 0, 45, 90, 136 };
+            const int corners = 6;
+            Vector3 On(int row, int corner)
+            {
+                double down = rows[row] * Math.PI / 180, way = 2 * Math.PI * (corner + row * 0.5) / corners;
+                return V((float)(Math.Sin(down) * Math.Cos(way)) * width * 0.5f, (float)Math.Cos(down) * height * 0.58f, (float)(Math.Sin(down) * Math.Sin(way)) * width * 0.425f);
+            }
+            Vector3 middle = foot + V(0f, height * 0.42f, 0f);
+            for (int row = 0; row < rows.Length - 1; row++)
+            {
+                for (int i = 0; i < corners; i++)
+                {
+                    Vector3 a = On(row, i), b = On(row, i + 1), c = On(row + 1, i), d = On(row + 1, i + 1);
+                    if (row > 0) s.Triangle(tone, middle + a, middle + b, middle + c, a + b + c);
+                    s.Triangle(tone, middle + b, middle + c, middle + d, b + c + d);
+                }
+            }
         }
     }
 }

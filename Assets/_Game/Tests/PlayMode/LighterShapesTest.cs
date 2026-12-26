@@ -87,6 +87,90 @@ namespace HotelJuragan.Tests
             }
         }
 
+        [Test]
+        public void ASheetKeepsItsSizeWhenItsShapeGetsSimpler()
+        {
+            // A leaf or a cloth with both sides, in many small squares. Without care its edges would shrink away.
+            var points = new List<Vector3>();
+            var corners = new List<int>();
+            for (int i = 0; i <= 8; i++) points.AddRange(new[] { new Vector3(i * 0.05f, 0f, 0f), new Vector3(i * 0.05f, 0.4f, 0f) });
+            for (int i = 0; i < 16; i += 2)
+            {
+                corners.AddRange(new[] { i, i + 1, i + 2, i + 1, i + 3, i + 2 });
+                corners.AddRange(new[] { i, i + 2, i + 1, i + 1, i + 2, i + 3 });
+            }
+            SimplerShape simple = SimplerShape.Of(points.ToArray(), corners.ToArray(), 0, 0.01f, 0f);
+            Assert.Less(simple.Corners.Count, corners.Count / 2);
+            Vector3[] used = simple.Corners.Select(corner => simple.Points[corner]).ToArray();
+            Assert.AreEqual(0.4f, used.Max(point => point.x) - used.Min(point => point.x), 0.02f);
+            Assert.AreEqual(0.4f, used.Max(point => point.y) - used.Min(point => point.y), 0.02f);
+        }
+
+        [Test]
+        public void AShadowLeavesOutWhatTheSunNeverReaches()
+        {
+            Vector3[] ways = DayLight.Directions().ToArray();
+            Assert.Greater(ways.Length, 20);
+            foreach (Vector3 way in ways)
+            {
+                Assert.Less(way.y, 0f, "Light comes from above.");
+                Assert.Greater(way.z, 0f, "The sun and the moon stand on the side of the street.");
+            }
+            Mesh box = Primitive(PrimitiveType.Cube);
+            Vector3[] points = box.vertices, normals = box.normals;
+            int[] corners = box.triangles;
+            bool[] isLit = SeenSides.From(ways.Select(way => -way), points, corners, 0.02f);
+            for (int i = 0; i < isLit.Length; i++)
+            {
+                Vector3 side = normals[corners[i * 3]];
+                Assert.AreEqual(side.y > -0.5f && side.z < 0.5f, isLit[i], "Side " + side);
+            }
+        }
+
+        [Test]
+        public void TheShadowOfAHouseIsMuchSimplerAndNotLarger()
+        {
+            foreach (SolidShape model in new[] { HouseShapes.House(), KampungShapes.Model(KampungShapes.Building.Clinic), KampungShapes.Near(KampungShapes.Side.West) })
+            {
+                Vector3[] points = model.Points.ToArray();
+                SolidShape shadow = NeighbourhoodGenerator.ShadowShape(points, Enumerable.Range(0, points.Length).ToArray(), model.Sways.Select(sway => new Vector2(sway, 0f)).ToArray(),
+                    0.05f, DayLight.Directions().Select(way => -way).ToArray());
+                Assert.Greater(shadow.Triangles, 20);
+                Assert.Less(shadow.Triangles, model.Triangles / 2);
+                var box = new Bounds(points[0], Vector3.zero);
+                foreach (Vector3 point in points) box.Encapsulate(point);
+                box.Expand(0.15f);
+                foreach (Vector3 point in shadow.Points) Assert.IsTrue(box.Contains(point), "Outside the model at " + point);
+                if (model.Sways.Max() > 0.1f) Assert.Greater(shadow.Sways.Max(), 0.1f, "The shadow of a plant moves with it.");
+            }
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator ThingsThatStandHaveOneSimpleShadow()
+        {
+            var list = AssetDatabase.LoadAssetAtPath<LighterShapes>(Folder + "Village shadows.asset");
+            Assert.IsNotNull(list, "Run Build Neighbourhood first.");
+            Assert.Greater(list.Pairs.Count, 12);
+            yield return TestScene.LoadNewGame();
+            MeshRenderer[] all = Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (LighterShapes.Pair pair in list.Pairs)
+            {
+                Assert.IsTrue(pair.model != null && pair.lighter != null);
+                Assert.Less(Triangles(pair.lighter), Triangles(pair.model) * 2 / 3, pair.model.name);
+                MeshRenderer[] shadows = all.Where(item => MeshOf(item) == pair.lighter).ToArray();
+                foreach (MeshRenderer shadow in shadows)
+                {
+                    Assert.AreEqual(ShadowCastingMode.ShadowsOnly, shadow.shadowCastingMode, shadow.name);
+                    Assert.Less(Quaternion.Angle(shadows[0].transform.rotation, shadow.transform.rotation), 1f, shadow.name + " is turned, so its shadow would miss a side.");
+                    MeshRenderer model = all.Single(item => item.transform.parent == shadow.transform.parent && item.name + " shadow" == shadow.name);
+                    Assert.AreEqual(pair.model, MeshOf(model), model.name);
+                    Assert.AreEqual(ShadowCastingMode.Off, model.shadowCastingMode, model.name + " would have two shadows.");
+                    Assert.Less(Vector3.Distance(model.transform.position, shadow.transform.position), 0.001f, model.name);
+                }
+            }
+        }
+
         [UnityTest]
         [Timeout(120000)]
         public IEnumerator TheShadowOfAPersonFollowsThem()
@@ -164,6 +248,8 @@ namespace HotelJuragan.Tests
         }
 
         private static long People(List<TriangleReport.Line> groups) => groups.First(group => group.Name == "People outside").Picture;
+
+        private static Mesh MeshOf(MeshRenderer item) => item.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
 
         private static long Triangles(Mesh mesh)
         {

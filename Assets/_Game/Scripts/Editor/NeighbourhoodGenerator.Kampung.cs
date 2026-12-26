@@ -23,8 +23,8 @@ namespace HotelJuragan.EditorTools
             foreach (Side side in new[] { Side.North, Side.West, Side.East, Side.South })
             {
                 string name = "Kampung " + side.ToString().ToLowerInvariant();
-                b.Model(name + " model", kampung, Vector3.zero, SolidShape.Load(name + (side == Side.South ? "" : " beside the path"), () => KampungShapes.Near(side)), colours);
-                b.Model(name + " far model", kampung, Vector3.zero, SolidShape.Load(name + (side == Side.West ? " far with garden" : " far"), () => KampungShapes.Far(side)), colours, false);
+                Standing(b, name + " model", kampung, SolidShape.Load(name + (side == Side.South ? "" : " beside the path"), () => KampungShapes.Near(side)), colours, FarShadow);
+                b.Model(name + " far model", kampung, Vector3.zero, SolidShape.Load(name + (side == Side.West ? " far with garden, round" : " far, round"), () => KampungShapes.Far(side)), colours, false);
             }
             foreach (Building building in (Building[])Enum.GetValues(typeof(Building)))
             {
@@ -32,7 +32,7 @@ namespace HotelJuragan.EditorTools
                 Transform house = b.Group(name, kampung);
                 if (house == null) continue;
                 SceneBuilder.Need<HideWhenBlocking>(ObjectOf(house));
-                b.Model(name + " model", house, Vector3.zero, SolidShape.Load(name, () => KampungShapes.Model(building)), colours);
+                Standing(b, name + " model", house, SolidShape.Load(name, () => KampungShapes.Model(building)), colours, FarShadow);
                 b.Model(name + " windows", house, Vector3.zero, SolidShape.Load(name + " windows", () => KampungShapes.WindowsOf(building)), new[] { glass }, false);
                 Bounds box = KampungShapes.BoxOf(building);
                 Solid(b, name + " box", house, box.center, box.size);

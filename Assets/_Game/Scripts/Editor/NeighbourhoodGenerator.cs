@@ -115,6 +115,7 @@ namespace HotelJuragan.EditorTools
             }
             GameObject rubbish = builder.Find("Plot rubbish"); // Each piece shrinks on its own.
             builder.ListJoinedParts(rubbish != null ? rubbish.transform : null, kampung); // The kampung stays in sides, so what is out of the picture isn't drawn.
+            builder.Connect(Object.FindFirstObjectByType<JoinedParts>(), "shadows", ThingShadows());
             builder.Report();
 
             Undo.CollapseUndoOperations(undoGroup);

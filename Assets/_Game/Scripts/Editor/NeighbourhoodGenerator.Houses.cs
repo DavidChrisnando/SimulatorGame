@@ -12,27 +12,27 @@ namespace HotelJuragan.EditorTools
     {
         private static void HouseLooks(SceneBuilder b, Transform house)
         {
-            if (SolidModel(b, "House model", house, SolidShape.Load("House", HouseShapes.House)) == null) return;
+            if (StandingModel(b, "House model", house, SolidShape.Load("House", HouseShapes.House), FarShadow) == null) return;
             HideShapes(b, "House walls", "House roof", "House roof top");
             RetireAll(b, "House door", "House window");
         }
 
         private static void WarungLooks(SceneBuilder b, Transform warung)
         {
-            if (SolidModel(b, "Warung model", warung, SolidShape.Load("Warung", HouseShapes.Warung)) == null) return;
+            if (StandingModel(b, "Warung model", warung, SolidShape.Load("Warung", HouseShapes.Warung), FarShadow) == null) return;
             HideShapes(b, "Warung walls", "Warung roof", "Warung counter");
         }
 
         /// <summary>The roof is apart from the cart, because it can hide together with its board.</summary>
         private static void CartLooks(SceneBuilder b, Transform cart, Transform roof)
         {
-            if (SolidModel(b, "Restaurant cart model", cart, SolidShape.Load("Food cart", HouseShapes.Cart)) != null)
+            if (StandingModel(b, "Restaurant cart model", cart, SolidShape.Load("Food cart", HouseShapes.Cart), NearShadow) != null)
             {
                 HideShapes(b, "Restaurant counter");
                 RetireAll(b, "Restaurant counter top", "Restaurant pot", "Restaurant post west", "Restaurant post east");
                 for (int i = 1; i <= 4; i++) RetireAll(b, "Restaurant plate " + i, "Restaurant food " + i);
             }
-            if (SolidModel(b, "Restaurant roof model", roof, SolidShape.Load("Food cart roof", HouseShapes.CartRoof)) == null) return;
+            if (StandingModel(b, "Restaurant roof model", roof, SolidShape.Load("Food cart roof", HouseShapes.CartRoof), NearShadow) == null) return;
             for (int i = 1; i <= 6; i++) b.Retire("Restaurant roof stripe " + i);
         }
 
@@ -55,13 +55,13 @@ namespace HotelJuragan.EditorTools
         private static void ParkedCar(SceneBuilder b, Transform car, string id, int colour)
         {
             (string name, Tone body, Tone dark) = VehicleColours[colour];
-            if (SolidModel(b, id + " model", car, SolidShape.Load("Car " + name, () => VehicleShapes.Car(body, dark, body))) != null) RetireVehicle(b, id);
+            if (StandingModel(b, id + " model", car, SolidShape.Load("Car " + name, () => VehicleShapes.Car(body, dark, body)), NearShadow) != null) RetireVehicle(b, id);
         }
 
         private static void ParkedMotorbike(SceneBuilder b, Transform bike, string id, int colour)
         {
             (string name, Tone body, Tone dark) = VehicleColours[colour];
-            if (SolidModel(b, id + " model", bike, SolidShape.Load("Motorbike " + name, () => VehicleShapes.Motorbike(body, dark, false))) != null) RetireMotorbike(b, id);
+            if (StandingModel(b, id + " model", bike, SolidShape.Load("Motorbike " + name, () => VehicleShapes.Motorbike(body, dark, false)), NearShadow) != null) RetireMotorbike(b, id);
         }
 
         private static void DeliveryTruck(SceneBuilder b, Transform truck)

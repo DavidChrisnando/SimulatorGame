@@ -28,7 +28,13 @@ namespace HotelJuragan.Tests
                 StreetStrip strip = StreetPlan.Strips[i];
                 Assert.Greater(strip.Area.width, 0f);
                 Assert.Greater(strip.Area.height, 0f);
-                for (int other = 0; other < i; other++) Assert.IsFalse(strip.Area.Overlaps(StreetPlan.Strips[other].Area), $"{other} and {i} overlap.");
+                for (int other = 0; other < i; other++)
+                {
+                    // Neighbours share an edge, and a Rect works its far edge out from its size. So the last digit can differ.
+                    Rect a = strip.Area, b = StreetPlan.Strips[other].Area;
+                    float wide = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin), deep = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin);
+                    Assert.IsFalse(wide > 0.001f && deep > 0.001f, $"{other} and {i} overlap by {wide} x {deep} metres.");
+                }
             }
             Assert.IsTrue(StreetPlan.TryFind(new Vector3(4f, 0f, 3.3f), out StreetStrip pavement));
             Assert.AreEqual(StreetGround.Pavement, pavement.Ground);

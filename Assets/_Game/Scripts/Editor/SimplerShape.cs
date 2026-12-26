@@ -138,22 +138,26 @@ namespace HotelJuragan.EditorTools
                 around.Add(new HashSet<int>());
             }
             var sides = new Dictionary<(int, int), int>(); // How many triangles share this edge.
+            var sheets = new HashSet<(int, int, int)>(); // A leaf or a cloth has the same triangle twice, once for each side.
             left = Corners.Count / 3;
             for (int t = 0; t < left; t++)
             {
                 isGone.Add(false);
                 Vector3 across = Across(t, -1, default);
                 double length = System.Math.Sqrt(across.sqrMagnitude);
+                int low = System.Math.Min(Corners[t * 3], System.Math.Min(Corners[t * 3 + 1], Corners[t * 3 + 2]));
+                int high = System.Math.Max(Corners[t * 3], System.Math.Max(Corners[t * 3 + 1], Corners[t * 3 + 2]));
+                bool isNew = sheets.Add((low, Corners[t * 3] + Corners[t * 3 + 1] + Corners[t * 3 + 2] - low - high, high));
                 for (int i = 0; i < 3; i++)
                 {
                     int a = Corners[t * 3 + i], b = Corners[t * 3 + (i + 1) % 3];
                     around[a].Add(t);
                     (int, int) edge = a < b ? (a, b) : (b, a);
-                    sides[edge] = sides.TryGetValue(edge, out int count) ? count + 1 : 1;
+                    if (isNew) sides[edge] = sides.TryGetValue(edge, out int count) ? count + 1 : 1;
                     if (length > 0) AddPlane(a, across, length, length * 0.5);
                 }
             }
-            // An open edge, such as the end of a sleeve, stays where it is.
+            // An open edge, such as the end of a sleeve or the edge of a leaf, stays where it is.
             for (int t = 0; t < left; t++)
             {
                 Vector3 across = Across(t, -1, default);

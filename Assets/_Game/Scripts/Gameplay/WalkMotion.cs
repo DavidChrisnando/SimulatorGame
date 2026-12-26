@@ -266,7 +266,9 @@ namespace HotelJuragan.Gameplay
             {
                 float seconds = walked > 0f ? SecondsToWalkAway : SecondsFor(visible);
                 strength = Mathf.MoveTowards(strength, 0f, part / seconds);
-                if (strength > 0f) return;
+                // As soon as nothing of it is left in the picture. Otherwise the person stands already while the rest still waits for it.
+                if (Steps(strength) > 0) return;
+                strength = 0f;
                 if (visible == PersonMove.Sleep) UseBoundsOfModel();
                 visible = wanted;
                 since = Time.time;
@@ -278,10 +280,13 @@ namespace HotelJuragan.Gameplay
             if (visible != PersonMove.None) strength = Mathf.MoveTowards(strength, 1f, part / SecondsFor(visible));
         }
 
+        /// <summary>How much of a move the shader shows. The number for it has room for 31 steps.</summary>
+        private static int Steps(float strength) => Mathf.RoundToInt(strength * 31f);
+
         private static float SecondsFor(PersonMove move) =>
             move == PersonMove.Sleep ? SecondsToLieDown : move == PersonMove.Sit || move == PersonMove.Pet ? SecondsToSit : SecondsToMove;
 
-        /// <summary>ResetLocalBounds alone keeps the long box of someone who lay down, until something else changes the renderer.</summary>
+        /// <summary>Someone who gets up takes as much room as their model again, and so does their shadow.</summary>
         private void UseBoundsOfModel()
         {
             Mesh model = GetComponent<MeshFilter>().sharedMesh;
@@ -363,7 +368,7 @@ namespace HotelJuragan.Gameplay
         {
             uint number = 1u << 30; // Also keeps it a normal number for graphics chips that read it as one with a decimal point.
             uint legs = (uint)Mathf.RoundToInt(Mathf.Clamp01(swing / WidestSwing) * 63f);
-            uint much = visible == PersonMove.None ? 0u : (uint)Mathf.RoundToInt(strength * 31f);
+            uint much = visible == PersonMove.None ? 0u : (uint)Steps(strength);
             if (legs == 0 && much > 0)
             {
                 number |= (uint)visible;
