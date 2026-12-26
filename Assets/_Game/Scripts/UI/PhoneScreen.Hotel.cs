@@ -3,12 +3,40 @@ using System.Collections.Generic;
 using System.Linq;
 using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
+using UnityEngine;
 
 namespace HotelJuragan.UI
 {
     // The pages about the hotel itself: the level and stars, the team, decoration, rooms, prices and furniture.
     public sealed partial class PhoneScreen
     {
+        // One picture for each value of the list that is named, in the same order.
+        private static readonly PhonePicture[] GoalPictures = { PhonePicture.Guests, PhonePicture.Towel, PhonePicture.RoomReady, PhonePicture.BreakfastCase }; // GoalKind
+        private static readonly PhonePicture[] StarPictures = // StarNeed
+        {
+            PhonePicture.Mattress, PhonePicture.Fan, PhonePicture.BreakfastCase, PhonePicture.Happy, PhonePicture.RoomBuilding, PhonePicture.Bathroom,
+            PhonePicture.Ac, PhonePicture.Restaurant, PhonePicture.Parking
+        };
+        private static readonly PhonePicture[] LockedPictures = // LockedKind
+        {
+            PhonePicture.Savings, PhonePicture.Broom, PhonePicture.Supplier, PhonePicture.YardStone, PhonePicture.Towel, PhonePicture.Land, PhonePicture.RoomBuilding,
+            PhonePicture.Bathroom, PhonePicture.SpringBed, PhonePicture.Paint, PhonePicture.Reception, PhonePicture.Wrench, PhonePicture.Upstairs,
+            PhonePicture.Restaurant, PhonePicture.ModernBed
+        };
+        private static readonly PhonePicture[] SkillPictures = { PhonePicture.Broom, PhonePicture.Wrench, PhonePicture.Cooking, PhonePicture.Washing }; // Skill
+        private static readonly PhonePicture[] DecorPictures = // DecorSlot
+        {
+            PhonePicture.Garden, PhonePicture.Bench, PhonePicture.Lights, PhonePicture.Paint, PhonePicture.Terrace, PhonePicture.RoadSign, PhonePicture.Curtains,
+            PhonePicture.Parking, PhonePicture.YardStone, PhonePicture.Pots, PhonePicture.Doorway, PhonePicture.Entrance, PhonePicture.Uniform,
+            PhonePicture.Reception, PhonePicture.BreakfastCase
+        };
+        private static readonly PhonePicture[] FurniturePictures = // FurnitureKind
+        {
+            PhonePicture.EmptyPlace, PhonePicture.Desk, PhonePicture.Plant, PhonePicture.Wardrobe, PhonePicture.Television, PhonePicture.Fridge
+        };
+
+        private static float PartOf(double done, double needed) => needed <= 0 ? 1f : Mathf.Clamp01((float)(done / needed));
+
         private string NameOf(LevelGoal goal) => texts.Get("level.goal." + goal.Kind.ToString().ToLowerInvariant());
 
         private static string CountOf(LevelGoal goal) => Math.Min(goal.Done, goal.Needed) + "/" + goal.Needed;
@@ -16,39 +44,52 @@ namespace HotelJuragan.UI
         /// <summary>The levels and the checklist for a star, each on its own page. What still has something to do comes first.</summary>
         private void AddLevel()
         {
-            List<Row> levels = LevelRows();
-            List<Row> star = StarRows();
+            List<PhoneRow> levels = LevelRows();
+            List<PhoneRow> star = StarRows();
             var all = game.Level < LevelGoal.LastLevel ? levels.Concat(star) : star.Concat(levels);
             rowCount = levels.Count + star.Count;
             // The best news of the game isn't left on the second page.
             if (game.CanAskForStar) all = new[] { star[star.Count - 1] }.Concat(all.Where(row => row != star[star.Count - 1]));
-            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+            rows.AddRange(all.Skip(firstRow).Take(rowViews.Length));
         }
 
-        private List<Row> LevelRows()
+        private List<PhoneRow> LevelRows()
         {
             int next = game.Level + 1;
-            var list = new List<Row> { new Row { Words = texts.Get("level.now", game.Level, texts.Get("level.name." + game.Level)) } };
+            var list = new List<PhoneRow> { new PhoneRow { Words = texts.Get("level.now", game.Level, texts.Get("level.name." + game.Level)), Picture = PhonePicture.Trophy } };
             if (next > LevelGoal.LastLevel)
             {
                 // What the player has achieved so far, because there is no next goal to show.
-                foreach (LevelGoal goal in game.GoalsFor(game.Level)) list.Add(new Row { Words = NameOf(goal), Value = goal.Done.ToString() });
+                foreach (LevelGoal goal in game.GoalsFor(game.Level)) list.Add(new PhoneRow { Words = NameOf(goal), Value = goal.Done.ToString(), Picture = GoalPictures[(int)goal.Kind], Tone = PhoneTone.Good });
                 list.Add(WithLocked(texts.Get("level.all_done")));
-                if (game.Stars > 0) list.Add(new Row { Words = texts.Get("star.have", game.Stars) });
+                if (game.Stars > 0) list.Add(new PhoneRow { Words = texts.Get("star.have", game.Stars), Picture = PhonePicture.Star, Tone = PhoneTone.Good });
                 return list;
             }
-            list.Add(new Row { Words = texts.Get("level.next", next, texts.Get("level.name." + next)) });
-            foreach (LevelGoal goal in game.GoalsFor(next)) list.Add(new Row { Words = NameOf(goal), Value = CountOf(goal) });
+            list.Add(new PhoneRow { Words = texts.Get("level.next", next, texts.Get("level.name." + next)), Picture = PhonePicture.Chart });
+            foreach (LevelGoal goal in game.GoalsFor(next))
+            {
+                list.Add(new PhoneRow
+                {
+                    Words = NameOf(goal),
+                    Value = CountOf(goal),
+                    Picture = GoalPictures[(int)goal.Kind],
+                    Tone = goal.IsReached ? PhoneTone.Good : PhoneTone.Plain,
+                    Meter = PartOf(goal.Done, goal.Needed)
+                });
+            }
             list.Add(WithLocked(texts.Get("level.reward", texts.Get("level.reward." + next))));
             return list;
         }
 
         /// <summary>A row that also leads to everything that is still locked.</summary>
-        private Row WithLocked(string words)
+        private PhoneRow WithLocked(string words)
         {
             int locked = game.LockedThings().Count;
-            return locked == 0 ? new Row { Words = words }
-                : new Row { Words = words, Value = texts.Get("locked.count", locked), Tapped = () => ShowRows(PhonePage.Locked, 0) };
+            var row = new PhoneRow { Words = words, Picture = PhonePicture.Gift };
+            if (locked == 0) return row;
+            row.Value = texts.Get("locked.count", locked);
+            row.Tapped = () => ShowRows(PhonePage.Locked, 0);
+            return row;
         }
 
         /// <summary>What opens later, with what is still needed for it.</summary>
@@ -56,25 +97,30 @@ namespace HotelJuragan.UI
         {
             IReadOnlyList<LockedThing> all = game.LockedThings();
             rowCount = all.Count;
-            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length).Select(LockedRow));
+            rows.AddRange(all.Skip(firstRow).Take(rowViews.Length).Select(LockedRow));
         }
 
-        private Row LockedRow(LockedThing thing) => new Row
+        private PhoneRow LockedRow(LockedThing thing) => new PhoneRow
         {
             Words = texts.Get("locked." + ((int)thing.Kind + 1)),
-            Value = texts.Get("locked.need." + ((int)thing.Need + 1), thing.Has, thing.Needed)
+            Value = texts.Get("locked.need." + ((int)thing.Need + 1), thing.Has, thing.Needed),
+            Picture = LockedPictures[(int)thing.Kind],
+            Tone = PhoneTone.Locked,
+            Meter = PartOf(thing.Has, thing.Needed)
         };
 
         /// <summary>Empty before Kamar 2, and while the next star is still far away.</summary>
-        private List<Row> StarRows()
+        private List<PhoneRow> StarRows()
         {
-            var list = new List<Row>();
+            var list = new List<PhoneRow>();
             if (game.Stars >= 2)
             {
-                list.Add(new Row
+                list.Add(new PhoneRow
                 {
                     Words = texts.Get(game.DoOfficesSendGuests ? "star.offices_come" : "star.offices_wait"),
-                    Value = texts.Get("star.rating", GameTexts.OneDecimal(game.Rating), GameTexts.OneDecimal(game.RatingForOffices))
+                    Value = texts.Get("star.rating", GameTexts.OneDecimal(game.Rating), GameTexts.OneDecimal(game.RatingForOffices)),
+                    Picture = PhonePicture.Guests,
+                    Tone = game.DoOfficesSendGuests ? PhoneTone.Good : PhoneTone.Warn
                 });
             }
             if (!game.IsStarAvailable) return list;
@@ -82,13 +128,24 @@ namespace HotelJuragan.UI
             {
                 string count = goal.Need != StarNeed.Rating ? goal.Done + "/" + goal.Needed
                     : texts.Get("star.rating", goal.Done > 0 ? GameTexts.OneDecimal(goal.Done) : "-", GameTexts.OneDecimal(goal.Needed));
-                list.Add(new Row { Words = texts.Get("star.goal." + ((int)goal.Need + 1)), Value = count });
+                // How to get it is only worth reading while it is missing.
+                string[] words = texts.Get("star.goal." + ((int)goal.Need + 1)).Split('\n');
+                list.Add(new PhoneRow
+                {
+                    Words = goal.IsReached ? words[0] : string.Join("\n", words),
+                    Value = count,
+                    Picture = StarPictures[(int)goal.Need],
+                    Tone = goal.IsReached ? PhoneTone.Good : PhoneTone.Plain,
+                    Meter = PartOf(goal.Done, goal.Needed)
+                });
             }
             bool ready = game.CanAskForStar;
-            list.Add(new Row
+            list.Add(new PhoneRow
             {
                 Words = texts.Get("star.ask", game.Stars + 1, Rupiah.Format(game.StarPriceExtra), texts.Get("star.reward." + (game.Stars + 1))),
                 Value = texts.Get(ready ? "star.ready" : "star.not_yet"),
+                Picture = PhonePicture.Star,
+                Tone = ready ? PhoneTone.Ask : PhoneTone.Locked,
                 Tapped = !ready ? (Action)null : () =>
                 {
                     Close(); // So the player sees the news.
@@ -104,7 +161,7 @@ namespace HotelJuragan.UI
             foreach (Worker worker in Enum.GetValues(typeof(Worker)))
             {
                 string line = worker == Worker.Owner ? "team.owner" : !game.Cleaner.IsHired ? "team.sari_free" : "team.sari." + SariDoes;
-                rows.Add(new Row
+                rows.Add(new PhoneRow
                 {
                     Words = texts.Get("worker." + ((int)worker + 1)) + "\n" + texts.Get(line, Rupiah.Format(game.CleanerWage)),
                     Value = texts.Get("team.skills"),
@@ -133,16 +190,17 @@ namespace HotelJuragan.UI
         }
 
         /// <summary>Hires Sari or ends her work at any hour, also while she is at home. The first tap asks.</summary>
-        private Row SariRow()
+        private PhoneRow SariRow()
         {
             const int position = 0;
             bool isHired = game.Cleaner.IsHired;
             bool chosen = chosenOrder == position;
-            return new Row
+            return new PhoneRow
             {
                 Words = texts.Get(isHired ? "team.sari_works" : "sari.offer", Rupiah.Format(game.CleanerWage)),
                 Value = texts.Get(chosen ? "team.sure" : isHired ? "team.end" : "team.hire"),
                 Person = Portrait.Sari,
+                Tone = chosen ? PhoneTone.Ask : isHired ? PhoneTone.Good : PhoneTone.Plain,
                 Tapped = !isHired && !game.CanHireCleaner ? (Action)null : () =>
                 {
                     if (chosen && isHired) game.DismissCleaner();
@@ -154,7 +212,7 @@ namespace HotelJuragan.UI
         }
 
         /// <summary>The first tap asks, and the second one hires or ends the work.</summary>
-        private Row HelperRow(HelperRole role)
+        private PhoneRow HelperRow(HelperRole role)
         {
             int position = (int)role;
             string number = (position + 1).ToString();
@@ -163,13 +221,14 @@ namespace HotelJuragan.UI
             bool chosen = chosenOrder == position;
             string value = !canTap ? texts.Get("team.rooms_needed", game.RoomsNeededFor(role))
                 : texts.Get(chosen ? "team.sure" : isHired ? "team.end" : "team.hire");
-            return new Row
+            return new PhoneRow
             {
                 Words = texts.Get("helper.name." + number) + "\n" + (isHired && game.IsPaidToday(role)
                     ? texts.Get("helper.today." + number, game.DoneToday(role))
                     : texts.Get("helper.offer." + number, Rupiah.Format(game.WageOf(role)))),
                 Value = value,
                 Person = role != HelperRole.Receptionist ? Portrait.PakJoko : game.HasUniforms ? Portrait.DimasInUniform : Portrait.Dimas,
+                Tone = chosen ? PhoneTone.Ask : !canTap ? PhoneTone.Locked : isHired ? PhoneTone.Good : PhoneTone.Plain,
                 Tapped = !canTap ? (Action)null : () =>
                 {
                     if (chosen && isHired) game.Dismiss(role);
@@ -195,23 +254,25 @@ namespace HotelJuragan.UI
                 int level = game.SkillLevel(worker, skill);
                 // Sari only cleans.
                 JobKind? job = worker == Worker.Owner || skill == Skill.Cleaning ? HotelGame.UsualJob(skill) : null;
-                rows.Add(new Row
+                rows.Add(new PhoneRow
                 {
-                    Words = texts.Get("skill.row", name, level) + "\n" + (job.HasValue ? SkillInShort(worker, skill, job.Value, level) : texts.Get("skill.not_used")),
-                    Value = job.HasValue ? texts.Get("skill.seconds", game.SecondsAtLevel(job.Value, level)) : ""
+                    Words = texts.Get("skill.row", name, level) + "\n" + (job.HasValue ? SkillInShort(worker, skill, level) : texts.Get("skill.not_used")),
+                    Value = job.HasValue ? texts.Get("skill.seconds", game.SecondsAtLevel(job.Value, level)) : "",
+                    Picture = SkillPictures[(int)skill],
+                    Tone = !job.HasValue ? PhoneTone.Locked : level >= game.LastSkillLevel ? PhoneTone.Good : PhoneTone.Plain,
+                    Meter = !job.HasValue ? -1f : level >= game.LastSkillLevel ? 1f : PartOf(game.XpOf(worker, skill), game.XpForLevel(level + 1))
                 });
             }
             // Before there is a team, the player sees who can come. With Sari, what she can still learn.
             rows.AddRange(game.LockedThings()
                 .Where(thing => worker == Worker.Sari ? thing.Need == LockedNeed.SariSkill : thing.Kind == LockedKind.Sari)
-                .Take(rowButtons.Length - rows.Count).Select(LockedRow));
+                .Take(rowViews.Length - rows.Count).Select(LockedRow));
         }
 
-        private string SkillInShort(Worker worker, Skill skill, JobKind job, int level)
+        private string SkillInShort(Worker worker, Skill skill, int level)
         {
             if (level >= game.LastSkillLevel) return texts.Get("skill.highest");
-            return texts.Get("skill.progress", game.XpOf(worker, skill), game.XpForLevel(level + 1),
-                game.SecondsAtLevel(job, level + 1));
+            return texts.Get("skill.progress", game.XpOf(worker, skill), game.XpForLevel(level + 1));
         }
 
         /// <summary>The places for decoration. A tap opens the looks for that place.</summary>
@@ -223,14 +284,16 @@ namespace HotelJuragan.UI
                 return;
             }
             rowCount = game.Decor.Count;
-            foreach (DecorValues decor in game.Decor.Skip(firstRow).Take(rowButtons.Length))
+            foreach (DecorValues decor in game.Decor.Skip(firstRow).Take(rowViews.Length))
             {
                 int style = game.StyleOf(decor.slot);
                 bool isKnown = game.IsDecorKnown(decor);
-                rows.Add(new Row
+                rows.Add(new PhoneRow
                 {
                     Words = DecorInWords(decor),
                     Value = !isKnown ? texts.Get("decor.star_needed", decor.starsNeeded) : style > 0 ? StyleName(decor, style) : DecorPrice(decor.cost),
+                    Picture = DecorPictures[(int)decor.slot],
+                    Tone = !isKnown ? PhoneTone.Locked : style > 0 ? PhoneTone.Good : PhoneTone.Plain,
                     Tapped = !isKnown ? (Action)null : () =>
                     {
                         shownDecor = decor;
@@ -244,18 +307,20 @@ namespace HotelJuragan.UI
         /// <summary>The looks for one place. The first tap asks, and the second one pays. What is free needs only one tap, and can be taken away.</summary>
         private void AddStyles(DecorValues decor)
         {
-            rows.Add(new Row { Words = DecorInWords(decor) });
+            rows.Add(new PhoneRow { Words = DecorInWords(decor), Picture = DecorPictures[(int)decor.slot] });
             bool isFree = decor.cost == 0;
-            for (int i = 1; i <= decor.styles && rows.Count < rowButtons.Length; i++)
+            for (int i = 1; i <= decor.styles && rows.Count < rowViews.Length; i++)
             {
                 int style = i; // Each row needs its own copy of the number.
                 if (style <= decor.oldStyles && game.StyleOf(decor.slot) != style) continue;
                 bool chosen = chosenOrder == style;
                 string price = DecorPrice(game.DecorCost(decor.slot));
-                rows.Add(new Row
+                rows.Add(new PhoneRow
                 {
                     Words = StyleName(decor, style),
                     Value = game.StyleOf(decor.slot) == style ? texts.Get("decor.placed") : chosen ? texts.Get("decor.sure", price) : price,
+                    Picture = DecorPictures[(int)decor.slot],
+                    Tone = game.StyleOf(decor.slot) == style ? PhoneTone.Good : chosen ? PhoneTone.Ask : PhoneTone.Plain,
                     Tapped = !game.CanDecorate(decor.slot, style) ? (Action)null : () =>
                     {
                         chosenOrder = chosen ? -1 : style;
@@ -265,10 +330,11 @@ namespace HotelJuragan.UI
                     }
                 });
             }
-            if (!game.IsStyleForSale(decor.slot, 0) || rows.Count >= rowButtons.Length) return;
-            rows.Add(new Row
+            if (!game.IsStyleForSale(decor.slot, 0) || rows.Count >= rowViews.Length) return;
+            rows.Add(new PhoneRow
             {
                 Words = texts.Get("decor.none"),
+                Picture = PhonePicture.No,
                 Tapped = () =>
                 {
                     game.Decorate(decor.slot, 0);
@@ -295,13 +361,16 @@ namespace HotelJuragan.UI
                 AddPriceButtons(pricedRoom);
                 return;
             }
-            var all = new List<Row>();
+            var all = new List<PhoneRow>();
             foreach (Room room in game.Rooms.Where(room => room.IsBuilt))
             {
-                all.Add(new Row
+                all.Add(new PhoneRow
                 {
-                    Words = texts.Get("rooms.row", room.Number, StateOf(room)) + "\n" + FeelingAbout(room),
+                    Words = texts.Get("rooms.row", room.Number, StateOf(room)) + (IsTooExpensive(room) ? "\n" + FeelingAbout(room) : ""),
                     Value = Rupiah.Format(game.RoomPrice(room)),
+                    Picture = PictureOf(room),
+                    Tone = game.IsFanBroken(room) ? PhoneTone.Bad : room.State == RoomState.Dirty || IsTooExpensive(room) ? PhoneTone.Warn
+                        : room.State == RoomState.Occupied ? PhoneTone.Good : PhoneTone.Plain,
                     Tapped = !game.CanSetPrices ? (Action)null : () =>
                     {
                         pricedRoom = room;
@@ -309,9 +378,10 @@ namespace HotelJuragan.UI
                     }
                 });
             }
-            all.Add(new Row
+            all.Add(new PhoneRow
             {
                 Words = texts.Get("price.hotel_name"),
+                Picture = PhonePicture.NameSign,
                 Tapped = () =>
                 {
                     Close();
@@ -319,7 +389,7 @@ namespace HotelJuragan.UI
                 }
             });
             rowCount = all.Count;
-            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+            rows.AddRange(all.Skip(firstRow).Take(rowViews.Length));
         }
 
         /// <summary>What the player would see when walking past the door.</summary>
@@ -338,6 +408,22 @@ namespace HotelJuragan.UI
             }
         }
 
+        private PhonePicture PictureOf(Room room)
+        {
+            if (game.IsFanBroken(room)) return PhonePicture.RoomBroken;
+            switch (room.State)
+            {
+                case RoomState.Occupied:
+                case RoomState.Reserved: return PhonePicture.RoomTaken;
+                case RoomState.Dirty: return PhonePicture.RoomDirty;
+                case RoomState.Building: return PhonePicture.RoomBuilding;
+                default: return game.IsKeptForBooking(room) ? PhonePicture.RoomBooked : PhonePicture.RoomReady;
+            }
+        }
+
+        /// <summary>So dear that guests bargain or leave.</summary>
+        private bool IsTooExpensive(Room room) => game.CanSetPrices && game.FeelingAbout(room) >= PriceFeeling.SomeMind;
+
         private string Until(long minute)
         {
             int days = GameClock.DayOf(minute) - game.Clock.Day;
@@ -348,26 +434,33 @@ namespace HotelJuragan.UI
 
         private void AddPriceButtons(Room room)
         {
-            var all = new List<Row>();
-            all.Add(new Row { Words = texts.Get("price.room", room.Number, Rupiah.Format(game.UsualPrice(room))) + "\n" + FeelingAbout(room), Value = Rupiah.Format(game.RoomPrice(room)) });
+            var all = new List<PhoneRow>();
+            PriceFeeling feeling = game.FeelingAbout(room);
+            all.Add(new PhoneRow
+            {
+                Words = texts.Get("price.room", room.Number) + "\n" + FeelingAbout(room),
+                Value = Rupiah.Format(game.RoomPrice(room)),
+                Picture = feeling == PriceFeeling.ManyLeave ? PhonePicture.Unhappy : feeling == PriceFeeling.SomeMind ? PhonePicture.Okay : PhonePicture.Happy,
+                Tone = feeling == PriceFeeling.ManyLeave ? PhoneTone.Bad : feeling == PriceFeeling.SomeMind ? PhoneTone.Warn : PhoneTone.Good
+            });
             string step = Rupiah.Format(game.PriceStep);
-            all.Add(PriceRow("price.up", "+" + step, game.CanChangePrice(room, 1), () => game.ChangePrice(room, 1)));
-            all.Add(PriceRow("price.down", "-" + step, game.CanChangePrice(room, -1), () => game.ChangePrice(room, -1)));
-            all.Add(PriceRow("price.reset", Rupiah.Format(game.UsualPrice(room)), room.PriceChange != 0, () => game.UseUsualPrice(room)));
-            all.Add(new Row { Words = texts.Get("furniture.open"), Value = FurnitureCount(room), Tapped = () => ShowPlace(-1) });
+            all.Add(PriceRow("price.up", PhonePicture.PriceUp, "+" + step, game.CanChangePrice(room, 1), () => game.ChangePrice(room, 1)));
+            all.Add(PriceRow("price.down", PhonePicture.PriceDown, "-" + step, game.CanChangePrice(room, -1), () => game.ChangePrice(room, -1)));
+            all.Add(PriceRow("price.reset", PhonePicture.Price, Rupiah.Format(game.UsualPrice(room)), room.PriceChange != 0, () => game.UseUsualPrice(room)));
+            all.Add(new PhoneRow { Words = texts.Get("furniture.open"), Value = FurnitureCount(room), Picture = PhonePicture.Wardrobe, Tapped = () => ShowPlace(-1) });
             // What the room needs now can be arranged from here, without walking to the door.
             if (game.CanRepairFan(room))
             {
-                all.Add(PriceRow("rooms.call", "-" + Rupiah.Format(game.TechnicianCost(room)), game.CanCallTechnician(room), () => game.CallTechnician(room)));
+                all.Add(PriceRow("rooms.call", PhonePicture.Wrench, "-" + Rupiah.Format(game.TechnicianCost(room)), game.CanCallTechnician(room), () => game.CallTechnician(room)));
             }
             else if (room.State == RoomState.Dirty && game.Cleaner.IsHired && game.CanChooseCleanersOrder)
             {
                 bool isFirst = game.Cleaner.FirstRoom == room.Number;
-                all.Add(PriceRow("rooms.sari_first", isFirst ? texts.Get("rooms.chosen") : "", !isFirst, () => game.PutRoomFirst(room.Number)));
+                all.Add(PriceRow("rooms.sari_first", PhonePicture.Broom, isFirst ? texts.Get("rooms.chosen") : "", !isFirst, () => game.PutRoomFirst(room.Number)));
             }
-            all.Add(new Row { Words = texts.Get("price.lengths", Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.Rest)), Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.TwoNights))) });
+            all.Add(new PhoneRow { Picture = PhonePicture.Calendar, Words = texts.Get("price.lengths", Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.Rest)), Rupiah.Format(game.PriceForStay(game.RoomPrice(room), StayLength.TwoNights))) });
             rowCount = all.Count;
-            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+            rows.AddRange(all.Skip(firstRow).Take(rowViews.Length));
         }
 
         // Furniture
@@ -388,18 +481,19 @@ namespace HotelJuragan.UI
         private void AddFurniture()
         {
             Room room = pricedRoom;
-            var all = new List<Row>();
+            var all = new List<PhoneRow>();
             if (furniturePlace < 0)
             {
                 bool canMove = game.CanMoveFurniture(room);
-                all.Add(new Row { Words = texts.Get(canMove ? "furniture.room" : "furniture.room_taken", room.Number) });
+                all.Add(new PhoneRow { Words = texts.Get(canMove ? "furniture.room" : "furniture.room_taken", room.Number), Picture = canMove ? PhonePicture.RoomReady : PhonePicture.RoomTaken });
                 for (int i = 0; i < HotelGame.FurniturePlaces; i++)
                 {
                     int place = i; // Each row needs its own copy of the number.
-                    all.Add(new Row
+                    all.Add(new PhoneRow
                     {
                         Words = texts.Get("furniture.place." + (place + 1)),
                         Value = FurnitureName(room.FurnitureAt(place)),
+                        Picture = FurniturePictures[(int)room.FurnitureAt(place)],
                         Tapped = !canMove ? (Action)null : () => ShowPlace(place)
                     });
                 }
@@ -409,15 +503,15 @@ namespace HotelJuragan.UI
                 foreach (FurnitureValues item in game.Furniture) all.Add(FurnitureRow(room, item));
                 if (room.FurnitureAt(furniturePlace) != FurnitureKind.None)
                 {
-                    all.Insert(0, new Row { Words = texts.Get("furniture.clear", FurnitureName(room.FurnitureAt(furniturePlace))), Value = texts.Get("furniture.free"), Tapped = () => Put(room, FurnitureKind.None) });
+                    all.Insert(0, new PhoneRow { Words = texts.Get("furniture.clear", FurnitureName(room.FurnitureAt(furniturePlace))), Value = texts.Get("furniture.free"), Picture = PhonePicture.Storage, Tapped = () => Put(room, FurnitureKind.None) });
                 }
             }
             rowCount = all.Count;
-            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+            rows.AddRange(all.Skip(firstRow).Take(rowViews.Length));
         }
 
         /// <summary>Buying asks first. Moving is free, so it happens at once.</summary>
-        private Row FurnitureRow(Room room, FurnitureValues item)
+        private PhoneRow FurnitureRow(Room room, FurnitureValues item)
         {
             FurnitureKind kind = item.kind;
             int other = Enumerable.Range(0, HotelGame.FurniturePlaces).FirstOrDefault(place => room.FurnitureAt(place) == kind);
@@ -444,11 +538,13 @@ namespace HotelJuragan.UI
                 chosenOrder = (int)kind;
                 ShowRows(PhonePage.Furniture, firstRow);
             };
-            return new Row
+            return new PhoneRow
             {
                 Words = FurnitureName(kind) + "\n" + texts.Get("furniture.why", Rupiah.Format(item.priceExtra)),
                 Value = isHere ? texts.Get("decor.placed") : isInRoom ? texts.Get("furniture.move") : isStored ? texts.Get("furniture.stored", game.StoredFurniture(kind))
                     : !isKnown ? texts.Get("decor.star_needed", item.starsNeeded) : chosen ? texts.Get("decor.sure", price) : price,
+                Picture = FurniturePictures[(int)kind],
+                Tone = isInRoom ? PhoneTone.Good : !isKnown ? PhoneTone.Locked : chosen ? PhoneTone.Ask : PhoneTone.Plain,
                 Tapped = tapped
             };
         }
@@ -459,12 +555,13 @@ namespace HotelJuragan.UI
             ShowPlace(-1);
         }
 
-        private Row PriceRow(string id, string value, bool canTap, Action change)
+        private PhoneRow PriceRow(string id, PhonePicture picture, string value, bool canTap, Action change)
         {
-            return new Row
+            return new PhoneRow
             {
                 Words = texts.Get(id),
                 Value = value,
+                Picture = picture,
                 Tapped = !canTap ? (Action)null : () =>
                 {
                     change();

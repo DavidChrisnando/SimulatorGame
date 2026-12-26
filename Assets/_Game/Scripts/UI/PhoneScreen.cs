@@ -16,27 +16,13 @@ namespace HotelJuragan.UI
     /// </summary>
     public sealed partial class PhoneScreen : MonoBehaviour
     {
-        private sealed class Row
-        {
-            public string Words;
-            public string Value = "";
-            public Action Tapped; // Null for a row that opens nothing.
-            public Portrait Person = Portrait.None;
-        }
-
-        // The words in a row, from its left edge.
-        private const float WordsAtEdge = 24f;
-        private const float WordsBesideFace = 140f;
-        private const float WordsWidth = 1000f;
-        private const float WidthBesideFace = 990f; // Short values stand behind these.
-
         private const long MostMinutesInPraise = 20;
         private const int MostNamedRooms = 4; // More of them say little, and don't fit in a row.
         private const int DaysInWeek = 7;
         private const float ReceiptOfferSeconds = 6f;
         private const float BetweenButtons = 16f;
-
-        private static readonly Color OnlyToRead = new Color32(0xF1, 0xE8, 0xD2, 0xFF); // A little darker than the page, and white can be tapped.
+        private const int BadReview = 2; // Out of 5, or worse.
+        private const int GoodReview = 4;
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerController owner;
@@ -64,19 +50,24 @@ namespace HotelJuragan.UI
         [SerializeField] private GameObject newMarkOnButton;
         [Tooltip("The red mark on the shop when something is nearly gone.")]
         [SerializeField] private GameObject stockBadge;
+        [Tooltip("The red marks on rooms that need the owner, and on a bad review.")]
+        [SerializeField] private GameObject roomBadge;
+        [SerializeField] private GameObject reviewBadge;
         [SerializeField] private Button homeCloseButton;
         [Tooltip("Opens the decoration. It appears with the first star.")]
         [SerializeField] private Button decorButton;
+        [Tooltip("Opens the map of the village.")]
+        [SerializeField] private Button mapButton;
 
         [Header("Inside an app")]
         [SerializeField] private AppIcon appIcon;
         [SerializeField] private Text title;
         [SerializeField] private Text clockText;
         [SerializeField] private Button closeButton;
-        [SerializeField] private Button[] rowButtons;
-        [SerializeField] private Text[] rowValues;
-        [Tooltip("The face of a person in a row, in the app Tim.")]
-        [SerializeField] private RawImage[] rowFaces = new RawImage[0];
+        [SerializeField] private PhoneRowView[] rowViews;
+        [Tooltip("The pictures in Art/UI/Phone, in the order of PhonePicture without None.")]
+        [SerializeField] private Texture2D[] pictures;
+        [SerializeField] private VillageMap map;
         [SerializeField] private Text receiptWords;
         [SerializeField] private Text receiptValues;
         [SerializeField] private Button backButton;
@@ -84,7 +75,7 @@ namespace HotelJuragan.UI
         [SerializeField] private Button olderButton;
 
         // Only the rows on the screen. Long lists have rowCount rows in all, and are never built completely.
-        private readonly List<Row> rows = new List<Row>();
+        private readonly List<PhoneRow> rows = new List<PhoneRow>();
         private bool isStarReady;
         private int shownStory; // The number of the name whose story is open, or 0.
         private int firstName; // Where the list of names was.
@@ -154,6 +145,8 @@ namespace HotelJuragan.UI
             WordsOn(homeCloseButton).text = texts.Get("phone.close");
             decorButton.onClick.AddListener(() => OpenApp(PhonePage.Decor));
             WordsOn(decorButton).text = texts.Get("decor.button");
+            mapButton.onClick.AddListener(() => OpenApp(PhonePage.Map));
+            WordsOn(mapButton).text = texts.Get("map.button");
             WordsOn(backButton).text = texts.Get("phone.back");
             for (int i = 0; i < appButtons.Length; i++)
             {
@@ -166,16 +159,12 @@ namespace HotelJuragan.UI
                 appNames[i].text = texts.Get("phone.app." + (i + 1));
             }
             backButton.onClick.AddListener(Back);
-            newerButton.onClick.AddListener(() => Turn(-rowButtons.Length));
-            olderButton.onClick.AddListener(() => Turn(rowButtons.Length));
-            for (int i = 0; i < rowButtons.Length; i++)
+            newerButton.onClick.AddListener(() => Turn(-rowViews.Length));
+            olderButton.onClick.AddListener(() => Turn(rowViews.Length));
+            for (int i = 0; i < rowViews.Length; i++)
             {
                 int index = i; // Each button needs its own copy of the number.
-                rowButtons[i].onClick.AddListener(() => Tap(index));
-                Text words = WordsOn(rowButtons[i]);
-                words.alignment = TextAnchor.MiddleLeft;
-                words.resizeTextForBestFit = true; // Long reviews get smaller letters.
-                words.resizeTextMaxSize = words.fontSize;
+                rowViews[i].Button.onClick.AddListener(() => Tap(index));
             }
             WordsOn(closeButton).text = texts.Get("phone.close");
         }
@@ -352,12 +341,37 @@ namespace HotelJuragan.UI
                     : game.Stock.NextDueAt > 0 ? "\n" + texts.Get("phone.delivery", When(game.Stock.NextDueAt)) : "");
             stockBadge.SetActive(game.IsStockLow);
             decorButton.gameObject.SetActive(game.HasDecor);
-            // The two buttons stand in the middle together, and the one that closes does so alone.
-            var close = (RectTransform)homeCloseButton.transform;
-            float side = game.HasDecor ? 0.5f * (((RectTransform)decorButton.transform).sizeDelta.x + BetweenButtons) : 0f;
-            close.anchoredPosition = new Vector2(side, close.anchoredPosition.y);
+            roomBadge.SetActive(DoesRoomNeedOwner);
+            reviewBadge.SetActive(IsNewestReviewBad);
+            ArrangeButtonsBelow();
             ShowApps();
             shownSeconds = -1; // The next frame shows the work again, if there is any.
+        }
+
+        /// <summary>The buttons below the apps stand in the middle together, whether there are two or three.</summary>
+        private void ArrangeButtonsBelow()
+        {
+            RectTransform[] buttons = new[] { decorButton, mapButton, homeCloseButton }.Where(button => button.gameObject.activeSelf)
+                .Select(button => (RectTransform)button.transform).ToArray();
+            float from = -0.5f * (buttons.Sum(button => button.sizeDelta.x) + BetweenButtons * (buttons.Length - 1));
+            foreach (RectTransform button in buttons)
+            {
+                button.anchoredPosition = new Vector2(from + 0.5f * button.sizeDelta.x, button.anchoredPosition.y);
+                from += button.sizeDelta.x + BetweenButtons;
+            }
+        }
+
+        /// <summary>Something is broken, or a room is dirty and nobody is cleaning it.</summary>
+        private bool DoesRoomNeedOwner => game.Rooms.Any(room => room.IsBuilt
+            && (game.CanRepairFan(room) || room.State == RoomState.Dirty && game.Cleaner.RoomNumber != room.Number));
+
+        private bool IsNewestReviewBad
+        {
+            get
+            {
+                Stay newest = game.Stays.LastOrDefault(stay => stay.stars > 0);
+                return newest != null && newest.stars <= BadReview;
+            }
         }
 
         /// <summary>The apps that are there, without holes between them. A new one comes after the others, so nothing moves.</summary>
@@ -419,6 +433,8 @@ namespace HotelJuragan.UI
             else if (page == PhonePage.Furniture) AddFurniture();
             else if (page == PhonePage.Stories) AddStories();
             else if (page == PhonePage.Quests) AddQuests();
+            map.gameObject.SetActive(page == PhonePage.Map);
+            if (page == PhonePage.Map) map.Show(game, texts, director.OwnerPosition);
 
             title.text = texts.Get(TitleOf(page));
             clockText.text = page == PhonePage.Stock ? texts.Get("stock.laundry", game.Laundry.Dirty + game.InHands(HandItem.DirtySheet), game.Laundry.InMachine)
@@ -429,35 +445,32 @@ namespace HotelJuragan.UI
                 : page == PhonePage.Skills && shownWorker.HasValue ? texts.Get("worker." + ((int)shownWorker.Value + 1))
                 : texts.DayAndTime(game.Clock.Minute);
             shownSeconds = -1;
-            receiptWords.text = rows.Count == 0 ? texts.Get("phone.empty") : "";
+            receiptWords.text = rows.Count == 0 && page != PhonePage.Map ? texts.Get("phone.empty") : "";
             receiptValues.text = "";
-            for (int i = 0; i < rowButtons.Length; i++)
+            for (int i = 0; i < rowViews.Length; i++)
             {
-                rowButtons[i].gameObject.SetActive(i < rows.Count);
-                if (i >= rows.Count) continue;
-                WordsOn(rowButtons[i]).text = rows[i].Words;
-                rowValues[i].text = rows[i].Value;
-                bool hasFace = i < rowFaces.Length && Portraits.Show(rowFaces[i], rows[i].Person);
-                RectTransform place = WordsOn(rowButtons[i]).rectTransform;
-                place.anchoredPosition = new Vector2(hasFace ? WordsBesideFace : WordsAtEdge, place.anchoredPosition.y);
-                place.sizeDelta = new Vector2(hasFace ? WidthBesideFace : WordsWidth, place.sizeDelta.y);
-                bool canTap = rows[i].Tapped != null;
-                rowButtons[i].interactable = canTap;
-                rowButtons[i].targetGraphic.color = canTap ? Color.white : OnlyToRead;
+                if (i < rows.Count) rowViews[i].Show(rows[i], PictureOf(rows[i].Picture), HasCards, i, rows.Count);
+                else rowViews[i].Hide();
             }
             // Money and reviews go back in time, but the other lists only have pages.
-            bool onlyHasPages = page == PhonePage.Stock || page == PhonePage.Level || page == PhonePage.Review || page == PhonePage.Prices || page == PhonePage.Message || page == PhonePage.Finance || page == PhonePage.Complaints || page == PhonePage.Decor || page == PhonePage.Locked || page == PhonePage.Furniture || page == PhonePage.Stories || page == PhonePage.Quests;
+            bool onlyHasPages = page != PhonePage.History && page != PhonePage.Reviews && page != PhonePage.Missed;
             WordsOn(newerButton).text = texts.Get(onlyHasPages ? "phone.previous" : "phone.newer");
             WordsOn(olderButton).text = texts.Get(onlyHasPages ? "phone.next" : "phone.older");
             newerButton.gameObject.SetActive(firstRow > 0);
-            olderButton.gameObject.SetActive(firstRow + rowButtons.Length < rowCount);
+            olderButton.gameObject.SetActive(firstRow + rowViews.Length < rowCount);
         }
+
+        /// <summary>Pages where the player chooses something show large cards. Long lists and long sentences stay lines.</summary>
+        private bool HasCards => page == PhonePage.Stock || page == PhonePage.Bank || page == PhonePage.Investments || page == PhonePage.Missed || page == PhonePage.Trouble
+            || page == PhonePage.Skills || page == PhonePage.Prices || page == PhonePage.Furniture || page == PhonePage.Decor || page == PhonePage.Locked;
+
+        private Texture2D PictureOf(PhonePicture picture) => picture == PhonePicture.None ? null : pictures[(int)picture - 1];
 
         /// <summary>The part of a long list that fits on this page. The newest item, at the end of the list, comes first.</summary>
         private IEnumerable<T> OnThisPage<T>(IReadOnlyList<T> all)
         {
             rowCount = all.Count;
-            int end = Math.Min(rowCount, firstRow + rowButtons.Length);
+            int end = Math.Min(rowCount, firstRow + rowViews.Length);
             for (int i = firstRow; i < end; i++) yield return all[rowCount - 1 - i];
         }
 
@@ -484,6 +497,7 @@ namespace HotelJuragan.UI
                 case PhonePage.Decor: return "decor.title";
                 case PhonePage.Locked: return "locked.title";
                 case PhonePage.Furniture: return "furniture.title";
+                case PhonePage.Map: return "map.title";
                 default: return "phone.title";
             }
         }

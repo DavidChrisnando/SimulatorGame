@@ -8,38 +8,62 @@ namespace HotelJuragan.UI
     // The pages about guests: bookings, trouble, missed guests, reviews, complaints and stories.
     public sealed partial class PhoneScreen
     {
+        // One picture for each value of the list that is named, in the same order.
+        private static readonly PhonePicture[] TroublePictures = // TroubleKind
+        {
+            PhonePicture.AllGood, PhonePicture.PowerCut, PhonePicture.WaterCut, PhonePicture.WifiCut, PhonePicture.Noise
+        };
+        private static readonly PhonePicture[] SolvePictures = { PhonePicture.AllGood, PhonePicture.Receipt, PhonePicture.Truck, PhonePicture.Auto }; // TroubleKind
+        private static readonly PhonePicture[] MissedPictures = // MissedReason
+        {
+            PhonePicture.Full, PhonePicture.RoomDirty, PhonePicture.Price, PhonePicture.TooExpensive, PhonePicture.NoFacility, PhonePicture.No, PhonePicture.RoomBooked
+        };
+        private static readonly PhonePicture[] PraisePictures = // Praise
+        {
+            PhonePicture.Happy, PhonePicture.Broom, PhonePicture.Mattress, PhonePicture.Towel, PhonePicture.Bathroom, PhonePicture.Fan, PhonePicture.Price,
+            PhonePicture.Happy, PhonePicture.Bathroom, PhonePicture.BreakfastCase, PhonePicture.Reception, PhonePicture.Ac, PhonePicture.SpringBed, PhonePicture.ModernBed
+        };
+        private static readonly PhonePicture[] ComplaintPictures = // Complaint
+        {
+            PhonePicture.Complaint, PhonePicture.Mattress, PhonePicture.Reception, PhonePicture.Towel, PhonePicture.Towel, PhonePicture.Sheet, PhonePicture.Paper,
+            PhonePicture.RoomDirty, PhonePicture.Bathroom, PhonePicture.Fan, PhonePicture.Wrench, PhonePicture.Wrench, PhonePicture.TooExpensive, PhonePicture.NoFacility,
+            PhonePicture.BreakfastCase, PhonePicture.Bathroom, PhonePicture.PowerCut, PhonePicture.WaterCut, PhonePicture.WifiCut, PhonePicture.Noise
+        };
+
         /// <summary>Someone who wants to book a room for tomorrow. One row for each room, and one to say no.</summary>
         private void AddMessage()
         {
             string time = GameClock.FormatTime(game.BookedArrival);
             string name = texts.GuestName(game.Booking.guestNumber);
-            rows.Add(new Row { Words = name + ": \"" + texts.Get(game.IsBookedForWedding ? "booking.ask" : "booking.ask_trip", time) + "\"" });
+            rows.Add(new PhoneRow { Words = name + ": \"" + texts.Get(game.IsBookedForWedding ? "booking.ask" : "booking.ask_trip", time) + "\"", Picture = PhonePicture.Message });
             if (game.Booking.state == BookingState.Accepted)
             {
-                rows.Add(new Row { Words = name + ": \"" + texts.Get("booking.thanks", time) + "\"" });
-                rows.Add(new Row { Words = texts.Get("booking.held", game.Booking.roomNumber) });
+                rows.Add(new PhoneRow { Words = name + ": \"" + texts.Get("booking.thanks", time) + "\"", Picture = PhonePicture.Happy, Tone = PhoneTone.Good });
+                rows.Add(new PhoneRow { Words = texts.Get("booking.held", game.Booking.roomNumber), Picture = PhonePicture.RoomBooked });
             }
             else if (game.Booking.state == BookingState.Declined)
             {
-                rows.Add(new Row { Words = name + ": \"" + texts.Get("booking.sorry") + "\"" });
+                rows.Add(new PhoneRow { Words = name + ": \"" + texts.Get("booking.sorry") + "\"", Picture = PhonePicture.WalkAway });
             }
             if (!game.HasBookingToAnswer) return;
 
             // Saying no stays on every page. With more rooms than fit, the buttons below turn the page.
-            int roomsOnPage = rowButtons.Length - 2;
+            int roomsOnPage = rowViews.Length - 2;
             List<Room> built = game.Rooms.Where(room => room.IsBuilt).ToList();
-            rowCount = (built.Count + roomsOnPage - 1) / roomsOnPage * rowButtons.Length;
-            foreach (Room room in built.Skip(firstRow / rowButtons.Length * roomsOnPage).Take(roomsOnPage))
+            rowCount = (built.Count + roomsOnPage - 1) / roomsOnPage * rowViews.Length;
+            foreach (Room room in built.Skip(firstRow / rowViews.Length * roomsOnPage).Take(roomsOnPage))
             {
                 bool canBook = game.CanBook(room);
-                rows.Add(new Row
+                rows.Add(new PhoneRow
                 {
                     Words = texts.Get(canBook ? "booking.accept" : "booking.no_room", room.Number, time),
                     Value = canBook ? Rupiah.Format(game.BookingPrice(room)) : "",
+                    Picture = canBook ? PhonePicture.Yes : PhonePicture.RoomTaken,
+                    Tone = canBook ? PhoneTone.Good : PhoneTone.Locked,
                     Tapped = !canBook ? (Action)null : () => Answer(() => game.AcceptBooking(room))
                 });
             }
-            rows.Add(new Row { Words = texts.Get("booking.decline"), Tapped = () => Answer(() => game.DeclineBooking()) });
+            rows.Add(new PhoneRow { Words = texts.Get("booking.decline"), Picture = PhonePicture.No, Tapped = () => Answer(() => game.DeclineBooking()) });
 
             void Answer(Func<bool> answer)
             {
@@ -55,31 +79,34 @@ namespace HotelJuragan.UI
             string number = ((int)trouble.Kind).ToString();
             if (trouble.Kind == TroubleKind.None)
             {
-                rows.Add(new Row { Words = texts.Get("trouble.none") });
+                rows.Add(new PhoneRow { Words = texts.Get("trouble.none"), Picture = PhonePicture.AllGood, Tone = PhoneTone.Good });
                 return;
             }
+            PhonePicture picture = TroublePictures[(int)trouble.Kind];
             if (trouble.Kind != TroubleKind.Noise)
             {
-                rows.Add(new Row { Words = texts.Get("trouble.about." + number) });
-                if (trouble.RepairedAt > 0) rows.Add(new Row { Words = texts.Get("trouble.repaired_at", GameClock.FormatTime(trouble.RepairedAt)) });
-                else rows.Add(TroubleRow(texts.Get("trouble.solve." + number), Price(game.TroubleCost), game.CanSolveTrouble, () => game.SolveTrouble()));
+                rows.Add(new PhoneRow { Words = texts.Get("trouble.about." + number), Picture = picture, Tone = PhoneTone.Bad });
+                if (trouble.RepairedAt > 0) rows.Add(new PhoneRow { Words = texts.Get("trouble.repaired_at", GameClock.FormatTime(trouble.RepairedAt)), Picture = PhonePicture.Wrench, Tone = PhoneTone.Warn });
+                else rows.Add(TroubleRow(SolvePictures[(int)trouble.Kind], texts.Get("trouble.solve." + number), Price(game.TroubleCost), game.CanSolveTrouble, () => game.SolveTrouble()));
                 return;
             }
-            rows.Add(new Row { Words = texts.Get("trouble.about.4", texts.GuestName(game.DisturbedGuest.Number), trouble.RoomNumber, trouble.NoisyRoom) });
-            rows.Add(TroubleRow(texts.Get(trouble.WasAskedForQuiet ? "noise.still" : "noise.ask", trouble.NoisyRoom), "", game.CanAskForQuiet, () => game.AskForQuiet()));
+            rows.Add(new PhoneRow { Words = texts.Get("trouble.about.4", texts.GuestName(game.DisturbedGuest.Number), trouble.RoomNumber, trouble.NoisyRoom), Picture = picture, Tone = PhoneTone.Bad });
+            rows.Add(TroubleRow(PhonePicture.Message, texts.Get(trouble.WasAskedForQuiet ? "noise.still" : "noise.ask", trouble.NoisyRoom), "", game.CanAskForQuiet, () => game.AskForQuiet()));
             Room other = game.RoomToMoveTo;
-            rows.Add(TroubleRow(other == null ? texts.Get("noise.no_room") : texts.Get("noise.move", other.Number), "", other != null, () => game.MoveDisturbedGuest()));
-            rows.Add(TroubleRow(texts.Get("noise.refund"), Price(game.Refund), game.CanGiveRefund, () => game.GiveRefund()));
+            rows.Add(TroubleRow(PhonePicture.RoomReady, other == null ? texts.Get("noise.no_room") : texts.Get("noise.move", other.Number), "", other != null, () => game.MoveDisturbedGuest()));
+            rows.Add(TroubleRow(PhonePicture.MoneyOut, texts.Get("noise.refund"), Price(game.Refund), game.CanGiveRefund, () => game.GiveRefund()));
         }
 
         private string Price(long cost) => cost > 0 ? "-" + Rupiah.Format(cost) : texts.Get("trouble.free");
 
-        private Row TroubleRow(string words, string value, bool canTap, Action solve)
+        private PhoneRow TroubleRow(PhonePicture picture, string words, string value, bool canTap, Action solve)
         {
-            return new Row
+            return new PhoneRow
             {
                 Words = words,
                 Value = value,
+                Picture = picture,
+                Tone = canTap ? PhoneTone.Plain : PhoneTone.Locked,
                 Tapped = !canTap ? (Action)null : () =>
                 {
                     solve();
@@ -94,10 +121,12 @@ namespace HotelJuragan.UI
             foreach (MissedGuest guest in OnThisPage(game.Missed))
             {
                 string reason = texts.Get("missed.reason." + ((int)guest.reason + 1));
-                rows.Add(new Row
+                rows.Add(new PhoneRow
                 {
                     Words = texts.GuestName(guest.guestNumber) + "\n" + texts.DayAndTime(guest.minute),
-                    Value = reason
+                    Value = reason,
+                    Picture = MissedPictures[(int)guest.reason],
+                    Tone = guest.reason == MissedReason.Declined ? PhoneTone.Plain : PhoneTone.Warn
                 });
             }
         }
@@ -107,56 +136,61 @@ namespace HotelJuragan.UI
         {
             var reviews = game.Stays.Where(stay => stay.stars > 0).ToList();
             if (reviews.Count == 0) return;
-            var first = new List<Row> { ComplaintsRow() };
+            var first = new List<PhoneRow> { ComplaintsRow() };
             int known = Enumerable.Range(1, texts.CountLines("guest.name")).Sum(PartsKnown);
             if (known > 0) first.Add(StoriesRow(known));
             if (game.QuestsDone > 0 || game.IsQuestStarted || game.IsQuestStepReady) first.Add(QuestsRow());
             rowCount = reviews.Count + first.Count;
-            int end = Math.Min(rowCount, firstRow + rowButtons.Length);
+            int end = Math.Min(rowCount, firstRow + rowViews.Length);
             for (int i = firstRow; i < end; i++) rows.Add(i < first.Count ? first[i] : ReviewRow(reviews[reviews.Count - 1 - (i - first.Count)]));
         }
 
         /// <summary>How much of the story of this name guests have told in chats.</summary>
         private int PartsKnown(int name) => Math.Min(texts.CountLines("story." + name), game.StoryPartsFrom(number => texts.NameNumber(number) == name));
 
-        private Row StoriesRow(int known)
+        private PhoneRow StoriesRow(int known)
         {
             int all = Enumerable.Range(1, texts.CountLines("guest.name")).Sum(name => texts.CountLines("story." + name));
-            return new Row
+            return new PhoneRow
             {
                 Words = texts.Get("story.title") + "\n" + texts.Get("story.about"),
                 Value = known + "/" + all,
+                Picture = PhonePicture.Story,
+                Meter = PartOf(known, all),
                 Tapped = () => ShowRows(PhonePage.Stories, 0)
             };
         }
 
-        private Row QuestsRow() => new Row
+        private PhoneRow QuestsRow() => new PhoneRow
         {
             Words = texts.Get("quest.title") + "\n" + texts.Get("quest.about"),
             Value = game.QuestsDone + "/" + Quest.All.Count,
+            Picture = PhonePicture.Quest,
+            Meter = PartOf(game.QuestsDone, Quest.All.Count),
             Tapped = () => ShowRows(PhonePage.Quests, 0)
         };
 
         /// <summary>The story that goes on now, then what is over with its keepsake, and how many are still to come.</summary>
         private void AddQuests()
         {
-            var all = new List<Row>();
+            var all = new List<PhoneRow>();
             if (game.QuestNumber > 0 && (game.IsQuestStarted || game.IsQuestStepReady))
             {
-                all.Add(new Row
+                all.Add(new PhoneRow
                 {
                     Words = texts.Get($"quest.{game.QuestNumber}.title") + "\n" + texts.Get(game.IsQuestStepReady ? $"quest.{game.QuestNumber}.step.{game.QuestSteps + 1}" : "quest.tomorrow"),
-                    Value = game.QuestSteps + "/" + Quest.All[game.QuestNumber - 1].Steps.Count
+                    Value = game.QuestSteps + "/" + Quest.All[game.QuestNumber - 1].Steps.Count,
+                    Picture = PhonePicture.Quest
                 });
             }
             for (int number = game.QuestsDone; number > 0; number--)
             {
-                all.Add(new Row { Words = texts.Get($"quest.{number}.title") + "\n" + texts.Get($"quest.{number}.kept"), Value = texts.Get("quest.over") });
+                all.Add(new PhoneRow { Words = texts.Get($"quest.{number}.title") + "\n" + texts.Get($"quest.{number}.kept"), Value = texts.Get("quest.over"), Picture = PhonePicture.Yes, Tone = PhoneTone.Good });
             }
             int more = Quest.All.Count - all.Count;
-            if (more > 0) all.Add(new Row { Words = texts.Get("quest.more", more) });
+            if (more > 0) all.Add(new PhoneRow { Words = texts.Get("quest.more", more), Picture = PhonePicture.Lock });
             rowCount = all.Count;
-            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+            rows.AddRange(all.Skip(firstRow).Take(rowViews.Length));
         }
 
         /// <summary>Everyone who told something, or all parts of one story. The player can look up how it went on.</summary>
@@ -167,18 +201,24 @@ namespace HotelJuragan.UI
                 int parts = texts.CountLines("story." + shownStory);
                 for (int part = 1; part <= parts; part++)
                 {
-                    rows.Add(new Row { Words = texts.Get(part <= PartsKnown(shownStory) ? $"story.{shownStory}.{part}" : "story.next") });
+                    bool isKnown = part <= PartsKnown(shownStory);
+                    rows.Add(new PhoneRow
+                    {
+                        Words = texts.Get(isKnown ? $"story.{shownStory}.{part}" : "story.next"),
+                        Picture = isKnown ? PhonePicture.Story : PhonePicture.Lock
+                    });
                 }
                 return;
             }
             List<int> names = Enumerable.Range(1, texts.CountLines("guest.name")).Where(name => PartsKnown(name) > 0).ToList();
             rowCount = names.Count;
-            foreach (int name in names.Skip(firstRow).Take(rowButtons.Length))
+            foreach (int name in names.Skip(firstRow).Take(rowViews.Length))
             {
-                rows.Add(new Row
+                rows.Add(new PhoneRow
                 {
                     Words = texts.Get("guest.name." + name) + "\n" + texts.Get($"story.{name}.{PartsKnown(name)}"),
                     Value = PartsKnown(name) + "/" + texts.CountLines("story." + name),
+                    Picture = PhonePicture.Story,
                     Tapped = () =>
                     {
                         shownStory = name;
@@ -190,14 +230,16 @@ namespace HotelJuragan.UI
         }
 
         /// <summary>A tap opens the list, if there is anything on it.</summary>
-        private Row ComplaintsRow()
+        private PhoneRow ComplaintsRow()
         {
             List<ComplaintCount> complaints = game.Complaints(DaysInWeek);
             bool isEmpty = complaints.Count == 0;
-            return new Row
+            return new PhoneRow
             {
                 Words = texts.Get("complaints.title") + "\n" + (isEmpty ? texts.Get("complaints.none") : texts.Get("complaints.most", NameOf(complaints[0].Complaint))),
                 Value = isEmpty ? "" : texts.Get("complaints.open"),
+                Picture = isEmpty ? PhonePicture.Happy : PhonePicture.Complaint,
+                Tone = isEmpty ? PhoneTone.Good : PhoneTone.Warn,
                 Tapped = isEmpty ? (Action)null : () => ShowRows(PhonePage.Complaints, 0)
             };
         }
@@ -206,17 +248,19 @@ namespace HotelJuragan.UI
         private void AddComplaints()
         {
             DaySummary week = game.LastDays(DaysInWeek);
-            var all = new List<Row> { new Row { Words = texts.Get("complaints.about", week.Reviews, GameTexts.OneDecimal(week.Stars)) } };
+            var all = new List<PhoneRow> { new PhoneRow { Words = texts.Get("complaints.about", week.Reviews, GameTexts.OneDecimal(week.Stars)), Picture = PhonePicture.Chart } };
             foreach (ComplaintCount item in game.Complaints(DaysInWeek))
             {
-                all.Add(new Row
+                all.Add(new PhoneRow
                 {
                     Words = texts.Get(item.Rooms.Count > 0 && item.Rooms.Count <= MostNamedRooms ? "complaints.row_rooms" : "complaints.row", NameOf(item.Complaint), item.Guests, string.Join(", ", item.Rooms)) + "\n" + texts.Get("review.advice." + (int)item.Complaint),
-                    Value = item.StarsLost > 0 ? texts.Get("complaints.lost", item.StarsLost) : ""
+                    Value = item.StarsLost > 0 ? texts.Get("complaints.lost", item.StarsLost) : "",
+                    Picture = ComplaintPictures[(int)item.Complaint],
+                    Tone = item.StarsLost > 0 ? PhoneTone.Bad : PhoneTone.Warn
                 });
             }
             rowCount = all.Count;
-            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+            rows.AddRange(all.Skip(firstRow).Take(rowViews.Length));
         }
 
         // Inside a review these words stand in the middle of a sentence. Here they come first.
@@ -226,12 +270,14 @@ namespace HotelJuragan.UI
             return char.ToUpperInvariant(words[0]) + words.Substring(1);
         }
 
-        private Row ReviewRow(Stay stay)
+        private PhoneRow ReviewRow(Stay stay)
         {
-            return new Row
+            return new PhoneRow
             {
                 Words = texts.Get("review.from", texts.GuestName(stay.guestNumber), stay.roomNumber) + "\n" + ReviewWords(stay),
                 Value = Score(stay),
+                Picture = FaceOf(stay),
+                Tone = stay.stars <= BadReview ? PhoneTone.Bad : PhoneTone.Plain,
                 Tapped = () =>
                 {
                     reviewedStay = stay;
@@ -241,6 +287,9 @@ namespace HotelJuragan.UI
             };
         }
 
+        private static PhonePicture FaceOf(Stay stay) =>
+            stay.stars >= GoodReview ? PhonePicture.Happy : stay.stars <= BadReview ? PhonePicture.Unhappy : PhonePicture.Okay;
+
         // A number, because stars are only for the class of the hotel.
         private string Score(Stay stay) => texts.Get("review.score", stay.stars);
 
@@ -248,19 +297,25 @@ namespace HotelJuragan.UI
         private void AddReview()
         {
             Stay stay = reviewedStay;
-            var all = new List<Row>
+            var all = new List<PhoneRow>
             {
-                new Row { Words = texts.Get("review.from", texts.GuestName(stay.guestNumber), stay.roomNumber) + "\n" + texts.DayAndTime(stay.leftAt), Value = Score(stay) }
+                new PhoneRow { Words = texts.Get("review.from", texts.GuestName(stay.guestNumber), stay.roomNumber) + "\n" + texts.DayAndTime(stay.leftAt), Value = Score(stay), Picture = FaceOf(stay) }
             };
             foreach (OpinionPoint point in GuestOpinion.PointsOf(stay))
             {
                 string words = point.IsPraise ? texts.Get("review.liked", Exactly(stay, point))
                     : texts.Get("review.minded", Exactly(stay, point)) + "\n" + texts.Get("review.advice." + (int)point.Complaint);
-                all.Add(new Row { Words = words, Value = point.Stars == 0 ? "" : (point.Stars > 0 ? "+" : "-") + Math.Abs(point.Stars) });
+                all.Add(new PhoneRow
+                {
+                    Words = words,
+                    Value = point.Stars == 0 ? "" : (point.Stars > 0 ? "+" : "-") + Math.Abs(point.Stars),
+                    Picture = point.IsPraise ? PraisePictures[(int)point.Praise] : ComplaintPictures[(int)point.Complaint],
+                    Tone = point.IsPraise ? PhoneTone.Good : point.Stars < 0 ? PhoneTone.Bad : PhoneTone.Warn
+                });
             }
-            all.Add(new Row { Words = texts.Get("review.receipt"), Tapped = () => ShowReceipt(stay) });
+            all.Add(new PhoneRow { Words = texts.Get("review.receipt"), Picture = PhonePicture.Receipt, Tapped = () => ShowReceipt(stay) });
             rowCount = all.Count;
-            rows.AddRange(all.Skip(firstRow).Take(rowButtons.Length));
+            rows.AddRange(all.Skip(firstRow).Take(rowViews.Length));
         }
 
         private string ReviewWords(Stay stay)
