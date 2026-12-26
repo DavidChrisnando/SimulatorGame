@@ -35,6 +35,14 @@ namespace HotelJuragan.Gameplay
         private const float LongestBreak = 16f;
         private const float SecondsAfterTea = 12f; // Long enough for a chat.
 
+        // While they stand outside.
+        private const float ShortestPause = 1.5f;
+        private const float LongestPause = 3.5f;
+        private const float MoveSeconds = 4.5f;
+        private const float WaveSeconds = 2f;
+        private const float SeesOwnerAt = 3.2f; // In metres.
+        private static readonly PersonMove[] OutsideMoves = { PersonMove.Stretch, PersonMove.Sing, PersonMove.Drink, PersonMove.Stretch };
+
         private const float Shoulders = 1f; // In metres.
 
         private const float ToiletChance = 0.4f;
@@ -58,6 +66,8 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Where someone stands to get some air.")]
         [SerializeField] private Transform[] airPlaces;
         [SerializeField] private Transform warung;
+        [Tooltip("The people in front of the gate, whom a guest can join.")]
+        [SerializeField] private StreetGathering gathering;
         [Tooltip("The end of the street, on the way into town.")]
         [SerializeField] private Transform town;
 
@@ -154,7 +164,12 @@ namespace HotelJuragan.Gameplay
         {
             bool canTravel = HotelGame.NightsOf(guest.Stay.length) > 1 && guest.Stay.towelAskedAt < Game.Clock.Minute
                 && Game.Clock.MinuteOfDay < LastTrip && Game.Clock.Minute + LongestTrip * 2 < guest.Stay.checkOutAt;
-            if (canTravel && Random.value < TripChance) yield return GoIntoTown(guest, actor, inside);
+            if (gathering != null && gathering.CanGuestJoin)
+            {
+                inside.GoOut(Outing.Air);
+                yield return gathering.Join(actor, () => StaysOut(guest) && !ComesForTea(guest));
+            }
+            else if (canTravel && Random.value < TripChance) yield return GoIntoTown(guest, actor, inside);
             else if (!guest.Stay.hadBathroom && Random.value < ToiletChance && !isToiletTaken && Game.Toilet.Problem == ToiletProblem.None) yield return UseToilet(guest, actor, inside);
             else yield return TakeABreak(guest, actor, inside);
         }
@@ -210,7 +225,32 @@ namespace HotelJuragan.Gameplay
             SayWhere(guest, goesToWarung ? "say.out_warung" : "say.out_air");
             yield return actor.WalkTo(goesToWarung ? warung : airPlaces[choice], () => StaysOut(guest));
             float until = Time.time + Random.Range(ShortestBreak, LongestBreak);
-            yield return new WaitUntil(() => !StaysOut(guest) || ComesForTea(guest) || Time.time > until);
+            yield return PassTimeOutside(actor, () => StaysOut(guest) && !ComesForTea(guest) && Time.time <= until);
+        }
+
+        /// <summary>Stretches, hums or drinks something now and then, and waves once when the owner comes by.</summary>
+        private IEnumerator PassTimeOutside(GuestActor actor, System.Func<bool> goesOn)
+        {
+            WalkMotion body = WalkMotion.Of(actor);
+            float nextMoveAt = Time.time + Random.Range(ShortestPause, LongestPause);
+            bool hasWaved = false;
+            while (goesOn())
+            {
+                if (body != null && !hasWaved && Vector3.Distance(actor.transform.position, director.OwnerPosition) < SeesOwnerAt)
+                {
+                    hasWaved = true;
+                    actor.StandStill(0f, director.OwnerPosition); // Only turns to them.
+                    body.Play(PersonMove.Wave, WaveSeconds);
+                    nextMoveAt = Time.time + WaveSeconds + LongestPause;
+                }
+                else if (body != null && Time.time > nextMoveAt)
+                {
+                    body.Play(OutsideMoves[Random.Range(0, OutsideMoves.Length)], MoveSeconds);
+                    nextMoveAt = Time.time + MoveSeconds + Random.Range(ShortestPause, LongestPause);
+                }
+                yield return null;
+            }
+            if (body != null) body.Stop();
         }
 
         /// <summary>Stands outside until the tea comes or it gets late, and a little longer. Someone who gets another room goes there first.</summary>
@@ -223,6 +263,8 @@ namespace HotelJuragan.Gameplay
             yield return actor.WalkTo(teaPlace, GoesOn);
             yield return new WaitUntil(() => !GoesOn() || !ComesForTea(guest));
             float until = Time.time + SecondsAfterTea;
+            WalkMotion body = WalkMotion.Of(actor);
+            if (GoesOn() && guest.Stay.teaGivenAt > 0 && body != null) body.Play(PersonMove.Drink, SecondsAfterTea);
             yield return new WaitUntil(() => !GoesOn() || Time.time > until);
             teaPlace = null;
         }
