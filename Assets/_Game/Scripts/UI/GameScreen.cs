@@ -139,6 +139,7 @@ namespace HotelJuragan.UI
         private bool ordersGiveWay;
         private bool showsHint;
         private bool knowsNights;
+        private bool knowsRain;
         private int nextFullDay;
         // What the hand list showed last, so only what arrives moves.
         private int shownTowels, shownPapers, shownSheets, shownOrder;
@@ -195,6 +196,7 @@ namespace HotelJuragan.UI
             game.GuestPaid += TellAfterPayment;
             game.LeavesFell += ShowLeaves;
             game.CatCame += ShowCat;
+            game.StrangerSheltered += ShowRain;
             game.CatPetted += ShowCatPetted;
             game.CatNamed += ShowCatName;
             game.CatMovedIn += ShowCatLivesHere;
@@ -286,6 +288,7 @@ namespace HotelJuragan.UI
                 game.GuestPaid -= TellAfterPayment;
                 game.LeavesFell -= ShowLeaves;
                 game.CatCame -= ShowCat;
+                game.StrangerSheltered -= ShowRain;
                 game.CatPetted -= ShowCatPetted;
                 game.CatNamed -= ShowCatName;
                 game.CatMovedIn -= ShowCatLivesHere;
@@ -771,6 +774,12 @@ namespace HotelJuragan.UI
 
         private void ShowCatLivesHere() => ShowWords(director.Texts.Get("cat.lives", director.Texts.Get("cat.name." + game.CatName)));
 
+        private void ShowRain()
+        {
+            ShowWords(director.Texts.Get(knowsRain ? "rain.again" : "rain.first"));
+            knowsRain = true;
+        }
+
         private void ShowTidyYard() => ShowWords(director.Texts.Get("yard.tidy"));
 
         /// <summary>Explains it only the first time after opening the game.</summary>
@@ -1203,7 +1212,7 @@ namespace HotelJuragan.UI
         {
             switch (spot)
             {
-                case ReceptionSpot _: case ChatSpot _: case InviteSpot _: case CleanerSpot _: case PakRtSpot _: case WarungSpot _: return Symbol.Review;
+                case ReceptionSpot _: case ChatSpot _: case InviteSpot _: case ShelterSpot _: case CleanerSpot _: case PakRtSpot _: case WarungSpot _: return Symbol.Review;
                 case RoomSpot room:
                     Symbol state = RoomMarker.IconOf(game, room.Room);
                     return state == Symbol.Free || state == Symbol.Occupied || state == Symbol.Reserved ? Symbol.None : state;

@@ -4,7 +4,10 @@ using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>People who walk past the hotel during the day. The owner can invite them in while a room is free (see InviteSpot).</summary>
+    /// <summary>
+    /// People who walk past the hotel during the day. The owner can invite them in while a room is free (see InviteSpot).
+    /// Nobody strolls in the rain. The one who waits for it to stop is in ShelterSpot.
+    /// </summary>
     public sealed class StreetLife : MonoBehaviour
     {
         private const int FirstWalk = 7 * 60;
@@ -20,17 +23,30 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Both ends of the street, outside the gateways.")]
         [SerializeField] private Transform[] ends;
 
+        private GuestActor stroller; // Null while nobody walks past.
+
         private HotelGame Game => director.Game;
 
-        private bool IsQuietStreet => !Game.IsOpen || Game.IsSkipping || Game.Clock.MinuteOfDay < FirstWalk || Game.Clock.MinuteOfDay >= LastWalk;
+        private bool IsQuietStreet => !Game.IsOpen || Game.IsSkipping || Game.IsRaining || Game.Clock.MinuteOfDay < FirstWalk || Game.Clock.MinuteOfDay >= LastWalk;
 
         private IEnumerator Start()
         {
+            Game.RainStarted += HurryOn;
             while (true)
             {
                 yield return new WaitForSeconds(Random.Range(ShortestGap, LongestGap) + (Game.CanInvite ? 0f : GapWithoutRoom));
                 if (!IsQuietStreet) yield return WalkPast();
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (director != null && director.Game != null) director.Game.RainStarted -= HurryOn;
+        }
+
+        private void HurryOn()
+        {
+            if (stroller != null) stroller.Hurry();
         }
 
         private IEnumerator WalkPast()
@@ -41,7 +57,9 @@ namespace HotelJuragan.Gameplay
             invitation.StartWalk();
             actor.Appear(ends[from]);
             actor.Stroll(StrollSpeed);
+            stroller = actor;
             yield return actor.WalkTo(ends[(from + 1) % ends.Length], () => !invitation.IsAccepted);
+            stroller = null;
             // Someone who comes along is a guest now, and the director takes over the body.
             if (!invitation.IsAccepted) actor.EndVisit();
             invitation.EndWalk();

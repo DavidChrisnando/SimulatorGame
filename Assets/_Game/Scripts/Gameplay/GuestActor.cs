@@ -12,6 +12,7 @@ namespace HotelJuragan.Gameplay
         // Longer than any walk in the hotel should take.
         private const float WalkTimeLimit = 40f;
         private const float ArrivalDistance = 0.15f;
+        private const float HurrySpeed = 3f; // Metres per second.
 
         /// <summary>The place of the first shirt for women in the list. The model follows the shirt.</summary>
         public const int FirstWoman = 4;
@@ -85,6 +86,9 @@ namespace HotelJuragan.Gameplay
 
         /// <summary>Slower than usual, until WalkNormally or the next time this body appears.</summary>
         public void Stroll(float speed) => agent.speed = speed;
+
+        /// <summary>Faster than usual, for someone in the rain. It ends like a stroll.</summary>
+        public void Hurry() => agent.speed = HurrySpeed;
 
         public void WalkNormally() => agent.speed = usualSpeed;
 

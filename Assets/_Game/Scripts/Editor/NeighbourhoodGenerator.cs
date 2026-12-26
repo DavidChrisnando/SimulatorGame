@@ -2008,6 +2008,7 @@ namespace HotelJuragan.EditorTools
             var street = SceneBuilder.Need<StreetLife>(director != null ? director.gameObject : null);
             b.Connect(street, "director", director);
             b.Connect(street, "ends", b.Group("Point street west", points, new Vector3(-19f, 0f, -0.8f), 270f), b.Group("Point street east", points, new Vector3(19f, 0f, -0.8f), 90f));
+            BuildShelter(b, director, TransformOf("Point street west"), TransformOf("Point street east"));
             Transform toilet = b.Group("Point toilet", points, new Vector3(-6.3f, 0f, 5.5f), 270f);
             Transform sink = b.Group("Point toilet inside", points, new Vector3(-7.65f, 0f, 5.65f));
             Transform yard1 = b.Group("Point yard 1", points, new Vector3(0.7f, 0f, 8.2f), 200f);
