@@ -17,7 +17,7 @@ namespace HotelJuragan.EditorTools
     /// Builds the street, the empty plot and the neighbours from simple shapes, following
     /// the layout in docs/V0_1_SPEC.md. It is safe to run again: see SceneBuilder for how it protects changes made by hand.
     /// </summary>
-    public static class NeighbourhoodGenerator
+    public static partial class NeighbourhoodGenerator
     {
         public const string ScenePath = "Assets/_Game/Scenes/Neighbourhood.unity";
         private const string MaterialFolder = "Assets/_Game/Art/Placeholder";
@@ -193,32 +193,6 @@ namespace HotelJuragan.EditorTools
         private static TextAsset TextFile() => AssetDatabase.LoadAssetAtPath<TextAsset>(DataFolder + "/Texts.txt");
 
         private static string Words(string id) => new GameTexts(TextFile().text).Get(id);
-
-        private static void BuildStreet(SceneBuilder b)
-        {
-            Transform street = b.Group("Street");
-            // Thin slabs without colliders: the owner walks on the ground just below them.
-            b.Box("Asphalt", street, Vector3.zero, new Vector3(60f, 0.02f, 5f), Colour("Asphalt", 0.35f, 0.35f, 0.37f), false);
-            b.Box("Verge", street, new Vector3(0f, 0f, 3.25f), new Vector3(60f, 0.03f, 1.5f), Colour("Path", 0.6f, 0.58f, 0.55f), false);
-            Gapura(b, street, "Gapura west", -19f);
-            Gapura(b, street, "Gapura east", 19f);
-            for (int i = 0; i < 8; i++)
-            {
-                b.Shape("Bush " + (i + 1), street, PrimitiveType.Sphere, new Vector3(-17.5f + i * 5f, 0.2f, -3.8f),
-                    new Vector3(1.1f, 0.8f, 0.9f), Colour("Leaves", 0.25f, 0.45f, 0.22f), false);
-            }
-        }
-
-        /// <summary>The gateway at each end of a kampung street. Guests walk through the middle.</summary>
-        private static void Gapura(SceneBuilder b, Transform parent, string id, float x)
-        {
-            Material brick = Colour("Brick", 0.66f, 0.33f, 0.24f);
-            Transform gate = b.Group(id, parent, new Vector3(x, 0f, 0f));
-            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(gate));
-            b.Box(id + " south post", gate, new Vector3(0f, 0f, -2.9f), new Vector3(0.7f, 3.4f, 0.7f), brick);
-            b.Box(id + " north post", gate, new Vector3(0f, 0f, 2.9f), new Vector3(0.7f, 3.4f, 0.7f), brick);
-            b.Box(id + " beam", gate, new Vector3(0f, 3.4f, 0f), new Vector3(0.8f, 0.4f, 7f), brick);
-        }
 
         private static void BuildPlot(SceneBuilder b, HotelDirector director)
         {
