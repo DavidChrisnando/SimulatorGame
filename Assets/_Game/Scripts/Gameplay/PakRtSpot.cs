@@ -24,6 +24,7 @@ namespace HotelJuragan.Gameplay
         private bool hasStory;
         private bool isShown = true;
         private Collider body;
+        private bool wasAtPost;
 
         private bool IsAtPost => transform.position == post;
         private bool IsNeeded => hasRequest || hasStory || Time.time < staysUntil;
@@ -63,6 +64,7 @@ namespace HotelJuragan.Gameplay
             Quaternion facing = way != Vector3.zero ? Quaternion.LookRotation(way) : postRotation;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, TurnSpeed * Time.deltaTime);
             // He only blocks the way while he stands there, and never appears solid on top of the owner.
+            if (IsAtPost != wasAtPost) GuestActor.StandsInStreet(transform, wasAtPost = IsAtPost);
             body.enabled = IsAtPost && (body.enabled || Vector3.Distance(director.OwnerPosition, post) > OwnerIsClear);
         }
 

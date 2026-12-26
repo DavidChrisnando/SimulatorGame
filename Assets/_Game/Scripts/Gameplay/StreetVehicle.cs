@@ -187,7 +187,9 @@ namespace HotelJuragan.Gameplay
             }
             recovers = AfterHit;
             speed *= SpeedAfterHit;
-            bump.Hit(place, WayOut(ownerBeside, halfWidth + OwnerReach + 0.12f, 0.9f) + new Vector3(direction * ThrownForward, 0f, 0f));
+            // So far that they are out of its way too. Beside a narrow motorbike they would still be, and it would never go on.
+            float width = Mathf.Max(halfWidth + OwnerReach, RoomForPeople) + 0.12f;
+            bump.Hit(place, WayOut(ownerBeside, width, 0.9f) + new Vector3(direction * ThrownForward, 0f, 0f));
         }
 
         /// <summary>Somebody can be put on the street by the game while a vehicle is there. Then they come out at the nearest side.</summary>

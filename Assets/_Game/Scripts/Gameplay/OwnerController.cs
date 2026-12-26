@@ -130,6 +130,7 @@ namespace HotelJuragan.Gameplay
         {
             places.Clear();
             pushedFor = pushSeconds;
+            unsteadyUntil = 0f;
             IsSettled = false;
             body.enabled = false; // Otherwise it would ignore the new place.
             transform.SetPositionAndRotation(place, facing);
