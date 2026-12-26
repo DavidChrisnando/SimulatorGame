@@ -44,6 +44,7 @@ Shader "Hotel Juragan/Cozy Lit"
         CBUFFER_END
 
         #include "CozyWalk.hlsl"
+        #include "CozyMoves.hlsl"
         #include "CozyWind.hlsl"
 
         /// Moves a point of a person. WalkMotion.cs packs all it needs into the one number that Unity keeps for every renderer, so
@@ -61,7 +62,27 @@ Shader "Hotel Juragan/Cozy Lit"
                 float own = toWorld._m03 * 2.1 + toWorld._m23 * 1.3;
                 float2 idle = sin(float2(_Time.y * 1.9 + own, _Time.y * 0.6 + own * 1.7)) * saturate(1.0 - swing * 6.0);
                 float4 body = float4((int((number >> 13) & 63) - 32) * (0.2 / 31.0), (int((number >> 19) & 63) - 32) * (0.2 / 31.0), idle);
+                // Someone who does not walk needs no step, so its place holds what they do instead. The lean holds how much and since when.
+                uint move = ((number >> 7) & 63) == 0 ? (number & 127) : 0;
+                float broad = 0.0;
+                if (move != 0)
+                {
+                    body.xy = float2(0.0, 0.0);
+                    walk.xyw = float3(0.0, 0.0, 0.0); // Nobody carries anything in a move, so that place holds the build of the body.
+                    broad = (number >> 25) & 7;
+                }
+                float3 rest = positionOS;
                 CozyWalk(positionOS, normalOS, walk, body);
+                UNITY_BRANCH
+                if (move != 0)
+                {
+                    uint last = (number >> 18) & 127;
+                    float much = ((number >> 13) & 31) / 31.0;
+                    // Sleepers don't need the start, so it holds the height of their eyes.
+                    float4 now = move == 4 ? float4(4.0, much, _Time.y + own, last == 0 ? 0.0 : 1.2 + last * 0.0015) : float4(move, much, _Time.y - last * 0.1, 0.0);
+                    now.z = frac(now.z / MOVE_SECONDS) * MOVE_SECONDS;
+                    CozyMove(rest, positionOS, normalOS, float4(walk.xyz, broad), now);
+                }
             }
         }
 
