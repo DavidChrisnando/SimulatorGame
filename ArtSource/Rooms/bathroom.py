@@ -43,18 +43,21 @@ class Building:
             bmesh.ops.transform(mesh, matrix=Matrix.Translation(Vector(at) + Vector((0, 0, size[2] / 2))) @ Matrix.Rotation(math.radians(turn), 4, "Z"), verts=verts)
         self.add(make, colour)
 
-    def turned(self, at, profile, colour, sides=12, deep=1.0, axis="Z"):
-        """A round shape from (radius, height) pairs. "axis" says where its height points."""
+    def turned(self, at, profile, colour, sides=12, deep=1.0, axis="Z", closed=True):
+        """A round shape from (radius, height) pairs. "axis" says where its height points. Without closed ends the pairs go all the way round, as for a ring."""
         rings = [[Vector((math.cos(math.tau * (i + .5) / sides) * r, math.sin(math.tau * (i + .5) / sides) * r * deep, z)) for i in range(sides)] for r, z in profile]
         turn = {"Z": Matrix(), "Y": Matrix.Rotation(math.radians(90), 4, "X"), "X": Matrix.Rotation(math.radians(90), 4, "Y")}[axis]
 
         def make(mesh, matrix):
             made = [[mesh.verts.new(Vector(at) + turn @ p) for p in ring] for ring in rings]
+            if not closed:
+                made.append(made[0])
             for low, high in zip(made, made[1:]):
                 for i in range(sides):
                     mesh.faces.new((low[i], low[(i + 1) % sides], high[(i + 1) % sides], high[i]))
-            mesh.faces.new(made[0][::-1])
-            mesh.faces.new(made[-1])
+            if closed:
+                mesh.faces.new(made[0][::-1])
+                mesh.faces.new(made[-1])
         self.add(make, colour, flat=False)
 
     def leaf(self, at, turn, up, long, wide, colour="Hijau Botol"):
@@ -112,10 +115,14 @@ def build():
     b.box((-.22, .31, .06), (.045, .045, 1.75), "Arang")
 
     # Toilet
-    b.box((.17, 1.13, .42), (.44, .2, .42), "Seprai", .03)
-    b.turned((.17, .8, .05), [(.13, 0), (.13, .16), (.2, .32), (.215, .38)], "Seprai", 14, 1.28)
-    b.turned((.17, .8, .43), [(.225, 0), (.225, .035), (.19, .05)], "Kayu Tua", 14, 1.28)
-    b.box((.17, 1.13, .84), (.09, .06, .02), "Emas Lembut")
+    b.box((.17, 1.13, .36), (.44, .2, .48), "Seprai", .03)
+    b.turned((.17, .8, .05), [(.13, 0), (.13, .12), (.2, .26), (.215, .32), (.15, .32), (.12, .2)], "Seprai", 14, 1.28)  # Open, so the water shows.
+    b.turned((.17, .8, .37), [(.225, 0), (.225, .035), (.15, .035), (.15, 0)], "Kayu Tua", 14, 1.28, closed=False)  # The seat.
+    b.turned((.17, 1.02, .64), [(.205, 0), (.205, .03)], "Kayu Tua", 14, 1.15, "Y")  # The lid, up against the tank.
+    b.box((.17, .45, .18), (.44, .25, .045), "Kayu Tua", .01)  # A low stool, so the feet of guests don't hang in the air.
+    for x in (.0, .34):
+        b.box((x, .45, .06), (.04, .21, .125), "Kayu Tua")
+    b.box((.17, 1.13, .84), (.09, .06, .02), "Emas Lembut")  # The button.
     b.turned((.5, 1.17, .72), [(.055, 0), (.055, .12)], "Seprai", 10, 1, "X")  # Paper
     b.box((.56, 1.21, .8), (.17, .06, .02), "Emas Lembut")
 
@@ -143,12 +150,10 @@ def build():
     for i in range(9):
         b.leaf((-.88, -.96, .3), i * 40 + (20 if i % 2 else 0), .34 - i % 3 * .09, .22 + i % 2 * .03, .065)
 
-    # Door to the yard, open against the outside of the wall, and a mat
+    # The frame of the door to the yard, and a mat. Unity makes the door itself, because it opens and closes.
     b.box((1.2, .3, .05), (.12, .06, 1.95), "Kayu Tua")
     b.box((1.2, -.54, .05), (.12, .06, 1.95), "Kayu Tua")
     b.box((1.2, -.12, 1.95), (.14, .96, .09), "Kayu Tua")
-    b.box((1.3, .74, .07), (.045, .76, 1.75), "Kayu Tua", .008)
-    b.box((1.335, 1.02, .9), (.03, .04, .16), "Emas Lembut")
     b.box((.62, -.35, .06), (.42, .62, .025), "Genteng", .008)
     b.box((.62, -.35, .08), (.34, .54, .012), "Seprai")
 

@@ -92,6 +92,15 @@ namespace HotelJuragan.Gameplay
 
         public void WalkNormally() => agent.speed = usualSpeed;
 
+        // For a place where nobody can walk by themselves, such as inside a room. Until ReturnToGround something else moves the body.
+        public void LeaveGround() => agent.enabled = false;
+
+        public void ReturnToGround()
+        {
+            agent.enabled = true;
+            agent.Warp(transform.position);
+        }
+
         public void Disappear()
         {
             gameObject.SetActive(false);

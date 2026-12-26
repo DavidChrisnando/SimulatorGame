@@ -126,12 +126,12 @@ void CozyMove(float3 rest, inout float3 p, inout float3 normal, float4 walk, flo
     }
     else if (which == MOVE_SIT)
     {
-        // The seat is 0.45 high. The hands lie on the knees, and one foot taps now and then.
-        float taps = CozyHold(t, 7.0, 9.8, 0.4) * saturate(CozyBeat(t, 16.0)) * right;
+        // The seat is 0.45 high. The hands lie on the knees, the feet swing to and fro in turn, and the head looks around.
+        float swings = side * CozyBeat(t, 8.0);
         body = float3(0.0, 0.03, 0.0);
         lean = float3(0.03 * CozyBeat(t, 2.0), 0.0, 0.03 * CozyBeat(t, 1.0));
-        head = float3(0.05 * CozyBeat(t, 3.0), 0.3 * CozyBeat(t, 1.0), 0.06 * CozyBeat(t + 1.0, 2.0));
-        foot = float3(0.095, 0.1 + 0.03 * taps, 0.25);
+        head = float3(0.07 * CozyBeat(t, 4.0), 0.4 * CozyBeat(t, 2.0), 0.13 * CozyBeat(t + 0.8, 4.0));
+        foot = float3(0.095, 0.14 + 0.05 * swings * swings, 0.27 + 0.12 * swings);
         knee = float3(0.1, 0.8, 1.0);
         tall = 0.45;
         hand = float3(0.13, 0.62, 0.29);

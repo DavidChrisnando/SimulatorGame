@@ -57,9 +57,9 @@ namespace HotelJuragan.Gameplay
         private void Update()
         {
             StopWorkWhenFar();
-            ActionSpot spot = owner.ControlsEnabled ? ActionSpot.Closest(transform.position, Current) : null;
+            ActionSpot spot = owner.ControlsEnabled ? ActionSpot.Closest(owner.GroundPlace, Current) : null;
             // Someone who walks past doesn't interrupt a job that is nearly done.
-            if (spot != null && spot.IsCompany && HoldProgress > 0f && Current != null && Current.WaitsForCompany && Current.ActionLabel != "" && Current.IsInReachOf(transform.position)) spot = Current;
+            if (spot != null && spot.IsCompany && HoldProgress > 0f && Current != null && Current.WaitsForCompany && Current.ActionLabel != "" && Current.IsInReachOf(owner.GroundPlace)) spot = Current;
             bool pressed = actAction.WasPressedThisFrame() || buttonPressed;
             bool held = actAction.IsPressed() || buttonHeld;
             buttonPressed = false;
@@ -92,7 +92,7 @@ namespace HotelJuragan.Gameplay
         {
             if (workplace != null && !workplace.IsOwnerWorkingHere) workplace = null;
             if (workplace == null && Current != null && Current.IsOwnerWorkingHere) workplace = Current;
-            if (workplace != null && !workplace.IsInReachOf(transform.position)) workplace.StopWork();
+            if (workplace != null && !workplace.IsInReachOf(owner.GroundPlace)) workplace.StopWork();
         }
 
         private bool IsPurchaseConfirmed(ActionSpot spot)

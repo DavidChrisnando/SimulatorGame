@@ -94,6 +94,12 @@ namespace HotelJuragan.Gameplay
         /// <summary>The owner stays in a place where nobody can walk, such as on a bed, until the player moves them.</summary>
         public bool IsSettled { get; private set; }
 
+        // Where the owner stands, or for someone who is settled, the free ground where they get up. What is in reach is measured from here.
+        public Vector3 GroundPlace => IsSettled ? risesAt : transform.position;
+
+        // True while the player moves the owner, or the owner walks somewhere alone.
+        public bool IsWalking { get; private set; }
+
         /// <summary>Puts the owner somewhere, also on or in something solid.</summary>
         /// <param name="standsUpAt">Free ground close by.</param>
         public void Settle(Vector3 place, Quaternion facing, Vector3 standsUpAt)
@@ -140,13 +146,14 @@ namespace HotelJuragan.Gameplay
                 : Vector2.zero;
             Vector3 direction = Quaternion.Euler(0f, followCamera.Turn, 0f) * new Vector3(input.x, 0f, input.y);
             direction += DirectionOfWay(input != Vector2.zero);
+            IsWalking = direction.sqrMagnitude > 0.001f;
             if (IsSettled)
             {
-                if (direction.sqrMagnitude <= 0.001f) return;
+                if (!IsWalking) return;
                 StandUp();
             }
 
-            if (direction.sqrMagnitude > 0.001f)
+            if (IsWalking)
             {
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.LookRotation(direction), config.turnDegreesPerSecond * Time.deltaTime);

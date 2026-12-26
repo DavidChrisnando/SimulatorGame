@@ -14,7 +14,7 @@ namespace HotelJuragan.Core
 
         // In game minutes. The owner is quicker with a towel, but this is still in time.
         private const int MinutesForStaffTowel = 25;
-        private const int MinutesForLeaves = 10;
+        private const int MinutesForLeaves = 20; // Long enough to see her walk there and sweep.
 
         /// <summary>Someone of the staff brought this guest a towel. No role means that it was Sari.</summary>
         public event Action<Guest, HelperRole?> TowelBrought;

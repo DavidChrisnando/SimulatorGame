@@ -755,6 +755,7 @@ fan.technician_done = Teknisi: "{1} Kamar {0} sudah beres, Bos!"
 # The shared toilet. Everything happens at its door.
 toilet.name = Toilet Bersama
 toilet.fine = Bersih dan siap dipakai\nCadangan tisu: {0}
+toilet.taken = Lagi dipakai tamu\nTunggu sebentar, ya
 toilet.no_paper = Tisu habis\nTahan tombol untuk mengisi
 toilet.fetch = Tisu habis\nAmbil dulu di gudang
 toilet.borrow = Tisu dan cadangannya habis\nTahan lebih lama buat minta ke Bu Sri

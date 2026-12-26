@@ -12,15 +12,12 @@ namespace HotelJuragan.UI
         public readonly string Label;
         public readonly Action Chosen;
         public readonly bool Enabled;
-        /// <summary>The answer in the strongest colour. Without one, that is the first answer that can be chosen.</summary>
-        public readonly bool IsMain;
 
-        public Choice(string label, Action chosen, bool enabled = true, bool isMain = false)
+        public Choice(string label, Action chosen, bool enabled = true)
         {
             Label = label;
             Chosen = chosen;
             Enabled = enabled;
-            IsMain = isMain;
         }
     }
 
@@ -44,7 +41,7 @@ namespace HotelJuragan.UI
         private const float WordsStart = 124f; // Right of the portrait.
         private const float TagTop = 20f;
 
-        private static readonly Color MainAnswer = new Color32(0xF2, 0x70, 0x5B, 0xFF); // Koral Juragan
+        private static readonly Color PointedAnswer = new Color32(0xF2, 0x70, 0x5B, 0xFF); // Koral Juragan
 
         [SerializeField] private OwnerController owner;
         [SerializeField] private GameObject panel;
@@ -63,6 +60,7 @@ namespace HotelJuragan.UI
 
         private Choice[] choices = new Choice[0];
         private float openedAt;
+        private int pointed = -1; // The answer under the mouse or the finger, or -1.
 
         public bool IsOpen => panel.activeSelf;
 
@@ -73,6 +71,7 @@ namespace HotelJuragan.UI
                 int index = i; // Each button needs its own copy of the number.
                 buttons[i].onClick.AddListener(() => Tap(index));
                 ButtonLook.GiveWordsRoom(buttons[i]);
+                buttons[i].gameObject.AddComponent<ChoiceButton>().Pointed = isOn => Point(index, isOn);
             }
             SetOpen(false, false);
         }
@@ -100,8 +99,7 @@ namespace HotelJuragan.UI
             float width = PlaceAnswers();
             if (isTalk) PlaceBubble(width);
 
-            int main = Mathf.Max(Array.FindIndex(choices, choice => choice.IsMain), 0);
-            if (main < choices.Length && !choices[main].Enabled) main = Array.FindIndex(choices, choice => choice.Enabled);
+            pointed = -1;
             for (int i = 0; i < buttons.Length; i++)
             {
                 bool used = i < choices.Length;
@@ -109,8 +107,24 @@ namespace HotelJuragan.UI
                 if (!used) continue;
                 buttons[i].GetComponentInChildren<Text>(true).text = choices[i].Label;
                 buttons[i].interactable = choices[i].Enabled;
-                buttons[i].targetGraphic.color = !choices[i].Enabled ? ButtonLook.UnusableCard : i == main ? MainAnswer : Color.white;
+                Paint(i);
             }
+        }
+
+        /// <summary>Only the answer that the player is about to choose has the strong colour.</summary>
+        private void Point(int index, bool isOn)
+        {
+            if (isOn ? pointed == index : pointed != index) return;
+            int before = pointed;
+            pointed = isOn ? index : -1;
+            Paint(before);
+            Paint(pointed);
+        }
+
+        private void Paint(int index)
+        {
+            if (index < 0 || index >= choices.Length) return;
+            buttons[index].targetGraphic.color = !choices[index].Enabled ? ButtonLook.UnusableCard : index == pointed ? PointedAnswer : Color.white;
         }
 
         /// <summary>The answers can lie where the finger just pressed the action button, so the second half of a double tap doesn't count.</summary>

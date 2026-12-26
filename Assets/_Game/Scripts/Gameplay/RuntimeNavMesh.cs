@@ -57,6 +57,8 @@ namespace HotelJuragan.Gameplay
             }
             var sources = new List<NavMeshBuildSource>();
             NavMeshBuilder.CollectSources(Area, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
+            // The bathroom is closed for the owner while a guest is in it, and that guest has to come out again.
+            sources.RemoveAll(source => source.component != null && source.component.name == BathroomFixtures.ClosedDoorName);
             return sources;
         }
     }
