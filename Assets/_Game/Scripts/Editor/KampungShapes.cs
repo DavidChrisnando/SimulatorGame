@@ -24,6 +24,8 @@ namespace HotelJuragan.EditorTools
         {
             public readonly SolidShape Near = new SolidShape(31), Far = new SolidShape(32);
             public SolidShape Glass = new SolidShape();
+            /// <summary>The middle of each window, how it is turned, how wide it is, and whether there is a porch in front of it.</summary>
+            public List<(Vector3 middle, float turn, float width, bool hasPorch)> Lit = new List<(Vector3, float, float, bool)>();
         }
 
         // Heights of the flat layers above the ground, far enough from each other not to flicker.
@@ -40,6 +42,14 @@ namespace HotelJuragan.EditorTools
             var glass = new SolidShape();
             foreach (Side side in new[] { Side.North, Side.West, Side.East, Side.South }) Make(side, glass);
             return glass;
+        }
+
+        /// <summary>From where light falls on the ground in the evening. See Part.Lit.</summary>
+        public static List<(Vector3 middle, float turn, float width, bool hasPorch)> LitWindows()
+        {
+            var lit = new List<(Vector3, float, float, bool)>();
+            foreach (Side side in new[] { Side.North, Side.West, Side.East, Side.South }) lit.AddRange(Make(side).Lit);
+            return lit;
         }
 
         private static Part Make(Side side, SolidShape glass = null, bool hasElectricity = true)
@@ -285,6 +295,7 @@ namespace HotelJuragan.EditorTools
             Vector3 place = Out(at, turn, foot);
             SolidShape s = part.Near.At(place, turn + wallTurn);
             Plate(s, Tone.Trim, V(0f, -0.1f, 0f), width + 0.24f, height + 0.2f, 0.06f);
+            part.Lit.Add((place + V(0f, height * 0.5f, 0f), turn + wallTurn, width, wallTurn == 0f)); // Only the fronts have a porch.
             part.Glass.At(place, turn + wallTurn).Panel(Tone.GlassLight, V(0f, 0f, -0.075f), width, height);
             s.Panel(Tone.Trim, V(0f, 0f, -0.085f), 0.07f, height);
             s.Panel(Tone.Trim, V(0f, height * 0.62f, -0.085f), width, 0.06f);
@@ -639,6 +650,23 @@ namespace HotelJuragan.EditorTools
             (V(-21.6f, 0f, -7.6f), Other, Side.South), (V(21.6f, 0f, -7.6f), Slanting, Side.South)
         };
 
+        // The pole at 17.6 has its lamp in StreetShapes.
+        private static readonly (Vector3 foot, float way, Side side)[] LampPoles =
+        {
+            (Poles[0].foot, -1f, Side.West), (WestPole, -1f, Side.West), (Poles[2].foot, -1f, Side.East), (Poles[4].foot, 1f, Side.North), (Poles[6].foot, 1f, Side.North)
+        };
+
+        /// <summary>Every street lamp. The light comes from here and falls straight down.</summary>
+        public static readonly Vector3[] StreetLamps = LampPoles.Select(pole => pole.foot + V(0f, 3.62f, pole.way * 0.78f)).Append(EastPole + V(0f, 3.62f, -0.78f)).ToArray();
+
+        /// <summary>The same lamp as the one in StreetShapes: an arm, a metal cap and the glass below it.</summary>
+        private static void StreetLamp(SolidShape s, Vector3 foot, float way)
+        {
+            s.Bar(Tone.Steel, foot + V(0f, 3.5f, 0f), foot + V(0f, 3.75f, way * 0.7f), 0.06f, 0.06f);
+            s.Box(Tone.Steel, foot + V(0f, 3.66f, way * 0.78f), V(0.3f, 0.12f, 0.36f));
+            s.Box(Tone.Yellow, foot + V(0f, 3.59f, way * 0.78f), V(0.22f, 0.07f, 0.28f), true);
+        }
+
         private static readonly Span[] Spans = MakeSpans();
 
         private static Span[] MakeSpans()
@@ -704,6 +732,7 @@ namespace HotelJuragan.EditorTools
                 s.Bar(Tone.WoodDark, foot + V(0f, CableHeight - 0.12f, 0f) - arm * 0.42f, foot + V(0f, CableHeight - 0.12f, 0f) + arm * 0.42f, 0.1f, 0.1f);
                 foreach (int end in new[] { -1, 1 }) s.Rod(Tone.White, foot + V(0f, CableHeight - 0.08f, 0f) + arm * (end * Arm), foot + V(0f, CableHeight + 0.02f, 0f) + arm * (end * Arm), 0.06f, 0.045f, 4);
             }
+            foreach ((Vector3 foot, float way, Side own) in LampPoles.Where(pole => pole.side == side)) StreetLamp(s, foot, way);
             foreach (Span span in Spans.Where(span => span.Side == side))
             {
                 foreach (int end in new[] { -1, 1 }) Cable(s, span.From + up + span.FromArm * (end * Arm), span.To + up + span.ToArm * (end * Arm));

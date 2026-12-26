@@ -41,6 +41,10 @@ namespace HotelJuragan.Gameplay
         private const float CloudTurnX = 0.012f;
         private const float CloudTurnZ = 0.0074f;
         private const float WindTurn = 0.17f;
+        private const float BrightestLamps = 1.7f; // DayLight.LampStrength at night.
+        private const float Bedtime = 23f; // Like the windows of the kampung.
+        private const float GoesOutIn = 0.05f; // In game hours.
+        private const float Morning = 6f;
         private const float ShineHeight = 0.26f; // Lower than where the light comes from, or nobody would ever see the moon.
         private const float MoonFrom = 19f; // DayLight changes from the sun to the moon at these hours, while both are out.
         private const float MoonUntil = 5.3f;
@@ -73,6 +77,7 @@ namespace HotelJuragan.Gameplay
         private static readonly int ShineId = Shader.PropertyToID("_CozyShine");
         private static readonly int CloudsId = Shader.PropertyToID("_CozyClouds");
         private static readonly int WayId = Shader.PropertyToID("_CozyShineWay");
+        private static readonly int EveningId = Shader.PropertyToID("_CozyEvening");
         private static readonly int AirId = Shader.PropertyToID("_CozyAir");
 
         [SerializeField] private DayLight dayLight;
@@ -104,6 +109,10 @@ namespace HotelJuragan.Gameplay
         {
             ShowColours();
             ShowHaze();
+            // Light from the windows of the neighbours, until they go to bed.
+            float hour = dayLight.Hour;
+            float awake = hour < Morning ? 0f : Mathf.Clamp01((Bedtime - hour) / GoesOutIn);
+            Shader.SetGlobalVector(EveningId, new Vector4(dayLight.LampStrength / BrightestLamps, awake, 0f, 0f));
         }
 
         private void ShowColours()

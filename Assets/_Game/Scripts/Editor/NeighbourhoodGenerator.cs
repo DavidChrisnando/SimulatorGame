@@ -77,6 +77,7 @@ namespace HotelJuragan.EditorTools
             BuildLampLights(builder, director, sun, owner);
             BuildRain(builder, director, sun, owner);
             BuildSky(builder, sun);
+            BuildEveningLights(builder, director);
             BuildSmallLife(builder, director);
             BuildLivingThings(builder, director);
 

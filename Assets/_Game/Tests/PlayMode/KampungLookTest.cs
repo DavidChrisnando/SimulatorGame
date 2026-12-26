@@ -37,7 +37,7 @@ namespace HotelJuragan.Tests
                 // The electricity comes from the poles at the street, but hangs above everybody.
                 foreach (Vector3 point in KampungShapes.Near(side).Points.Where(point => KampungShapes.FromPeople(point) < ClosestToPeople)) Assert.Greater(point.y, 3.5f, "Cable at " + point);
             }
-            Assert.LessOrEqual(triangles, 14000);
+            Assert.LessOrEqual(triangles, 14200);
             Assert.GreaterOrEqual(KampungShapes.WirePerches.Length, 8);
         }
 

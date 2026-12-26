@@ -33,6 +33,45 @@ namespace HotelJuragan.Tests
             CollectionAssert.IsEmpty(empty, "These miss the picture with the soft marks. Run Build Neighbourhood.");
         }
 
+        [Test]
+        public void TheSkyAndTheEveningLightsWorkHere()
+        {
+            foreach (string name in new[] { "Sky", "Evening lights" })
+            {
+                var material = AssetDatabase.LoadAssetAtPath<Material>($"Assets/_Game/Art/Lighting/{name}.mat");
+                Assert.IsNotNull(material, name + " is missing.");
+                Assert.IsTrue(material.shader.isSupported, name + " can't be drawn here.");
+                Assert.IsFalse(ShaderUtil.ShaderHasError(material.shader), name + " has a mistake in its shader. Click it to see which.");
+            }
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheSkyFollowsTheHourAndTheEveningGetsItsLights()
+        {
+            yield return StartWithOneRoom();
+
+            yield return Open(12, TroubleKind.None);
+            Assert.AreEqual("Sky", RenderSettings.skybox.name, "Build Neighbourhood connects it.");
+            Assert.AreEqual(0f, Shader.GetGlobalVector("_CozySkyTop").w, "No stars at noon.");
+            Assert.IsNull(GameObject.Find("Evening lights model"), "No pools of light at noon.");
+            Vector4 haze = Shader.GetGlobalVector("_CozyHazeFrom");
+            Vector3 owner = Object.FindFirstObjectByType<OwnerController>().transform.position;
+            float away = (new Vector2(owner.x, owner.z) - new Vector2(haze.x, haze.y)).sqrMagnitude;
+            Assert.Greater(haze.z, 0f, "Far away there is haze.");
+            Assert.Less(away * haze.z - haze.w, 0f, "The owner stands in clear air.");
+
+            yield return Open(20, TroubleKind.None);
+            Assert.Greater(Shader.GetGlobalVector("_CozySkyTop").w, 0.5f, "Stars in the evening.");
+            Assert.IsNotNull(GameObject.Find("Evening lights model"), "Light from windows and street lamps.");
+            Assert.AreEqual(1f, Shader.GetGlobalVector("_CozyEvening").y, "The neighbours are awake.");
+            Assert.IsTrue(Shader.GetGlobalVectorArray("_CozyHalo").Any(halo => halo.w > 0f), "The bulb above the door has a halo.");
+
+            yield return Open(23, TroubleKind.None);
+            Assert.AreEqual(0f, Shader.GetGlobalVector("_CozyEvening").y, "The neighbours sleep.");
+            Assert.IsNotNull(GameObject.Find("Evening lights model"), "The street lamps stay on.");
+        }
+
         [UnityTest]
         [Timeout(120000)]
         public IEnumerator TheSunCrossesTheSkyAndTheNightIsNeverBlack()

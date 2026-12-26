@@ -74,6 +74,29 @@ half3 CozyLamps(float3 place, half3 normal)
     return light;
 }
 
+// The soft lights of EveningLights.shader. SkyLook.cs and LampLights.cs set them.
+half4 _CozyEvening;             // x: how brightly they shine, y: 1 until the neighbours go to bed.
+float4 _CozyHalo[COZY_LAMPS];   // Where a lamp near the owner hangs. w: how wide its halo is, 0 for none.
+half4 _CozyHaloLight[COZY_LAMPS];
+
+/// The light of an old lamp, which is never quite still. Every place has its own.
+half CozyFlicker(float3 place, float seconds)
+{
+    float own = place.x * 1.7 + place.z * 2.3;
+    return half(1.0 + 0.03 * sin(seconds * 2.1 + own) + 0.018 * sin(seconds * 5.7 + own * 3.0));
+}
+
+/// How much light is here: 0 at the edge, 1 in the middle. "even" makes a patch lit evenly, such as in front of a window. A halo
+/// ("kind" above 0) is bright in its middle and thin around it.
+half CozyGlowShape(half2 fromMiddle, half even, half kind)
+{
+    half2 fade = max(abs(fromMiddle) - even, 0.0) / (1.0 - even);
+    half light = saturate(1.0 - dot(fade, fade));
+    light *= light;
+    half middle = light * light;
+    return kind > 0.5 ? 0.35 * light + 0.65 * middle * middle : light;
+}
+
 /// Where the picture with the soft marks lies on this surface: flat on the ground, upright on walls. One copy is 4 metres wide.
 float2 CozySurfacePlace(float3 place, half3 normal)
 {
