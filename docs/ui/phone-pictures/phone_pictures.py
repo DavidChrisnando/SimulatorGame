@@ -188,14 +188,14 @@ ICONS = {
     # Two arrows that go round a box.
     'Auto': f'''{line('M34 150a96 96 0 0 1 126-112M222 106a96 96 0 0 1-126 112', 34)}{line('M34 150a96 96 0 0 1 126-112M222 106a96 96 0 0 1-126 112', 15, LEAF_LIGHT)}{shape('M170 12 216 74l-72 6z', LEAF_LIGHT)}{shape('M86 244 40 182l72-6z', LEAF_LIGHT)}{parcel(84, 92, 88, 76)}''',
     # A small screen with a play button.
-    'Ad': f'''{line('M92 214h72M128 186v28', 18)}{box(10, 28, 236, 162, BLUE, 24)}{box(30, 48, 196, 122, GLASS, 10, 8)}{dot(128, 109, 46, CORAL)}{flat('M112 84v50l42-25z', WHITE)}{line('M70 236h116', 16)}''',
+    'Ad': f'''{line('M128 186v44', 26)}{box(10, 28, 236, 162, BLUE, 24)}{box(30, 48, 196, 122, GLASS, 10, 8)}{dot(128, 109, 46, CORAL)}{flat('M112 84v50l42-25z', WHITE)}{line('M72 234h112', 20)}''',
     # ---- Money ----
     # A coin and a green arrow that go into the wallet.
     'MoneyIn': f'''{coin(72, 64, 46)}{shape('M156 14h44v58h34l-56 60-56-60h34z', LEAF)}{shape('M34 118h188a18 18 0 0 1 18 18v84a18 18 0 0 1-18 18H34a18 18 0 0 1-18-18v-84a18 18 0 0 1 18-18z', CLAY)}{line('M34 142h148', 7)}{box(166, 156, 78, 44, KRAFT, 14)}{line('M190 178v.1', 14)}''',
     # Banknotes and a red arrow that leave the wallet.
     'MoneyOut': f'''{shape('M156 150V72h-34l56-60 56 60h-34v78z', RED)}{note(76, 92, 116, 80, -12)}{shape('M34 118h188a18 18 0 0 1 18 18v84a18 18 0 0 1-18 18H34a18 18 0 0 1-18-18v-84a18 18 0 0 1 18-18z', CLAY)}{line('M34 142h148', 7)}{box(166, 156, 78, 44, KRAFT, 14)}{line('M190 178v.1', 14)}''',
     # A clay hen as a money box (celengan ayam), with a coin above the slot.
-    'Savings': f'''{coin(112, 44, 34)}{shape('M14 60c14 4 24 12 30 24 0-14 4-24 14-34 16 18 24 42 26 76h54c8-34 26-52 48-52 24 0 36 16 36 38 0 60-26 110-94 110-72 0-118-60-114-176z', CLAY)}{shape('M164 80c-6-20 6-30 16-20 4-16 20-14 20 0 12-6 22 6 14 22-16-8-34-8-50-2z', RED, 8)}{shape('M220 98l26 12-24 14z', YELLOW, 8)}{line('M190 104v.1', 15)}{shape('M76 152c14 34 58 34 74 0z', FRIED, 8)}{line('M92 124h36', 13)}{box(84, 220, 90, 20, FRIED, 6)}{shape('M210 128c12 6 10 24 0 26-8-4-10-18 0-26z', RED, 7)}''',
+    'Savings': f'''{coin(112, 44, 34)}{shape('M14 60c14 4 24 12 30 24 0-14 4-24 14-34 16 18 24 42 26 76h54c8-34 26-52 48-52 24 0 36 16 36 38 0 60-26 110-94 110-72 0-118-60-114-162z', CLAY)}{shape('M164 80c-6-20 6-30 16-20 4-16 20-14 20 0 12-6 22 6 14 22-16-8-34-8-50-2z', RED, 8)}{shape('M220 98l26 12-24 14z', YELLOW, 8)}{line('M190 104v.1', 15)}{shape('M76 152c14 34 58 34 74 0z', FRIED, 8)}{line('M92 124h36', 13)}{box(84, 220, 90, 20, FRIED, 6)}{shape('M210 128c12 6 10 24 0 26-8-4-10-18 0-26z', RED, 7)}''',
     # A plant that grows out of coins, with a coin as its flower.
     'Interest': f'''{line('M128 178V96', 13)}{leaf(128, 160, -62, .86)}{leaf(128, 160, 62, .86, LEAF_LIGHT)}{coin(128, 56, 42)}{box(66, 206, 124, 30, YELLOW, 14)}{box(74, 176, 108, 30, YELLOW, 14)}{line('M100 191h.1M128 191h.1M156 191h.1M92 221h.1M128 221h.1M164 221h.1', 8)}''',
     # An official paper with a rubber stamp.
@@ -212,7 +212,7 @@ ICONS = {
     'RoomDirty': f'''{door(WOOD)}{flat('M66 190c10-8 26 0 22 10s-26 8-22-10zM98 160c6-6 16 0 12 8s-16 2-12-8z', INK)}{move(broom(), 106, 98, .58)}''',
     'RoomBroken': f'''{door(RED)}{line('M62 44l26 24-16 20 24 24-14 26 20 30', 8)}{move(wrench(YELLOW), 98, 86, .6)}''',
     # Brick opening with a striped barrier in front and a hammer.
-    'RoomBuilding': f'''{box(28, 14, 140, 222, CLAY, 8)}{line('M34 54h128M34 94h128M34 134h128M96 20v34M62 54v40M132 54v40M96 94v40M62 134v40M132 134v40', 7)}{box(56, 76, 84, 160, GREY, 4)}{line('M42 170v68M200 170v68', 16)}{box(14, 150, 216, 50, YELLOW, 8)}
+    'RoomBuilding': f'''{box(28, 14, 140, 222, CLAY, 8)}{line('M34 54h128M34 94h128M34 134h128M96 20v34M62 54v40M132 54v40M96 94v40M62 134v40M132 134v40', 7)}{box(56, 76, 84, 160, GREY, 4)}{line('M28 170v66M214 170v66', 16)}{box(14, 150, 216, 50, YELLOW, 8)}
 {flat('M50 155h30l-26 40H24zM112 155h30l-26 40H86zM174 155h30l-26 40h-30z', INK)}{box(14, 150, 216, 50, 'none', 8)}{bar('M190 122l24-56', 8, WOOD)}{shape('M180 32l58 26-12 28-58-26z', GREY)}''',
     'RoomBooked': f'''{door(YELLOW)}{box(122, 132, 118, 104, WHITE, 12)}{shape('M134 132h94a12 12 0 0 1 12 12v24H122v-24a12 12 0 0 1 12-12z', CORAL)}{line('M150 118v26M212 118v26', 12)}{line('M158 200l18 18 30-32', 13, BLUE)}''',
     # A price tag with a coin on it.
@@ -222,8 +222,8 @@ ICONS = {
     # ---- Things for the rooms ----
     'Fan': f'''{line('M128 150v70', 16)}{box(72, 216, 112, 26, BLUE, 13)}{dot(128, 96, 84, GLASS)}{''.join(move(shape('M0-8C-34-20-36-62-6-68c28-4 32 36 6 60z', SKY, 8), 128, 96, 1, a) for a in (0, 90, 180, 270))}{dot(128, 96, 17, YELLOW)}{dot(128, 178, 11, CORAL, 8)}''',
     'Ac': f'''{box(12, 36, 232, 104, WHITE, 20)}{line('M16 104h224', 9)}{line('M52 122h152', 9)}{line('M196 72h.1', 16, LEAF)}{line('M40 70h70', 8, GREY)}{line('M66 164c-18 22 18 32 0 58M128 164c-18 22 18 32 0 58M190 164c-18 22 18 32 0 58', 14, BLUE)}''',
-    # A plain mattress in bed ticking on the floor.
-    'Mattress': f'''{shape('M58 92h140l46 74v36a14 14 0 0 1-14 14H26a14 14 0 0 1-14-14v-36z', WHITE)}{line('M16 166h224', 9)}{line('M86 100 66 158M128 100v58M170 100l20 58M54 176v30M96 176v30M160 176v30M202 176v30', 10, SKY)}{shape('M72 60h112a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16H72a16 16 0 0 1-16-16V76a16 16 0 0 1 16-16z', YELLOW)}''',
+    # A striped mattress on the floor with a pillow.
+    'Mattress': f'''{box(10, 128, 236, 92, WHITE, 24)}{line('M52 136v76M92 136v76M132 136v76M172 136v76M212 136v76', 14, SKY).replace('stroke=', 'stroke-linecap="butt" stroke=')}{line('M14 174h228', 8)}{shape('M34 84c-4-14 6-24 20-20 28 8 56 8 84 0 14-4 24 6 20 20-4 12-4 22 0 34 2 10-6 16-20 14-28-6-56-6-84 0-14 2-22-4-20-14 4-12 4-22 0-34z', YELLOW)}''',
     # A thick mattress cut open, with its springs.
     'SpringBed': f'''{box(12, 60, 232, 50, GLASS, 20)}{line('M54 84v.1M91 84v.1M128 84v.1M165 84v.1M202 84v.1', 12, BLUE)}{box(24, 110, 208, 74, YELLOW, 0)}{''.join(line(f'M{x - 14} 122l28 12-28 12 28 12-28 12', 8) for x in (56, 104, 152, 200))}{box(12, 182, 232, 38, CORAL, 12)}{line('M42 226v12M214 226v12', 18)}''',
     # A wide bed from the front with a high soft headboard.
@@ -233,11 +233,11 @@ ICONS = {
 {box(30, 84, 44, 72, WHITE)}{shape('M30 156h112c0 32-18 46-36 50v32H56v-30c-16-10-26-26-26-52z', WHITE)}{line('M74 146h66', 13)}''',
     # ---- Places to build ----
     # A piece of empty land with pegs and rope, and a flag.
-    'Land': f'''{shape('M128 92 244 160 128 230 12 160z', LEAF_LIGHT)}{shape('M12 160v14l116 68 116-68v-14l-116 70z', CLAY)}{line('M96 158l10-12M150 190l10-12M176 156l10-12', 8, LEAF)}{line('M112 164V18', 13)}{shape('M116 22l84 28-84 32z', CORAL)}''',
+    'Land': f'''{shape('M12 148v32l116 60 116-60v-32z', CLAY)}{shape('M128 84 244 148 128 210 12 148z', LEAF_LIGHT)}{line('M66 152l8-12M128 188l8-12M176 152l8-12', 8, LEAF)}{line('M112 150V18', 13)}{shape('M116 22l84 28-84 32z', CORAL)}''',
     # A house of two floors with an arrow up.
-    'Upstairs': f'''{shape('M34 236V104h140v132z', PAPER)}{shape('M14 104 104 26l90 78z', CLAY)}{line('M34 172h140', 12)}{box(56, 120, 36, 34, YELLOW, 3, 8)}{box(116, 120, 36, 34, YELLOW, 3, 8)}{box(56, 190, 40, 46, WOOD, 3, 8)}{box(116, 190, 36, 28, GLASS, 3, 8)}{shape('M198 224v-84h-24l38-50 38 50h-24v84z', LEAF)}''',
+    'Upstairs': f'''{shape('M34 236V104h140v132z', PAPER)}{shape('M14 104 104 26l90 78z', CLAY)}{line('M34 172h140', 12)}{box(56, 120, 36, 34, YELLOW, 3, 8)}{box(116, 120, 36, 34, YELLOW, 3, 8)}{box(56, 190, 40, 46, WOOD, 3, 8)}{box(116, 190, 36, 28, GLASS, 3, 8)}{shape('M194 224v-84h-24l37-50 37 50h-24v84z', LEAF)}''',
     # A tent stall with a counter and a steaming bowl.
-    'Restaurant': f'''{line('M36 70v166M220 70v166', 13)}{steam((106, 124), (138, 120))}{shape('M74 128h96c0 28-18 44-48 44s-48-16-48-44z', BLUE)}{line('M150 124l26-30', 9)}{box(20, 170, 216, 62, WOOD)}{line('M84 176v50M172 176v50', 7)}{awning(13, 24, 230, 24, 5)}''',
+    'Restaurant': f'''{line('M36 70v130M220 70v130', 13)}{steam((106, 124), (138, 120))}{shape('M74 128h96c0 28-18 44-48 44s-48-16-48-44z', BLUE)}{line('M150 124l26-30', 9)}{box(20, 170, 216, 62, WOOD)}{line('M84 176v50M172 176v50', 7)}{awning(13, 24, 230, 24, 5)}''',
     # A glass case with breakfast in it.
     'BreakfastCase': f'''{shape('M44 24h168l24 116H20z', GLASS)}{line('M34 84h188', 8)}{shape('M66 80c0-28 40-28 40 0zM116 80c0-28 40-28 40 0z', FRIED, 8)}{shape('M162 80l18-36 18 36z', YELLOW, 8)}{shape('M46 136c0-32 48-32 48 0z', YELLOW, 8)}{box(104, 114, 48, 24, LEAF, 10, 8)}{shape('M162 118h48c0 14-10 20-24 20s-24-6-24-20z', CORAL, 8)}{box(12, 140, 232, 28, YELLOW)}{box(24, 168, 208, 68, WOOD, 6)}{line('M94 174v56M162 174v56', 7)}''',
     # A roof on posts over the front door, in the rain.
@@ -258,20 +258,20 @@ ICONS = {
     'Guests': f'''{person(178, 122, 1, YELLOW, SKIN_DARK, '#4B3022')}{person(92, 134, 1.12, BLUE)}{line('M176 176v-18h36v18', 9)}{box(152, 176, 86, 62, CORAL, 12)}{line('M176 180v54M214 180v54', 7)}''',
     'Trophy': f'''{line('M72 52H28c0 50 18 72 58 76M184 52h44c0 50-18 72-58 76', 32)}{line('M72 52H28c0 50 18 72 58 76M184 52h44c0 50-18 72-58 76', 13, YELLOW)}{line('M128 152v44', 30)}{shape('M64 24h128v52c0 50-24 82-64 82S64 126 64 76z', YELLOW)}{star(128, 82, 34, CORAL, 8)}{box(76, 192, 104, 42, WOOD)}''',
     'Star': star(128, 136, 120, YELLOW, 11) + line('M96 128l12-30', 12, PAPER),
-    'Gift': f'''{shape('M128 78C96 78 58 72 60 42c2-28 52-26 68 36zM128 78c32 0 70-6 68-36-2-28-52-26-68 36z', YELLOW)}{box(28, 126, 200, 112, CORAL)}{box(14, 78, 228, 52, CORAL)}{box(106, 78, 44, 160, YELLOW, 0)}{line('M14 130h228', 9)}''',
+    'Gift': f'''{shape('M128 78C96 78 58 72 60 42c2-28 52-26 68 36zM128 78c32 0 70-6 68-36-2-28-52-26-68 36z', YELLOW)}{box(28, 126, 200, 112, CORAL)}{box(14, 78, 228, 52, CORAL)}{box(106, 78, 44, 160, YELLOW, 0)}''',
     'Lock': f'''{line('M70 118V80a58 58 0 0 1 116 0v38', 38)}{line('M70 118V80a58 58 0 0 1 116 0v38', 18, GREY)}{box(30, 110, 196, 130, YELLOW, 24)}{line('M128 164v34', 14)}{dot(128, 160, 14, INK)}''',
     # ---- Work ----
     'Broom': broom() + line('M196 178v.1M222 206v.1M186 226v.1', 18, WOOD),
     'Wrench': wrench(),
     # A pan on a gas flame.
-    'Cooking': f'''{steam((78, 70), (112, 58), (146, 70))}{line('M190 108l52-24', 24)}{shape('M58 90c0-20 24-26 34-14 10-16 38-14 44 2 14-12 38-2 36 16z', YELLOW)}{shape('M18 94h194c0 52-38 78-97 78S18 146 18 94z', '#5A5F66')}{line('M48 116c4 14 14 24 28 28', 9, GREY)}
+    'Cooking': f'''{steam((78, 70), (112, 58), (146, 70))}{line('M188 108l48-24', 22)}{shape('M58 90c0-20 24-26 34-14 10-16 38-14 44 2 14-12 38-2 36 16z', YELLOW)}{shape('M18 94h194c0 52-38 78-97 78S18 146 18 94z', '#5A5F66')}{line('M48 116c4 14 14 24 28 28', 9, GREY)}
 {shape('M62 232c-14-24 6-30 4-50 18 8 22 20 22 28 6-8 22-20 22-36 24 12 28 28 26 38 8-4 12-14 14-26 18 16 22 32 12 46z', CORAL)}{line('M36 238h158', 11)}''',
     # A washing machine with water and bubbles.
     'Washing': f'''{box(26, 14, 204, 226, WHITE, 18)}{line('M30 70h196', 9)}{line('M58 42h50', 14, SKY)}{dot(164, 42, 10, CORAL, 7)}{dot(196, 42, 10, YELLOW, 7)}{dot(128, 154, 66, GLASS)}{shape('M66 148c20-18 40 14 62 0s42-14 62 0a62 62 0 0 1-124 0z', BLUE, 8)}{dot(114, 122, 9, WHITE, 6)}{dot(146, 112, 12, WHITE, 6)}''',
     # ---- Trouble ----
-    'PowerCut': f'''{shape('M128 14a78 78 0 0 0-46 141c10 8 14 17 14 29h64c0-12 4-21 14-29A78 78 0 0 0 128 14z', GREY)}{box(92, 184, 72, 26, WHITE)}{shape('M106 210h44c0 18-10 28-22 28s-22-10-22-28z', INK)}{bolt(128, 100, .84)}{slash()}''',
-    'WaterCut': f'''{line('M92 62h84M134 62v30', 18)}{shape('M12 92h40v14h122c36 0 58 22 58 62h-50c0-14-8-20-20-20H52v14H12z', GREY)}{drop(206, 208, .74)}{slash()}''',
-    'WifiCut': f'''{line('M18 104c62-62 158-62 220 0', 36)}{line('M18 104c62-62 158-62 220 0', 17, BLUE)}{line('M56 146c42-40 102-40 144 0', 36)}{line('M56 146c42-40 102-40 144 0', 17, BLUE)}{dot(128, 200, 25, BLUE)}{slash()}''',
+    'PowerCut': f'''<g transform="translate(-22 0)">{shape('M128 14a78 78 0 0 0-46 141c10 8 14 17 14 29h64c0-12 4-21 14-29A78 78 0 0 0 128 14z', GREY)}{box(92, 184, 72, 26, WHITE)}{shape('M106 210h44c0 18-10 28-22 28s-22-10-22-28z', INK)}{line('M104 98l24 22 24-22M128 120v58', 9)}</g>{move(slash(), -14)}{bolt(216, 82, .84)}''',
+    'WaterCut': f'''{line('M92 62h84M134 62v30', 18)}{shape('M12 92h40v14h122c36 0 58 22 58 62h-50c0-14-8-20-20-20H52v14H12z', GREY)}{move(slash(), 256).replace('scale(1)', 'scale(-1 1)')}{drop(206, 206, .84)}''',
+    'WifiCut': f'''{line('M28 108c56-58 144-58 200 0', 36)}{line('M28 108c56-58 144-58 200 0', 17, BLUE)}{line('M64 150c36-36 92-36 128 0', 36)}{line('M64 150c36-36 92-36 128 0', 17, BLUE)}{dot(128, 200, 25, BLUE)}{slash()}''',
     # A loudspeaker with sound waves.
     'Noise': f'''{shape('M20 94h48l68-58v184l-68-58H20z', YELLOW)}{line('M68 98v60', 8)}{line('M168 90c20 22 20 54 0 76M200 58c40 40 40 100 0 140', 17, RED)}''',
     # A smiling house with sparkles.
@@ -288,20 +288,20 @@ ICONS = {
     # An outline where the air conditioner should be, with a red cross.
     'NoFacility': f'''{box(14, 30, 228, 104, GREY, 20).replace('/>', ' stroke-dasharray="24 19"/>')}{line('M44 100h168', 9)}{line('M66 158c-14 18 14 28 0 48', 12, SKY)}{cross(166, 178, 60)}''',
     # A guest who leaves with a suitcase.
-    'WalkAway': f'''{bar('M84 162 58 226M92 162l34 26 0 42', 16, INK)}{shape('M58 90c10-14 48-14 56 4l8 74H54z', CORAL)}{dot(96, 44, 32, SKIN)}{shape('M66 50c-8-36 22-50 48-36 10 4 14 10 12 18-14 2-24 0-32-4-2 12-10 20-28 22z', HAIR)}{bar('M88 104l22 38 36 8', 14, CORAL)}{line('M136 164v-14h36v14', 9)}{box(118, 164, 74, 60, BLUE, 10)}{line('M140 168v52M170 168v52', 7)}{shape('M156 78h40V54l50 42-50 42v-24h-40z', YELLOW)}''',
+    'WalkAway': f'''{bar('M84 162 58 226M92 162l34 26 0 42', 16, INK)}{shape('M58 90c10-14 48-14 56 4l8 74H54z', CORAL)}{dot(96, 44, 32, SKIN)}{shape('M66 50c-8-36 22-50 48-36 10 4 14 10 12 18-14 2-24 0-32-4-2 12-10 20-28 22z', HAIR)}{line('M112 42v6', 11)}{bar('M88 104l22 38 36 8', 14, CORAL)}{line('M136 164v-14h36v14', 9)}{box(118, 164, 74, 60, BLUE, 10)}{line('M140 168v52M170 168v52', 7)}{shape('M156 78h40V54l50 42-50 42v-24h-40z', YELLOW)}''',
     # ---- Outside and furniture ----
     'Garden': f'''{shape('M26 196c-26-34 0-70 28-66 4-42 64-46 72-8 14-12 44-2 40 24 34-8 58 24 36 50z', LEAF)}{line('M196 196v-70', 12)}{flower(196, 92, 25, CORAL)}{flower(78, 146, 18, PAPER)}{''.join(shape(f'M{x} 238v-54l17-18 17 18v54z', WOOD, 9) for x in (14, 62, 110, 158, 206))}''',
     'Bench': f'''{line('M46 150v88M210 150v88', 18)}{line('M40 60v90M216 60v90', 16)}{box(14, 42, 228, 32, WOOD)}{box(14, 88, 228, 32, WOOD)}{box(8, 144, 240, 34, FRIED)}''',
     # A string of coloured lamps.
     'Lights': f'''{line('M10 40c50 60 186 60 236 0', 10)}{''.join(move(box(-14, 0, 28, 24, INK, 4) + shape('M-12 24h24c26 18 22 72-12 72s-38-54-12-72z', c), x, y, 1.06) for x, y, c in ((52, 66, YELLOW), (128, 82, CORAL), (204, 66, LEAF_LIGHT)))}{line('M20 178l-6 14M52 184v16M96 204l-6 14M128 206v18M160 204l6 14M204 184v16M236 178l6 14', 10, YELLOW)}''',
     # A tin of paint with a brush.
-    'Paint': f'''{line('M40 104c0-90 136-90 136 0', 9)}{shape('M22 104h172v116a18 18 0 0 1-18 18H40a18 18 0 0 1-18-18z', GREY)}<ellipse cx="108" cy="104" rx="86" ry="26" fill="{BLUE}"/>{shape('M24 112c14 14 30 16 46 18v44a13 13 0 0 0 26 0v-42h26v18a13 13 0 0 0 26 0v-22c18-2 32-8 46-16v-6c-40 26-130 26-170 0z', BLUE, 8)}{move(box(-13, -92, 26, 66, WOOD, 11) + box(-27, -34, 54, 28, YELLOW, 5) + shape('M-25-6h50v44c-16 12-34 12-50 0z', CORAL), 196, 118, 1, 24)}''',
+    'Paint': f'''{line('M40 104c0-90 136-90 136 0', 9)}{shape('M22 104h172v116a18 18 0 0 1-18 18H40a18 18 0 0 1-18-18z', GREY)}{shape('M24 112c14 14 30 16 46 18v44a13 13 0 0 0 26 0v-42h26v18a13 13 0 0 0 26 0v-22c18-2 32-8 46-16v-6c-40 26-130 26-170 0z', BLUE, 8)}<ellipse cx="108" cy="104" rx="86" ry="26" fill="{BLUE}"/>{move(box(-13, -92, 26, 66, WOOD, 11) + box(-27, -34, 54, 28, YELLOW, 5) + shape('M-25-6h50v44c-16 12-34 12-50 0z', CORAL), 196, 118, 1, 24)}''',
     # A roofed terrace with a chair and a table.
     'Terrace': f'''{line('M40 90v112M216 90v112', 15)}{shape('M52 30h152l42 60H10z', CLAY)}{line('M30 62h196', 7)}{line('M62 120v80M62 164h48v36', 13)}{line('M166 156v44', 13)}{line('M138 152h56', 17)}{box(154, 122, 26, 26, YELLOW, 5, 8)}{box(12, 202, 232, 34, WOOD)}{line('M70 206v26M128 206v26M186 206v26', 7)}''',
     # A signpost by the road with two arms.
     'RoadSign': f'''{bar('M124 22v210', 14, WOOD)}{shape('M40 36h152l46 34-46 34H40z', YELLOW)}{shape('M206 122H70l-46 32 46 32h136z', LEAF_LIGHT)}{shape('M64 70l26-22 26 22v20H64z', CORAL, 7)}{line('M136 70h52M90 154h84', 10)}{line('M70 238h112', 13)}''',
     # A window with curtains.
-    'Curtains': f'''{box(42, 40, 172, 172, SKY, 4)}{dot(150, 90, 19, YELLOW, 7)}{line('M128 44v164M46 130h164', 8)}{shape('M22 34h84c0 60-14 96-44 114 14 22 18 48 14 84H22z', CORAL)}{shape('M234 34h-84c0 60 14 96 44 114-14 22-18 48-14 84h54z', CORAL)}{line('M48 40v96M206 40v96M46 168v58M210 168v58', 7)}{line('M24 150h48M232 150h-48', 13, YELLOW)}{line('M12 28h232', 18)}''',
+    'Curtains': f'''{box(42, 40, 172, 172, SKY, 4)}{line('M128 44v164M46 130h164', 8)}{shape('M22 34h84c0 60-14 96-44 114 14 22 18 48 14 84H22z', CORAL)}{shape('M234 34h-84c0 60 14 96 44 114-14 22-18 48-14 84h54z', CORAL)}{line('M48 40v96M206 40v96M46 168v58M210 168v58', 7)}{line('M24 150h48M232 150h-48', 13, YELLOW)}{line('M12 28h232', 18)}''',
     # Round stepping stones through grass.
     'YardStone': f'''{box(12, 12, 232, 232, LEAF_LIGHT, 34)}<ellipse cx="88" cy="196" rx="54" ry="32" fill="{GREY}"/><ellipse cx="166" cy="136" rx="46" ry="27" fill="{PAPER}"/><ellipse cx="96" cy="88" rx="38" ry="22" fill="{GREY}"/><ellipse cx="160" cy="48" rx="28" ry="16" fill="{PAPER}"/>{line('M36 60l8-16M50 62l2-16M196 206l8-18M212 210l2-18M36 140l8-16M212 86l6-16', 8, LEAF)}''',
     # Three clay pots with small plants.
@@ -309,7 +309,7 @@ ICONS = {
     # An open door with light behind it.
     'Doorway': f'''{box(28, 12, 150, 226, WOOD, 6)}{box(50, 34, 106, 204, YELLOW, 2)}{shape('M156 34l76 26v178l-76-6z', LEAF)}{line('M210 146v14', 14)}{line('M178 78l32 10v34l-32-6z', 7)}{shape('M58 206h90l22 32H36z', CORAL, 8)}''',
     # A gate with two pillars and lamps.
-    'Entrance': f'''{shape('M58 112c30-24 50-28 70-28s40 4 70 28v116H58z', LEAF_LIGHT)}{line('M128 88v140M82 100v126M105 92v134M151 92v134M174 100v126M60 164h136', 9)}{box(14, 92, 48, 146, PAPER)}{box(194, 92, 48, 146, PAPER)}{box(8, 72, 60, 26, CLAY)}{box(188, 72, 60, 26, CLAY)}{dot(38, 42, 25, YELLOW)}{dot(218, 42, 25, YELLOW)}{line('M118 168v.1M138 168v.1', 15)}''',
+    'Entrance': f'''{shape('M58 112c30-24 50-28 70-28s40 4 70 28v116H58z', LEAF_LIGHT)}{line('M128 88v140M82 100v126M105 92v134M151 92v134M174 100v126M60 164h136', 9)}{box(14, 92, 48, 146, PAPER)}{box(194, 92, 48, 146, PAPER)}{box(8, 72, 60, 26, CLAY)}{box(188, 72, 60, 26, CLAY)}{dot(38, 42, 25, YELLOW)}{dot(218, 42, 25, YELLOW)}{box(112, 150, 32, 28, YELLOW, 6, 8)}''',
     # A batik shirt.
     'Uniform': f'''{shape('M88 24 34 44 8 112l44 20 12-24v128h128V108l12 24 44-20-26-68-54-20c-12 24-68 24-80 0z', BLUE)}{shape('M88 24l40 46 40-46-14-6h-52z', PAPER, 9)}{line('M128 74v158', 8)}{''.join(move(shape('M0-18 16 0 0 18-16 0z', YELLOW, 6), x, y) for x, y in ((94, 106), (94, 156), (94, 206), (162, 156), (162, 206)))}{box(146, 92, 34, 24, WHITE, 4, 7)}{line('M34 86l12 6M222 86l-12 6', 9, YELLOW)}''',
     # A receptionist behind the counter with a bell.
