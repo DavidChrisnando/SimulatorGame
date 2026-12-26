@@ -269,7 +269,7 @@ ICONS = {
     # A washing machine with water and bubbles.
     'Washing': f'''{box(26, 14, 204, 226, WHITE, 18)}{line('M30 70h196', 9)}{line('M58 42h50', 14, SKY)}{dot(164, 42, 10, CORAL, 7)}{dot(196, 42, 10, YELLOW, 7)}{dot(128, 154, 66, GLASS)}{shape('M66 148c20-18 40 14 62 0s42-14 62 0a62 62 0 0 1-124 0z', BLUE, 8)}{dot(114, 122, 9, WHITE, 6)}{dot(146, 112, 12, WHITE, 6)}''',
     # ---- Trouble ----
-    'PowerCut': f'''<g transform="translate(-22 0)">{shape('M128 14a78 78 0 0 0-46 141c10 8 14 17 14 29h64c0-12 4-21 14-29A78 78 0 0 0 128 14z', GREY)}{box(92, 184, 72, 26, WHITE)}{shape('M106 210h44c0 18-10 28-22 28s-22-10-22-28z', INK)}{line('M104 98l24 22 24-22M128 120v58', 9)}</g>{move(slash(), -14)}{bolt(216, 82, .84)}''',
+    'PowerCut': f'''<g transform="translate(-22 0)">{shape('M128 14a78 78 0 0 0-46 141c10 8 14 17 14 29h64c0-12 4-21 14-29A78 78 0 0 0 128 14z', GREY)}{box(92, 184, 72, 26, WHITE)}{shape('M106 210h44c0 18-10 28-22 28s-22-10-22-28z', INK)}{line('M104 98l24 22 24-22M128 120v58', 9)}</g>{move(slash(), -14)}{bolt(218, 60, .66)}''',
     'WaterCut': f'''{line('M92 62h84M134 62v30', 18)}{shape('M12 92h40v14h122c36 0 58 22 58 62h-50c0-14-8-20-20-20H52v14H12z', GREY)}{move(slash(), 256).replace('scale(1)', 'scale(-1 1)')}{drop(206, 206, .84)}''',
     'WifiCut': f'''{line('M28 108c56-58 144-58 200 0', 36)}{line('M28 108c56-58 144-58 200 0', 17, BLUE)}{line('M64 150c36-36 92-36 128 0', 36)}{line('M64 150c36-36 92-36 128 0', 17, BLUE)}{dot(128, 200, 25, BLUE)}{slash()}''',
     # A loudspeaker with sound waves.
