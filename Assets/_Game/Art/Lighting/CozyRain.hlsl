@@ -30,10 +30,10 @@ half CozyOpenAir(half cover, float height)
 half3 CozyWetness(half4 marks, half4 amount, half up, half openAir, float3 place)
 {
     half wet = _CozyWet * openAir * saturate(up * 2.5 - 1.2);
-    // Round shapes of a metre or two, with an edge that is a little rough.
-    half hollow = half(sin(place.x * 0.83 + 1.6 * sin(place.z * 0.57 + 0.4)) * sin(place.z * 1.37 + 1.1 * sin(place.x * 0.49))) + 0.3 * marks.r - 0.15;
+    // Small shapes of half a metre to a metre, not in rows, with a rough edge.
+    half hollow = half(sin(place.x * 1.31 + 1.9 * sin(place.z * 0.83 + 0.4)) * sin(place.z * 2.3 + 1.7 * sin(place.x * 0.71)) + 0.22 * sin(place.x * 0.37 + place.z * 0.9)) + 0.5 * marks.r - 0.25;
     // They start in the deepest places, grow while it gets wetter, and are the last to dry.
-    half puddle = smoothstep(0.0, 0.07, hollow - 0.98 + 0.3 * _CozyWet) * saturate(amount.a * 12.0) * saturate(up * 20.0 - 18.6) * (place.y < 0.15 ? 1.0 : 0.0);
+    half puddle = smoothstep(0.0, 0.2, hollow - 0.9 + 0.3 * _CozyWet) * saturate(amount.a * 12.0) * saturate(up * 20.0 - 18.6) * (place.y < 0.15 ? 1.0 : 0.0);
     return half3(wet, puddle * openAir * saturate(_CozyWet * 3.0), wet * saturate(1.0 - amount.y * 2.0));
 }
 
@@ -42,7 +42,7 @@ half3 CozyWetColour(half3 colour, half3 wet)
 {
     half bright = dot(colour, half3(0.2126, 0.7152, 0.0722));
     half3 rich = max(lerp(half3(bright, bright, bright), colour, 1.35), 0.0);
-    return lerp(colour, rich * 0.75, wet.x) * (1.0 - 0.35 * wet.y);
+    return lerp(colour, rich * 0.75, wet.x) * (1.0 - 0.4 * wet.y);
 }
 
 /// The mirror image of four lamps on a wet surface. "way" is where the view goes after it is thrown back.
@@ -67,7 +67,9 @@ half3 CozyFourGlints(int four, float3 place, half3 way, half3 wet)
 half3 CozyWetShine(half3 wet, float3 place, half3 normal, half3 toEye)
 {
     half edge = 1.0 - saturate(dot(normal, toEye));
-    half mirror = wet.z * (0.02 + 0.3 * edge * edge) + wet.y * (0.02 + 0.5 * edge);
+    // Clouds, so a puddle isn't one flat colour.
+    half clouds = half(0.8 + 0.5 * sin(place.x * 1.7 + place.z * 2.9 + 1.4 * sin(place.z * 1.9 - place.x * 0.8)));
+    half mirror = wet.z * (0.02 + 0.3 * edge * edge) + wet.y * clouds * (0.02 + 0.36 * edge);
     half3 light = _CozySky.rgb * mirror;
     UNITY_BRANCH
     if (_CozyLampsOn > 0.0)
