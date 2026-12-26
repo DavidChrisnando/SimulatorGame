@@ -452,7 +452,6 @@ namespace HotelJuragan.Core
             RunFavour();
             RunTea();
             RunCat();
-            RunMoments();
             RunQuests();
             RunGatherings();
             RunRain();
