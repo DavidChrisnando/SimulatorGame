@@ -117,7 +117,7 @@ namespace HotelJuragan.Gameplay
                 WalkMotion body = WalkMotion.Of(person);
                 Guest guest = person.GetComponent<ChatSpot>().Guest;
                 // Someone who comes for a room, sits, or does something else already isn't disturbed.
-                if (guest == null || guest.State != GuestState.Staying || body == null || body.Style == WalkStyle.Sits || body.Playing != PersonMove.None) continue;
+                if (guest == null || guest.State != GuestState.Staying || body == null || body.Style == WalkStyle.Sits || !IsFree(body.Playing)) continue;
                 person.StandStill(ClapSeconds, director.OwnerPosition);
                 body.Play(PersonMove.Clap, ClapSeconds);
                 speaker = guest;
@@ -126,6 +126,9 @@ namespace HotelJuragan.Gameplay
             wordsAt = Time.time + WordsEvery;
             director.Say(speaker, director.RandomLine(moment == Moment.Sing ? "say.heard_song" : "say.saw_dance"));
         }
+
+        /// <summary>Looking around and stretching are only pastimes.</summary>
+        private static bool IsFree(PersonMove move) => move == PersonMove.None || move == PersonMove.LookAround || move == PersonMove.Stretch;
 
         protected override float Reach => 1.3f;
 

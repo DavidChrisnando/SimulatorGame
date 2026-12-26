@@ -282,3 +282,6 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 5. Stand in the south lane while a vehicle comes: it stops. Order a delivery: nothing drives through the truck.
 6. Friday evening: the singer's hands are at the guitar. Sunday morning: people exercise on the beat.
 7. Listen to every piece of music, and to pause and volume. Music stops when the owner walks away.
+8. Guests still walk to the bathroom and to Kamar 3 past the daybed and the tap, and to the warung past the people on the pavement.
+9. The stories (Cerita kampung): the notebook at its hiding place, the bougainvillea after each of three waterings, the radio beside the gate, and both frames on the reception table with one and with three stars. Speech bubbles have room for their words.
+10. Sari sweeps with a broom at a pile of leaves, and stops when she walks on.
