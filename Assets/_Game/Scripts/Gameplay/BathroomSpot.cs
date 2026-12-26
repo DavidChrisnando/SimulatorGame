@@ -29,7 +29,7 @@ namespace HotelJuragan.Gameplay
         // Cleaning and paper come first. That is done at the door.
         public override string ActionLabel => director.Game.Toilet.Problem == ToiletProblem.None ? director.Texts.Get("action.bathroom_use." + number) : "";
 
-        public override bool CanAct => !fixtures.IsUsed(Use);
+        public override bool CanAct => !fixtures.HasGuest && !fixtures.IsUsed(Use);
 
         public override bool IsOwnerWorkingHere => isMine && Time.time < startedAt + Seconds && fixtures.IsUsed(Use);
 

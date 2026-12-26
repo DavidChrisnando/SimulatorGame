@@ -16,6 +16,15 @@ namespace HotelJuragan.Gameplay
         private const float SteamSpeed = 0.3f;
         private const float CurtainSpeed = 1.6f; // Whole curtains per second.
 
+        /// <summary>Stops the owner while a guest is inside. Guests may still walk through, so it isn't an obstacle for them.</summary>
+        public const string ClosedDoorName = "Toilet closed door";
+
+        // Seen from the middle of the building. The way in counts too, so the door never closes on someone.
+        private static readonly Vector3 DoorPlace = new Vector3(1.2f, 1f, -0.1f);
+        private static readonly Vector3 DoorSize = new Vector3(0.1f, 2f, 1.3f);
+        private const float InsideX = 1.75f;
+        private const float InsideZ = 1.4f;
+
         [Tooltip("Where someone sits on the toilet.")]
         [SerializeField] private Transform seat;
         [Tooltip("The water in the toilet, which turns while it flushes.")]
@@ -34,6 +43,7 @@ namespace HotelJuragan.Gameplay
         private float flushEndsAt;
         private float closed; // The curtain: 0 is open and 1 is closed.
         private bool wasToiletUsed;
+        private BoxCollider closedDoor;
         private Vector3[] tapStarts;
         private Vector3[] showerStarts;
         private Vector3[] steamStarts;
@@ -43,6 +53,20 @@ namespace HotelJuragan.Gameplay
         public Transform Seat => seat;
 
         public bool IsUsed(BathroomUse use) => Time.time < endsAt[(int)use];
+
+        /// <summary>True while a guest uses the bathroom. Nobody else comes in then.</summary>
+        public bool HasGuest
+        {
+            get => closedDoor != null && closedDoor.enabled;
+            set => closedDoor.enabled = value;
+        }
+
+        /// <summary>True in the bathroom and in its doorway.</summary>
+        public bool IsInside(Vector3 point)
+        {
+            Vector3 place = transform.InverseTransformPoint(point);
+            return Mathf.Abs(place.x) < InsideX && Mathf.Abs(place.z) < InsideZ;
+        }
 
         /// <summary>For the sound.</summary>
         public bool IsWaterRunning => isActiveAndEnabled && (IsUsed(BathroomUse.Sink) || IsUsed(BathroomUse.Shower) || IsFlushing);
@@ -68,6 +92,13 @@ namespace HotelJuragan.Gameplay
             steamStarts = PlacesOf(steamPuffs);
             steamSizes = System.Array.ConvertAll(steamPuffs, item => item.localScale);
             foldPlaces = PlacesOf(folds);
+
+            var door = new GameObject(ClosedDoorName);
+            door.transform.SetParent(transform, false);
+            closedDoor = door.AddComponent<BoxCollider>();
+            closedDoor.center = DoorPlace;
+            closedDoor.size = DoorSize;
+            closedDoor.enabled = false;
         }
 
         private void OnEnable()
@@ -75,6 +106,7 @@ namespace HotelJuragan.Gameplay
             for (int i = 0; i < endsAt.Length; i++) endsAt[i] = 0f;
             flushEndsAt = 0f;
             wasToiletUsed = false;
+            HasGuest = false;
             closed = 0f;
             HangCurtain();
             Show();

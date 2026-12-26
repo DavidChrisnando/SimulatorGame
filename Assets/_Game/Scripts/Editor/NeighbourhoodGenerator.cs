@@ -734,10 +734,10 @@ namespace HotelJuragan.EditorTools
             Material white = Colour("Seprai", 0.97f, 0.96f, 0.93f);
             var fixtures = SceneBuilder.Need<BathroomFixtures>(ObjectOf(building));
             Transform place = b.Group("Bathroom fixtures", building);
-            b.Connect(fixtures, "seat", b.Group("Bathroom seat", place, new Vector3(0.17f, 0.51f, 0.76f), 180f));
+            b.Connect(fixtures, "seat", b.Group("Bathroom seat", place, new Vector3(0.17f, 0.415f, 0.76f), 180f));
 
-            Transform flush = b.Group("Bathroom flush", place, new Vector3(0.17f, 0.485f, 0.78f));
-            b.Shape("Bathroom flush water", flush, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.28f, 0.005f, 0.28f), water, false);
+            Transform flush = b.Group("Bathroom flush", place, new Vector3(0.17f, 0.31f, 0.8f));
+            b.Shape("Bathroom flush water", flush, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.27f, 0.005f, 0.27f), water, false);
             for (int i = 0; i < 3; i++)
             {
                 b.Shape("Bathroom flush foam " + (i + 1), flush, PrimitiveType.Cube, Quaternion.Euler(0f, i * 120f, 0f) * new Vector3(0.07f, 0.008f, 0f),
@@ -2019,7 +2019,7 @@ namespace HotelJuragan.EditorTools
             if (bathroom != null && bathroom.TryGetComponent(out BathroomFixtures fixtures))
             {
                 b.Connect(life, "bathroom", fixtures);
-                b.Connect(life, "toiletPlace", b.Group("Point toilet seat", points, new Vector3(-8.08f, 0f, 5.75f), 180f));
+                b.Connect(life, "toiletPlace", b.Group("Point toilet seat", points, new Vector3(-8.08f, 0f, 5.6f), 180f));
                 b.Connect(life, "showerPlace", b.Group("Point toilet shower", points, new Vector3(-8.95f, 0f, 6.4f), 180f));
             }
             GameObject guestModel = b.Find("Guest model");

@@ -2847,6 +2847,14 @@ namespace HotelJuragan.Tests
 
             panel.Show("Empat", "", new Choice("1", null), new Choice("2", null), new Choice("3", null), new Choice("4", null));
             Assert.IsNotNull(GameObject.Find("Choice 4"), "Three rooms and a no need four buttons.");
+            Color ColourOf(int number) => GameObject.Find("Choice " + number).GetComponent<Button>().targetGraphic.color;
+            for (int i = 1; i <= 4; i++) Assert.AreEqual(Color.white, ColourOf(i), "Nothing is chosen yet.");
+            var mouse = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(GameObject.Find("Choice 3"), mouse, ExecuteEvents.pointerEnterHandler);
+            Assert.AreNotEqual(Color.white, ColourOf(3), "The answer under the mouse has the colour.");
+            Assert.AreEqual(Color.white, ColourOf(1));
+            ExecuteEvents.Execute(GameObject.Find("Choice 3"), mouse, ExecuteEvents.pointerExitHandler);
+            Assert.AreEqual(Color.white, ColourOf(3));
             panel.Choose(3);
             Assert.IsFalse(panel.IsOpen);
         }
@@ -2892,6 +2900,39 @@ namespace HotelJuragan.Tests
             game.StartSkipping();
             yield return null;
             yield return WaitFor(() => GameObject.Find("Kamar 1 awake guest") != null || GameObject.Find("Kamar 1 sleeping guest") != null, 2f, "the guest to be in again while the time runs fast");
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AGuestFreshensUpInTheBathroomAfterTheFirstRest()
+        {
+            yield return Load();
+            game.TidyLand();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestStays(1); // So this guest stays for a whole night.
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 60f, "a guest");
+            if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
+            else game.AnswerQuestion();
+            game.AssignRoom(game.Rooms[0]);
+            game.CollectPayment();
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
+            long movedInAt = game.Clock.Minute;
+
+            var bathroom = UnityEngine.Object.FindFirstObjectByType<BathroomFixtures>();
+            yield return WaitFor(() =>
+            {
+                BringTowel(); // Only does something when the guest asked.
+                return bathroom.IsUsed(BathroomUse.Toilet) || bathroom.IsUsed(BathroomUse.Shower);
+            }, 90f, "the guest to use the toilet or the shower");
+            Assert.GreaterOrEqual(game.Clock.Minute - movedInAt, 120, "Not soon after moving in: everyone rests first.");
+            Assert.IsTrue(bathroom.HasGuest, "Nobody else comes in now.");
+            foreach (BathroomSpot spot in UnityEngine.Object.FindObjectsByType<BathroomSpot>(FindObjectsSortMode.None)) Assert.IsFalse(spot.CanAct, spot.name);
+            yield return WaitFor(() => bathroom.IsUsed(BathroomUse.Sink), 20f, "the guest to wash their hands");
+            yield return WaitFor(() => !bathroom.HasGuest, 20f, "the bathroom to be free again");
+            yield return WaitFor(() => GameObject.Find("Kamar 1 sleeping guest") != null, 60f, "the guest to go back to bed");
         }
 
         [UnityTest]
@@ -3940,7 +3981,8 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => GameObject.Find("Sari") != null, 10f, "Sari to come at 08.00");
             Transform sari = GameObject.Find("Sari").transform;
             bool wasBesidePile = false;
-            float limit = Time.time + 40f;
+            bool didSweep = false;
+            float limit = Time.time + 55f;
             while (!game.IsYardTidy && Time.time < limit)
             {
                 int pile = game.PileOfCleaner;
@@ -3949,11 +3991,13 @@ namespace HotelJuragan.Tests
                     Vector3 away = sari.position - GameObject.Find("Point Sari leaves " + (pile + 1)).transform.position;
                     away.y = 0f;
                     wasBesidePile |= away.magnitude < 0.6f;
+                    didSweep |= WalkMotion.Of(sari).Visible == PersonMove.Sweep;
                 }
                 yield return null;
             }
             Assert.IsTrue(game.IsYardTidy);
             Assert.IsTrue(wasBesidePile, "Her body never reached a pile.");
+            Assert.IsTrue(didSweep, "She never showed the broom.");
         }
 
         [UnityTest]
