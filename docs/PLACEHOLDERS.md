@@ -89,7 +89,7 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | `Breakfast display` | Table with a shelf. Keep the eight `Breakfast portion` objects, because the game hides each one that is sold | 2 x 0.8, 1.3 high | Middle of the table, on the ground |
 | `Canopy` | Roof on four posts with a bench. The front is the high side | 3.2 x 2.6, 2.6 high | Middle, on the ground |
 | `Storage` | Shelf, washing machine and basket. Keep the `Clean sheet` and `Dirty sheet` objects and the `drum`, which turns | 2.2 x 0.5, 1.4 high | Middle, against the wall |
-| `Toilet` | Small building, door to the street | 1.7 x 1.7, 2.2 high | Middle of its floor |
+| `Toilet` | Until the first star: a brick bathroom of simple parts (`Toilet simple look`), door in the east. After it: the model from pull request 17 | 2.5 x 2.7, walls 1.95 high | Middle of its floor |
 | `Business sign` | The gate with the hotel's name. The name is a text of the game, so leave the board empty | 3.6 wide, board 0.8 high, 2.4 above the ground | Middle of the opening |
 | `Plot` fences, `Side land open`, `West land open` | Fences around the land | 0.9 high, 0.12 thick | Scene positions |
 | `West land sign` | TANAH DIJUAL. The words are a text of the game | Board 1.9 x 1.1 | Foot of the post |
