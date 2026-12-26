@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
-    /// <summary>A guest who is outside for a moment. The owner can have a short chat with each guest once in a stay.</summary>
+    /// <summary>
+    /// A guest who is outside for a moment. The owner can have a short chat with each guest once in a stay, and give tea to
+    /// someone who asked for it.
+    /// </summary>
     [RequireComponent(typeof(GuestActor))]
     public sealed class ChatSpot : ActionSpot
     {
@@ -12,15 +15,19 @@ namespace HotelJuragan.Gameplay
         /// <summary>Whose body this is now, or null.</summary>
         public Guest Guest { get; set; }
 
+        private bool WantsTea => Guest != null && director.Game.GuestWantingTea == Guest;
         private bool CanChat => Guest != null && director.Game.CanChatWith(Guest);
 
-        public override string ActionLabel => CanChat ? director.Texts.Get("action.chat") : "";
-        public override string InfoTitle => CanChat ? director.Texts.GuestName(Guest.Number) : "";
+        public override string ActionLabel => WantsTea ? director.Texts.Get("action.tea") : CanChat ? director.Texts.Get("action.chat") : "";
+        public override string InfoTitle => WantsTea || CanChat ? director.Texts.GuestName(Guest.Number) : "";
+
+        public override bool IsUrgent => WantsTea;
 
         public override string InfoBody
         {
             get
             {
+                if (WantsTea) return director.Texts.Get("chat.tea", Guest.Room.Number);
                 if (!CanChat) return "";
                 long until = Guest.Stay.checkOutAt;
                 return director.Texts.Get("chat.guest", Guest.Room.Number, director.Texts.DayName(GameClock.DayOf(until)), GameClock.FormatTime(until));
@@ -29,6 +36,12 @@ namespace HotelJuragan.Gameplay
 
         public override void Act()
         {
+            if (director.Game.GiveTea(Guest))
+            {
+                GetComponent<GuestActor>().StandStill(ChatSeconds, director.OwnerPosition);
+                director.Say(Guest, director.RandomLine("say.tea_thanks"));
+                return;
+            }
             string story = NextStory();
             Complaint complaint = director.Game.ChatWith(Guest);
             GetComponent<GuestActor>().StandStill(ChatSeconds, director.OwnerPosition);
