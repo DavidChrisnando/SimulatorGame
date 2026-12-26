@@ -8,8 +8,8 @@ namespace HotelJuragan.Gameplay
 
     /// <summary>
     /// Now and then something drives west along the far side of the street: more in the morning and late in the afternoon, little in
-    /// the evening and nothing at night. It has no colliders and pushes nobody. It slows down beside people and waits for whoever
-    /// stands in its way. Deliveries use the near side, and while one is there nothing new comes.
+    /// the evening and nothing at night. The vehicles are solid for the owner. They slow down beside people and wait for whoever stands
+    /// in their way, see StreetVehicle. Deliveries use the near side, and while one is there nothing new comes.
     /// The shader Living Things turns the wheels and pedals by the place on the street.
     /// </summary>
     public sealed class TrafficLife : MonoBehaviour
@@ -18,22 +18,20 @@ namespace HotelJuragan.Gameplay
         private const float From = 42f; // Metres along the street, on the road of earth. The owner gets to 29.
         private const float Until = -42f;
         private const float Lane = -1.8f; // People stroll at -0.8.
-        private const float RoomForPeople = 0.93f; // Metres from the middle of the lane. Strollers just fit beside it.
-        private const float RoomInFront = 0.75f; // Left between a waiting vehicle and a person.
-        private const float RoomBetween = 1.4f; // And between two vehicles.
-        private const float SlowBeside = 1.9f;
-        private const float SpeedBeside = 0.55f; // Of the usual speed, past people.
-        private const float Brakes = 3.2f; // Metres per second, each second.
-        private const float SpeedsUp = 1.6f;
-        private const float LooksEvery = 0.6f; // Metres.
+        private const float RoomBetween = 1.4f; // Metres between two vehicles that wait behind each other.
+        private const float TouchesAt = 0.2f;
         private const float RingsAfter = 2.5f; // Seconds of waiting.
         private const float RainThatKeepsHome = 0.1f;
         private const float RainThatNeedsLamps = 0.35f;
         private const float SecondsToSwitchLamps = 1.5f;
 
-        // In the order of Ride: metres per second, half of its length, and hours.
+        // In the order of Ride: metres per second, length, height and width of what is solid, and hours. All of them are taller than
+        // they look, so nobody climbs on one.
         private static readonly float[] Speeds = { 4.3f, 3.9f, 3.4f, 1.9f, 0.95f };
-        private static readonly float[] HalfLengths = { 1f, 1f, 1.3f, 1.35f, 1.55f };
+        private static readonly Vector3[] Sizes =
+        {
+            new Vector3(2f, 1.8f, 0.7f), new Vector3(2f, 1.8f, 0.7f), new Vector3(2.6f, 1.8f, 1.28f), new Vector3(2.7f, 1.8f, 1.2f), new Vector3(3.1f, 2.1f, 1f)
+        };
         private static readonly float[] FirstHours = { 5.3f, 6f, 6f, 6.5f, 9.5f };
         private static readonly float[] LastHours = { 22.5f, 21.5f, 21.5f, 18f, 20.5f };
         private static readonly float[] Chances = { 0.28f, 0.22f, 0.16f, 0.18f, 0.16f };
@@ -45,9 +43,13 @@ namespace HotelJuragan.Gameplay
         [SerializeField] private Transform[] vehicles = new Transform[0];
         [Tooltip("While one of these is in the street, nothing new comes.")]
         [SerializeField] private Transform[] deliveries = new Transform[0];
+        [Tooltip("Who walks in the street and isn't a guest, such as Sari.")]
+        [SerializeField] private Transform[] others = new Transform[0];
 
-        private float[] speeds;
-        private float[] waited;
+        private StreetVehicle[] driving;
+        private bool[] isOut;
+        private float[] places; // Along the street, of those that are out.
+        private int outCount;
         private float untilNext;
         private float lamps;
         private Ride last = Ride.FoodCart;
@@ -57,33 +59,37 @@ namespace HotelJuragan.Gameplay
         {
             get
             {
+                if (outCount == 0) return 0;
                 int count = 0;
                 for (int i = 0; i < vehicles.Length; i++) if (IsHere(i)) count++;
                 return count;
             }
         }
 
+        /// <summary>Length, height and width. Build Neighbourhood gives the vehicle a collider of this size.</summary>
+        public static Vector3 SizeOf(Ride ride) => Sizes[(int)ride];
+
         private float Hour => director.Game.Clock.MinuteOfDay / 60f;
 
         public bool IsPassing(Ride ride) => (int)ride < vehicles.Length && IsHere((int)ride);
 
         /// <summary>False also for one that somebody deleted from the scene.</summary>
-        private bool IsHere(int i) => vehicles[i] != null && vehicles[i].gameObject.activeSelf;
+        private bool IsHere(int i) => isOut != null && isOut[i] && vehicles[i] != null;
 
         public Vector3 PlaceOf(Ride ride) => vehicles[(int)ride].position;
 
         /// <summary>From 0, while it stands, to 1.</summary>
-        public float SpeedOf(Ride ride) => speeds == null ? 0f : speeds[(int)ride] / Speeds[(int)ride];
+        public float SpeedOf(Ride ride) => IsPassing(ride) && driving != null ? driving[(int)ride].Speed / Speeds[(int)ride] : 0f;
 
         /// <summary>True while it has waited a moment for someone who stands in its way.</summary>
-        public bool IsAskingToPass(Ride ride) => IsPassing(ride) && waited != null && waited[(int)ride] > RingsAfter;
+        public bool IsAskingToPass(Ride ride) => IsPassing(ride) && driving != null && driving[(int)ride].Waited > RingsAfter;
 
         /// <summary>True while an engine is this close to a place along the street.</summary>
         public bool IsLoudNear(float x, float metres)
         {
-            for (int i = 0; i <= (int)Ride.Car && i < vehicles.Length; i++)
+            for (int i = 0; outCount > 0 && i <= (int)Ride.Car && i < vehicles.Length; i++)
             {
-                if (IsHere(i) && Mathf.Abs(vehicles[i].position.x - x) < metres) return true;
+                if (IsHere(i) && Mathf.Abs(places[i] - x) < metres) return true;
             }
             return false;
         }
@@ -101,13 +107,19 @@ namespace HotelJuragan.Gameplay
 
         private void Awake()
         {
-            speeds = new float[vehicles.Length];
-            waited = new float[vehicles.Length];
+            isOut = new bool[vehicles.Length];
+            places = new float[vehicles.Length];
             foreach (Transform vehicle in vehicles) if (vehicle != null) vehicle.gameObject.SetActive(false);
         }
 
         private void Start()
         {
+            driving = new StreetVehicle[vehicles.Length];
+            for (int i = 0; i < vehicles.Length; i++)
+            {
+                // The becak and the food cart are slow enough to stop at once. South of the lane is a wall, so the owner is always pushed north.
+                if (vehicles[i] != null) driving[i] = new StreetVehicle(vehicles[i], Sizes[i], i <= (int)Ride.Car, 1f, director, others);
+            }
             untilNext = Random.Range(4f, 10f);
             lamps = NeedLamps ? 1f : 0f;
             SendLamps();
@@ -127,7 +139,7 @@ namespace HotelJuragan.Gameplay
                 lamps = Mathf.MoveTowards(lamps, wanted, step / SecondsToSwitchLamps);
                 SendLamps();
             }
-            for (int i = 0; i < vehicles.Length; i++)
+            for (int i = 0; outCount > 0 && i < vehicles.Length; i++)
             {
                 if (IsHere(i)) Drive(i, step);
             }
@@ -174,10 +186,11 @@ namespace HotelJuragan.Gameplay
         {
             int i = (int)ride;
             last = ride;
-            speeds[i] = Speeds[i];
-            waited[i] = 0f;
-            vehicles[i].position = new Vector3(From, vehicles[i].position.y, Lane);
+            driving[i].Begin(Speeds[i]);
+            vehicles[i].position = new Vector3(places[i] = From, vehicles[i].position.y, Lane);
             vehicles[i].gameObject.SetActive(true);
+            if (!isOut[i]) outCount++;
+            isOut[i] = true;
         }
 
         private bool HasDelivery()
@@ -190,52 +203,25 @@ namespace HotelJuragan.Gameplay
         {
             for (int i = 0; i < vehicles.Length; i++)
             {
-                if (IsHere(i) && Mathf.Abs(vehicles[i].position.x - x) < 7f) return false;
+                if (IsHere(i) && Mathf.Abs(places[i] - x) < 7f) return false;
             }
             return true;
         }
 
         private void Drive(int i, float step)
         {
-            Transform vehicle = vehicles[i];
-            float x = vehicle.position.x;
-            float free = FreeRoad(i, x, out bool isSomeoneBeside);
-            // As fast as it may still be and stop in time.
-            float wanted = Mathf.Min(isSomeoneBeside ? Speeds[i] * SpeedBeside : Speeds[i], Mathf.Sqrt(2f * Brakes * Mathf.Max(0f, free)));
-            speeds[i] = wanted < speeds[i] ? Mathf.Max(wanted, speeds[i] - Brakes * 1.5f * step) : Mathf.MoveTowards(speeds[i], wanted, SpeedsUp * step);
-            if (free <= 0f) speeds[i] = 0f; // Someone ran in front of it.
-            waited[i] = speeds[i] < 0.05f ? waited[i] + step : 0f;
-            x -= Mathf.Min(speeds[i] * step, Mathf.Max(0f, free));
-            vehicle.position = new Vector3(x, vehicle.position.y, Lane);
-            if (x <= Until) vehicle.gameObject.SetActive(false);
-        }
-
-        /// <summary>How many metres it can go on before it has to stand. 0 if someone is in front of it or against its side.</summary>
-        private float FreeRoad(int i, float x, out bool isSomeoneBeside)
-        {
-            float half = HalfLengths[i], looks = Speeds[i] * Speeds[i] / (2f * Brakes) + 1f;
-            float free = looks;
-            isSomeoneBeside = false;
-            // Most of the time nobody is near, and then this is all.
-            if (director.IsSomeoneNear(new Vector3(x - looks * 0.5f, 0f, Lane), half + looks * 0.5f + SlowBeside))
+            float ahead = float.MaxValue; // Metres to the vehicle in front of it.
+            for (int other = 0; outCount > 1 && other < vehicles.Length; other++)
             {
-                for (float ahead = -half; ahead < half + looks + RoomInFront; ahead += LooksEvery)
-                {
-                    var place = new Vector3(x - ahead, 0f, Lane);
-                    if (!isSomeoneBeside && director.IsSomeoneNear(place, SlowBeside)) isSomeoneBeside = true;
-                    if (!director.IsSomeoneNear(place, RoomForPeople)) continue;
-                    free = Mathf.Max(0f, ahead - half - RoomInFront);
-                    break;
-                }
+                if (other == i || !IsHere(other) || places[other] >= places[i]) continue;
+                ahead = Mathf.Min(ahead, places[i] - places[other] - (Sizes[i].x + Sizes[other].x) * 0.5f);
             }
-            for (int other = 0; other < vehicles.Length; other++)
-            {
-                if (other == i || !IsHere(other)) continue;
-                float gap = x - vehicles[other].position.x;
-                if (gap <= 0f) continue;
-                free = Mathf.Min(free, Mathf.Max(0f, gap - half - HalfLengths[other] - RoomBetween));
-            }
-            return free;
+            places[i] -= driving[i].Drive(step, -1f, Speeds[i], ahead - RoomBetween, float.MaxValue, ahead - TouchesAt);
+            driving[i].MoveTo(new Vector3(places[i], vehicles[i].position.y, Lane));
+            if (places[i] > Until) return;
+            vehicles[i].gameObject.SetActive(false);
+            isOut[i] = false;
+            outCount--;
         }
     }
 }

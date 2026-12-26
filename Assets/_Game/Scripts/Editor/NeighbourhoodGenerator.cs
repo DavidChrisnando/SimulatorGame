@@ -2015,7 +2015,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(actor, "shirtChoices", GuestShirts);
 
             var walkable = SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null);
-            b.Connect(walkable, "ignored", owner);
+            // The owner and every vehicle. Otherwise a room built while one drives past leaves a hole in the street.
+            b.Connect(walkable, "ignored", owner, b.Group("Deliveries"), b.Group("Animals and traffic"));
             b.Connect(director, "walkableArea", walkable);
             b.Connect(director, "guestTemplate", actor);
             b.Connect(director, "arrivalPoint", arrival);
@@ -2132,7 +2133,7 @@ namespace HotelJuragan.EditorTools
 
         /// <summary>
         /// A motorbike, a truck and a small car, which drive east on the near side of the street and stop just before the gate,
-        /// and the place at the gate for the boxes. Nothing here is solid, so a vehicle can't push or block anyone.
+        /// and the place at the gate for the boxes. The vehicles are solid for the owner, and guests walk around one that stands.
         /// </summary>
         private static void BuildDeliveries(SceneBuilder b, HotelDirector director)
         {
@@ -2150,6 +2151,9 @@ namespace HotelJuragan.EditorTools
             var view = SceneBuilder.Need<DeliveryView>(ObjectOf(place));
             b.Connect(view, "director", director);
             b.Connect(view, "vehicles", motorbike, truck, car);
+            b.Connect(view, "others", Of(b.Find("Sari")));
+            Transform[] vehicles = { motorbike, truck, car };
+            for (int i = 0; i < vehicles.Length; i++) MakeSolid(b, vehicles[i], DeliveryView.SizeOf(i), true);
             b.Connect(view, "start", start);
             b.Connect(view, "gate", gate);
             b.Connect(view, "end", end);
@@ -2252,6 +2256,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(followCamera, "businessSign", sign != null ? sign.GetComponent<HideWhenBlocking>() : null);
 
             SceneBuilder.Need<OwnerInteractor>(owner);
+            SceneBuilder.Need<OwnerBump>(owner);
             BuildOwnerLooks(b, owner, director);
             BuildHands(b, ownerBody, director);
             ScreenGenerator.Build(b, director, ownerScript, followCamera, b.Group("Money popup spot", null, new Vector3(4.5f, 1.8f, 6.5f)),

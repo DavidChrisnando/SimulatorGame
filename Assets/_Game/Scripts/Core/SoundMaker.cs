@@ -3,7 +3,7 @@ using System;
 namespace HotelJuragan.Core
 {
     /// <summary>Each sound in the game. Add new ones at the end, because SoundSet uses the numbers.</summary>
-    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water, Evening, Sparrow, Bulbul, Dove, Motorbike, Gecko, Rain, Thunder, Drip, Frogs, Purr, Meow, Rooster, Cluck, Leaves, Engine, BikeBell, Bowl, Song, Dance, Senam, Guitar, HandWater }
+    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water, Evening, Sparrow, Bulbul, Dove, Motorbike, Gecko, Rain, Thunder, Drip, Frogs, Purr, Meow, Rooster, Cluck, Leaves, Engine, BikeBell, Bowl, Song, Dance, Senam, Guitar, HandWater, Bump }
 
     /// <summary>
     /// Calculates every sound of the game, so there are no files whose licence matters. SoundSet can replace each one with a recording.
@@ -64,6 +64,7 @@ namespace HotelJuragan.Core
                 case SoundKind.Senam: return Senam();
                 case SoundKind.Guitar: return Guitar();
                 case SoundKind.HandWater: return HandWater();
+                case SoundKind.Bump: return Bump();
                 default: return Night();
             }
         }
@@ -475,6 +476,16 @@ namespace HotelJuragan.Core
                 AddNote(sound, starts[i], 4310, loud * 0.12, 0.02, 0.002);
             }
             return Finish(sound, 0.09f);
+        }
+
+        /// <summary>A vehicle bumps into the owner, as in a cartoon: a soft pillow, and then a small spring that bounces out.</summary>
+        private static float[] Bump()
+        {
+            float[] sound = Silence(0.75);
+            AddGlide(sound, 0, 0.16, 190, 85, 0.6, 0.25);
+            AddNote(sound, 0, 118, 0.5, 0.05, 0.004);
+            for (int i = 0; i < 4; i++) AddGlide(sound, 0.13 + i * 0.12, 0.1, 235 + i * 45, 330 + i * 55, 0.26 / (i + 1), 0.3);
+            return Finish(sound, 0.2f);
         }
 
         /// <summary>The tap in the yard: a thin stream that splashes on the hands and into the bowl.</summary>
