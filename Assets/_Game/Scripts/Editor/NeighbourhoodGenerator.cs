@@ -409,12 +409,12 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "saleSign", ObjectOf(sale));
         }
 
-        /// <summary>Ten pots of jasmine in front of the fence. The game shows one for each milestone of the land.</summary>
+        /// <summary>Ten pots of jasmine on the fence, so the pavement stays free for people. The game shows one for each milestone of the land.</summary>
         private static void BuildGarden(SceneBuilder b, Transform plot, HotelDirector director)
         {
-            Transform garden = b.Group("Land garden", plot, new Vector3(0f, 0f, 3.7f));
-            // From the gate outwards, leaving the front of the breakfast table free.
-            var places = new[] { -2.1f, 3f, -2.8f, 3.7f, 4.4f, 5.1f, 5.8f, 6.5f, -6.2f, -6.8f };
+            Transform garden = b.Group("Land garden", plot, new Vector3(0f, 0.9f, 4f));
+            // From the gate outwards, leaving the front of the breakfast display free.
+            var places = new[] { 2.3f, -6.7f, 3f, 3.7f, 4.4f, 5.1f, 5.8f, 6.5f, -6f, -5.3f };
             var pots = new Object[places.Length];
             for (int i = 0; i < places.Length; i++)
             {
@@ -2032,7 +2032,8 @@ namespace HotelJuragan.EditorTools
             b.Connect(actor, "shirtChoices", GuestShirts);
 
             var walkable = SceneBuilder.Need<RuntimeNavMesh>(director != null ? director.gameObject : null);
-            b.Connect(walkable, "ignored", owner);
+            // The owner and every vehicle. Otherwise a room built while one drives past leaves a hole in the street.
+            b.Connect(walkable, "ignored", owner, b.Group("Deliveries"), b.Group("Animals and traffic"));
             b.Connect(walkable, "onlyForOwner", TransformOf("Edge west"), TransformOf("Edge east"));
             b.Connect(SceneBuilder.Need<QuietStreet>(director != null ? director.gameObject : null), "director", director);
             b.Connect(director, "walkableArea", walkable);
@@ -2152,7 +2153,7 @@ namespace HotelJuragan.EditorTools
 
         /// <summary>
         /// A motorbike, a truck and a small car, which drive east on the near side of the street and stop just before the gate,
-        /// and the place at the gate for the boxes. Nothing here is solid, so a vehicle can't push or block anyone.
+        /// and the place at the gate for the boxes. The vehicles are solid for the owner, and guests walk around them.
         /// </summary>
         private static void BuildDeliveries(SceneBuilder b, HotelDirector director)
         {
@@ -2170,6 +2171,9 @@ namespace HotelJuragan.EditorTools
             var view = SceneBuilder.Need<DeliveryView>(ObjectOf(place));
             b.Connect(view, "director", director);
             b.Connect(view, "vehicles", motorbike, truck, car);
+            b.Connect(view, "others", Of(b.Find("Sari")));
+            Transform[] vehicles = { motorbike, truck, car };
+            for (int i = 0; i < vehicles.Length; i++) MakeSolid(b, vehicles[i], DeliveryView.SizeOf(i));
             b.Connect(view, "start", start);
             b.Connect(view, "gate", gate);
             b.Connect(view, "end", end);
@@ -2272,6 +2276,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(followCamera, "businessSign", sign != null ? sign.GetComponent<HideWhenBlocking>() : null);
 
             SceneBuilder.Need<OwnerInteractor>(owner);
+            SceneBuilder.Need<OwnerBump>(owner);
             BuildOwnerLooks(b, owner, director);
             BuildHands(b, ownerBody, director);
             ScreenGenerator.Build(b, director, ownerScript, followCamera, b.Group("Money popup spot", null, new Vector3(4.5f, 1.8f, 6.5f)),

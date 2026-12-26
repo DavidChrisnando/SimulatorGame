@@ -321,3 +321,29 @@ Two places differ from her notes. The banana plant near the reception stands a l
 8. Rain at both ends: dry under both roofs. Vehicles appear far enough away.
 9. Pictures at both ends at 12.00, 20.00 and in rain, for the team.
 10. Open an older save that carries an order: the person waits at the new place.
+
+## Round three: David's notes after playing
+27 December 2026, on top of village round 1 and Jiliani's play feedback (pull request 36). **Written, not yet run in Unity.** Expected: Edit 530, Play 208. Outside Unity all 530 Edit tests passed.
+
+- **Vehicles are solid** for the owner, also the parked deliveries. They slow down beside people and brake with real brakes. Whoever runs in front of a motorbike, car or truck at the last moment gets a soft push and has no control for one second. It costs nothing. `OwnerBump.Happened` tells other scripts. Becak and food cart never hit.
+- **People walk on the pavement** and keep to the right. They use the edge of the road from 21.00 to 6.00, or when nothing came for 20 seconds and they feel like it. They come and go where the camera doesn't look. `StreetPlan.cs` is the one list of pavements, roads and bridges.
+- **Simple look before the first star:** wash tub, plank table with palm roof, bamboo sign, and more becak than cars. With the first star the usual things show by themselves.
+- The jasmine pots stand on the fence now, because they were in the way on the pavement. The slabs over the gutter beside the gateways are wider.
+- Someone who gets up again has the right bounds (`AMoveShowsAndEndsByItsTime` failed on Jiliani's Mac).
+
+**Commit with the scene:** `Early sign`, `Early reception`, `Early roof`, `Early wash`, `Early suds` and `Street ground with wide bridges` (.asset) in `Art/Placeholder`, each with its .meta. `Street ground to both ends` isn't used any more.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing. The Console names no place that was kept because of a change by hand.
+2. Walk against each vehicle from the front, the side and a corner, also a parked one. One slides along it, never gets inside or on top, and the camera stays calm.
+3. Run in front of a motorbike and a car. Is it a soft, slightly funny bump? Do hits happen too often in normal play? The numbers are at the top of `StreetVehicle.cs`.
+4. Stand in front of the delivery truck. It rings, and later moves the owner aside gently. With the phone open it only waits. The stock comes on time.
+5. NavMesh view: pavement, edge of the road, road and gutter have their own colours, without holes at the bridges or the gateways.
+6. At noon watch people for three minutes: they stay on the pavement, pass each other and the owner, and nobody gets stuck at a gateway post or beside a parked truck. The warning "The guest could not walk to" never comes.
+7. After 21.00 some walk at the edge of the road, and step aside for a motorbike.
+8. Stand at x 15 and 28, turn and zoom: nobody appears or vanishes in the picture.
+9. Count the seconds from a new guest until the reception: about 10 to 12, as before.
+10. A new game: tub, table, palm roof and bamboo sign. The name fits on the planks in all three colours, also a long one. The lamp shines at 20.00. Then a save with a star: everything as before.
+11. Friday music and Sunday exercise: a row along the fence. Does it still look nice?
+12. Eight rooms in rain: triangles must not rise above 184,337 by more than a few dozen. Frames per second beside a busy street.
+13. Pictures for the team: new game at 12.00 and 20.00, near and far, one with people on the pavement and one with a vehicle that waits for the owner.
