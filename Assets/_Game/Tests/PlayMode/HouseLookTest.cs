@@ -1,10 +1,12 @@
 #if UNITY_EDITOR // TestScene and the shapes only exist in the Editor.
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using HotelJuragan.EditorTools;
 using HotelJuragan.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.TestTools;
 using Tone = HotelJuragan.EditorTools.SolidShape.Tone;
 
@@ -111,6 +113,45 @@ namespace HotelJuragan.Tests
             foreach (Vector3 point in gate.Points.Where(point => point.y < truck + 0.3f))
             {
                 Assert.IsTrue(Mathf.Abs(point.x) < 0.36f && Mathf.Abs(Mathf.Abs(point.z) - 2.9f) < 0.36f, "In the way: " + point);
+            }
+        }
+
+        /// <summary>The wind reads how far to move from a place in the mesh that only our own shapes fill.</summary>
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator OnlyLeavesFlagsAndClothMoveInTheWind()
+        {
+            yield return TestScene.LoadNewGame();
+            var places = new List<Vector2>();
+            List<Vector2> SwayOf(string name)
+            {
+                GameObject model = GameObject.Find(name);
+                Assert.IsNotNull(model, name);
+                var found = new List<Vector2>();
+                model.GetComponent<MeshFilter>().sharedMesh.GetUVs(3, found);
+                return found;
+            }
+            foreach (string name in new[] { "Street things model", "Gapura west model" })
+            {
+                List<Vector2> sways = SwayOf(name);
+                Assert.IsTrue(sways.Any(sway => sway.x > 0.03f), name + " stands still. Run Build Neighbourhood.");
+                Assert.IsTrue(sways.All(sway => sway.x >= 0f && sway.x < 0.1f), name + " moves too far.");
+                Vector3[] points = GameObject.Find(name).GetComponent<MeshFilter>().sharedMesh.vertices;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    if (points[i].y < 0.03f) Assert.AreEqual(0f, sways[i].x, name + " slides over the ground at " + points[i]);
+                }
+            }
+            Assert.IsEmpty(SwayOf("Street ground model"));
+
+            // Every other model, such as Jiliani's, must not have the mark by accident.
+            string[] ours = { "Street things", "Gapura", "House", "Warung", "Food cart roof", "Reception roof" };
+            foreach (MeshFilter filter in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Mesh mesh = filter.sharedMesh;
+                if (mesh == null || !mesh.isReadable || ours.Contains(mesh.name) || !mesh.HasVertexAttribute(VertexAttribute.TexCoord3)) continue;
+                mesh.GetUVs(3, places);
+                Assert.IsFalse(places.Any(place => place.y > 1.5f), mesh.name + " would move in the wind.");
             }
         }
     }

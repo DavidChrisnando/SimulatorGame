@@ -40,6 +40,10 @@ namespace HotelJuragan.EditorTools
             public readonly List<Vector3> Points = new List<Vector3>();
             public readonly List<Vector3> Normals = new List<Vector3>();
             public readonly List<int> Tones = new List<int>();
+            public readonly List<float> Sways = new List<float>();
+
+            /// <summary>How far the wind moves a point of the next pieces, in metres. 0 where they are fixed. The same as in SolidShape.</summary>
+            public Func<Vector3, float> Sway { get; set; }
 
             public int Triangles => Points.Count / 3;
 
@@ -52,6 +56,7 @@ namespace HotelJuragan.EditorTools
                 mesh.SetNormals(Normals);
                 mesh.SetUVs(0, Tones.Select(tone => new Vector2((tone + 0.5f) / Colours.Length, 0.5f)).ToList());
                 mesh.SetTriangles(Enumerable.Range(0, Points.Count).ToArray(), 0);
+                SolidShape.WriteSway(mesh, Sways);
                 return mesh;
             }
         }
@@ -61,7 +66,12 @@ namespace HotelJuragan.EditorTools
         {
             string path = $"{Folder}/{name}.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (mesh != null) return mesh;
+            if (mesh != null)
+            {
+                Shape shape = make();
+                SolidShape.AddSway(mesh, shape.Points, shape.Sways); // For a street that was saved before there was wind.
+                return mesh;
+            }
             mesh = make().ToMesh(name);
             AssetDatabase.CreateAsset(mesh, path);
             return mesh;
@@ -193,6 +203,8 @@ namespace HotelJuragan.EditorTools
                 BambooFence(shape, chance, part.x, part.y, -3.35f);
             }
 
+            // From here to the tins, everything green bends more the higher it is.
+            shape.Sway = p => Math.Min(0.16f * Math.Max(0f, p.y - 0.03f), 0.045f);
             // Hedges of different sizes and greens, instead of eight equal balls.
             var hedges = new[] { -27f, -23.5f, -19.6f, -17.9f, -14.2f, -11.6f, -6.2f, -2.9f, 3.1f, 6.7f, 11.4f, 16.6f, 19.4f, 23f, 27.5f };
             foreach (float x in hedges)
@@ -236,6 +248,8 @@ namespace HotelJuragan.EditorTools
                 Tuft(shape, chance, x + 0.17f, 3.08f, 0.055f, 0.03f);
             }
 
+            shape.Sway = null;
+
             // Plants in old paint tins.
             var tins = new[]
             {
@@ -247,7 +261,9 @@ namespace HotelJuragan.EditorTools
             {
                 float size = 0.22f + chance.Next() * 0.06f;
                 Tube(shape, paint[i % paint.Length], tins[i], tins[i] + Vector3.up * size, size * 0.5f, size * 0.52f, 8);
+                shape.Sway = p => 0.09f * Math.Max(0f, p.y - size);
                 Ball(shape, Greens(chance), tins[i] + Vector3.up * (size + 0.09f), new Vector3(0.3f, 0.26f, 0.3f), chance.Next() * 6f, false);
+                shape.Sway = null;
             }
 
             foreach (Vector3 plant in new[] { new Vector3(-14.8f, 0f, -4.5f), new Vector3(-13.9f, 0f, -4.9f), new Vector3(-4.6f, 0f, -4.35f), new Vector3(4.7f, 0f, -4.4f), new Vector3(5.5f, 0f, -4.9f), new Vector3(14.6f, 0f, -4.5f), new Vector3(-23f, 0f, -4.7f), new Vector3(24f, 0f, -4.6f), new Vector3(1.4f, 0f, -6.2f) })
@@ -329,12 +345,13 @@ namespace HotelJuragan.EditorTools
         private static void BananaPlant(Shape shape, Chance chance, Vector3 foot, float trunk)
         {
             Tube(shape, Tone.Stem, foot, foot + Vector3.up * trunk, 0.11f, 0.07f, 6);
+            Vector3 start = foot + Vector3.up * (trunk - 0.05f);
+            shape.Sway = p => 0.07f * SolidShape.Distance(p, start);
             float turn = chance.Next() * 6.28f;
             for (int i = 0; i < 6; i++)
             {
                 float way = turn + i * 2.4f + chance.Around(0.2f);
                 var out0 = new Vector3(Cos(way), 0f, Sin(way));
-                Vector3 start = foot + Vector3.up * (trunk - 0.05f);
                 // The first leaves stand up, and the later ones hang out wide.
                 float reach = 0.35f + i * 0.1f + chance.Next() * 0.1f;
                 float rise = 0.75f - i * 0.09f;
@@ -342,12 +359,14 @@ namespace HotelJuragan.EditorTools
                 Vector3 end = start + out0 * reach * 1.25f + Vector3.up * (rise - 0.2f - i * 0.03f);
                 Leaf(shape, i < 2 ? Tone.BananaLight : Tone.Banana, start, middle, end, 0.15f + chance.Next() * 0.05f);
             }
+            shape.Sway = null;
         }
 
         private static void Papaya(Shape shape, Chance chance, Vector3 foot, float height)
         {
             Tube(shape, Tone.BambooDark, foot, foot + Vector3.up * height, 0.07f, 0.045f, 6);
             Vector3 top = foot + Vector3.up * height;
+            shape.Sway = p => 0.08f * SolidShape.Distance(p, top);
             for (int i = 0; i < 7; i++)
             {
                 float way = i * 0.9f + chance.Around(0.2f);
@@ -356,6 +375,7 @@ namespace HotelJuragan.EditorTools
                 Line(shape, Tone.Stem, top, top + out0 * 0.3f + Vector3.up * 0.18f, 0.025f);
                 Leaf(shape, i % 2 == 0 ? Tone.Leaf : Tone.LeafLight, top + out0 * 0.2f + Vector3.up * 0.13f, top + out0 * 0.4f + Vector3.up * 0.24f, end, 0.17f);
             }
+            shape.Sway = null;
             for (int i = 0; i < 3; i++)
             {
                 float way = i * 2.1f + 0.4f;
@@ -405,8 +425,10 @@ namespace HotelJuragan.EditorTools
             // A narrow cloth that is widest near the top and ends in a point, turned a little to the street.
             Vector3 high = top + new Vector3(0.01f, -0.05f, 0f), wide = top + new Vector3(0.3f, -0.3f, -0.04f), low = foot + new Vector3(0.02f, 0.42f, 0f);
             Vector3 inner = foot + new Vector3(0.21f, height * 0.5f, -0.02f);
+            shape.Sway = p => 0.17f * Math.Max(0f, p.x - foot.x - 0.06f);
             Both(shape, cloth, high, wide, inner);
             Both(shape, cloth, high, inner, low);
+            shape.Sway = null;
         }
 
         private static void Wire(Shape shape, Vector3 from, Vector3 to, float sag)
@@ -437,6 +459,7 @@ namespace HotelJuragan.EditorTools
             shape.Points.Add(a);
             shape.Points.Add(b);
             shape.Points.Add(c);
+            foreach (Vector3 point in new[] { a, b, c }) shape.Sways.Add(shape.Sway?.Invoke(point) ?? 0f);
             for (int i = 0; i < 3; i++)
             {
                 shape.Normals.Add(normal);

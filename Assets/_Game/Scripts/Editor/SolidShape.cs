@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace HotelJuragan.EditorTools
 {
@@ -37,6 +38,7 @@ namespace HotelJuragan.EditorTools
         public readonly List<Vector3> Points = new List<Vector3>();
         public readonly List<Vector3> Normals = new List<Vector3>();
         public readonly List<int> Tones = new List<int>();
+        public readonly List<float> Sways = new List<float>();
         private readonly Chance chance;
         private Vector3 place;
         private float cos = 1f, sin;
@@ -44,6 +46,12 @@ namespace HotelJuragan.EditorTools
         public SolidShape(int seed = 1) => chance = new Chance(seed);
 
         public int Triangles => Points.Count / 3;
+
+        /// <summary>
+        /// How far the wind moves a point of the next pieces, in metres, by its place before At turns it. It must be 0 where the piece
+        /// is fixed, and one rule for everything that hangs together, or gaps open. Without a rule nothing moves.
+        /// </summary>
+        public Func<Vector3, float> Sway { get; set; }
 
         public Color32 ColourOf(int point) => Colours[Tones[point]];
 
@@ -63,21 +71,23 @@ namespace HotelJuragan.EditorTools
         private Mesh ToMesh(string name)
         {
             // Corners with the same place, light and colour are kept once, which makes the file and the work for a phone smaller.
-            var known = new Dictionary<(Vector3, Vector3, int), int>();
+            var known = new Dictionary<(Vector3, Vector3, int, float), int>();
             var points = new List<Vector3>();
             var normals = new List<Vector3>();
             var places = new List<Vector2>();
+            var sways = new List<float>();
             var corners = new int[Points.Count];
             Vector3[] soft = SoftNormals();
             for (int i = 0; i < corners.Length; i++)
             {
-                var key = (Points[i], soft[i], Tones[i]);
+                var key = (Points[i], soft[i], Tones[i], Sways[i]);
                 if (!known.TryGetValue(key, out corners[i]))
                 {
                     known.Add(key, corners[i] = points.Count);
                     points.Add(Points[i]);
                     normals.Add(soft[i]);
                     places.Add(new Vector2((Tones[i] + 0.5f) / Colours.Length, 0.5f));
+                    sways.Add(Sways[i]);
                 }
             }
             var mesh = new Mesh { name = name };
@@ -85,6 +95,7 @@ namespace HotelJuragan.EditorTools
             mesh.SetNormals(normals);
             mesh.SetUVs(0, places);
             mesh.SetTriangles(corners, 0);
+            WriteSway(mesh, sways);
             return mesh;
         }
 
@@ -118,10 +129,56 @@ namespace HotelJuragan.EditorTools
         {
             string path = $"{Folder}/{name}.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (mesh != null) return mesh;
+            if (mesh != null)
+            {
+                if (mesh.HasVertexAttribute(SwayPlace)) return mesh;
+                SolidShape shape = make();
+                AddSway(mesh, shape.Points, shape.Sways);
+                return mesh;
+            }
             mesh = make().ToMesh(name);
             AssetDatabase.CreateAsset(mesh, path);
             return mesh;
+        }
+
+        // The same place in the mesh as in CozyWind.hlsl, with a mark that no other model has.
+        private const VertexAttribute SwayPlace = VertexAttribute.TexCoord3;
+        private const int SwayUv = 3;
+        private const float SwayMark = 2f;
+
+        /// <summary>Keeps in the mesh how far the wind moves each point. A mesh that stands still gets nothing.</summary>
+        internal static void WriteSway(Mesh mesh, List<float> sways)
+        {
+            if (sways.Any(sway => sway > 0f)) mesh.SetUVs(SwayUv, sways.Select(sway => new Vector2(sway, SwayMark)).ToList());
+        }
+
+        /// <summary>
+        /// Adds the wind to a mesh that was saved before there was any, once. Everything else in the file stays. If someone changed
+        /// its shape by hand, it stays as it is and doesn't move.
+        /// </summary>
+        internal static void AddSway(Mesh saved, List<Vector3> points, List<float> sways)
+        {
+            if (!saved.isReadable || saved.HasVertexAttribute(SwayPlace) || !sways.Any(sway => sway > 0f)) return;
+            (int, int, int) Key(Vector3 p) => ((int)Math.Round(p.x * 2000), (int)Math.Round(p.y * 2000), (int)Math.Round(p.z * 2000));
+            var known = new Dictionary<(int, int, int), float>();
+            for (int i = 0; i < points.Count; i++)
+            {
+                known.TryGetValue(Key(points[i]), out float most);
+                known[Key(points[i])] = Math.Max(most, sways[i]);
+            }
+            var found = new List<float>();
+            foreach (Vector3 point in saved.vertices)
+            {
+                if (!known.TryGetValue(Key(point), out float sway))
+                {
+                    Debug.Log($"{saved.name} has another shape than the code makes, so it doesn't move in the wind. Delete its file to make it again.");
+                    return;
+                }
+                found.Add(sway);
+            }
+            WriteSway(saved, found);
+            EditorUtility.SetDirty(saved);
+            AssetDatabase.SaveAssetIfDirty(saved);
         }
 
         /// <summary>One pixel for each colour.</summary>
@@ -144,6 +201,7 @@ namespace HotelJuragan.EditorTools
 
         public void Triangle(Tone tone, Vector3 a, Vector3 b, Vector3 c, Vector3 outwards)
         {
+            float swayA = Sway?.Invoke(a) ?? 0f, swayB = Sway?.Invoke(b) ?? 0f, swayC = Sway?.Invoke(c) ?? 0f;
             a = Placed(a);
             b = Placed(b);
             c = Placed(c);
@@ -152,12 +210,16 @@ namespace HotelJuragan.EditorTools
             if (Vector3.Dot(normal, Turned(outwards)) < 0f)
             {
                 (b, c) = (c, b);
+                (swayB, swayC) = (swayC, swayB);
                 normal = -normal;
             }
             normal = Unit(normal);
             Points.Add(a);
             Points.Add(b);
             Points.Add(c);
+            Sways.Add(swayA);
+            Sways.Add(swayB);
+            Sways.Add(swayC);
             for (int i = 0; i < 3; i++)
             {
                 Normals.Add(normal);
@@ -362,6 +424,7 @@ namespace HotelJuragan.EditorTools
             Vector3 top = foot + Vector3.up * size * 0.42f;
             if (hasLongLeaves)
             {
+                Sway = p => 0.07f * Distance(p, top);
                 for (int i = 0; i < 7; i++)
                 {
                     double way = i * 2.4 + 0.3;
@@ -371,16 +434,20 @@ namespace HotelJuragan.EditorTools
                     Tone leaf = i % 3 == 0 ? Tone.LeafLight : i % 3 == 1 ? Tone.Leaf : Tone.LeafDark;
                     Sheet(leaf, top, middle + across, tip, middle - across);
                 }
+                Sway = null;
                 return;
             }
+            Sway = p => 0.05f * Math.Max(0f, p.y - top.y);
             Ball(Tone.Leaf, top + Vector3.up * size * 0.28f, new Vector3(size * 0.78f, size * 0.66f, size * 0.78f), 7);
-            if (flower == Tone.Leaf) return;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < (flower == Tone.Leaf ? 0 : 5); i++)
             {
                 double way = i * 1.257 + 0.5;
                 Ball(flower, top + new Vector3((float)Math.Cos(way) * size * 0.27f, size * (0.42f + i % 2 * 0.1f), (float)Math.Sin(way) * size * 0.27f), Vector3.one * size * 0.19f, 4, 2);
             }
+            Sway = null;
         }
+
+        public static float Distance(Vector3 a, Vector3 b) => (float)Math.Sqrt((a - b).sqrMagnitude);
 
         public static Vector3 Unit(Vector3 way) => way * (float)(1.0 / Math.Sqrt(way.sqrMagnitude)); // Vector3.normalized gives nothing for tiny ones.
 

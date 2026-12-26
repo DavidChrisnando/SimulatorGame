@@ -153,6 +153,7 @@ namespace HotelJuragan.EditorTools
                 }
             }
             // Strings of sachets that hang from the roof at both sides of the opening.
+            s.Sway = p => 0.04f * Math.Max(0f, 2.3f - p.y);
             var strings = new[] { Tone.Red, Tone.Yellow, Tone.Blue, Tone.Green, Tone.Orange, Tone.Teal };
             for (int i = 0; i < strings.Length; i++)
             {
@@ -163,6 +164,8 @@ namespace HotelJuragan.EditorTools
                     s.Sheet(j % 2 == 0 ? strings[i] : Tone.Cream, V(x - 0.08f, y, -1.92f), V(x + 0.08f, y, -1.92f), V(x + 0.08f, y - 0.18f, -1.95f), V(x - 0.08f, y - 0.18f, -1.95f));
                 }
             }
+
+            s.Sway = null;
 
             // Before the west wall: a bench, a gas bottle and a bottle of water. A window and a back door at the other sides.
             s.Soft(Tone.WoodLight, V(-2.42f, 0.4f, -1.6f), V(1.1f, 0.07f, 0.34f), 0.02f);
@@ -318,7 +321,11 @@ namespace HotelJuragan.EditorTools
             s.At();
             const int parts = 6;
             Vector3 On(float along) => V(0f, 2.72f + 0.72f * (1f - along * along), along * 2.68f);
-            for (int i = 0; i < parts; i++) s.Bar(Tone.Wood, On(i * 2f / parts - 1f), On((i + 1) * 2f / parts - 1f), 0.16f, 0.13f, false);
+            for (int i = 0; i < parts; i++)
+            {
+                Vector3 from = On(i * 2f / parts - 1f), to = On((i + 1) * 2f / parts - 1f), over = (to - from) * 0.02f; // Longer, so no gaps show.
+                s.Bar(Tone.Wood, from - over, to + over, 0.16f, 0.13f, false);
+            }
             Lantern(s, On(0f));
             foreach (float along in new[] { -0.66f, -0.33f, 0.33f, 0.66f }) Pennant(s, On(along) + V(0f, -0.05f, 0f), 0.36f, 0.36f);
             return s;
@@ -329,11 +336,13 @@ namespace HotelJuragan.EditorTools
         /// <summary>Red above and white below, like the flag, hanging across a street along X. By the middle of its upper edge.</summary>
         private static void Pennant(SolidShape s, Vector3 top, float width, float length)
         {
+            s.Sway = p => 0.15f * Math.Max(0f, top.y - p.y);
             Vector3 side = V(0f, 0f, width * 0.5f), half = V(0f, -length * 0.45f, 0f);
             s.Sheet(Tone.Red, top - side, top + side, top + side * 0.62f + half, top - side * 0.62f + half);
             Vector3 a = top - side * 0.62f + half, b = top + side * 0.62f + half, tip = top + V(0f, -length, 0f);
             s.Triangle(Tone.White, a, b, tip, Vector3.left);
             s.Triangle(Tone.White, a, b, tip, Vector3.right);
+            s.Sway = null;
         }
 
         /// <summary>A small flag along the street, so that the usual camera sees it.</summary>
@@ -341,14 +350,18 @@ namespace HotelJuragan.EditorTools
         {
             Vector3 top = foot + V(0f, height, 0f), away = V(0.52f, -0.03f, 0f), half = V(0f, -0.17f, 0f);
             s.Rod(Tone.Bamboo, foot, top, 0.025f, 0.02f, 3, false, false);
+            s.Sway = p => 0.12f * Math.Max(0f, p.x - top.x);
             s.Sheet(Tone.Red, top, top + away, top + away + half, top + half);
             s.Sheet(Tone.White, top + half, top + away + half, top + away + half * 2f, top + half * 2f);
+            s.Sway = null;
         }
 
         private static void Lantern(SolidShape s, Vector3 top)
         {
+            s.Sway = p => 0.07f * Math.Max(0f, top.y - p.y);
             s.Rod(Tone.Yellow, top + V(0f, -0.4f, 0f), top + V(0f, -0.24f, 0f), 0.08f, 0.15f, 5, true, false);
             s.Rod(Tone.Red, top + V(0f, -0.24f, 0f), top + V(0f, -0.06f, 0f), 0.17f, 0.04f, 5, false, false);
+            s.Sway = null;
         }
 
         /// <summary>Around the middle of its lower edge, in a wall that faces Z minus.</summary>
@@ -446,6 +459,7 @@ namespace HotelJuragan.EditorTools
         private static void Valance(SolidShape s, float west, float east, float top, float z, int flaps, Tone first, Tone second, float length = 0.2f)
         {
             float width = (east - west) / flaps;
+            s.Sway = p => 0.08f * Math.Max(0f, top - p.y);
             for (int i = 0; i < flaps; i++)
             {
                 float x = west + i * width;
@@ -454,6 +468,7 @@ namespace HotelJuragan.EditorTools
                 s.Sheet(tone, a, b, c, f);
                 s.Sheet(tone, f, c, d, e);
             }
+            s.Sway = null;
         }
     }
 }

@@ -4,7 +4,10 @@
 #define HOTEL_JURAGAN_COZY_RAIN
 
 half _CozyWet;          // 0 while everything is dry, so the phone skips all of it, and 1 for shining wet.
+#ifndef COZY_RAIN_FALLS // CozyWind.hlsl needs it too.
+#define COZY_RAIN_FALLS
 float4 _CozyRain;       // x: how much rain falls, y: how much the middle of the picture stays free, z: seconds, w: half as wide as a drop, for each metre away.
+#endif
 float4 _CozyRainFrom;   // The corner in the south-west, on the ground, of the box in front of the camera that the drops fall through. w: how often a drop of 1 metre a second has fallen through it.
 float4 _CozyRainSize;   // How large that box is, in metres.
 float4 _CozyCoverPlace; // The picture with the heights of all roofs: x and y are its corner, z and w are 1 / its size.
