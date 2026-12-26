@@ -1,6 +1,7 @@
 // How almost everything in Hotel Juragan is drawn. It replaces Unity's Simple Lit and keeps its colours and pictures.
 // Added to the sun and its shadow: light from the sky, the sides and the ground, the nearest lamps, darker feet of walls and
 // furniture, soft marks on the surface, a bright edge around people, and richer colours. The sums are in CozyLight.hlsl.
+// People walk and breathe: the phone moves their points, with the sums in CozyWalk.hlsl.
 // In the rain, ground, roofs and wood in the open air get dark and shiny. Those sums are in CozyRain.hlsl.
 // One light, one pass and no full-screen effect, so it stays cheap on a phone. With COZY_SIMPLE it leaves out the lamps,
 // the marks, the wet ground and the bright edge, for very slow phones.
@@ -38,6 +39,27 @@ Shader "Hotel Juragan/Cozy Lit"
             half _Rim;
             half _Cull;
         CBUFFER_END
+
+        #include "CozyWalk.hlsl"
+
+        /// Moves a point of a person. WalkMotion.cs packs all it needs into the one number that Unity keeps for every renderer, so
+        /// people share their materials and are still drawn together. Everything else has 0 there and stays exactly as it is.
+        void CozyPerson(inout float3 positionOS, inout float3 normalOS)
+        {
+            uint number = unity_RendererUserValue;
+            UNITY_BRANCH
+            if (number != 0)
+            {
+                float swing = ((number >> 7) & 63) * (0.8 / 63.0);
+                float4 walk = float4((number & 127) / 128.0, swing, ((number >> 28) & 1) + ((number >> 31) & 1) * 2, ((number >> 25) & 7) / 7.0);
+                // Everyone breathes at their own moment, because everyone stands somewhere else. It fades while they walk.
+                float4x4 toWorld = GetObjectToWorldMatrix();
+                float own = toWorld._m03 * 2.1 + toWorld._m23 * 1.3;
+                float2 idle = sin(float2(_Time.y * 1.9 + own, _Time.y * 0.6 + own * 1.7)) * saturate(1.0 - swing * 6.0);
+                float4 body = float4((int((number >> 13) & 63) - 32) * (0.2 / 31.0), (int((number >> 19) & 63) - 32) * (0.2 / 31.0), idle);
+                CozyWalk(positionOS, normalOS, walk, body);
+            }
+        }
         ENDHLSL
 
         Pass
@@ -91,6 +113,7 @@ Shader "Hotel Juragan/Cozy Lit"
             Varyings Vertex(Attributes input)
             {
                 Varyings output;
+                CozyPerson(input.positionOS.xyz, input.normalOS);
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = half3(TransformObjectToWorldNormal(input.normalOS));
@@ -180,6 +203,7 @@ Shader "Hotel Juragan/Cozy Lit"
 
             float4 Vertex(float4 positionOS : POSITION, float3 normalOS : NORMAL) : SV_POSITION
             {
+                CozyPerson(positionOS.xyz, normalOS);
                 float3 place = TransformObjectToWorld(positionOS.xyz);
                 float3 moved = ApplyShadowBias(place, TransformObjectToWorldNormal(normalOS), _LightDirection);
                 // Unity moves the shadow away from walls and feet by about 15 cm, which leaves a bright line there. This is enough.
@@ -209,6 +233,8 @@ Shader "Hotel Juragan/Cozy Lit"
 
             float4 Vertex(float4 positionOS : POSITION) : SV_POSITION
             {
+                float3 unused = float3(0.0, 1.0, 0.0);
+                CozyPerson(positionOS.xyz, unused);
                 return TransformObjectToHClip(positionOS.xyz);
             }
 
@@ -242,6 +268,7 @@ Shader "Hotel Juragan/Cozy Lit"
             Varyings Vertex(float4 positionOS : POSITION, float3 normalOS : NORMAL)
             {
                 Varyings output;
+                CozyPerson(positionOS.xyz, normalOS);
                 output.positionCS = TransformObjectToHClip(positionOS.xyz);
                 output.normalWS = half3(TransformObjectToWorldNormal(normalOS));
                 return output;
