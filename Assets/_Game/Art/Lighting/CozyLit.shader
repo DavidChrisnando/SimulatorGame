@@ -159,6 +159,8 @@ Shader "Hotel Juragan/Cozy Lit"
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 // While the game isn't running, nothing sets our own values. The colour of the scene's settings is used then.
                 output.shadeLight = _CozySky.a > 0.5 ? CozyShadeLight(output.normalWS, half3(_MainLightPosition.xyz)) : half3(SampleSH(output.normalWS));
+                UNITY_BRANCH
+                if (input.sway.y > 1.5) output.shadeLight = CozyLeafLight(output.shadeLight, input.sway, output.positionWS, output.normalWS, half3(_MainLightPosition.xyz), half3(_MainLightColor.rgb));
                 return output;
             }
 
@@ -168,12 +170,15 @@ Shader "Hotel Juragan/Cozy Lit"
                 half3 colour = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
             #if !defined(COZY_SIMPLE)
                 half3 wet = half3(0.0, 0.0, 0.0);
+                half openSky = 1.0; // Less in the shadow of a cloud.
                 // People, furniture and everything else that is smooth leave this out.
                 UNITY_BRANCH
                 if (_SurfaceWaves + dot(abs(_SurfaceAmount), half4(1.0, 1.0, 1.0, 1.0)) > 0.0)
                 {
                     half4 marks = SAMPLE_TEXTURE2D(_SurfaceMap, sampler_SurfaceMap, CozySurfacePlace(input.positionWS, normal));
                     colour = CozySurface(colour, marks, _SurfaceAmount, _SurfaceWaves, input.positionWS);
+                    UNITY_BRANCH
+                    if (_CozyAir.w > 0.0) openSky = CozyCloudShadow(input.positionWS);
 
                     UNITY_BRANCH
                     if (_CozyWet > 0.0)
@@ -191,6 +196,9 @@ Shader "Hotel Juragan/Cozy Lit"
                 half facing = saturate((dot(normal, sun.direction) + around) / (1.0 + around));
                 // Without sun.distanceAttenuation: on a computer Unity doesn't fill it in for this shader, and the one sun lights everything.
                 half3 sunLight = sun.color * (facing * sun.shadowAttenuation);
+            #if !defined(COZY_SIMPLE)
+                sunLight *= openSky;
+            #endif
                 half3 shadeLight = input.shadeLight;
             #if defined(_SCREEN_SPACE_OCCLUSION)
                 AmbientOcclusionFactor contact = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));

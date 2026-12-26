@@ -81,11 +81,41 @@ float2 CozySurfacePlace(float3 place, half3 normal)
     return spot * 0.25;
 }
 
+// Slow air, so nothing outside ever stands quite still. SkyLook.cs works out how far everything has moved, always between 0 and
+// one full turn, so it stays exact on a phone after hours. x and y: the clouds, z: the wind, w: how dark the clouds' shadows are.
+float4 _CozyAir;
+
+/// 1 in the sun and less in the soft shadow of a cloud that passes. The shadows are about 20 metres wide.
+half CozyCloudShadow(float3 place)
+{
+    half thick = half(sin(place.x * 0.15 + place.z * 0.05 + _CozyAir.x) + sin(place.z * 0.17 - place.x * 0.06 + _CozyAir.y));
+    thick = saturate(thick * 0.7 - 0.05);
+    return 1.0 - half(_CozyAir.w) * thick * thick * (3.0 - 2.0 * thick);
+}
+
+/// A wave of wind that goes over the grass and the rice: 0, and up to 1 where the leaves bend and show their light side.
+half CozyGust(float3 place)
+{
+    half wave = half(sin(place.x * 0.62 + place.z * 0.28 - _CozyAir.z + 1.3 * sin(place.z * 0.37 - place.x * 0.11)));
+    return saturate(wave) * saturate(wave);
+}
+
+/// Our own plants know how far the wind moves each point, so it also tells what is a thin leaf. Worked out for each corner.
+/// The wind makes them lighter for a moment, and the sun shines a little through them.
+half3 CozyLeafLight(half3 shade, float2 sway, float3 place, half3 normal, half3 toSun, half3 sunColour)
+{
+    half leaf = sway.y > 1.5 ? half(saturate(sway.x * 14.0)) : 0.0;
+    half behind = saturate(0.35 - 0.65 * dot(normal, toSun)); // More on the side that looks away from the sun.
+    return shade * (1.0 + 0.22 * leaf * CozyGust(place)) + sunColour * half3(0.95, 1.0, 0.55) * (0.34 * leaf * behind);
+}
+
 /// Soft marks of a hand-made surface, and slow waves of a few metres, so the marks never look like tiles.
 half3 CozySurface(half3 colour, half4 marks, half4 amount, half waves, float3 place)
 {
     half wave = sin(place.x * 0.53 + 1.7 * sin(place.z * 0.41 + place.x * 0.13)) * sin(place.z * 0.67 + place.x * 0.21);
     half change = dot(marks - 0.5, amount) + wave * waves;
+    UNITY_BRANCH
+    if (amount.y > 0.2) change += CozyGust(place) * 0.11 + half(sin(place.x * 0.19 + 2.0 * sin(place.z * 0.13)) * 0.07); // Grass: wind, and wide patches.
     // Lighter marks are a little warmer, darker ones a little cooler.
     return colour * (1.0 + change * half3(1.15, 1.0, 0.7));
 }

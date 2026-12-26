@@ -36,6 +36,11 @@ namespace HotelJuragan.Gameplay
         private const float RainFar = 58f; // In heavy rain it is never clearer than this.
         private const float CloudsPerSecond = 0.006f;
         private const float CloudsRepeat = 64f; // The same as in CozySky.hlsl.
+        // Shadows of clouds on the ground by day, and waves of wind over the grass. Full turns in a second.
+        private const float CloudShadows = 0.22f;
+        private const float CloudTurnX = 0.012f;
+        private const float CloudTurnZ = 0.0074f;
+        private const float WindTurn = 0.17f;
         private const float ShineHeight = 0.26f; // Lower than where the light comes from, or nobody would ever see the moon.
         private const float MoonFrom = 19f; // DayLight changes from the sun to the moon at these hours, while both are out.
         private const float MoonUntil = 5.3f;
@@ -68,6 +73,7 @@ namespace HotelJuragan.Gameplay
         private static readonly int ShineId = Shader.PropertyToID("_CozyShine");
         private static readonly int CloudsId = Shader.PropertyToID("_CozyClouds");
         private static readonly int WayId = Shader.PropertyToID("_CozyShineWay");
+        private static readonly int AirId = Shader.PropertyToID("_CozyAir");
 
         [SerializeField] private DayLight dayLight;
         [SerializeField] private Camera view;
@@ -90,6 +96,7 @@ namespace HotelJuragan.Gameplay
             // These stay after the game stops, and the scene view has no haze.
             Shader.SetGlobalVector(HazeId, Vector4.zero);
             Shader.SetGlobalVector(FromId, Vector4.zero);
+            Shader.SetGlobalVector(AirId, Vector4.zero);
         }
 
         // After the camera and the light have changed.
@@ -124,6 +131,9 @@ namespace HotelJuragan.Gameplay
             way.y = 0f;
             way = (way.normalized + Vector3.up * ShineHeight).normalized;
             Shader.SetGlobalVector(WayId, new Vector4(way.x, way.y, way.z, Mathf.Repeat(Time.time * CloudsPerSecond, CloudsRepeat)));
+            // Not at night, nor in the rain, when one cloud covers everything.
+            float shadows = isMoon ? 0f : CloudShadows * Mathf.Clamp01(sun.intensity) * (1f - rain);
+            Shader.SetGlobalVector(AirId, new Vector4(Turned(CloudTurnX), Turned(CloudTurnZ), Turned(WindTurn), shadows));
         }
 
         private void ShowHaze()
@@ -137,6 +147,9 @@ namespace HotelJuragan.Gameplay
             float grows = 1f / (far * far - ClearUntil * ClearUntil);
             Shader.SetGlobalVector(FromId, new Vector4(middle.x, middle.y, grows, ClearUntil * ClearUntil * grows));
         }
+
+        /// <summary>How far something has turned by now, from 0 to one full turn, so the shader never gets a large number.</summary>
+        private static float Turned(float turnsPerSecond) => Mathf.Repeat(Time.time * turnsPerSecond, 1f) * Mathf.PI * 2f;
 
         /// <summary>In the rain the sky is grey, and lighter above than usual and darker below.</summary>
         private static Color UnderClouds(Color dry, float bright, float rain) => Color.Lerp(dry, RainSky * (dry.grayscale * bright), rain * 0.85f);
