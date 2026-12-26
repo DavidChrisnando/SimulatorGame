@@ -88,7 +88,7 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>The same with only sums.</summary>
-        internal static SolidShape ShadowShape(Vector3[] points, int[] corners, Vector2[] sways, float exact, IReadOnlyList<Vector3> towardsSun)
+        public static SolidShape ShadowShape(Vector3[] points, int[] corners, Vector2[] sways, float exact, IReadOnlyList<Vector3> towardsSun)
         {
             // Pieces shorter than this, such as grass and flowers, are left out: 14 cm for a pot and 30 cm for a house.
             SimplerShape simple = SimplerShape.Of(points, corners, 0, exact, 0.1f + exact * 4f);
