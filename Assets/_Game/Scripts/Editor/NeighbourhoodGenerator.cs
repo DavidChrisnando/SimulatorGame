@@ -273,6 +273,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(nameSign, "director", director);
             b.Connect(nameSign, "words", signText != null ? signText.GetComponentInChildren<UnityEngine.UI.Text>(true) : null);
             b.Connect(nameSign, "boards", seaBoard, woodBoard, whiteBoard);
+            BuildEarlyLooks(b, plot, director);
 
             var plotView = SceneBuilder.Need<PlotView>(ObjectOf(plot));
             b.Connect(plotView, "director", director);
