@@ -22,6 +22,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>All that are switched on in the scene.</summary>
         public static readonly List<LampLight> All = new List<LampLight>();
 
+        /// <summary>True after a lamp was switched on or off. LampLights then looks at them at once, and sets it back.</summary>
+        public static bool HaveChanged { get; set; }
+
         [SerializeField] private NightLamps lamps;
         [SerializeField] private Color colour = new Color(1f, 0.66f, 0.3f);
         [Tooltip("How far the light reaches. It gets weaker towards the end.")]
@@ -57,8 +60,13 @@ namespace HotelJuragan.Gameplay
         {
             Shown = 0f;
             All.Add(this);
+            HaveChanged = true;
         }
 
-        private void OnDisable() => All.Remove(this);
+        private void OnDisable()
+        {
+            All.Remove(this);
+            HaveChanged = true;
+        }
     }
 }

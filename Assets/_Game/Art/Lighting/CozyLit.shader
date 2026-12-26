@@ -53,10 +53,17 @@ Shader "Hotel Juragan/Cozy Lit"
             #pragma fragment Fragment
 
             // The kinds of shadow that Unity can choose for the phone and the computer, and contact shading for the computer.
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fragment _ COZY_SIMPLE
+
+            // Mobile_RPAsset asks for the simplest soft shadows. Otherwise the phone also gets the two better kinds, chosen for each
+            // pixel, and those are longer than all the rest of this shader together.
+            #if defined(SHADER_API_MOBILE) && defined(_SHADOWS_SOFT)
+                #undef _SHADOWS_SOFT
+                #define _SHADOWS_SOFT_LOW 1
+            #endif
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "CozyLight.hlsl"
@@ -94,8 +101,13 @@ Shader "Hotel Juragan/Cozy Lit"
                 half3 normal = half3(normalize(input.normalWS));
                 half3 colour = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
             #if !defined(COZY_SIMPLE)
-                half4 marks = SAMPLE_TEXTURE2D(_SurfaceMap, sampler_SurfaceMap, CozySurfacePlace(input.positionWS, normal));
-                colour = CozySurface(colour, marks, _SurfaceAmount, _SurfaceWaves, input.positionWS);
+                // People, furniture and everything else that is smooth leave this out.
+                UNITY_BRANCH
+                if (_SurfaceWaves + dot(abs(_SurfaceAmount), half4(1.0, 1.0, 1.0, 1.0)) > 0.0)
+                {
+                    half4 marks = SAMPLE_TEXTURE2D(_SurfaceMap, sampler_SurfaceMap, CozySurfacePlace(input.positionWS, normal));
+                    colour = CozySurface(colour, marks, _SurfaceAmount, _SurfaceWaves, input.positionWS);
+                }
             #endif
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS), input.positionWS, half4(1.0, 1.0, 1.0, 1.0));

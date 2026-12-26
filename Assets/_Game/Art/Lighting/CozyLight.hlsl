@@ -12,12 +12,15 @@ float4 _CozyUpstairs; // Where the hotel has floors above each other: x is its e
 half4 _CozyDark;    // a: how rich the colours are. 0 changes nothing.
 half4 _CozyBright;
 
-// The nearest lamps, four at a time, because a phone works out four numbers as fast as one.
+// The nearest lamps, four at a time, because a phone works out four numbers as fast as one. They go from west to east, so
+// the lamps of one group lie together. The light of a group never leaves its box, and most of the picture is outside of it.
 #define COZY_LAMPS 12
+float4 _CozyBoxMiddle[COZY_LAMPS / 4];
+float4 _CozyBoxSize[COZY_LAMPS / 4]; // From the middle to the sides, in metres. 0 for a group without any lamp.
 float4 _CozyLampX[COZY_LAMPS / 4];
 float4 _CozyLampY[COZY_LAMPS / 4];
 float4 _CozyLampZ[COZY_LAMPS / 4];
-float4 _CozyLampReach[COZY_LAMPS / 4]; // 1 / (metres * metres)
+half4 _CozyLampReach[COZY_LAMPS / 4]; // 1 / (metres * metres)
 half4 _CozyLampRed[COZY_LAMPS / 4];
 half4 _CozyLampGreen[COZY_LAMPS / 4];
 half4 _CozyLampBlue[COZY_LAMPS / 4];
@@ -42,12 +45,17 @@ half CozyFoot(float3 place, half up)
 }
 
 /// Four lamps at once. They light what faces them and a little of what doesn't, and end softly.
-half4 CozyFourLamps(float4 x, float4 y, float4 z, float4 reach, half3 normal)
+half3 CozyFourLamps(int four, float3 place, half3 normal)
 {
-    float4 squared = max(x * x + y * y + z * z, 0.01);
+    // Places need exact numbers. The way from a place to a lamp is short, so small and quick numbers are enough from here on.
+    half4 x = half4(_CozyLampX[four] - place.x);
+    half4 y = half4(_CozyLampY[four] - place.y);
+    half4 z = half4(_CozyLampZ[four] - place.z);
+    half4 squared = max(x * x + y * y + z * z, 0.01);
     half4 facing = (x * normal.x + y * normal.y + z * normal.z) * rsqrt(squared);
-    half4 fade = saturate(1.0 - squared * reach);
-    return saturate(facing * 0.75 + 0.25) * fade * fade;
+    half4 fade = saturate(1.0 - squared * _CozyLampReach[four]);
+    half4 lit = saturate(facing * 0.75 + 0.25) * fade * fade;
+    return half3(dot(lit, _CozyLampRed[four]), dot(lit, _CozyLampGreen[four]), dot(lit, _CozyLampBlue[four]));
 }
 
 half3 CozyLamps(float3 place, half3 normal)
@@ -56,8 +64,9 @@ half3 CozyLamps(float3 place, half3 normal)
     UNITY_UNROLL
     for (int four = 0; four < COZY_LAMPS / 4; four++)
     {
-        half4 lit = CozyFourLamps(_CozyLampX[four] - place.x, _CozyLampY[four] - place.y, _CozyLampZ[four] - place.z, _CozyLampReach[four], normal);
-        light += half3(dot(lit, _CozyLampRed[four]), dot(lit, _CozyLampGreen[four]), dot(lit, _CozyLampBlue[four]));
+        float3 inside = _CozyBoxSize[four].xyz - abs(place - _CozyBoxMiddle[four].xyz);
+        UNITY_BRANCH
+        if (min(inside.x, min(inside.y, inside.z)) > 0.0) light += CozyFourLamps(four, place, normal);
     }
     return light;
 }

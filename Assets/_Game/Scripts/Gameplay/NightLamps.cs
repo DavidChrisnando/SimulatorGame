@@ -62,6 +62,7 @@ namespace HotelJuragan.Gameplay
         private void Switch(bool on)
         {
             isLit = on;
+            LampLight.HaveChanged = true;
             foreach (Renderer lamp in lamps)
             {
                 // Only the glass of a lamp shines, not its frame.
