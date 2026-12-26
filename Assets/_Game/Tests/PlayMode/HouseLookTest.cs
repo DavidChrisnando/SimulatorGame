@@ -102,14 +102,14 @@ namespace HotelJuragan.Tests
                 foreach (string part in new[] { " south post", " north post", " beam" })
                 {
                     GameObject box = GameObject.Find(id + part);
-                    Assert.IsNotNull(box.GetComponent<BoxCollider>(), id + part + " stops people.");
+                    Assert.IsNotNull(box.GetComponent<Collider>(), id + part + " stops people.");
                     Assert.IsFalse(box.GetComponent<Renderer>().enabled, id + part + " can't be seen.");
                 }
             }
             SolidShape gate = HouseShapes.Gapura();
             Assert.LessOrEqual(2 * gate.Triangles, 1000);
             float truck = VehicleShapes.Truck().Points.Max(point => point.y);
-            // Below the top of a truck there are only the two pillars, inside the boxes that stop people.
+            // Below the top of a truck there are only the two pillars, inside what stops people.
             foreach (Vector3 point in gate.Points.Where(point => point.y < truck + 0.3f))
             {
                 Assert.IsTrue(Mathf.Abs(point.x) < 0.36f && Mathf.Abs(Mathf.Abs(point.z) - 2.9f) < 0.36f, "In the way: " + point);
@@ -145,11 +145,11 @@ namespace HotelJuragan.Tests
             Assert.IsEmpty(SwayOf("Street ground model"));
 
             // Every other model, such as Jiliani's, must not have the mark by accident.
-            string[] ours = { "Street things", "Gapura", "House", "Warung", "Food cart roof", "Reception roof" };
+            string[] ours = { "Street things", "Gapura", "House", "Warung", "Food cart roof", "Reception roof", "Early house", "Garden rows 1", "Garden rows 2", "Garden rows 3" };
             foreach (MeshFilter filter in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 Mesh mesh = filter.sharedMesh;
-                if (mesh == null || !mesh.isReadable || ours.Contains(mesh.name) || !mesh.HasVertexAttribute(VertexAttribute.TexCoord3)) continue;
+                if (mesh == null || !mesh.isReadable || ours.Contains(mesh.name) || mesh.name.StartsWith("Kampung") || mesh.name.StartsWith("Shadow of ") || !mesh.HasVertexAttribute(VertexAttribute.TexCoord3)) continue;
                 mesh.GetUVs(3, places);
                 Assert.IsFalse(places.Any(place => place.y > 1.5f), mesh.name + " would move in the wind.");
             }

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HotelJuragan.Gameplay
@@ -110,6 +112,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>How brightly lamps light what is around them now. 0 by day.</summary>
         public float LampStrength { get; private set; }
 
+        /// <summary>The time of day that the light shows, from 0 to 24. It follows the clock softly.</summary>
+        public float Hour => hour;
+
         /// <summary>From 0, dry, to 1, heavy rain. It follows the rules of the game softly.</summary>
         public float Rain { get; private set; }
 
@@ -118,6 +123,26 @@ namespace HotelJuragan.Gameplay
 
         /// <summary>The direction in which the sunlight or the moonlight shines.</summary>
         public Vector3 Direction => transform.forward;
+
+        /// <summary>
+        /// Every direction in which the sun or the moon ever shines, in steps of about 2 degrees. Build Neighbourhood leaves out of a
+        /// shadow what none of them reaches, so delete the lists with shadows after changing the heights or turns above.
+        /// </summary>
+        public static IEnumerable<Vector3> Directions()
+        {
+            for (int i = 1; i < Moments.Length; i++)
+            {
+                Moment from = Moments[i - 1], to = Moments[i];
+                if (from.Strength <= 0f && to.Strength <= 0f) continue; // One of the two lines where the light is out.
+                int steps = Math.Max(1, (int)Math.Ceiling(Math.Max(Math.Abs(to.Height - from.Height), Math.Abs(to.Turn - from.Turn)) / 2f));
+                for (int step = 0; step <= steps; step++)
+                {
+                    double height = (from.Height + (to.Height - from.Height) * step / steps) * Math.PI / 180, turn = (from.Turn + (to.Turn - from.Turn) * step / steps) * Math.PI / 180;
+                    yield return new Vector3((float)(Math.Cos(height) * Math.Sin(turn)), -(float)Math.Sin(height), (float)(Math.Cos(height) * Math.Cos(turn)));
+                    if (from.Height == to.Height && from.Turn == to.Turn) break; // The moon stands still.
+                }
+            }
+        }
 
         private static Color Of(float red, float green, float blue) => new Color(red, green, blue);
 

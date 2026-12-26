@@ -22,6 +22,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>All that are switched on in the scene.</summary>
         public static readonly List<LampLight> All = new List<LampLight>();
 
+        private Vector3? glass;
+        private bool hasLooked;
+
         /// <summary>True after a lamp was switched on or off. LampLights then looks at them at once, and sets it back.</summary>
         public static bool HaveChanged { get; set; }
 
@@ -40,6 +43,18 @@ namespace HotelJuragan.Gameplay
 
         /// <summary>From 0 to 1. LampLights uses it to let a light come and go softly.</summary>
         public float Shown { get; set; }
+
+        /// <summary>Where the lamp itself hangs, for the halo around it. Null for a light without a lamp in sight, such as inside a room.</summary>
+        public Vector3? Glass
+        {
+            get
+            {
+                if (hasLooked || lamps == null) return glass;
+                hasLooked = true; // Lamps don't move.
+                if (shines == Shines.WhileLampShows) glass = lamps.GlassNear(transform.position);
+                return glass;
+            }
+        }
 
         /// <summary>True if this should light its surroundings now.</summary>
         public bool IsOn

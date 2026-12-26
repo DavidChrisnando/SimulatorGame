@@ -25,8 +25,9 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Where a guest stands before going in, for Kamar 1, Kamar 2 and so on.")]
         [SerializeField] private Transform[] doorPoints;
         [SerializeField] private GuestLife guestLife;
-        [Tooltip("Where a booked guest waits for a room: beside the gate, clear of the vehicles, the boxes and Pak RT.")]
-        [SerializeField] private Vector3 bookedWaitsAt = new Vector3(3.3f, 0f, 2.9f);
+
+        // Where a booked guest waits for a room: on the pavement beside the gate, clear of the gutter, the boxes and Pak RT.
+        private static readonly Vector3 BookedWaitsAt = new Vector3(3.3f, 0f, 3.4f);
 
         private const int UsualStars = 3;
 
@@ -43,13 +44,23 @@ namespace HotelJuragan.Gameplay
         public GameTexts Texts { get; private set; }
 
         /// <summary>How fast the clock runs now.</summary>
-        public float MinutesPerSecond => Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond * (IsDoubleNow ? 2f : 1f);
+        public float MinutesPerSecond => Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond * (IsSlowNow ? economy.clockShareOutside : IsDoubleNow ? 2f : 1f);
 
         /// <summary>The player wants waiting to take half as long. Unlike Lewati, it doesn't stop by itself.</summary>
         public bool WantsDoubleSpeed { get; set; }
 
         /// <summary>While something waits for the owner, or the owner works, the time runs normally, so nobody runs out of time.</summary>
-        public bool IsDoubleNow => WantsDoubleSpeed && !Game.IsOwnerWorking && !NeedsOwner();
+        public bool IsDoubleNow => WantsDoubleSpeed && !IsSlowNow && !Game.IsOwnerWorking && !NeedsOwner();
+
+        private const float GatewayAt = 20f; // Metres along the street, at both ends.
+
+        private const float PathBehindAt = 16f; // Metres north of the street, behind the hotel's back fence.
+
+        /// <summary>The owner is past one of the gateways or on the path behind the hotel, away from the work.</summary>
+        public bool IsOwnerOutside => Mathf.Abs(OwnerPosition.x) > GatewayAt || OwnerPosition.z > PathBehindAt;
+
+        /// <summary>The way to the far neighbours takes less of the day. The owner's work counts in seconds, so it keeps the usual clock.</summary>
+        private bool IsSlowNow => !Game.IsOwnerWorking && (IsOwnerOutside || HotelGame.IsFarPlace(Game.CarriesOrderTo));
 
         private long checkedMinute = -1;
         private bool needsOwner;
@@ -130,7 +141,7 @@ namespace HotelJuragan.Gameplay
             // Guests from a saved game are already in their rooms.
             foreach (Guest guest in Game.Guests) StartCoroutine(StayAndLeave(guest, TakeActor(guest)));
             bookedPoint = new GameObject("Point booked guest").transform;
-            bookedPoint.SetPositionAndRotation(bookedWaitsAt, Quaternion.Euler(0f, 270f, 0f)); // Looks at the gate.
+            bookedPoint.SetPositionAndRotation(BookedWaitsAt, Quaternion.Euler(0f, 270f, 0f)); // Looks at the gate.
             StartCoroutine(SendGuests());
             StartCoroutine(ShowBookedGuest());
         }
@@ -208,10 +219,24 @@ namespace HotelJuragan.Gameplay
 
         public void TalkToBuSri() => TalkToBuSriRequested?.Invoke();
 
+        /// <summary>The owner is at the ripe vegetables behind the hotel. The screen shows what to pick.</summary>
+        public event Action HarvestRequested;
+
+        public void StartHarvest() => HarvestRequested?.Invoke();
+
         /// <summary>The cat knows the owner well. The screen shows the names to choose from.</summary>
         public event Action ChooseCatNameRequested;
 
         public void ChooseCatName() => ChooseCatNameRequested?.Invoke();
+
+        /// <summary>The owner stands at the daybed. The screen shows what they can do there.</summary>
+        public event Action<RestSpot> ChooseMomentRequested;
+
+        public void ChooseMoment(RestSpot spot) => ChooseMomentRequested?.Invoke(spot);
+
+        /// <summary>Everyone from outside with a body who is visible this close to a point.</summary>
+        public List<GuestActor> PeopleNear(Vector3 point, float metres) =>
+            actors.FindAll(actor => actor.IsVisible && Vector3.Distance(actor.transform.position, point) < metres);
 
         public void TalkToCleaner() => TalkToCleanerRequested?.Invoke();
 

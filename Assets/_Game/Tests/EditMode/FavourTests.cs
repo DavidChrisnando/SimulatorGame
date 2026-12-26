@@ -27,7 +27,7 @@ namespace HotelJuragan.Tests
         private void Open(int day, int minuteOfDay, System.Action<SaveData> change = null, int stays = 3)
         {
             long now = GameClock.StartOfDay(day) + minuteOfDay;
-            var save = new SaveData { minute = now, balance = 100000, ownsPlot = true, isOpen = true, hadPayingGuest = true, plannedDay = day, hasStock = true, sheets = 3, soaps = 3, papers = 2, hasToilet = true };
+            var save = new SaveData { minute = now, balance = 100000, ownsPlot = true, isOpen = true, hadPayingGuest = true, plannedDay = day, hasEarlyGuests = true, hasStock = true, sheets = 3, soaps = 3, papers = 2, hasToilet = true };
             for (int i = 1; i <= stays; i++)
             {
                 save.stays.Add(new Stay { number = i, guestNumber = i, roomNumber = 1, stars = 4, arrivedAt = 1, paidAt = 2, checkOutAt = 3, leftAt = 3, roomPrice = 75000 });

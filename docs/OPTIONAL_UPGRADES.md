@@ -30,6 +30,7 @@ A hotel without a star has none of these. An older saved game with stars keeps w
 ## Still comes by itself
 - The star on the sign, its gold frame, and its lamps with the light at the gate. They are the announced rewards for stars and levels.
 - The jasmine pots along the fence, a reward for looking after the land.
+- The simple look before the first star: wash tub, plank table with a palm roof, and a bamboo sign. So are the bamboo rack, woven basket, bamboo water spout and Sari's wooden bucket, the house of Pak RT with woven walls, Bu Sri's plank sign, and the wooden poles with enamel lamps. With the star come the washing machine, the closed desk with its awning and the wooden sign. Nothing about them changes the work, prices or income.
 - One simple chair in every room. The armchair, wooden floor and plant belong to the modern room that the player buys.
 
 ## Needed for a star

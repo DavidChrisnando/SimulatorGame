@@ -31,6 +31,7 @@ namespace HotelJuragan.Gameplay
                 if (order.IsAtGate) count++;
             }
             for (int i = 0; i < boxes.Length; i++) boxes[i].SetActive(i < count);
+            GuestActor.StandsInStreet(transform, count > 0);
         }
 
         public override string ActionLabel => IsHere ? director.Texts.Get("action.boxes") : "";

@@ -260,3 +260,186 @@ Etalase, Breakfast, DoorMat and TerracePot models can already be joined (Read/Wr
 
 ## Pictures of ec3cefd from Unity
 26 December 2026. The lead judged the houses, vehicles, street, small life, rain and evening light in pictures from Unity: **good.** One thing was not: puddles were large, pale and flat. They are now smaller, softer, darker and mirror clouds (`CozyRain.hlsl` only, no change in tests, triangles or draws). **By hand:** one picture of the street in rain at 15.00 and at 20.00, and one 40 minutes after the rain.
+
+## Round two: a livelier kampung
+26 December 2026, after David's wish for more surroundings, animals and movements. **Written, not yet run in Unity.** It already contains version 0.1's 8427f61 (daybed, tap, gatherings, stories).
+
+- **Surroundings:** six houses, a repair shop, wells, laundry, vegetables, rice fields, trees and nine electricity poles (`NeighbourhoodGenerator.Kampung.cs`).
+- **Animals and traffic:** hens and chicks, rooster, doves, swallows, evening flock, egret, a sleeping cat, a gecko, dragonflies. Two motorbikes, a car, a becak and a food cart pass by and wait for people (`AnimalLife.cs`, `TrafficLife.cs`).
+- **Movements:** `WalkMotion.Play` shows Pet, Wash, Sit, Sleep, Dance, Sing, Exercise, Stretch, Wave, Clap, Sweep, Drink, LookAround and PlayGuitar (`CozyMoves.hlsl`). Everybody but the owner looks around, stretches and waves by themselves (`MoveNow.cs`).
+- **Sound:** a hummed song, dance, exercise and guitar music, tap water, rooster, clucks, engine, becak bell.
+- **Light:** a sky with clouds, sun, moon and stars, haze in the distance, wind and cloud shadows over the grass, warm window light, five street lamps.
+
+**Expected:** Edit 520, Play 189 (counted from the test attributes).
+
+**Commit with the scene:** every new file in `Art/Placeholder` and `Art/Lighting` with its .meta: `Kampung ...`, `Animals around the hotel`, `Passing ...`, `Living Things.mat`, `Evening lights shape` and new colours.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing. No shader error in the Console.
+2. Pictures at 06.30, 12.00, 18.30, 20.00 and 23.00 from the usual camera, zoomed out, and with a low camera turned to all four sides. Nothing covers the owner, and the hotel stays clear in the haze.
+3. Batches and triangles with eight full rooms, dry at 20.00 and in rain. The limit is 200,000 triangles.
+4. The daybed: sit, lie down (head on the cushion), sing, dance, exercise, and walk away in the middle of each. Wash hands, pet the cat, sweep leaves.
+5. Stand in the south lane while a vehicle comes: it stops. Order a delivery: nothing drives through the truck.
+6. Friday evening: the singer's hands are at the guitar. Sunday morning: people exercise on the beat.
+7. Listen to every piece of music, and to pause and volume. Music stops when the owner walks away.
+8. Guests still walk to the bathroom and to Kamar 3 past the daybed and the tap, and to the warung past the people on the pavement.
+9. The stories (Cerita kampung): the notebook at its hiding place, the bougainvillea after each of three waterings, the radio beside the gate, and both frames on the reception table with one and with three stars. Speech bubbles have room for their words.
+10. Sari sweeps with a broom at a pile of leaves, and stops when she walks on.
+
+## Jiliani's words, icons and plants
+26 December 2026, pull requests 29 to 33, on top of round two. **Written, not yet run in Unity.** Expected: Edit 520, Play 189.
+
+Two places differ from her notes. The banana plant near the reception stands a little further into the corner, because the bench can stand at (6.55, 5.6). The one beside the breakfast display is hidden while the longer display of the third star stands there.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing.
+2. The icons above the doors, from the normal camera and from far away: sharp, white, and as large as before.
+3. "Siapkan Pesanan" at breakfast: a picture above every word, "Jahe hangat" and "Nasi kuning" on one line, and both pieces fit on a tray.
+4. Hias, "Delapan pot": two banana plants and two flower beds. Guests still walk to the food stall past the flowers, and nobody on the bench sits in the leaves.
+5. Bring a towel: "Makasih handuknya, Kak! Jadi bisa mandi." Then Sari's question about the order of the rooms: does a word stand alone on a line?
+
+## Village round 1: deliveries further away
+27 December 2026, on top of Jiliani's words, icons and plants. David approved the plan for it. **Written, not yet run in Unity.** Expected: Edit 521, Play 191.
+
+- The street is open up to 29 metres to both sides, 9 past the gateways. Mas Ujang waits at the workshop in the east and Bu Tini at the pink house in the west. Both orders pay Rp5.000 more.
+- The clock runs at half speed while the owner carries a far order or is past a gateway, except while the owner works. `clockShareOutside` in EconomyConfig changes it.
+- "Pulang" shows past the gateways and brings the owner to the hotel's gate. It adds "Tamu menunggu" when someone waits at the reception, for a booked room or for a towel.
+- Vehicles come and go at 42 metres instead of 30. The map of the roofs for the rain reaches both ends. Two palms, two low walls and a small tree moved, so nothing hides the owner there.
+- **Left out on purpose until it is measured:** switching off guests and furniture in the hotel while the owner is far away. It is only needed if step 3 shows more than 200,000 triangles.
+- The plan's rule "no order in the hour before a booked guest" needs no code: booked guests come at 14.00 and orders start at 16.00.
+
+**Commit with the scene:** `Street ground to both ends.asset`, `Kampung west near the street.asset` and `Kampung east near the street.asset` in `Art/Placeholder`, each with its .meta. The older `Street ground` and the two older `Kampung ... with lamps` for west and east are not used any more.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing. No warning that a place was kept because it was changed by hand.
+2. Walk to both ends, along the south side too. The owner stops before the grass. Turn the camera to all sides, near and zoomed out: nothing hides the owner, and the gateways fade when they are in the way.
+3. Triangles and batches with eight full rooms in rain at 20.00, with the owner at both ends and the camera turned to the hotel. The limit is 200,000 triangles.
+4. Bring an order to each end. The person stands on the pavement at the small bridge, the arrow and the goal lead there, and the words sound right. Count the seconds from the warung until you are back.
+5. Tap "Pulang" at both ends, also with a turned camera and with the order still in the hand. It feels quick, and nobody stands inside the owner.
+6. Stand past the east gateway while a guest arrives and while people stroll by. They still appear and disappear at 19 metres, beside the gateway. Does that look wrong? Then it is the next thing to change.
+7. Wait past the gateway until a guest is at the reception: the button gets its second line, and both lines are easy to read.
+8. Rain at both ends: dry under both roofs. Vehicles appear far enough away.
+9. Pictures at both ends at 12.00, 20.00 and in rain, for the team.
+10. Open an older save that carries an order: the person waits at the new place.
+
+## Round three: David's notes after playing
+27 December 2026, on top of village round 1 and Jiliani's play feedback (pull request 36). **Written, not yet run in Unity.** Expected: Edit 530, Play 208. Outside Unity all 530 Edit tests passed.
+
+- **Vehicles are solid** for the owner, also the parked deliveries. They slow down beside people and brake with real brakes. Whoever runs in front of a motorbike, car or truck at the last moment gets a soft push and has no control for one second. It costs nothing. `OwnerBump.Happened` tells other scripts. Becak and food cart never hit.
+- **People walk on the pavement** and keep to the right. They use the edge of the road from 21.00 to 6.00, or when nothing came for 20 seconds and they feel like it. They come and go where the camera doesn't look. `StreetPlan.cs` is the one list of pavements, roads and bridges.
+- **Simple look before the first star:** wash tub, plank table with palm roof, bamboo sign, and more becak than cars. With the first star the usual things show by themselves.
+- The jasmine pots stand on the fence now, because they were in the way on the pavement. The slabs over the gutter beside the gateways are wider.
+- Someone who gets up again has the right bounds (`AMoveShowsAndEndsByItsTime` failed on Jiliani's Mac).
+
+**Commit with the scene:** `Early sign`, `Early reception`, `Early roof`, `Early wash`, `Early suds` and `Street ground with wide bridges` (.asset) in `Art/Placeholder`, each with its .meta. `Street ground to both ends` isn't used any more.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing. The Console names no place that was kept because of a change by hand.
+2. Walk against each vehicle from the front, the side and a corner, also a parked one. One slides along it, never gets inside or on top, and the camera stays calm.
+3. Run in front of a motorbike and a car. Is it a soft, slightly funny bump? Do hits happen too often in normal play? The numbers are at the top of `StreetVehicle.cs`.
+4. Stand in front of the delivery truck. It rings, and later moves the owner aside gently. With the phone open it only waits. The stock comes on time.
+5. NavMesh view: pavement, edge of the road, road and gutter have their own colours, without holes at the bridges or the gateways.
+6. At noon watch people for three minutes: they stay on the pavement, pass each other and the owner, and nobody gets stuck at a gateway post or beside a parked truck. The warning "The guest could not walk to" never comes.
+7. After 21.00 some walk at the edge of the road, and step aside for a motorbike.
+8. Stand at x 15 and 28, turn and zoom: nobody appears or vanishes in the picture.
+9. Count the seconds from a new guest until the reception: about 10 to 12, as before.
+10. A new game: tub, table, palm roof and bamboo sign. The name fits on the planks in all three colours, also a long one. The lamp shines at 20.00. Then a save with a star: everything as before.
+11. Friday music and Sunday exercise: a row along the fence. Does it still look nice?
+12. Eight rooms in rain: triangles must not rise above 184,337 by more than a few dozen. Frames per second beside a busy street.
+13. Pictures for the team: new game at 12.00 and 20.00, near and far, one with people on the pavement and one with a vehicle that waits for the owner.
+
+## Village round 2: the path behind the hotel
+27 December 2026, on top of round three. **Written, not yet run in Unity.** Expected: Edit 534, Play 222. Outside Unity everything compiles and all 534 Edit tests passed.
+
+- **Areas open with stars.** The street is open from the start. The path behind the hotel opens with the first star; until then a bamboo barrier with a sign closes both ends. Two more areas have names and rules but are not built: the fields (second star) and the village square (third star).
+- **The path** leads around the hotel past three houses and a well. Houses fade when they hide the owner.
+- **Mbah Darmo's garden** in the west gives two portions of food every three days, by a mini-game. It costs and pays no money.
+- **Village clinic** beside the east gateway. After a hit that counts (`OwnerBump.Happened`) the picture goes dark and the owner stands in front of it. Bidan Rini has a friendly word. It is free and the clock stands still.
+- **Closed rooms** are not drawn inside while their walls and roof hide them. Estimated to save about 50,000 triangles with eight full rooms, seen from the street.
+- **The drawn map** (`VillageMap`) is ready, but not in the phone yet. The version 0.1 thread places it.
+- The rooster and hen moved to the path, because the clinic stands where they were.
+
+**Commit with the scene:** in `Art/Placeholder`, each with its .meta: every new `Kampung ...`, `Garden rows 1` to `3`, `Path gate posts`, `Path gate barrier`, `Animals around the hotel and the path` and `Street ground with bridges to the path`; in `Art/Lighting` `Evening lights shape with clinic`.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing. No place is named that was kept because of a change by hand.
+2. A new game: both barriers stop the owner, and their signs are easy to read.
+3. With one star, walk once around the hotel and turn the camera at every side, near and zoomed out. Nothing hides the owner, no roof flickers, and nobody can leave the path.
+4. **Closed rooms:** from each terrace, the stairs and the second floor, turning the camera all around. No room may ever look empty. Look through doors and windows too.
+5. Triangles and batches with eight full rooms in rain at 20.00: from the street, from the path behind, and at the clinic, each with `ClosedRooms` on and off. The limit is 200,000 triangles.
+6. The garden: harvest, do one piece wrong, close it halfway, and come back the next day. Try it with a full storage and before breakfast is sold.
+7. Be hit by a motorbike, by day and at 22.00. Is the way to the clinic friendly and not annoying? The owner stands on the pavement, the camera is calm, and a second hit follows only after 20 seconds.
+8. The clinic's sign is readable and no pole stands in front of it. Its window is lit in the evening, and it is dry under its roof.
+9. Pictures at 12.00, 20.00 and in rain: garden, well, clinic and a closed barrier.
+10. Walk along the pavement straight at the north post of both gateways, a little to its street side. The owner slides around it and never gets stuck. In 66d9f43 the flat post stopped a delivery to the pink house.
+
+## Round three, second part: old vehicles, lighter pictures, darker puddles
+27 December 2026, on top of village round 2. **Written, not yet run in Unity.** Expected: Edit 534, Play 234. Outside Unity everything compiles and all 534 Edit tests passed.
+
+- **Before the first star** the street is earth with old asphalt patches, and old motorbikes, bicycles, oplets, pickups and lorries drive on it. A vehicle changes its look only while nobody sees it (`EarlyMesh.cs`).
+- **Fewer triangles.** The rain version of 27 December, 3 AM, drew up to 231,172 with eight full rooms, rain and seven people outside. The limit is 200,000. Each person now has a simple shape of 700 triangles for the shadow, guests who sit or sleep lose what the camera never sees, small dishes have no shadow, and a raindrop is one triangle. Estimated for that same moment: about 200,000 without `ClosedRooms` and without the dinner savings, and clearly less with them. **These are estimates, only the count in Unity decides.**
+- **Puddles at night** mirror a dark sky and only real lamps, not the pale light around the owner. By day they are the same.
+- After a hit a motorbike can drive on. People who walk change their lane for someone who stands in the way.
+
+**Commit with the scene,** each with its .meta: in `Art/Placeholder` `Early street`, `Early motorbike delivery`, `Early truck`, `Early pickup`, `Simple shadows` and `Seen sides`; in `Art/Lighting` `Early passing motorbike`, `Early passing bicycle`, `Early passing oplet` and `Rain drops`. `Rain shape` isn't used any more.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing.
+2. Triangles with the phone's settings at 1920x1080, eight full rooms, rain, 20.40 to 21.15, usual camera at the gate, with several people outside: at least eight readings, the highest counts. Also with `ClosedRooms` off. `Hotel Juragan > Test > Count triangles in the picture` names the largest things.
+3. Shadows of people who stand, walk, sit and sleep look as before, near and far. Nobody has two shadows or none.
+4. Look at a sitting and a sleeping guest from every side: no holes.
+5. Puddles in heavy rain at 15.00, 20.00 and 21.00. At night they are dark, with a warm shine only near lamps.
+6. A new game: earth street, old vehicles, no flicker where the patches lie. With the first star the asphalt appears, and no vehicle changes in the picture.
+7. Raindrops and splashes look as before, also inside a room.
+
+## The phone with pictures, and the toilet inside the fence
+27 December 2026, joined with round three, second part. **Written, not yet run in Unity.** Expected for everything together: Edit 535, Play 246. Outside Unity everything compiles and all 535 Edit tests passed.
+
+- **The phone:** 92 pictures, large cards where the player chooses something, bars, and colours: green is good, yellow warns, red is a problem, grey with a padlock opens later, and a coral button asks for a second tap. A red "!" on Kamar and Ulasan. The button "Peta" opens the map of the village.
+- **The toilet** stands in the front west corner inside the fence. Simple brick before the first star, Jiliani's model from then on. The breakfast table moved a little to the east.
+- **Sunday:** people set out early, begin together and go on after a push. This was the test that failed on 665a24f.
+- **On the pavement:** the first yard lamp stands against the fence, and the road sign hangs above people's heads.
+- "Safe area" stays in the list of kept changes. David moved it by hand on 22 December, commit 528a053 kept that on purpose, and nothing else is skipped because of it.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing. Apart from "Safe area", nothing may be kept because of a change by hand.
+2. Every app of the phone: each line or card has its picture, no word is cut off or tiny, and the colours fit. Also Bank, Hias, "Atur perabot", ordering soap, a trouble and a booking.
+3. Let soap run out: yellow first, then red, with an empty bar. A broken fan puts "!" on Kamar.
+4. "Peta": the drawing fills the page, the owner's mark is right, and "Kembali" goes back. Hias, Peta and Tutup stand together below the apps.
+5. The toilet with no star, one star and three: by day and at 20.00, from the street and from the daybed. A guest walks in, uses it and comes out again. The owner can walk around it and repair it.
+6. The large breakfast display and the gate: people reach both. The tap, the daybed and the cat keep clear of the toilet.
+7. An older save with four rooms: nothing of the old toilet is left beside the warung, and nobody starts inside a wall.
+8. The sign "Toilet" on the fence, the jasmine and the bougainvillea don't cover each other.
+9. Sunday 06.00: people begin together. Walk into one of them, and they go on.
+10. Buy the lamps and the road sign: nobody on the pavement walks through them.
+
+## Round three, third part: repairs, lighter shadows, simpler things
+27 December 2026, on top of everything above. **Written, not yet run in Unity.** Expected for everything together: Edit 535, Play 254 (the newest results are in SESSION_HANDOFF.md). Outside Unity everything compiles and all 535 Edit tests passed.
+
+**The failures of 66d9f43**
+- `AMoveShowsAndEndsByItsTime`: a small fault of the game. For a frame a person already stood in the picture, but still had the long bounds of a sleeper. That shows on a fast computer. A move now ends as soon as nothing of it is left in the picture.
+- `SomeoneWhoRunsInFrontGetsASmallPushOnce`: a fault of the game, repaired since 9257dc8. The owner was pushed 90 cm, but the motorbike waits for 93 cm, so it never drove on. Now it is 105 cm.
+- `TheGroundKeepsItsKinds…`: a fault of the test, repaired since 9257dc8. It asked before the camera had followed the owner.
+- `TheListOfStreetsFitsTogether`: a fault of the test. Two strips share one edge, and their numbers differed in the last digit.
+
+**Repaired after a review of all new parts together**
+- After a hit the owner woke up inside the post of the gateway. The place is now beside it, in front of Bidan Rini.
+- Rain fell through the houses on the path behind the hotel.
+- The old bicycle could come in the rain.
+- Tests of the path began without the star they asked for, and one checked nothing.
+
+**New**
+- Before the first star: the house of Pak RT with woven walls, Bu Sri's plank sign and clay jar, a bamboo rack and basket, a bamboo spout, Sari's wooden bucket, wooden poles with enamel lamps. Together 544 triangles more.
+- Houses, street things, pots and parked vehicles have simple shadows. Estimated saving about 27,000 triangles at the gate. The furthest trees have round tops.
+
+**Commit with the scene,** each with its .meta, in `Art/Placeholder`: `Early house`, `Early warung`, `Early rack`, `Early spout`, `Early cleaning`, `Early poles`, `Village shadows`, `Thing shadows` and the four meshes that end in `far, round` or `far with garden, round`.
+
+**Run these tests first:** PavementTest, VehicleTest, WalkLookTest, PathBehindTest, RainLookTest, EarlyLookTest, LighterShapesTest, JoinedPartsTest.
+
+**By hand**
+1. Count the triangles as in the part above. Expected well below 200,000, also with `ClosedRooms` off.
+2. Shadows of houses, trees, fences, parked vehicles and pots at 8.00, 12.00, 17.30 and 20.00: no dark patches on the things themselves. A house that fades keeps its shadow.
+3. Bu Sri's sign before the first star: the words don't flicker from far away. The rack doesn't flicker against the old shelf.
+4. At 20.00 walk along the path behind the hotel. When a house fades, does light from its windows stay in the air? This is a guess from the code and isn't repaired.
+5. Be hit by a motorbike by day and at 22.00: the owner stands free beside the post.
+6. In rain the porches behind the hotel are dry.

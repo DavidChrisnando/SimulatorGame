@@ -24,6 +24,7 @@ namespace HotelJuragan.EditorTools
         private readonly List<string> skipped = new List<string>();
         private readonly List<string> missing = new List<string>();
         private readonly List<(Transform part, Transform room, Vector3 size)> indoors = new List<(Transform, Transform, Vector3)>();
+        private int newLayers;
 
         public SceneBuilder(GeneratedRoot root)
         {
@@ -120,6 +121,7 @@ namespace HotelJuragan.EditorTools
         /// <summary>
         /// Shapes and models made after this inside the part have no shadow while they are inside the room. Its roof and walls
         /// keep the sun out and still cast their own shadow while they are hidden, so nobody can see the difference.
+        /// They also get the layer of ClosedRooms, which the camera skips while every room is closed.
         /// </summary>
         /// <param name="part">Only what is in this group. It must never show without the roof and walls.</param>
         /// <param name="size">The room up to the middle of its walls. The room's own position is the middle of its floor.</param>
@@ -137,10 +139,26 @@ namespace HotelJuragan.EditorTools
             return false;
         }
 
+        /// <summary>
+        /// Only the layer, so an object that was changed by hand gets it too and keeps everything else. A layer chosen by hand stays.
+        /// </summary>
+        private GameObject WithLayer(GameObject item)
+        {
+            if (item == null || (item.layer != 0 && item.layer != ClosedRooms.Layer)) return item;
+            // What is on the walls and the front hides together with them, so it stays with them.
+            bool isInside = IsIndoors(item) && item.GetComponentInParent<HideWhenBlocking>(true) == null;
+            int layer = isInside ? ClosedRooms.Layer : 0;
+            if (item.layer == layer) return item;
+            item.layer = layer;
+            EditorUtility.SetDirty(item);
+            newLayers++;
+            return item;
+        }
+
         /// <summary>Worked out from the mesh, because a renderer only knows its place for certain while it is switched on.</summary>
         private static bool IsInside(GameObject item, Transform room, Vector3 size)
         {
-            Mesh mesh = item.GetComponent<MeshFilter>().sharedMesh;
+            Mesh mesh = item.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
             if (mesh == null) return false;
             Matrix4x4 toRoom = room.worldToLocalMatrix * item.transform.localToWorldMatrix;
             for (int corner = 0; corner < 8; corner++)
@@ -157,7 +175,7 @@ namespace HotelJuragan.EditorTools
         public GameObject Shape(string id, Transform parent, PrimitiveType type, Vector3 position, Vector3 size,
             Material material, bool solid = true, Vector3 rotation = default)
         {
-            return Ensure(id, parent,
+            return WithLayer(Ensure(id, parent,
                 () =>
                 {
                     GameObject shape = GameObject.CreatePrimitive(type);
@@ -173,7 +191,7 @@ namespace HotelJuragan.EditorTools
                     var renderer = item.GetComponent<Renderer>();
                     renderer.sharedMaterial = material;
                     renderer.shadowCastingMode = HasVisibleShadow(size) && !IsIndoors(item) ? ShadowCastingMode.On : ShadowCastingMode.Off;
-                });
+                }));
         }
 
         /// <summary>A box whose position is the middle of its bottom, which is easier to place on a floor.</summary>
@@ -185,7 +203,7 @@ namespace HotelJuragan.EditorTools
         /// <summary>A finished model from an FBX file, without a collider.</summary>
         public GameObject Model(string id, Transform parent, Vector3 position, Mesh mesh, Material[] materials, bool hasShadow = true)
         {
-            return Ensure(id, parent,
+            return WithLayer(Ensure(id, parent,
                 () => new GameObject(id, typeof(MeshFilter), typeof(MeshRenderer)),
                 item =>
                 {
@@ -194,7 +212,7 @@ namespace HotelJuragan.EditorTools
                     var renderer = item.GetComponent<MeshRenderer>();
                     renderer.sharedMaterials = materials;
                     renderer.shadowCastingMode = hasShadow && !IsIndoors(item) ? ShadowCastingMode.On : ShadowCastingMode.Off;
-                });
+                }));
         }
 
         /// <summary>
@@ -343,6 +361,7 @@ namespace HotelJuragan.EditorTools
         /// <summary>Writes what happened to the Console. Returns false if something the game needs is missing.</summary>
         public bool Report()
         {
+            if (newLayers > 0) updated.Add($"layer of {newLayers} things inside rooms");
             Debug.Log($"Hotel built. Created {created.Count}, updated {updated.Count}, " +
                       $"kept your changes on {keptByHand.Count}, skipped {skipped.Count} deleted or unmarked." +
                       Lines("Created", created) + Lines("Updated", updated) +

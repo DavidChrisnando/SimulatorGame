@@ -25,13 +25,17 @@ namespace HotelJuragan.UI
         [Tooltip("Jiliani's pictures, in the order of PhonePage. An app without one keeps its drawing.")]
         [SerializeField] private Texture2D[] pictures = new Texture2D[0];
 
-        private Texture2D Picture => (int)app < pictures.Length ? pictures[(int)app] : null;
+        private Texture2D ownPicture; // For a page that isn't one of the apps.
+
+        private Texture2D Picture => ownPicture != null ? ownPicture : (int)app < pictures.Length ? pictures[(int)app] : null;
 
         public override Texture mainTexture => Picture != null ? Picture : base.mainTexture;
 
-        public void Show(PhonePage newApp)
+        /// <param name="picture">For a page without a picture of its own on the first screen.</param>
+        public void Show(PhonePage newApp, Texture2D picture = null)
         {
             app = newApp;
+            ownPicture = picture;
             SetVerticesDirty();
             SetMaterialDirty(); // The picture may be another one.
         }

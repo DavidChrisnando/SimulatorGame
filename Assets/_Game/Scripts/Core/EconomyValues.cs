@@ -80,6 +80,11 @@ namespace HotelJuragan.Core
         /// <summary>How many orders of the warung the owner can bring to neighbours each evening. 0 closes the warung for the owner.</summary>
         public int WarungOrdersPerDay;
         public long WarungOrderPay;
+        /// <summary>On top for an order that goes past a gateway of the street.</summary>
+        public long WarungFarBonus;
+        /// <summary>Portions of ingredients from one harvest in the garden behind the hotel. 0 leaves the garden out.</summary>
+        public int GardenPortions;
+        public int GardenDays;
         /// <summary>After this many orders, Bu Sri pays the bonus on top of each one.</summary>
         public int WarungOrdersForBonus;
         public long WarungBonus;
@@ -92,6 +97,10 @@ namespace HotelJuragan.Core
         public double InviteChanceInRain;
         /// <summary>A cat visits the yard in the afternoon.</summary>
         public bool CatVisits;
+
+        /// <summary>Whether neighbours have side quests, and whether the street has its gatherings. Tests of other rules leave them out.</summary>
+        public bool NeighboursHaveQuests;
+        public bool StreetGathers;
         /// <summary>Pak RT asks for one thing from the storage on some evenings.</summary>
         public bool PakRtAsksFavours;
         /// <summary>On the other evenings a guest may ask for tea.</summary>

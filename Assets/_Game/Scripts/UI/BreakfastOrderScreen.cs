@@ -18,6 +18,12 @@ namespace HotelJuragan.UI
         [Tooltip("Who gets each tray, and what they ordered.")]
         [SerializeField] private Text[] orderWords;
 
+        [Header("Jiliani's pictures above the words on the pieces")]
+        [SerializeField] private RawImage[] piecePictures = new RawImage[0];
+        [Tooltip("In the order of the words order.food.1, order.food.2 and so on.")]
+        [SerializeField] private Texture2D[] foodPictures = new Texture2D[0];
+        [SerializeField] private Texture2D[] drinkPictures = new Texture2D[0];
+
         private BreakfastOrders orders;
 
         protected override bool IsWorkHere => interactor.Current is BreakfastSpot && director.Game.CanServeOrders;
@@ -52,8 +58,10 @@ namespace HotelJuragan.UI
             }
             for (int i = 0; i < pieces.Length; i++)
             {
-                int[] kinds = orders.IsDrink(i) ? orders.Drinks : orders.Food;
-                SetWords(pieces[i], texts.Get((orders.IsDrink(i) ? "order.drink." : "order.food.") + kinds[orders.TrayOf(i)]));
+                bool isDrink = orders.IsDrink(i);
+                int kind = (isDrink ? orders.Drinks : orders.Food)[orders.TrayOf(i)];
+                SetWords(pieces[i], texts.Get((isDrink ? "order.drink." : "order.food.") + kind));
+                if (i < piecePictures.Length) piecePictures[i].texture = (isDrink ? drinkPictures : foodPictures)[kind - 1];
             }
         }
 

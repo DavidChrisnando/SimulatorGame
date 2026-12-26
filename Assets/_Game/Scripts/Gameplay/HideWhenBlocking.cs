@@ -9,11 +9,17 @@ namespace HotelJuragan.Gameplay
     /// </summary>
     public sealed class HideWhenBlocking : MonoBehaviour
     {
+        [Tooltip("What disappears. Empty means this object, with everything inside it.")]
+        [SerializeField] private Transform hides;
+
         private Renderer[] renderers;
-        private bool[] castShadows;
+        private ShadowCastingMode[] shadows;
         private Canvas[] signs;
         private bool blocksCamera;
         private bool openedUp;
+
+        /// <summary>True while it is out of sight, for whichever reason.</summary>
+        public bool IsHidden => blocksCamera || openedUp;
 
         /// <summary>Used by the camera.</summary>
         public void SetBlocksCamera(bool value)
@@ -34,16 +40,17 @@ namespace HotelJuragan.Gameplay
             // Looked up here and not in Awake, because Awake doesn't run while the object is switched off.
             if (renderers == null)
             {
-                renderers = GetComponentsInChildren<Renderer>(true);
-                castShadows = System.Array.ConvertAll(renderers, item => item.shadowCastingMode != ShadowCastingMode.Off);
-                signs = GetComponentsInChildren<Canvas>(true);
+                Transform all = hides != null ? hides : transform;
+                renderers = all.GetComponentsInChildren<Renderer>(true);
+                shadows = System.Array.ConvertAll(renderers, item => item.shadowCastingMode);
+                signs = all.GetComponentsInChildren<Canvas>(true);
             }
 
-            bool hidden = blocksCamera || openedUp;
+            bool hidden = IsHidden;
             for (int i = 0; i < renderers.Length; i++)
             {
                 // Small parts have no shadow that could stay, so they are simply switched off.
-                if (castShadows[i]) renderers[i].shadowCastingMode = hidden ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+                if (shadows[i] != ShadowCastingMode.Off) renderers[i].shadowCastingMode = hidden ? ShadowCastingMode.ShadowsOnly : shadows[i];
                 else renderers[i].enabled = !hidden;
             }
             foreach (Canvas sign in signs) sign.enabled = !hidden;

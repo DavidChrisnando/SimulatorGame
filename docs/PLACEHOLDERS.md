@@ -89,7 +89,7 @@ Every room is 4 by 4 metres. The origin of `Kamar N` is the middle of its floor.
 | `Breakfast display` | Table with a shelf. Keep the eight `Breakfast portion` objects, because the game hides each one that is sold | 2 x 0.8, 1.3 high | Middle of the table, on the ground |
 | `Canopy` | Roof on four posts with a bench. The front is the high side | 3.2 x 2.6, 2.6 high | Middle, on the ground |
 | `Storage` | Shelf, washing machine and basket. Keep the `Clean sheet` and `Dirty sheet` objects and the `drum`, which turns | 2.2 x 0.5, 1.4 high | Middle, against the wall |
-| `Toilet` | Small building, door to the street | 1.7 x 1.7, 2.2 high | Middle of its floor |
+| `Toilet` | Until the first star: a brick bathroom of simple parts (`Toilet simple look`), door in the east. After it: the model from pull request 17 | 2.5 x 2.7, walls 1.95 high | Middle of its floor |
 | `Business sign` | The gate with the hotel's name. The name is a text of the game, so leave the board empty | 3.6 wide, board 0.8 high, 2.4 above the ground | Middle of the opening |
 | `Plot` fences, `Side land open`, `West land open` | Fences around the land | 0.9 high, 0.12 thick | Scene positions |
 | `West land sign` | TANAH DIJUAL. The words are a text of the game | Board 1.9 x 1.1 | Foot of the post |
@@ -112,6 +112,8 @@ Placeholders in the existing game colours and close to Jiliani's palette. They a
 
 **Wind.** Leaves, flags and cloth of these models move a few centimetres. Each point keeps how far in the mesh (`Sway` in the shape code), and `CozyWind.hlsl` moves it. Older saved meshes get this at the next Build Neighbourhood. Imported models stand still. To let one move, give it a material of its own with `Wind` (`_Sway`) at about 0.03.
 
+**Old vehicles and the earth road before the first star.** `VehicleShapes.Early.cs`, `TrafficShapes.Early.cs` and `StreetShapes.Early.cs` make them (`Early ...` in `Art/Placeholder` and `Art/Lighting`). The script `EarlyMesh` on a vehicle holds its old mesh, which uses the same material as the later one. A real model with a material of its own needs the old look as a mesh for that material too, or an empty `Early` field.
+
 **Houses and vehicles.** `HouseShapes.cs` and `VehicleShapes.cs` make these models, all with the material `House colours` and the picture `House picture.asset`. After a change in the code, delete the model's `.asset` in `Art/Placeholder` (and the picture after a new colour), then run Build Neighbourhood. For a real model, give its mesh and material to the object in the first column. The old boxes that stop people are still there, but invisible: keep them.
 | Object | What it is | Size in metres | Pivot |
 |---|---|---|---|
@@ -123,6 +125,17 @@ Placeholders in the existing game colours and close to Jiliani's palette. They a
 | `Parking N car model`, `Delivery car model` | Small car in four colours | 2.5 x 1.3, 1.45 high | Middle, on the ground. The front points to X minus |
 | `Delivery truck model` | Box truck | 3.6 x 1.5, 1.95 high | The same |
 | `Parking N motorbike M model`, `Delivery motorbike model` | Bebek. The courier's has a box | 1.9 x 0.7, 1.35 high | The same |
+
+**The kampung around the hotel.** `KampungShapes.cs` places everything and `PlantShapes.cs` makes the plants. Under the object `Kampung` each side (north, west, east, south) has two meshes with the material `House colours`: `Kampung north model`, whose shadow comes from the simpler `Kampung north model shadow`, and `Kampung north far model` for flat and far things without one. `Kampung windows model` is the glass of all houses, lit from 18.00 to 23.00. After a change in the code, delete the `Kampung *.asset` files and `Village shadows.asset` in `Art/Placeholder` and run Build Neighbourhood. To put in a real model, David's side takes that piece out of the code.
+| What | Where, x and z | Size in metres |
+|---|---|---|
+| Six neighbours' houses, limasan or pelana, with a porch | North -15.5, -1 and 13 at 26. West -30, 11.6. South -9.5 and 8.5 at -14.6 | Walls about 6.4 x 4.6, 4.3 high |
+| Workshop (bengkel) | 28.8, 10.4 | 6 x 4.4, 4.1 high |
+| Wells, water tank, washing, coops, vegetables, bricks, fences | Around the houses | Below 4.6 high |
+| Trees, palms, bananas, bamboo, two rice fields | On all sides. A row of far trees at about 40 from the gate | Up to 8.8 high |
+| Electricity | Nine poles that continue the two in `StreetShapes.cs`. Birds can sit on `WirePerches` | 4.6 high |
+
+Nothing has a collider. Keep the rule of `MayBeHigh`: low near people, so nothing hides the owner.
 
 ## People
 | Object | What it is | Size in metres | Pivot |

@@ -176,6 +176,7 @@ namespace HotelJuragan.UI
             game.TaxAnnounced += ShowTaxNews;
             game.TaxPaid += ShowTax;
             game.StarEarned += ShowStar;
+            game.AreaOpened += ShowArea;
             game.LandBought += ShowLand;
             game.UpstairsGrew += ShowUpstairs;
             game.RestaurantGrew += ShowRestaurant;
@@ -200,6 +201,8 @@ namespace HotelJuragan.UI
             game.StrangerSheltered += ShowRain;
             game.CatNamed += ShowCatName;
             game.CatMovedIn += ShowCatLivesHere;
+            game.QuestOffered += ShowQuest;
+            game.QuestFinished += ShowQuestDone;
             game.SuppliesDelivered += ShowBoxes;
             game.YardTidied += ShowTidyYard;
             game.AppAdded += ShowNewApp;
@@ -267,6 +270,7 @@ namespace HotelJuragan.UI
                 game.TaxAnnounced -= ShowTaxNews;
                 game.TaxPaid -= ShowTax;
                 game.StarEarned -= ShowStar;
+                game.AreaOpened -= ShowArea;
                 game.LandBought -= ShowLand;
                 game.UpstairsGrew -= ShowUpstairs;
                 game.RestaurantGrew -= ShowRestaurant;
@@ -291,6 +295,8 @@ namespace HotelJuragan.UI
                 game.StrangerSheltered -= ShowRain;
                 game.CatNamed -= ShowCatName;
                 game.CatMovedIn -= ShowCatLivesHere;
+                game.QuestOffered -= ShowQuest;
+                game.QuestFinished -= ShowQuestDone;
                 game.SuppliesDelivered -= ShowBoxes;
                 game.YardTidied -= ShowTidyYard;
                 game.AppAdded -= ShowNewApp;
@@ -603,8 +609,10 @@ namespace HotelJuragan.UI
             if (game.IsStockLow) return texts.Get("goal.stock") + (game.CanTakeOrder ? "\n" + texts.Get("goal.warung") : "");
             // Until it has worked once, so the player knows what to do while a room is empty.
             if (game.InvitedGuests == 0 && game.CanInvite) return texts.Get("goal.invite");
+            string story = QuestGoal();
             if (!room1.HasBetterMattress && room2.State == RoomState.NotBuilt)
             {
+                if (story != "" && game.Wallet.Balance < game.MattressCost) return story;
                 string price = Rupiah.Format(game.MattressCost);
                 if (game.Wallet.Balance >= game.MattressCost) return game.HasBreakfastDisplay ? texts.Get("goal.mattress_later") : bothNow; // Only the room isn't free now.
                 return game.HasBreakfastDisplay
@@ -613,7 +621,16 @@ namespace HotelJuragan.UI
             }
             if (game.CanAskForStar && !game.Rooms.Any(game.IsForSale) && !game.IsWestLandForSale) return texts.Get("goal.star.ready", game.Stars + 1);
             string main = MainPlan(out long cost);
-            return main + WordsForSidePlan(cost);
+            // While the player is still saving money, there is time for a story.
+            return story != "" && cost > game.Wallet.Balance ? story : main + WordsForSidePlan(cost);
+        }
+
+        /// <summary>What the player can do now in a neighbour's story, once they said yes. Empty otherwise.</summary>
+        private string QuestGoal()
+        {
+            if (!game.IsQuestStarted || !game.IsQuestStepReady) return "";
+            if (game.QuestStep.IsTalk && !game.CanTalkAboutQuest(game.QuestStep.Person)) return "";
+            return director.Texts.Get($"quest.{game.QuestNumber}.step.{game.QuestSteps + 1}");
         }
 
         /// <summary>The next step of the hotel. Gives its price, or 0 if there is nothing else to choose beside it.</summary>
@@ -767,6 +784,14 @@ namespace HotelJuragan.UI
         private void ShowCatName() => waitingWords.AddImportant(director.Texts.Get("cat.named", director.Texts.Get("cat.name." + game.CatName)));
 
         private void ShowCatLivesHere() => waitingWords.AddImportant(director.Texts.Get("cat.lives", director.Texts.Get("cat.name." + game.CatName)));
+
+        private void ShowQuest(QuestGiver person)
+        {
+            if (person == QuestGiver.PakRt) PakRtSays(director.Texts.Get("quest.pakrt.news"));
+            else waitingWords.AddImportant(director.Texts.Get("warung.name") + ": \"" + director.Texts.Get("quest.busri.news") + "\"");
+        }
+
+        private void ShowQuestDone(int number) => waitingWords.AddImportant(director.Texts.Get("quest.kept", director.Texts.Get($"quest.{number}.kept")));
 
         private void ShowRain()
         {
@@ -963,6 +988,8 @@ namespace HotelJuragan.UI
             GameTexts texts = director.Texts;
             waitingWords.AddImportant(texts.Get("level.reached", level, texts.Get("level.name." + level), texts.Get("level.reward." + level)));
         }
+
+        private void ShowArea(VillageArea area) => waitingWords.AddImportant(director.Texts.Get("village.open." + (int)area));
 
         private void ShowStar(int stars)
         {

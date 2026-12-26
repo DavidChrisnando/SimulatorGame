@@ -15,11 +15,11 @@ namespace HotelJuragan.Gameplay
         private const float DriesIn = 120f;
         private const float FastestChange = 0.7f; // Each real second, so it is also soft while the clock runs fast.
 
-        // The map of the roofs: from the pos ronda to behind the rooms, one dot for each quarter of a metre.
-        private const int MapWidth = 144;
-        private const int MapDepth = 100;
+        // The map of the roofs: from the pink house to the workshop, and from the pos ronda to behind the rooms, one dot for each quarter of a metre.
+        private const int MapWidth = 272;
+        private const int MapDepth = 152; // To z 30, behind the houses on the path behind the hotel.
         private const float Dot = 0.25f;
-        private const float MapWest = -18f;
+        private const float MapWest = -34f;
         private const float MapSouth = -8f;
         private const float HighestCover = 8f; // The same as COZY_HIGHEST_COVER in CozyRain.hlsl.
 

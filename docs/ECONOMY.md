@@ -18,6 +18,14 @@ David approved this batch and asked for a rounder start and more relatable room 
 
 Small jobs for Bu Sri are new on 24 December: up to three orders a day from 16.00, Rp15.000 each and Rp20.000 after ten orders. Soap costs Rp3.000 and toilet paper Rp5.000 at the warung. In the simulation, with walks that are guesses, a player who takes three a day has Kamar 2 three to four game days earlier, but at most two minutes sooner. They fill the evening more than they speed up the game. Not played yet.
 
+**Far orders,** from 27 December (village round 1): two of the three places are past the gateways and pay Rp5.000 more, so a day brings Rp50.000, or Rp65.000 after ten orders. David's limit for all side jobs together is Rp70.000 a day. The clock runs at half speed on the way there and past the gateways. Simulated from a new game to the first star, 60 games, walking times are guesses:
+| Ordinary player | Jobs a day | Rooms a day | First star | Guests who waited too long |
+|---|---|---|---|---|
+| Before | Rp52.000 | Rp128.000 | day 13,4, 54 minutes | 0% |
+| With far orders | Rp61.000 | Rp128.000 | day 12,8, 53 minutes | 0% |
+
+**The garden,** from the first star (village round 2): two portions of food for breakfast every three days, for a mini-game of about 20 seconds. At the warung that food costs Rp15.000, so it is worth at most Rp5.000 a day, and it pays no money, so the limit of Rp70.000 stays. `gardenPortions` and `gardenDays` in EconomyConfig change it. The clinic is free. Not simulated or played.
+
 Furniture is new too, and only calculated, not simulated or played:
 | Piece | Price | Added to a night |
 |---|---|---|

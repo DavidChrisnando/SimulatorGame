@@ -122,6 +122,27 @@ namespace HotelJuragan.Tests
         }
 
         [Test]
+        public void TheFarPlacesPayMore()
+        {
+            values.WarungFarBonus = 5000;
+            Open(19 * 60, save => save.warungOrdersDelivered = 10);
+            long earned = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                long offered = game.WarungOrderPay;
+                Assert.AreEqual(HotelGame.IsFarPlace(game.NextOrderPlace) ? 15000 : 10000, offered);
+                Assert.IsTrue(game.TakeOrder());
+                Assert.AreEqual(offered, game.WarungOrderPay, "The next place doesn't change what she promised.");
+                long before = game.Wallet.Balance;
+                Assert.IsTrue(game.DeliverOrder(game.CarriesOrderTo));
+                Assert.AreEqual(offered, game.Wallet.Balance - before);
+                earned += offered;
+            }
+            Assert.AreEqual(40000, earned, "Pak RT's house is the only near one.");
+            Assert.IsFalse(HotelGame.IsFarPlace(0), "The owner carries nothing.");
+        }
+
+        [Test]
         public void WhoTookNoOrderIsNotToldTwice()
         {
             Open(15 * 60);

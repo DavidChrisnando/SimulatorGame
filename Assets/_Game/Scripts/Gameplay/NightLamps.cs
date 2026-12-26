@@ -41,6 +41,24 @@ namespace HotelJuragan.Gameplay
         // The two ways in which HideWhenBlocking hides something.
         private bool IsHidden => !bulb.enabled || bulb.shadowCastingMode == ShadowCastingMode.ShadowsOnly;
 
+        /// <summary>The middle of the glass closest to this place, or null if none hangs within a metre and a half of it.</summary>
+        public Vector3? GlassNear(Vector3 place)
+        {
+            Vector3? best = null;
+            float closest = 1.5f * 1.5f;
+            if (lamps == null) return null;
+            foreach (Renderer lamp in lamps)
+            {
+                if (lamp == null || !System.Array.Exists(lamp.sharedMaterials, material => material == off || material == lit)) continue;
+                Vector3 middle = lamp.bounds.center;
+                float away = (middle - place).sqrMagnitude;
+                if (away >= closest) continue;
+                closest = away;
+                best = middle;
+            }
+            return best;
+        }
+
         private void Start()
         {
             lamps = GetComponentsInChildren<Renderer>(true);

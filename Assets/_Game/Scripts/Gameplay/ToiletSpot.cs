@@ -13,8 +13,11 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The building. It comes together with Kamar 1.")]
         [SerializeField] private GameObject building;
 
-        [Tooltip("Closes the gap in the fence until the building is there.")]
-        [SerializeField] private GameObject fence;
+        [Tooltip("The old brick look, until the first star. May stay empty, like the next one.")]
+        [SerializeField] private GameObject simpleLook;
+
+        [Tooltip("The bathroom from the first star on.")]
+        [SerializeField] private GameObject betterLook;
 
         private HotelGame Game => director.Game;
         private ToiletProblem Problem => Game.Toilet.Problem;
@@ -33,9 +36,19 @@ namespace HotelJuragan.Gameplay
 
         private void Refresh()
         {
+            // Only the look changes. Everything solid and every place is the same for both.
+            if (simpleLook != null && betterLook != null)
+            {
+                bool isSimple = Game.Stars == 0;
+                simpleLook.SetActive(isSimple);
+                betterLook.SetActive(!isSimple);
+                if (building.TryGetComponent(out BathroomFixtures fixtures)) fixtures.IsSimple = isSimple;
+            }
             building.SetActive(Game.Rooms[0].IsBuilt);
-            if (fence != null) fence.SetActive(!Game.Rooms[0].IsBuilt);
         }
+
+        // With nothing to do at the door, it lets go at once. Otherwise the sink just behind it had no button.
+        protected override float KeepsButton => Problem == ToiletProblem.None ? 0f : base.KeepsButton;
 
         public override string ActionLabel
         {
@@ -60,6 +73,7 @@ namespace HotelJuragan.Gameplay
             {
                 if (Problem == ToiletProblem.Dirty) return director.Texts.Get("toilet.dirty");
                 if (Problem == ToiletProblem.NoPaper) return director.Texts.Get(!Game.HasPaperForToilet ? "toilet.fetch" : HasPaper ? "toilet.no_paper" : "toilet.borrow");
+                if (building.TryGetComponent(out BathroomFixtures fixtures) && fixtures.HasGuest) return director.Texts.Get("toilet.taken");
                 return director.Texts.Get("toilet.fine", Game.Stock.AmountOf(StockItem.Paper));
             }
         }

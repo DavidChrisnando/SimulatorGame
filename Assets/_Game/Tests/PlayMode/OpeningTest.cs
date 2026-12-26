@@ -142,8 +142,7 @@ namespace HotelJuragan.Tests
             int papers = game.Stock.AmountOf(StockItem.Paper);
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
-            yield return WalkTo(new Vector3(-6.2f, 0f, 6.7f));
-            yield return WalkTo(new Vector3(-6.2f, 0f, 5.5f));
+            yield return WalkTo(GameObject.Find("Toilet spot").transform.position);
             Assert.IsNull(GameObject.Find("Toilet").GetComponentInParent<HideWhenBlocking>(), "The bathroom stays visible when the owner is near.");
             foreach (string house in new[] { "Warung Bu Sri", "Pak RT house" })
             {
@@ -165,7 +164,7 @@ namespace HotelJuragan.Tests
             }
 
             var fixtures = UnityEngine.Object.FindFirstObjectByType<BathroomFixtures>();
-            yield return WalkTo(new Vector3(-7.4f, 0f, 5.6f));
+            yield return WalkTo(fixtures.transform.TransformPoint(new Vector3(0.85f, 0f, 0f)));
             Assert.AreEqual("Cuci Tangan", interactor.Current.ActionLabel);
             interactor.PressButton();
             yield return null;
@@ -386,6 +385,61 @@ namespace HotelJuragan.Tests
 
         [UnityTest]
         [Timeout(60000)]
+        public IEnumerator TheOwnerCleansInsideTheRoomAndComesOutAgain()
+        {
+            yield return Load();
+            game.TidyLand();
+            FinishRoom(1);
+            game.OpenBusiness();
+            SaveData save = game.ToSave();
+            save.rooms[0].state = RoomState.Dirty;
+            save.towelsInHands = 2;
+            yield return null;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            var door = new Vector3(-4f, 0.1f, 9.5f);
+            MoveTo(door);
+            yield return null;
+            yield return null;
+            Transform room = GameObject.Find("Kamar 1").transform;
+            var controller = owner.GetComponent<OwnerController>();
+            WalkMotion motion = WalkMotion.Of(controller);
+            bool IsInside() => room.InverseTransformPoint(owner.transform.position).z > -1.5f;
+
+            Assert.IsTrue(game.StartCleaning(game.Rooms[0]));
+            yield return WaitFor(() => IsInside() && motion.Visible == PersonMove.Sweep && HandThings.Shown == 1, 6f, "the owner to sweep inside");
+            Assert.AreEqual(game.Rooms[0], game.OwnerRoom, "Going inside isn't walking away.");
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<RoomRow>(FindObjectsSortMode.None).Any(row => row.Has(room) && row.IsOpen), "The front stays open, so the player can watch.");
+
+            game.CleanRoom(game.Rooms[0]);
+            yield return WaitFor(() => !controller.IsSettled, 6f, "the owner to come out");
+            Assert.Less(Vector3.Distance(owner.transform.position, door), 0.5f);
+            Assert.AreEqual(PersonMove.None, motion.Playing);
+
+            // The player can always walk away in the middle of it.
+            save = game.ToSave();
+            save.rooms[0].state = RoomState.Dirty;
+            SaveFile.Write(save);
+            yield return Reopen();
+            Time.timeScale = 1f;
+            MoveTo(door);
+            yield return null;
+            yield return null;
+            controller = owner.GetComponent<OwnerController>();
+            Assert.IsTrue(game.StartCleaning(game.Rooms[0]));
+            yield return WaitFor(() => IsInsideNow(), 6f, "the owner to go in again");
+            controller.TouchMove = Vector2.down;
+            yield return new WaitForSeconds(0.3f);
+            Assert.IsFalse(controller.IsSettled);
+            Assert.IsFalse(IsInsideNow());
+            controller.TouchMove = Vector2.zero;
+
+            bool IsInsideNow() => GameObject.Find("Kamar 1").transform.InverseTransformPoint(owner.transform.position).z > -1.5f;
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
         public IEnumerator TheHotelCanBeHeard()
         {
             yield return Load();
@@ -538,12 +592,16 @@ namespace HotelJuragan.Tests
             // The clock runs while walking, but the night is much longer than that.
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
-            yield return WalkTo(new Vector3(-4.6f, 0f, 6.4f));
+            yield return WalkTo(GameObject.Find("Breakfast spot").transform.position);
             var orders = UnityEngine.Object.FindFirstObjectByType<BreakfastOrderScreen>();
             orders.Open();
             Assert.IsTrue(orders.IsOpen);
             yield return null; // Nothing can be tapped before it has been drawn once.
             yield return null;
+            for (int piece = 1; piece <= 4; piece++)
+            {
+                Assert.IsNotNull(GameObject.Find($"Order piece {piece} picture").GetComponent<RawImage>().texture, "The picture of piece " + piece);
+            }
             long balance = game.Wallet.Balance;
             for (int piece = 0; piece < 4; piece++)
             {
@@ -1183,8 +1241,8 @@ namespace HotelJuragan.Tests
             var joined = UnityEngine.Object.FindFirstObjectByType<JoinedParts>();
             Assert.IsNotNull(joined, "Build Neighbourhood adds it.");
             Renderer[] all = joined.GetComponentsInChildren<Renderer>(true);
-            // A part with three colours is drawn three times.
-            int drawn = all.Where(item => item.enabled && item.gameObject.activeInHierarchy).Sum(item => item.sharedMaterials.Length);
+            // A part with three colours is drawn three times. A simple shape that is only a shadow takes the place of the shadow of another part.
+            int drawn = all.Where(item => item.enabled && item.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly && item.gameObject.activeInHierarchy).Sum(item => item.sharedMaterials.Length);
             // Worked out from the scene: at most about 600 when joined, and more than 1,000 when every part stays on its own.
             Assert.Less(drawn, 700, "Too many parts are drawn at the same time in a full hotel.");
             Assert.IsTrue(all.All(item => item.sharedMaterial != null && item.GetComponent<MeshFilter>().sharedMesh != null));
@@ -2199,7 +2257,7 @@ namespace HotelJuragan.Tests
 
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(0f, 0f, 6.2f));
-            yield return WalkTo(new Vector3(-4.6f, 0f, 6.4f));
+            yield return WalkTo(GameObject.Find("Breakfast spot").transform.position);
             yield return Buy();
             Assert.IsTrue(game.HasBreakfastDisplay);
             Assert.IsNotNull(GameObject.Find("Breakfast display"));
@@ -2847,6 +2905,14 @@ namespace HotelJuragan.Tests
 
             panel.Show("Empat", "", new Choice("1", null), new Choice("2", null), new Choice("3", null), new Choice("4", null));
             Assert.IsNotNull(GameObject.Find("Choice 4"), "Three rooms and a no need four buttons.");
+            Color ColourOf(int number) => GameObject.Find("Choice " + number).GetComponent<Button>().targetGraphic.color;
+            for (int i = 1; i <= 4; i++) Assert.AreEqual(Color.white, ColourOf(i), "Nothing is chosen yet.");
+            var mouse = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(GameObject.Find("Choice 3"), mouse, ExecuteEvents.pointerEnterHandler);
+            Assert.AreNotEqual(Color.white, ColourOf(3), "The answer under the mouse has the colour.");
+            Assert.AreEqual(Color.white, ColourOf(1));
+            ExecuteEvents.Execute(GameObject.Find("Choice 3"), mouse, ExecuteEvents.pointerExitHandler);
+            Assert.AreEqual(Color.white, ColourOf(3));
             panel.Choose(3);
             Assert.IsFalse(panel.IsOpen);
         }
@@ -2892,6 +2958,66 @@ namespace HotelJuragan.Tests
             game.StartSkipping();
             yield return null;
             yield return WaitFor(() => GameObject.Find("Kamar 1 awake guest") != null || GameObject.Find("Kamar 1 sleeping guest") != null, 2f, "the guest to be in again while the time runs fast");
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AGuestFreshensUpInTheBathroomAfterTheFirstRest()
+        {
+            yield return Load();
+            game.TidyLand();
+            UnityEngine.Object.FindFirstObjectByType<HotelDirector>().Build(game.Rooms[0]);
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Ready, 8f, "the room to be finished");
+            game.OpenBusiness();
+            game.AddTestStays(1); // So this guest stays for a whole night.
+            Time.timeScale = 4f;
+            yield return WaitFor(() => game.GuestAtTable != null, 60f, "a guest");
+            if (game.GuestAtTable.Bargains) game.AnswerBargain(BargainAnswer.GiveDiscount);
+            else game.AnswerQuestion();
+            game.AssignRoom(game.Rooms[0]);
+            game.CollectPayment();
+            yield return WaitFor(() => game.Rooms[0].State == RoomState.Occupied, 40f, "the guest to reach the room");
+            long movedInAt = game.Clock.Minute;
+
+            var bathroom = UnityEngine.Object.FindFirstObjectByType<BathroomFixtures>();
+            yield return WaitFor(() =>
+            {
+                BringTowel(); // Only does something when the guest asked.
+                return bathroom.IsUsed(BathroomUse.Toilet) || bathroom.IsUsed(BathroomUse.Shower);
+            }, 90f, "the guest to use the toilet or the shower");
+            Assert.GreaterOrEqual(game.Clock.Minute - movedInAt, 120, "Not soon after moving in: everyone rests first.");
+            Assert.IsTrue(bathroom.HasGuest, "Nobody else comes in now.");
+            yield return WaitFor(() => bathroom.IsDoorClosed, 2f, "the door to close");
+            foreach (BathroomSpot spot in UnityEngine.Object.FindObjectsByType<BathroomSpot>(FindObjectsSortMode.None)) Assert.IsFalse(spot.CanAct, spot.name);
+            yield return WaitFor(() => bathroom.IsUsed(BathroomUse.Sink), 20f, "the guest to wash their hands");
+            yield return WaitFor(() => !bathroom.HasGuest, 20f, "the bathroom to be free again");
+            yield return WaitFor(() => !bathroom.IsDoorClosed, 2f, "the door to open");
+            yield return WaitFor(() => GameObject.Find("Kamar 1 sleeping guest") != null, 60f, "the guest to go back to bed");
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator TheBathroomDoorClosesBehindEitherOwner()
+        {
+            foreach (OwnerLook look in new[] { OwnerLook.Girl, OwnerLook.Boy })
+            {
+                yield return Load();
+                game.TidyLand(); // The bathroom comes with the tidy land.
+                FinishRoom(1);
+                game.OpenBusiness();
+                SaveData save = game.ToSave();
+                save.ownerLook = look;
+                yield return null;
+                SaveFile.Write(save);
+                yield return Reopen();
+                Time.timeScale = 1f;
+                var bathroom = UnityEngine.Object.FindFirstObjectByType<BathroomFixtures>();
+                Assert.IsFalse(bathroom.IsDoorClosed, look.ToString());
+                MoveTo(bathroom.transform.TransformPoint(new Vector3(0.5f, 0.1f, -0.1f)));
+                yield return WaitFor(() => bathroom.IsDoorClosed, 3f, "the door to close behind " + look);
+                MoveTo(bathroom.transform.TransformPoint(new Vector3(2.2f, 0.1f, -0.1f)));
+                yield return WaitFor(() => !bathroom.IsDoorClosed, 3f, "the door to open for " + look);
+            }
         }
 
         [UnityTest]
@@ -3293,10 +3419,10 @@ namespace HotelJuragan.Tests
             phone.OpenApp(PhonePage.Skills);
             Assert.IsNotNull(GameObject.Find("Phone row 1 face"));
             Assert.IsNotNull(GameObject.Find("Phone row 2 face"));
-            float besideFace = WordsOf("Phone row 1 words").rectTransform.anchoredPosition.x;
+            Assert.IsNull(GameObject.Find("Phone row 1 picture"), "The face is the picture.");
             phone.OpenApp(PhonePage.History);
             Assert.IsNull(GameObject.Find("Phone row 1 face"));
-            Assert.Less(WordsOf("Phone row 1 words").rectTransform.anchoredPosition.x, besideFace);
+            Assert.IsNotNull(GameObject.Find("Phone row 1 picture"));
             phone.Close();
         }
 
@@ -3754,7 +3880,7 @@ namespace HotelJuragan.Tests
             game.AddTestStays(4);
             yield return null;
             SaveData save = game.ToSave();
-            save.plannedDay = 2; // Day 2 starts at Pak RT's house.
+            save.plannedDay = 2; // Day 2 starts at the pink house.
             save.visitors.Clear();
             save.minute = GameClock.StartOfDay(2) + 16 * 60 + 5;
             SaveFile.Write(save);
@@ -3779,7 +3905,7 @@ namespace HotelJuragan.Tests
 
             long before = game.Wallet.Balance;
             long pay = game.WarungOrderPay;
-            yield return WalkTo(customer.position + Vector3.back * 0.9f);
+            yield return WalkTo(customer.position + Vector3.back * 0.9f); // Straight at the post of the gateway, and around it.
             yield return Press();
             Assert.AreEqual(0, game.CarriesOrderTo);
             Assert.AreEqual(before + pay, game.Wallet.Balance);
@@ -3940,7 +4066,8 @@ namespace HotelJuragan.Tests
             yield return WaitFor(() => GameObject.Find("Sari") != null, 10f, "Sari to come at 08.00");
             Transform sari = GameObject.Find("Sari").transform;
             bool wasBesidePile = false;
-            float limit = Time.time + 40f;
+            bool didSweep = false;
+            float limit = Time.time + 55f;
             while (!game.IsYardTidy && Time.time < limit)
             {
                 int pile = game.PileOfCleaner;
@@ -3949,11 +4076,13 @@ namespace HotelJuragan.Tests
                     Vector3 away = sari.position - GameObject.Find("Point Sari leaves " + (pile + 1)).transform.position;
                     away.y = 0f;
                     wasBesidePile |= away.magnitude < 0.6f;
+                    didSweep |= WalkMotion.Of(sari).Visible == PersonMove.Sweep;
                 }
                 yield return null;
             }
             Assert.IsTrue(game.IsYardTidy);
             Assert.IsTrue(wasBesidePile, "Her body never reached a pile.");
+            Assert.IsTrue(didSweep, "She never showed the broom.");
         }
 
         [UnityTest]
@@ -4025,14 +4154,16 @@ namespace HotelJuragan.Tests
 
         private IEnumerator WalkTo(Vector3 target)
         {
+            float giveUpAt = Time.time + 10f;
             yield return WaitFor(() =>
             {
+                Assert.Less(Time.time, giveUpAt, "The owner is stuck at " + owner.transform.position + " on the way to " + target);
                 Vector3 offset = target - owner.transform.position;
                 var direction = new Vector2(offset.x, offset.z);
                 bool arrived = direction.magnitude < 0.2f;
                 owner.TouchMove = arrived ? Vector2.zero : direction.normalized;
                 return arrived;
-            }, 10f, "the owner to reach " + target);
+            }, 11f, "the owner to reach " + target);
             yield return null; // Gives the interactor a frame to notice where the owner is.
             yield return null;
         }

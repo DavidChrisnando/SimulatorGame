@@ -53,6 +53,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>True while that panel is about the sign at the gate, which then has to be in the picture together with the owner.</summary>
         public bool ShowsSign { get; set; }
 
+        /// <summary>Something that hides although it doesn't cover the owner, because it covers what the player should see now. Usually null.</summary>
+        public HideWhenBlocking AlsoHides { get; set; }
+
         /// <summary>Where the hotel's name hangs at the gate, or null until the neighbourhood is built again.</summary>
         public Transform BusinessSign => businessSign != null ? businessSign.transform : null;
 
@@ -120,6 +123,15 @@ namespace HotelJuragan.Gameplay
             focus = FocusPoint() + AboveOwner(Quaternion.Euler(config.downwardAngle.Evaluate(distance), Turn, 0f));
         }
 
+        /// <summary>Shows the owner at once, after they were put somewhere far away.</summary>
+        public void JumpToOwner()
+        {
+            glanceAt = null;
+            glance = glanceSpeed = focusSpeed = Vector3.zero;
+            lastPlace = target.position;
+            focus = FocusPoint() + AboveOwner(Quaternion.Euler(config.downwardAngle.Evaluate(distance), Turn, 0f));
+        }
+
         /// <summary>How far the middle of the picture is from the owner: above them, and at their right while a panel covers that side.</summary>
         private Vector3 AboveOwner(Quaternion angle) => angle * new Vector3(PanelIsOpen ? RoomForPanel : 0f, PanelIsOpen && !ShowsSign ? RoomForBubble : RoomForGoal) * distance;
 
@@ -168,6 +180,8 @@ namespace HotelJuragan.Gameplay
                 var floor = hits[i].collider.GetComponentInParent<FloorView>();
                 if (floor != null) floor.CoversOwner();
             }
+
+            if (AlsoHides != null) blocking.Add(AlsoHides);
 
             foreach (HideWhenBlocking item in hidden)
             {

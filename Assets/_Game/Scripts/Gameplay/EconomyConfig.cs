@@ -335,6 +335,11 @@ namespace HotelJuragan.Gameplay
         [Tooltip("Orders the owner can bring to neighbours each evening. 0 turns talking to Bu Sri off.")]
         [Min(0)] public int warungOrdersPerDay = 3;
         [Min(0)] public long warungOrderPay = 15000;
+        [Tooltip("On top for the workshop and the pink house, past the gateways of the street.")]
+        [Min(0)] public long warungFarBonus = 5000;
+        [Tooltip("The garden on the path behind the hotel: portions of breakfast ingredients from one harvest, and days until the next one. All side jobs together stay under Rp70.000 a day.")]
+        [Min(0)] public int gardenPortions = 2;
+        [Min(1)] public int gardenDays = 3;
         [Tooltip("After this many orders, each one pays the bonus on top.")]
         [Min(0)] public int warungOrdersForBonus = 10;
         [Min(0)] public long warungBonus = 5000;
@@ -345,6 +350,12 @@ namespace HotelJuragan.Gameplay
         [Header("Afternoons")]
         [Tooltip("A cat visits the yard. Who pets it often enough may name it, and it stays. It changes no money.")]
         public bool catVisits = true;
+
+        [Tooltip("Bu Sri and Pak RT have small side quests.")]
+        public bool neighboursHaveQuests = true;
+
+        [Tooltip("Exercise on Sunday morning and a singer on Friday evening.")]
+        public bool streetGathers = true;
         [Tooltip("How many days have rain, in the afternoon or early evening. Someone then waits under the hotel's roof.")]
         [Range(0f, 1f)] public float rainChance = 0.35f;
         [Tooltip("How often that person takes a free room when the owner talks to them. It doesn't count as an invitation.")]
@@ -368,6 +379,8 @@ namespace HotelJuragan.Gameplay
         [Min(0)] public float minutesPerSecond = 2f;
         [Tooltip("While the player skips the waiting.")]
         [Min(0)] public float minutesPerSecondWhenSkipping = 60f;
+        [Tooltip("The clock's speed while the owner is past a gateway or brings an order there. Below 1, so no guest waits too long because of it.")]
+        [Range(0.1f, 1f)] public float clockShareOutside = 0.5f;
         [Tooltip("From the moment a room is ready.")]
         [Min(0)] public int minutesBeforeGuestArrives = 8;
         [Tooltip("The first guest only rests for a while. Others stay until the next morning.")]
@@ -411,6 +424,8 @@ namespace HotelJuragan.Gameplay
                 BedsAreMadeByHand = bedsAreMadeByHand,
                 CarriesByHand = carriesByHand,
                 CatVisits = catVisits,
+                NeighboursHaveQuests = neighboursHaveQuests,
+                StreetGathers = streetGathers,
                 RainChance = rainChance,
                 InviteChanceInRain = inviteChanceInRain,
                 PakRtAsksFavours = pakRtAsksFavours,
@@ -418,6 +433,9 @@ namespace HotelJuragan.Gameplay
                 ExtraTipChanceForTea = extraTipChanceForTea,
                 WarungOrdersPerDay = warungOrdersPerDay,
                 WarungOrderPay = warungOrderPay,
+                WarungFarBonus = warungFarBonus,
+                GardenPortions = gardenPortions,
+                GardenDays = gardenDays,
                 WarungOrdersForBonus = warungOrdersForBonus,
                 WarungBonus = warungBonus,
                 WarungSoapPrice = warungSoapPrice,

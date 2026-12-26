@@ -12,6 +12,8 @@ namespace HotelJuragan.Gameplay
 
         [Header("The longer display, which the player can choose with the third star")]
         [SerializeField] private GameObject bigDisplay;
+        [Tooltip("The palm at the gate, where the longer display stands. They are never there together.")]
+        [SerializeField] private GameObject besideBigDisplay;
         [SerializeField] private RuntimeNavMesh walkableArea;
 
         private string cookingWords = "";
@@ -40,6 +42,7 @@ namespace HotelJuragan.Gameplay
                 bigDisplay.SetActive(!bigDisplay.activeSelf);
                 if (walkableArea != null) walkableArea.Refresh(); // It is longer, so guests walk around it differently.
             }
+            if (besideBigDisplay != null) besideBigDisplay.SetActive(!isBig || !Game.HasBreakfastDisplay);
             site.SetActive(Game.IsBreakfastForSale);
         }
 

@@ -21,7 +21,7 @@ namespace HotelJuragan.Gameplay
         private const float SecondsBetweenChoices = 0.2f;
 
         private const float OwnerMetres = 3.4f;
-        private const float OwnerStrength = 0.3f;
+        private const float OwnerStrength = 0.36f;
         private const float OwnerFrom = 0.45f; // Not at 18.00, when it is still light.
         private static readonly Vector3 AboveOwner = new Vector3(0f, 1.6f, -0.5f);
         private static readonly Color OwnerColour = new Color(0.8f, 0.84f, 1f);
@@ -36,6 +36,11 @@ namespace HotelJuragan.Gameplay
         private static readonly int MiddleId = Shader.PropertyToID("_CozyBoxMiddle");
         private static readonly int SizeId = Shader.PropertyToID("_CozyBoxSize");
         private static readonly int OnId = Shader.PropertyToID("_CozyLampsOn");
+
+        private static readonly int HaloId = Shader.PropertyToID("_CozyHalo");
+        private static readonly int HaloLightId = Shader.PropertyToID("_CozyHaloLight");
+        private const float HaloMetres = 0.55f;
+        private const float HaloStrength = 0.3f;
 
         [SerializeField] private DayLight dayLight;
         [SerializeField] private Transform owner;
@@ -67,6 +72,8 @@ namespace HotelJuragan.Gameplay
         private readonly Vector4[] blue = new Vector4[Places / 4];
         private readonly Vector4[] middle = new Vector4[Places / 4];
         private readonly Vector4[] size = new Vector4[Places / 4];
+        private readonly Vector4[] halo = new Vector4[Places];
+        private readonly Vector4[] haloLight = new Vector4[Places];
         private bool isOff; // The shader knows already that there is nothing to light.
 
         /// <summary>How many lamps light something now, without the pale light around the owner.</summary>
@@ -103,6 +110,8 @@ namespace HotelJuragan.Gameplay
             nextChoice = 0f; // In the evening they are chosen at once.
             isOff = true;
             Shader.SetGlobalFloat(OnId, 0f);
+            System.Array.Clear(halo, 0, halo.Length);
+            Shader.SetGlobalVectorArray(HaloId, halo);
         }
 
         /// <summary>Finds the lamps that are on, which of those with a place keep it, and gives free places to the closest others.</summary>
@@ -176,14 +185,28 @@ namespace HotelJuragan.Gameplay
         private void Collect(float strength)
         {
             shineCount = 0;
-            foreach (LampLight lamp in shown)
+            for (int i = 0; i < shown.Length; i++)
             {
+                LampLight lamp = shown[i];
+                halo[i] = Vector4.zero;
                 if (lamp == null || lamp.Shown <= 0f) continue;
-                Add(lamp.transform.position, lamp.Metres, lamp.Colour.linear * (lamp.Strength * lamp.Shown * strength));
+                Vector3 place = lamp.transform.position;
+                Color light = lamp.Colour.linear * (lamp.Strength * lamp.Shown * strength * Flicker(place));
+                Add(place, lamp.Metres, light);
+                if (!(lamp.Glass is Vector3 glass)) continue;
+                halo[i] = new Vector4(glass.x, glass.y, glass.z, HaloMetres);
+                haloLight[i] = light * HaloStrength;
             }
             Count = shineCount;
             float aroundOwner = OwnerStrength * Mathf.Max(0f, strength - OwnerFrom);
             if (aroundOwner > 0f) Add(owner.position + AboveOwner, OwnerMetres, OwnerColour.linear * aroundOwner);
+        }
+
+        /// <summary>The same as CozyFlicker in CozyLight.hlsl: an old lamp is never quite still. It is hardly visible.</summary>
+        private static float Flicker(Vector3 place)
+        {
+            float own = place.x * 1.7f + place.z * 2.3f, seconds = Time.timeSinceLevelLoad;
+            return 1f + 0.03f * Mathf.Sin(seconds * 2.1f + own) + 0.018f * Mathf.Sin(seconds * 5.7f + own * 3f);
         }
 
         /// <summary>From west to east, so each group of four lies together and the shader can skip it further away.</summary>
@@ -197,6 +220,8 @@ namespace HotelJuragan.Gameplay
         private void Send()
         {
             isOff = shineCount == 0;
+            Shader.SetGlobalVectorArray(HaloId, halo);
+            Shader.SetGlobalVectorArray(HaloLightId, haloLight);
             Shader.SetGlobalFloat(OnId, isOff ? 0f : 1f);
             if (isOff) return;
             for (int four = 0; four < Places / 4; four++) FillGroup(four);

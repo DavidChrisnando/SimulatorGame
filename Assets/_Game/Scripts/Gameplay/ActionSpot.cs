@@ -43,6 +43,9 @@ namespace HotelJuragan.Gameplay
         /// <summary>How long the player must hold the button. 0 means one press is enough.</summary>
         public virtual float HoldSeconds => 0f;
 
+        /// <summary>How the owner moves while the player holds the button.</summary>
+        public virtual PersonMove HoldMove => PersonMove.None;
+
         /// <summary>True while the owner is busy here with work that goes on by itself. Walking away pauses it.</summary>
         public virtual bool IsOwnerWorkingHere => false;
 

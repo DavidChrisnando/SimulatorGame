@@ -174,6 +174,7 @@ If you want to split the work, upload the title and the recap first and open the
 1. Read these lines in `Assets/_Game/Data/Texts.txt`. Only read that file, because David's Claude changes it.
    - `story.1.1` to `story.12.3`: twelve guests, each with a story in three parts. A guest tells the next part on a later stay.
    - All lines that begin with `favour.`, `tea.`, `say.tea`, `cat.`, `rain.`, `shelter.` and `warung.customer.`, and `star.complete`.
+   - All lines that begin with `quest.`, `gathering.`, `rest.`, `wash.`, `say.heard_song` and `say.saw_dance`.
 2. Choose the four names for the cat yourself, if you know nicer ones (`cat.name.1` to `cat.name.4`).
 3. Write better words as a table with the ID, the old line and the new line. Keep about the same length, and keep `{0}` and `\n` where they are.
 

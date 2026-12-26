@@ -65,6 +65,10 @@ namespace HotelJuragan.Tests
             Assert.Greater((shade.x + shade.y + shade.z) / 3f, 0.08f, "But it isn't dark.");
             Assert.Greater(light.LampStrength, 0f, "Lamps glow by day.");
             Assert.IsTrue(look.IsCovered(new Vector3(-13f, 0f, 6f)), "Dry under the roof of the warung.");
+            Assert.IsTrue(look.IsCovered(new Vector3(28.8f, 0f, 10f)), "Dry in the workshop at the east end.");
+            Assert.IsTrue(look.IsCovered(new Vector3(-30f, 0f, 10f)), "Dry in the pink house at the west end.");
+            Assert.IsTrue(look.IsCovered(new Vector3(-15.5f, 0f, 25f)), "Dry in the house behind the hotel.");
+            Assert.IsTrue(look.IsCovered(new Vector3(18.7f, 0f, 8f)), "Dry in the clinic.");
             Assert.IsFalse(look.IsCovered(new Vector3(0f, 0f, 0f)), "Wet in the street.");
 
             for (int i = 0; i < 3 * 60 && game.IsRaining; i++)

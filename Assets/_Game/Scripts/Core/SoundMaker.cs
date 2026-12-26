@@ -3,19 +3,19 @@ using System;
 namespace HotelJuragan.Core
 {
     /// <summary>Each sound in the game. Add new ones at the end, because SoundSet uses the numbers.</summary>
-    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water, Evening, Sparrow, Bulbul, Dove, Motorbike, Gecko, Rain, Thunder, Drip, Frogs, Purr, Meow }
+    public enum SoundKind { Tap, Money, Bell, Alert, Message, Fanfare, Broom, Day, Night, Water, Evening, Sparrow, Bulbul, Dove, Motorbike, Gecko, Rain, Thunder, Drip, Frogs, Purr, Meow, Rooster, Cluck, Leaves, Engine, BikeBell, Bowl, Song, Dance, Senam, Guitar, HandWater, Bump }
 
     /// <summary>
     /// Calculates every sound of the game, so there are no files whose licence matters. SoundSet can replace each one with a recording.
     /// The result is a list of numbers from -1 to 1. The same sound always comes out the same.
     /// </summary>
-    public static class SoundMaker
+    public static partial class SoundMaker
     {
         /// <summary>Numbers for each second. Half of what a CD uses, which is enough for a phone's speaker.</summary>
         public const int Rate = 22050;
 
         /// <summary>These go on until something stops them, so their end has to fit their beginning.</summary>
-        public static bool IsLoop(SoundKind kind) => kind == SoundKind.Broom || kind == SoundKind.Day || kind == SoundKind.Night || kind == SoundKind.Water || kind == SoundKind.Evening || kind == SoundKind.Rain;
+        public static bool IsLoop(SoundKind kind) => kind == SoundKind.Broom || kind == SoundKind.Day || kind == SoundKind.Night || kind == SoundKind.Water || kind == SoundKind.Evening || kind == SoundKind.Rain || kind == SoundKind.Engine || kind == SoundKind.HandWater || IsMusic(kind);
 
         public static float[] Make(SoundKind kind)
         {
@@ -53,6 +53,18 @@ namespace HotelJuragan.Core
                 case SoundKind.Frogs: return Frogs();
                 case SoundKind.Purr: return Purr();
                 case SoundKind.Meow: return Meow();
+                case SoundKind.Rooster: return Rooster();
+                case SoundKind.Cluck: return Cluck();
+                case SoundKind.Leaves: return Leaves();
+                case SoundKind.Engine: return Engine();
+                case SoundKind.BikeBell: return BikeBell();
+                case SoundKind.Bowl: return Bowl();
+                case SoundKind.Song: return Song();
+                case SoundKind.Dance: return Dance();
+                case SoundKind.Senam: return Senam();
+                case SoundKind.Guitar: return Guitar();
+                case SoundKind.HandWater: return HandWater();
+                case SoundKind.Bump: return Bump();
                 default: return Night();
             }
         }
@@ -359,6 +371,134 @@ namespace HotelJuragan.Core
             return Finish(sound, 0.075f);
         }
 
+        /// <summary>A rooster a few houses away: "ku-ku-ru-yuuuk". The last one is long and falls.</summary>
+        private static float[] Rooster()
+        {
+            float[] sound = Silence(2.3);
+            AddVoice(sound, 0.03, 0.13, 560, 640, 0.35);
+            AddVoice(sound, 0.21, 0.12, 640, 690, 0.42);
+            AddVoice(sound, 0.38, 0.2, 700, 800, 0.5);
+            // The long one goes up a little, stays and falls, as one breath.
+            double turns = 0;
+            const double start = 0.6, length = 1.05;
+            for (int i = 0; i < (int)(length * Rate); i++)
+            {
+                double part = i / (length * Rate);
+                double pitch = 800 + 110 * Math.Sin(Math.PI * Math.Min(1, part * 1.25)) - 260 * Ramp(part, 0.55, 1) + 7 * Math.Sin(2 * Math.PI * 24 * part);
+                turns += pitch / Rate;
+                double wave = 0.6 * Math.Sin(2 * Math.PI * turns) + 0.5 * Math.Sin(4 * Math.PI * turns) + 0.2 * Math.Sin(6 * Math.PI * turns);
+                sound[(int)(start * Rate) + i] += (float)(wave * Math.Min(1, part * 14) * Math.Pow(1 - part, 0.6) * 0.42);
+            }
+            Filter(sound, false, 1900, 0.7, false);
+            // An echo from the houses makes it far away.
+            for (int i = sound.Length - 1; i >= Rate / 6; i--) sound[i] += sound[i - Rate / 6] * 0.22f;
+            return Finish(sound, 0.1f);
+        }
+
+        /// <summary>A hen that talks to her chicks: some short, low clucks, and one that goes up.</summary>
+        private static float[] Cluck()
+        {
+            float[] sound = Silence(1.5);
+            double[] starts = { 0.02, 0.27, 0.46, 0.83, 1.02 };
+            for (int i = 0; i < starts.Length; i++)
+            {
+                bool isLast = i == starts.Length - 1;
+                AddVoice(sound, starts[i], isLast ? 0.13 : 0.05, isLast ? 330 : 400 + i % 2 * 30, isLast ? 470 : 290, isLast ? 0.3 : 0.4);
+                AddDrop(sound, starts[i], 900, 0.004, 0.12);
+            }
+            Filter(sound, false, 1500, 0.7, false);
+            return Finish(sound, 0.1f);
+        }
+
+        /// <summary>One gust that goes through the banana leaves and the hedges.</summary>
+        private static float[] Leaves()
+        {
+            const double length = 5.5;
+            float[] sound = Noise((int)(length * Rate), 83, 1);
+            Filter(sound, true, 1500, 0.5, false);
+            Filter(sound, false, 2600, 0.7, false);
+            for (int i = 0; i < sound.Length; i++)
+            {
+                double time = i / (double)Rate;
+                double gust = 0.7 * Swell(time, 0, 3.6) + Swell(time, 1.4, 4);
+                // The leaves touch each other, so it rustles.
+                double rustle = 0.72 + 0.16 * Math.Sin(2 * Math.PI * 6.3 * time + 2 * Math.Sin(time * 5)) + 0.12 * Math.Sin(2 * Math.PI * 10.7 * time);
+                sound[i] *= (float)(gust * rustle);
+            }
+            return Finish(sound, 0.085f);
+        }
+
+        /// <summary>The engine of a small motorbike, which goes on and on. GameSounds makes it faster and louder.</summary>
+        private static float[] Engine()
+        {
+            const double length = 2;
+            const int bangs = 88;
+            float[] sound = Silence(length);
+            var random = new Random(89);
+            for (int i = 0; i < bangs; i++)
+            {
+                double at = i * length / bangs, strong = 0.85 + random.NextDouble() * 0.3;
+                AddDrop(sound, at, 195, 0.007, 0.6 * strong);
+                AddDrop(sound, at, 430, 0.004, 0.32 * strong);
+                AddDrop(sound, at + 0.001, 780 + random.NextDouble() * 120, 0.002, 0.16 * strong);
+            }
+            Filter(sound, false, 1000, 0.7, true);
+            return Finish(sound, 0.12f);
+        }
+
+        /// <summary>The bell of a becak, twice: a small hammer runs around in a metal cup.</summary>
+        private static float[] BikeBell()
+        {
+            float[] sound = Silence(1.7);
+            for (int ring = 0; ring < 2; ring++)
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    double at = ring * 0.5 + i * 0.036, loud = 0.5 + 0.06 * i;
+                    AddNote(sound, at, 2210, 0.3 * loud, 0.13, 0.002);
+                    AddNote(sound, at, 2790, 0.2 * loud, 0.09, 0.002);
+                    AddNote(sound, at, 4630, 0.06 * loud, 0.03, 0.002);
+                }
+            }
+            return Finish(sound, 0.085f);
+        }
+
+        /// <summary>The seller taps a spoon on a bowl, so that everybody knows the food is coming: "ting, ting-ting".</summary>
+        private static float[] Bowl()
+        {
+            float[] sound = Silence(1.4);
+            double[] starts = { 0.01, 0.34, 0.5, 0.84 };
+            for (int i = 0; i < starts.Length; i++)
+            {
+                double loud = i == 1 ? 0.32 : 0.45;
+                AddNote(sound, starts[i], 1690, loud, 0.07, 0.002);
+                AddNote(sound, starts[i], 2745, loud * 0.45, 0.045, 0.002);
+                AddNote(sound, starts[i], 4310, loud * 0.12, 0.02, 0.002);
+            }
+            return Finish(sound, 0.09f);
+        }
+
+        /// <summary>A vehicle bumps into the owner, as in a cartoon: a soft pillow, and then a small spring that bounces out.</summary>
+        private static float[] Bump()
+        {
+            float[] sound = Silence(0.75);
+            AddGlide(sound, 0, 0.16, 190, 85, 0.6, 0.25);
+            AddNote(sound, 0, 118, 0.5, 0.05, 0.004);
+            for (int i = 0; i < 4; i++) AddGlide(sound, 0.13 + i * 0.12, 0.1, 235 + i * 45, 330 + i * 55, 0.26 / (i + 1), 0.3);
+            return Finish(sound, 0.17f);
+        }
+
+        /// <summary>The tap in the yard: a thin stream that splashes on the hands and into the bowl.</summary>
+        private static float[] HandWater()
+        {
+            const double length = 3;
+            float[] sound = Breeze(length, 97, 1500, 0.5, 0.2);
+            var random = new Random(101);
+            AddDrops(sound, random, (int)(length * 60), 700, 1900, 0.006, 0.22);
+            AddDrops(sound, random, (int)(length * 7), 380, 620, 0.016, 0.2); // It gurgles.
+            return Finish(sound, 0.17f);
+        }
+
         // The parts that sounds are made of
 
         private static float[] Silence(double seconds) => new float[(int)(seconds * Rate)];
@@ -600,7 +740,7 @@ namespace HotelJuragan.Core
     {
         public static readonly SoundKind[] Loops = { SoundKind.Day, SoundKind.Evening, SoundKind.Night };
 
-        public static readonly SoundKind[] Visitors = { SoundKind.Sparrow, SoundKind.Bulbul, SoundKind.Dove, SoundKind.Motorbike, SoundKind.Gecko, SoundKind.Frogs };
+        public static readonly SoundKind[] Visitors = { SoundKind.Sparrow, SoundKind.Bulbul, SoundKind.Dove, SoundKind.Motorbike, SoundKind.Gecko, SoundKind.Frogs, SoundKind.Rooster, SoundKind.Leaves };
 
         /// <summary>From 0 to 1: how much of a long loop is heard at this minute of the day. One fades into the next, and together they are always 1.</summary>
         public static float LoopLevel(SoundKind kind, int minute)
@@ -635,6 +775,8 @@ namespace HotelJuragan.Core
                 case SoundKind.Dove: return hour >= 6 && hour < 10 ? 24 : hour >= 10 && hour < 16.5 ? 55 : 0;
                 case SoundKind.Motorbike: return hour >= 6 && hour < 18 ? 55 : hour >= 18 && hour < 21.5 ? 80 : 0;
                 case SoundKind.Gecko: return hour >= 19 || hour < 4.5 ? 100 : 0;
+                case SoundKind.Rooster: return hour >= 4.5 && hour < 7 ? 26 : hour >= 7 && hour < 9 ? 80 : 0;
+                case SoundKind.Leaves: return hour >= 7 && hour < 18 ? 42 : hour >= 18 && hour < 23 ? 95 : 0;
                 default: return 0;
             }
         }

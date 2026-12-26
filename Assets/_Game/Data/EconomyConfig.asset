@@ -107,11 +107,16 @@ MonoBehaviour:
   carriesByHand: 1
   warungOrdersPerDay: 3
   warungOrderPay: 15000
+  warungFarBonus: 5000
+  gardenPortions: 2
+  gardenDays: 3
   warungOrdersForBonus: 10
   warungBonus: 5000
   warungSoapPrice: 3000
   warungPaperPrice: 5000
   catVisits: 1
+  neighboursHaveQuests: 1
+  streetGathers: 1
   rainChance: 0.35
   inviteChanceInRain: 0.7
   pakRtAsksFavours: 1
@@ -411,5 +416,6 @@ MonoBehaviour:
   buildSeconds: 4
   minutesPerSecond: 2
   minutesPerSecondWhenSkipping: 60
+  clockShareOutside: 0.5
   minutesBeforeGuestArrives: 8
   firstStayMinutes: 50

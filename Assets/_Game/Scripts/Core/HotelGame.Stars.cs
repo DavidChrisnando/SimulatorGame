@@ -103,6 +103,7 @@ namespace HotelJuragan.Core
             if (!CanAskForStar) return false;
             Stars++;
             StarEarned?.Invoke(Stars);
+            OpenAreas(Stars);
             return Done();
         }
 

@@ -12,4 +12,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a33cd40b909408da7a40e2d2c06aebc, type: 3}
   m_Name: IconSet
   m_EditorClassIdentifier: HotelJuragan.UI::HotelJuragan.UI.IconSet
-  pictures: []
+  pictures:
+  - kind: 1
+    sprite: {fileID: 21300000, guid: 1a0c77f5b7874f21989d0a051ad55db9, type: 3}
+  - kind: 2
+    sprite: {fileID: 21300000, guid: 4aa9f570ff174e6681d7328ce9339e0b, type: 3}
+  - kind: 3
+    sprite: {fileID: 21300000, guid: 332bb16809504537ae026393db2b6ca7, type: 3}
+  - kind: 4
+    sprite: {fileID: 21300000, guid: 536665e8dfc4435fb6e4b9d476440e0f, type: 3}
+  - kind: 5
+    sprite: {fileID: 21300000, guid: 5a6db79ca6cb4ffa87f5bdac3cc32254, type: 3}
+  - kind: 6
+    sprite: {fileID: 21300000, guid: 8cd348c8446d4050a5beb76741cd1665, type: 3}
+  - kind: 7
+    sprite: {fileID: 21300000, guid: 39f619dd66ca4066b86d85934efd59cf, type: 3}
+  - kind: 8
+    sprite: {fileID: 21300000, guid: 555d9e6bf050477b8590e01495f8246a, type: 3}
+  - kind: 9
+    sprite: {fileID: 21300000, guid: 614bc055f250455988a4cc286543ea78, type: 3}
+  - kind: 10
+    sprite: {fileID: 21300000, guid: 5f79184684f84512ada17f17b799e868, type: 3}
+  - kind: 11
+    sprite: {fileID: 21300000, guid: 3f42ee113c3c4fa8b40f0168f8d0226a, type: 3}
+  - kind: 14
+    sprite: {fileID: 21300000, guid: 87b7404c4d76438c916d282dbc51f006, type: 3}

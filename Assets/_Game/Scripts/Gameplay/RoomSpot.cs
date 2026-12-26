@@ -12,8 +12,36 @@ namespace HotelJuragan.Gameplay
         private string cleaningId;
         private int cleaningSeconds;
         private RoomGuest inside;
+        private RoomSweeping sweeping; // The owner is inside, or null.
+        private Vector3 cameFrom;
 
         private void Awake() => inside = GetComponentInParent<RoomGuest>();
+
+        // While the owner cleans here, the body goes inside with the broom. It comes out by itself, or at once when the player walks.
+        private void Update()
+        {
+            OwnerController owner = director.Owner;
+            bool cleans = IsOwnerWorkingHere && !Game.IsOwnerRepairing;
+            if (sweeping == null)
+            {
+                if (!cleans || owner.IsSettled || owner.IsWalking) return;
+                cameFrom = owner.transform.position;
+                owner.Settle(cameFrom, owner.transform.rotation, cameFrom);
+                sweeping = new RoomSweeping(owner.transform, transform.parent);
+            }
+            if (owner.IsSettled)
+            {
+                if (cleans)
+                {
+                    sweeping.Work();
+                    return;
+                }
+                if (!sweeping.Leave(cameFrom)) return;
+                owner.StandUp();
+            }
+            sweeping.StopSweeping();
+            sweeping = null;
+        }
 
         private HotelGame Game => director.Game;
         public Room Room => Game.Rooms[roomNumber - 1];

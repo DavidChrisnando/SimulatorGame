@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using HotelJuragan.Gameplay;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,7 +12,7 @@ namespace HotelJuragan.EditorTools
     /// very few goes: everything flat, and everything that stands. They are placeholders until Jiliani makes models.
     /// All places are in metres, with x along the street and z going north.
     /// </summary>
-    public static class StreetShapes
+    public static partial class StreetShapes
     {
         private const string Folder = "Assets/_Game/Art/Placeholder";
 
@@ -103,13 +104,6 @@ namespace HotelJuragan.EditorTools
         private const float Slab = 0.045f;
         private const float SlabJoint = 0.05f;
 
-        /// <summary>Bridges over the gutter: in front of the gate, the warung, the parking place and the house of Pak RT.</summary>
-        private static readonly Vector2[] Bridges =
-        {
-            new Vector2(-19.4f, -18.6f), new Vector2(-13.2f, -11.2f), new Vector2(-1.7f, 1.7f), new Vector2(7.4f, 9.3f),
-            new Vector2(11.2f, 12.4f), new Vector2(18.6f, 19.4f)
-        };
-
         /// <summary>Everything flat: a worn street, the gutter beside it, and ground that isn't one plain green.</summary>
         public static Shape Ground()
         {
@@ -156,6 +150,13 @@ namespace HotelJuragan.EditorTools
             // Dust and earth washed over the south edge.
             Ribbon(shape, Tone.Dust, Patched, -30f, 30f, 0.8f, x => -2.72f + chance.Around(0.09f), x => -2.38f + chance.Around(0.1f));
 
+            Beside(shape, chance);
+            return shape;
+        }
+
+        /// <summary>What lies beside the road: the verge, the gutter with its bridges, and the bare earth to sit on. The same in both looks of the street.</summary>
+        private static void Beside(Shape shape, Chance chance)
+        {
             // The verge: a little earth and moss along the fences.
             for (float x = -29f; x < 29f; x += 2.6f)
             {
@@ -170,7 +171,7 @@ namespace HotelJuragan.EditorTools
                 Flat(shape, chance.Next() < 0.7f ? Tone.Concrete : Tone.ConcreteOld, GutterLip, x + 0.012f, x + 1.488f, 2.52f, 2.63f);
                 Flat(shape, chance.Next() < 0.7f ? Tone.Concrete : Tone.ConcreteOld, GutterLip, x + 0.012f, x + 1.488f, 2.85f, 2.96f);
             }
-            foreach (Vector2 bridge in Bridges)
+            foreach (Vector2 bridge in StreetPlan.Bridges)
             {
                 int slabs = Math.Max(2, (int)Math.Round((bridge.y - bridge.x) / 0.45f));
                 float width = (bridge.y - bridge.x) / slabs;
@@ -185,7 +186,6 @@ namespace HotelJuragan.EditorTools
             Blob(shape, Tone.Earth, OnEarth, -8.2f, -4.3f, 1.7f, 1.05f, 11, chance);
             Blob(shape, Tone.Earth, OnEarth, 12.2f, -3.9f, 1.15f, 0.6f, 9, chance);
             for (int i = 0; i < 3; i++) Blob(shape, Tone.ConcreteOld, SlabJoint - 0.02f, -8.2f + chance.Around(0.1f), -2.85f - i * 0.36f, 0.2f, 0.14f, 6, chance);
-            return shape;
         }
 
         /// <summary>

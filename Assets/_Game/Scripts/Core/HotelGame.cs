@@ -36,6 +36,8 @@ namespace HotelJuragan.Core
         private const int DaysOfNotice = 3;
         private const int MinutesBetweenLooks = 10;
 
+        private const int MinutesUntilEarlyGuest = 10;
+
         private readonly EconomyValues values;
         private readonly Func<double> random;
         private readonly List<Room> rooms = new List<Room>();
@@ -243,6 +245,10 @@ namespace HotelJuragan.Core
             SaveWarung(save);
             SaveFavour(save);
             SaveCat(save);
+            SaveMoments(save);
+            SaveQuests(save);
+            SaveGatherings(save);
+            SaveVillage(save);
             SaveYard(save);
             SaveBooking(save);
             save.breakfastOrders = OrdersServed;
@@ -252,6 +258,7 @@ namespace HotelJuragan.Core
             save.street = Street;
             save.demandSeed = demandSeed;
             save.plannedDay = plannedDay;
+            save.hasEarlyGuests = true;
             // Someone who hasn't paid yet comes again after loading.
             bool isSomeoneComing = guestDueAt >= 0 || guests.Any(guest => !guest.IsBooked && (guest.State == GuestState.Arriving || guest.State == GuestState.AtTable));
             if (isSomeoneComing) save.visitors.Add(Clock.Minute + 1);
@@ -303,6 +310,10 @@ namespace HotelJuragan.Core
             RestoreWarung(save);
             RestoreFavour(save);
             RestoreCat(save);
+            RestoreMoments(save);
+            RestoreQuests(save);
+            RestoreGatherings(save);
+            RestoreVillage(save);
             RestoreYard(save);
             RestoreBooking(save);
             OrdersServed = save.breakfastOrders;
@@ -328,6 +339,21 @@ namespace HotelJuragan.Core
             }
             RestoreFurniture(save);
             RestoreWork(save);
+            if (!save.hasEarlyGuests) BringNextVisitorForward();
+        }
+
+        /// <summary>
+        /// Once, for a day that an older version planned: with a free room the next visitor comes soon after loading. If nobody else
+        /// was coming today, someone still does.
+        /// </summary>
+        private void BringNextVisitorForward()
+        {
+            if (stays.Count < GuestsBeforeDemand || plannedDay != Clock.Day || !CanGuestArrive) return;
+            long today = GameClock.StartOfDay(Clock.Day);
+            long soon = Math.Max(Clock.Minute + MinutesUntilEarlyGuest, today + Demand.EarliestFirst);
+            if (soon >= today + Demand.LastVisitor || visitors.Any(minute => minute <= soon)) return;
+            if (visitors.Count > 0) visitors.RemoveAt(0);
+            visitors.Insert(0, soon);
         }
 
         private Guest RestoreGuest(Room room, SaveData save)
@@ -446,6 +472,8 @@ namespace HotelJuragan.Core
             RunFavour();
             RunTea();
             RunCat();
+            RunQuests();
+            RunGatherings();
             RunRain();
             DropLeaves();
             PassTheNight();

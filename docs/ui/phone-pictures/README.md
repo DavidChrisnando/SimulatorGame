@@ -1,0 +1,1 @@
+Pictures for the inside of the phone's apps, in the style of the breakfast icons. `python3 phone_pictures.py` draws the SVG files, and `node render.js ../../../Assets/_Game/Art/UI/Phone` makes the PNG files the game uses.

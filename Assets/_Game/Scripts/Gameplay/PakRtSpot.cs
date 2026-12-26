@@ -1,9 +1,10 @@
+using HotelJuragan.Core;
 using UnityEngine;
 
 namespace HotelJuragan.Gameplay
 {
     /// <summary>
-    /// Pak RT lives next door. When he has news he walks to the gate, stays for a moment, and goes home again. With a request he
+    /// Pak RT lives next door. When he has news he walks to the gate, stays for a moment, and goes home again. With a request or a story he
     /// waits there for the answer. While he is there the owner can talk to him. He never has to be there for the game to go on.
     /// </summary>
     public sealed class PakRtSpot : ActionSpot
@@ -20,11 +21,13 @@ namespace HotelJuragan.Gameplay
         private Quaternion postRotation;
         private float staysUntil;
         private bool hasRequest;
+        private bool hasStory;
         private bool isShown = true;
         private Collider body;
+        private bool wasAtPost;
 
         private bool IsAtPost => transform.position == post;
-        private bool IsNeeded => hasRequest || Time.time < staysUntil;
+        private bool IsNeeded => hasRequest || hasStory || Time.time < staysUntil;
 
         private void Awake()
         {
@@ -53,6 +56,7 @@ namespace HotelJuragan.Gameplay
             bool isAsked = director.Game.IsFavourAsked;
             if (hasRequest && !isAsked) staysUntil = 0f; // He has his answer, or it got late.
             hasRequest = isAsked;
+            hasStory = director.Game.CanTalkAboutQuest(QuestGiver.PakRt);
             Vector3 target = IsNeeded ? post : home;
             Show(IsNeeded || transform.position != home);
             Vector3 way = target - transform.position;
@@ -60,6 +64,7 @@ namespace HotelJuragan.Gameplay
             Quaternion facing = way != Vector3.zero ? Quaternion.LookRotation(way) : postRotation;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, TurnSpeed * Time.deltaTime);
             // He only blocks the way while he stands there, and never appears solid on top of the owner.
+            if (IsAtPost != wasAtPost) GuestActor.StandsInStreet(transform, wasAtPost = IsAtPost);
             body.enabled = IsAtPost && (body.enabled || Vector3.Distance(director.OwnerPosition, post) > OwnerIsClear);
         }
 

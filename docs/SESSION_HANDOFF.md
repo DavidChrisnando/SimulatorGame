@@ -2,15 +2,17 @@
 
 Rewrite this file at the end of every session. Keep it under one page and describe only the present.
 
-**Updated:** 26 December 2026, evening Melbourne time, by Claude
+**Updated:** 27 December 2026, morning Melbourne time, by Claude
 
 ## Where things stand
-- **`main` holds the tested game** (33fe5f8, pull request 26). New since 8152dc9: rain with puddles and someone who shelters under the roof, people who walk with legs and arms, new houses, gates and vehicles, sparrows, fireflies and wind. Prices, star requirements and hotel size are the same.
-- In Unity on David's Mac 497 of 497 Edit Mode tests and 169 of 169 Play Mode tests passed.
-- The way back if something is wrong: 8152dc9 (pull request 28), and before that 80308ad.
-- **Not in `main`: round two,** on the branch `claude/project-thread-fg436x` with its own pull request. A daybed and a tap for the owner, exercise on Sunday and a singer on Friday, four stories of the neighbours, visible movements, more houses, trees, animals and traffic, a sky and music. Expected: Edit 520, Play 189. The hand checks are under "Round two" in TEAM_CHECK.md. It has not run in Unity yet. Scene Fusion is on pull request 4.
+- **`main` holds the whole expansion (pull request 34), and its full test is still open.** David asked for it on 27 December, knowing that. New: phone with pictures, toilet inside the fence, the path behind the hotel with a garden, a clinic, solid vehicles, a simpler early look, daybed, tap, Sunday exercise, Friday singer, stories of the neighbours, music. Prices, star requirements and hotel size are the same.
+- Seen in Unity on this version (scene 8cdbe73): it compiles, a second build changes 0, Play starts up to the title, no Console errors. **Edit and Play tests have not run on it.** Outside Unity 535 of 535 Edit tests passed.
+- The version just before it, 997f18b, had Edit 535 of 535 and Play 248 of 253 in Unity, with good hand checks. The five failures and four small faults are repaired since, but the repairs are not confirmed in Unity.
+- **The way back is 7c3e0bd in `main`** (game 33fe5f8), which passed everything: Edit 497, Play 169. Copy the save first.
+- **Next run:** first OpeningTest, KampungLookTest, HouseLookTest, ClosedRoomsTest, GatheringLookTest, PathBehindTest and PhoneLookTest, then everything. Expected Edit 535, Play 254. By hand: "Cuci Tangan" just inside the door, Friday 20.00 at the TOILET sign, the word KLINIK after a hit, "Cerita tamu" without stories.
+- Missing: night puddles are almost invisible at 20.00 and 21.00. Scene Fusion is on pull request 4.
 - **David decided on 26 December:** Penginapan Melati with its simple room is the early game. Everything richer is an upgrade or furniture that the player chooses. The third star keeps needing the complete hotel. The list is in OPTIONAL_UPGRADES.md.
-- On 26 December David allowed merging into `main` and installing. Only a commit that has passed in Unity goes into `main`. Buying and publishing still need David's yes.
+- On 26 December David allowed merging into `main` and installing. Normally only a commit that has passed in Unity goes into `main`; the expansion is David's exception. Buying and publishing still need David's yes.
 - The modern room and Dimas' uniform can be chosen from the second star. The coordinator chose that, and David can still change it.
 - With the phone's settings, measured in the Editor with eight full rooms: about 421 draw batches, and 154,000 triangles in rain. The proposed limit is 200,000 triangles.
 - Commit `Room colours.mat` and its .meta together with the scene, or the models lose their colours on other laptops.
@@ -44,6 +46,6 @@ Still open from before: A real phone, an Android build, performance. On the phon
 
 ## Next actions
 1. David plays the version in `main` (PLAYTEST.md, T-17). A new game shows the present start better than the older save. Copy the save first.
-2. After that, choose the next version with David. Round two changes the scripts, `NeighbourhoodGenerator` and the scene, so nobody else edits those until it is merged.
+2. Run the full test of `main` and repair what it finds. After that, choose the next version with David.
 3. The partner continues with her first open task in TASKS.md.
 4. After David's answers: the layout. Still open from the feedback: buying the land of the warung.
