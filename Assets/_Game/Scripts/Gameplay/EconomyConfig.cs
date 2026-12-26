@@ -337,6 +337,9 @@ namespace HotelJuragan.Gameplay
         [Min(0)] public long warungOrderPay = 15000;
         [Tooltip("On top for the workshop and the pink house, past the gateways of the street.")]
         [Min(0)] public long warungFarBonus = 5000;
+        [Tooltip("The garden on the path behind the hotel: portions of breakfast ingredients from one harvest, and days until the next one. All side jobs together stay under Rp70.000 a day.")]
+        [Min(0)] public int gardenPortions = 2;
+        [Min(1)] public int gardenDays = 3;
         [Tooltip("After this many orders, each one pays the bonus on top.")]
         [Min(0)] public int warungOrdersForBonus = 10;
         [Min(0)] public long warungBonus = 5000;
@@ -431,6 +434,8 @@ namespace HotelJuragan.Gameplay
                 WarungOrdersPerDay = warungOrdersPerDay,
                 WarungOrderPay = warungOrderPay,
                 WarungFarBonus = warungFarBonus,
+                GardenPortions = gardenPortions,
+                GardenDays = gardenDays,
                 WarungOrdersForBonus = warungOrdersForBonus,
                 WarungBonus = warungBonus,
                 WarungSoapPrice = warungSoapPrice,

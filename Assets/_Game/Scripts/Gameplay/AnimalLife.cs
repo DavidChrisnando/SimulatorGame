@@ -13,8 +13,8 @@ namespace HotelJuragan.Gameplay
         /// <summary>Opposite the gate, where the hen walks with her chicks. The place is in AnimalShapes.</summary>
         public static readonly Vector3 HenPlace = new Vector3(-0.1f, 0f, -4.2f);
 
-        /// <summary>East of Pak RT's house.</summary>
-        public static readonly Vector3 RoosterPlace = new Vector3(17.75f, 0f, 6.1f);
+        /// <summary>Behind the clinic, beside the east lane of the path.</summary>
+        public static readonly Vector3 RoosterPlace = new Vector3(18.4f, 0f, 12.3f);
 
         private const float BirdsFrom = 5.8f; // Hours.
         private const float BirdsUntil = 17.6f;

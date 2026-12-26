@@ -108,6 +108,8 @@ MonoBehaviour:
   warungOrdersPerDay: 3
   warungOrderPay: 15000
   warungFarBonus: 5000
+  gardenPortions: 2
+  gardenDays: 3
   warungOrdersForBonus: 10
   warungBonus: 5000
   warungSoapPrice: 3000

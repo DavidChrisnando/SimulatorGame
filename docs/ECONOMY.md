@@ -24,6 +24,8 @@ Small jobs for Bu Sri are new on 24 December: up to three orders a day from 16.0
 | Before | Rp52.000 | Rp128.000 | day 13,4, 54 minutes | 0% |
 | With far orders | Rp61.000 | Rp128.000 | day 12,8, 53 minutes | 0% |
 
+**The garden,** from the first star (village round 2): two portions of food for breakfast every three days, for a mini-game of about 20 seconds. At the warung that food costs Rp15.000, so it is worth at most Rp5.000 a day, and it pays no money, so the limit of Rp70.000 stays. `gardenPortions` and `gardenDays` in EconomyConfig change it. The clinic is free. Not simulated or played.
+
 Furniture is new too, and only calculated, not simulated or played:
 | Piece | Price | Added to a night |
 |---|---|---|

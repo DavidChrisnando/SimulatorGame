@@ -71,6 +71,7 @@ namespace HotelJuragan.EditorTools
             BuildQuests(builder, director);
             BuildDeliveries(builder, director);
             BuildDecor(builder, director);
+            BuildVillage(builder, director, kampung);
             var dayLight = SceneBuilder.Need<DayLight>(sun);
             builder.Connect(dayLight, "director", director);
             builder.Connect(dayLight, "view", Camera.main);
@@ -2339,8 +2340,18 @@ namespace HotelJuragan.EditorTools
             Edge(b, edges, "Edge west", new Vector3(-29.8f, 0f, 0f), new Vector3(1f, 3f, 12f));
             Edge(b, edges, "Edge east", new Vector3(29.8f, 0f, 0f), new Vector3(1f, 3f, 12f));
             Edge(b, edges, "Edge south", new Vector3(0f, 0f, -3f), new Vector3(60.6f, 3f, 1f));
-            Edge(b, edges, "Edge north west", new Vector3(-18.65f, 0f, 4.5f), new Vector3(23.3f, 3f, 1f));
-            Edge(b, edges, "Edge north east", new Vector3(18.65f, 0f, 4.5f), new Vector3(23.3f, 3f, 1f));
+            // Between these two on each side is the mouth of the path behind the hotel, which AreaGate opens.
+            const float inner = KampungShapes.PathInner, outer = KampungShapes.PathOuter, south = KampungShapes.PathSouth, north = KampungShapes.PathNorth;
+            foreach (int side in new[] { -1, 1 })
+            {
+                string name = side < 0 ? "west" : "east";
+                Edge(b, edges, "Edge north " + name, new Vector3(side * (7f + inner) * 0.5f, 0f, 4.5f), new Vector3(inner - 7f, 3f, 1f));
+                Edge(b, edges, "Edge north far " + name, new Vector3(side * (outer + 30.3f) * 0.5f, 0f, 4.5f), new Vector3(30.3f - outer, 3f, 1f));
+                Edge(b, edges, "Path edge " + name, new Vector3(side * (outer + 0.5f), 0f, (4f + north) * 0.5f + 0.5f), new Vector3(1f, 3f, north - 3f));
+                Edge(b, edges, "Path edge inner " + name, new Vector3(side * (inner - 0.5f), 0f, (5f + south) * 0.5f), new Vector3(1f, 3f, south - 5f));
+            }
+            Edge(b, edges, "Path edge south", new Vector3(0f, 0f, south - 0.5f), new Vector3(inner * 2f, 3f, 1f));
+            Edge(b, edges, "Path edge north", new Vector3(0f, 0f, north + 0.5f), new Vector3(outer * 2f, 3f, 1f));
         }
 
         private static void Edge(SceneBuilder b, Transform parent, string id, Vector3 bottomCentre, Vector3 size)
@@ -2382,6 +2393,7 @@ namespace HotelJuragan.EditorTools
             var config = Data<WalkAndCameraConfig>("WalkAndCameraConfig");
             var ownerScript = SceneBuilder.Need<OwnerController>(owner);
             var followCamera = SceneBuilder.Need<FollowCamera>(view);
+            SceneBuilder.Need<ClosedRooms>(view);
             b.Connect(ownerScript, "config", config);
             b.Connect(director, "owner", ownerScript);
             b.Connect(ownerScript, "followCamera", followCamera);

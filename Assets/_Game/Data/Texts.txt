@@ -18,6 +18,7 @@ hint.skip = Nggak mau nunggu? Ketuk Lewati
 
 # Action button
 action.give_order = Kasih Pesanan
+action.harvest = Panen
 action.talk = Bicara
 action.chat = Ngobrol
 action.invite = Ajak Mampir
@@ -114,6 +115,8 @@ sign.restaurant_big = RUMAH MAKAN
 sign.reception = RESEPSI
 sign.breakfast_big = SARAPAN
 sign.parking = P
+sign.clinic = KLINIK DESA
+sign.path_closed = JALAN BELAKANG\nBintang 1
 
 # Goals once the business is open
 goal.serve = Layani tamu di meja resepsionis
@@ -1535,3 +1538,47 @@ quest.4.say.4.1 = Rara langsung telepon! Dia hampir nggak percaya tanah kosong y
 quest.4.say.4.2 = Katanya dia mau cari tiket buat pulang. Ini, satu saya cetak buat kamu. Makasih, ya, Nak.
 quest.4.answer.4 = Senang bisa bantu, Bu
 quest.4.kept = Foto jalan kita di meja resepsionis
+
+# The map of the village
+map.street = Jalan kampung
+map.path = Jalan belakang
+map.fields = Sawah
+map.square = Lapangan
+map.warung = Warung
+map.clinic = Klinik
+# Instead of the hotel's own name, if that is too long for its sign.
+map.hotel = Hotel
+# For a part that still has to be made. Keep it short.
+map.soon = Segera
+
+# Village: areas that open with a star. The number is the one of VillageArea. {0} is the star.
+village.area.1 = Jalan belakang
+village.closed = Buka waktu hotelmu dapat bintang {0}
+village.open.1 = Jalan belakang hotel sekarang dibuka! Masuk dari ujung barat atau timur jalan. Ada kebun sayur di sana.
+
+# The vegetable garden on the path behind the hotel. {0} is a number of portions or days.
+garden.title = Kebun Mbah Darmo
+garden.closed = Mbah Darmo di kebun jam 06.00–18.00
+garden.ripe = Sayurnya sudah matang.\nBoleh bawa {0} porsi buat sarapan tamu
+garden.tomorrow = Masih tumbuh.\nBesok bisa panen lagi
+garden.grows = Masih tumbuh.\nPanen lagi {0} hari lagi
+garden.full = Gudangmu penuh.\nSayurnya ditunggu dulu, ya
+garden.no_breakfast = Kalau kamu sudah jualan sarapan,\nboleh ikut panen di sini
+garden.game = Panen Sayur
+garden.hint = Yang matang masuk keranjang.\nYang masih muda biarkan tumbuh.
+garden.place.1 = Keranjang
+garden.place.2 = Biarkan tumbuh
+garden.item.1 = Tomat merah
+garden.item.2 = Cabai merah
+garden.item.3 = Tomat hijau
+garden.item.4 = Cabai hijau
+garden.done = Dapat {0} porsi bahan sarapan. Makasih, Mbah!
+garden.later = Nanti saja
+
+# Clinic: after a vehicle hit the owner. It is free, and only takes the walk back.
+clinic.midwife = Bidan Rini
+clinic.first = Untung cuma memar sedikit. Sudah saya obati, gratis buat warga sini. Lain kali tengok kanan-kiri dulu, ya!
+clinic.say.1 = Nggak apa-apa, cuma lecet. Jalan di pinggir, ya, biar aman.
+clinic.say.2 = Sudah saya bersihkan lukanya. Pelan-pelan saja, tamumu pasti menunggu.
+clinic.say.3 = Ketemu lagi! Untung nggak parah. Tunggu kendaraannya lewat dulu, ya.
+clinic.thanks = Makasih, Bu Bidan

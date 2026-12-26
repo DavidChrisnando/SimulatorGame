@@ -53,8 +53,10 @@ namespace HotelJuragan.Gameplay
 
         private const float GatewayAt = 20f; // Metres along the street, at both ends.
 
-        /// <summary>The owner is past one of the gateways, away from the hotel.</summary>
-        public bool IsOwnerOutside => Mathf.Abs(OwnerPosition.x) > GatewayAt;
+        private const float PathBehindAt = 16f; // Metres north of the street, behind the hotel's back fence.
+
+        /// <summary>The owner is past one of the gateways or on the path behind the hotel, away from the work.</summary>
+        public bool IsOwnerOutside => Mathf.Abs(OwnerPosition.x) > GatewayAt || OwnerPosition.z > PathBehindAt;
 
         /// <summary>The way to the far neighbours takes less of the day. The owner's work counts in seconds, so it keeps the usual clock.</summary>
         private bool IsSlowNow => !Game.IsOwnerWorking && (IsOwnerOutside || HotelGame.IsFarPlace(Game.CarriesOrderTo));
@@ -215,6 +217,11 @@ namespace HotelJuragan.Gameplay
         public event Action TalkToBuSriRequested;
 
         public void TalkToBuSri() => TalkToBuSriRequested?.Invoke();
+
+        /// <summary>The owner is at the ripe vegetables behind the hotel. The screen shows what to pick.</summary>
+        public event Action HarvestRequested;
+
+        public void StartHarvest() => HarvestRequested?.Invoke();
 
         /// <summary>The cat knows the owner well. The screen shows the names to choose from.</summary>
         public event Action ChooseCatNameRequested;

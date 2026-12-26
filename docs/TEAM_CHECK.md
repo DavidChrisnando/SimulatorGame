@@ -347,3 +347,27 @@ Two places differ from her notes. The banana plant near the reception stands a l
 11. Friday music and Sunday exercise: a row along the fence. Does it still look nice?
 12. Eight rooms in rain: triangles must not rise above 184,337 by more than a few dozen. Frames per second beside a busy street.
 13. Pictures for the team: new game at 12.00 and 20.00, near and far, one with people on the pavement and one with a vehicle that waits for the owner.
+
+## Village round 2: the path behind the hotel
+27 December 2026, on top of round three. **Written, not yet run in Unity.** Expected: Edit 534, Play 222. Outside Unity everything compiles and all 534 Edit tests passed.
+
+- **Areas open with stars.** The street is open from the start. The path behind the hotel opens with the first star; until then a bamboo barrier with a sign closes both ends. Two more areas have names and rules but are not built: the fields (second star) and the village square (third star).
+- **The path** leads around the hotel past three houses and a well. Houses fade when they hide the owner.
+- **Mbah Darmo's garden** in the west gives two portions of food every three days, by a mini-game. It costs and pays no money.
+- **Village clinic** beside the east gateway. After a hit that counts (`OwnerBump.Happened`) the picture goes dark and the owner stands in front of it. Bidan Rini has a friendly word. It is free and the clock stands still.
+- **Closed rooms** are not drawn inside while their walls and roof hide them. Estimated to save about 50,000 triangles with eight full rooms, seen from the street.
+- **The drawn map** (`VillageMap`) is ready, but not in the phone yet. The version 0.1 thread places it.
+- The rooster and hen moved to the path, because the clinic stands where they were.
+
+**Commit with the scene:** in `Art/Placeholder`, each with its .meta: every new `Kampung ...`, `Garden rows 1` to `3`, `Path gate posts`, `Path gate barrier`, `Animals around the hotel and the path` and `Street ground with bridges to the path`; in `Art/Lighting` `Evening lights shape with clinic`.
+
+**By hand**
+1. Build Neighbourhood twice, the second changes nothing. No place is named that was kept because of a change by hand.
+2. A new game: both barriers stop the owner, and their signs are easy to read.
+3. With one star, walk once around the hotel and turn the camera at every side, near and zoomed out. Nothing hides the owner, no roof flickers, and nobody can leave the path.
+4. **Closed rooms:** from each terrace, the stairs and the second floor, turning the camera all around. No room may ever look empty. Look through doors and windows too.
+5. Triangles and batches with eight full rooms in rain at 20.00: from the street, from the path behind, and at the clinic, each with `ClosedRooms` on and off. The limit is 200,000 triangles.
+6. The garden: harvest, do one piece wrong, close it halfway, and come back the next day. Try it with a full storage and before breakfast is sold.
+7. Be hit by a motorbike, by day and at 22.00. Is the way to the clinic friendly and not annoying? The owner stands on the pavement, the camera is calm, and a second hit follows only after 20 seconds.
+8. The clinic's sign is readable and no pole stands in front of it. Its window is lit in the evening, and it is dry under its roof.
+9. Pictures at 12.00, 20.00 and in rain: garden, well, clinic and a closed barrier.

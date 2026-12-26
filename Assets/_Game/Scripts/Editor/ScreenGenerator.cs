@@ -190,6 +190,7 @@ namespace HotelJuragan.EditorTools
             BuildBreakfastOrders(b, SceneBuilder.Need<BreakfastOrderScreen>(canvas), Of(safe), director, owner);
             BuildWordGame(b, SceneBuilder.Need<LaundryGame>(canvas), "Laundry", 2, 4, Of(safe), director, owner);
             BuildWordGame(b, SceneBuilder.Need<WireGame>(canvas), "Wire", 3, 3, Of(safe), director, owner);
+            BuildWordGame(b, SceneBuilder.Need<GardenGame>(canvas), "Garden", 2, 4, Of(safe), director, owner);
             BuildRecap(b, SceneBuilder.Need<DayRecap>(canvas), Of(safe), director, owner);
 
             // Created after everything that can offer an ad, so it covers all of it.
@@ -281,7 +282,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(edgeArrow, "covers", new[]
             {
                 "Money card", "Clock card", "Goal strip", "Rooms card", "Pause button", "North button", "Skip button", "Joystick", "Speech strip",
-                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button", "Hand card", "Order note", "Speed button", "Home button"
+                "Info panel", "Action button", "Hold ring", "Phone button", "Sheet button", "Order button", "Laundry button", "Wire button", "Garden button", "Hand card", "Order note", "Speed button", "Home button"
             }.Select(b.Find).Where(item => item != null).Select(item => (Object)item.transform).ToArray());
 
             var titleScreen = SceneBuilder.Need<TitleScreen>(canvas);
@@ -753,6 +754,25 @@ namespace HotelJuragan.EditorTools
                 pieces[i] = Of(piece);
             }
             ConnectMatch(b, screen, id, director, owner, open, panel, title, hint, pieces, places);
+        }
+
+        /// <summary>What the clinic needs on the screen: the dark between the street and its door, and the talk with the midwife.</summary>
+        internal static void BuildVillageScreens(SceneBuilder b, HotelDirector director, GameObject midwife)
+        {
+            GameObject canvas = b.Find("Screen");
+            if (canvas == null) return;
+            GameObject dark = Stretch(b, "Clinic dark", canvas.transform, () =>
+            {
+                GameObject made = CreateImage(new Color(0.09f, 0.08f, 0.1f));
+                made.AddComponent<CanvasGroup>();
+                return made;
+            });
+            var visit = SceneBuilder.Need<ClinicVisit>(canvas);
+            b.Connect(visit, "director", director);
+            b.Connect(visit, "followCamera", Object.FindFirstObjectByType<FollowCamera>());
+            b.Connect(visit, "panel", Object.FindFirstObjectByType<ChoicePanel>(FindObjectsInactive.Include));
+            b.Connect(visit, "dark", dark != null ? dark.GetComponent<CanvasGroup>() : null);
+            b.Connect(visit, "midwife", midwife);
         }
 
         /// <summary>The cream card of a mini-game, with its title and what to do.</summary>

@@ -176,6 +176,7 @@ namespace HotelJuragan.UI
             game.TaxAnnounced += ShowTaxNews;
             game.TaxPaid += ShowTax;
             game.StarEarned += ShowStar;
+            game.AreaOpened += ShowArea;
             game.LandBought += ShowLand;
             game.UpstairsGrew += ShowUpstairs;
             game.RestaurantGrew += ShowRestaurant;
@@ -269,6 +270,7 @@ namespace HotelJuragan.UI
                 game.TaxAnnounced -= ShowTaxNews;
                 game.TaxPaid -= ShowTax;
                 game.StarEarned -= ShowStar;
+                game.AreaOpened -= ShowArea;
                 game.LandBought -= ShowLand;
                 game.UpstairsGrew -= ShowUpstairs;
                 game.RestaurantGrew -= ShowRestaurant;
@@ -986,6 +988,8 @@ namespace HotelJuragan.UI
             GameTexts texts = director.Texts;
             waitingWords.AddImportant(texts.Get("level.reached", level, texts.Get("level.name." + level), texts.Get("level.reward." + level)));
         }
+
+        private void ShowArea(VillageArea area) => waitingWords.AddImportant(director.Texts.Get("village.open." + (int)area));
 
         private void ShowStar(int stars)
         {

@@ -18,6 +18,9 @@ namespace HotelJuragan.Gameplay
         private bool blocksCamera;
         private bool openedUp;
 
+        /// <summary>True while it is out of sight, for whichever reason.</summary>
+        public bool IsHidden => blocksCamera || openedUp;
+
         /// <summary>Used by the camera.</summary>
         public void SetBlocksCamera(bool value)
         {
@@ -43,7 +46,7 @@ namespace HotelJuragan.Gameplay
                 signs = all.GetComponentsInChildren<Canvas>(true);
             }
 
-            bool hidden = blocksCamera || openedUp;
+            bool hidden = IsHidden;
             for (int i = 0; i < renderers.Length; i++)
             {
                 // Small parts have no shadow that could stay, so they are simply switched off.
