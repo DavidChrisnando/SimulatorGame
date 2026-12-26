@@ -105,9 +105,16 @@ namespace HotelJuragan.Tests
             motion.Play(PersonMove.Dance, 1.5f);
             Assert.AreEqual(PersonMove.Dance, motion.Playing);
             yield return WaitFor(() => WalkMotion.MoveIn(motion.Shown) == PersonMove.Dance, "the dance");
+            Assert.AreEqual(0, HandThings.Shown);
+            foreach (PersonMove move in new[] { PersonMove.Sweep, PersonMove.Drink })
+            {
+                motion.Play(move);
+                yield return WaitFor(() => motion.Visible == move && HandThings.Shown == 1, "the thing in the hand");
+            }
             motion.Play(PersonMove.Sleep, 1.5f);
             yield return WaitFor(() => WalkMotion.MoveIn(motion.Shown) == PersonMove.Sleep, "the next move");
             Assert.Greater(motion.GetComponent<Renderer>().localBounds.size.z, 2f, "Someone who lies is longer.");
+            Assert.AreEqual(0, HandThings.Shown);
             yield return WaitFor(() => motion.Playing == PersonMove.None, "the end of the time");
             yield return WaitFor(() => motion.Shown == standing, "the owner to stand exactly as before");
             Assert.Less(motion.GetComponent<Renderer>().localBounds.size.z, 1f);
