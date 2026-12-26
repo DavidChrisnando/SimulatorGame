@@ -95,6 +95,20 @@ namespace HotelJuragan.Tests
             }
         }
 
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator BuSriWavesWhenTheOwnerComesBy()
+        {
+            yield return OpenOn(Friday, 12 * 60);
+            WalkMotion buSri = WalkMotion.Of(GameObject.Find("Bu Sri").transform);
+            Assert.IsNotNull(buSri);
+            Assert.AreNotEqual(PersonMove.Wave, buSri.Playing, "The owner is far away.");
+            yield return WalkTo(new Vector3(-0.6f, 0f, 2.6f));
+            yield return WalkTo(new Vector3(-9.6f, 0f, 2.6f));
+            yield return WaitFor(() => buSri.Playing == PersonMove.Wave, 5f, "Bu Sri to wave");
+            yield return WaitFor(() => buSri.Playing != PersonMove.Wave, 5f, "Bu Sri to go on");
+        }
+
         private static int PeopleWho(PersonMove move) =>
             Object.FindObjectsByType<GuestActor>(FindObjectsSortMode.None).Count(actor => WalkMotion.Of(actor) != null && WalkMotion.Of(actor).Playing == move);
 

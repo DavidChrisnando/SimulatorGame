@@ -31,6 +31,15 @@ namespace HotelJuragan.EditorTools
             b.Connect(spot, "gathering", gathering);
         }
 
+        /// <summary>Bu Sri and Dimas stand in one place all day, so they get something to do.</summary>
+        private static void BuildHabits(SceneBuilder b, HotelDirector director)
+        {
+            foreach (string person in new[] { "Bu Sri", "Receptionist" })
+            {
+                b.Connect(SceneBuilder.Need<Habits>(b.Find(person)), "director", director);
+            }
+        }
+
         /// <summary>They look at the street, or at this point. Whoever stands at it looks at the street.</summary>
         private static Object[] StandingPlaces(SceneBuilder b, Transform points, string name, Vector3? lookAt, params Vector3[] places)
         {
