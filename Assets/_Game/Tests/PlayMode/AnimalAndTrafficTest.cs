@@ -42,10 +42,14 @@ namespace HotelJuragan.Tests
 
             Transform owner = Object.FindFirstObjectByType<OwnerController>().transform;
             Time.timeScale = 3f;
+            // While a truck is there nothing comes by itself, only what the test sends.
+            GameObject truck = Object.FindFirstObjectByType<DeliveryView>().transform.Find("Delivery truck").gameObject;
+            truck.SetActive(true);
             foreach (Ride ride in new[] { Ride.Becak, Ride.Car })
             {
-                Put(owner, Lane);
+                Put(owner, 1.5f);
                 yield return SmallLifeTest.WaitUntil(() => traffic.Count == 0, "The street is free again.");
+                Put(owner, Lane);
                 traffic.Send(ride);
                 float closest = float.MaxValue;
                 yield return SmallLifeTest.WaitUntil(() =>
@@ -65,8 +69,6 @@ namespace HotelJuragan.Tests
             }
 
             // A truck at the gate keeps the next ones away.
-            GameObject truck = Object.FindFirstObjectByType<DeliveryView>().transform.Find("Delivery truck").gameObject;
-            truck.SetActive(true);
             yield return SmallLifeTest.WaitUntil(() => traffic.Count == 0, "The last one is gone.");
             Time.timeScale = 8f;
             float end = Time.time + 70f;

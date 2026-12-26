@@ -20,8 +20,9 @@ namespace HotelJuragan.EditorTools
             b.Shape("Hand broom ends", broom, PrimitiveType.Cube, new Vector3(0f, -0.79f, 0f), new Vector3(0.23f, 0.09f, 0.08f), twigs, false);
 
             Transform glass = b.Group("Hand glass", all);
-            b.Shape("Hand glass tea", glass, PrimitiveType.Cylinder, new Vector3(-0.005f, 0.015f, 0.04f), new Vector3(0.075f, 0.042f, 0.075f), Colour("Cat orange", 0.93f, 0.56f, 0.2f), false);
-            b.Shape("Hand glass rim", glass, PrimitiveType.Cylinder, new Vector3(-0.005f, 0.069f, 0.04f), new Vector3(0.079f, 0.013f, 0.079f), Colour("Sheet", 0.93f, 0.92f, 0.88f), false);
+            b.Shape("Hand glass tea", glass, PrimitiveType.Cylinder, new Vector3(-0.005f, 0.015f, 0.04f), new Vector3(0.075f, 0.042f, 0.075f), Colour("Sweet tea", 0.6f, 0.27f, 0.1f), false);
+            b.Shape("Hand glass rim", glass, PrimitiveType.Cylinder, new Vector3(-0.005f, 0.069f, 0.04f), new Vector3(0.079f, 0.013f, 0.079f), Colour("Langit", 0.66f, 0.84f, 0.92f), false);
+            b.Shape("Hand glass straw", glass, PrimitiveType.Cylinder, new Vector3(-0.02f, 0.1f, 0.05f), new Vector3(0.012f, 0.05f, 0.012f), Colour("Accent", 0.15f, 0.55f, 0.65f), false, new Vector3(0f, 0f, 12f));
 
             var things = SceneBuilder.Need<HandThings>(ObjectOf(all));
             b.Connect(things, "broom", ObjectOf(broom));
