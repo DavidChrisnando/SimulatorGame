@@ -780,6 +780,9 @@ namespace HotelJuragan.EditorTools
         /// <summary>Every street lamp. The light comes from here and falls straight down.</summary>
         public static readonly Vector3[] StreetLamps = LampPoles.Select(pole => pole.foot + V(0f, 3.62f, pole.way * 0.78f)).Append(EastPole + V(0f, 3.62f, -0.78f)).ToArray();
 
+        /// <summary>Every electricity pole of the village, also the two in StreetShapes.</summary>
+        public static readonly Vector3[] PoleFeet = Poles.Select(pole => pole.foot).Append(WestPole).Append(EastPole).ToArray();
+
         /// <summary>The same lamp as the one in StreetShapes: an arm, a metal cap and the glass below it.</summary>
         private static void StreetLamp(SolidShape s, Vector3 foot, float way)
         {

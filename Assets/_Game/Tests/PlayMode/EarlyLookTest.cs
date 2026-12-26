@@ -15,9 +15,9 @@ namespace HotelJuragan.Tests
     /// <summary>Before the first star the hotel looks simple. With it the usual look comes by itself, and nobody walks differently.</summary>
     public sealed class EarlyLookTest
     {
-        private static readonly string[] Early = { "Early sign model", "Early reception model", "Early roof model", "Early wash model", "Early wash suds", "Early street model" };
-        private static readonly string[] Usual = { "Reception table", "Reception roof model", "Washing machine", "Washing machine ring", "Washing machine cloth 1", "Washing machine cloth 2", "Asphalt", "Street ground model" };
-        private static readonly string[] Solid = { "Reception table", "Reception roof cover", "Washing machine", "Business sign west post", "Business sign east post" };
+        private static readonly string[] Early = { "Early sign model", "Early reception model", "Early roof model", "Early wash model", "Early wash suds", "Early street model", "Early house model" };
+        private static readonly string[] Usual = { "Reception table", "Reception roof model", "Washing machine", "Washing machine ring", "Washing machine cloth 1", "Washing machine cloth 2", "Asphalt", "Street ground model", "House model" };
+        private static readonly string[] Solid = { "Reception table", "Reception roof cover", "Washing machine", "Business sign west post", "Business sign east post", "House walls", "Warung counter" };
 
         [TearDown]
         public void TearDown() => TestScene.CleanUp();
@@ -49,6 +49,67 @@ namespace HotelJuragan.Tests
             int replaced = 12 + HouseShapes.ReceptionRoof().Triangles + machine;
             int early = EarlyShapes.Sign().Triangles + table.Triangles + EarlyShapes.PalmRoof().Triangles + wash.Triangles + EarlyShapes.Suds().Triangles;
             Assert.LessOrEqual(early, replaced + 600);
+        }
+
+        [Test]
+        public void TheOldThingsCoverTheUsualOnes()
+        {
+            // The house has the same size, and all of the usual things stay under what covers them.
+            SolidShape house = EarlyShapes.House(), usual = HouseShapes.House();
+            Assert.AreEqual(usual.Points.Max(point => point.y), house.Points.Max(point => point.y), 0.001f);
+            Assert.AreEqual(usual.Points.Min(point => point.x), house.Points.Min(point => point.x), 0.001f);
+            Assert.AreEqual(usual.Points.Min(point => point.z), house.Points.Min(point => point.z), 0.001f);
+            Assert.IsFalse(house.Tones.Any(tone => tone == (int)SolidShape.Tone.Glass || tone == (int)SolidShape.Tone.HouseWall), "Nothing kept its new look.");
+            foreach (SolidShape shape in new[] { house, EarlyShapes.WarungThings() })
+            {
+                Assert.AreEqual(shape.Points.Count, shape.Tones.Count);
+                Assert.AreEqual(shape.Points.Count, shape.Sways.Count);
+            }
+
+            SolidShape warung = EarlyShapes.WarungThings();
+            Assert.IsTrue(warung.Points.All(point => point.z > -2.155f), "The letters are 2.16 metres before the middle.");
+            SolidShape rack = EarlyShapes.Rack();
+            Assert.IsTrue(rack.Points.All(point => point.x < 0f ? point.x > -1.03f && Mathf.Abs(point.z) < 0.28f : point.z > -0.4f), "Not in the owner's way.");
+            SolidShape spout = EarlyShapes.Spout();
+            Assert.IsTrue(spout.Points.All(point => point.y < 0.25f || point.x < 0.23f), "Nobody bumps into the pipe.");
+            foreach (Vector3 light in KampungShapes.StreetLamps)
+            {
+                // The hat begins above the glass, and it is over it.
+                Assert.IsTrue(EarlyShapes.PolesAndLamps().Points.Any(point => (point - light - 0.4f * Vector3.up).sqrMagnitude < 0.0001f), "A hat over the lamp at " + light);
+            }
+
+            // The shapes that cover something are all more than before. The house is lighter than the usual one.
+            int more = house.Triangles - usual.Triangles + warung.Triangles + rack.Triangles + spout.Triangles + EarlyShapes.Cleaning().Triangles + EarlyShapes.PolesAndLamps().Triangles;
+            Assert.LessOrEqual(more, 600);
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheOldThingsGoWithTheFirstStar()
+        {
+            yield return TestScene.LoadNewGame();
+            HotelGame game = Object.FindFirstObjectByType<HotelDirector>().Game;
+            game.TidyLand();
+            Assert.IsTrue(game.StartBuilding(game.Rooms[0]));
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            foreach (int stars in new[] { 0, 1 })
+            {
+                yield return Open(stars, 12);
+                Transform[] all = Object.FindFirstObjectByType<GeneratedRoot>().GetComponentsInChildren<Transform>(true);
+                foreach ((string name, string place) in new[]
+                {
+                    ("Early warung model", "Warung Bu Sri"), ("Early rack model", "Storage"), ("Early spout model", "Yard tap"),
+                    ("Early cleaning model", "Sari corner"), ("Early poles model", "Kampung")
+                })
+                {
+                    Transform thing = all.FirstOrDefault(item => item.name == name);
+                    Assert.IsNotNull(thing, name + " is missing. Run Build Neighbourhood.");
+                    Assert.AreEqual(stars == 0, thing.gameObject.activeSelf, $"{name} with {stars} stars."); // Its place may still be closed.
+                    Assert.AreEqual(place, thing.parent.name);
+                    Assert.IsEmpty(thing.GetComponentsInChildren<Collider>(true), name + " must not stop anyone.");
+                }
+            }
         }
 
         [UnityTest]
