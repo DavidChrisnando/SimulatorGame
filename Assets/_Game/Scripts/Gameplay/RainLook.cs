@@ -17,7 +17,7 @@ namespace HotelJuragan.Gameplay
 
         // The map of the roofs: from the pink house to the workshop, and from the pos ronda to behind the rooms, one dot for each quarter of a metre.
         private const int MapWidth = 272;
-        private const int MapDepth = 100;
+        private const int MapDepth = 152; // To z 30, behind the houses on the path behind the hotel.
         private const float Dot = 0.25f;
         private const float MapWest = -34f;
         private const float MapSouth = -8f;

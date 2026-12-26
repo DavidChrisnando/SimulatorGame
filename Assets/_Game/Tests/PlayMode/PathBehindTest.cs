@@ -30,6 +30,7 @@ namespace HotelJuragan.Tests
             {
                 owner.MoveTo(new Vector3(x, 0f, 2f), Quaternion.identity);
                 yield return Push(new Vector2(0f, 1f), 1.5f);
+                Assert.Greater(owner.transform.position.z, 3.2f, "They walked up to it.");
                 Assert.Less(owner.transform.position.z, 4f, "The barrier is closed.");
                 Assert.AreEqual(director.Texts.Get("village.area.1"), owner.GetComponent<OwnerInteractor>().Current.InfoTitle);
             }
@@ -54,8 +55,10 @@ namespace HotelJuragan.Tests
                     AssertInSight(camera);
                 }
             }
+            camera.FaceNorth(); // The joystick follows the camera.
             owner.MoveTo(new Vector3(0f, 0f, 19f), Quaternion.identity);
             yield return Push(new Vector2(0f, 1f), 1f);
+            Assert.Greater(owner.transform.position.z, 19.5f, "They walked north.");
             Assert.Less(owner.transform.position.z, 20.5f, "Nobody walks into the houses.");
             yield return null;
             Assert.IsTrue(director.IsOwnerOutside);
@@ -107,7 +110,12 @@ namespace HotelJuragan.Tests
             visit.Recover(); // Twice does nothing more.
             var panel = Object.FindFirstObjectByType<ChoicePanel>();
             yield return WaitFor(() => panel.IsOpen, 8f, "the midwife");
-            Assert.Less(Vector3.Distance(owner.transform.position, new Vector3(18.7f, 0f, 3.3f)), 0.4f);
+            Assert.Less(Vector3.Distance(owner.transform.position, ClinicVisit.WakesAt), 0.15f, "Nothing solid pushed them away.");
+            foreach (Collider solid in Physics.OverlapCapsule(ClinicVisit.WakesAt + Vector3.up * 0.4f, ClinicVisit.WakesAt + Vector3.up * 1.4f, 0.3f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                Assert.IsTrue(solid.transform.IsChildOf(owner.transform), solid.name + " stands where the owner wakes up.");
+            }
+            Assert.IsFalse(director.IsOwnerOutside, "The clock keeps its usual speed.");
             Assert.IsNotNull(GameObject.Find("Midwife"));
             Assert.IsNull(GameObject.Find("Clinic dark"));
             Assert.LessOrEqual(game.Clock.Minute - minute, 1, "The clock stood still.");
@@ -151,11 +159,14 @@ namespace HotelJuragan.Tests
             game.OpenBusiness();
             game.AddTestStays(6);
             Assert.IsTrue(game.BuyBreakfastDisplay());
+            yield return null; // Saving happens at the end of the frame.
             SaveData save = game.ToSave();
             save.stars = stars;
             save.plannedDay = 2;
             save.visitors.Clear();
             save.minute = GameClock.StartOfDay(2) + 9 * 60 + 30;
+            Assert.IsNull(save.FindProblem());
+            director.enabled = false; // So it can't write over this save.
             SaveFile.Write(save);
             yield return TestScene.LoadAgain();
             FindParts();

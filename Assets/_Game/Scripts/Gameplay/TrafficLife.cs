@@ -182,10 +182,17 @@ namespace HotelJuragan.Gameplay
             return last;
         }
 
+        /// <summary>The look of the next one. HasEngine is about the last one, because a vehicle changes its look only when it is sent.</summary>
+        private bool WillHaveEngine(int i)
+        {
+            if ((Ride)i == Ride.SecondMotorbike && EarlyLooks.IsEarly(director.Game) && vehicles[i].TryGetComponent(out EarlyMesh _)) return false;
+            return i <= (int)Ride.Car;
+        }
+
         /// <summary>Never the same one twice. In the rain only those with an engine come.</summary>
         private float Chance(int i, float hour, bool isRaining)
         {
-            if (vehicles[i] == null || (Ride)i == last || hour < FirstHours[i] || hour >= LastHours[i] || isRaining && !HasEngine((Ride)i)) return 0f;
+            if (vehicles[i] == null || (Ride)i == last || hour < FirstHours[i] || hour >= LastHours[i] || isRaining && !WillHaveEngine(i)) return 0f;
             return EarlyLooks.IsEarly(director.Game) ? EarlyChances[i] : Chances[i];
         }
 
