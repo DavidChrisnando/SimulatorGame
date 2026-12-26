@@ -60,6 +60,8 @@ half3 CozyFourGlints(int four, float3 place, half3 way, half3 wet)
     half4 sharp = soft * soft;
     sharp *= sharp;                // power 32: and a clear one in puddles.
     half4 lit = (soft * (0.14 * wet.z) + sharp * (0.55 * wet.y + 0.12 * wet.z)) * fade;
+    // The pale light around the owner isn't a lamp, so nothing mirrors it. Real lamps have more red than blue.
+    lit *= step(_CozyLampBlue[four], _CozyLampRed[four]);
     return half3(dot(lit, _CozyLampRed[four]), dot(lit, _CozyLampGreen[four]), dot(lit, _CozyLampBlue[four]));
 }
 
@@ -70,7 +72,10 @@ half3 CozyWetShine(half3 wet, float3 place, half3 normal, half3 toEye)
     // Clouds, so a puddle isn't one flat colour.
     half clouds = half(0.8 + 0.5 * sin(place.x * 1.7 + place.z * 2.9 + 1.4 * sin(place.z * 1.9 - place.x * 0.8)));
     half mirror = wet.z * (0.02 + 0.3 * edge * edge) + wet.y * clouds * (0.02 + 0.36 * edge);
-    half3 light = _CozySky.rgb * mirror;
+    // The light of the shade stays rather bright at night, so everybody can see. The sky that a puddle mirrors is dark by then,
+    // or the puddles look like snow.
+    half byDay = smoothstep(0.22, 0.36, dot(_CozySky.rgb, half3(0.2126, 0.7152, 0.0722)));
+    half3 light = _CozySky.rgb * (mirror * lerp(0.42, 1.0, byDay));
     UNITY_BRANCH
     if (_CozyLampsOn > 0.0)
     {

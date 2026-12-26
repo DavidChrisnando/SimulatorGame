@@ -1,5 +1,5 @@
 // The rain around the camera: thin drops and small rings where they land. Everything moves here, so the game never touches the
-// shapes and it is one draw. The file Rain.asset only says which square is which drop. RainLook.cs switches it on. Below a
+// shapes and it is one draw. The file Rain.asset only says which triangle is which drop. RainLook.cs switches it on. Below a
 // roof there is no rain. It is drawn before signs and markers, so it never lies on top of words and prices.
 Shader "Hotel Juragan/Rain"
 {

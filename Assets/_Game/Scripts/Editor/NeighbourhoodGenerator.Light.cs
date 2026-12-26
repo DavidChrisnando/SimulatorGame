@@ -266,7 +266,7 @@ namespace HotelJuragan.EditorTools
         {
             const int falling = 2000;
             const int splashes = 600;
-            string path = LightFolder + "/Rain shape.asset";
+            string path = LightFolder + "/Rain drops.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (mesh != null) return mesh;
 
@@ -277,19 +277,20 @@ namespace HotelJuragan.EditorTools
             var triangles = new List<int>();
             for (int i = 0; i < falling + splashes; i++)
             {
-                // The same place at all four corners. The shader moves them apart.
+                // One triangle for each drop, large enough for the square that CozyDropShape fills. The same place at
+                // all three corners, and the shader moves them apart.
                 var seed = new Vector3(Next(), Next(), Next());
                 float kind = i < falling ? 0f : 1f;
                 float number = Next();
                 int first = seeds.Count;
-                for (int corner = 0; corner < 4; corner++)
+                foreach (Vector2 corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 3f), new Vector2(3f, -1f) })
                 {
                     seeds.Add(seed);
-                    corners.Add(new Vector4(corner % 2 * 2 - 1, corner / 2 * 2 - 1, kind, number));
+                    corners.Add(new Vector4(corner.x, corner.y, kind, number));
                 }
-                triangles.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
+                triangles.AddRange(new[] { first, first + 1, first + 2 });
             }
-            mesh = new Mesh { name = "Rain shape" };
+            mesh = new Mesh { name = "Rain drops" };
             mesh.SetVertices(seeds);
             mesh.SetUVs(0, corners);
             mesh.SetTriangles(triangles, 0);

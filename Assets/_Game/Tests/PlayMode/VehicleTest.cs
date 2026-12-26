@@ -116,7 +116,7 @@ namespace HotelJuragan.Tests
             owner.TouchMove = Vector2.zero;
             yield return Watch(bike, 0.3f);
             float z = owner.transform.position.z;
-            Assert.That(z - Lane, Is.InRange(0.7f, 1.7f), "Out of the way, and not farther.");
+            Assert.That(z - Lane, Is.InRange(0.95f, 1.7f), "Out of the way, and not farther.");
             Assert.Less(owner.transform.position.y, 0.2f, "Not lifted.");
             Assert.Less(traffic.SpeedOf(Ride.Motorbike), 0.05f, "The driver stops.");
             float place = bike.position.x;

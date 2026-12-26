@@ -35,7 +35,7 @@ namespace HotelJuragan.Gameplay
         private static readonly float[] FirstHours = { 5.3f, 6f, 6f, 6.5f, 9.5f };
         private static readonly float[] LastHours = { 22.5f, 21.5f, 21.5f, 18f, 20.5f };
         private static readonly float[] Chances = { 0.28f, 0.22f, 0.16f, 0.18f, 0.16f };
-        private static readonly float[] EarlyChances = { 0.26f, 0.16f, 0.04f, 0.32f, 0.22f }; // Before the first star: a quiet, older kampung.
+        private static readonly float[] EarlyChances = { 0.22f, 0.16f, 0.12f, 0.29f, 0.21f }; // Before the first star: a quiet, older kampung.
 
         private static readonly int LampsId = Shader.PropertyToID("_TrafficLamps");
 
@@ -90,9 +90,16 @@ namespace HotelJuragan.Gameplay
         {
             for (int i = 0; outCount > 0 && i <= (int)Ride.Car && i < vehicles.Length; i++)
             {
-                if (IsHere(i) && Mathf.Abs(places[i] - x) < metres) return true;
+                if (IsHere(i) && HasEngine((Ride)i) && Mathf.Abs(places[i] - x) < metres) return true;
             }
             return false;
+        }
+
+        /// <summary>False for what someone pedals or pushes. Before the first star a bicycle comes instead of the second motorbike.</summary>
+        public bool HasEngine(Ride ride)
+        {
+            if (ride == Ride.SecondMotorbike && vehicles[(int)ride].TryGetComponent(out EarlyMesh look) && look.IsWorn) return false;
+            return ride <= Ride.Car;
         }
 
         /// <summary>How many real seconds usually pass until the next one, or 0 if nothing comes at this hour.</summary>
@@ -178,7 +185,7 @@ namespace HotelJuragan.Gameplay
         /// <summary>Never the same one twice. In the rain only those with an engine come.</summary>
         private float Chance(int i, float hour, bool isRaining)
         {
-            if (vehicles[i] == null || (Ride)i == last || hour < FirstHours[i] || hour >= LastHours[i] || isRaining && i > (int)Ride.Car) return 0f;
+            if (vehicles[i] == null || (Ride)i == last || hour < FirstHours[i] || hour >= LastHours[i] || isRaining && !HasEngine((Ride)i)) return 0f;
             return EarlyLooks.IsEarly(director.Game) ? EarlyChances[i] : Chances[i];
         }
 

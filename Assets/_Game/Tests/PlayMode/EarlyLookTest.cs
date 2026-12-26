@@ -15,8 +15,8 @@ namespace HotelJuragan.Tests
     /// <summary>Before the first star the hotel looks simple. With it the usual look comes by itself, and nobody walks differently.</summary>
     public sealed class EarlyLookTest
     {
-        private static readonly string[] Early = { "Early sign model", "Early reception model", "Early roof model", "Early wash model", "Early wash suds" };
-        private static readonly string[] Usual = { "Reception table", "Reception roof model", "Washing machine", "Washing machine ring", "Washing machine cloth 1", "Washing machine cloth 2" };
+        private static readonly string[] Early = { "Early sign model", "Early reception model", "Early roof model", "Early wash model", "Early wash suds", "Early street model" };
+        private static readonly string[] Usual = { "Reception table", "Reception roof model", "Washing machine", "Washing machine ring", "Washing machine cloth 1", "Washing machine cloth 2", "Asphalt", "Street ground model" };
         private static readonly string[] Solid = { "Reception table", "Reception roof cover", "Washing machine", "Business sign west post", "Business sign east post" };
 
         [TearDown]
@@ -104,6 +104,88 @@ namespace HotelJuragan.Tests
                 var lamp = GameObject.Find("Reception lamp").GetComponent<NightLamps>();
                 Assert.IsTrue(lamp.IsLit && lamp.IsInView, $"Lit in the evening with {stars} stars.");
                 Assert.AreEqual(stars == 0, GameObject.Find("Early reception model") != null);
+            }
+        }
+
+        [Test]
+        public void OldVehiclesFitTheSameBoxesAndAreNoHeavier()
+        {
+            void Fits(string name, SolidShape old, int most, Vector3 size)
+            {
+                Assert.LessOrEqual(old.Triangles, most, name);
+                Assert.AreEqual(0f, old.Points.Min(point => point.y), 0.03f, name + " stands on the road.");
+                float length = old.Points.Max(point => point.x) - old.Points.Min(point => point.x), width = old.Points.Max(point => point.z) - old.Points.Min(point => point.z);
+                Assert.AreEqual(size.x, length, 0.2f, name + " is this long.");
+                Assert.AreEqual(size.z, width, 0.15f, name + " is this wide.");
+                Assert.Less(old.Points.Max(point => point.y), size.y, name + " isn't taller than what is solid.");
+            }
+            int usual = VehicleShapes.Car(SolidShape.Tone.White, SolidShape.Tone.Orange, SolidShape.Tone.Orange).Triangles;
+            Fits("The old motorbike", VehicleShapes.OldMotorbike(true), VehicleShapes.Motorbike(SolidShape.Tone.Red, SolidShape.Tone.RedDark, true).Triangles, DeliveryView.SizeOf(0));
+            Fits("The old truck", VehicleShapes.OldTruck(), VehicleShapes.Truck().Triangles, DeliveryView.SizeOf(1));
+            Fits("The pickup", VehicleShapes.OldPickup(), usual, DeliveryView.SizeOf(2));
+            Fits("The oplet", VehicleShapes.Oplet(), usual, TrafficLife.SizeOf(Ride.Car));
+
+            foreach ((LivingShape old, LivingShape later) in new[]
+            {
+                (TrafficShapes.OldMotorbike(), TrafficShapes.Motorbike()), (TrafficShapes.LoadedBicycle(), TrafficShapes.Scooter()), (TrafficShapes.Oplet(), TrafficShapes.Car())
+            })
+            {
+                Assert.LessOrEqual(old.Triangles, later.Triangles);
+                Assert.AreEqual(later.Room, old.Room, "Unity leaves both out of the picture at the same place.");
+                for (int i = 0; i < old.Points.Count; i++)
+                {
+                    if (old.Owns[i].y != LivingShape.Wheel) continue;
+                    // A wheel that turns stays above the road and touches it.
+                    Vector4 middle = old.Homes[i];
+                    Assert.LessOrEqual(new Vector2(old.Points[i].x, old.Points[i].y).magnitude, middle.y + 0.001f, "Under the road.");
+                }
+            }
+        }
+
+        /// <summary>A vehicle chooses its look where nobody sees it, when it is sent.</summary>
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator OldVehiclesComeUntilTheFirstStar()
+        {
+            yield return TestScene.LoadNewGame();
+            yield return null;
+            AssertVehicles(true);
+            Bounds street = GameObject.Find("Early street model").GetComponent<Renderer>().bounds;
+            Assert.IsTrue(street.min.x <= -30f && street.max.x >= 30f, "All of the street.");
+            HotelGame game = Object.FindFirstObjectByType<HotelDirector>().Game;
+            game.TidyLand();
+            Assert.IsTrue(game.StartBuilding(game.Rooms[0]));
+            game.FinishBuilding(game.Rooms[0]);
+            game.OpenBusiness();
+            yield return OpenWithOneStar();
+            AssertVehicles(false);
+        }
+
+        private static void AssertVehicles(bool isEarly)
+        {
+            var traffic = Object.FindFirstObjectByType<TrafficLife>();
+            foreach (Ride ride in new[] { Ride.Motorbike, Ride.SecondMotorbike, Ride.Car, Ride.Becak }) traffic.Send(ride);
+            foreach ((string name, string old, string usual) in new[]
+            {
+                ("Passing motorbike", "Early passing motorbike", "Passing motorbike"), ("Passing scooter", "Early passing bicycle", "Passing scooter"),
+                ("Passing car", "Early passing oplet", "Passing car"), ("Passing becak", "Passing becak", "Passing becak")
+            })
+            {
+                Assert.AreEqual(isEarly ? old : usual, traffic.transform.Find(name).GetComponent<MeshFilter>().sharedMesh.name, "Run Build Neighbourhood.");
+            }
+            Assert.AreEqual(!isEarly, traffic.HasEngine(Ride.SecondMotorbike), "A bicycle makes no noise.");
+            Assert.IsTrue(traffic.HasEngine(Ride.Car) && !traffic.HasEngine(Ride.Becak));
+
+            Transform deliveries = Object.FindFirstObjectByType<DeliveryView>().transform;
+            foreach ((string name, string old, string usual) in new[]
+            {
+                ("Delivery motorbike", "Early motorbike delivery", "Motorbike delivery"), ("Delivery truck", "Early truck", "Truck"), ("Delivery car", "Early pickup", "Car delivery")
+            })
+            {
+                Transform vehicle = deliveries.Find(name);
+                vehicle.gameObject.SetActive(true);
+                Assert.AreEqual(isEarly ? old : usual, vehicle.Find(name + " model").GetComponent<MeshFilter>().sharedMesh.name, "Run Build Neighbourhood.");
+                vehicle.gameObject.SetActive(false);
             }
         }
 

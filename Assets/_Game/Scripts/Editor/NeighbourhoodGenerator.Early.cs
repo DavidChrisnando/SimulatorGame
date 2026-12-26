@@ -17,6 +17,8 @@ namespace HotelJuragan.EditorTools
             // Inside the group of the usual roof, so the camera hides both in the same way.
             Early(b, plot, director, "Early roof", EarlyModel(b, "Early roof", "Reception roof", EarlyShapes.PalmRoof), "Reception roof model");
 
+            BuildEarlyStreet(b, plot, director);
+
             GameObject wash = EarlyModel(b, "Early wash", "Storage", EarlyShapes.Wash);
             EarlyLooks look = Early(b, plot, director, "Early wash", wash, "Washing machine", "Washing machine ring", "Washing machine cloth 1", "Washing machine cloth 2");
             Transform storage = Of(b.Find("Storage"));
@@ -39,6 +41,33 @@ namespace HotelJuragan.EditorTools
             b.Model("Early wash suds model", suds.transform, Vector3.zero, SolidShape.Load("Early suds", EarlyShapes.Suds), new[] { HouseColours() }, false);
             b.Connect(look, "early", wash, suds);
             b.Connect(look, "washing", suds.GetComponent<Spin>());
+        }
+
+        /// <summary>A road of earth with the rest of some old tar, which the village repairs for the first star. It hides the asphalt under it.</summary>
+        private static void BuildEarlyStreet(SceneBuilder b, Transform plot, HotelDirector director)
+        {
+            Material colours = PictureColours("Street colours", StreetShapes.LoadColours());
+            GameObject road = b.Model("Early street model", Of(b.Find("Street")), Vector3.zero, StreetShapes.Load("Early street", StreetShapes.EarlyGround), new[] { colours }, false);
+            Early(b, plot, director, "Early street", road, "Asphalt", "Street ground model");
+        }
+
+        /// <summary>The old vehicles have the same places, sizes and colliders. The becak and the food cart are old enough.</summary>
+        private static void BuildEarlyVehicles(SceneBuilder b, HotelDirector director)
+        {
+            void Old(string id, Mesh mesh)
+            {
+                GameObject vehicle = b.Find(id);
+                if (vehicle == null) return;
+                var look = SceneBuilder.Need<EarlyMesh>(vehicle);
+                b.Connect(look, "director", director);
+                b.Connect(look, "early", mesh);
+            }
+            Old("Passing motorbike", LivingShape.Load("Early passing motorbike", TrafficShapes.OldMotorbike));
+            Old("Passing scooter", LivingShape.Load("Early passing bicycle", TrafficShapes.LoadedBicycle));
+            Old("Passing car", LivingShape.Load("Early passing oplet", TrafficShapes.Oplet));
+            Old("Delivery motorbike model", SolidShape.Load("Early motorbike delivery", () => VehicleShapes.OldMotorbike(true)));
+            Old("Delivery truck model", SolidShape.Load("Early truck", VehicleShapes.OldTruck));
+            Old("Delivery car model", SolidShape.Load("Early pickup", VehicleShapes.OldPickup));
         }
 
         /// <summary>Null if someone deleted the model or its place.</summary>

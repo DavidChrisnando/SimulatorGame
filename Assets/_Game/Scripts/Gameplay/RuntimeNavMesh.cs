@@ -59,7 +59,9 @@ namespace HotelJuragan.Gameplay
             var sources = new List<NavMeshBuildSource>();
             NavMeshBuilder.CollectSources(Area, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
             // The bathroom is closed for the owner while a guest is in it, and that guest has to come out again.
-            sources.RemoveAll(source => source.component != null && source.component.name == BathroomFixtures.ClosedDoorName);
+            // Pak RT goes home again. A room that is finished while he stands at the gate would leave a hole in the pavement.
+            sources.RemoveAll(source => source.component != null
+                && (source.component.name == BathroomFixtures.ClosedDoorName || source.component.TryGetComponent(out PakRtSpot _)));
             StreetPlan.AddTo(sources); // Every time, or people would forget the pavement after something is built.
             return sources;
         }
