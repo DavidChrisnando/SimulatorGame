@@ -1534,3 +1534,15 @@ quest.4.say.4.1 = Rara langsung telepon! Dia hampir nggak percaya tanah kosong y
 quest.4.say.4.2 = Katanya dia mau cari tiket buat pulang. Ini, satu saya cetak buat kamu. Makasih, ya, Nak.
 quest.4.answer.4 = Senang bisa bantu, Bu
 quest.4.kept = Foto jalan kita di meja resepsionis
+
+# The map of the village
+map.street = Jalan kampung
+map.path = Jalan belakang
+map.fields = Sawah
+map.square = Lapangan
+map.warung = Warung
+map.clinic = Klinik
+# Instead of the hotel's own name, if that is too long for its sign.
+map.hotel = Hotel
+# For a part that still has to be made. Keep it short.
+map.soon = Segera
