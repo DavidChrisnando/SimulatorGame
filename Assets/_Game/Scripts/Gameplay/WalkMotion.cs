@@ -44,8 +44,11 @@ namespace HotelJuragan.Gameplay
 
         [Tooltip("Only for the owner: the things in the hands. Both arms hold them.")]
         [SerializeField] private Transform hands;
+        [Tooltip("The simple shapes for the shadows. Empty: the model makes its shadow itself.")]
+        [SerializeField] private SimpleShadows shadows;
 
         private MeshRenderer body;
+        private BodyShadow shadow; // Null for the exact shadow of the model, or for none.
         private WalkStyle style;
         private Vector3 lastPlace;
         private float lastTurn;
@@ -111,6 +114,7 @@ namespace HotelJuragan.Gameplay
         private void Awake()
         {
             body = GetComponent<MeshRenderer>();
+            if (shadows != null) shadow = BodyShadow.For(body);
             if (hands != null)
             {
                 handsPlace = hands.localPosition;
@@ -124,6 +128,7 @@ namespace HotelJuragan.Gameplay
         public void Fit(Mesh model)
         {
             string id = model != null ? model.name : "";
+            if (shadow != null) shadow.Fit(shadows.For(model));
             if (hasOwnBounds && visible != PersonMove.Sleep) UseBoundsOfModel();
             eyes = EyesOf(id);
             broad = BroadOf(id);
@@ -188,7 +193,7 @@ namespace HotelJuragan.Gameplay
             EndMoveAtOnce();
             StandStill();
             shown = 0;
-            body.SetShaderUserValue(0);
+            Tell(0);
         }
 
         private void StandStill()
@@ -207,7 +212,7 @@ namespace HotelJuragan.Gameplay
             float seconds = Time.deltaTime;
             if (seconds <= 0f) return; // The title and the pause screen.
             if (Time.time >= playUntil) Stop();
-            if (!body.isVisible)
+            if (!body.isVisible && (shadow == null || !shadow.IsVisible))
             {
                 if (swing > 0f) StandStill();
                 if (Playing != PersonMove.None || visible != PersonMove.None)
@@ -264,7 +269,7 @@ namespace HotelJuragan.Gameplay
                 ShowCarried(visible == PersonMove.None);
                 HandThings.Give(this);
                 // Someone who lies takes up another place than the model, and would vanish at the edge of the picture.
-                if (visible == PersonMove.Sleep) body.localBounds = new Bounds(new Vector3(0f, 0.85f, -0.5f), new Vector3(1.4f, 1.9f, 2.4f));
+                if (visible == PersonMove.Sleep) SetBounds(new Bounds(new Vector3(0f, 0.85f, -0.5f), new Vector3(1.4f, 1.9f, 2.4f)));
             }
             if (visible != PersonMove.None) strength = Mathf.MoveTowards(strength, 1f, part / SecondsFor(visible));
         }
@@ -276,7 +281,7 @@ namespace HotelJuragan.Gameplay
         private void UseBoundsOfModel()
         {
             Mesh model = GetComponent<MeshFilter>().sharedMesh;
-            if (model != null) body.localBounds = model.bounds;
+            if (model != null) SetBounds(model.bounds);
             hasOwnBounds = true; // From now on Unity doesn't follow the model by itself.
         }
 
@@ -375,7 +380,19 @@ namespace HotelJuragan.Gameplay
             number |= ((uint)style >> 1) << 31;
             if (number == shown) return;
             shown = number;
+            Tell(number);
+        }
+
+        private void Tell(uint number)
+        {
             body.SetShaderUserValue(number);
+            if (shadow != null) shadow.Show(number);
+        }
+
+        private void SetBounds(Bounds bounds)
+        {
+            body.localBounds = bounds;
+            if (shadow != null) shadow.Reach(bounds);
         }
 
         /// <summary>When a move began, in tenths of a second. Everybody dances in one beat. For sleepers it is the height of the eyes.</summary>

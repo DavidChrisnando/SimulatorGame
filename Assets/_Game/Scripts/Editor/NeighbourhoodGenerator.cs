@@ -959,7 +959,9 @@ namespace HotelJuragan.EditorTools
                 SceneBuilder.Place(item, position);
                 item.transform.localScale = Vector3.one;
                 item.GetComponent<MeshFilter>().sharedMesh = mesh;
-                item.GetComponent<MeshRenderer>().sharedMaterials = materials;
+                var renderer = item.GetComponent<MeshRenderer>();
+                renderer.sharedMaterials = materials;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // It would only fall on the shelf inside the display.
             });
         }
 
@@ -1516,7 +1518,12 @@ namespace HotelJuragan.EditorTools
         {
             GameObject model = RoomModel(file);
             Material[] materials = model.GetComponentInChildren<MeshRenderer>().sharedMaterials.Select(ModelColour).ToArray();
-            return b.Model(id, parent, position, model.GetComponentInChildren<MeshFilter>().sharedMesh, materials, hasShadow);
+            Mesh mesh = model.GetComponentInChildren<MeshFilter>().sharedMesh;
+            Mesh simple = hasShadow ? PropShadow(file, mesh) : null;
+            GameObject placed = b.Model(id, parent, position, mesh, materials, hasShadow && simple == null);
+            // Inside the model, so it moves and hides together with it.
+            if (placed != null && simple != null) b.ShadowOnly(id + " shadow", placed.transform, simple, materials[0]);
+            return placed;
         }
 
         /// <summary>The game's own material for a model. Almost all of them share one with a small picture of every colour.</summary>

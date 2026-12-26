@@ -197,6 +197,22 @@ namespace HotelJuragan.EditorTools
                 });
         }
 
+        /// <summary>Nobody sees this shape, only its shadow. It takes the place of the shadow of a detailed model.</summary>
+        public GameObject ShadowOnly(string id, Transform parent, Mesh mesh, Material material)
+        {
+            return Ensure(id, parent,
+                () => new GameObject(id, typeof(MeshFilter), typeof(MeshRenderer)),
+                item =>
+                {
+                    Place(item, Vector3.zero);
+                    item.GetComponent<MeshFilter>().sharedMesh = mesh;
+                    var renderer = item.GetComponent<MeshRenderer>();
+                    renderer.sharedMaterial = material;
+                    renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                    renderer.receiveShadows = false;
+                });
+        }
+
         /// <summary>
         /// A phone draws everything that casts a shadow twice. Nobody misses the shadow of a tile on the ground, a thin bar or a flower.
         /// </summary>
