@@ -82,6 +82,12 @@ namespace HotelJuragan.Tests
             LetItRain();
             yield return WaitFor(() => spot.ActionLabel != "", 25f, "someone to reach the roof");
             GuestActor body = PeopleFromStreet().Single();
+            // The door of Kamar 1 is so close that it would take the button.
+            var kamar1 = GameObject.Find("Kamar 1 spot").GetComponent<ActionSpot>();
+            foreach (Vector3 side in new[] { Vector3.right * 0.5f, Vector3.left * 0.5f, Vector3.back, GameObject.Find("Point door 1").transform.position - spot.transform.position })
+            {
+                Assert.AreSame(spot, ActionSpot.Closest(spot.transform.position + side, kamar1), "The person goes first at " + side);
+            }
             spot.Act();
             AssertSays("shelter.no");
             Assert.AreEqual("", spot.ActionLabel, "Only once.");

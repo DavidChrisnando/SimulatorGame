@@ -67,8 +67,8 @@ namespace HotelJuragan.Gameplay
 
         public override string ActionLabel => CanTalk ? director.Texts.Get("action.shelter") : "";
 
-        /// <summary>The door is so close that its card would hide what they say.</summary>
-        public override bool IsUrgent => IsAnswering;
+        /// <summary>They wait for the owner right beside the door of Kamar 1, which always has something of its own to offer. Its card would also hide what they say.</summary>
+        public override bool IsUrgent => CanTalk || IsAnswering;
 
         public override bool GivesWay => !CanTalk && !IsAnswering;
 
