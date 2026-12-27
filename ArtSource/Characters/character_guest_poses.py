@@ -4,7 +4,8 @@ Run it next to character_guest.py and character_owner.py:
     blender --background --factory-startup --python character_guest_poses.py -- OUTPUT_FOLDER
 Both use the same picture as Character_Guest_01, so all jacket colours work. None carries the backpack.
 
-Sit: the origin is the middle of the seat, and the face looks along -Y, like the standing guest.
+Sit: the origin is the middle of the seat, and the face looks along -Y, like the standing guest. Eight guests can sit at once, so
+these are lighter: round shapes have fewer sides, and what nobody can see is left out.
 Sleep: on his back under a blanket. The origin is under the middle of the head, on the pillow. The head points to -Y.
 Room: standing, with the origin between the feet, like the standing guest.
 """
@@ -18,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy
 import bmesh
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 # With the word "woman" after the folder, the same poses for Mbak Nia: Character_Guest_02_Sit and so on.
 guest = importlib.import_module("character_guest_woman" if "woman" in sys.argv else "character_guest")
@@ -34,8 +36,38 @@ def without(m, *colours):
     bmesh.ops.delete(m.mesh, geom=[f for f in m.mesh.faces if f[m.colour] in unwanted], context="FACES")
 
 
-def body():
-    m = tools.Model()
+class LightModel(tools.Model):
+    """The same shapes with fewer sides and rings. Tubes keep all their rings, so joints stay where they are, and the clothes round the body stay as they were."""
+    SIDES = {24: 14, 20: 14, 16: 12, 14: 10, 12: 10, 10: 8, 8: 6, 6: 5, 5: 4}
+    ROWS = {12: 8, 10: 7, 8: 6, 6: 5, 5: 4}
+
+    def egg(self, at, size, colour, sides=10, rows=6):
+        super().egg(at, size, colour, self.SIDES.get(sides, sides), self.ROWS.get(rows, rows))
+
+    def tube(self, points, radii, colour, sides=8, flat=1.0):
+        super().tube(points, radii, colour, self.SIDES.get(sides, sides), flat)
+
+
+def leave_out_hidden(m, directions=200):
+    """Removes the faces that can't be seen from any side, such as those inside the clothes and under the hair."""
+    bmesh.ops.triangulate(m.mesh, faces=m.mesh.faces)  # A bent face would hide itself.
+    bmesh.ops.recalc_face_normals(m.mesh, faces=m.mesh.faces)
+    m.mesh.faces.ensure_lookup_table()
+    tree, ways, hidden = BVHTree.FromBMesh(m.mesh), [], []
+    for i in range(directions):  # Spread evenly over a ball
+        z, a = 1 - 2 * (i + .5) / directions, i * 2.39996
+        ways.append(Vector((math.cos(a) * math.sqrt(1 - z * z), math.sin(a) * math.sqrt(1 - z * z), z)))
+    for face in m.mesh.faces:
+        a, b, c = (v.co for v in face.verts)
+        points = [(a * i + b * k + c * (7 - i - k)) / 7 for i in (.1, 1, 2, 3, 4, 5, 6) for k in (.1, 1, 2, 3, 4, 5, 6) if i + k < 7]
+        # Both sides, because Blender can turn a face the wrong way where a shape crosses itself, as in the shoulder
+        if not any(tree.ray_cast(p + up * .0002, way)[0] is None for up in (face.normal, -face.normal) for way in ways if way.dot(up) > .02 for p in points):
+            hidden.append(face)
+    bmesh.ops.delete(m.mesh, geom=hidden, context="FACES")
+
+
+def body(kind=tools.Model):
+    m = kind()
     guest.clothes(m)
     without(m, "Pack", "Pack Dark", "Straps", "Gold")
     return m
@@ -84,15 +116,16 @@ def arms_forward(m):
 
 
 def sitting():
-    m = body()
+    m = body(LightModel)
     without(m, "Trousers", "Shoes")
     for x in (-1, 1):
         leg(m, [(x * .085, .05, .455), (x * .095, -.1, .452), (x * .1, -.2, .447), (x * .1, -.255, .425), (x * .1, -.28, .375), (x * .1, -.282, .3), (x * .1, -.275, .215)],
-            (.1, .097, .093, .092, .088, .08, .078))
+            (.1, .097, .093, .092, .088, .08, .078), 8)
         m.egg((x * .1, -.305, .225), (.145, .255, .1), "Shoes", 10, 5)
     arms_forward(m)
     guest.head(m)
     guest.curls(m)
+    leave_out_hidden(m)
     return m
 
 
