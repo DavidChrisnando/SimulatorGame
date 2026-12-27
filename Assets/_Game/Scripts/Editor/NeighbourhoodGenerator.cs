@@ -73,6 +73,7 @@ namespace HotelJuragan.EditorTools
             BuildEarlyThings(builder, director);
             BuildDecor(builder, director);
             BuildVillage(builder, director, kampung);
+            BuildMarket(builder, director, kampung);
             var dayLight = SceneBuilder.Need<DayLight>(sun);
             builder.Connect(dayLight, "director", director);
             builder.Connect(dayLight, "view", Camera.main);
@@ -115,7 +116,7 @@ namespace HotelJuragan.EditorTools
                 if (goalStrip != null) builder.Connect(marker, "goalStrip", goalStrip.transform);
             }
             GameObject rubbish = builder.Find("Plot rubbish"); // Each piece shrinks on its own.
-            builder.ListJoinedParts(rubbish != null ? rubbish.transform : null, kampung); // The kampung stays in sides, so what is out of the picture isn't drawn.
+            builder.ListJoinedParts(rubbish != null ? rubbish.transform : null, kampung, Of(builder.Find("Market"))); // The kampung stays in sides, so what is out of the picture isn't drawn.
             builder.Connect(Object.FindFirstObjectByType<JoinedParts>(), "shadows", ThingShadows());
             builder.Report();
 
@@ -180,7 +181,7 @@ namespace HotelJuragan.EditorTools
 
         private static GameObject BuildGroundAndLight(SceneBuilder b)
         {
-            b.Box("Ground", null, new Vector3(0f, -1f, 0f), new Vector3(140f, 1f, 140f), Colour("Ground", 0.45f, 0.55f, 0.35f));
+            b.Box("Ground", null, new Vector3(20f, -1f, 0f), new Vector3(180f, 1f, 140f), Colour("Ground", 0.45f, 0.55f, 0.35f));
             return b.Ensure("Sun", null,
                 () =>
                 {
@@ -1679,6 +1680,7 @@ namespace HotelJuragan.EditorTools
             if (name == "Krem Kapur") return Colour("Wall", 0.92f, 0.86f, 0.71f); // Changes with the paint that the player buys.
             if (name == "Genteng") return Colour("Roof", 0.71f, 0.34f, 0.23f);
             if (name == "Kaca Susu") return Colour(name, 1f, 0.94f, 0.8f); // The glass of the lantern, which shines in the evening.
+            if (name == "Village colours") return PictureColours(name, AssetDatabase.LoadAssetAtPath<Texture>(RoomModelFolder + "/Village_Palette.png"));
             if (name != "Room colours") Debug.LogWarning($"A model has the material '{name}', which the game doesn't know. Export it with ArtSource/Export, or its colours are wrong.");
             return PictureColours("Room colours", RoomPalette);
         }
@@ -2376,13 +2378,19 @@ namespace HotelJuragan.EditorTools
             return guest;
         }
 
-        /// <summary>Invisible walls that keep the owner on the street, up to 9 metres past its gateways, and on the plot.</summary>
+        /// <summary>Invisible walls that keep the owner on the street, up to 9 metres past its gateways, on the plot and on the market.</summary>
         private static void BuildEdges(SceneBuilder b)
         {
             Transform edges = b.Group("Invisible walls");
             Edge(b, edges, "Edge west", new Vector3(-29.8f, 0f, 0f), new Vector3(1f, 3f, 12f));
             Edge(b, edges, "Edge east", new Vector3(29.8f, 0f, 0f), new Vector3(1f, 3f, 12f));
-            Edge(b, edges, "Edge south", new Vector3(0f, 0f, -3f), new Vector3(60.6f, 3f, 1f));
+            // The one in the east goes away when the market opens, see AreaGate. Its far walls follow here.
+            const float west = KampungShapes.MarketWest, end = KampungShapes.MarketEast + 0.3f, back = KampungShapes.MarketNorth;
+            Edge(b, edges, "Edge south", new Vector3((end - 29.8f) * 0.5f, 0f, -3f), new Vector3(end + 30.8f, 3f, 1f));
+            Edge(b, edges, "Market edge road", new Vector3((30.3f + west) * 0.5f, 0f, 4.5f), new Vector3(west - 30.3f, 3f, 1f));
+            Edge(b, edges, "Market edge west", new Vector3(west - 0.5f, 0f, (5f + back) * 0.5f), new Vector3(1f, 3f, back - 5f));
+            Edge(b, edges, "Market edge north", new Vector3((west + end) * 0.5f, 0f, back + 0.5f), new Vector3(end - west + 2f, 3f, 1f));
+            Edge(b, edges, "Market edge east", new Vector3(end + 0.5f, 0f, (back - 3f) * 0.5f), new Vector3(1f, 3f, back + 4f));
             // Between these two on each side is the mouth of the path behind the hotel, which AreaGate opens.
             const float inner = KampungShapes.PathInner, outer = KampungShapes.PathOuter, south = KampungShapes.PathSouth, north = KampungShapes.PathNorth;
             foreach (int side in new[] { -1, 1 })

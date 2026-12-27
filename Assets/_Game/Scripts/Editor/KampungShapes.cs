@@ -38,11 +38,19 @@ namespace HotelJuragan.EditorTools
         /// <summary>Where the path behind the hotel runs, in metres from the middle of the street. It is the same in the west and the east.</summary>
         public const float PathInner = 21.4f, PathOuter = 24.6f, PathSouth = 18f, PathNorth = 20.2f;
 
+        /// <summary>Where the owner can walk on the market. The road of earth leads to it from the end of the street.</summary>
+        public const float MarketWest = 44.5f, MarketEast = 69.5f, MarketNorth = 22.4f;
+
         private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
         public static SolidShape Near(Side side, bool hasElectricity = true) => Make(side, null, hasElectricity).Near;
 
         public static SolidShape Far(Side side) => Make(side).Far;
+
+        /// <summary>The surroundings of the market: what is close and has a shadow, and what is flat or far.</summary>
+        public static SolidShape MarketNear() => Market().Near;
+
+        public static SolidShape MarketFar() => Market().Far;
 
         public static SolidShape Windows()
         {
@@ -124,7 +132,7 @@ namespace HotelJuragan.EditorTools
             return metresFromPeople < 8.7f ? 4.04f + (metresFromPeople - 6.2f) * 1.35f : 7.4f + (metresFromPeople - 8.7f) * 2.8f;
         }
 
-        /// <summary>From here to the nearest place where the owner can walk: the street, or the plot with all its extra land.</summary>
+        /// <summary>From here to the nearest place where the owner can walk: the street with the market at its end, or the plot with all its extra land.</summary>
         public static float FromPeople(Vector3 p)
         {
             float To(float west, float east, float south, float north)
@@ -133,7 +141,8 @@ namespace HotelJuragan.EditorTools
                 return (float)Math.Sqrt(x * x + z * z);
             }
             float street = Math.Min(To(-29.3f, 29.3f, -2.5f, 4f), To(-14.2f, 7f, 4f, 15f));
-            return Math.Min(street, FromPath(p));
+            float market = Math.Min(To(29.3f, MarketEast, -2.5f, 4f), To(MarketWest, MarketEast, 4f, MarketNorth));
+            return Math.Min(Math.Min(street, market), FromPath(p));
         }
 
         /// <summary>From here to the path behind the hotel, which opens with the first star: a lane at both ends, and one that joins them.</summary>
@@ -197,7 +206,7 @@ namespace HotelJuragan.EditorTools
         {
             SolidShape s = p.Near, f = p.Far;
             Path(f, 5, 1.2f, V(-23f, 0f, 4.2f), V(-22.4f, 0f, 8.5f), V(-23.2f, 0f, 13f), V(-24f, 0f, 18.6f));
-            DirtRoad(f, -30f, -45f);
+            DirtRoad(f, -30f, -45f, 1f);
             Yard(f, V(-29.5f, 0f, 7.8f), 5.2f, 2.8f, 12);
             LowWall(s, V(-33.5f, 0f, 5.75f), V(-30.6f, 0f, 5.75f), Tone.White);
             LowWall(s, V(-28.4f, 0f, 5.75f), V(-25.6f, 0f, 5.75f), Tone.White);
@@ -219,27 +228,46 @@ namespace HotelJuragan.EditorTools
             FarRow(f, V(-43f, 0f, -5.5f), V(-39f, 0f, -21f), 4, 11);
         }
 
-        /// <summary>East of Pak RT: a workshop for motorbikes at the street, and a garden behind his house.</summary>
+        /// <summary>East of Pak RT: a workshop for motorbikes at the street, a garden behind his house, and what grows around the market.</summary>
         private static void East(Part p)
         {
             SolidShape s = p.Near, f = p.Far;
             Path(f, 9, 1.2f, V(22f, 0f, 4.2f), V(22.6f, 0f, 9f), V(22f, 0f, 14f), V(24f, 0f, 18.4f));
-            DirtRoad(f, 30f, 45f);
+            DirtRoad(f, 30f, 45f, 0f);
             Yard(f, V(28.6f, 0f, 6.6f), 4.6f, 2f, 15);
             Yard(f, V(15.6f, 0f, 14.6f), 3.6f, 1.9f, 18);
             Washing(s, V(12.6f, 0f, 14.9f), V(16.6f, 0f, 15.3f), 4);
             Coop(s, V(18.6f, 0f, 14.6f), 200f);
             PlantShapes.RoundTree(s, V(33.8f, 0f, 19f), 5.4f, 41, Tone.Yellow);
-            PlantShapes.Palm(s, V(37.6f, 0f, 11f), 7.4f, 21);
+            PlantShapes.Palm(s, V(35f, 0f, 30f), 7.4f, 21);
             PlantShapes.Bananas(s, V(29.4f, 0f, 16f), 1.1f, 17);
             PlantShapes.Hedge(s, V(25.4f, 0f, 14f), V(25.4f, 0f, 16.6f), 0.75f, 27, Tone.Yellow);
             PlantShapes.Flowers(s, V(25.4f, 0f, 18f), 1.2f, 4, Tone.Orange, 83);
             PlantShapes.Bamboo(s, V(34.5f, 0f, 25f), 5.6f, 9);
             PlantShapes.Hedge(s, V(10.8f, 0f, 12.4f), V(14.6f, 0f, 12.4f), 0.8f, 23, Tone.Red);
             GrassAlong(s, V(20.8f, 0f, 6f), V(20.7f, 0f, 17f), 5, 121);
-            GrassAlong(s, V(31f, 0f, 2.7f), V(40f, 0f, 2.7f), 4, 131);
-            FarRow(f, V(37.5f, 0f, 33f), V(43f, 0f, 7f), 6, 15);
-            FarRow(f, V(43f, 0f, -5.5f), V(39f, 0f, -21f), 4, 19);
+            GrassAlong(s, V(35f, 0f, 6.2f), V(41.5f, 0f, 6.2f), 3, 131);
+        }
+
+        /// <summary>What grows around the market at the end of the road, and the trees behind it.</summary>
+        private static Part Market()
+        {
+            var part = new Part();
+            SolidShape s = part.Near, f = part.Far;
+            DirtRoad(f, 45f, 60f, 0f);
+            DirtRoad(f, 60f, 84f, 0f);
+            Path(f, 41, 5f, V(57f, 0f, 1.8f), V(57f, 0f, 3.2f), V(57f, 0f, 4.4f));
+            PlantShapes.Hedge(s, V(42.4f, 0f, 7f), V(42.4f, 0f, 13f), 0.75f, 29, Tone.Red);
+            PlantShapes.Hedge(s, V(72f, 0f, 7f), V(72f, 0f, 15f), 0.75f, 35, Tone.Yellow);
+            PlantShapes.Bananas(s, V(39f, 0f, 12.5f), 1.1f, 25);
+            PlantShapes.Flowers(s, V(42.4f, 0f, 15.6f), 1.2f, 4, Tone.Orange, 87);
+            GrassAlong(s, V(38f, 0f, -5f), V(66f, 0f, -5f), 5, 137);
+            FarRow(f, V(41f, 0f, 36f), V(74f, 0f, 35f), 6, 15);
+            FarRow(f, V(82f, 0f, 28f), V(83f, 0f, 7f), 4, 17);
+            FarRow(f, V(80f, 0f, -14f), V(42f, 0f, -17f), 6, 19);
+            part.Near.At();
+            part.Far.At();
+            return part;
         }
 
         /// <summary>Across the street: low gardens first, then two houses, and a rice field at both ends.</summary>
@@ -698,9 +726,9 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>The street goes on as a road of earth, with grass between the two tracks.</summary>
-        private static void DirtRoad(SolidShape f, float from, float to)
+        private static void DirtRoad(SolidShape f, float from, float to, float bend)
         {
-            Path(f, 17, 4.8f, V(from, 0f, 0f), V((from + to) * 0.5f, 0f, 0.3f), V(to, 0f, 1f));
+            Path(f, 17, 4.8f, V(from, 0f, 0f), V((from + to) * 0.5f, 0f, 0.3f * bend), V(to, 0f, bend));
             f.At();
             for (int i = 0; i < 5; i++)
             {

@@ -1,4 +1,5 @@
 using System.Linq;
+using HotelJuragan.Core;
 using HotelJuragan.Gameplay;
 using HotelJuragan.UI;
 using UnityEngine;
@@ -49,6 +50,7 @@ namespace HotelJuragan.EditorTools
             var spot = SceneBuilder.Need<AreaGate>(ObjectOf(gate));
             b.Connect(spot, "director", director);
             b.Connect(spot, "closed", ObjectOf(closed));
+            b.SetNumber(spot, "area", (int)VillageArea.PathBehind);
         }
     }
 }

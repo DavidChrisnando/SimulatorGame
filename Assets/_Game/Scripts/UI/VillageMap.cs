@@ -35,6 +35,9 @@ namespace HotelJuragan.UI
         private const float StreetTop = 30f;
         private const float PathY = 194f;
         private const float FieldPathY = -94f;
+        // The same to the east. The road to the market is longer than the page, so it is squeezed together.
+        private static readonly float[] MetresEast = { 23f, 30f, 45f, 70f };
+        private static readonly float[] OnPageEast = { LaneX, 604f, 634f, 700f };
         private const float LaneX = 494f;
         private const float NorthEdge = 172f;
 
@@ -124,6 +127,7 @@ namespace HotelJuragan.UI
             AddArea(VillageArea.PathBehind, texts.Get("map.path"), 530f, 280f);
             AddArea(VillageArea.Fields, texts.Get("map.fields"), 580f, -176f);
             AddArea(VillageArea.Square, texts.Get("map.square"), 0f, -230f);
+            AddArea(VillageArea.Market, texts.Get("map.market"), 640f, 160f);
             foreach (VillageArea area in names.Keys)
             {
                 Vector2 above = names[area].Place;
@@ -204,10 +208,15 @@ namespace HotelJuragan.UI
         /// <summary>A place in the world on the page.</summary>
         private static Vector2 PlaceOf(Vector3 world)
         {
+            float x = world.x < MetresEast[0] ? world.x * UnitsPerMetre : Between(MetresEast, OnPageEast, world.x);
+            return new Vector2(x, Between(Metres, OnPage, world.z));
+        }
+
+        private static float Between(float[] metres, float[] onPage, float place)
+        {
             int i = 1;
-            while (i < Metres.Length - 1 && world.z > Metres[i]) i++;
-            float part = Mathf.InverseLerp(Metres[i - 1], Metres[i], world.z);
-            return new Vector2(world.x * UnitsPerMetre, Mathf.Lerp(OnPage[i - 1], OnPage[i], part));
+            while (i < metres.Length - 1 && place > metres[i]) i++;
+            return Mathf.Lerp(onPage[i - 1], onPage[i], Mathf.InverseLerp(metres[i - 1], metres[i], place));
         }
 
         protected override void OnPopulateMesh(VertexHelper toFill)
@@ -220,6 +229,7 @@ namespace HotelJuragan.UI
             DrawFields();
             DrawSquare();
             DrawStreet();
+            DrawMarket();
             DrawSigns();
             shape = null;
         }
@@ -332,11 +342,10 @@ namespace HotelJuragan.UI
             Box(358f, 66f, 26f, 9f, 1f, Leaves); // A green cross. The red one is protected.
             Box(358f, 66f, 9f, 26f, 1f, Leaves);
 
-            House(628f, 46f, 128f, 78f, Wall, Coral, false); // The workshop with its wide door.
-            Box(628f, 62f, 72f, 32f, 2f, Ink);
-            Dot(656f, 57f, 22f, Wood);
-            Dot(656f, 57f, 10f, Wall);
-            Tree(544f, 44f, 0.75f);
+            House(551f, 44f, 84f, 66f, Wall, Coral, false); // The workshop with its wide door.
+            Box(551f, 57f, 48f, 26f, 2f, Ink);
+            Dot(570f, 53f, 18f, Wood);
+            Dot(570f, 53f, 8f, Wall);
 
             foreach (float x in new[] { -419f, 419f })
             {
@@ -346,6 +355,23 @@ namespace HotelJuragan.UI
                 for (int i = 0; i < 4; i++) Fill(i % 2 == 0 ? Coral : Wall, x, 17f - 14f * i, x, 3f - 14f * i, x + 18f, 10f - 14f * i);
                 Box(x, 26f, 26f, 8f, 2f, Yellow);
                 Box(x, -38f, 26f, 8f, 2f, Yellow);
+            }
+        }
+
+        /// <summary>The long hall with a raised roof in the middle, and two stalls before it.</summary>
+        private void DrawMarket()
+        {
+            Use(VillageArea.Market);
+            Box(660f, 60f, 116f, 52f, 5f, RoadEdge);
+            Box(660f, 60f, 108f, 44f, 3f, Wall);
+            Box(660f, 78f, 100f, 20f, 0f, Wood);
+            for (int i = 0; i < 5; i++) Box(616f + 22f * i, 78f, 5f, 20f, 0f, Wall);
+            Fill(Roof, 602f, 86f, 718f, 86f, 700f, 104f, 620f, 104f);
+            Fill(BrownRoof, 636f, 104f, 684f, 104f, 674f, 116f, 646f, 116f);
+            foreach (float x in new[] { 632f, 688f })
+            {
+                Box(x, 44f, 34f, 12f, 2f, Wood);
+                for (int i = 0; i < 4; i++) Box(x - 15f + 10f * i, 58f, 10f, 13f, 0f, i % 2 == 0 ? Leaves : Wall);
             }
         }
 

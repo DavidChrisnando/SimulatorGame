@@ -56,6 +56,15 @@ namespace HotelJuragan.Tests
                 foreach (Vector3 point in KampungShapes.Near(side).Points.Where(point => KampungShapes.FromPeople(point) < ClosestToPeople && point.z < 4.1f)) Assert.Greater(point.y, 3.5f, "Cable at " + point);
             }
             Assert.LessOrEqual(triangles, 14500);
+
+            SolidShape plants = KampungShapes.MarketNear(), far = KampungShapes.MarketFar();
+            Assert.LessOrEqual(plants.Triangles + far.Triangles, 2500, "The surroundings of the market.");
+            foreach (Vector3 point in plants.Points.Concat(far.Points).Where(point => point.y > Flat))
+            {
+                float away = KampungShapes.FromPeople(point);
+                Assert.GreaterOrEqual(away, ClosestToPeople, "The market has something close to people at " + point);
+                Assert.LessOrEqual(point.y, KampungShapes.MayBeHigh(away), "The market can hide the owner at " + point);
+            }
             Assert.GreaterOrEqual(KampungShapes.WirePerches.Length, 8);
         }
 

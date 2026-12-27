@@ -55,7 +55,7 @@ namespace HotelJuragan.Tests
             Assert.AreEqual(AreaLook.Open, map.LookOf(VillageArea.PathBehind));
             Assert.AreEqual(parts, map.transform.childCount, "It is built only once.");
             Assert.IsTrue(map.transform.Find("Map owner").gameObject.activeSelf);
-            foreach (VillageArea area in new[] { VillageArea.Street, VillageArea.PathBehind, VillageArea.Fields, VillageArea.Square })
+            foreach (VillageArea area in new[] { VillageArea.Street, VillageArea.PathBehind, VillageArea.Fields, VillageArea.Square, VillageArea.Market })
             {
                 Assert.AreEqual(!HotelGame.IsMade(area), map.transform.Find("Map soon " + area).gameObject.activeSelf, area.ToString());
             }

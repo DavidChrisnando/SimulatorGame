@@ -15,7 +15,9 @@ namespace HotelJuragan.Gameplay
     public sealed class TrafficLife : MonoBehaviour
     {
         private const int MostAtOnce = 2;
-        private const float From = 42f; // Metres along the street, on the road of earth. The owner gets to 29.
+        private const float From = 42f; // Metres along the street, on the road of earth.
+        private const float FromBehindMarket = 80f; // For an owner who is on the way to the market, where 42 is in the picture.
+        private const float OnTheWayToMarket = 22f;
         private const float Until = -42f;
         private const float Lane = -1.8f;
         private const float RoomBetween = 1.4f; // Metres between two vehicles that wait behind each other.
@@ -71,6 +73,8 @@ namespace HotelJuragan.Gameplay
         public static Vector3 SizeOf(Ride ride) => Sizes[(int)ride];
 
         private float Hour => director.Game.Clock.MinuteOfDay / 60f;
+
+        private float ComesFrom => director.OwnerPosition.x > OnTheWayToMarket ? FromBehindMarket : From;
 
         public bool IsPassing(Ride ride) => (int)ride < vehicles.Length && IsHere((int)ride);
 
@@ -162,7 +166,7 @@ namespace HotelJuragan.Gameplay
             if (pause <= 0f || director.Game.IsSkipping) return;
             bool isRaining = director.Game.RainStrength > RainThatKeepsHome;
             untilNext -= step;
-            if (untilNext > 0f || Count >= MostAtOnce || HasDelivery() || !IsClear(From)) return;
+            if (untilNext > 0f || Count >= MostAtOnce || HasDelivery() || !IsClear(ComesFrom)) return;
             untilNext = pause * Random.Range(0.6f, 1.5f) * (isRaining ? 2f : 1f);
             Ride ride = Choose(isRaining); // The last one again means none.
             if (ride != last) Send(ride);
@@ -202,7 +206,7 @@ namespace HotelJuragan.Gameplay
             int i = (int)ride;
             last = ride;
             driving[i].Begin(Speeds[i]);
-            vehicles[i].position = new Vector3(places[i] = From, vehicles[i].position.y, Lane);
+            vehicles[i].position = new Vector3(places[i] = ComesFrom, vehicles[i].position.y, Lane);
             vehicles[i].gameObject.SetActive(true);
             if (!isOut[i]) outCount++;
             isOut[i] = true;

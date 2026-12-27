@@ -2,8 +2,8 @@ using System;
 
 namespace HotelJuragan.Core
 {
-    /// <summary>The parts of the village, in the order in which they open.</summary>
-    public enum VillageArea { Street, PathBehind, Fields, Square }
+    /// <summary>The parts of the village. New ones go at the end, because the texts use the numbers.</summary>
+    public enum VillageArea { Street, PathBehind, Fields, Square, Market }
 
     // The part of the rules about the village around the hotel: which parts are open, and the vegetable garden on the path behind it.
     // An area opens with a star, so the hotel and the map grow together and only the last harvest has to be saved.
@@ -21,10 +21,10 @@ namespace HotelJuragan.Core
         public event Action<int> Harvested;
 
         /// <summary>The number of stars that opens this area. The street is open from the first day.</summary>
-        public static int StarsFor(VillageArea area) => (int)area;
+        public static int StarsFor(VillageArea area) => area == VillageArea.Market ? 1 : (int)area;
 
         /// <summary>False for an area that is only on the map yet, because it still has to be made.</summary>
-        public static bool IsMade(VillageArea area) => area <= VillageArea.PathBehind;
+        public static bool IsMade(VillageArea area) => area <= VillageArea.PathBehind || area == VillageArea.Market;
 
         public bool IsAreaOpen(VillageArea area) => IsMade(area) && Stars >= StarsFor(area);
 
@@ -46,6 +46,23 @@ namespace HotelJuragan.Core
             foreach (VillageArea area in (VillageArea[])Enum.GetValues(typeof(VillageArea)))
             {
                 if (IsMade(area) && StarsFor(area) == stars) AreaOpened?.Invoke(area);
+            }
+        }
+
+        // The market
+
+        private const int MarketOpens = 5 * 60;
+        private const int MarketEmpties = 9 * 60;
+        private const int MarketCloses = 12 * 60;
+
+        /// <summary>How busy the market at the east end of the street is: 1 early in the morning, less from 09.00 and 0 from noon on.</summary>
+        public float MarketCrowd
+        {
+            get
+            {
+                int minute = Clock.MinuteOfDay;
+                if (!IsAreaOpen(VillageArea.Market) || minute < MarketOpens || minute >= MarketCloses) return 0f;
+                return minute < MarketEmpties ? 1f : 0.5f;
             }
         }
 

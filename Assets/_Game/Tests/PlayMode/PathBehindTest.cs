@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 
 namespace HotelJuragan.Tests
 {
-    /// <summary>The path behind the hotel with its barriers and its garden, and the clinic beside it.</summary>
+    /// <summary>The path behind the hotel with its barriers and its garden, the clinic beside it, and the market at the end of the street.</summary>
     public sealed class PathBehindTest
     {
         private HotelDirector director;
@@ -63,6 +63,51 @@ namespace HotelJuragan.Tests
             yield return null;
             Assert.IsTrue(director.IsOwnerOutside);
             Assert.IsNotNull(GameObject.Find("Home button"), "The way back is one tap.");
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheEndOfTheStreetIsClosedUntilTheFirstStar()
+        {
+            yield return Open(0);
+            owner.MoveTo(new Vector3(27f, 0f, 2.6f), Quaternion.identity);
+            yield return Push(new Vector2(1f, 0f), 1.5f);
+            Assert.Greater(owner.transform.position.x, 28.5f, "They walked up to it.");
+            Assert.Less(owner.transform.position.x, 29.4f, "The market is closed.");
+            Assert.AreEqual(director.Texts.Get("village.area.4"), owner.GetComponent<OwnerInteractor>().Current.InfoTitle);
+        }
+
+        [UnityTest]
+        [Timeout(180000)]
+        public IEnumerator TheOwnerWalksOverTheMarketAndStaysInSight()
+        {
+            yield return Open(1); // At 09.30, when half of the people are still there.
+            Assert.IsNotNull(GameObject.Find("Market hall"), "The market is missing. Run Build Neighbourhood.");
+            Assert.IsNotNull(GameObject.Find("Market seller 1"));
+            Assert.IsNotNull(GameObject.Find("Market buyer 3"));
+            Assert.IsNull(GameObject.Find("Market buyer 4"), "They went home at 09.00.");
+            owner.MoveTo(new Vector3(27f, 0f, 2.5f), Quaternion.identity);
+            var camera = Object.FindFirstObjectByType<FollowCamera>();
+            foreach (Vector3 place in new[]
+            {
+                new Vector3(45f, 0f, 2.3f), new Vector3(51f, 0f, 2.3f), new Vector3(50.3f, 0f, 5f), new Vector3(50.3f, 0f, 13f), new Vector3(59f, 0f, 13.7f),
+                new Vector3(63.4f, 0f, 13.2f), new Vector3(63.6f, 0f, 5f), new Vector3(57f, 0f, 5f)
+            })
+            {
+                camera.FaceNorth();
+                yield return WalkTo(place);
+                foreach (float turn in new[] { 0f, 90f, 90f, 90f })
+                {
+                    camera.Rotate(turn);
+                    yield return null;
+                    yield return null;
+                    AssertInSight(camera);
+                }
+            }
+            camera.FaceNorth();
+            yield return Push(new Vector2(0f, -1f), 4f);
+            Assert.Greater(owner.transform.position.z, -2.7f, "The road has an edge there too.");
+            Assert.IsTrue(director.IsOwnerOutside);
         }
 
         [UnityTest]
