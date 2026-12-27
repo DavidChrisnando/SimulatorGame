@@ -28,6 +28,8 @@ namespace HotelJuragan.UI
         [SerializeField] protected Button[] places;
         [SerializeField] private Button normalButton;
         [SerializeField] private Button quickButton;
+        [Tooltip("The cross at the corner. It closes this without doing the work.")]
+        [SerializeField] private Button cancelButton;
 
         private Vector2[] starts;
         private bool[] inPlace;
@@ -79,6 +81,7 @@ namespace HotelJuragan.UI
             openButton.onClick.AddListener(Open);
             normalButton.onClick.AddListener(WorkNormally);
             quickButton.onClick.AddListener(FinishQuickly);
+            if (cancelButton != null) cancelButton.onClick.AddListener(Cancel);
             panel.SetActive(false);
         }
 
@@ -93,6 +96,7 @@ namespace HotelJuragan.UI
         {
             openButton.gameObject.SetActive(HasOpenButton && owner.ControlsEnabled && !interactor.IsBusy && IsWorkHere);
             if (closeAt >= 0f && Time.time >= closeAt) Close();
+            if (IsOpen && BackKey.WasPressed) Cancel();
         }
 
         public void Open()
@@ -109,6 +113,7 @@ namespace HotelJuragan.UI
             Choose(-1);
             normalButton.gameObject.SetActive(true);
             quickButton.gameObject.SetActive(CanFinishQuickly);
+            if (cancelButton != null) cancelButton.gameObject.SetActive(true);
             panel.SetActive(true);
             owner.SetBlocked(this, true);
         }
@@ -145,6 +150,12 @@ namespace HotelJuragan.UI
             DoNormally();
         }
 
+        /// <summary>Closes this and leaves the work for later.</summary>
+        public void Cancel()
+        {
+            if (IsOpen && closeAt < 0f) Close();
+        }
+
         public void FinishQuickly()
         {
             if (!CanFinishQuickly) return;
@@ -162,6 +173,7 @@ namespace HotelJuragan.UI
 
             Complete();
             normalButton.gameObject.SetActive(false);
+            if (cancelButton != null) cancelButton.gameObject.SetActive(false);
             quickButton.gameObject.SetActive(false);
             closeAt = Time.time + SecondsToAdmire;
         }

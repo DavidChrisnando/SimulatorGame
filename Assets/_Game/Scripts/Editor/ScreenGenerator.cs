@@ -162,6 +162,7 @@ namespace HotelJuragan.EditorTools
                 words.lineSpacing = 0.7f;
                 words.verticalOverflow = VerticalWrapMode.Truncate; // Unity only makes long words smaller when they may not stick out.
             }
+            Button choiceCancel = CrossButton(b, "Choice cancel", Of(choices));
             GameObject bubble = CardBox(b, "Talk bubble", Of(safe), TopLeft, new Vector2(100f, -214f), new Vector2(1090f, 200f), 26f);
             GameObject portrait = Rounded(b, "Talk portrait", Of(bubble), TopLeft, new Vector2(-60f, 6f), new Vector2(160f, 160f), Yellow, 80f);
             SetRim(portrait, RimWidth);
@@ -228,6 +229,7 @@ namespace HotelJuragan.EditorTools
             Text nameHint = CardWords(b, "Name hint", Of(naming), Centre, new Vector2(0f, 240f), new Vector2(1500f, 60f), WordSize, Plain, TextAnchor.MiddleCenter);
             InputField nameField = MakeInputField(b, "Name field", Of(naming), Centre, new Vector2(0f, 120f), new Vector2(900f, 130f));
             Button nameIdea = CardButton(b, "Name suggest button", Of(naming), Centre, new Vector2(-300f, -50f), new Vector2(560f, 130f), Color.white, 26f);
+            Button nameCancel = CardButton(b, "Name cancel button", Of(naming), Centre, new Vector2(0f, -210f), new Vector2(560f, 130f), Color.white, 26f);
             Button nameStart = CardButton(b, "Name start button", Of(naming), Centre, new Vector2(300f, -50f), new Vector2(560f, 130f), Coral, 26f);
 
             if (frameRateWords != null && safe != null && frameRateWords.transform.parent != safe.transform)
@@ -260,6 +262,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(choicePanel, "spoken", spoken);
             b.Connect(choicePanel, "face", face != null ? face.GetComponent<RawImage>() : null);
             b.Connect(choicePanel, "faceIcon", faceIcon);
+            b.Connect(choicePanel, "cancelButton", choiceCancel);
 
             var guests = SceneBuilder.Need<GuestConversation>(canvas);
             b.Connect(guests, "director", director);
@@ -320,6 +323,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(nameScreen, "nameField", nameField);
             b.Connect(nameScreen, "suggestButton", nameIdea);
             b.Connect(nameScreen, "startButton", nameStart);
+            b.Connect(nameScreen, "cancelButton", nameCancel);
             b.Connect(titleScreen, "nameScreen", nameScreen);
             BuildOwnerChoice(b, canvas, naming, director, owner, nameScreen, titleScreen);
 
@@ -838,6 +842,7 @@ namespace HotelJuragan.EditorTools
             b.Connect(screen, "pieces", pieces);
             b.Connect(screen, "places", places);
             b.Connect(screen, "normalButton", CardButton(b, id + " normal button", Of(panel), Bottom, new Vector2(-260f, 25f), new Vector2(480f, ButtonHeight), Color.white, 26f));
+            b.Connect(screen, "cancelButton", CrossButton(b, id + " cancel", Of(panel)));
             b.Connect(screen, "quickButton", CardButton(b, id + " quick button", Of(panel), Bottom, new Vector2(260f, 25f), new Vector2(480f, ButtonHeight), Coral, 26f));
         }
 
@@ -995,6 +1000,20 @@ namespace HotelJuragan.EditorTools
             });
             SetLetters(words, Headline);
             return AsButton(made, Card(b, id + " card", Of(made), colour, radius, below));
+        }
+
+        /// <summary>A round button with a cross, over the upper right corner of a panel. The finger may miss the circle a little.</summary>
+        private static Button CrossButton(SceneBuilder b, string id, Transform panel)
+        {
+            GameObject made = Rect(b, id, panel, TopRight, new Vector2(28f, 28f), new Vector2(120f, 120f), () => CreateImage(Color.clear), MakeClear);
+            GameObject circle = Rounded(b, id + " circle", Of(made), Centre, Vector2.zero, new Vector2(84f, 84f), Coral, 42f);
+            SetRim(circle, 5f);
+            foreach (int turn in new[] { 45, -45 })
+            {
+                GameObject line = Rounded(b, id + (turn > 0 ? " line 1" : " line 2"), Of(circle), Centre, Vector2.zero, new Vector2(46f, 9f), Ink, 4.5f);
+                if (line != null) line.transform.localRotation = Quaternion.Euler(0f, 0f, turn);
+            }
+            return AsButton(made, circle != null ? circle.GetComponent<RoundedShape>() : null);
         }
 
         /// <summary>Lets the card show whether the button is pressed.</summary>

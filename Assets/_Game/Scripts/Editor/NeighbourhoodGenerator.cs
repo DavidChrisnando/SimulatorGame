@@ -96,6 +96,7 @@ namespace HotelJuragan.EditorTools
             var upperWestRow = SceneBuilder.Need<RoomRow>(ObjectOf(builder.Group("Terrace upstairs west", null, new Vector3(-9.5f, Floors.Height, 10.1f))));
             builder.Connect(upperWestRow, "owner", owner);
             builder.Connect(upperWestRow, "fronts", front7, front8);
+            OpenToiletRoof(builder, owner);
             var floor = SceneBuilder.Need<FloorView>(ObjectOf(upstairs));
             builder.Connect(floor, "owner", owner);
             builder.Connect(floor, "below", row);
@@ -728,8 +729,8 @@ namespace HotelJuragan.EditorTools
         private static readonly Vector3 ToiletPlace = new Vector3(-5.65f, 0f, 5.6f);
 
         /// <summary>
-        /// Jiliani's bathroom, in the front west corner of the yard, with its door in the east. It has no roof over it, so the inside
-        /// is always visible. The walls are made here, because their outside changes with the paint that the player buys.
+        /// Jiliani's bathroom, in the front west corner of the yard, with its door in the east. Its roof lifts off while
+        /// the owner is there, so the inside is visible then. The walls are made here, because their outside changes with the paint that the player buys.
         /// Until the first star it looks old and simple.
         /// </summary>
         private static void BuildToilet(SceneBuilder b, Transform plot, HotelDirector director)
@@ -765,16 +766,51 @@ namespace HotelJuragan.EditorTools
             b.Box("Toilet sign board", building, new Vector3(0.15f, 0.42f, -1.675f), new Vector3(0.8f, 0.34f, 0.03f), Colour("Sign wood", 0.36f, 0.22f, 0.12f), false);
             Transform face = b.Group("Toilet sign face", building, new Vector3(0.15f, 0.59f, -1.7f));
             ScreenGenerator.SignText(b, "Toilet sign text", face, new Vector2(1.3f, 0.35f), Words("sign.toilet"), 0.19f, Color.white);
-            ScreenGenerator.DoorSign<ToiletMarker>(b, director, place, "Toilet marker", new Vector3(1.1f, 2.5f, -0.1f), 1.2f);
+            ScreenGenerator.DoorSign<ToiletMarker>(b, director, place, "Toilet marker", new Vector3(1.1f, 3.4f, -0.1f), 1.2f); // Above the roof.
 
             b.Retire("Toilet fence"); // It closed the yard until the bathroom was there. Now the fence always goes on to the front.
 
             var spot = SceneBuilder.Need<ToiletSpot>(ObjectOf(b.Group("Toilet spot", place, new Vector3(1.75f, 0f, -0.1f))));
             b.Connect(spot, "director", director);
             b.Connect(spot, "building", ObjectOf(building));
+            BuildToiletRoof(b, place, spot);
             if (model == null) return; // Then the simple one stays.
             b.Connect(spot, "simpleLook", ObjectOf(simple));
             b.Connect(spot, "betterLook", model);
+        }
+
+        /// <summary>
+        /// Beside the building and not in it: the building hides as a whole for someone right behind it, and two switches for the same
+        /// roof would undo each other. The walls always stay for someone at the door or inside.
+        /// </summary>
+        private static void BuildToiletRoof(SceneBuilder b, Transform place, ToiletSpot spot)
+        {
+            Transform roof = b.Group("Bathroom roof", place);
+            if (roof == null) return;
+            SceneBuilder.Need<HideWhenBlocking>(ObjectOf(roof));
+            GameObject usual = SolidModel(b, "Bathroom roof model", roof, SolidShape.Load("Bathroom roof", HouseShapes.BathroomRoof));
+            GameObject simple = SolidModel(b, "Bathroom simple roof model", roof, SolidShape.Load("Early bathroom roof", EarlyShapes.BathroomRoof));
+            // Only so that the camera notices it. It is high above everybody.
+            const float slope = 28f;
+            Solid(b, "Bathroom roof cover front", roof, new Vector3(0f, 2.62f, -0.81f), new Vector3(2.9f, 0.06f, 1.8f), new Vector3(-slope, 0f, 0f));
+            Solid(b, "Bathroom roof cover back", roof, new Vector3(0f, 2.62f, 0.81f), new Vector3(2.9f, 0.06f, 1.8f), new Vector3(slope, 0f, 0f));
+            b.Connect(spot, "roof", ObjectOf(roof));
+            b.Connect(spot, "betterRoof", usual);
+            b.Connect(spot, "simpleRoof", simple);
+        }
+
+        /// <summary>The roof lifts off while the owner is inside, at the door or a step around them.</summary>
+        private static void OpenToiletRoof(SceneBuilder b, Transform owner)
+        {
+            GameObject roof = b.Find("Bathroom roof");
+            Transform place = b.Group("Bathroom opening", null, ToiletPlace + new Vector3(0.75f, 0f, 0f));
+            if (roof == null || place == null || place.TryGetComponent(out RoomRow _)) return; // Whoever changed its size by hand keeps it.
+            var opening = SceneBuilder.Need<RoomRow>(ObjectOf(place));
+            b.Connect(opening, "owner", owner);
+            b.Connect(opening, "fronts", new Object[] { roof.GetComponent<HideWhenBlocking>() });
+            var fields = new SerializedObject(opening);
+            fields.FindProperty("terraceSize").vector2Value = new Vector2(4.4f, 3.4f);
+            fields.ApplyModifiedProperties();
         }
 
         /// <summary>

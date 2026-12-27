@@ -1403,6 +1403,7 @@ name.title = Apa nama penginapanmu?
 name.hint = Ketuk namanya buat mengganti. Nanti tampil di papan depan.
 name.suggest = Ide lain
 name.start = Pakai nama ini
+name.cancel = Batal
 name.idea.1 = Penginapan Melati
 name.idea.2 = Wisma Bahagia
 name.idea.3 = Omah Santai

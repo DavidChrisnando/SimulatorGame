@@ -40,6 +40,7 @@ namespace HotelJuragan.UI
         private const float WidestBubble = 1090f;
         private const float WordsStart = 124f; // Right of the portrait.
         private const float TagTop = 20f;
+        private const float RoomForCross = 56f; // The cross lies over the corner of the panel.
 
         private static readonly Color PointedAnswer = new Color32(0xF2, 0x70, 0x5B, 0xFF); // Koral Juragan
 
@@ -48,6 +49,8 @@ namespace HotelJuragan.UI
         [SerializeField] private Text title;
         [SerializeField] private Text body;
         [SerializeField] private Button[] buttons;
+        [Tooltip("The cross at the corner, which closes the panel without an answer.")]
+        [SerializeField] private Button cancelButton;
         [SerializeField] private RectTransform bubble;
         [SerializeField] private RectTransform speakerTag;
         [SerializeField] private Text speaker;
@@ -59,6 +62,7 @@ namespace HotelJuragan.UI
         private const float DoubleTapSeconds = 0.35f;
 
         private Choice[] choices = new Choice[0];
+        private Action cancelled;
         private float openedAt;
         private int pointed = -1; // The answer under the mouse or the finger, or -1.
 
@@ -73,7 +77,13 @@ namespace HotelJuragan.UI
                 ButtonLook.GiveWordsRoom(buttons[i]);
                 buttons[i].gameObject.AddComponent<ChoiceButton>().Pointed = isOn => Point(index, isOn);
             }
+            if (cancelButton != null) cancelButton.onClick.AddListener(Cancel);
             SetOpen(false, false);
+        }
+
+        private void Update()
+        {
+            if (IsOpen && BackKey.WasPressed) Cancel();
         }
 
         /// <summary>An offer without a person, such as what can be added to a room.</summary>
@@ -92,10 +102,12 @@ namespace HotelJuragan.UI
         private void Open(string newTitle, string newBody, bool isTalk, Choice[] newChoices)
         {
             choices = newChoices;
+            cancelled = null;
             openedAt = Time.unscaledTime;
             title.text = newTitle;
             body.text = newBody;
             SetOpen(true, isTalk); // Hidden words can't be measured.
+            if (cancelButton != null) cancelButton.gameObject.SetActive(!OnlyCloses);
             float width = PlaceAnswers();
             if (isTalk) PlaceBubble(width);
 
@@ -142,6 +154,24 @@ namespace HotelJuragan.UI
             chosen?.Invoke();
         }
 
+        /// <summary>The one answer does nothing but close the panel, such as "Oke". A cross beside it would say the same.</summary>
+        private bool OnlyCloses => choices.Length == 1 && choices[0].Chosen == null;
+
+        /// <summary>What else has to happen if the player closes the panel that opened last without an answer.</summary>
+        public void WhenCancelled(Action action) => cancelled = action;
+
+        /// <summary>
+        /// Closes the panel without an answer. Nothing is decided then: a guest keeps waiting at the table and a neighbour at their
+        /// place, and the player can talk to them again.
+        /// </summary>
+        public void Cancel()
+        {
+            if (!IsOpen) return;
+            Action action = cancelled;
+            SetOpen(false, false);
+            action?.Invoke();
+        }
+
         /// <summary>Up to four answers stand below each other, and more get two columns. The panel is as high as they need. Returns its width.</summary>
         private float PlaceAnswers()
         {
@@ -149,7 +179,7 @@ namespace HotelJuragan.UI
             float answer = columns == 1 ? OneColumnWidth : TwoColumnsWidth;
             float inside = columns * answer + (columns - 1) * Gap;
             float top = Margin + TitleHeight + Gap;
-            title.rectTransform.sizeDelta = new Vector2(inside, TitleHeight);
+            title.rectTransform.sizeDelta = new Vector2(inside - (cancelButton != null && !OnlyCloses ? RoomForCross : 0f), TitleHeight);
             body.gameObject.SetActive(body.text != "");
             if (body.text != "")
             {

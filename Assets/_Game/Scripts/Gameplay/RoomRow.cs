@@ -4,7 +4,7 @@ namespace HotelJuragan.Gameplay
 {
     /// <summary>
     /// Sits in the middle of a terrace, downstairs or upstairs. While the owner stands there, the roofs and
-    /// front walls of the whole row hide, like a doll's house.
+    /// front walls of the whole row hide, like a doll's house. The shared bathroom uses it for its roof.
     /// </summary>
     public sealed class RoomRow : MonoBehaviour
     {

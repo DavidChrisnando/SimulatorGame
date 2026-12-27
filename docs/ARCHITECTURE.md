@@ -124,7 +124,7 @@ UI  ───────►  Gameplay  ───────►  Core  ◄─�
 | Prices, chances and waiting times | `Data/EconomyConfig` in the Inspector |
 | Any words the player reads | `Data/Texts.txt` |
 
-**Time and money:** there is one clock, and everything that happens is recorded as a minute on it. The list of transactions is the only truth about money: the balance is their sum, and a stay can't pay for the same thing twice. The clock stands still while a screen blocks the owner (`OwnerController.SetBlocked`).
+**Time and money:** there is one clock, and everything that happens is recorded as a minute on it. The list of transactions is the only truth about money: the balance is their sum, and a stay can't pay for the same thing twice. The clock stands still while a screen blocks the owner (`OwnerController.SetBlocked`). Only the phone lets the owner walk on (`CanWalk`), and the time goes on with them.
 
 The scene and the screen listen to `HotelGame.Changed` and redraw themselves, so a rule never needs to know what is on the screen.
 

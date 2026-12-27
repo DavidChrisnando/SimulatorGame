@@ -18,6 +18,8 @@ namespace HotelJuragan.UI
         [SerializeField] private InputField nameField;
         [SerializeField] private Button suggestButton;
         [SerializeField] private Button startButton;
+        [Tooltip("Keeps the old name. It only shows when the hotel has one.")]
+        [SerializeField] private Button cancelButton;
 
         private int suggestion;
 
@@ -30,6 +32,12 @@ namespace HotelJuragan.UI
             nameField.onValueChanged.AddListener(typed => ButtonLook.SetUsable(startButton, HotelGame.CleanName(typed) != ""));
             suggestButton.onClick.AddListener(SuggestNext);
             startButton.onClick.AddListener(Confirm);
+            if (cancelButton != null) cancelButton.onClick.AddListener(Cancel);
+        }
+
+        private void Update()
+        {
+            if (IsOpen && BackKey.WasPressed) Cancel();
         }
 
         /// <summary>Does nothing if the hotel already has a name.</summary>
@@ -41,13 +49,19 @@ namespace HotelJuragan.UI
         /// <summary>Also lets the player change the name later, from the phone.</summary>
         public void Open()
         {
-            story.text = director.Game.HotelName == "" ? director.Texts.Get("name.story") : "";
+            bool isNew = director.Game.HotelName == "";
+            story.text = isNew ? director.Texts.Get("name.story") : "";
+            if (cancelButton != null)
+            {
+                cancelButton.gameObject.SetActive(!isNew);
+                WordsOn(cancelButton).text = director.Texts.Get("name.cancel");
+            }
             title.text = director.Texts.Get("name.title");
             hint.text = director.Texts.Get("name.hint");
             WordsOn(suggestButton).text = director.Texts.Get("name.suggest");
             WordsOn(startButton).text = director.Texts.Get("name.start");
             suggestion = 0;
-            if (director.Game.HotelName == "") SuggestNext();
+            if (isNew) SuggestNext();
             else nameField.text = director.Game.HotelName;
             overlay.SetActive(true);
             owner.SetBlocked(this, true);
@@ -65,6 +79,17 @@ namespace HotelJuragan.UI
         public void Confirm()
         {
             if (!IsOpen || !director.Game.Rename(nameField.text)) return;
+            Close();
+        }
+
+        /// <summary>Keeps the old name. A new hotel needs one first.</summary>
+        public void Cancel()
+        {
+            if (IsOpen && director.Game.HotelName != "") Close();
+        }
+
+        private void Close()
+        {
             overlay.SetActive(false);
             owner.SetBlocked(this, false);
         }

@@ -137,7 +137,7 @@ Then the same on an Android phone, when builds work (T-09).
 ## Version 0.1.1: one stay that feels complete
 From David's document of 22 December 2026. Where it differs from the text above, this section wins.
 
-- **Clock.** The top left shows `Senin, Hari 1 · 08.00`. It starts at Buka Usaha. 1 real second is 2 game minutes. It stands still during conversations, the phone and pause.
+- **Clock.** The top left shows `Senin, Hari 1 · 08.00`. It starts at Buka Usaha. 1 real second is 2 game minutes. It stands still during conversations and pause, and goes on while the player looks at the phone.
 - **Lewati.** Runs the time fast, and stops at a check-out, a new guest, a towel request or midnight.
 - **Stays.** The first guest rests for 50 game minutes. Later guests stay until 07.00 to 10.00 the next morning. New guests arrive from 08.00 to 21.00.
 - **Receipts.** Every stay gets a number such as HJ-00042. A receipt never changes afterwards, and a stay can't be charged twice.

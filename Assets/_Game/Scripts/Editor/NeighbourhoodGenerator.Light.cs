@@ -184,7 +184,7 @@ namespace HotelJuragan.EditorTools
             Cover(b, "Long floor", b.Find("Long floor"), new Vector3(-10f, -0.3f, 12.1f), new Vector2(8f, 5.8f));
             Cover(b, "Canopy", b.Find("Canopy"), new Vector3(0f, 2.2f, 0.35f), new Vector2(3.5f, 2.1f));
             Cover(b, "Restaurant", b.Find("Restaurant level 1"), new Vector3(0f, 2.2f, 0f), new Vector2(3.4f, 1.5f));
-            // It has no roof, only because the player has to see inside. Nobody likes rain in the shower.
+            // Also while its roof is lifted off. Nobody likes rain in the shower.
             Cover(b, "Toilet", b.Find("Toilet"), new Vector3(0f, 2.3f, 0f), new Vector2(2.4f, 2.6f));
             Cover(b, "Warung", b.Find("Warung Bu Sri"), new Vector3(0f, 2.5f, 0f), new Vector2(6.5f, 4.4f));
             Cover(b, "House", b.Find("Pak RT house"), new Vector3(0f, 2.7f, 0f), new Vector2(6.75f, 6.8f));

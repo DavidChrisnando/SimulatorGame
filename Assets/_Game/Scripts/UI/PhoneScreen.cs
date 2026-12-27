@@ -12,7 +12,7 @@ namespace HotelJuragan.UI
     /// <summary>
     /// The owner's phone (HP). Its first screen is upright and has a picture for each app: the history of all money with
     /// receipts, reviews, missed guests, advice, the level, skills, room prices, ordering supplies and the bank.
-    /// An open app turns the phone sideways, so its lines have room. The clock stands still while the phone is open.
+    /// An open app turns the phone sideways, so its lines have room. The owner can walk while they look at it, and the time goes on.
     /// </summary>
     public sealed partial class PhoneScreen : MonoBehaviour
     {
@@ -23,6 +23,7 @@ namespace HotelJuragan.UI
         private const float BetweenButtons = 16f;
         private const int BadReview = 2; // Out of 5, or worse.
         private const int GoodReview = 4;
+        private const float RefreshesEvery = 0.5f; // Real seconds.
 
         [SerializeField] private HotelDirector director;
         [SerializeField] private OwnerController owner;
@@ -98,6 +99,9 @@ namespace HotelJuragan.UI
         private Stay reviewedStay;
         private int firstReview;
         private int shownSeconds = -1;
+        private bool hasNews; // Something changed in the hotel since the page was filled in.
+        private long shownMinute;
+        private float refreshesAt;
         private float offerReceiptUntil;
 
         public bool IsOpen => panel.activeSelf || homePanel.activeSelf;
@@ -134,6 +138,7 @@ namespace HotelJuragan.UI
             texts = director.Texts;
             game.GuestPaid += OfferReceipt;
             game.Changed += LookForStar;
+            game.Changed += NoteChange;
             LookForStar();
             phoneButtonWords = WordsOn(phoneButton);
             if (phoneName != null) phoneName.text = texts.Get("phone.button");
@@ -175,12 +180,15 @@ namespace HotelJuragan.UI
             {
                 game.GuestPaid -= OfferReceipt;
                 game.Changed -= LookForStar;
+                game.Changed -= NoteChange;
             }
             phoneKey.Dispose();
             backKey.Dispose();
         }
 
         // Kept, because the mark on the button is looked at in every frame.
+        private void NoteChange() => hasNews = true;
+
         private void LookForStar() => isStarReady = game.CanAskForStar;
 
         private static Text WordsOn(Button button) => button.GetComponentInChildren<Text>(true);
@@ -195,8 +203,10 @@ namespace HotelJuragan.UI
             newMarkOnButton.SetActive(news == "" && (game.HasNewApp || isStarReady));
 
             if (ads.IsOpen) return;
+            if (IsOpen && !owner.CanWalk) Close(); // The wrap-up of the day or the pause screen came over it.
             if (IsOpen) FollowWork();
-            if (homePanel.activeSelf) homeClock.text = GameClock.FormatTime(game.Clock.Minute); // It goes on while the owner works.
+            if (IsOpen) FollowTime();
+            if (homePanel.activeSelf) homeClock.text = GameClock.FormatTime(game.Clock.Minute);
             if (IsOpen && backKey.WasPressedThisFrame()) Back();
             else if (IsOpen && phoneKey.WasPressedThisFrame()) Close();
             else if (phoneButton.gameObject.activeSelf && phoneKey.WasPressedThisFrame()) PressPhoneButton();
@@ -213,6 +223,25 @@ namespace HotelJuragan.UI
             else if (!hasEnded) clockText.text = WorkInWords(seconds);
             else if (page != PhonePage.Receipt) ShowRows(page, firstRow); // The clock went on, so some numbers may be old.
             else clockText.text = texts.DayAndTime(game.Clock.Minute);
+        }
+
+        /// <summary>The time goes on while the phone is open, so what it shows stays up to date. A row that asks for a second tap keeps asking.</summary>
+        private void FollowTime()
+        {
+            if (Time.unscaledTime < refreshesAt || (!hasNews && shownMinute == game.Clock.Minute)) return;
+            refreshesAt = Time.unscaledTime + RefreshesEvery;
+            hasNews = false;
+            shownMinute = game.Clock.Minute;
+            if (page == PhonePage.Receipt)
+            {
+                if (shownSeconds < 0) clockText.text = texts.DayAndTime(game.Clock.Minute);
+                return;
+            }
+            int seconds = shownSeconds;
+            ShowRows(page, firstRow);
+            if (seconds < 0) return;
+            shownSeconds = -1;
+            FollowWork(); // Its countdown stands in the place of the date.
         }
 
         /// <summary>One line on the first screen has less room than the line in an app.</summary>

@@ -1074,7 +1074,7 @@ namespace HotelJuragan.UI
         private void Update()
         {
             bool usesTouch = UsesTouch;
-            touchControls.SetActive(usesTouch && owner.ControlsEnabled);
+            touchControls.SetActive(usesTouch && owner.CanWalk && !phone.ShowsPage); // An open app covers most of the screen.
             northButton.gameObject.SetActive(followCamera.Turn != 0f && !choicePanel.IsOpen);
             if (ordersGiveWay != choicePanel.IsOpen) ShowItems();
             ShowClock();

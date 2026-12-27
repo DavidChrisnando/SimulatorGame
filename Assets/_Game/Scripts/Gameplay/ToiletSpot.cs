@@ -19,6 +19,11 @@ namespace HotelJuragan.Gameplay
         [Tooltip("The bathroom from the first star on.")]
         [SerializeField] private GameObject betterLook;
 
+        [Header("The roof, which lifts off while the owner is there")]
+        [SerializeField] private GameObject roof;
+        [SerializeField] private GameObject simpleRoof;
+        [SerializeField] private GameObject betterRoof;
+
         private HotelGame Game => director.Game;
         private ToiletProblem Problem => Game.Toilet.Problem;
         private bool HasPaper => Game.Stock.AmountOf(StockItem.Paper) > 0 || Game.InHands(HandItem.Paper) > 0;
@@ -45,6 +50,11 @@ namespace HotelJuragan.Gameplay
                 if (building.TryGetComponent(out BathroomFixtures fixtures)) fixtures.IsSimple = isSimple;
             }
             building.SetActive(Game.Rooms[0].IsBuilt);
+            if (roof == null) return; // Until the neighbourhood is built again.
+            bool isOld = simpleLook != null && simpleLook.activeSelf;
+            roof.SetActive(building.activeSelf);
+            simpleRoof.SetActive(isOld);
+            betterRoof.SetActive(!isOld);
         }
 
         // With nothing to do at the door, it lets go at once. Otherwise the sink just behind it had no button.

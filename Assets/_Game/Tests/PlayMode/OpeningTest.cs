@@ -142,8 +142,12 @@ namespace HotelJuragan.Tests
             int papers = game.Stock.AmountOf(StockItem.Paper);
             yield return WalkTo(new Vector3(0f, 0f, 3f));
             yield return WalkTo(new Vector3(-2.5f, 0f, 7f));
+            HideWhenBlocking roof = GameObject.Find("Bathroom roof").GetComponent<HideWhenBlocking>();
+            Assert.IsFalse(roof.IsHidden, "The bathroom has a roof.");
             yield return WalkTo(GameObject.Find("Toilet spot").transform.position);
+            yield return null;
             Assert.IsNull(GameObject.Find("Toilet").GetComponentInParent<HideWhenBlocking>(), "The bathroom stays visible when the owner is near.");
+            Assert.IsTrue(roof.IsHidden, "Its roof lifts off, so the player sees the inside.");
             foreach (string house in new[] { "Warung Bu Sri", "Pak RT house" })
             {
                 Assert.IsNull(GameObject.Find(house).GetComponent<HideWhenBlocking>(), house + " stays in sight.");
@@ -2225,9 +2229,9 @@ namespace HotelJuragan.Tests
                 if (!phone.IsOpen) phone.Open();
                 phone.OpenApp(PhonePage.History);
             }
-            yield return new WaitForSeconds(1f);
-            Assert.AreEqual(minute, game.Clock.Minute, "The clock stands still while the phone is open.");
-            Assert.AreEqual(balance, game.Wallet.Balance);
+            Assert.AreEqual(balance, game.Wallet.Balance, "Looking costs nothing.");
+            yield return new WaitForSeconds(3f);
+            Assert.Greater(game.Clock.Minute, minute, "The time goes on while the phone is open.");
             phone.Close();
             Assert.IsTrue(owner.ControlsEnabled);
 
@@ -3430,6 +3434,57 @@ namespace HotelJuragan.Tests
             parent.GetComponentsInChildren<GuestLook>().Single(look => look.name == id).GetComponent<MeshFilter>().sharedMesh.name;
 
         [UnityTest]
+        public IEnumerator TheOwnerWalksWithThePhone()
+        {
+            yield return OpenWithSixRooms();
+            MoveTo(new Vector3(0f, 0.1f, 0f));
+            yield return null;
+            var phone = UnityEngine.Object.FindFirstObjectByType<PhoneScreen>();
+            phone.Open();
+            Vector3 from = owner.transform.position;
+            owner.TouchMove = Vector2.right;
+            yield return new WaitForSeconds(0.5f);
+            owner.TouchMove = Vector2.zero;
+            Assert.Greater(Vector3.Distance(owner.transform.position, from), 0.5f, "The phone doesn't stop the owner.");
+            Assert.IsTrue(phone.IsOpen);
+            Assert.IsFalse(owner.ControlsEnabled, "The action button waits until the phone is closed.");
+
+            // A screen that needs the player's whole attention puts the phone away.
+            UnityEngine.Object.FindFirstObjectByType<ChoicePanel>().Show("Pilih", "", new Choice("Satu", () => { }), new Choice("Dua", () => { }));
+            yield return null;
+            yield return null;
+            Assert.IsFalse(phone.IsOpen);
+            Assert.IsFalse(owner.CanWalk);
+        }
+
+        [UnityTest]
+        public IEnumerator EveryPanelCanBeClosedWithoutChoosing()
+        {
+            yield return Load();
+            var panel = UnityEngine.Object.FindFirstObjectByType<ChoicePanel>();
+            bool isChosen = false, isCancelled = false;
+            panel.Show("Pilih", "", new Choice("Satu", () => isChosen = true), new Choice("Dua", () => isChosen = true));
+            panel.WhenCancelled(() => isCancelled = true);
+            GameObject.Find("Choice cancel").GetComponent<Button>().onClick.Invoke();
+            Assert.IsFalse(panel.IsOpen);
+            Assert.IsFalse(isChosen);
+            Assert.IsTrue(isCancelled);
+            Assert.IsTrue(owner.ControlsEnabled);
+            panel.Show("Kabar", "", new Choice("Oke", null));
+            Assert.IsNull(GameObject.Find("Choice cancel"), "The only answer closes it already.");
+            panel.Choose(0);
+
+            var naming = UnityEngine.Object.FindFirstObjectByType<HotelNameScreen>();
+            string name = game.HotelName;
+            naming.Open();
+            UnityEngine.Object.FindFirstObjectByType<InputField>().text = "Nama lain";
+            GameObject.Find("Name cancel button").GetComponent<Button>().onClick.Invoke();
+            Assert.IsFalse(naming.IsOpen);
+            Assert.AreEqual(name, game.HotelName, "Batal keeps the old name.");
+            Assert.IsTrue(owner.ControlsEnabled);
+        }
+
+        [UnityTest]
         public IEnumerator TheHotelGetsItsOwnNameOnTheBanner()
         {
             yield return Load();
@@ -3455,6 +3510,7 @@ namespace HotelJuragan.Tests
             screen = UnityEngine.Object.FindFirstObjectByType<HotelNameScreen>();
             UnityEngine.Object.FindFirstObjectByType<TitleScreen>().PressUpper();
             Assert.IsTrue(screen.IsOpen);
+            Assert.IsNull(GameObject.Find("Name cancel button"), "A hotel without a name has nothing to go back to.");
             Assert.IsFalse(owner.ControlsEnabled);
             var field = UnityEngine.Object.FindFirstObjectByType<InputField>();
             field.text = "  ";
@@ -3511,6 +3567,10 @@ namespace HotelJuragan.Tests
             var wires = UnityEngine.Object.FindFirstObjectByType<WireGame>();
             Assert.IsNotNull(GameObject.Find("Wire button"));
             long before = game.Wallet.Balance;
+            wires.Open();
+            Assert.IsTrue(wires.IsOpen);
+            GameObject.Find("Wire cancel").GetComponent<Button>().onClick.Invoke();
+            Assert.IsFalse(wires.IsOpen, "The cross leaves the fan broken.");
             wires.Open();
             Assert.IsTrue(wires.IsOpen);
             yield return null; // Nothing can be tapped before it has been drawn once.

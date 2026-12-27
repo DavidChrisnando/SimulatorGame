@@ -16,7 +16,7 @@ namespace HotelJuragan.Gameplay
 
         private readonly Queue<Vector3> places = new Queue<Vector3>();
         private readonly HashSet<object> blockers = new HashSet<object>();
-        private readonly HashSet<object> workStoppers = new HashSet<object>();
+        private readonly HashSet<object> walkStoppers = new HashSet<object>();
         private CharacterController body;
         private InputAction moveAction;
         private Vector3 startPosition;
@@ -32,19 +32,22 @@ namespace HotelJuragan.Gameplay
         /// <summary>Set by the on-screen joystick, from -1 to 1 on each axis.</summary>
         public Vector2 TouchMove { get; set; }
 
-        /// <summary>False while a conversation, the phone or a menu is open. The game clock also stands still then.</summary>
+        /// <summary>False while a conversation, the phone or a menu is open. The owner then does nothing new, but may still walk with the phone.</summary>
         public bool ControlsEnabled => blockers.Count == 0;
 
-        /// <summary>False while something is open that also stops the owner's work. The phone doesn't: the owner can look at it meanwhile.</summary>
-        public bool CanKeepWorking => workStoppers.Count == 0;
+        /// <summary>
+        /// False while something is open that needs the player's whole attention. The game clock also stands still then. The phone doesn't
+        /// count: the owner walks, and goes on with their work, while they look at it.
+        /// </summary>
+        public bool CanWalk => walkStoppers.Count == 0;
 
         /// <summary>Each screen blocks and releases the controls for itself, so closing one never releases another's.</summary>
-        public void SetBlocked(object screen, bool blocked, bool workGoesOn = false)
+        public void SetBlocked(object screen, bool blocked, bool walkingGoesOn = false)
         {
             if (blocked) blockers.Add(screen);
             else blockers.Remove(screen);
-            if (blocked && !workGoesOn) workStoppers.Add(screen);
-            else workStoppers.Remove(screen);
+            if (blocked && !walkingGoesOn) walkStoppers.Add(screen);
+            else walkStoppers.Remove(screen);
         }
 
         private void Awake()
@@ -71,7 +74,7 @@ namespace HotelJuragan.Gameplay
 
         private void OnDestroy() => moveAction.Dispose();
 
-        /// <summary>Walks to these places by itself, until the player moves the owner or a screen opens.</summary>
+        /// <summary>Walks to these places by itself, until the player moves the owner or a screen other than the phone opens.</summary>
         /// <param name="behindScreens">An open screen doesn't stop this walk.</param>
         public void WalkAlong(IEnumerable<Vector3> way, bool behindScreens = false)
         {
@@ -84,7 +87,7 @@ namespace HotelJuragan.Gameplay
         /// <summary>The direction to the next place, or nothing.</summary>
         private Vector3 DirectionOfWay(bool playerMoves)
         {
-            if (playerMoves || (!ControlsEnabled && !walksBehindScreens) || Time.time > stopsWalkingAt) places.Clear();
+            if (playerMoves || (!CanWalk && !walksBehindScreens) || Time.time > stopsWalkingAt) places.Clear();
             while (places.Count > 0)
             {
                 Vector3 offset = places.Peek() - transform.position;
@@ -175,7 +178,7 @@ namespace HotelJuragan.Gameplay
 
         private void Update()
         {
-            Vector2 input = ControlsEnabled && Time.time >= unsteadyUntil
+            Vector2 input = CanWalk && Time.time >= unsteadyUntil
                 ? Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>() + TouchMove, 1f)
                 : Vector2.zero;
             Vector3 direction = Quaternion.Euler(0f, followCamera.Turn, 0f) * new Vector3(input.x, 0f, input.y);

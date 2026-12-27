@@ -122,6 +122,35 @@ namespace HotelJuragan.EditorTools
             return s;
         }
 
+        /// <summary>The bathroom before the first star, under two old sheets of zinc with stones on them, so the wind doesn't take them.</summary>
+        public static SolidShape BathroomRoof()
+        {
+            const int waves = 22;
+            const float reach = HouseShapes.RoofReach, front = HouseShapes.RoofFront, eave = HouseShapes.RoofEave, ridge = HouseShapes.RoofRidge;
+            var s = new SolidShape();
+            HouseShapes.BathroomFrame(s, Tone.WoodDark, Tone.WoodLight);
+            foreach (int side in new[] { -1, 1 })
+            {
+                Vector3 On(float x, float down, float above) => V(x, Mathf.Lerp(ridge, eave, down) + above, side * front * down);
+                Vector3 up = V(0f, front, side * (ridge - eave));
+                for (int i = 0; i < waves; i++)
+                {
+                    // Up and down in turn. Three waves are rusty.
+                    float west = -reach + i * 2f * reach / waves, east = west + 2f * reach / waves;
+                    float low = i % 2 == 0 ? 0f : 0.035f, high = 0.035f - low;
+                    Tone tone = i == 5 || i == 6 || i == 15 ? Tone.CartonDark : i % 2 == 0 ? Tone.Steel : Tone.Chrome;
+                    s.Quad(tone, On(west, 0f, low), On(east, 0f, high), On(east, 1f, high), On(west, 1f, low), up);
+                }
+                s.Quad(Tone.WoodDark, On(-reach, 0f, -0.02f), On(reach, 0f, -0.02f), On(reach, 1f, -0.02f), On(-reach, 1f, -0.02f), -up);
+            }
+            s.Rod(Tone.Steel, V(-reach, ridge + 0.03f, 0f), V(reach, ridge + 0.03f, 0f), 0.06f, 0.06f, 6, true);
+            foreach (Vector2 stone in new[] { new Vector2(-0.95f, 0.62f), new Vector2(0.25f, 0.5f), new Vector2(1.05f, 0.7f) })
+            {
+                s.Soft(Tone.WhiteShade, V(stone.x, Mathf.Lerp(ridge, eave, stone.y) - 0.01f, -front * stone.y), V(0.24f, 0.13f, 0.2f), 0.03f);
+            }
+            return s;
+        }
+
         /// <summary>
         /// Where the washing machine stands later: a zinc tub with a washboard, below a plank that keeps the towels at the same height, and
         /// a bucket. The middle is the same as that of the shelf.

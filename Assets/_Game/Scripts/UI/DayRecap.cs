@@ -48,6 +48,11 @@ namespace HotelJuragan.UI
             director.Game.DayEnded += Show;
         }
 
+        private void Update()
+        {
+            if (IsOpen && !ads.IsOpen && BackKey.WasPressed) Close();
+        }
+
         private void OnDestroy()
         {
             if (director != null && director.Game != null) director.Game.DayEnded -= Show;

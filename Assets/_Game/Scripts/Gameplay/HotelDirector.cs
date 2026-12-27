@@ -43,8 +43,11 @@ namespace HotelJuragan.Gameplay
         public HotelGame Game { get; private set; }
         public GameTexts Texts { get; private set; }
 
+        // Nobody wants hours to fly past while they read. Skipping goes on when the phone closes.
+        private bool IsOnThePhone => owner.CanWalk && !owner.ControlsEnabled;
+
         /// <summary>How fast the clock runs now.</summary>
-        public float MinutesPerSecond => Game.IsSkipping ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond * (IsSlowNow ? economy.clockShareOutside : IsDoubleNow ? 2f : 1f);
+        public float MinutesPerSecond => Game.IsSkipping && !IsOnThePhone ? economy.minutesPerSecondWhenSkipping : economy.minutesPerSecond * (IsSlowNow ? economy.clockShareOutside : IsDoubleNow ? 2f : 1f);
 
         /// <summary>The player wants waiting to take half as long. Unlike Lewati, it doesn't stop by itself.</summary>
         public bool WantsDoubleSpeed { get; set; }
@@ -148,9 +151,8 @@ namespace HotelJuragan.Gameplay
 
         private void Update()
         {
-            // The phone stops the clock too, but not while the owner is working.
-            bool worksOn = Game.IsOwnerWorking && owner.CanKeepWorking;
-            if (!owner.ControlsEnabled && !worksOn) return;
+            // The time goes on while the owner looks at the phone. Every other screen stops it.
+            if (!owner.CanWalk) return;
             Game.PassTime(Time.deltaTime * MinutesPerSecond);
         }
 

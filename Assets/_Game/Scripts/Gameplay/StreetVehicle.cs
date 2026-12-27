@@ -164,7 +164,7 @@ namespace HotelJuragan.Gameplay
         /// <summary>Slowly moves the owner aside, who stands in the way for too long.</summary>
         public void Nudge()
         {
-            if (!director.Owner.ControlsEnabled || director.Owner.IsPushed) return;
+            if (!director.Owner.CanWalk || director.Owner.IsPushed) return;
             float beside = director.OwnerPosition.z - body.position.z;
             director.Owner.Push(WayOut(beside, WidthForOwner + 0.12f, 0.3f), NudgeSeconds, 0f);
         }

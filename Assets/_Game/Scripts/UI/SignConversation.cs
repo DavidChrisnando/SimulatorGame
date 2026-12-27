@@ -31,6 +31,7 @@ namespace HotelJuragan.UI
                 .Select(style => new Choice(texts.Get("sign.style." + (style + 1)), () => Try(style))).ToList();
             choices.Add(new Choice(texts.Get("sign.hang"), () => Hang(shown)));
             panel.Show(texts.Get("sign.choose_now", texts.Get("sign.style." + (shown + 1))), texts.Get("sign.choose_why"), choices.ToArray());
+            panel.WhenCancelled(() => director.TrySign(null));
         }
 
         private void Hang(int style)

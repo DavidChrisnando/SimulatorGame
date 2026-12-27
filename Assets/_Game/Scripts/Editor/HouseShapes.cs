@@ -289,6 +289,46 @@ namespace HotelJuragan.EditorTools
         }
 
         /// <summary>
+        /// The roof of the shared bathroom, which stands on its walls and on a post at the low corner. Its front slope looks at the usual
+        /// camera. It is separate from the walls, because it lifts off while the owner is there. The door is in the east (X plus).
+        /// </summary>
+        public static SolidShape BathroomRoof()
+        {
+            var s = new SolidShape(9);
+            BathroomFrame(s, Tone.Wood, Tone.Cream);
+            s.Tiles(V(-RoofReach, RoofEave, -RoofFront), V(RoofReach, RoofEave, -RoofFront), V(-RoofReach, RoofRidge, 0f), V(RoofReach, RoofRidge, 0f), 5, 0.36f);
+            s.Tiles(V(RoofReach, RoofEave, RoofFront), V(-RoofReach, RoofEave, RoofFront), V(RoofReach, RoofRidge, 0f), V(-RoofReach, RoofRidge, 0f), 5, 0.36f);
+            s.Rod(Tone.Ridge, V(-RoofReach - 0.04f, RoofRidge + 0.04f, 0f), V(RoofReach + 0.04f, RoofRidge + 0.04f, 0f), 0.085f, 0.085f, 8, true);
+            foreach (int x in new[] { -1, 1 })
+            {
+                foreach (int z in new[] { -1, 1 }) s.Bar(Tone.Wood, V(x * RoofReach, RoofEave - 0.02f, z * (RoofFront + 0.02f)), V(x * RoofReach, RoofRidge, 0f), 0.06f, 0.13f);
+            }
+            return s;
+        }
+
+        // Half the length and half the depth of the bathroom's roof, and its heights. The narrow tiled edge of the model fits below it.
+        internal const float RoofReach = 1.48f, RoofFront = 1.62f, RoofEave = 2.06f, RoofRidge = 2.92f;
+
+        /// <summary>What carries the roof: a post where both walls are low, beams on top of the walls, and boards in the two gables.</summary>
+        internal static void BathroomFrame(SolidShape s, Tone wood, Tone board)
+        {
+            const float side = 1.2f, wall = 1.3f, top = 1.96f;
+            float under = RoofEave + (RoofRidge - RoofEave) * (RoofFront - wall) / RoofFront - 0.06f; // Of the roof above the walls.
+            s.Box(wood, V(side, 0.8f, -wall), V(0.11f, top - 0.8f, 0.11f));
+            foreach (int z in new[] { -1, 1 }) s.Bar(wood, V(-side - 0.1f, 2.05f, z * wall), V(side + 0.1f, 2.05f, z * wall), 0.1f, 0.16f);
+            foreach (int x in new[] { -1, 1 })
+            {
+                s.Bar(wood, V(x * side, 2.09f, -wall), V(x * side, 2.09f, wall), 0.1f, 0.12f);
+                // Both sides of each gable show, the inner one through the open front.
+                foreach (int way in new[] { -1, 1 })
+                {
+                    float at = x * side + way * 0.03f;
+                    s.Triangle(board, V(at, under - 0.1f, -wall), V(at, under - 0.1f, wall), V(at, RoofRidge - 0.08f, 0f), V(way, 0f, 0f));
+                }
+            }
+        }
+
+        /// <summary>
         /// The gateway at each end of the street: two pillars of brick in steps, like a candi bentar, each with a small tiled top and a
         /// flag, and a light arch with red and white pennants. People and vehicles pass between the pillars, so everything there hangs above 2.4 metres.
         /// The street goes through it along X.
