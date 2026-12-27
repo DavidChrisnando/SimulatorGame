@@ -64,19 +64,30 @@ namespace HotelJuragan.EditorTools
             LowThing(b, market, "Market becak 1", "Prop_Becak_01", new Vector2(49.6f, 3.4f), new Vector3(-0.3f, 0.8f, 0f), new Vector3(2.3f, 1.6f, 1f));
             LowThing(b, market, "Market becak 2", "Prop_Becak_01", new Vector2(64.4f, 3.4f), new Vector3(-0.3f, 0.8f, 0f), new Vector3(2.3f, 1.6f, 1f));
 
+            // The sign on the hall is out of the picture for somebody on the road, so there is a low one at the entrance too.
+            Transform entrance = b.Group("Market entrance", market, new Vector3(54.3f, MarketFloor, 4.5f));
+            if (entrance != null)
+            {
+                foreach (int side in new[] { -1, 1 }) b.Box("Market entrance post " + (side < 0 ? "west" : "east"), entrance, new Vector3(side * 1.05f, 0f, 0.09f), new Vector3(0.09f, 1.5f, 0.09f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
+                Solid(b, "Market entrance box", entrance, new Vector3(0f, 0.75f, 0.09f), new Vector3(2.3f, 1.5f, 0.2f));
+                MarketSign(b, entrance, "Market entrance sign", "sign.market", new Vector3(0f, 1.1f, 0f), new Vector2(2.3f, 0.62f), 0.5f);
+            }
+
+            // The last number is the look, from 0: first the four of men and then the four of women. Neighbours never have the same one.
             // Sellers look south, to whoever stands before them, and buyers north.
             Object[] sellers =
             {
-                MarketPerson(b, market, "Market seller 1", 53f, 12.5f, 180f), MarketPerson(b, market, "Market seller 2", 57.1f, 8.6f, 180f),
-                MarketPerson(b, market, "Market seller 3", 61.6f, 8.3f, 180f), MarketPerson(b, market, "Market seller 4", 53.9f, 17.3f, 180f, 0.21f),
-                MarketPerson(b, market, "Market seller 5", 60.1f, 17.3f, 180f, 0.21f)
+                MarketPerson(b, market, "Market seller 1", 53f, 12.5f, 180f, 4), MarketPerson(b, market, "Market seller 2", 57f, 8.6f, 180f, 1),
+                MarketPerson(b, market, "Market seller 3", 61.6f, 8.3f, 180f, 6), MarketPerson(b, market, "Market seller 4", 53.9f, 17.3f, 180f, 7, 0.21f),
+                MarketPerson(b, market, "Market seller 5", 60.1f, 17.3f, 180f, 0, 0.21f), MarketPerson(b, market, "Market seller 6", 47.4f, 6.67f, 180f, 5, 0.19f),
+                MarketPerson(b, market, "Market seller 7", 67f, 6.67f, 180f, 2, 0.19f)
             };
             // Only half of them stay after 09.00: the first ones.
             Object[] buyers =
             {
-                MarketPerson(b, market, "Market buyer 1", 57.6f, 5.9f, -8f), MarketPerson(b, market, "Market buyer 2", 53.6f, 14.2f, 6f),
-                MarketPerson(b, market, "Market buyer 3", 61.7f, 5.8f, -15f), MarketPerson(b, market, "Market buyer 4", 52.4f, 9.9f, 12f),
-                MarketPerson(b, market, "Market buyer 5", 59.6f, 14.2f, 0f), MarketPerson(b, market, "Market buyer 6", 48.6f, 5f, 10f)
+                MarketPerson(b, market, "Market buyer 1", 57.6f, 5.9f, -8f, 4), MarketPerson(b, market, "Market buyer 2", 53.6f, 14.2f, 6f, 3),
+                MarketPerson(b, market, "Market buyer 3", 61.7f, 5.8f, -15f, 3), MarketPerson(b, market, "Market buyer 4", 52.4f, 9.9f, 12f, 0),
+                MarketPerson(b, market, "Market buyer 5", 59.6f, 14.2f, 0f, 5), MarketPerson(b, market, "Market buyer 6", 48.6f, 4.9f, 10f, 1)
             };
             b.Connect(life, "sellers", sellers);
             b.Connect(life, "buyers", buyers);
@@ -100,12 +111,10 @@ namespace HotelJuragan.EditorTools
             Solid(b, id + " box", thing, boxMiddle, box);
         }
 
-        private static Transform MarketPerson(SceneBuilder b, Transform market, string id, float x, float z, float turn, float height = MarketFloor)
+        private static Transform MarketPerson(SceneBuilder b, Transform market, string id, float x, float z, float turn, int look, float height = MarketFloor)
         {
             Transform person = b.Group(id, market, new Vector3(x, height, z), turn);
-            // Neighbours next to each other get different looks.
-            Material[] shirts = GuestShirts;
-            if (person != null) Person(b, person, id, shirts[(id[id.Length - 1] * 3 + id.Length) % shirts.Length]);
+            if (person != null) Person(b, person, id, GuestShirts[look], null, RoomFile); // People from here carry no backpack.
             return person;
         }
 

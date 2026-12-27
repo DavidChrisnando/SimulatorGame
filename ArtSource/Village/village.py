@@ -65,8 +65,12 @@ def roof(part, wide, deep, low, high, slot, y=0.0, x0=0.0):
         base = Matrix.Translation((x0, y, 0)) @ (Matrix() if side < 0 else FRONT)
         slope = math.atan2(high - low, half)
         plane = base @ Matrix.Translation((0, -half, low)) @ Matrix.Rotation(slope, 4, "X")
-        corners = [shape.verts.new(plane @ Vector(p)) for p in ((-wide / 2, 0, 0), (wide / 2, 0, 0), (wide / 2, length, 0), (-wide / 2, length, 0))]
-        shape.faces.new(corners)
+        # A thin slab and not a single face, or Blender can't tell which side is up and the game shows nothing between the tiles.
+        top, under = ([shape.verts.new(plane @ Vector((x, t, h))) for x, t in ((-wide / 2, 0), (wide / 2, 0), (wide / 2, length), (-wide / 2, length))] for h in (0, -0.04))
+        shape.faces.new(top)
+        shape.faces.new(under[::-1])
+        for k in range(4):
+            shape.faces.new((under[k], under[(k + 1) % 4], top[(k + 1) % 4], top[k]))
         for row in range(rows):
             for i in range(columns):
                 x, at = -wide / 2 + (i + 0.5) * wide / columns, row * step
@@ -406,14 +410,15 @@ def small_warung(name, wall, cloth):
     p.box((0, 0, 0), (4.4, 3, 2.6), 0)
     p.box((0, -2.2, 0), (4.8, 1.6, 0.14), 3)
     p.box((0, -1.5, 0.95), (3.4, 0.06, 1.3), 4)
-    p.box((0, -1.85, 0.14), (3.6, 0.6, 0.86), 5, 0.02)
-    p.box((0, -1.85, 1.0), (3.75, 0.75, 0.05), 7, 0.01)
-    p.box((-0.8, -1.8, 1.05), (1.3, 0.4, 0.42), 9, 0.01)
-    p.tube((0.5, -1.8, 1.05), 0.16, 0.26, 4, None, 12)
+    # Between the wall and the counter is room for whoever cooks.
+    p.box((0, -2.3, 0.14), (3.6, 0.5, 0.86), 5, 0.02)
+    p.box((0, -2.3, 1.0), (3.75, 0.62, 0.05), 7, 0.01)
+    p.box((-0.95, -2.28, 1.05), (1.2, 0.4, 0.42), 9, 0.01)
+    p.tube((0.75, -2.25, 1.05), 0.16, 0.26, 4, None, 12)
     for i in range(3):
-        p.tube((1.0 + 0.22 * i, -1.9, 1.05), 0.055, 0.12, (10, 7, 8)[i], None, 8)
+        p.tube((1.15 + 0.22 * i, -2.35, 1.05), 0.055, 0.12, (10, 7, 8)[i], None, 8)
     for i in range(4):
-        p.tube((-1.3 + 0.87 * i, -2.6, 0.14), 0.19, 0.5, (8, 10)[i % 2], 0.15, 12)
+        p.tube((-1.3 + 0.87 * i, -2.78, 0.14), 0.19, 0.5, (8, 10)[i % 2], 0.15, 12)
     for i in range(10):
         p.box((-2.03 + 0.45 * i, -2.25, 2.18), (0.45, 1.5, 0.05), (6, 7)[i % 2], 0, (14, 0, 0))
         p.box((-2.03 + 0.45 * i, -2.98, 1.86), (0.45, 0.03, 0.18), (6, 7)[i % 2])
@@ -630,9 +635,9 @@ def fish_stall():
         a, d = chance.uniform(0, math.tau), chance.uniform(0, 0.24)
         x, y = -1.75 + d * math.cos(a), -0.7 + d * math.sin(a)
         limb(p, (x, y, 0.31), (x + 0.09 * math.cos(a * 3), y + 0.09 * math.sin(a * 3), 0.35), 0.032, 0.015, 7, 6)
-    limb(p, (0.9, 0.1, 2.15), (0.9, 0.1, 1.72), 0.01, 0.01, 8, 5)                      # A hanging scale.
-    p.tube((0.9, 0.12, 1.58), 0.13, 0.05, 3, None, 16, (90, 0, 0))
-    p.tube((0.9, 0.1, 1.4), 0.05, 0.05, 8, 0.17, 14)
+    limb(p, (1.25, 0.1, 2.15), (1.25, 0.1, 1.72), 0.01, 0.01, 8, 5)                      # A hanging scale.
+    p.tube((1.25, 0.12, 1.58), 0.13, 0.05, 3, None, 16, (90, 0, 0))
+    p.tube((1.25, 0.1, 1.4), 0.05, 0.05, 8, 0.17, 14)
     return p.place(store())
 
 
