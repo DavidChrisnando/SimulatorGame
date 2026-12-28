@@ -23,8 +23,8 @@ namespace HotelJuragan.EditorTools
             foreach (Side side in new[] { Side.North, Side.West, Side.East, Side.South })
             {
                 string name = "Kampung " + side.ToString().ToLowerInvariant();
-                Standing(b, name + " model", kampung, SolidShape.Load(name + (side == Side.South ? "" : side == Side.East ? " on the way to the market" : " beside the path"), () => KampungShapes.Near(side)), colours, FarShadow);
-                b.Model(name + " far model", kampung, Vector3.zero, SolidShape.Load(name + (side == Side.West ? " far with garden, round" : side == Side.East ? " far on the way to the market" : " far, round"), () => KampungShapes.Far(side)), colours, false);
+                Standing(b, name + " model", kampung, SolidShape.Load(name + (side == Side.South ? " beside the lane" : side == Side.East ? " on the way to the market" : " beside the path"), () => KampungShapes.Near(side)), colours, FarShadow);
+                b.Model(name + " far model", kampung, Vector3.zero, SolidShape.Load(name + (side == Side.West ? " far with garden, round" : side == Side.East ? " far on the way to the market" : side == Side.South ? " far behind the square" : " far, round"), () => KampungShapes.Far(side)), colours, false);
             }
             foreach (Building building in (Building[])Enum.GetValues(typeof(Building)))
             {
@@ -39,7 +39,7 @@ namespace HotelJuragan.EditorTools
             }
 
             // The neighbours turn on their lamps when the hotel does, and go to bed at 23.00.
-            b.Model("Kampung windows model", kampung, Vector3.zero, SolidShape.Load("Kampung windows across the street", KampungShapes.Windows), new[] { glass }, false);
+            b.Model("Kampung windows model", kampung, Vector3.zero, SolidShape.Load("Kampung windows without the houses in the south", KampungShapes.Windows), new[] { glass }, false);
             var lamps = SceneBuilder.Need<NightLamps>(ObjectOf(kampung));
             b.Connect(lamps, "director", director);
             b.Connect(lamps, "off", glass);

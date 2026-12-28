@@ -289,9 +289,7 @@ namespace HotelJuragan.UI
         {
             Use(VillageArea.Fields);
             Box(0f, FieldPathY, 2f * LaneX, 24f, 12f, RoadEdge);
-            Box(0f, 0.5f * (StreetBottom - 210f), 24f, 210f + StreetBottom, 0f, RoadEdge);
             Box(0f, FieldPathY, 2f * LaneX - 8f, 16f, 8f, Road);
-            Box(0f, 0.5f * (StreetBottom - 210f), 16f, 210f + StreetBottom, 0f, Road);
             foreach (float side in new[] { -1f, 1f })
             {
                 // Rice in rows, with water and low banks between them.
@@ -317,6 +315,8 @@ namespace HotelJuragan.UI
         private void DrawSquare()
         {
             Use(VillageArea.Square);
+            Box(0f, 0.5f * (StreetBottom - 210f), 24f, 210f + StreetBottom, 0f, RoadEdge);
+            Box(0f, 0.5f * (StreetBottom - 210f), 16f, 210f + StreetBottom, 0f, Road);
             Box(0f, -254f, 500f, 100f, 26f, RoadEdge);
             Box(0f, -254f, 488f, 88f, 21f, Road);
             // The old tree that gives shade, and a flag.

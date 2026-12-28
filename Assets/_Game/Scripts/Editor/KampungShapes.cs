@@ -18,7 +18,7 @@ namespace HotelJuragan.EditorTools
         public enum Side { North, West, East, South }
 
         /// <summary>The buildings that hide while they cover the owner, because people walk close to them.</summary>
-        public enum Building { NorthWest, NorthMiddle, NorthEast, Pink, Workshop, Clinic }
+        public enum Building { NorthWest, NorthMiddle, NorthEast, Pink, Workshop, Clinic, SouthWest, SouthEast }
 
         /// <summary>
         /// Models of one side: what is close and has a shadow, what is flat or far and has none, and the glass of its windows, which
@@ -40,6 +40,9 @@ namespace HotelJuragan.EditorTools
 
         /// <summary>Where the owner can walk on the market. The road of earth leads to it from the end of the street.</summary>
         public const float MarketWest = 44.5f, MarketEast = 69.5f, MarketNorth = 22.4f;
+
+        /// <summary>Where the owner can walk in the south: half the width of the lane from the street, and the square at its end.</summary>
+        public const float LaneSide = 1.5f, SquareSide = 12.9f, SquareNorth = -20f, SquareSouth = -33.2f;
 
         private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
@@ -83,6 +86,8 @@ namespace HotelJuragan.EditorTools
                 case Building.NorthEast: return Between(9.1f, 16.9f, 21.8f, 28.9f, 4.4f);
                 case Building.Pink: return Between(-33.6f, -26.4f, 7.4f, 14.3f, 4.4f);
                 case Building.Workshop: return Between(25.4f, 32.2f, 7.7f, 13.1f, 4.1f);
+                case Building.SouthWest: return Between(-13.3f, -5.7f, -17.6f, -10.1f, 4.4f);
+                case Building.SouthEast: return Between(4.9f, 12.1f, -17.6f, -10.1f, 4.4f);
                 default: return Between(16.7f, 20.7f, 5.4f, 10.3f, 3.8f);
             }
             Bounds Between(float west, float east, float south, float north, float high) =>
@@ -99,6 +104,8 @@ namespace HotelJuragan.EditorTools
                 case Building.NorthEast: House(part, V(13f, 0f, 26f), 2f, 6.6f, 4.6f, true, Tone.WarungWall, Tone.Pot, Tone.Shutter, true); break;
                 case Building.Pink: House(part, V(-30f, 0f, 11.6f), 0f, 6.2f, 4.6f, false, Tone.Pink, Tone.WhiteShade, Tone.Cream, false); break;
                 case Building.Workshop: Workshop(part, V(28.8f, 0f, 10.4f)); break;
+                case Building.SouthWest: House(part, V(-9.5f, 0f, -14.6f), 178f, 6.4f, 4.6f, true, Tone.WarungWall, Tone.WarungBase, Tone.Green, true); break;
+                case Building.SouthEast: House(part, V(8.5f, 0f, -14.6f), 183f, 6f, 4.8f, false, Tone.HouseWall, Tone.HouseBase, Tone.Door, false); break;
                 default: Clinic(part, V(18.7f, 0f, 8.4f)); break;
             }
             part.Near.At();
@@ -132,7 +139,7 @@ namespace HotelJuragan.EditorTools
             return metresFromPeople < 8.7f ? 4.04f + (metresFromPeople - 6.2f) * 1.35f : 7.4f + (metresFromPeople - 8.7f) * 2.8f;
         }
 
-        /// <summary>From here to the nearest place where the owner can walk: the street with the market at its end, or the plot with all its extra land.</summary>
+        /// <summary>From here to the nearest place where the owner can walk: the street with the market at its end, the lane and the square in the south, or the plot with all its extra land.</summary>
         public static float FromPeople(Vector3 p)
         {
             float To(float west, float east, float south, float north)
@@ -142,7 +149,8 @@ namespace HotelJuragan.EditorTools
             }
             float street = Math.Min(To(-29.3f, 29.3f, -2.5f, 4f), To(-14.2f, 7f, 4f, 15f));
             float market = Math.Min(To(29.3f, MarketEast, -2.5f, 4f), To(MarketWest, MarketEast, 4f, MarketNorth));
-            return Math.Min(Math.Min(street, market), FromPath(p));
+            float square = Math.Min(To(-LaneSide, LaneSide, SquareNorth, -2.5f), To(-SquareSide, SquareSide, SquareSouth, SquareNorth));
+            return Math.Min(Math.Min(street, Math.Min(market, square)), FromPath(p));
         }
 
         /// <summary>From here to the path behind the hotel, which opens with the first star: a lane at both ends, and one that joins them.</summary>
@@ -270,31 +278,30 @@ namespace HotelJuragan.EditorTools
             return part;
         }
 
-        /// <summary>Across the street: low gardens first, then two houses, and a rice field at both ends.</summary>
+        /// <summary>Across the street: low gardens first, and a rice field at both ends. The two houses beside the lane are apart, see Building.</summary>
         private static void South(Part p)
         {
             SolidShape s = p.Near, f = p.Far;
             Path(f, 13, 1.2f, V(-23.4f, 0f, -2.7f), V(-21f, 0f, -6.4f), V(-16f, 0f, -8.6f), V(-10f, 0f, -8.9f), V(0f, 0f, -8.2f), V(10f, 0f, -8.9f), V(16f, 0f, -8.5f), V(21f, 0f, -6.4f), V(23.4f, 0f, -2.7f));
             Yard(f, V(-9.5f, 0f, -10.8f), 5.2f, 2.2f, 22);
             Yard(f, V(8.5f, 0f, -10.8f), 5.2f, 2.2f, 25);
-            House(p, V(-9.5f, 0f, -14.6f), 178f, 6.4f, 4.6f, true, Tone.WarungWall, Tone.WarungBase, Tone.Green, true);
-            House(p, V(8.5f, 0f, -14.6f), 183f, 6f, 4.8f, false, Tone.HouseWall, Tone.HouseBase, Tone.Door, false);
-            Washing(s, V(-4.4f, 0f, -11.6f), V(-0.8f, 0f, -12f), 2);
+            Washing(s, V(-15.6f, 0f, -11.6f), V(-15.2f, 0f, -15f), 2);
 
             PlantShapes.Hedge(s, V(-13.6f, 0f, -9.9f), V(-11.2f, 0f, -9.9f), 0.75f, 33, Tone.Pink);
             PlantShapes.Hedge(s, V(10.6f, 0f, -9.9f), V(12.8f, 0f, -9.9f), 0.75f, 36, Tone.Yellow);
             PlantShapes.Flowers(s, V(-7.4f, 0f, -9.9f), 1.6f, 5, Tone.Red, 63);
 
-            PlantShapes.RoundTree(s, V(-0.4f, 0f, -16.5f), 5.8f, 51, Tone.Red);
-            PlantShapes.Palm(s, V(15f, 0f, -20f), 8f, 34);
-            PlantShapes.Palm(s, V(-19.5f, 0f, -18.6f), 7.4f, 37);
-            PlantShapes.Bananas(s, V(4.4f, 0f, -14.8f), 1.1f, 22);
+            PlantShapes.RoundTree(s, V(-22.5f, 0f, -20.5f), 5.8f, 51, Tone.Red);
+            PlantShapes.Palm(s, V(24f, 0f, -31f), 8f, 34);
+            PlantShapes.Palm(s, V(-27f, 0f, -33f), 7.4f, 37);
+            PlantShapes.Bananas(s, V(18f, 0f, -15f), 1.1f, 22);
             GrassAlong(s, V(-19f, 0f, -7.4f), V(-3f, 0f, -7.6f), 5, 141);
             GrassAlong(s, V(4f, 0f, -7.5f), V(19f, 0f, -7.3f), 5, 151);
 
             RiceField(p, V(28.5f, 0f, -11.5f), 12f, 9f, 1);
             RiceField(p, V(-28.5f, 0f, -11.5f), 12f, 9f, 2);
-            FarRow(f, V(-33f, 0f, -25f), V(33f, 0f, -25f), 9, 23);
+            FarRow(f, V(-33f, 0f, -47f), V(33f, 0f, -47f), 9, 23);
+            foreach (int side in new[] { -1, 1 }) PlantShapes.Hedge(s, V(side * 10.6f, 0f, -35.4f), V(side * 5.8f, 0f, -35.4f), 0.75f, 38 + side, side < 0 ? Tone.Yellow : Tone.Pink);
         }
 
         // ----- Buildings -----

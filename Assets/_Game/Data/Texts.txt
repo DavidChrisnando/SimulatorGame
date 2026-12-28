@@ -119,6 +119,10 @@ sign.clinic = KLINIK DESA
 sign.path_closed = JALAN BELAKANG\nBintang 1
 sign.market_closed = PASAR\nBintang 1
 sign.market = PASAR
+sign.square_closed = LAPANGAN\nBintang 1
+sign.bakso = BAKSO
+sign.es = ES CAMPUR
+sign.sate = SATE
 sign.market_hours = PASAR\nBuka 05.00–17.00
 sign.market_food = WARUNG MAKAN
 sign.market_coffee = WARUNG KOPI
@@ -1562,9 +1566,11 @@ map.soon = Segera
 
 # Village: areas that open with a star. The number is the one of VillageArea. {0} is the star.
 village.area.1 = Jalan belakang
+village.area.3 = Lapangan
 village.area.4 = Pasar
 village.closed = Buka waktu hotelmu dapat bintang {0}
 village.open.1 = Jalan belakang hotel sekarang dibuka! Masuk dari ujung barat atau timur jalan. Ada kebun sayur di sana.
+village.open.3 = Lapangan sudah dibuka! Masuk lewat gang di seberang hotel. Anak-anak main di sana sampai jam 18.00.
 village.open.4 = Pasar sudah bisa dikunjungi! Jalan terus ke ujung timur. Paling ramai pagi hari, jam 05.00–09.00.
 
 # The vegetable garden on the path behind the hotel. {0} is a number of portions or days.

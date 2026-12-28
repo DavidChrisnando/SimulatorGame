@@ -58,9 +58,10 @@ namespace HotelJuragan.Gameplay
         private const float GatewayAt = 20f; // Metres along the street, at both ends.
 
         private const float PathBehindAt = 16f; // Metres north of the street, behind the hotel's back fence.
+        private const float LaneToSquareAt = -5f; // South of the street.
 
         /// <summary>The owner is past one of the gateways or on the path behind the hotel, away from the work.</summary>
-        public bool IsOwnerOutside => Mathf.Abs(OwnerPosition.x) > GatewayAt || OwnerPosition.z > PathBehindAt;
+        public bool IsOwnerOutside => Mathf.Abs(OwnerPosition.x) > GatewayAt || OwnerPosition.z > PathBehindAt || OwnerPosition.z < LaneToSquareAt;
 
         /// <summary>The way to the far neighbours takes less of the day. The owner's work counts in seconds, so it keeps the usual clock.</summary>
         private bool IsSlowNow => !Game.IsOwnerWorking && (IsOwnerOutside || HotelGame.IsFarPlace(Game.CarriesOrderTo));

@@ -85,6 +85,40 @@ namespace HotelJuragan.Tests
             yield return GoHome();
         }
 
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TheLaneLeadsToTheChildrenAndTheOwnerCanKickTheBall()
+        {
+            yield return OpenHotel();
+            Assert.IsNotNull(GameObject.Find("Edge south lane"), "Closed without a star.");
+            SaveData save = director.Game.ToSave();
+            save.stars = 1;
+            save.plannedDay = 2;
+            save.visitors.Clear();
+            save.minute = GameClock.StartOfDay(2) + 10 * 60;
+            SaveFile.Write(save);
+            yield return Continue();
+            Assert.IsNull(GameObject.Find("Edge south lane"), "The first star opens it.");
+            owner.MoveTo(new Vector3(0f, 0f, -1.5f), Quaternion.identity);
+            yield return null;
+            yield return WalkTo(new Vector3(0f, 0f, -8f));
+            Assert.IsNotNull(GameObject.Find("Home button"), "There is a quick way back.");
+            yield return WalkTo(new Vector3(0f, 0f, -21f));
+
+            var life = Object.FindFirstObjectByType<SquareLife>();
+            Vector3 before = life.Ball;
+            yield return WaitFor(() => Vector3.Distance(life.Ball, before) > 1.5f, 15f, "a child to kick the ball");
+            foreach (Vector3 step in new[] { Vector3.left, Vector3.right, Vector3.forward })
+            {
+                owner.MoveTo(new Vector3(life.Ball.x, 0.1f, life.Ball.z) + step * 0.3f, Quaternion.identity);
+                before = life.Ball;
+                yield return WaitFor(() => Vector3.Distance(life.Ball, before) > 1f, 4f, "the ball to roll away from the owner");
+                yield return new WaitForSeconds(0.7f);
+            }
+            Assert.IsNotNull(GameObject.Find("Square children"), "Nobody goes away while the owner is there.");
+            yield return GoHome();
+        }
+
         private IEnumerator GoHome()
         {
             yield return null;

@@ -74,6 +74,7 @@ namespace HotelJuragan.EditorTools
             BuildDecor(builder, director);
             BuildVillage(builder, director, kampung);
             BuildMarket(builder, director, kampung);
+            BuildSquare(builder, director, kampung);
             var dayLight = SceneBuilder.Need<DayLight>(sun);
             builder.Connect(dayLight, "director", director);
             builder.Connect(dayLight, "view", Camera.main);
@@ -116,7 +117,7 @@ namespace HotelJuragan.EditorTools
                 if (goalStrip != null) builder.Connect(marker, "goalStrip", goalStrip.transform);
             }
             GameObject rubbish = builder.Find("Plot rubbish"); // Each piece shrinks on its own.
-            builder.ListJoinedParts(rubbish != null ? rubbish.transform : null, kampung, Of(builder.Find("Market"))); // The kampung stays in sides, so what is out of the picture isn't drawn.
+            builder.ListJoinedParts(rubbish != null ? rubbish.transform : null, kampung, Of(builder.Find("Market")), Of(builder.Find("Square"))); // The kampung stays in sides, so what is out of the picture isn't drawn.
             builder.Connect(Object.FindFirstObjectByType<JoinedParts>(), "shadows", ThingShadows());
             builder.Report();
 
@@ -2386,7 +2387,19 @@ namespace HotelJuragan.EditorTools
             Edge(b, edges, "Edge east", new Vector3(29.8f, 0f, 0f), new Vector3(1f, 3f, 12f));
             // The one in the east goes away when the market opens, see AreaGate. Its far walls follow here.
             const float west = KampungShapes.MarketWest, end = KampungShapes.MarketEast + 0.3f, back = KampungShapes.MarketNorth;
-            Edge(b, edges, "Edge south", new Vector3((end - 29.8f) * 0.5f, 0f, -3f), new Vector3(end + 30.8f, 3f, 1f));
+            // In the south the lane to the square starts between two walls. AreaGate opens the one in its mouth.
+            const float lane = KampungShapes.LaneSide, wide = KampungShapes.SquareSide, top = KampungShapes.SquareNorth, bottom = KampungShapes.SquareSouth;
+            Edge(b, edges, "Edge south", new Vector3((-30.3f - lane) * 0.5f, 0f, -3f), new Vector3(30.3f - lane, 3f, 1f));
+            Edge(b, edges, "Edge south east", new Vector3((end + 0.5f + lane) * 0.5f, 0f, -3f), new Vector3(end + 0.5f - lane, 3f, 1f));
+            Edge(b, edges, "Edge south lane", new Vector3(0f, 0f, -3f), new Vector3(lane * 2f, 3f, 1f));
+            foreach (int half in new[] { -1, 1 })
+            {
+                string name = half < 0 ? "west" : "east";
+                Edge(b, edges, "Lane edge " + name, new Vector3(half * (lane + 0.5f), 0f, (top - 3f) * 0.5f), new Vector3(1f, 3f, -3f - top));
+                Edge(b, edges, "Square edge north " + name, new Vector3(half * (lane + wide) * 0.5f, 0f, top + 0.5f), new Vector3(wide - lane, 3f, 1f));
+                Edge(b, edges, "Square edge " + name, new Vector3(half * (wide + 0.5f), 0f, (top + bottom) * 0.5f), new Vector3(1f, 3f, top - bottom + 2f));
+            }
+            Edge(b, edges, "Square edge south", new Vector3(0f, 0f, bottom - 0.5f), new Vector3(wide * 2f, 3f, 1f));
             Edge(b, edges, "Market edge road", new Vector3((30.3f + west) * 0.5f, 0f, 4.5f), new Vector3(west - 30.3f, 3f, 1f));
             Edge(b, edges, "Market edge west", new Vector3(west - 0.5f, 0f, (5f + back) * 0.5f), new Vector3(1f, 3f, back - 5f));
             Edge(b, edges, "Market edge north", new Vector3((west + end) * 0.5f, 0f, back + 0.5f), new Vector3(end - west + 2f, 3f, 1f));

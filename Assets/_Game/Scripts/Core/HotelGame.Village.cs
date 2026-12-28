@@ -21,10 +21,10 @@ namespace HotelJuragan.Core
         public event Action<int> Harvested;
 
         /// <summary>The number of stars that opens this area. The street is open from the first day.</summary>
-        public static int StarsFor(VillageArea area) => area == VillageArea.Market ? 1 : (int)area;
+        public static int StarsFor(VillageArea area) => area == VillageArea.Market || area == VillageArea.Square ? 1 : (int)area;
 
         /// <summary>False for an area that is only on the map yet, because it still has to be made.</summary>
-        public static bool IsMade(VillageArea area) => area <= VillageArea.PathBehind || area == VillageArea.Market;
+        public static bool IsMade(VillageArea area) => area != VillageArea.Fields;
 
         public bool IsAreaOpen(VillageArea area) => IsMade(area) && Stars >= StarsFor(area);
 
@@ -76,6 +76,20 @@ namespace HotelJuragan.Core
         public bool AreMarketWarungsOpen => IsMarketTime(MarketWarungsClose);
 
         private bool IsMarketTime(int until) => IsAreaOpen(VillageArea.Market) && Clock.MinuteOfDay >= MarketOpens && Clock.MinuteOfDay < until;
+
+        // The square
+
+        private const int ChildrenCome = 8 * 60;
+        private const int ChildrenGoHome = 18 * 60;
+        private const int CartsClose = 21 * 60;
+
+        /// <summary>The children play on the square until it gets dark.</summary>
+        public bool AreChildrenOnSquare => IsSquareTime(ChildrenGoHome);
+
+        /// <summary>The three food carts on the square also sell in the evening.</summary>
+        public bool AreSquareCartsOpen => IsSquareTime(CartsClose);
+
+        private bool IsSquareTime(int until) => IsAreaOpen(VillageArea.Square) && Clock.MinuteOfDay >= ChildrenCome && Clock.MinuteOfDay < until;
 
         // The vegetable garden
 

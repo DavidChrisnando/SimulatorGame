@@ -198,17 +198,18 @@ def pendopo():
         p.box((0, y, 2.5), (6.6, 0.16, 0.18), 1)
     for x in (-3.1, 3.1):
         p.box((x, 0, 2.5), (0.16, 5.2, 0.18), 1)
+    top = roof_of(p)
     rings = ((4.1, 3.5, 2.5), (1.9, 1.5, 3.35), (1.15, 0.15, 4.75))                   # Low outside and steep in the middle.
     for (x, y, z), (x2, y2, z2) in zip(rings, rings[1:]):
         for turn in range(4):
             wide, deep, wide2, deep2 = (x, y, x2, y2) if turn % 2 == 0 else (y, x, y2, x2)
-            slope(p, wide, deep, z, wide2, deep2, z2, turn * 90, 2)
-    limb(p, (-1.25, 0, 4.78), (1.25, 0, 4.78), 0.13, 0.13, 4, 8)
+            slope(top, wide, deep, z, wide2, deep2, z2, turn * 90, 2)
+    limb(top, (-1.25, 0, 4.78), (1.25, 0, 4.78), 0.13, 0.13, 4, 8)
     for x in (-1.25, 1.25):
-        p.ball((x, 0, 4.75), 0.18, 5)
+        top.ball((x, 0, 4.75), 0.18, 5)
     for x in (-2, 2):
         p.box((x, 1.7, 0.42), (1.5, 0.45, 0.45), 6, 0.02)
-    return p.place(store())
+    return finish(p, top)
 
 
 def slope(p, wide, deep, z, wide2, deep2, z2, turn, slot):
@@ -221,6 +222,8 @@ def slope(p, wide, deep, z, wide2, deep2, z2, turn, slot):
     out = Vector((1, 0, 0)).cross(up).normalized()
     count = max(2, round(2 * wide / 0.32))
     rows = max(2, round(up.length / 0.42))
+    if LIGHT:
+        count, rows = max(2, round(2 * wide / 0.5)), max(1, round(up.length / 1.0))
     for row in range(rows):
         t, t2 = row / rows, (row + 1) / rows
         for i in range(count):
@@ -228,6 +231,13 @@ def slope(p, wide, deep, z, wide2, deep2, z2, turn, slot):
             if abs(x) > wide + (wide2 - wide) * t2 - 0.02:
                 continue
             rings = []
+            if LIGHT:                                                                 # Three sides, like in roof().
+                low, high = ([shape.verts.new(base @ (Vector((x + e, -deep, z)) + up * s + out * h)) for e, h in ((-0.2, 0.01), (-0.11, rise), (0.11, rise), (0.2, 0.01))] for s, rise in ((t - 0.02, 0.12), (t2, 0.09)))
+                for k in range(3):
+                    shape.faces.new((low[k], low[k + 1], high[k + 1], high[k]))
+                if row == 0:
+                    shape.faces.new(low[::-1])
+                continue
             for s, r in ((t - 0.02, 0.105), (t2, 0.085)):
                 at = Vector((x, -deep, z)) + up * s
                 rings.append([shape.verts.new(base @ (at + Vector((r * math.cos(g), 0, 0)) + out * (0.015 + r * math.sin(g)))) for g in (0, math.pi / 4, math.pi / 2, 3 * math.pi / 4, math.pi)])
@@ -503,7 +513,7 @@ def kid(name, skin, hair, shirt, trousers, arms=((20, 15), (-20, 15)), legs=((0,
     def at(x, y, z):
         return tip @ Vector((x, y, z))
 
-    for side, (hip, knee) in zip((-1, 1), legs):
+    for side, (hip, knee) in zip((-1, 1), legs or ()):
         a, b = math.radians(hip), math.radians(hip - knee)
         start = Vector((side * 0.085, 0, 0.44 + lift))
         middle = start + 0.21 * Vector((0, -math.sin(a), -math.cos(a)))
@@ -530,12 +540,12 @@ def kid(name, skin, hair, shirt, trousers, arms=((20, 15), (-20, 15)), legs=((0,
         limb(p, shoulder + way * 0.13, shoulder + way * 0.29, 0.04, 0.036, 0, 8)
         ball(p, shoulder + way * 0.31, 0.05, 0)
     limb(p, at(0, 0, 0.32), at(0, 0, 0.42), 0.055, 0.055, 0, 8)
-    ball(p, at(0, 0, 0.57), 0.215, 0, 3)                                              # The head, large like on the others.
+    ball(p, at(0, 0, 0.57), 0.215, 0, 2 if LIGHT else 3)                              # The head, large like on the others.
     for side in (-1, 1):
-        ball(p, at(side * 0.21, 0.01, 0.55), 0.045, 0)
-        ball(p, at(side * 0.075, -0.195, 0.575), 0.032, 4)
-        ball(p, at(side * 0.068, -0.222, 0.588), 0.01, 5)
-    ball(p, at(0, -0.215, 0.525), 0.024, 0)
+        ball(p, at(side * 0.21, 0.01, 0.55), 0.045, 0, 1 if LIGHT else 2)
+        ball(p, at(side * 0.075, -0.195, 0.575), 0.032, 4, 1 if LIGHT else 2)
+        ball(p, at(side * 0.068, -0.222, 0.588), 0.01, 5, 0 if LIGHT else 2)
+    ball(p, at(0, -0.215, 0.525), 0.024, 0, 1 if LIGHT else 2)
     smile = [at(0.055 * math.cos(math.pi * (1 + k / 6)), -0.2, 0.485 + 0.028 * math.sin(math.pi * (1 + k / 6))) for k in range(7)]
     for a, b in zip(smile, smile[1:]):
         limb(p, a, b, 0.008, 0.008, 6, 5)
@@ -556,6 +566,52 @@ def kid(name, skin, hair, shirt, trousers, arms=((20, 15), (-20, 15)), legs=((0,
     return p.place(store(), smooth=True)
 
 
+def kid_leg(name, skin, trousers):
+    """One leg of a child for the game, which swings it. Its place is the hip, 0.44 metres high."""
+    p = Part(name + "_Leg", skin, trousers, "Merah")
+    limb(p, Vector((0, 0, 0.02)), Vector((0, 0, -0.21)), 0.088, 0.08, 1, 8)
+    limb(p, Vector((0, 0, -0.21)), Vector((0, 0, -0.4)), 0.052, 0.045, 0, 6)
+    p.cushion((0, -0.035, -0.44), (0.11, 0.19, 0.075), 2)
+    return p.place(store(), smooth=True)
+
+
+# Name, skin, hair, shirt, trousers, arms and long hair: three play football, two turn the rope for the sixth, and one has a kite.
+KIDS = (("Character_Kid_01", "Kulit", "Rambut", "Merah", "Arang", ((-40, 35), (45, 40)), False), ("Character_Kid_02", "Kulit Terang", "Rambut", "Kursi Biru", "Seprai", ((-50, 25), (50, 25)), False),
+        ("Character_Kid_03", "Kulit", "Rambut", "Kuning Papan", "Kursi Biru", ((25, 70), (25, 70)), False), ("Character_Kid_04", "Kulit Terang", "Rambut", "Kembang Sepatu", "Ungu", ((35, 12), (35, 40)), True),
+        ("Character_Kid_05", "Kulit", "Rambut", "Hijau Botol", "Kain", ((35, 12), (35, 40)), False), ("Character_Kid_06", "Kulit", "Kopi", "Kain", "Merah", ((-20, 75), (-20, 75)), True),
+        ("Character_Kid_07", "Kulit Terang", "Rambut", "Ungu", "Arang", ((150, 10), (115, 10)), False))
+
+
+def kid_pieces():
+    for name, skin, hair, shirt, trousers, arms, long_hair in KIDS:
+        kid(name, skin, hair, shirt, trousers, arms, None, 0, long_hair)
+        kid_leg(name, skin, trousers)
+
+
+def square_ground():
+    """The lapangan with its field, and the lane to it from the street. The place is the middle of the square."""
+    p = Part("Ground_Square_01", "Pasir", "Ubin Terang", "Rumput Muda", "Garis", "Semen")
+
+    def flat(x, y, wide, deep, z, slot):                                              # Not a single face, or Blender can't tell which side is up.
+        p.box((x, y, z - 0.03), (wide, deep, 0.03), slot)
+
+    flat(0, 14.6, 2.4, 18, 0.045, 0)                                                  # The lane.
+    for side in (-1, 1):
+        flat(side * 1.27, 14.6, 0.16, 18, 0.05, 4)
+    flat(0, 0, 25.6, 12.6, 0.05, 0)
+    for y in (-6.2, 6.0):
+        flat(0, y, 27, 1.1, 0.06, 1)
+    for x in (-12.95, 12.95):
+        flat(x, -0.1, 1.1, 11.2, 0.06, 1)
+    flat(2.2, -0.9, 11, 6.6, 0.065, 2)
+    for x, y, wide, deep in ((2.2, 2.3, 10.8, 0.08), (2.2, -4.1, 10.8, 0.08), (-3.2, -0.9, 0.08, 6.4), (7.6, -0.9, 0.08, 6.4), (2.2, -0.9, 0.08, 6.4)):
+        flat(x, y, wide, deep, 0.08, 3)
+    for i in range(20):                                                               # The circle in the middle.
+        a = math.tau * (i + 0.5) / 20
+        p.box((2.2 + 1.1 * math.cos(a), -0.9 + 1.1 * math.sin(a), 0.05), (0.08, 0.36, 0.03), 3, 0, (0, 0, math.degrees(a)))
+    return p.place(store())
+
+
 def ball(p, at, radius, slot, fine=2):
     shape = bmesh.new()
     bmesh.ops.create_icosphere(shape, subdivisions=fine, radius=radius)
@@ -566,10 +622,13 @@ def ball(p, at, radius, slot, fine=2):
 
 def football():
     p = Part("Prop_Football_01", "Seprai", "Arang")
-    ball(p, Vector((0, 0, 0.14)), 0.14, 0, 3)
+    ball(p, Vector((0, 0, 0.14)), 0.14, 0, 2 if LIGHT else 3)
     for v in ((0, -0.8, 0.6), (0.85, 0, 0.5), (-0.85, 0, 0.5), (0, 0.6, 0.8), (0.5, -0.7, -0.4), (-0.5, -0.7, -0.3)):
         ball(p, Vector((0, 0, 0.14)) + Vector(v).normalized() * 0.112, 0.036, 1, 1)
-    return p.place(store(), smooth=True)
+    item = p.place(store(), smooth=True)
+    if "models" in given:                                                            # In the game it rolls around its middle.
+        item.data.transform(Matrix.Translation((0, 0, -0.14)))
+    return item
 
 
 def rope():
@@ -578,7 +637,10 @@ def rope():
     points = [Vector((-1.12 + 0.14 * i, 0, 0.62 - 0.56 * math.sin(math.pi * i / 16))) for i in range(17)]
     for a, b in zip(points, points[1:]):
         limb(p, a, b, 0.018, 0.018, 0, 6)
-    return p.place(store())
+    item = p.place(store())
+    if "models" in given:                                                            # In the game it turns around the line between the hands.
+        item.data.transform(Matrix.Translation((0, 0, -0.62)))
+    return item
 
 
 def kite():
@@ -698,8 +760,9 @@ def banyan():
     for i in range(16):
         a, r = chance.uniform(0, math.tau), chance.uniform(1.1, 2.4)
         limb(p, (r * math.cos(a), r * math.sin(a), chance.uniform(1.6, 2.2)), (r * math.cos(a), r * math.sin(a), 3.6), 0.02, 0.035, 0, 4)
-    crown(p, (0, 0, 4.2), 2.9, 1, 21, 11)
-    return p.place(store())
+    top = roof_of(p)
+    crown(top, (0, 0, 4.2), 2.9, 1, 21, 11)
+    return finish(p, top)
 
 
 def palm():
@@ -1068,12 +1131,16 @@ def village():
 
 
 def models():
-    """One .blend for each piece of the market. Each pivot is the middle of the base, and the front looks south."""
+    """One .blend for each piece of the market and the square. Each pivot is the middle of the base, and the front looks south."""
     things = (market_hall, market_paving, fish_stall, crates, becak, table, lambda: stall("Prop_MarketStall_01", "Hijau Botol", ("Daun", "Kain", "Merah")),
               lambda: stall("Prop_MarketStall_02", "Kain", ("Kuning Papan", "Merah", "Rumput")), lambda: stall("Prop_MarketStall_03", "Kursi Biru", ("Kuning Papan", "Genteng", "Kopi")),
               lambda: small_warung("Prop_Warung_02", "Dinding Persik", "Merah"), lambda: small_warung("Prop_Warung_03", "Dinding Hijau", "Hijau Botol"))
     things += (lambda: cover("Prop_MarketCover_01", (0, -0.1, 0.7, 2.6, 1.5, 0.42)), lambda: cover("Prop_FishCover_01", (0, -0.16, 0.6, 2.92, 1.4, 0.6)),
                lambda: cover("Prop_HallCover_01", *((-6.2 + 3.1 * i, -1.9, 1.02, 2.5, 1.14, 0.46) for i in range(5))))
+    things += (square_ground, pendopo, banyan, flag, goal, bench, lambda: cart("Prop_FoodCart_01", "Hijau Botol", "Kuning Papan"), lambda: cart("Prop_FoodCart_02", "Merah", "Seprai"),
+               lambda: cart("Prop_FoodCart_03", "Kursi Biru", "Kain"), kid_pieces, football, rope, kite)
+    if "square" in given:                                                            # Only the lapangan.
+        things = things[-13:]
     for thing in things:
         look["clear"]()
         thing()

@@ -63,7 +63,20 @@ namespace HotelJuragan.Tests
             Assert.IsTrue(game.IsAreaOpen(VillageArea.PathBehind));
             Assert.IsNull(game.NextArea);
             Assert.IsFalse(game.IsAreaOpen(VillageArea.Fields), "Nothing opens that isn't there.");
-            Assert.IsFalse(HotelGame.IsMade(VillageArea.Square));
+            Assert.IsFalse(HotelGame.IsMade(VillageArea.Fields));
+        }
+
+        [Test]
+        public void ChildrenPlayOnTheSquareUntilDarkAndTheCartsStayLonger()
+        {
+            Assert.IsFalse(Open(0).IsAreaOpen(VillageArea.Square));
+            Assert.IsFalse(Open(0).AreChildrenOnSquare);
+            foreach ((int minute, bool children, bool carts) in new[] { (8 * 60 - 1, false, false), (8 * 60, true, true), (18 * 60 - 1, true, true), (18 * 60, false, true), (21 * 60, false, false) })
+            {
+                HotelGame game = Open(1, minuteOfDay: minute);
+                Assert.AreEqual(children, game.AreChildrenOnSquare, "The children at minute " + minute);
+                Assert.AreEqual(carts, game.AreSquareCartsOpen, "The carts at minute " + minute);
+            }
         }
 
         [Test]
