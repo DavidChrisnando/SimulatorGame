@@ -353,9 +353,21 @@ def basket(p, x, y, z, slot, seed, wood):
         p.ball((x + r * math.cos(a), y + r * math.sin(a), z + 0.13 + (0.06 if i == 6 else 0)), 0.085 + 0.015 * chance.random(), slot)
 
 
+def roof_of(p):
+    """What covers people under it is a model of its own in the game, which goes away without the rest. In the pictures it is one thing."""
+    return Part(p.name + "_Roof", *p.materials) if "models" in given else p
+
+
+def finish(p, top):
+    if top is not p:
+        top.place(store())
+    return p.place(store())
+
+
 def stall(name, cloth, goods):
     """A market stall: a wooden table with baskets under a cloth on bamboo poles."""
     p = Part(name, "Kayu Terang", "Bambu", cloth, "Seprai", *goods)
+    top = roof_of(p)
     p.box((0, 0, 0), (2.3, 1.1, 0.72), 0, 0.02)
     p.box((0, -0.1, 0.72), (2.5, 1.4, 0.06), 0, 0.01)
     p.box((0, -0.58, 0.3), (2.3, 0.04, 0.42), 2)
@@ -365,15 +377,16 @@ def stall(name, cloth, goods):
     for x in (-1.25, 1.25):
         limb(p, (x, -0.95, 0), (x, -0.95, 1.95), 0.04, 0.035, 1)
         limb(p, (x, 0.75, 0), (x, 0.75, 2.45), 0.04, 0.035, 1)
-    p.sheet(2.9, 2.1, lambda x, y: 0.24 * y - 0.1 * math.cos(math.pi * x / 1.45) * 0.8, 0.03, 2, 8, 6, Matrix.Translation((0, -0.1, 2.2))) if not LIGHT else p.sheet(2.9, 2.1, lambda x, y: 0.24 * y - 0.08 * math.cos(math.pi * x / 1.45), 0.03, 2, 6, 1, Matrix.Translation((0, -0.1, 2.2)))
+    top.sheet(2.9, 2.1, lambda x, y: 0.24 * y - 0.1 * math.cos(math.pi * x / 1.45) * 0.8, 0.03, 2, 8, 6, Matrix.Translation((0, -0.1, 2.2))) if not LIGHT else top.sheet(2.9, 2.1, lambda x, y: 0.24 * y - 0.08 * math.cos(math.pi * x / 1.45), 0.03, 2, 6, 1, Matrix.Translation((0, -0.1, 2.2)))
     for x in (-0.95, 0, 0.95):                                                       # Pale stripes on the cloth.
-        p.sheet(0.3, 2.12, lambda a, y, x=x: 0.24 * y - 0.1 * math.cos(math.pi * (x + a) / 1.45) * 0.8 + 0.012, 0.03, 3, 2, 1 if LIGHT else 6, Matrix.Translation((x, -0.1, 2.2)))
-    return p.place(store())
+        top.sheet(0.3, 2.12, lambda a, y, x=x: 0.24 * y - 0.1 * math.cos(math.pi * (x + a) / 1.45) * 0.8 + 0.012, 0.03, 3, 2, 1 if LIGHT else 6, Matrix.Translation((x, -0.1, 2.2)))
+    return finish(p, top)
 
 
 def market_hall():
     """Los pasar: a long open hall with white posts, a raised middle roof and tiled counters."""
     p = Part("Prop_MarketHall_01", "Seprai", "Kayu Tua", "Genteng", "Semen", "Ubin Terang", "Hijau Botol", "Arang", "Kain", "Merah", "Daun", "Bambu", "Kuning Papan", "Es", "Ikan", "Perut Ikan", "Ikan Merah")
+    top = roof_of(p)
     p.box((0, 0, 0), (17, 7, 0.18), 3)
     p.box((0, 0, 0.18), (16.5, 6.5, 0.03), 4)
     for i in range(6):
@@ -382,7 +395,7 @@ def market_hall():
             p.box((x, y, 0.18), (0.4, 0.4, 0.75), 2, 0.02)
             p.box((x, y, 0.9), (0.26, 0.26, 1.75), 0)
     for y in (-3, 3):
-        p.box((0, y, 2.6), (16.2, 0.2, 0.2), 1)
+        top.box((0, y, 2.6), (16.2, 0.2, 0.2), 1)
     for i in range(5):                                                               # A counter between every two posts.
         x = -6.2 + 3.1 * i
         p.box((x, -1.9, 0.2), (2.3, 0.9, 0.8), 0, 0.02)
@@ -395,13 +408,13 @@ def market_hall():
             continue
         for k in range(3):
             basket(p, x - 0.72 + 0.72 * k, -2.0, 1.06, (7, 8, 9, 11)[(i + k) % 4], i * 5 + k, 10)
-    p.box((0, 2.9, 0.2), (16, 0.15, 2.4), 0)
-    roof(p, 17.6, 8.2, 2.65, 4.3, 2, 0)
-    p.box((0, 0, 3.7), (7, 2.2, 1.1), 0)                                              # The raised middle, with openings for air.
+    p.box((0, 2.9, 0.2), (16, 0.15, 0.85), 0)                                         # Low, so it never covers whoever is inside.
+    roof(top, 17.6, 8.2, 2.65, 4.3, 2, 0)
+    top.box((0, 0, 3.7), (7, 2.2, 1.1), 0)                                              # The raised middle, with openings for air.
     for i in range(9):
-        p.box((-2.8 + 0.7 * i, -1.1, 4.2), (0.45, 0.04, 0.4), 6)
-    roof(p, 7.8, 3.6, 4.75, 5.6, 2, 0)
-    return p.place(store())
+        top.box((-2.8 + 0.7 * i, -1.1, 4.2), (0.45, 0.04, 0.4), 6)
+    roof(top, 7.8, 3.6, 4.75, 5.6, 2, 0)
+    return finish(p, top)
 
 
 def small_warung(name, wall, cloth):
@@ -607,6 +620,7 @@ def fish(p, at, size, turn, top, belly, dark, tilt=0.0):
 def fish_stall():
     """Fresh fish on ice, sloping towards the customer, with a tub of live fish, a basket of prawns and a scale."""
     p = Part("Prop_FishStall_01", "Kayu Terang", "Bambu", "Kursi Biru", "Seprai", "Es", "Ikan", "Perut Ikan", "Ikan Merah", "Arang", "Air", "Kain")
+    top = roof_of(p)
     p.box((0, 0.1, 0), (2.7, 0.9, 0.7), 0, 0.02)
     p.box((0, -0.36, 0.12), (2.7, 0.05, 0.5), 2)
     slant, middle = 16, Vector((0, -0.18, 0.84))
@@ -625,7 +639,7 @@ def fish_stall():
         limb(p, (x, -0.35, 0), (x, -0.35, 2.05), 0.04, 0.035, 1)
         limb(p, (x, 0.95, 0), (x, 0.95, 2.5), 0.04, 0.035, 1)
     for i in range(7):                                                               # The awning stops above the table, so the fish can be seen.
-        p.box((-1.35 + 0.45 * i, 0.45, 2.2), (0.45, 1.5, 0.05), (2, 3)[i % 2], 0, (17, 0, 0))
+        top.box((-1.35 + 0.45 * i, 0.45, 2.2), (0.45, 1.5, 0.05), (2, 3)[i % 2], 0, (17, 0, 0))
     p.tube((1.75, -0.75, 0), 0.4, 0.34, 2, 0.46, 18)                                  # Live fish in a tub.
     p.tube((1.75, -0.75, 0.3), 0.41, 0.03, 9, None, 18)
     for a in (0.4, 2.2, 4.3):
@@ -638,6 +652,16 @@ def fish_stall():
     limb(p, (1.25, 0.1, 2.15), (1.25, 0.1, 1.72), 0.01, 0.01, 8, 5)                      # A hanging scale.
     p.tube((1.25, 0.12, 1.58), 0.13, 0.05, 3, None, 16, (90, 0, 0))
     p.tube((1.25, 0.1, 1.4), 0.05, 0.05, 8, 0.17, 14)
+    return finish(p, top)
+
+
+def cover(name, *places):
+    """Blue cloth over the goods after closing time. Each place is x, y, the height it starts at, and its size."""
+    p = Part(name, "Kursi Biru", "Seprai")
+    for x, y, z, wide, deep, high in places:
+        p.box((x, y, z), (wide, deep, high), 0, 0.07)
+        for side in (-0.3, 0.3):                                                     # Two ropes.
+            p.box((x + side * wide, y, z - 0.01), (0.035, deep + 0.03, high + 0.03), 1, 0.03)
     return p.place(store())
 
 
@@ -1050,12 +1074,20 @@ def models():
     things = (market_hall, market_paving, fish_stall, crates, becak, table, lambda: stall("Prop_MarketStall_01", "Hijau Botol", ("Daun", "Kain", "Merah")),
               lambda: stall("Prop_MarketStall_02", "Kain", ("Kuning Papan", "Merah", "Rumput")), lambda: stall("Prop_MarketStall_03", "Kursi Biru", ("Kuning Papan", "Genteng", "Kopi")),
               lambda: small_warung("Prop_Warung_02", "Dinding Persik", "Merah"), lambda: small_warung("Prop_Warung_03", "Dinding Hijau", "Hijau Botol"))
+    things += (lambda: cover("Prop_MarketCover_01", (0, -0.1, 0.7, 2.6, 1.5, 0.42)), lambda: cover("Prop_FishCover_01", (0, -0.16, 0.6, 2.92, 1.4, 0.6)),
+               lambda: cover("Prop_HallCover_01", *((-6.2 + 3.1 * i, -1.9, 1.02, 2.5, 1.1, 0.34) for i in range(5))))
     for thing in things:
         look["clear"]()
-        item = thing()
-        item.data.calc_loop_triangles()
-        print("MODEL", item.name, len(item.data.loop_triangles), "triangles", [round(v, 2) for v in item.dimensions], flush=True)
-        bpy.ops.wm.save_as_mainfile(filepath=str(folder / f"{item.name}.blend"), check_existing=False)
+        thing()
+        for name in [item.name for item in bpy.data.objects if item.type == "MESH"]:
+            look["clear"]()
+            thing()
+            for other in [item for item in bpy.data.objects if item.name != name]:
+                bpy.data.objects.remove(other)
+            item = bpy.data.objects[name]
+            item.data.calc_loop_triangles()
+            print("MODEL", item.name, len(item.data.loop_triangles), "triangles", [round(v, 2) for v in item.dimensions], flush=True)
+            bpy.ops.wm.save_as_mainfile(filepath=str(folder / f"{item.name}.blend"), check_existing=False)
 
 
 VIEWS = {                                                                            # Where it looks, metres away, degrees down, lens, width and height.

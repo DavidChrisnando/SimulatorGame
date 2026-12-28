@@ -53,18 +53,29 @@ namespace HotelJuragan.Core
 
         private const int MarketOpens = 5 * 60;
         private const int MarketEmpties = 9 * 60;
-        private const int MarketCloses = 12 * 60;
+        private const int MarketIsQuiet = 12 * 60;
+        private const int MarketCloses = 17 * 60;
+        private const int MarketWarungsClose = 21 * 60;
+        private const float QuietCrowd = 0.1f; // Enough for one.
 
-        /// <summary>How busy the market at the east end of the street is: 1 early in the morning, less from 09.00 and 0 from noon on.</summary>
+        /// <summary>How busy the market at the east end of the street is: 1 early in the morning, less from 09.00, quiet from noon and 0 when it is closed.</summary>
         public float MarketCrowd
         {
             get
             {
                 int minute = Clock.MinuteOfDay;
-                if (!IsAreaOpen(VillageArea.Market) || minute < MarketOpens || minute >= MarketCloses) return 0f;
-                return minute < MarketEmpties ? 1f : 0.5f;
+                if (!IsMarketOpen) return 0f;
+                return minute < MarketEmpties ? 1f : minute < MarketIsQuiet ? 0.5f : QuietCrowd;
             }
         }
+
+        /// <summary>The sellers are at their stalls.</summary>
+        public bool IsMarketOpen => IsMarketTime(MarketCloses);
+
+        /// <summary>The two warungs on the market also cook in the evening.</summary>
+        public bool AreMarketWarungsOpen => IsMarketTime(MarketWarungsClose);
+
+        private bool IsMarketTime(int until) => IsAreaOpen(VillageArea.Market) && Clock.MinuteOfDay >= MarketOpens && Clock.MinuteOfDay < until;
 
         // The vegetable garden
 

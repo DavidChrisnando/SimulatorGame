@@ -72,10 +72,14 @@ namespace HotelJuragan.Tests
             Assert.IsFalse(Open(0).IsAreaOpen(VillageArea.Market));
             Assert.AreEqual(0f, Open(0).MarketCrowd);
             Assert.IsTrue(Open(1).IsAreaOpen(VillageArea.Market));
-            foreach ((int minute, float crowd) in new[] { (4 * 60 + 59, 0f), (5 * 60, 1f), (8 * 60 + 59, 1f), (9 * 60, 0.5f), (12 * 60 - 1, 0.5f), (12 * 60, 0f), (20 * 60, 0f) })
+            foreach ((int minute, float crowd) in new[] { (4 * 60 + 59, 0f), (5 * 60, 1f), (8 * 60 + 59, 1f), (9 * 60, 0.5f), (12 * 60 - 1, 0.5f), (12 * 60, 0.1f), (17 * 60 - 1, 0.1f), (17 * 60, 0f), (20 * 60, 0f) })
             {
                 Assert.AreEqual(crowd, Open(1, minuteOfDay: minute).MarketCrowd, "At minute " + minute);
+                Assert.AreEqual(crowd > 0f, Open(1, minuteOfDay: minute).IsMarketOpen, "The sellers at minute " + minute);
             }
+            Assert.IsTrue(Open(1, minuteOfDay: 21 * 60 - 1).AreMarketWarungsOpen);
+            Assert.IsFalse(Open(1, minuteOfDay: 21 * 60).AreMarketWarungsOpen);
+            Assert.IsFalse(Open(0).AreMarketWarungsOpen);
         }
 
         [Test]

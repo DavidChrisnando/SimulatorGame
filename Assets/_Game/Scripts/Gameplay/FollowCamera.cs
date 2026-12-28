@@ -167,6 +167,15 @@ namespace HotelJuragan.Gameplay
             if (mouse.rightButton.isPressed) Rotate(mouse.delta.ReadValue().x * config.degreesPerMousePixel);
         }
 
+        /// <summary>
+        /// The line to the camera is as thick as a person, so it also touches what the owner merely stands next to. That covers nobody
+        /// unless it is in the middle of the line too.
+        /// </summary>
+        private static bool IsOnlyBeside(RaycastHit hit, Vector3 from, Vector3 toCamera)
+        {
+            return hit.distance <= 0f && !hit.collider.Raycast(new Ray(from, toCamera), out _, toCamera.magnitude);
+        }
+
         private void HideBlockingObjects()
         {
             blocking.Clear();
@@ -175,6 +184,7 @@ namespace HotelJuragan.Gameplay
             int count = Physics.SphereCastNonAlloc(from, ViewLineRadius, toCamera.normalized, hits, toCamera.magnitude);
             for (int i = 0; i < count; i++)
             {
+                if (IsOnlyBeside(hits[i], from, toCamera)) continue;
                 var item = hits[i].collider.GetComponentInParent<HideWhenBlocking>();
                 if (item != null && !(ShowsSign && item == businessSign)) blocking.Add(item);
                 var floor = hits[i].collider.GetComponentInParent<FloorView>();

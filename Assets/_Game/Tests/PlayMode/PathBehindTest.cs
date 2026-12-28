@@ -86,11 +86,13 @@ namespace HotelJuragan.Tests
             Assert.IsNotNull(GameObject.Find("Market seller 1"));
             Assert.IsNotNull(GameObject.Find("Market buyer 3"));
             Assert.IsNull(GameObject.Find("Market buyer 4"), "They went home at 09.00.");
+            Assert.IsNull(GameObject.Find("Market covers"), "The goods are for sale.");
             owner.MoveTo(new Vector3(27f, 0f, 2.5f), Quaternion.identity);
             var camera = Object.FindFirstObjectByType<FollowCamera>();
             foreach (Vector3 place in new[]
             {
-                new Vector3(45f, 0f, 2.3f), new Vector3(51f, 0f, 2.3f), new Vector3(50.3f, 0f, 5f), new Vector3(50.3f, 0f, 13f), new Vector3(59f, 0f, 13.7f),
+                new Vector3(45f, 0f, 2.3f), new Vector3(51f, 0f, 2.3f), new Vector3(50.3f, 0f, 5f), new Vector3(50.3f, 0f, 13f),
+                new Vector3(47.9f, 0f, 14.9f), new Vector3(47.9f, 0f, 18.5f), new Vector3(57f, 0f, 18.7f), new Vector3(47.9f, 0f, 18.5f), new Vector3(47.9f, 0f, 14.9f), new Vector3(50.3f, 0f, 13.7f), new Vector3(59f, 0f, 13.7f),
                 new Vector3(63.4f, 0f, 13.2f), new Vector3(63.6f, 0f, 5f), new Vector3(57f, 0f, 5f)
             })
             {
@@ -102,6 +104,11 @@ namespace HotelJuragan.Tests
                     yield return null;
                     yield return null;
                     AssertInSight(camera);
+                    foreach (string stall in new[] { "Market hall model", "Market stall 1 model", "Market stall 4 model", "Market fish model" })
+                    {
+                        var part = GameObject.Find(stall).GetComponent<Renderer>();
+                        Assert.IsTrue(part.enabled && part.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly, stall + " disappeared at " + place);
+                    }
                 }
             }
             camera.FaceNorth();

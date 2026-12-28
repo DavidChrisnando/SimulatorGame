@@ -119,6 +119,7 @@ sign.clinic = KLINIK DESA
 sign.path_closed = JALAN BELAKANG\nBintang 1
 sign.market_closed = PASAR\nBintang 1
 sign.market = PASAR
+sign.market_hours = PASAR\nBuka 05.00–17.00
 sign.market_food = WARUNG MAKAN
 sign.market_coffee = WARUNG KOPI
 

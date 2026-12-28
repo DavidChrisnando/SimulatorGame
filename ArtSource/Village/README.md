@@ -9,4 +9,4 @@ blender --background --factory-startup --python ArtSource/Village/village.py -- 
 blender --background --factory-startup --python ArtSource/Village/export_pasar.py -- . OUT/fbx ArtSource/Rooms/kamar_01.py ArtSource/Village/cozy_yard.py ArtSource OUT/models/*.blend
 ```
 
-Copy the 11 `.fbx` files and `Village_Palette.png` from `OUT/fbx` to `Assets/_Game/Art/Rooms` before you open Unity. Their `.meta` files are there already.
+Copy the 19 `.fbx` files and `Village_Palette.png` from `OUT/fbx` to `Assets/_Game/Art/Rooms` before you open Unity. Their `.meta` files are there already.
