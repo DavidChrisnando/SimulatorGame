@@ -169,11 +169,17 @@ namespace HotelJuragan.Gameplay
 
         /// <summary>
         /// The line to the camera is as thick as a person, so it also touches what the owner merely stands next to. That covers nobody
-        /// unless it is in the middle of the line too.
+        /// unless it is between them and the camera too, for the middle of the owner or for one of their sides.
         /// </summary>
         private static bool IsOnlyBeside(RaycastHit hit, Vector3 from, Vector3 toCamera)
         {
-            return hit.distance <= 0f && !hit.collider.Raycast(new Ray(from, toCamera), out _, toCamera.magnitude);
+            if (hit.distance > 0f) return false;
+            if (hit.collider.Raycast(new Ray(from, toCamera), out _, toCamera.magnitude)) return false;
+            // From the camera, because a line that starts inside something doesn't find it.
+            Vector3 side = Vector3.Cross(Vector3.up, toCamera).normalized * ViewLineRadius;
+            Vector3 eye = from + toCamera;
+            return !hit.collider.Raycast(new Ray(eye + side, -toCamera), out _, toCamera.magnitude)
+                && !hit.collider.Raycast(new Ray(eye - side, -toCamera), out _, toCamera.magnitude);
         }
 
         private void HideBlockingObjects()

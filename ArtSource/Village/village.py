@@ -374,12 +374,13 @@ def stall(name, cloth, goods):
     for i in range(4):
         for j in range(2):
             basket(p, -0.9 + 0.6 * i, -0.42 + 0.55 * j, 0.78, 4 + (i + 2 * j) % len(goods), 7 * i + j, 1)
+    # The cloth hangs behind the table, above the seller, and is highest in front. So their face can be seen from the road.
     for x in (-1.25, 1.25):
-        limb(p, (x, -0.95, 0), (x, -0.95, 1.95), 0.04, 0.035, 1)
-        limb(p, (x, 0.75, 0), (x, 0.75, 2.45), 0.04, 0.035, 1)
-    top.sheet(2.9, 2.1, lambda x, y: 0.24 * y - 0.1 * math.cos(math.pi * x / 1.45) * 0.8, 0.03, 2, 8, 6, Matrix.Translation((0, -0.1, 2.2))) if not LIGHT else top.sheet(2.9, 2.1, lambda x, y: 0.24 * y - 0.08 * math.cos(math.pi * x / 1.45), 0.03, 2, 6, 1, Matrix.Translation((0, -0.1, 2.2)))
+        limb(p, (x, 0.48, 0), (x, 0.48, 2.5), 0.04, 0.035, 1)
+        limb(p, (x, 1.6, 0), (x, 1.6, 2.24), 0.04, 0.035, 1)
+    top.sheet(2.9, 1.4, lambda x, y: -0.22 * y - 0.08 * math.cos(math.pi * x / 1.45), 0.03, 2, 6 if LIGHT else 8, 1 if LIGHT else 6, Matrix.Translation((0, 1.05, 2.4)))
     for x in (-0.95, 0, 0.95):                                                       # Pale stripes on the cloth.
-        top.sheet(0.3, 2.12, lambda a, y, x=x: 0.24 * y - 0.1 * math.cos(math.pi * (x + a) / 1.45) * 0.8 + 0.012, 0.03, 3, 2, 1 if LIGHT else 6, Matrix.Translation((x, -0.1, 2.2)))
+        top.sheet(0.3, 1.42, lambda a, y, x=x: -0.22 * y - 0.08 * math.cos(math.pi * (x + a) / 1.45) + 0.012, 0.03, 3, 2, 1 if LIGHT else 6, Matrix.Translation((x, 1.05, 2.4)))
     return finish(p, top)
 
 
@@ -418,7 +419,7 @@ def market_hall():
 
 
 def small_warung(name, wall, cloth):
-    """A small place to eat: an open front with a counter, stools and a striped awning."""
+    """A small place to eat: an open front with a counter, stools and a striped edge below the roof."""
     p = Part(name, wall, "Kayu Tua", "Genteng", "Semen", "Arang", "Kayu Terang", cloth, "Seprai", "Kuning Papan", "Kaca Susu", "Merah")
     p.box((0, 0, 0), (4.4, 3, 2.6), 0)
     p.box((0, -2.2, 0), (4.8, 1.6, 0.14), 3)
@@ -433,10 +434,7 @@ def small_warung(name, wall, cloth):
     for i in range(4):
         p.tube((-1.3 + 0.87 * i, -2.78, 0.14), 0.19, 0.5, (8, 10)[i % 2], 0.15, 12)
     for i in range(10):
-        p.box((-2.03 + 0.45 * i, -2.25, 2.18), (0.45, 1.5, 0.05), (6, 7)[i % 2], 0, (14, 0, 0))
-        p.box((-2.03 + 0.45 * i, -2.98, 1.86), (0.45, 0.03, 0.18), (6, 7)[i % 2])
-    for x in (-2.2, 2.2):
-        p.box((x, -2.85, 0.14), (0.09, 0.09, 1.9), 1)
+        p.box((-2.03 + 0.45 * i, -1.99, 2.3), (0.45, 0.04, 0.27), (6, 7)[i % 2])     # Only a short striped edge, so the cook can be seen.
     roof(p, 5.1, 3.9, 2.55, 3.8, 2, 0)
     return p.place(store())
 
@@ -636,10 +634,10 @@ def fish_stall():
             red = (i + row) % 3 == 1
             fish(p, Vector((x, -0.18 + y * 0.96, 0.95 + y * 0.28)), 0.52, chance.uniform(-12, 12) + 25, 7 if red else 5, 6, 8, slant)
     for x in (-1.45, 1.45):
-        limb(p, (x, -0.35, 0), (x, -0.35, 2.05), 0.04, 0.035, 1)
-        limb(p, (x, 0.95, 0), (x, 0.95, 2.5), 0.04, 0.035, 1)
-    for i in range(7):                                                               # The awning stops above the table, so the fish can be seen.
-        top.box((-1.35 + 0.45 * i, 0.45, 2.2), (0.45, 1.5, 0.05), (2, 3)[i % 2], 0, (17, 0, 0))
+        limb(p, (x, 0.55, 0), (x, 0.55, 2.5), 0.04, 0.035, 1)
+        limb(p, (x, 1.7, 0), (x, 1.7, 2.24), 0.04, 0.035, 1)
+    for i in range(7):                                                               # The awning is behind the table, so the fish and the seller can be seen.
+        top.box((-1.35 + 0.45 * i, 1.15, 2.36), (0.45, 1.4, 0.05), (2, 3)[i % 2], 0, (-12, 0, 0))
     p.tube((1.75, -0.75, 0), 0.4, 0.34, 2, 0.46, 18)                                  # Live fish in a tub.
     p.tube((1.75, -0.75, 0.3), 0.41, 0.03, 9, None, 18)
     for a in (0.4, 2.2, 4.3):
@@ -649,9 +647,9 @@ def fish_stall():
         a, d = chance.uniform(0, math.tau), chance.uniform(0, 0.24)
         x, y = -1.75 + d * math.cos(a), -0.7 + d * math.sin(a)
         limb(p, (x, y, 0.31), (x + 0.09 * math.cos(a * 3), y + 0.09 * math.sin(a * 3), 0.35), 0.032, 0.015, 7, 6)
-    limb(p, (1.25, 0.1, 2.15), (1.25, 0.1, 1.72), 0.01, 0.01, 8, 5)                      # A hanging scale.
-    p.tube((1.25, 0.12, 1.58), 0.13, 0.05, 3, None, 16, (90, 0, 0))
-    p.tube((1.25, 0.1, 1.4), 0.05, 0.05, 8, 0.17, 14)
+    limb(p, (1.25, 0.46, 2.45), (1.25, 0.46, 1.72), 0.01, 0.01, 8, 5)                      # A hanging scale.
+    p.tube((1.25, 0.48, 1.58), 0.13, 0.05, 3, None, 16, (90, 0, 0))
+    p.tube((1.25, 0.46, 1.4), 0.05, 0.05, 8, 0.17, 14)
     return finish(p, top)
 
 
@@ -1075,7 +1073,7 @@ def models():
               lambda: stall("Prop_MarketStall_02", "Kain", ("Kuning Papan", "Merah", "Rumput")), lambda: stall("Prop_MarketStall_03", "Kursi Biru", ("Kuning Papan", "Genteng", "Kopi")),
               lambda: small_warung("Prop_Warung_02", "Dinding Persik", "Merah"), lambda: small_warung("Prop_Warung_03", "Dinding Hijau", "Hijau Botol"))
     things += (lambda: cover("Prop_MarketCover_01", (0, -0.1, 0.7, 2.6, 1.5, 0.42)), lambda: cover("Prop_FishCover_01", (0, -0.16, 0.6, 2.92, 1.4, 0.6)),
-               lambda: cover("Prop_HallCover_01", *((-6.2 + 3.1 * i, -1.9, 1.02, 2.5, 1.1, 0.34) for i in range(5))))
+               lambda: cover("Prop_HallCover_01", *((-6.2 + 3.1 * i, -1.9, 1.02, 2.5, 1.14, 0.46) for i in range(5))))
     for thing in things:
         look["clear"]()
         thing()

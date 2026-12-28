@@ -65,8 +65,8 @@ namespace HotelJuragan.EditorTools
             Transform coffee = MarketHouse(b, market, "Market warung coffee", "Prop_Warung_03", new Vector3(66.8f, MarketFloor, 8.4f));
 
             MarketSign(b, hallRoof, "Market hall sign", "sign.market", new Vector3(0f, 2.8f, -4.25f), new Vector2(3.4f, 0.75f), 0.55f);
-            MarketSign(b, food, "Market food sign", "sign.market_food", new Vector3(0f, 2.62f, -2.4f), new Vector2(3.2f, 0.5f), 0.32f);
-            MarketSign(b, coffee, "Market coffee sign", "sign.market_coffee", new Vector3(0f, 2.62f, -2.4f), new Vector2(3.2f, 0.5f), 0.32f);
+            MarketSign(b, food, "Market food sign", "sign.market_food", new Vector3(0f, 2.86f, -2.06f), new Vector2(3.2f, 0.5f), 0.32f);
+            MarketSign(b, coffee, "Market coffee sign", "sign.market_coffee", new Vector3(0f, 2.86f, -2.06f), new Vector2(3.2f, 0.5f), 0.32f);
 
             // Blue cloth over the goods, from when the sellers go home until they come back.
             Transform covers = b.Group("Market covers", market);
@@ -93,7 +93,7 @@ namespace HotelJuragan.EditorTools
             {
                 foreach (int side in new[] { -1, 1 }) b.Box("Market entrance post " + (side < 0 ? "west" : "east"), entrance, new Vector3(side * 1.05f, 0f, 0.09f), new Vector3(0.09f, 1.5f, 0.09f), Colour("Wood", 0.5f, 0.33f, 0.2f), false);
                 Solid(b, "Market entrance box", entrance, new Vector3(0f, 0.75f, 0.09f), new Vector3(2.3f, 1.5f, 0.2f));
-                MarketSign(b, entrance, "Market entrance sign", "sign.market_hours", new Vector3(0f, 1.05f, 0f), new Vector2(2.3f, 0.86f), 0.3f);
+                MarketSign(b, entrance, "Market entrance sign", "sign.market_hours", new Vector3(0f, 1.05f, 0f), new Vector2(2.3f, 0.86f), 0.26f);
             }
 
             // The last number is the look, from 0: first the four of men and then the four of women. Neighbours never have the same one.
@@ -128,7 +128,7 @@ namespace HotelJuragan.EditorTools
             RemoveHiding(stall);
             PlaceRoomModel(b, file, id + " model", stall, Vector3.zero);
             Solid(b, id + " box", stall, new Vector3(0f, table.y * 0.5f, 0f), table);
-            MarketRoof(b, stall, id, file, new Vector3(0f, 2.3f, 0.1f), new Vector3(2.9f, 0.4f, 2.1f));
+            MarketRoof(b, stall, id, file, new Vector3(0f, 2.36f, 1.1f), new Vector3(2.9f, 0.3f, 1.4f));
         }
 
         /// <summary>The roof of something on the market. The box is above everybody and only tells the camera where the roof is.</summary>
